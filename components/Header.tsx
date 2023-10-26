@@ -1,4 +1,4 @@
-"use client";
+"use client"
 
 import Link from "next/link";
 import { useTheme } from "next-themes";
@@ -12,14 +12,17 @@ export default function Header() {
   const { theme, setTheme } = useTheme();
   const routes = [
     {
+        id: 1,
       href: "/",
       label: "Explore",
     },
     {
+        id: 2,
       href: "/",
       label: "Generate",
     },
     {
+        id: 3,
       href: "/",
       label: "Rent",
     },
@@ -36,9 +39,9 @@ export default function Header() {
               </SheetTrigger>
               <SheetContent side="left" className="w-[300px] sm:w-[400px]">
                 <nav className="flex flex-col gap-4">
-                  {routes.map((route, i) => (
+                  {routes.map((route) => (
                     <Link
-                      key={i}
+                      key={route.id}
                       href={route.href}
                       className="block px-2 py-1 text-lg"
                     >
@@ -53,10 +56,10 @@ export default function Header() {
             </Link>
           </div>
           <nav className="mx-6 flex items-center space-x-4 lg:space-x-6 hidden md:block">
-            {routes.map((route, i) => (
+            {routes.map((route) => (
               <Button asChild variant="ghost">
                 <Link
-                  key={i}
+                  key={route.id}
                   href={route.href}
                   className="text-sm font-medium transition-colors"
                 >
