@@ -12,17 +12,17 @@ export default function Header() {
   const { theme, setTheme } = useTheme();
   const routes = [
     {
-        id: 1,
+      id: 1,
       href: "/",
       label: "Explore",
     },
     {
-        id: 2,
+      id: 2,
       href: "/",
       label: "Generate",
     },
     {
-        id: 3,
+      id: 3,
       href: "/",
       label: "Rent",
     },
@@ -39,15 +39,24 @@ export default function Header() {
               </SheetTrigger>
               <SheetContent side="left" className="w-[300px] sm:w-[400px]">
                 <nav className="flex flex-col gap-4">
-                  {routes.map((route) => (
                     <Link
-                      key={route.id}
-                      href={route.href}
+                      href="/"
                       className="block px-2 py-1 text-lg"
                     >
-                      {route.label}
+                      Explore
                     </Link>
-                  ))}
+                    <Link
+                      href="/"
+                      className="block px-2 py-1 text-lg"
+                    >
+                      Generate
+                    </Link>
+                    <Link
+                      href="/"
+                      className="block px-2 py-1 text-lg"
+                    >
+                      Rent
+                    </Link>
                 </nav>
               </SheetContent>
             </Sheet>
@@ -55,20 +64,33 @@ export default function Header() {
               <h1 className="text-xl italic font-semibold">RENTPROMPTS</h1>
             </Link>
           </div>
-          <nav className="mx-6 flex items-center space-x-4 lg:space-x-6 hidden md:block">
-            {routes.map((route) => (
-              <Button asChild variant="ghost">
-                <Link
-                  key={route.id}
-                  href={route.href}
-                  className="text-sm font-medium transition-colors"
-                >
-                  {route.label}
-                </Link>
-              </Button>
-            ))}
-          </nav>
           <div className="flex items-center">
+            <nav className="mx-6 flex items-center space-x-4 lg:space-x-6 hidden md:block">
+                <Button variant="ghost">
+                    <Link
+                    href="/"
+                    className="text-sm font-medium transition-colors"
+                    >
+                        Explore
+                    </Link>
+                </Button>
+                <Button variant="ghost">
+                    <Link
+                    href="/"
+                    className="text-sm font-medium transition-colors"
+                    >
+                       Generate
+                    </Link>
+                </Button>
+                <Button variant="ghost">
+                    <Link
+                    href="/"
+                    className="text-sm font-medium transition-colors"
+                    >
+                        Rent
+                    </Link>
+                </Button>
+            </nav>
             <Button
               variant="ghost"
               size="icon"
