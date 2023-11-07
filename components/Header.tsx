@@ -8,28 +8,11 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, Moon, ShoppingCart, Sun } from "lucide-react";
 import ProfileButton from "./ui/ProfileButton";
 
-export default function Header() {
+const Header = () => {
   const { theme, setTheme } = useTheme();
-  const routes = [
-    {
-      id: 1,
-      href: "/",
-      label: "Explore",
-    },
-    {
-      id: 2,
-      href: "/",
-      label: "Generate",
-    },
-    {
-      id: 3,
-      href: "/",
-      label: "Rent",
-    },
-  ];
-
+  
   return (
-    <header className="sm:flex sm:justify-between py-3 px-4 border-b">
+    <header className="sm:flex sm:justify-between py-3 px-4 z-10 border-b">
       <Container>
         <div className="relative px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between w-full">
           <div className="flex items-center">
@@ -41,12 +24,12 @@ export default function Header() {
                 <nav className="flex flex-col gap-4">
                     <Link
                       href="/"
-                      className="block px-2 py-1 text-lg"
+                      className="block hover:text-blue-500 px-2 py-1 text-lg"
                     >
                       Explore
                     </Link>
                     <Link
-                      href="/"
+                      href="/generate"
                       className="block px-2 py-1 text-lg"
                     >
                       Generate
@@ -69,15 +52,15 @@ export default function Header() {
                 <Button variant="ghost">
                     <Link
                     href="/"
-                    className="text-sm font-medium transition-colors"
+                    className="text-base hover:text-blue-500 font-medium transition-colors"
                     >
-                        Explore
+                    Explore
                     </Link>
                 </Button>
                 <Button variant="ghost">
                     <Link
-                    href="/"
-                    className="text-sm font-medium transition-colors"
+                    href="/generate"
+                    className="text-base font-medium hover:text-blue-500 transition-colors"
                     >
                        Generate
                     </Link>
@@ -85,7 +68,7 @@ export default function Header() {
                 <Button variant="ghost">
                     <Link
                     href="/"
-                    className="text-sm font-medium transition-colors"
+                    className="text-base hover:text-blue-500 font-medium transition-colors"
                     >
                         Rent
                     </Link>
@@ -118,3 +101,5 @@ export default function Header() {
     </header>
   );
 };
+
+export default Header;
