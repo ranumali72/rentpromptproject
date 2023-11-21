@@ -2,7 +2,7 @@
 
 import * as z from "zod";
 //import { useState, useEffect } from 'react';
-import { Box } from "lucide-react";
+import { VideoIcon} from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from 'react'
@@ -12,9 +12,9 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { SpacesHeading } from "@/components/SpacesHeading";
+import Container from "@/components/ui/container";
 
-
-const Shape = () => {
+const Video = () => {
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -59,12 +59,16 @@ const Shape = () => {
     <div className='form'>
         <Form {...form}>
             <SpacesHeading
-                title="OpenAI shap-e"
-                description="Our most advanced 3D generating model."
-                icon={Box}
-                iconColor="text-violet-500"
+                title="AnimateDiff"
+                description="Our most advanced video generating model."
+                icon={VideoIcon}
+                iconColor="text-yellow-500"
             />
-            <form 
+            <div className="h-screen">
+              <iframe src="https://guoyww-animatediff.hf.space/?__theme=dark" className="container h-full space-iframe flex-grow overflow-hidden px-8 outline-none bg-transparent" scrolling="no">
+              </iframe>
+            </div>  
+            {/* <form 
               onSubmit={form.handleSubmit(onSubmit)} 
               className="
                 rounded-lg 
@@ -97,11 +101,11 @@ const Shape = () => {
               <Button className="col-span-12 lg:col-span-2 w-full" type="submit" disabled={isLoading} size="icon">
                 Generate
               </Button>
-            </form>
+            </form> */}
         </Form>
       </div>
   )
 }
 
 
-export default Shape
+export default Video
