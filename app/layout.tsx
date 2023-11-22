@@ -3,6 +3,7 @@
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import Header from "@/components/Header";
+import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
 
