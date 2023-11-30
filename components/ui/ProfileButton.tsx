@@ -1,3 +1,4 @@
+
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -20,7 +21,7 @@ import {
         <DropdownMenuContent>
           <DropdownMenuLabel>My Account</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="cursor-pointer">Profile</DropdownMenuItem>
+          <DropdownMenuItem className="cursor-pointer">Profile</DropdownMenuItem> 
           <DropdownMenuItem className="cursor-pointer">Billing</DropdownMenuItem>
           <DropdownMenuItem className="cursor-pointer">Subscription</DropdownMenuItem>
           <DropdownMenuSeparator />

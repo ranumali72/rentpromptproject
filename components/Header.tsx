@@ -6,7 +6,8 @@ import Container from "./ui/container";
 import { Button } from "./ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, Moon, ShoppingCart, Sun } from "lucide-react";
-import ProfileButton from "./ui/ProfileButton";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+  
 
 const Header = () => {
   const { theme, setTheme } = useTheme();
@@ -48,7 +49,7 @@ const Header = () => {
             </Link>
           </div>
           <div className="flex items-center">
-            <nav className="mx-6 flex items-center space-x-4 lg:space-x-6 hidden md:block">
+            <nav className="mx-6 items-center space-x-4 lg:space-x-6 hidden md:block">
                 <Button variant="ghost">
                     <Link
                     href="/"
@@ -67,7 +68,7 @@ const Header = () => {
                 </Button>
                 <Button variant="ghost">
                     <Link
-                    href="/"
+                    href="/rent"
                     className="text-base hover:text-blue-500 font-medium transition-colors"
                     >
                         Rent
@@ -94,7 +95,12 @@ const Header = () => {
               <Moon className="absolute h-6 w-6 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
               <span className="sr-only">Toggle Theme</span>
             </Button>
-            <ProfileButton /> 
+            <Link href="/profile">
+              <Avatar>
+                <AvatarImage src="https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain" />
+                <AvatarFallback>CN</AvatarFallback>
+              </Avatar>
+            </Link>
           </div>
         </div>
       </Container>
