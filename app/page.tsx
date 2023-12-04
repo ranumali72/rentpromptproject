@@ -75,7 +75,7 @@ export default function Home() {
               </div>
               <div className="text-center">
                 <h1 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-gray-100 sm:text-6xl">Create, Explore, Rent Prompts</h1>
-                <p className="mt-6 text-lg leading-8 text-gray-600">Announcing our next place of renting</p>
+                <p className="mt-6 text-lg leading-8   text-gray-700 dark:text-gray-300">Announcing our next place of renting</p>
                 <div className="mt-10 flex items-center justify-center gap-x-6">
                   <Button size="lg" className=" py-6 text-xl">
                     Get started

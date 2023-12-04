@@ -2,6 +2,7 @@ import { Metadata } from "next"
 import Image from "next/image"
 import { PlusCircleIcon } from "lucide-react";
 
+import Link from "next/link";
 import { Button } from "@/components/ui/button"
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
@@ -49,8 +50,10 @@ export default function ProfilePage() {
                       </TabsList>
                       <div className="ml-auto mr-4">
                         <Button>
-                          <PlusCircleIcon className="mr-2 h-4 w-4" />
+                          <Link href={"/space"} className="flex">
+                          <PlusCircleIcon className="mr-2 h-5 w-4" />
                           Create space
+                          </Link>
                         </Button>
                       </div>
                     </div>
