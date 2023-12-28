@@ -6,6 +6,20 @@ import ProductList from "@/components/ProductList";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import Header from "@/components/Header";
 
+import prismadb from "@/lib/prismadb";
+
+async function getPost() {
+  const posts = await prismadb.post.findMany({
+    where:{published:true },
+    include:{
+      author:{
+        select:{name:true}
+      }
+    }
+  })
+  
+}
+
 const products = [
   {
     id: "1",
@@ -65,7 +79,9 @@ const products = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const posts = await getPost()
+  console.log({posts})
   return (
       <Container>
         <div className="space-y-10 pb-10">
@@ -96,6 +112,7 @@ export default function Home() {
           <div className="flex flex-col gap-y-8 px-4 sm:px-6 lg:px-8">
             <h1 className="text-2xl">Popular Products</h1>
             <ProductList items={products} />
+
           </div> 
         </div>
       </Container>

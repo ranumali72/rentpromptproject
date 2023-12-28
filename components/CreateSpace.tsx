@@ -42,7 +42,7 @@ export function SpaceEmptyPlaceholder() {
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Add Podcast</DialogTitle>
+              <DialogTitle>Add Music</DialogTitle>
               <DialogDescription>
                 Copy and paste the podcast feed URL to import.
               </DialogDescription>
