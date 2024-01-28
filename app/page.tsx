@@ -5,20 +5,8 @@ import { Button } from "@/components/ui/button";
 import ProductList from "@/components/ProductList";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import Header from "@/components/Header";
+import ProductReel from "@/components/ProductReel";
 
-import prismadb from "@/lib/prismadb";
-
-async function getPost() {
-  const posts = await prismadb.post.findMany({
-    where:{published:true },
-    include:{
-      author:{
-        select:{name:true}
-      }
-    }
-  })
-  
-}
 
 const products = [
   {
@@ -80,17 +68,16 @@ const products = [
 ];
 
 export default async function Home() {
-  const posts = await getPost()
-  console.log({posts})
+
   return (
       <Container>
         <div className="space-y-10 pb-10">
           <div className="relative isolate px-6 pt-14 lg:px-8">
-            <div className="mx-auto max-w-2xl py-32 sm:py-48 lg:py-56">
+            <div className="mx-auto max-w-2xl py-32 sm:py-42 lg:py-48">
               <div className="hidden sm:mb-8 sm:flex sm:justify-center">
               </div>
               <div className="text-center">
-                <h1 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-gray-100 sm:text-6xl">Create, Explore, Rent Prompts</h1>
+                <h1 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-gray-100 sm:text-6xl">Create, Explore, Sell <br/> Rent Prompts</h1>
                 <p className="mt-6 text-lg leading-8   text-gray-700 dark:text-gray-300">Announcing our next place of renting</p>
                 <div className="mt-10 flex items-center justify-center gap-x-6">
                   <Button size="lg" className=" py-6 text-xl">
@@ -112,7 +99,11 @@ export default async function Home() {
           <div className="flex flex-col gap-y-8 px-4 sm:px-6 lg:px-8">
             <h1 className="text-2xl">Popular Products</h1>
             <ProductList items={products} />
-
+            <ProductReel
+            query={{ sort: 'desc', limit: 4 }}
+            href='/products?sort=recent'
+            title='Brand new'
+            />
           </div> 
         </div>
       </Container>
