@@ -64,7 +64,7 @@ const Video = () => {
                 icon={VideoIcon}
                 iconColor="text-yellow-500"
             />
-            <div className="h-screen">
+            <div className="h-[3000px]">
               <iframe src="https://guoyww-animatediff.hf.space/?__theme=dark" className="container h-full space-iframe flex-grow overflow-hidden px-8 outline-none bg-transparent" scrolling="no">
               </iframe>
             </div>  

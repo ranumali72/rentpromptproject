@@ -1,0 +1,48 @@
+
+import Cart from "./Cart";
+import UserAccountNav from './UserAccountNav'
+import { getServerSideUser } from "@/lib/payload-utils";
+import { cookies } from "next/headers"
+import { Button, buttonVariants } from "@/components/ui/button";
+import Link from "next/link";
+
+const NavIteams =async () => {
+    const nextCookies = cookies()
+    const { user } = await getServerSideUser(nextCookies)  
+    
+    return (
+        <div className="flex space-x-2 items-center">
+            {user ? null : (
+              <Link
+                href='/sign-in'
+                className={buttonVariants({
+                  variant: 'ghost',
+                })}>
+                <p className="text-base">Login</p>
+              </Link>
+            )}
+
+            {user ? null : (
+              <Link
+                href='/sell'
+                className={buttonVariants({
+                  variant: 'default',
+                })}>
+                <p className="text-base">Sell</p>
+              </Link>
+            )} 
+            {user ? (<UserAccountNav user={user} />): (
+             null )}    
+            {/* <Link href="/profile">
+              <Avatar>
+                <AvatarImage src="https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain" />
+                <AvatarFallback>CN</AvatarFallback>
+              </Avatar>
+            </Link> */}
+            {user ? <Cart/>: null}  
+            
+          </div>
+    )
+  }
+  
+  export default NavIteams

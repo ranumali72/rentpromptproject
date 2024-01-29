@@ -1,4 +1,3 @@
-"use client"
 
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
@@ -6,8 +5,10 @@ import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
-
+import MainMenu from "@/components/MainMenu";
+import Providers from "@/components/Providers";
 const cabin = Cabin({ subsets: ['latin'] })
+import { Toaster } from "sonner";
 
 // export const metadata: Metadata = {
 //   title: 'RentPrompts',
@@ -22,10 +23,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={cabin.className}>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <Header/>
-          {children}
-        </ThemeProvider>
+        <Providers>
+            <Header/>
+            <MainMenu/>
+            {children}  
+        </Providers>
+        <Toaster position="top-center" richColors />
       </body>
     </html>
   )

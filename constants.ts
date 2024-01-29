@@ -77,3 +77,70 @@ export const spaces = [
       href: '/generate/chatgpt',
     },
   ];
+
+
+export const PRODUCT_CATEGORIES = [
+    {
+      label: 'All',
+      value: 'all' as const,
+      featured: [
+        {
+          name: 'Editor picks',
+          href: `#`,
+          imageSrc: '/img/1.png',
+        },
+        {
+          name: 'New Arrivals',
+          href: '/products?category=ui_kits&sort=desc',
+          imageSrc: '/img/2.png',
+        },
+        {
+          name: 'Bestsellers',
+          href: '#',
+          imageSrc: '/img/3.png',
+        },
+      ],
+    },
+    {
+      label: 'GPT',
+      value: 'gpt' as const,
+      featured: [
+        {
+          name: 'Favorite Picks',
+          href: `#`,
+          imageSrc: '/img/5.png',
+        },
+        {
+          name: 'New Arrivals',
+          href: '/products?category=icons&sort=desc',
+          imageSrc: '/img/4.png',
+        },
+        {
+          name: 'Bestselling',
+          href: '#',
+          imageSrc: '/img/3.png',
+        },
+      ],
+    },
+    {
+      label: 'Image',
+      value: 'image' as const,
+      featured: [
+        {
+          name: 'Favorite Picks',
+          href: `#`,
+          imageSrc: '/img/1.png',
+        },
+        {
+          name: 'New Arrivals',
+          href: '/products?category=icons&sort=desc',
+          imageSrc: '/img/3.png',
+        },
+        {
+          name: 'Bestselling',
+          href: '#',
+          imageSrc: '/img/6.png',
+        },
+      ],
+    },
+  ]  
