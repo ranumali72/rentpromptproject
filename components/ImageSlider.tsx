@@ -13,9 +13,10 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 interface ImageSliderProps {
   urls: string[]
   price?: number
+  label?: any
 }
 
-const ImageSlider = ({ urls, price }: ImageSliderProps) => {
+const ImageSlider = ({ urls, price, label}: ImageSliderProps) => {
   const [swiper, setSwiper] = useState<null | SwiperType>(
     null
   )
@@ -42,6 +43,9 @@ const ImageSlider = ({ urls, price }: ImageSliderProps) => {
 
   return (
     <div className='group relative bg-zinc-100 aspect-square overflow-hidden rounded-md'>
+      <p className='absolute top-0 left-0n w-auto px-2  z-20  text-sm bg-gray-100 text-gray-500'>
+          {label}
+      </p>
       <p className='absolute bottom-0 w-auto px-2 z-20 text-md bg-primary text-primary-foreground'>  
         {price && formatPrice(price)}
       </p>

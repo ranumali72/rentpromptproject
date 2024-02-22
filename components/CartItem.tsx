@@ -1,7 +1,7 @@
 import { PRODUCT_CATEGORIES } from '@/constants'
-import { useCart } from '@/hooks/use-cart'
+import { useCart } from '@/app/hooks/use-cart'
 import { formatPrice } from '@/lib/utils'
-import { Product } from '@/payload-types'
+import { Product } from '@/server/payload-types'
 import { ImageIcon, X } from 'lucide-react'
 import Image from 'next/image'
 

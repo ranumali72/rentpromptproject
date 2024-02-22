@@ -8,14 +8,7 @@ import { PRODUCT_CATEGORIES } from '@/constants'
 import { useOnClickOutside } from '@/app/hooks/use-onclick-out';
 import { useEffect, useRef, useState } from 'react'
 import MenuItem from './MenuItem'
-// import { Icons } from './Icons'
-// import NavItems from './NavItems'
-// import { buttonVariants } from './ui/button'
-// import Cart from './Cart'
-// import { getServerSideUser } from '@/lib/payload-utils'
-// import { cookies } from 'next/headers'
-// import UserAccountNav from './UserAccountNav'
-// import MobileNav from './MobileNav'
+
 const MainMenu = () => {
     const [activeIndex, setActiveIndex] = useState<
       null | number

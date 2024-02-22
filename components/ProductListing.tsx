@@ -50,10 +50,8 @@ interface ProductListingProps {
           )}
           href={`/product/${product.id}`}>
           <div className='flex flex-col p-2 w-full'>
-            <p className='absolute top-2 left-2 w-auto px-2  z-20  text-sm bg-gray-100 text-gray-500'>
-              {label}
-            </p>
-            <ImageSlider urls={validUrls} price={product.price}/> 
+            
+            <ImageSlider urls={validUrls} price={product.price} label={label}/> 
             
             <h3 className='mt-4 px-2 font-medium text-sm text-gray-700'>
               {product.name}
