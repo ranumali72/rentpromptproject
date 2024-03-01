@@ -9,6 +9,7 @@ import MainMenu from "@/components/MainMenu";
 import Providers from "@/components/Providers";
 const cabin = Cabin({ subsets: ['latin'] })
 import { Toaster } from "sonner";
+import Footer from "@/components/Footer";
 
 // export const metadata: Metadata = {
 //   title: 'RentPrompts',
@@ -26,7 +27,8 @@ export default function RootLayout({
         <Providers>
             <Header/>
             <MainMenu/>
-            {children}  
+            {children}
+            <Footer/>  
         </Providers>
         <Toaster position="top-center" richColors />
       </body>

@@ -8,6 +8,12 @@ import { cn, formatPrice } from '@/lib/utils'
 import { PRODUCT_CATEGORIES } from '@/constants'
 import ImageSlider from './ImageSlider'
 
+import {
+  GlowingStarsBackgroundCard,
+  GlowingStarsDescription,
+  GlowingStarsTitle,
+} from "./ui/glowing-stars";
+
 interface ProductListingProps {
     product: Product | null
     index: number
@@ -41,29 +47,34 @@ interface ProductListingProps {
   
     if (isVisible && product) {
       return (
+        <GlowingStarsBackgroundCard>
         <Link
           className={cn(
-            'invisible h-full w-full cursor-pointer bg-card rounded-md group/main',
+            'invisible h-full w-full cursor-pointer rounded-t-lg group/main',
             {
               'visible animate-in fade-in-5': isVisible,
             }
           )}
           href={`/product/${product.id}`}>
-          <div className='flex flex-col p-2 w-full'>
-            <p className='absolute top-2 left-2 w-auto px-2  z-20  text-sm bg-gray-100 text-gray-500'>
+          
+            <ImageSlider urls={validUrls} /> 
+            <div className='flex w-full rounded-b-lg justify-between items-end bg-primary'>
+              <p className=' w-auto px-2 rounded-tr-[8px] z-20 text-md bg-pink-500 text-primary-foreground'>
               {label}
+              </p>
+              <p className=' w-auto px-2 rounded-br-lg text-md bg-primary text-primary-foreground'>  
+              {product.price && formatPrice(product.price)}
             </p>
-            <ImageSlider urls={validUrls} price={product.price}/> 
-            
-            <h3 className='mt-4 px-2 font-medium text-sm text-gray-700'>
+            </div>
+            <h3 className='mt-1 font-medium text-md'>
               {product.name}
             </h3>
-            <h3 className='mt-1 px-2 font-medium text-sm text-gray-700'>
+            <h3 className='mt-1 font-medium text-sm'>
               {product.description}
-            </h3>
+            </h3> 
            
-          </div>
         </Link>
+        </GlowingStarsBackgroundCard>
       )
     }
   }

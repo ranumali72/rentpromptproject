@@ -79,7 +79,32 @@ export const spaces = [
   ];
 
 
-export const PRODUCT_CATEGORIES = [
+export const Product_Type = [
+    {
+      label: '3D',
+      value: '3D' as const,
+      
+    },
+    {
+      label: 'GPT',
+      value: 'gpt' as const,
+      
+    },
+    {
+      label: 'Image',
+      value: 'image' as const,
+    },
+    {
+      label: 'Music',
+      value: 'music' as const,
+    },
+    {
+      label: 'Video',
+      value: 'video' as const,
+    },
+  ]  
+
+  export const PRODUCT_CATEGORIES = [
     {
       label: 'All',
       value: 'all' as const,

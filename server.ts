@@ -4,7 +4,7 @@ import { nextApp, nextHandler } from './server/next-utils'
 import * as trpcExpress from '@trpc/server/adapters/express'
 import { appRouter } from './trpc'
 import { inferAsyncReturnType } from '@trpc/server'
-//import { stripeWebhookHandler } from './webhooks'
+import { stripeWebhookHandler } from './webhooks'
 import bodyParser from 'body-parser'
 import { IncomingMessage } from 'http'
 import nextBuild from 'next/dist/build'
@@ -38,11 +38,11 @@ const start = async () => {
     },
   })
 
-  // app.post(
-  //   '/api/webhooks/stripe',
-  //   webhookMiddleware,
-  //   stripeWebhookHandler
-  // )
+  app.post(
+    '/api/webhooks/stripe',
+    webhookMiddleware,
+    stripeWebhookHandler
+  )
 
   const payload = await getPayloadClient({
     initOptions: {
