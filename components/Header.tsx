@@ -43,7 +43,7 @@ const Header = () => {
               </SheetContent>
             </Sheet>
             <Link href="/" className="flex ml-4 lg:ml-0">
-              <Icons.logo className='h-8 w-auto dark:fill-gray-200  fill-gray-800' />
+              <Icons.logo className='h-8 w-auto fill-primary' />
               <h1 className="text-xl ml-2 italic font-semibold  hidden md:block" >RENTPROMPTS</h1>
             </Link>
           </div>

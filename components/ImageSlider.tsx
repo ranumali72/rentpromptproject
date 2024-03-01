@@ -42,7 +42,7 @@ const ImageSlider = ({ urls, price, label}: ImageSliderProps) => {
   const inactiveStyles = 'hidden text-gray-400'
 
   return (
-    <div className='group relative bg-zinc-100 aspect-square overflow-hidden rounded-md'>
+    <div className='group relative bg-zinc-100 aspect-square overflow-hidden rounded-t-lg'>
       <p className='absolute top-0 left-0n w-auto px-2  z-20  text-sm bg-gray-100 text-gray-500'>
           {label}
       </p>

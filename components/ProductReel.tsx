@@ -5,6 +5,7 @@ import { Product } from '@/server/payload-types'
 import { trpc } from '@/trpc/client'
 import Link from 'next/link'
 import ProductListing from './ProductListing'
+import { BackgroundGradient } from './ui/background-gradient'
 
 interface ProductReelProps {
   title: string
@@ -43,11 +44,11 @@ const ProductReel = (props: ProductReelProps) => {
   }
 
   return (
-    <section className='py-12'>
+    <section className='py-8'>
       <div className='md:flex md:items-center md:justify-between mb-4'>
-        <div className='max-w-2xl px-4 lg:max-w-4xl lg:px-0'>
+        <div className='max-w-2xl lg:max-w-4xl lg:px-0'>
           {title ? (
-            <h1 className='text-2xl font-bold text-gray-900 sm:text-3xl'>
+            <h1 className='text-2xl font-bold sm:text-3xl'>
               {title}
             </h1>
           ) : null}
@@ -61,7 +62,7 @@ const ProductReel = (props: ProductReelProps) => {
         {href ? (
           <Link
             href={href}
-            className='hidden text-sm font-medium text-blue-600 hover:text-blue-500 md:block'>
+            className='hidden text-sm font-medium text-primary-muted hover:text-blue-500 md:block'>
             Shop the collection{' '}
             <span aria-hidden='true'>&rarr;</span>
           </Link>
