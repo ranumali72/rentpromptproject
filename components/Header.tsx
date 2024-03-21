@@ -11,9 +11,10 @@ import NavIteams from "./NavItems";
 const Header = () => {
   
   return (
-    <header className="sm:flex sm:justify-between pt-2 px-4 z-10 border-b">
+    <header className="sm:flex sm:justify-between pt-1 px-4 z-20 border-b border-b-mut mt-14 
+     ">
       <Container>
-        <div className="relative px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between w-full">
+        <div className=" px-4 sm:px-6 lg:px-8 flex h-16 z-20 items-center justify-between w-full fixed top-0 left-0 right-0 bg-white/10 p-2 backdrop-blur-xl dark:bg-[#0b14374d]">
           <div className="flex items-center">
             <Sheet>
               <SheetTrigger>
@@ -35,7 +36,7 @@ const Header = () => {
                     </Link>
                     <Link
                       href="/"
-                      className="block px-2 py-1 text-lg"
+                      className="block px-2 py-1 text-lg "
                     >
                       Rent
                     </Link>
