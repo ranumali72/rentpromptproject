@@ -1,43 +1,55 @@
-import { Metadata } from "next"
-import Image from "next/image"
+import { Metadata } from "next";
+import Image from "next/image";
 import { PlusCircleIcon } from "lucide-react";
 
 import Link from "next/link";
-import { Button } from "@/components/ui/button"
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
-import { Separator } from "@/components/ui/separator"
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs"
+import { Button } from "@/components/ui/button";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { UserProduct } from "@/components/UserProduct";
-import { SpaceEmptyPlaceholder } from "@/components/CreateSpace"
+import { SpaceEmptyPlaceholder } from "@/components/CreateSpace";
 import ProfileSidebar from "@/components/ProfileSidebar";
-import { YourProduct, madeForSpaces} from "../data/spaces"
+import { YourProduct, madeForSpaces } from "../data/spaces";
 import { spacelists } from "../data/spacelists";
+import UserProfile from "@/components/ui/userprofile/userprofile";
+import GeneralInfo from "@/components/ui/userprofile/generalinfo";
+import AllProject from "@/components/ui/userprofile/allproject";
+
 
 export const metadata: Metadata = {
   title: "Profile",
   description: "using the components.",
-}
+};
 
 export default function ProfilePage() {
   return (
     <>
-      <div className="px-4 ">
+      {/* <div className="px-4 ">
         PROFILE
-      </div>
-      <div className="hidden md:block">
+      </div> */}
+      <div className="block md:block">
         <div className="border-t">
           <div className="bg-background">
             <div className="grid lg:grid-cols-5">
-              <ProfileSidebar playlists={spacelists} className="hidden lg:block" />
+              <ProfileSidebar
+                playlists={spacelists}
+                className="lg:block"
+              />
               <div className="col-span-3 lg:col-span-4 lg:border-l">
                 <div className="h-full px-4 py-6 lg:px-8">
-                  <Tabs defaultValue="Product" className="h-full space-y-6">
+
+                  {/* userprofile */}
+                  <UserProfile />
+
+                  {/* General Information */}
+                  <GeneralInfo />
+
+                  {/* all project details */}
+                  <AllProject />
+
+                  {/* <Tabs defaultValue="Product" className="h-full space-y-6">
                     <div className="space-between flex items-center">
                       <TabsList>
                         <TabsTrigger value="Product" className="relative">
@@ -133,7 +145,7 @@ export default function ProfilePage() {
                       <Separator className="my-4" /> 
                       <SpaceEmptyPlaceholder />
                     </TabsContent>
-                  </Tabs>
+                  </Tabs> */}
                 </div>
               </div>
             </div>
@@ -141,5 +153,5 @@ export default function ProfilePage() {
         </div>
       </div>
     </>
-  )
+  );
 }

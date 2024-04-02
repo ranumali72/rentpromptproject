@@ -67,7 +67,7 @@ const Header = () => {
             </Link>
           </div>
           <div className="flex items-center">
-            <SearchBar mainheader />
+            <SearchBar mainheader  />
             <nav className="mx-2 items-center space-x-2 lg:space-x-4 hidden lg:block">
               <Button variant="ghost">
                 <Link
