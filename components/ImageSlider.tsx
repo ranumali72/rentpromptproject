@@ -43,7 +43,7 @@ const ImageSlider = ({ urls, price, label}: ImageSliderProps) => {
 
   return (
     <div className='group relative bg-zinc-100 aspect-square overflow-hidden rounded-t-lg'>
-      <p className='absolute top-0 left-0n w-auto px-2  z-20  text-sm bg-gray-100 text-gray-500'>
+      <p className='absolute top-0 left-0 w-auto px-2 z-20 text-xl bg-gray-100 text-gray-500'>
           {label}
       </p>
       <p className='absolute bottom-0 w-auto px-2 z-20 text-md bg-primary text-primary-foreground'>  

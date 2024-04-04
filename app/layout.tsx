@@ -26,7 +26,7 @@ export default function RootLayout({
       <body className={cabin.className}>
         <Providers>
             <Header/>
-            <MainMenu/>
+            <MainMenu sidebarnav={false}/>
             {children}
             <Footer/>  
         </Providers>

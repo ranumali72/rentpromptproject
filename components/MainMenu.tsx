@@ -9,7 +9,10 @@ import { useOnClickOutside } from '@/app/hooks/use-onclick-out';
 import { useEffect, useRef, useState } from 'react'
 import MenuItem from './MenuItem'
 
-const MainMenu = () => {
+interface MenuItemProps {
+  sidebarnav: boolean;
+}
+const MainMenu = ({ sidebarnav }: MenuItemProps) => {
     const [activeIndex, setActiveIndex] = useState<
       null | number
     >(null)
@@ -35,8 +38,15 @@ const MainMenu = () => {
     useOnClickOutside(navRef, () => setActiveIndex(null))
   
     return (
-    <div className="relative px-6 sm:px-12 py-1 flex items-center justify-between w-full">
-      <div className='flex gap-4 h-full' ref={navRef}>
+    <div  className={`font-bold ${
+      sidebarnav 
+        ? "block relative w-full"
+        : "relative px-6 sm:px-12 py-1 flex items-center hidden md:block justify-between w-full"
+    }`}>
+       <div
+        className={`${sidebarnav  ? "block h-full" : "flex gap-4 h-full"}`}
+        ref={navRef}
+      >
         {PRODUCT_CATEGORIES.map((category, i) => {
           const handleOpen = () => {
             if (activeIndex === i) {
@@ -54,6 +64,7 @@ const MainMenu = () => {
             <MenuItem
               category={category}
               close={close}
+              sidebarnav={true}
               handleOpen={handleOpen}
               isOpen={isOpen}
               key={category.value}
