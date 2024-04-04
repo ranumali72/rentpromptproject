@@ -15,7 +15,7 @@ const SearchBar = ({ mainheader }: MenuItemProps) => {
           <input
             type="search"
             id="default-search"
-            className="block w-full py-2 px-7 text-sm text-white bg-transparent focus:outline-none"
+            className="block w-full py-2 px-9 text-sm text-white bg-transparent focus:outline-none"
             placeholder="Search..."
           />
 

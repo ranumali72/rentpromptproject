@@ -32,7 +32,6 @@ import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import { CustomTools } from "@/components/ui/custTool";
 import JoinOurCommunity from "@/components/ui/ourcommunity";
 
-
 const products = [
   {
     id: "1",
@@ -94,33 +93,40 @@ const products = [
 
 export default async function Home() {
   return (
-      <Container>
-        <div className="space-y-10 pb-4">
-          <div className="relative isolate px-6 lg:px-2">
-          <GlowingStarsBackground className="absolute -z-10 inset-x-0 top-[calc(100%-42rem)] lg-top-[calc(100%-32rem)]"/>
-          
-            <div className="mx-14 sm:max-w-2xl md:max-w-full lg:max-w-full my-32 sm:my-0 gap-10 ">
-              <div className="hidden sm:mb-8 sm:flex sm:justify-center">
-              </div>
-              <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
-                <div>
-                <h1 className="text-4xl font-bold tracking-tight justify text-primary sm:text-6xl">Create, Explore, Sell <br/> Rent Prompts</h1>
-                <p className="mt-6 text-lg leading-8 text-gray-300 dark:text-gray-300">Announcing our next place of renting</p>
+    <Container>
+      <div className="space-y-10 pb-4">
+        <div className="relative isolate px-6 lg:px-2">
+          <GlowingStarsBackground className="absolute -z-10 inset-x-0 top-[calc(100%-42rem)] lg-top-[calc(100%-32rem)]" />
+
+          <div className="mx-14 sm:max-w-2xl md:max-w-full lg:max-w-full my-32 sm:my-0 gap-10 ">
+            <div className="hidden sm:mb-8 sm:flex sm:justify-center"></div>
+            <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
+              <div>
+                <h1 className="text-4xl font-bold tracking-tight justify text-primary sm:text-6xl">
+                  Create, Explore, Sell <br /> Rent Prompts
+                </h1>
+                <p className="mt-6 text-lg leading-8 text-gray-300 dark:text-gray-300">
+                  Announcing our next place of renting
+                </p>
                 <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
-                  <Button size="lg" className=" py-6 text-xl lg:mr-6 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
-                    <Link href="/sign-in">
-                    Get started
-                    </Link>
+                  <Button
+                    size="lg"
+                    className=" py-6 text-xl lg:mr-6 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
+                  >
+                    <Link href="/sign-in">Get started</Link>
                   </Button>
                   <Link href="/sell">
-                  <Button variant="outline" size="lg" className=" py-6 text-xl transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
-                    Learn more <span aria-hidden="true">→</span>
-                  </Button>
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      className=" py-6 text-xl transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
+                    >
+                      Learn more <span aria-hidden="true">→</span>
+                    </Button>
                   </Link>
-    
                 </div>
-                </div>
-                <LayoutGridDemo />
+              </div>
+              <LayoutGridDemo />
             </div>
           </div>
           <Illustration mouseEnter={false} />
@@ -153,28 +159,26 @@ export default async function Home() {
             href="/products?sort=recent"
             title="Trending Products"
           />
-            <ProductReel
-            query={{ sort: 'desc', limit: 5 }}
-            href='/products?sort=recent'
-            title='Popular Products'
-            />
-          </div>
-          <div>
-            <ParallaxScroll images={images}/>
-          </div>
-
+          <ProductReel
+            query={{ sort: "desc", limit: 5 }}
+            href="/products?sort=recent"
+            title="Popular Products"
+          />
         </div>
-        {/* who we are section 
+        <div>
+          <h1 className="text-2xl font-bold sm:text-3xl px-8 py-8">
+            Top Generations
+          </h1>
+          <ParallaxScroll images={images} />
+        </div>
+      </div>
+      {/* who we are section 
           <WhoWeAre />
          who we are section */}
 
-        {/* join our community section 
+      {/* join our community section 
         <JoinOurCommunity/>
          join our community section */}
-
-
-        
-      
     </Container>
   );
 }
