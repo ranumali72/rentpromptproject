@@ -14,9 +14,8 @@ const Header = () => {
     <header className="sm:flex sm:justify-between pt-1 px-4 z-20 border-b border-b-mut mt-14 
      ">
       <Container>
-        <div className=" px-4 sm:px-6 lg:px-8 flex h-16 z-20 items-center justify-between w-full fixed top-0 left-0 right-0 bg-white/10 p-2 backdrop-blur-xl dark:bg-[#0b14374d]">
-        <div className="flex items-center ">
-
+        <div className=" px-4 sm:px-6 lg:px-8 flex h-16 z-20 items-center justify-between w-full fixed top-0 left-0 right-0 bg-black/[0.4] p-2 backdrop-blur-md dark:bg-black/[0.6]">
+          <div className="flex items-center">
             <Sheet>
               <SheetTrigger>
                 <Menu className="h-6 lg:hidden w-6" />

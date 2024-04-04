@@ -4,11 +4,31 @@ export const MAX_FREE_COUNTS = 5;
 
 export const tools = [
   {
-    label: '3D Generation',
-    icon: Box,
-    href: '/generate/shape',
-    color: "text-violet-500",
-    bgColor: "bg-violet-500/10",
+    label: 'Text Generation',
+    icon: MessageSquare,
+    color: "text-yellow-500",
+    bgColor: "bg-yellow-500/10",
+    href: '/generate/chatgpt',
+    // disc: 'Crafting narratives and ideas through the power of words.'
+
+  },
+  {
+    label: 'Image Generation',
+    icon: ImageIcon,
+    color: "text-red-500",
+    bgColor: "bg-red-500/10",
+    href: '/generate/imgen',
+    // disc: 'Transforming thoughts into visual masterpieces.'
+
+  },
+  {
+    label: 'Video Generation',
+    icon: VideoIcon,
+    color: "text-indigo-500",
+    bgColor: "bg-indigo-500/10",
+    href: '/generate/animatediff',
+    // disc: 'Bringing stories to life through cinematic sorcery.'
+
   },
   {
     label: 'Music Generation',
@@ -16,44 +36,27 @@ export const tools = [
     href: '/generate/musicgen',
     color: "text-emerald-500",
     bgColor: "bg-emerald-500/10",
+    // disc: 'Composing symphonies from the whispers of inspiration.'
+
   },
   {
-    label: 'Image Generation',
-    icon: ImageIcon,
-    color: "text-pink-700",
-    bgColor: "bg-pink-700/10",
-    href: '/generate/imgen',
-  },
-  {
-    label: 'Video Generation',
-    icon: VideoIcon,
-    color: "text-orange-700",
-    bgColor: "bg-orange-700/10",
-    href: '/generate/animatediff',
-  },
-  {
-    label: 'Chat Bots',
-    icon: MessageSquare,
-    color: "text-green-700",
-    bgColor: "bg-green-700/10",
-    href: '/generate/chatgpt',
+    label: '3D Generation',
+    icon: Box,
+    href: '/generate/shape',
+    color: "text-violet-500",
+    bgColor: "bg-violet-500/10",
+    // disc: 'Shaping worlds with the magic of polygons and pixels.'
   },
 ];
 
 export const spaces = [
     {
-      label: '3D Generation',
-      icon: Box,
-      href: '/generate/shape',
-      color: "text-violet-500",
-      bgColor: "bg-violet-500/10",
-    },
-    {
-      label: 'Music Generation',
-      icon: Music,
-      href: '/generate/musicgen',
-      color: "text-emerald-500",
-      bgColor: "bg-emerald-500/10",
+      label: 'Text Generation',
+      icon: MessageSquare,
+      color: "text-green-700",
+      bgColor: "bg-green-700/10",
+      href: '/generate/chatgpt',
+      // disc: 'Crafting narratives and ideas through the power of words.'
     },
     {
       label: 'Image Generation',
@@ -61,6 +64,8 @@ export const spaces = [
       color: "text-pink-700",
       bgColor: "bg-pink-700/10",
       href: '/generate/imgen',
+      // disc: 'Crafting narratives and ideas through the power of words.'
+
     },
     {
       label: 'Video Generation',
@@ -68,13 +73,26 @@ export const spaces = [
       color: "text-orange-700",
       bgColor: "bg-orange-700/10",
       href: '/generate/animatediff',
+      // disc: 'Crafting narratives and ideas through the power of words.'
+
     },
     {
-      label: 'Chat Bots',
-      icon: MessageSquare,
-      color: "text-green-700",
-      bgColor: "bg-green-700/10",
-      href: '/generate/chatgpt',
+      label: 'Music Generation',
+      icon: Music,
+      href: '/generate/musicgen',
+      color: "text-emerald-500",
+      bgColor: "bg-emerald-500/10",
+      // disc: 'Crafting narratives and ideas through the power of words.'
+
+    },
+    {
+      label: '3D Generation',
+      icon: Box,
+      href: '/generate/shape',
+      color: "text-violet-500",
+      bgColor: "bg-violet-500/10",
+      // disc: 'Crafting narratives and ideas through the power of words.'
+
     },
   ];
 

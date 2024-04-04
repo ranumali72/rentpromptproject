@@ -13,6 +13,8 @@ import {
 import { useState } from "react";
 import { ParallaxScroll } from "@/components/ui/parallax-scroll";
 import CarouselCard from "@/components/ui/carouselcard";
+import { LayoutGrid } from "@/components/ui/layoutgrid";
+import { LayoutGridDemo } from "@/components/ui/layoutgridelem";
 
 const images = [
   "/img/1.png",
@@ -94,17 +96,18 @@ export default async function Home() {
   return (
       <Container>
         <div className="space-y-10 pb-4">
-          <div className="relative isolate px-6 pt-7 lg:px-8">
+          <div className="relative isolate px-6 lg:px-2">
           <GlowingStarsBackground className="absolute -z-10 inset-x-0 top-[calc(100%-42rem)] lg-top-[calc(100%-32rem)]"/>
-          <CarouselCard/>
-            <div className="mx-auto max-w-2xl my-32 sm:my-40 lg:my-44 ">
+          
+            <div className="mx-14 sm:max-w-2xl md:max-w-full lg:max-w-full my-32 sm:my-0 gap-10 ">
               <div className="hidden sm:mb-8 sm:flex sm:justify-center">
               </div>
-              <div className="text-center">
-                <h1 className="text-4xl font-bold tracking-tight text-primary sm:text-6xl">Create, Explore, Sell <br/> Rent Prompts</h1>
+              <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
+                <div>
+                <h1 className="text-4xl font-bold tracking-tight justify text-primary sm:text-6xl">Create, Explore, Sell <br/> Rent Prompts</h1>
                 <p className="mt-6 text-lg leading-8 text-gray-300 dark:text-gray-300">Announcing our next place of renting</p>
-                <div className="mt-10 flex items-center justify-center gap-x-6">
-                  <Button size="lg" className=" py-6 text-xl transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
+                <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
+                  <Button size="lg" className=" py-6 text-xl lg:mr-6 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
                     <Link href="/sign-in">
                     Get started
                     </Link>
@@ -113,8 +116,11 @@ export default async function Home() {
                   <Button variant="outline" size="lg" className=" py-6 text-xl transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
                     Learn more <span aria-hidden="true">→</span>
                   </Button>
-                </Link>
-              </div>
+                  </Link>
+    
+                </div>
+                </div>
+                <LayoutGridDemo />
             </div>
           </div>
           <Illustration mouseEnter={false} />
