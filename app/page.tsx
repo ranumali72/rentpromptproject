@@ -1,16 +1,20 @@
-
 import Container from "@/components/ui/container";
-import Image from 'next/image'
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import ProductList from "@/components/ProductList";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import Header from "@/components/Header";
 import ProductReel from "@/components/ProductReel";
 import Link from "next/link";
-import { GlowingStarsBackground, Illustration } from "@/components/ui/glowing-stars";
+import {
+  GlowingStarsBackground,
+  Illustration,
+} from "@/components/ui/glowing-stars";
 import { useState } from "react";
 import { ParallaxScroll } from "@/components/ui/parallax-scroll";
 import CarouselCard from "@/components/ui/carouselcard";
+import { LayoutGrid } from "@/components/ui/layoutgrid";
+import { LayoutGridDemo } from "@/components/ui/layoutgridelem";
 
 const images = [
   "/img/1.png",
@@ -22,6 +26,12 @@ const images = [
   "/img/7.png",
   "/img/8.png",
 ];
+
+import WhoWeAre from "../components/ui/whoweare";
+import MaxWidthWrapper from "@/components/MaxWidthWrapper";
+import { CustomTools } from "@/components/ui/custTool";
+import JoinOurCommunity from "@/components/ui/ourcommunity";
+
 
 const products = [
   {
@@ -83,21 +93,21 @@ const products = [
 ];
 
 export default async function Home() {
- 
   return (
       <Container>
         <div className="space-y-10 pb-4">
-          <div className="relative isolate px-6 pt-7 lg:px-8">
+          <div className="relative isolate px-6 lg:px-2">
           <GlowingStarsBackground className="absolute -z-10 inset-x-0 top-[calc(100%-42rem)] lg-top-[calc(100%-32rem)]"/>
-          <CarouselCard/>
-            <div className="mx-auto max-w-2xl my-32 sm:my-40 lg:my-44 ">
+          
+            <div className="mx-14 sm:max-w-2xl md:max-w-full lg:max-w-full my-32 sm:my-0 gap-10 ">
               <div className="hidden sm:mb-8 sm:flex sm:justify-center">
               </div>
-              <div className="text-center">
-                <h1 className="text-4xl font-bold tracking-tight text-primary sm:text-6xl">Create, Explore, Sell <br/> Rent Prompts</h1>
+              <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
+                <div>
+                <h1 className="text-4xl font-bold tracking-tight justify text-primary sm:text-6xl">Create, Explore, Sell <br/> Rent Prompts</h1>
                 <p className="mt-6 text-lg leading-8 text-gray-300 dark:text-gray-300">Announcing our next place of renting</p>
-                <div className="mt-10 flex items-center justify-center gap-x-6">
-                  <Button size="lg" className=" py-6 text-xl transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
+                <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
+                  <Button size="lg" className=" py-6 text-xl lg:mr-6 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
                     <Link href="/sign-in">
                     Get started
                     </Link>
@@ -109,32 +119,40 @@ export default async function Home() {
                   </Link>
     
                 </div>
-                
-              </div>
-            </div>
-            <Illustration mouseEnter={false}/>
-            
-            <div className="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]" aria-hidden="true">
-              <div className="relative left-[calc(50%+3rem)] aspect-[1155/678] w-[40.125rem] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%+36rem)] sm:w-[72.1875rem]"></div>
-            </div>
-            <div className="absolute inset-x-0 top-[40px] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]" aria-hidden="true">
-              <div className="relative left-[0] aspect-[1155/678] w-[40px] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[0] sm:w-[100.1875rem]"></div>
+                </div>
+                <LayoutGridDemo />
             </div>
           </div>
-          <div className="flex flex-col gap-y-6 px-4 sm:px-6 lg:px-8">
-            {/* <h1 className="text-2xl">Popular Products</h1>
+          <Illustration mouseEnter={false} />
+          <div
+            className="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]"
+            aria-hidden="true"
+          >
+            <div className="relative left-[calc(50%+3rem)] aspect-[1155/678] w-[40.125rem] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%+36rem)] sm:w-[72.1875rem]"></div>
+          </div>
+          <div
+            className="absolute inset-x-0 top-[40px] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]"
+            aria-hidden="true"
+          >
+            <div className="relative left-[0] aspect-[1155/678] w-[40px] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[0] sm:w-[100.1875rem]"></div>
+          </div>
+        </div>
+        <div className="relative top-[-160px]">
+          <CustomTools />
+        </div>
+        <div className="flex flex-col gap-y-6 px-4 sm:px-6 lg:px-8">
+          {/* <h1 className="text-2xl">Popular Products</h1>
             <ProductList items={products} /> */}
-            <ProductReel
-            query={{ sort: 'desc', limit: 5 }}
-            href='/products?sort=recent'
-            title='Brand new'
-            />
-            <ProductReel
-            query={{ sort: 'desc', limit: 5 }}
-            href='/products?sort=recent'
-            title='Trending Products'
-            />
-
+          <ProductReel
+            query={{ sort: "desc", limit: 5 }}
+            href="/products?sort=recent"
+            title="Brand new"
+          />
+          <ProductReel
+            query={{ sort: "desc", limit: 5 }}
+            href="/products?sort=recent"
+            title="Trending Products"
+          />
             <ProductReel
             query={{ sort: 'desc', limit: 5 }}
             href='/products?sort=recent'
@@ -144,8 +162,19 @@ export default async function Home() {
           <div>
             <ParallaxScroll images={images}/>
           </div>
+
         </div>
-      </Container>
-    
-  )
+        {/* who we are section 
+          <WhoWeAre />
+         who we are section */}
+
+        {/* join our community section 
+        <JoinOurCommunity/>
+         join our community section */}
+
+
+        
+      
+    </Container>
+  );
 }
