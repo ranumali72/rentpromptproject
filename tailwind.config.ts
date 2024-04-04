@@ -111,8 +111,9 @@ module.exports = {
     },
   },
   plugins: [require("tailwindcss-animate"), addVariablesForColors],
-  
-}
+  },
+  },
+};
 
 function addVariablesForColors({ addBase, theme }: any) {
   let allColors = flattenColorPalette(theme("colors"));
@@ -124,4 +125,3 @@ function addVariablesForColors({ addBase, theme }: any) {
     ":root": newVars,
   });
 }
-
