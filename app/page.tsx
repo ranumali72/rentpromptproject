@@ -11,10 +11,25 @@ import {
   Illustration,
 } from "@/components/ui/glowing-stars";
 import { useState } from "react";
+import { ParallaxScroll } from "@/components/ui/parallax-scroll";
+import CarouselCard from "@/components/ui/carouselcard";
+
+const images = [
+  "/img/1.png",
+  "/img/2.png",
+  "/img/3.png",
+  "/img/4.png",
+  "/img/5.png",
+  "/img/6.png",
+  "/img/7.png",
+  "/img/8.png",
+];
+
 import WhoWeAre from "../components/ui/whoweare";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import { CustomTools } from "@/components/ui/custTool";
 import JoinOurCommunity from "@/components/ui/ourcommunity";
+
 
 const products = [
   {
@@ -77,25 +92,25 @@ const products = [
 
 export default async function Home() {
   return (
-    <Container>
-      <div className="space-y-10 pb-4">
-        <div className="relative isolate px-6 pt-14 lg:px-8">
-          <GlowingStarsBackground className="absolute -z-10 inset-x-0 top-[calc(100%-42rem)] lg-top-[calc(100%-32rem)]" />
-          <div className="mx-auto max-w-2xl my-32 sm:my-40 lg:my-44 ">
-            <div className="hidden sm:mb-8 sm:flex sm:justify-center"></div>
-            <div className="text-center">
-              <h1 className="text-4xl font-bold tracking-tight text-primary sm:text-6xl">
-                Create, Explore, Sell <br /> Rent Prompts
-              </h1>
-              <p className="mt-6 text-lg leading-8 text-gray-300 dark:text-gray-300">
-                Announcing our next place of renting
-              </p>
-              <div className="mt-10 flex items-center justify-center gap-x-6">
-                <Button size="lg" className=" py-6 text-xl">
-                  <Link href="/sign-in">Get started</Link>
-                </Button>
-                <Link href="/sell">
-                  <Button variant="outline" size="lg" className=" py-6 text-xl">
+      <Container>
+        <div className="space-y-10 pb-4">
+          <div className="relative isolate px-6 pt-7 lg:px-8">
+          <GlowingStarsBackground className="absolute -z-10 inset-x-0 top-[calc(100%-42rem)] lg-top-[calc(100%-32rem)]"/>
+          <CarouselCard/>
+            <div className="mx-auto max-w-2xl my-32 sm:my-40 lg:my-44 ">
+              <div className="hidden sm:mb-8 sm:flex sm:justify-center">
+              </div>
+              <div className="text-center">
+                <h1 className="text-4xl font-bold tracking-tight text-primary sm:text-6xl">Create, Explore, Sell <br/> Rent Prompts</h1>
+                <p className="mt-6 text-lg leading-8 text-gray-300 dark:text-gray-300">Announcing our next place of renting</p>
+                <div className="mt-10 flex items-center justify-center gap-x-6">
+                  <Button size="lg" className=" py-6 text-xl transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
+                    <Link href="/sign-in">
+                    Get started
+                    </Link>
+                  </Button>
+                  <Link href="/sell">
+                  <Button variant="outline" size="lg" className=" py-6 text-xl transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
                     Learn more <span aria-hidden="true">→</span>
                   </Button>
                 </Link>
@@ -103,7 +118,6 @@ export default async function Home() {
             </div>
           </div>
           <Illustration mouseEnter={false} />
-
           <div
             className="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]"
             aria-hidden="true"
@@ -133,20 +147,24 @@ export default async function Home() {
             href="/products?sort=recent"
             title="Trending Products"
           />
+            <ProductReel
+            query={{ sort: 'desc', limit: 5 }}
+            href='/products?sort=recent'
+            title='Popular Products'
+            />
+          </div>
+          <div>
+            <ParallaxScroll images={images}/>
+          </div>
 
-          <ProductReel
-            query={{ sort: "desc", limit: 5 }}
-            href="/products?sort=recent"
-            title="Popular Products"
-          />
         </div>
-        {/* who we are section */}
+        {/* who we are section 
           <WhoWeAre />
-        {/* who we are section */}
+         who we are section */}
 
-        {/* join our community section */}
+        {/* join our community section 
         <JoinOurCommunity/>
-        {/* join our community section */}
+         join our community section */}
 
 
         
