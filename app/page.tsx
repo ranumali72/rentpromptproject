@@ -11,6 +11,8 @@ import { GlowingStarsBackground, Illustration } from "@/components/ui/glowing-st
 import { useState } from "react";
 import { ParallaxScroll } from "@/components/ui/parallax-scroll";
 import CarouselCard from "@/components/ui/carouselcard";
+import { LayoutGrid } from "@/components/ui/layoutgrid";
+import { LayoutGridDemo } from "@/components/ui/layoutgridelem";
 
 const images = [
   "/img/1.png",
@@ -21,6 +23,88 @@ const images = [
   "/img/6.png",
   "/img/7.png",
   "/img/8.png",
+];
+
+const SkeletonOne = () => {
+  return (
+    <div>
+      <p className="font-bold text-4xl text-white">House in the woods</p>
+      <p className="font-normal text-base text-white"></p>
+      <p className="font-normal text-base my-4 max-w-lg text-neutral-200">
+        A serene and tranquil retreat, this house in the woods offers a peaceful
+        escape from the hustle and bustle of city life.
+      </p>
+    </div>
+  );
+};
+
+const SkeletonTwo = () => {
+  return (
+    <div>
+      <p className="font-bold text-4xl text-white">House above the clouds</p>
+      <p className="font-normal text-base text-white"></p>
+      <p className="font-normal text-base my-4 max-w-lg text-neutral-200">
+        Perched high above the world, this house offers breathtaking views and a
+        unique living experience. It&apos;s a place where the sky meets home,
+        and tranquility is a way of life.
+      </p>
+    </div>
+  );
+};
+const SkeletonThree = () => {
+  return (
+    <div>
+      <p className="font-bold text-4xl text-white">Greens all over</p>
+      <p className="font-normal text-base text-white"></p>
+      <p className="font-normal text-base my-4 max-w-lg text-neutral-200">
+        A house surrounded by greenery and nature&apos;s beauty. It&apos;s the
+        perfect place to relax, unwind, and enjoy life.
+      </p>
+    </div>
+  );
+};
+const SkeletonFour = () => {
+  return (
+    <div>
+      <p className="font-bold text-4xl text-white">Rivers are serene</p>
+      <p className="font-normal text-base text-white"></p>
+      <p className="font-normal text-base my-4 max-w-lg text-neutral-200">
+        A house by the river is a place of peace and tranquility. It&apos;s the
+        perfect place to relax, unwind, and enjoy life.
+      </p>
+    </div>
+  );
+};
+
+const cards = [
+  {
+    id: 1,
+    content: <SkeletonOne />,
+    className: "md:col-span-2",
+    thumbnail:
+    "/img/1.png",
+  },
+  {
+    id: 2,
+    content: <SkeletonTwo />,
+    className: "col-span-1",
+    thumbnail:
+    "/img/2.png",
+  },
+  {
+    id: 3,
+    content: <SkeletonThree />,
+    className: "col-span-1",
+    thumbnail:
+    "/img/3.png",
+  },
+  {
+    id: 4,
+    content: <SkeletonFour />,
+    className: "md:col-span-2",
+    thumbnail:
+    "/img/4.png",
+  },
 ];
 
 const products = [
@@ -87,17 +171,18 @@ export default async function Home() {
   return (
       <Container>
         <div className="space-y-10 pb-4">
-          <div className="relative isolate px-6 pt-7 lg:px-8">
+          <div className="relative isolate px-6 lg:px-2">
           <GlowingStarsBackground className="absolute -z-10 inset-x-0 top-[calc(100%-42rem)] lg-top-[calc(100%-32rem)]"/>
-          <CarouselCard/>
-            <div className="mx-auto max-w-2xl my-32 sm:my-40 lg:my-44 ">
+          
+            <div className="mx-14 sm:max-w-2xl md:max-w-full lg:max-w-full my-32 sm:my-0 gap-10 ">
               <div className="hidden sm:mb-8 sm:flex sm:justify-center">
               </div>
-              <div className="text-center">
-                <h1 className="text-4xl font-bold tracking-tight text-primary sm:text-6xl">Create, Explore, Sell <br/> Rent Prompts</h1>
+              <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
+                <div>
+                <h1 className="text-4xl font-bold tracking-tight justify text-primary sm:text-6xl">Create, Explore, Sell <br/> Rent Prompts</h1>
                 <p className="mt-6 text-lg leading-8 text-gray-300 dark:text-gray-300">Announcing our next place of renting</p>
-                <div className="mt-10 flex items-center justify-center gap-x-6">
-                  <Button size="lg" className=" py-6 text-xl transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
+                <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
+                  <Button size="lg" className=" py-6 text-xl lg:mr-6 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
                     <Link href="/sign-in">
                     Get started
                     </Link>
@@ -109,7 +194,8 @@ export default async function Home() {
                   </Link>
     
                 </div>
-                
+                </div>
+                <LayoutGridDemo />
               </div>
             </div>
             <Illustration mouseEnter={false}/>
