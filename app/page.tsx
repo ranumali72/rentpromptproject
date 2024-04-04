@@ -1,13 +1,15 @@
-
 import Container from "@/components/ui/container";
-import Image from 'next/image'
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import ProductList from "@/components/ProductList";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import Header from "@/components/Header";
 import ProductReel from "@/components/ProductReel";
 import Link from "next/link";
-import { GlowingStarsBackground, Illustration } from "@/components/ui/glowing-stars";
+import {
+  GlowingStarsBackground,
+  Illustration,
+} from "@/components/ui/glowing-stars";
 import { useState } from "react";
 import { ParallaxScroll } from "@/components/ui/parallax-scroll";
 import CarouselCard from "@/components/ui/carouselcard";
@@ -22,6 +24,12 @@ const images = [
   "/img/7.png",
   "/img/8.png",
 ];
+
+import WhoWeAre from "../components/ui/whoweare";
+import MaxWidthWrapper from "@/components/MaxWidthWrapper";
+import { CustomTools } from "@/components/ui/custTool";
+import JoinOurCommunity from "@/components/ui/ourcommunity";
+
 
 const products = [
   {
@@ -83,7 +91,6 @@ const products = [
 ];
 
 export default async function Home() {
- 
   return (
       <Container>
         <div className="space-y-10 pb-4">
@@ -106,35 +113,40 @@ export default async function Home() {
                   <Button variant="outline" size="lg" className=" py-6 text-xl transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
                     Learn more <span aria-hidden="true">→</span>
                   </Button>
-                  </Link>
-    
-                </div>
-                
+                </Link>
               </div>
             </div>
-            <Illustration mouseEnter={false}/>
-            
-            <div className="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]" aria-hidden="true">
-              <div className="relative left-[calc(50%+3rem)] aspect-[1155/678] w-[40.125rem] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%+36rem)] sm:w-[72.1875rem]"></div>
-            </div>
-            <div className="absolute inset-x-0 top-[40px] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]" aria-hidden="true">
-              <div className="relative left-[0] aspect-[1155/678] w-[40px] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[0] sm:w-[100.1875rem]"></div>
-            </div>
           </div>
-          <div className="flex flex-col gap-y-6 px-4 sm:px-6 lg:px-8">
-            {/* <h1 className="text-2xl">Popular Products</h1>
+          <Illustration mouseEnter={false} />
+          <div
+            className="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]"
+            aria-hidden="true"
+          >
+            <div className="relative left-[calc(50%+3rem)] aspect-[1155/678] w-[40.125rem] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%+36rem)] sm:w-[72.1875rem]"></div>
+          </div>
+          <div
+            className="absolute inset-x-0 top-[40px] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]"
+            aria-hidden="true"
+          >
+            <div className="relative left-[0] aspect-[1155/678] w-[40px] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[0] sm:w-[100.1875rem]"></div>
+          </div>
+        </div>
+        <div className="relative top-[-160px]">
+          <CustomTools />
+        </div>
+        <div className="flex flex-col gap-y-6 px-4 sm:px-6 lg:px-8">
+          {/* <h1 className="text-2xl">Popular Products</h1>
             <ProductList items={products} /> */}
-            <ProductReel
-            query={{ sort: 'desc', limit: 5 }}
-            href='/products?sort=recent'
-            title='Brand new'
-            />
-            <ProductReel
-            query={{ sort: 'desc', limit: 5 }}
-            href='/products?sort=recent'
-            title='Trending Products'
-            />
-
+          <ProductReel
+            query={{ sort: "desc", limit: 5 }}
+            href="/products?sort=recent"
+            title="Brand new"
+          />
+          <ProductReel
+            query={{ sort: "desc", limit: 5 }}
+            href="/products?sort=recent"
+            title="Trending Products"
+          />
             <ProductReel
             query={{ sort: 'desc', limit: 5 }}
             href='/products?sort=recent'
@@ -144,8 +156,19 @@ export default async function Home() {
           <div>
             <ParallaxScroll images={images}/>
           </div>
+
         </div>
-      </Container>
-    
-  )
+        {/* who we are section 
+          <WhoWeAre />
+         who we are section */}
+
+        {/* join our community section 
+        <JoinOurCommunity/>
+         join our community section */}
+
+
+        
+      </div>
+    </Container>
+  );
 }
