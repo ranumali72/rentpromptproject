@@ -48,8 +48,9 @@ interface ProductListingProps {
     if (isVisible && product) {
       return (
         <GlowingStarsBackgroundCard>
-        <Link
+        <Link 
           className={cn(
+            "bg-contain bg-no-repeat",
             'invisible h-full w-full cursor-pointer rounded-t-lg group/main',
             {
               'visible animate-in fade-in-5': isVisible,
@@ -57,7 +58,7 @@ interface ProductListingProps {
           )}
           href={`/product/${product.id}`}>
           
-            <ImageSlider urls={validUrls} /> 
+            <ImageSlider  urls={validUrls} /> 
             <div className='flex w-full rounded-b-lg justify-between items-end bg-primary'>
               <p className=' w-auto px-2 rounded-tr-[8px] z-20 text-md bg-pink-500 text-primary-foreground'>
               {label}

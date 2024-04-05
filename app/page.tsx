@@ -109,8 +109,8 @@ export default async function Home() {
             </div>
           </div>
           <div className="flex flex-col gap-y-6 px-4 sm:px-6 lg:px-8">
-            {/* <h1 className="text-2xl">Popular Products</h1>
-            <ProductList items={products} /> */}
+            <h1 className="text-2xl">Popular Products</h1>
+            <ProductList items={products} />
             <ProductReel
             query={{ sort: 'desc', limit: 5 }}
             href='/products?sort=recent'
