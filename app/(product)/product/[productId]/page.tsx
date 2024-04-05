@@ -56,7 +56,7 @@ const Page = async ({ params }: PageProps) => {
 
   return (
     <MaxWidthWrapper>
-      <div className='bg-white'>
+      <div className='bg-black/20'>
         <div className='mx-auto max-w-2xl py-12 px-4 sm:px-6 sm:py-24 lg:grid lg:max-w-7xl lg:grid-cols-2 lg:gap-x-8 lg:px-8'>
           {/* Product Details */}
           <div className='lg:max-w-lg lg:self-end'>
@@ -66,7 +66,7 @@ const Page = async ({ params }: PageProps) => {
                   <div className='flex items-center text-sm'>
                     <Link
                       href={breadcrumb.href}
-                      className='font-medium text-sm text-muted-foreground hover:text-gray-900'>
+                      className='font-medium text-sm text-muted-foreground hover:text-background'>
                       {breadcrumb.name}
                     </Link>
                     {i !== BREADCRUMBS.length - 1 ? (
@@ -136,9 +136,9 @@ const Page = async ({ params }: PageProps) => {
                 <div className='group inline-flex text-sm text-medium'>
                   <Shield
                     aria-hidden='true'
-                    className='mr-2 h-5 w-5 flex-shrink-0 text-gray-400'
+                    className='mr-2 h-5 w-5 flex-shrink-0 text-primary'
                   />
-                  <span className='text-muted-foreground hover:text-gray-700'>
+                  <span className='text-muted-foreground hover:text-gray-400'>
                     30 Day Return Guarantee
                   </span>
                 </div>

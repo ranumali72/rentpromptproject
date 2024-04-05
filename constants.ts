@@ -102,6 +102,10 @@ export const Product_Type = [
       label: 'Video',
       value: 'video' as const,
     },
+    {
+      label: 'Chatbots',
+      value: 'chatbots' as const,
+    },
   ]  
 
   export const PRODUCT_CATEGORIES = [
