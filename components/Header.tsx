@@ -36,7 +36,7 @@ const Header = () => {
                 <nav className="mt-4 mb-2">
                   <Link
                     href="/explore"
-                    className="font-bold block hover:bg-secondary/80 rounded-md px-2 text-base py-2"
+                    className="font-bold block  rounded-md px-2 text-base py-2"
                   >
                     Explore
                   </Link>
@@ -92,7 +92,7 @@ const Header = () => {
               <Button variant="ghost">
                 <Link
                   href="/explore"
-                  className="text-base hover:text-blue-500 font-medium transition-colors"
+                  className="text-base font-medium transition-colors"
                 >
                   Explore
                 </Link>
@@ -100,7 +100,7 @@ const Header = () => {
               <Button variant="ghost">
                 <Link
                   href="/generate"
-                  className="text-base font-medium hover:text-blue-500 transition-colors"
+                  className="text-base font-medium transition-colors"
                 >
                   Generate
                 </Link>
@@ -108,7 +108,7 @@ const Header = () => {
               <Button variant="ghost">
                 <Link
                   href="/rent"
-                  className="text-base hover:text-blue-500 font-medium transition-colors"
+                  className="text-base font-medium transition-colors"
                 >
                   Rent
                 </Link>
