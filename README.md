@@ -5,13 +5,13 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next
 First, run the development server:
 
 ```bash
-npm run dev
+npm run sdev
 # or
-yarn dev
+yarn sdev
 # or
-pnpm dev
+pnpm sdev
 # or
-bun dev
+bun sdev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.

@@ -58,9 +58,9 @@ interface ProductListingProps {
           )}
           href={`/product/${product.id}`}>
           
-            <ImageSlider  urls={validUrls} /> 
+            <ImageSlider urls={validUrls} />
             <div className='flex w-full rounded-b-lg justify-between items-end bg-primary'>
-              <p className=' w-auto px-2 rounded-tr-[8px] z-20 text-md bg-pink-500 text-primary-foreground'>
+              <p className=' w-auto px-2 rounded-tr-[8px] z-5 text-md bg-pink-500 text-primary-foreground'>
               {label}
               </p>
               <p className=' w-auto px-2 rounded-br-lg text-md bg-primary text-primary-foreground'>  
