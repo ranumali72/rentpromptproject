@@ -3,10 +3,21 @@ import Image from "next/image";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import userImage from "@/media/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import { AnimatedTooltipUsers } from "@/components/ui/animated-tooltip-users";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/corousel";
+
 import { Heart, MessageSquarePlus } from "lucide-react";
 import { Home } from "lucide-react";
 import { Rocket } from "lucide-react";
 import { Highlighter } from "lucide-react";
+import { ThumbsUp } from "lucide-react";
+import Link from "next/link";
 // import { MessageSquarePlus } from "lucide-react";
 
 const people = [
@@ -90,17 +101,24 @@ const highlights = [
 const page = () => {
   return (
     <>
-      <div className="h-56 bg-indigo-900 mt-10 flex gap-6 items-center">
-        <div className="ml-12">
-          <Image className="h-32 w-32 rounded-full" src={userImage} alt={""} />
-        </div>
-        <div className="flex flex-col gap-7">
-          <div className="flex gap-4 items-center">
-            <div className="text-white text-4xl font-medium">
-              Prompt Engineer
+      <div className="relative h-56 bg-indigo-900 mt-10 flex gap-10 items-center sm:px-12 px-4">
+        <Image
+          className="h-auto w-28 sm:w-40 sm:h-40 rounded-full"
+          src={userImage}
+          alt={""}
+        />
+        <div className="flex flex-col gap-4">
+          <div className="text-white text-xl sm:text-4xl font-medium">
+            Prompt Engineer
+          </div>
+          <div className="flex gap-4 sm:gap-10 items-center">
+            <div className="w-max bg-muted-foreground cursor-pointer px-2 py-px sm:px-4 sm:py-1 rounded-lg text-muted sm:text-lg text-base sm:font-medium font-normal">
+              Follow
             </div>
-            <div className="bg-muted-foreground h-7 px-3 py-1 rounded-lg text-muted text-sm">
-              Company
+            <div className="flex gap-2">
+              <div className="text-muted-foreground">1173 followers</div>
+              <div className="text-muted-foreground">.</div>
+              <div className="text-muted-foreground">143 following</div>
             </div>
           </div>
           <ul className="flex gap-6 md:gap-8">
@@ -216,41 +234,72 @@ const page = () => {
             </li>
           </ul>
         </div>
+        <div className="absolute sm:top-[155px] sm:right-[1249px] top-44 right-[340px] bg-muted-foreground sm:backdrop-blur-3xl flex items-center gap-2 px-2 py-1 rounded-xl flex ">
+          <div className="flex gap-1 border-r border-muted pr-2">
+            <Heart className="text-red-600 fill-red-600" />
+            <div className="text-muted">875</div>
+          </div>
+          <div className="flex gap-1">
+            <ThumbsUp className="text-yellow-500 fill-yellow-500" />
+            <div className="text-muted">762</div>
+          </div>
+        </div>
       </div>
-      <div className="flex gap-5 mt-16 mx-12 mb-96">
+      <div className="flex sm:gap-5 gap-3 mt-16 sm:px-12 px-4 mb-96">
         <div className="flex flex-col gap-14 w-auto">
           <div className="flex flex-col gap-4">
             <div className="flex gap-2 items-center">
-              <MessageSquarePlus className="w-[28px] h-[28px]"/>
-              <div className="text-white text-4xl font-medium">Interests</div>
+              <MessageSquarePlus className="w-5 h-5 sm:w-7 sm:h-7" />
+              <div className="text-white text-2xl sm:text-4xl font-medium">
+                Interests
+              </div>
             </div>
-            <div className="text-white text-lg font-thin">
-              None defined yet.
-            </div>
-          </div>
-          <div className="flex flex-col gap-10">
-            <div className="flex gap-2 items-center">
-              <Home className="w-[28px] h-[28px]"/>
-              <div className="text-white text-4xl font-medium">Team members</div>
-            </div>
-            <div className="flex">
-              <AnimatedTooltipUsers items={people} />
+            <div className="text-white sm:text-lg text-base font-thin">
+              None yet.
             </div>
           </div>
         </div>
-        <div className="bg-gradient-to-t from-transparent via-neutral-300 dark:via-neutral-700 to-transparent mx-8 w-[1px]" />
+
+        <div className="bg-gradient-to-t from-transparent via-neutral-300 dark:via-neutral-700 to-transparent sm:mx-8 w-[1px]" />
+        
         <div className="flex flex-col gap-10">
           <div className="flex flex-col gap-6">
             <div className="flex gap-2 items-center">
-              <Rocket className="w-[28px] h-[28px]"/>
-              <div className="text-4xl font-medium">Spaces</div>
+              <Rocket className="w-5 h-5 sm:w-7 sm:h-7" />
+              <div className="sm:text-4xl text-2xl font-medium">Spaces</div>
             </div>
-            <ScrollArea className="w-[990px]">
+            <Carousel className="sm:w-auto w-[20rem] mx-12">
+              <CarouselContent className="-ml-1">
+                {spaces.map((item, index) => (
+                  <CarouselItem
+                    key={index}
+                    className="pl-1 md:basis-1/2 lg:basis-1/2"
+                  >
+                    <div className="p-1">
+                      <CardContent
+                        className={`relative flex sm:aspect-[16/7] items-center justify-center rounded-xl p-6 bg-${item.bg}`}
+                      >
+                        <span className="text-2xl font-semibold">
+                          AnimateDiff-Lightning
+                        </span>
+                        <div className="absolute top-5 right-6 flex gap-2">
+                          <Heart />
+                          <div>{item.likes}</div>
+                        </div>
+                      </CardContent>
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious />
+              <CarouselNext />
+            </Carousel>
+            {/* <ScrollArea className="w-[990px]">
               <div className="flex gap-5">
                 {spaces.map((item, index) => {
                   return (
                     <div key={index} className="relative">
-                      <div className={`w-[485px] h-[200px] bg-${item.bg} p-6 rounded-xl`}></div>
+                      <div className={`w-[485px] h-[200px] bg-${item.bg} p-6 rounded-xl cursor-pointer`}></div>
                       <div className="absolute top-5 right-6 flex gap-2">
                         <Heart />
                         <div>{item.likes}</div>
@@ -263,19 +312,47 @@ const page = () => {
                 })}
               </div>
               <ScrollBar orientation="horizontal" />
-            </ScrollArea>
+            </ScrollArea> */}
           </div>
           <div className="flex flex-col gap-6">
             <div className="flex gap-2 items-center">
-              <Highlighter className="w-[28px] h-[28px]"/>
+              <Highlighter className="w-[28px] h-[28px]" />
               <div className="text-4xl font-medium">Highlights</div>
             </div>
-            <ScrollArea className="w-[990px]">
+            <Carousel className="sm:w-auto w-[20rem] mx-12">
+              <CarouselContent className="-ml-1">
+                {highlights.map((item, index) => (
+                  <CarouselItem
+                    key={index}
+                    className="pl-1 md:basis-1/2 lg:basis-1/2"
+                  >
+                    <div className="p-1">
+                      <CardContent
+                        className={`relative flex sm:aspect-[16/7] items-center justify-center rounded-xl p-6 bg-${item.bg}`}
+                      >
+                        <span className="text-2xl font-semibold">
+                          SDXL-Lightning
+                        </span>
+                        <div className="absolute top-5 right-6 flex gap-2">
+                          <Heart />
+                          <div>{item.likes}</div>
+                        </div>
+                      </CardContent>
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious />
+              <CarouselNext />
+            </Carousel>
+            {/* <ScrollArea className="w-[990px]">
               <div className="flex gap-5">
                 {highlights.map((item, index) => {
                   return (
                     <div key={index} className="relative">
-                      <div className={`w-[485px] h-[200px] bg-${item.bg} p-6 rounded-xl`}></div>
+                      <div
+                        className={`w-[485px] h-[200px] bg-${item.bg} p-6 rounded-xl cursor-pointer`}
+                      ></div>
                       <div className="absolute top-5 right-6 flex gap-2">
                         <Heart />
                         <div>{item.likes}</div>
@@ -288,7 +365,7 @@ const page = () => {
                 })}
               </div>
               <ScrollBar orientation="horizontal" />
-            </ScrollArea>
+            </ScrollArea> */}
           </div>
         </div>
       </div>
