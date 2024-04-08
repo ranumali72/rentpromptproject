@@ -4,7 +4,7 @@ interface MenuItemProps {
 const SearchBar = ({mainheader}:MenuItemProps) =>{
     return(
         <>
-        <div className={`flex ${mainheader ? "mt-0 hidden md:flex md:w-full lg:w-80" : "w-full justify-between mt-6"}`}>
+        <div className={`flex ${mainheader ? "mt-0 hidden lg:flex md:w-full lg:w-80" : "w-full justify-between mt-6"}`}>
                   <div className="relative w-full">
                     <input
                       type="search"
