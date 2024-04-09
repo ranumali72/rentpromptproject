@@ -1,23 +1,17 @@
 interface MenuItemProps {
-  mainheader: boolean;
-}
-const SearchBar = ({ mainheader }: MenuItemProps) => {
-  return (
-    <>
-      <div
-        className={`flex border border-white rounded-lg  ${
-          mainheader
-            ? "mt-0 hidden md:flex md:w-80 lg:w-80"
-            : "w-full justify-between mt-6"
-        }`}
-      >
-        <div className="relative w-full">
-          <input
-            type="search"
-            id="default-search"
-            className="block w-full py-2 px-9 text-sm text-white bg-transparent focus:outline-none"
-            placeholder="Search..."
-          />
+    mainheader: boolean;
+  }
+const SearchBar = ({mainheader}:MenuItemProps) =>{
+    return(
+        <>
+        <div className={`flex ${mainheader ? "mt-0 hidden lg:flex md:w-full lg:w-80" : "w-full justify-between mt-6"}`}>
+                  <div className="relative w-full">
+                    <input
+                      type="search"
+                      id="default-search"
+                      className="block w-full py-2 px-7 text-sm text-gray-900 border border-gray-300 rounded-tl-lg rounded-bl-lg rounded-tr-none rounded-br-none bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white focus:outline-none"
+                      placeholder="Search..."
+                    />
 
           <div className="absolute inset-y-0 start-0 flex items-center pointer-events-none">
             <svg
