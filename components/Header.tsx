@@ -13,7 +13,6 @@ import ProfileSidebar from "./ProfileSidebar";
 import { spacelists } from "@/app/(profile)/data/spacelists";
 
 
-
 const Header = () => {
   return (
     <header
