@@ -13,6 +13,7 @@ export interface Config {
     media: Media;
     product_files: ProductFile;
     orders: Order;
+    catergories: Category;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -65,6 +66,22 @@ export interface ProductFile {
   width?: number | null;
   height?: number | null;
 }
+
+export interface Category {
+  id: string;
+  title: string;
+  media?: string | Media;
+  parent?: string | Category;
+  breadcrumbs?: {
+    doc?: string | Category;
+    url?: string;
+    label?: string;
+    id?: string;
+  }[];
+  updatedAt: string;
+  createdAt: string;
+}
+
 export interface Media {
   id: string;
   user?: (string | null) | User;

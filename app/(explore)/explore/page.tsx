@@ -11,6 +11,7 @@ import { GlowingStarsBackground, Illustration } from "@/components/ui/glowing-st
 import { useState } from "react";
 import { ParallaxScroll } from "@/components/ui/parallax-scroll";
 import CarouselCard from "@/components/ui/carouselcard";
+
 import {
     Popover,
     PopoverContent,
@@ -95,6 +96,7 @@ export default async function Home() {
       <Container>
         <div className="space-y-10 pb-4">
           <div className="relative isolate px-6 pt-7 lg:px-8">
+           
           <Popover>
           <PopoverTrigger>Open</PopoverTrigger>
             <PopoverContent>Place content for the popover here.</PopoverContent>
@@ -121,3 +123,4 @@ export default async function Home() {
     
   )
 }
+

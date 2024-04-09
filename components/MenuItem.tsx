@@ -89,7 +89,7 @@ const MenuItem = ({
         >
           <div className="absolute inset-0 top-1/2" aria-hidden="true" />
 
-          <div className="relative z-50 bg-gray-300/80 backdrop-blur-sm">
+          <div className="relative z-50 py-20 bg-black/[0.4] p-2 backdrop-blur-md dark:bg-black/[0.6]">
             <div className="mx-auto max-w-7xl px-8 block">
               <div className="grid grid-cols-4 gap-x-8 gap-y-10 py-8">
                 <div className="col-span-4 col-start-1 grid grid-cols-3 gap-x-8">
@@ -112,7 +112,7 @@ const MenuItem = ({
 
                       <Link
                         href={item.href}
-                        className="mt-6 block font-medium text-gray-900"
+                        className="mt-6 block font-medium text-primary"
                       >
                         {item.name}
                       </Link>

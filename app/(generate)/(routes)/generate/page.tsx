@@ -5,8 +5,14 @@ import { useRouter } from "next/navigation";
 
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-
+import {
+  CardBody,
+  CardContainer,
+  CardItem,
+} from "../../../../components/ui/3d-card";
+import Link from "next/link";
 import { tools } from "@/constants";
+import Image from "next/image";
 
 export default function GeneratePage() {
   const router = useRouter();
@@ -18,11 +24,11 @@ export default function GeneratePage() {
           Explore the power of AI
         </h2>
         <p className="text-muted-foreground font-light text-sm md:text-lg text-center">
-        Generate assets with the smartest and latest AI tools 
+          Generate assets with the smartest and latest AI tools
         </p>
       </div>
-      <div className="px-4 md:px-20 lg:px-32 space-y-4">
-        {tools.map((tool) => (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-center justify-center">
+        {/* {tools.map((tool) => (
           <Card onClick={() => router.push(tool.href)} key={tool.href} className="p-4 border-black/5 flex items-center justify-between hover:shadow-md transition cursor-pointer">
             <div className="flex items-center gap-x-4">
               <div className={cn("p-2 w-fit rounded-md", tool.bgColor)}>
@@ -34,6 +40,41 @@ export default function GeneratePage() {
             </div>
             <ArrowRight className="w-5 h-5" />
           </Card>
+          
+        ))} */}
+        {tools.map((tool) => (
+          <div onClick={() => router.push(tool.href)} key={tool.href}
+           className="max-w-fit">
+            <CardContainer className="inter-var px-10">
+            <CardBody className="bg-indigo-100 relative group/card border-black/[0.1] rounded-xl p-6 border ">
+              <CardItem
+                translateZ="50"
+                className="text-xl font-bold text-neutral-600"
+              >
+                {tool.label}
+              </CardItem>
+              <CardItem
+                as="p"
+                translateZ="60"
+                className="text-neutral-500 text-sm max-w-sm mt-2"
+              >
+                Hover over this card to unleash the power of CSS perspective
+              </CardItem>
+              <CardItem translateZ="100" className="w-full mt-10">
+                <tool.icon className={cn("h-40 w-full", tool.color)} />
+              </CardItem>
+              <div className="flex justify-end items-right mt-10">
+                <CardItem
+                  translateZ={20}
+                  as="button"
+                  className="px-4 py-2 rounded-lg bg-background text-white text-xs font-bold"
+                >
+                  <ArrowRight className="w-5 h-5" />
+                </CardItem>
+              </div>
+            </CardBody>
+          </CardContainer>
+          </div>
         ))}
       </div>
     </div>
