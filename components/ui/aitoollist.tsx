@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
+import { boolean } from "zod";
 
 export const AiTools = ({
   items,
@@ -10,16 +11,19 @@ export const AiTools = ({
   speed = "fast",
   pauseOnHover = true,
   className,
+  infobox = false,
 }: {
   items: {
     img: string;
     // quote: string;
     name: string;
+    institution?: string;
     // title: string;
   }[];
   direction?: "left" | "right";
   speed?: "fast" | "normal" | "slow";
   pauseOnHover?: boolean;
+  infobox: boolean;
   className?: string;
 }) => {
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -90,7 +94,7 @@ export const AiTools = ({
         {items.map((item, idx) => (
           <li
             className="h-[120px] min-w-[300px] md:min-w-[250px] relative border border-transparent shadow transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-90 duration-300 bg-[#FFFFFF0F] rounded-md flex-shrink-0 px-5 py-3"
-        //    style={{ boxShadow: 'inset 0 3px 13px -3px #04a038' }}
+            //    style={{ boxShadow: 'inset 0 3px 13px -3px #04a038' }}
             key={item.name}
           >
             <blockquote className="h-full flex justify-center">
@@ -103,7 +107,7 @@ export const AiTools = ({
               </span> */}
               <div className="relative z-20 flex flex-row items-center justify-center">
                 <span className="flex gap-1 items-center">
-                  <span className="rounded-full shadow bg-[#FFFFFF0F] p-2">
+                  {/* <span className="rounded-full shadow bg-[#FFFFFF0F] p-2">
                     <Image
                       src={item.img}
                       alt={item.name}
@@ -114,10 +118,32 @@ export const AiTools = ({
                   </span>
                   <span className="font-semibold text-lg leading-[1.6] text-white font-normal">
                     {item.name}
-                  </span>
-                  {/* <span className=" text-sm leading-[1.6] text-gray-400 font-normal">
-                    {item.title}
                   </span> */}
+                  {infobox ? (
+                    <>
+                      <div className="flex flex-col gap-2 text-center">
+                        <span className="font-semibold text-lg leading-[1.6] text-white font-normal">
+                          {item.name}
+                        </span>
+                        <span>{item.institution}</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <span className="rounded-full shadow bg-[#FFFFFF0F] p-2">
+                        <Image
+                          src={item.img}
+                          alt={item.name}
+                          width={30}
+                          height={30}
+                          className="rounded-full"
+                        />
+                      </span>
+                      <span className="font-semibold text-lg leading-[1.6] text-white font-normal">
+                        {item.name}
+                      </span>
+                    </>
+                  )}
                 </span>
               </div>
             </blockquote>

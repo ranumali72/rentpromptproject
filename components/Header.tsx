@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
 import { useTheme } from "next-themes";
@@ -8,6 +9,9 @@ import { Menu, Moon, ShoppingCart, Sun, Search } from "lucide-react";
 import NavIteams from "./NavItems";
 import SearchBar from "./ui/searchbar";
 import MainMenu from "./MainMenu";
+import ProfileSidebar from "./ProfileSidebar";
+import { spacelists } from "@/app/(profile)/data/spacelists";
+
 
 
 const Header = () => {
@@ -59,6 +63,15 @@ const Header = () => {
                   </h1>
                   <MainMenu sidebarnav={true} />
                 </div>
+                <div>
+                
+                <div  >
+                <h1 className="text-xl mt-4 mb-2 font-semibold ">
+                    Profile
+                  </h1>
+               <ProfileSidebar  playlists={spacelists} className="bg-card "/>
+               </div>
+               </div>
               </SheetContent>
             </Sheet>
             <Link href="/" className="flex ml-4 lg:ml-0">

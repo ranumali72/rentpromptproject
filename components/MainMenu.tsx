@@ -41,7 +41,7 @@ const MainMenu = ({ sidebarnav }: MenuItemProps) => {
     <div  className={`font-bold z-10 ${
       sidebarnav 
         ? "block relative w-full"
-        : "relative px-6 sm:px-12 py-1 items-center hidden lg:block justify-between w-full"
+        : "relative px-6 sm:px-12 py-1 flex items-center hidden lg:block justify-between w-full"
     }`}>
        <div
         className={`${sidebarnav  ? "block h-full" : "flex gap-4 h-full"}`}
