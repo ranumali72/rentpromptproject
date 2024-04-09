@@ -1,0 +1,51 @@
+import Image from "next/image";
+import { Icons } from "../Icons";
+import MaxWidthWrapper from "../MaxWidthWrapper";
+// import logo from "../../public/img/aitoolimg/nft-stonks-up.png"
+
+const WhoWeAre = () => {
+  return (
+    <>
+    <MaxWidthWrapper className="md:px-10 rounded md:rounded-lg">
+      <div className="bg-card relative h-auto md:h-[350px]">
+        <div className="absolute inset-0">
+          <Image
+            height={400}
+            width={1100}
+            src="/img/aitoolimg/mounten.svg"
+            alt=""
+            className="object-cover w-full h-full"
+          />
+        </div>
+        <div className="mx-auto max-w-2xl pt-[50px] pb-8 px-4 sm:px-6 sm:pb-5 md:grid md:max-w-7xl md:grid-cols-2 md:gap-x-8 md:px-8">
+          {/* Product images */}
+          <div className="md:self-center z-10 h-full flex justify-center items-center">
+            <div className="aspect-square rounded-lg">
+              <Icons.logo className="h-[200px] fill-transparent w-60 stroke-4 dark:stroke-white stroke-white" />
+            </div>
+          </div>
+
+          {/* Product Details */}
+          <div className="md:max-w-lg md:self-end h-full">
+            <div>
+              <div className="mt-2 md:mt-4">
+                <h1 className="text-3xl font-bold tracking-tight sm:text-3xl">
+                  Who We are
+                </h1>
+              </div>
+
+              <section className="mt-2 md:mt-4">
+                Lorem ipsum dolor sit amet, consectetur adipisicing elit.
+                Excepturi modi laboriosam eligendi eaque a non itaque veritatis
+                quisquam, temporibus eveniet tempora, veniam ratione at, quos
+                pariatur aspernatur. Omnis, nostrum dolore.
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+      </MaxWidthWrapper>
+    </>
+  );
+};
+export default WhoWeAre;

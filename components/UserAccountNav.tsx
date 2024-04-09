@@ -1,0 +1,59 @@
+'use client'
+
+import { User } from '@/server/payload-types'
+import { Button } from '@/components/ui/button'
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import Link from 'next/link'
+import { useAuth } from '@/app/hooks/use-auth'
+
+const UserAccountNav = ({ user }: { user: User }) => {
+  const { signOut } = useAuth()
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        asChild
+        className='overflow-visible '>
+        <Avatar className='cursor-hand shadow-md shadow-[#1e1b4b] shadow-blue-500/50'>
+            <AvatarImage  className='rounded-full hover:ring-1 hover:ring-offset-2 hover:ring-offset-blue-300' src="https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain" />
+            <AvatarFallback>{user.email.slice(0, 2)}</AvatarFallback>
+        </Avatar>
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent
+        className='bg-card pt-3 rounded'
+        align='end'>
+        <div className='flex items-center justify-start gap-2 pb-3 px-3'>
+          <div className='flex flex-col space-y-0.5 leading-none'>
+            <p className='font-medium text-sm text-white'>
+              {user.email}
+            </p>
+          </div>
+        </div>
+
+        {/* <DropdownMenuSeparator /> */}
+        <DropdownMenuItem asChild>
+          <Link href='/profile'>Profile</Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem asChild>
+          <Link href='/sell'>Dashboard</Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          onClick={signOut}
+          className='cursor-pointer'>
+          Log out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+export default UserAccountNav
