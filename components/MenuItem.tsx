@@ -35,7 +35,7 @@ const MenuItem = ({
       aria-haspopup="true"
     >
       <Button
-        className={`gap-1.5 font-semibold ${sidebarnav ? "w-full justify-start ps-2" : " ps-0"} `}
+        className={`gap-1.5 font-semibold ps-3 ${sidebarnav ? "w-full justify-start ps-0" : " "} `}
         onClick={handleOpen}
         variant={isOpen ? "secondary" : "ghost"}
       >
@@ -54,7 +54,7 @@ const MenuItem = ({
         {category.featured.map((item, index) => (
           <div
             key={index} 
-            className="z-10 my-1 w-full lg:hidden block origin-top-right rounded-md hover:bg-secondary/80 hover:shadow-lg "
+            className="z-10 my-1 w-full md:hidden block origin-top-right rounded-md hover:bg-secondary/80 hover:shadow-lg "
             role="menu"
             aria-orientation="vertical"
             aria-labelledby="menu-button"
@@ -81,7 +81,7 @@ const MenuItem = ({
         <div
           onClick={() => close()}
           className={cn(
-            "absolute inset-x-0 hidden lg:block top-full text-sm text-muted-foreground",
+            "absolute inset-x-0 hidden md:block top-full text-sm text-muted-foreground",
             {
               "animate-in fade-in-10 slide-in-from-top-5": !isAnyOpen,
             }
@@ -89,7 +89,7 @@ const MenuItem = ({
         >
           <div className="absolute inset-0 top-1/2" aria-hidden="true" />
 
-          <div className="relative z-50 bg-gray-300/80 backdrop-blur-sm">
+          <div className="relative z-50 py-20 bg-black/[0.4] p-2 backdrop-blur-md dark:bg-black/[0.6]">
             <div className="mx-auto max-w-7xl px-8 block">
               <div className="grid grid-cols-4 gap-x-8 gap-y-10 py-8">
                 <div className="col-span-4 col-start-1 grid grid-cols-3 gap-x-8">
@@ -112,7 +112,7 @@ const MenuItem = ({
 
                       <Link
                         href={item.href}
-                        className="mt-6 block font-medium text-gray-900"
+                        className="mt-6 block font-medium text-primary"
                       >
                         {item.name}
                       </Link>
