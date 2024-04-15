@@ -20,27 +20,27 @@ const Footer = () => {
 
         <ul className="mt-12 flex flex-wrap justify-center gap-6 md:gap-8 lg:gap-12">
         <li>
-            <a className="text-primary transition hover:text-gray-700/75" href="/about"> About </a>
+            <a className="text-primary transition hover:text-blue-500" href="/about"> About </a>
         </li>
 
         <li>
-            <a className="text-primary transition hover:text-gray-700/75" href="/careers"> Careers </a>
+            <a className="text-primary transition hover:text-blue-500" href="/careers"> Careers </a>
         </li>
 
         <li>
-            <a className="text-primary transition hover:text-gray-700/75" href="/community"> Community </a>
+            <a className="text-primary transition hover:text-blue-500" href="/community"> Community </a>
         </li>
 
         <li>
-            <a className="text-primary transition hover:text-gray-700/75" href="#"> Services </a>
+            <a className="text-primary transition hover:text-blue-500" href="#"> Services </a>
         </li>
 
         <li>
-            <a className="text-primary transition hover:text-gray-700/75" href="/explore"> Marketplace </a>
+            <a className="text-primary transition hover:text-blue-500" href="/explore"> Marketplace </a>
         </li>
 
         <li>
-            <a className="text-primary transition hover:text-gray-700/75" href="/blog"> Blog </a>
+            <a className="text-primary transition hover:text-blue-500" href="/blog"> Blog </a>
         </li>
         </ul>
 
@@ -50,7 +50,7 @@ const Footer = () => {
             href="#"
             rel="noreferrer"
             target="_blank"
-            className="text-primary transition hover:text-gray-700/75"
+            className="text-primary transition hover:text-blue-500"
             >
             <span className="sr-only">Facebook</span>
             <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -68,7 +68,7 @@ const Footer = () => {
             href="#"
             rel="noreferrer"
             target="_blank"
-            className="text-primary transition hover:text-gray-700/75"
+            className="text-primary transition hover:text-blue-500"
             >
             <span className="sr-only">Instagram</span>
             <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -86,7 +86,7 @@ const Footer = () => {
             href="#"
             rel="noreferrer"
             target="_blank"
-            className="text-primary transition hover:text-gray-700/75"
+            className="text-primary transition hover:text-blue-500"
             >
             <span className="sr-only">Twitter</span>
             <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -102,7 +102,7 @@ const Footer = () => {
             href="#"
             rel="noreferrer"
             target="_blank"
-            className="text-primary transition hover:text-gray-700/75"
+            className="text-primary transition hover:text-blue-500"
             >
             <span className="sr-only">GitHub</span>
             <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -120,7 +120,7 @@ const Footer = () => {
             href="#"
             rel="noreferrer"
             target="_blank"
-            className="text-primary transition hover:text-gray-700/75"
+            className="text-primary transition hover:text-blue-500"
             >
             <span className="sr-only">Dribbble</span>
             <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
