@@ -67,27 +67,27 @@ const cards = [
     content: <SkeletonOne />,
     className: "md:col-span-2",
     thumbnail:
-    "/img/1.png",
+    "/img/prompt_2.jpg",
   },
   {
     id: 2,
     content: <SkeletonTwo />,
     className: "col-span-1",
     thumbnail:
-    "/img/2.png",
+    "/img/prompt_5.jpg",
   },
   {
     id: 3,
     content: <SkeletonThree />,
     className: "col-span-1",
     thumbnail:
-    "/img/3.png",
+    "/img/prompt_4.jpg",
   },
   {
     id: 4,
     content: <SkeletonFour />,
     className: "md:col-span-2",
     thumbnail:
-    "/img/4.png",
+    "/img/prompt_33.jpg",
   },
 ];

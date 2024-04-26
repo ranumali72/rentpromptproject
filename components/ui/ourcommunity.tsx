@@ -19,8 +19,8 @@ const JoinOurCommunity = () => {
       <MaxWidthWrapper className="px-8 md:px-10">
         <div className="relative h-auto ">
           <div className="mx-auto pt-[50px] pb-8 px-0 sm:pb-5 md:grid lg:grid-cols-2 md:gap-x-8">
-            <div className="relative bg-card md:self-center h-full z-10 flex flex-col justify-center items-center rounded border border-slate-800 ">
-              <div className="absolute inset-0 flex justify-center items-center p-2 rounded">
+            <div className="relative md:self-center h-full z-10 flex flex-col justify-center items-center bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all ">
+              <div className="absolute inset-0 flex justify-center items-center rounded">
                 <Image
                   height={400}
                   width={1100}
@@ -30,23 +30,23 @@ const JoinOurCommunity = () => {
                 />
               </div>
               <div className="m-7 flex flex-col py-6 md:px-8 text-center gap-1.5 justify-center px-4 w-10/12 h-[80%] items-center rounded bg-[#FFFFFF1F] backdrop-blur-sm z-10">
-                <h3 className="text-2xl font-medium">
+                <h3 className="text-4xl font-medium">
                   {/* Do you have any questions?{" "} */}
                   Our Services
                 </h3>
                 <p className="text-base">Click View All to see more services</p>
                 <Button
                   size="sm"
-                  className="bg-gradient-to-r from-blue-600 to-violet-600 rounded text-white hover:text-white hover:-translate-y-1 scale-105 py-4 px-5 text-md mt-2 rounded transition-transform duration-300"
+                  className="bg-gradient-to-br from-indigo-600 to-indigo-700 rounded text-white hover:text-white hover:-translate-y-1 scale-105 py-4 px-5 text-md mt-2 transition-transform duration-300"
                 >
                   View All
                 </Button>
               </div>
             </div>
 
-            <div className="bg-card text-center rounded mt-5 md:mt-0 border border-slate-800 md:self-end h-full px-4 md:px-8 py-8">
+            <div className="bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all text-center mt-5 md:mt-0  border-slate-800 md:self-end h-full px-4 md:px-8 py-8">
               <div className="flex flex-col py-6 px-8 text-center gap-1.5 justify-center">
-                <h2 className="font-semibold font-bold tracking-tight text-2xl">
+                <h2 className="font-bold text-center tracking-tight text-4xl">
                   Join our community
                 </h2>
                 <span className="text-base py-2">
@@ -54,9 +54,9 @@ const JoinOurCommunity = () => {
                   <span className="transition-transform duration-300">
                     <Link
                       href="javascript:;"
-                      className="text-indigo-700 ms-2 font-semibold border-b border-transparent transition-border border-opacity-0 hover:border-opacity-100 hover:border-indigo-700 hover:-translate-y-1 scale-105"
+                      className="text-muted-foreground ms-2 font-semibold border-b border-transparent transition-border border-opacity-0 hover:border-opacity-100 hover:border-muted-foreground hover:-translate-y-1 scale-105"
                     >
-                      Click
+                      Click Here
                     </Link>
                   </span>
                   {/* <Button
