@@ -64,9 +64,7 @@ const Header = () => {
                 <div>
                 
                 <div  >
-                <h1 className="text-xl mt-4 mb-2 font-semibold ">
-                    Profile
-                  </h1>
+                
                <ProfileSidebar  playlists={spacelists} className="bg-card "/>
                </div>
                </div>

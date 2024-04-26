@@ -31,12 +31,10 @@ export default function ProfilePage() {
       <div className="block md:block">
         <div className="border-t">
           <div className="bg-background">
-           
-            <div className="grid lg:grid-cols-5">
-              <ProfileSidebar
-                playlists={spacelists}
-                className="hidden lg:block"
-              />
+            <div className="grid lg:grid-cols-5 ">
+              <div className="hidden lg:block">
+                <ProfileSidebar playlists={spacelists} />
+              </div>
               <div className="col-span-3 lg:col-span-4 lg:border-l">
                 <div className="h-full px-4 py-6 lg:px-8">
                   {/* userprofile */}
