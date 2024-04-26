@@ -21,6 +21,11 @@ import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
 import { ZodError } from 'zod'
 import { useRouter, useSearchParams } from 'next/navigation'
+import {
+  IconBrandGithub,
+  IconBrandGoogle,
+  IconBrandOnlyfans,
+} from "@tabler/icons-react";
 
 const Page = () => {
   const searchParams = useSearchParams()
@@ -77,12 +82,21 @@ const Page = () => {
     signIn({ email, password })
   }
 
+  const BottomGradient = () => {
+    return (
+      <>
+        <span className="group-hover/btn:opacity-100 block transition duration-500 opacity-0 absolute h-px w-full -bottom-px inset-x-0 bg-gradient-to-r from-transparent via-cyan-500 to-transparent" />
+        <span className="group-hover/btn:opacity-100 blur-sm block transition duration-500 opacity-0 absolute h-px w-1/2 mx-auto -bottom-px inset-x-10 bg-gradient-to-r from-transparent via-indigo-500 to-transparent" />
+      </>
+    );
+  };
+
   return (
     <>
       <div className='container relative flex pt-20 flex-col items-center justify-center lg:px-0'>
         <div className='mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]'>
           <div className='flex flex-col items-center space-y-2 text-center'>
-            <Icons.logo className='h-20 w-20' />
+            <Icons.logo className='h-20 w-20 fill-muted-foreground' />
             <h1 className='text-2xl font-semibold tracking-tight'>
               Sign in to your {isSeller ? 'seller' : ''}{' '}
               account
@@ -137,11 +151,14 @@ const Page = () => {
                   )}
                 </div>
 
-                <Button disabled={isLoading}>
+                <Button 
+                  className="bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 block w-full text-white rounded-md h-10 font-medium"
+                  disabled={isLoading}>
                   {isLoading && (
                     <Loader2 className='mr-2 h-4 w-4 animate-spin' />
                   )}
                   Sign in
+                  <BottomGradient />
                 </Button>
               </div>
             </form>
@@ -161,24 +178,46 @@ const Page = () => {
 
             {isSeller ? (
               <Button
+                className="bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 block w-full text-white rounded-md h-10 font-medium"
                 onClick={continueAsBuyer}
                 variant='secondary'
                 disabled={isLoading}>
                 Continue as customer
+                <BottomGradient />
               </Button>
             ) : (
               <Button
+                className="bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 block w-full text-white rounded-md h-10 font-medium"
                 onClick={continueAsSeller}
                 variant='secondary'
                 disabled={isLoading}>
                 Continue as seller
+                <BottomGradient />
               </Button>
             )}
           </div>
         </div>
       </div>
+
+
     </>
   )
 }
 
 export default Page
+
+
+ 
+const LabelInputContainer = ({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) => {
+  return (
+    <div className={cn("flex flex-col space-y-2 w-full", className)}>
+      {children}
+    </div>
+  );
+};

@@ -38,7 +38,7 @@ const MainMenu = ({ sidebarnav }: MenuItemProps) => {
     useOnClickOutside(navRef, () => setActiveIndex(null))
   
     return (
-    <div  className={`font-bold ${
+    <div  className={`font-bold z-10 ${
       sidebarnav 
         ? "block relative w-full"
         : "relative px-6 sm:px-12 py-1 flex items-center hidden lg:block justify-between w-full"
