@@ -5,13 +5,15 @@ import ProductReel from "@/components/ProductReel";
 import { PRODUCT_CATEGORIES } from "@/constants";
 import { getPayloadClient } from "@/server/get-payload";
 import { formatPrice } from "@/lib/utils";
-import { Check, Shield } from "lucide-react";
+import { Check, Star, Play, Heart, Eye } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icons } from "@/components/Icons";
 import Container from "@/components/ui/container";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import ImageSliderRent from "@/components/ImageSliderRent";
 import Image from "next/image";
+import userIcon from "@/media/6c4457344663501.647c92db82cef-1.jpg";
 
 interface PageProps {
   params: {
@@ -22,6 +24,29 @@ interface PageProps {
 const BREADCRUMBS = [
   { id: 1, name: "Home", href: "/" },
   { id: 2, name: "Products", href: "/products" },
+];
+
+const productRatings = [
+  {
+    number: "5.0",
+    icon: Star,
+    name: "1 reviews",
+  },
+  {
+    number: "1",
+    icon: Play,
+    name: "Uses",
+  },
+  {
+    number: "1",
+    icon: Heart,
+    name: "Favorites",
+  },
+  {
+    number: "42",
+    icon: Eye,
+    name: "Views",
+  },
 ];
 
 const Page = async ({ params }: PageProps) => {
@@ -54,10 +79,12 @@ const Page = async ({ params }: PageProps) => {
     .map(({ image }) => (typeof image === "string" ? image : image.url))
     .filter(Boolean) as string[];
 
+  const type = product.product_type;
+
   return (
     <MaxWidthWrapper>
       <div className="bg-background pt-4 mb-24">
-        <ol className="flex items-center space-x-2 ml-4">
+        <ol className="flex items-center space-x-2">
           {BREADCRUMBS.map((breadcrumb, i) => (
             <li key={breadcrumb.href}>
               <div className="flex items-center text-sm">
@@ -82,8 +109,8 @@ const Page = async ({ params }: PageProps) => {
           ))}
         </ol>
 
-        <div className="lg:px-14 flex gap-7 mx-40 shadow-input py-14 rounded-xl mt-8 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
-          <div className="w-[550px]">
+        <div className="lg:p-14 p-4 md:flex gap-3 lg:gap-7 lg:mx-40 shadow-input rounded-xl mt-8 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
+          <div className="w-[404px] sm:w-[552px] md:w-[440px] lg:w-[550px]">
             {/* Product images */}
             <div className="rounded-lg">
               <ImageSlider urls={validUrls} label={label} />
@@ -91,7 +118,7 @@ const Page = async ({ params }: PageProps) => {
 
             {/* Product Details */}
             <div className="border-x border-b border-muted">
-              <div className="px-4 pt-1">
+              <div className="lg:px-4 px-2 pt-1">
                 <div className="mt-4">
                   <h1 className="text-3xl font-bold tracking-tight sm:text-4xl text-gray-50">
                     {product.name}
@@ -99,18 +126,24 @@ const Page = async ({ params }: PageProps) => {
                 </div>
 
                 <div className="flex mt-4 justify-between">
-                <div className="flex items-center">
-                  <div className="bg-gray-400 rounded-full w-12 h-12"></div>
-                  <a className="text-white ml-3 text-xl" href="/users">@User</a>
-                </div>
-                <div className="flex items-center">
+                  <div className="flex items-center">
+                    <div className="rounded-full w-12 h-12">
+                      <Image
+                        className="h-auto w-12 h-12 rounded-full"
+                        src={userIcon}
+                        alt={""}
+                      />
+                    </div>
+                    <a className="text-white ml-2 text-xl" href="/users">
+                      RentPrompts_User
+                    </a>
+                  </div>
+                  <div className="flex items-center">
                     <Check
                       aria-hidden="true"
                       className="h-7 w-7 flex-shrink-0 text-green-500"
                     />
-                    <p className="ml-2 text-xl text-white">
-                      Verified
-                    </p>
+                    <p className="ml-2 text-xl text-white">Verified</p>
                   </div>
                 </div>
 
@@ -120,8 +153,6 @@ const Page = async ({ params }: PageProps) => {
                       {product.description}
                     </p>
                   </div>
-
-                  
                 </section>
               </div>
               <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-8 h-[1px] w-full" />
@@ -143,19 +174,19 @@ const Page = async ({ params }: PageProps) => {
             </div>
           </div>
 
-          <ScrollArea className="h-[828px]">
+          <ScrollArea className="h-[528px] md:h-[828px] mt-6 md:mt-0">
             <div className="flex flex-col w-auto gap-4">
               {validUrls.map((url, i) => {
                 return (
-                 <div key={i} className="rounded-lg">
-                   <Image
-                    className="rounded-lg aspect-square"
-                    src={url}
-                    alt="Product image"
-                    width={410}
-                    height={410}
-                  />
-                 </div>
+                  <div key={i} className="rounded-lg">
+                    <Image
+                      className="rounded-lg aspect-square"
+                      src={url}
+                      alt="Product image"
+                      width={410}
+                      height={410}
+                    />
+                  </div>
                 );
               })}
             </div>
@@ -170,109 +201,178 @@ const Page = async ({ params }: PageProps) => {
         title={`Similar products`}
         subtitle={`Browse similar products just like '${product.name}'`}
       />
+
+      <div className="bg-background pt-4 mb-24">
+        <div className="lg:p-14 p-4 md:flex gap-3 lg:gap-7 lg:mx-16 shadow-input rounded-xl mt-8 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
+          <div className="w-auto">
+            {/* Product images */}
+            <div className="rounded-lg">
+              <ImageSliderRent urls={validUrls} label={label} />
+            </div>
+
+            <div className="border-x border-b border-muted">
+              {/* Product Details */}
+              <div className="px-4 pt-1">
+                <div className="mt-4">
+                  <h1 className="top-2 right-4 text-3xl font-bold tracking-tight sm:text-4xl text-gray-50">
+                    {product.name}
+                  </h1>
+                </div>
+
+                <div className="flex my-5 space-x-8">
+                  {productRatings.map((item, index) => {
+                    return (
+                      <div className="flex flex-col border-r border-white pr-8">
+                        <div className="flex items-center gap-1">
+                          <div className="">{item.number}</div>
+                          <item.icon className="w-4 h-4 fill-white" />
+                        </div>
+                        <div>{item.name}</div>
+                      </div>
+                    );
+                  })}
+                  {/* <div className="flex flex-col border-r border-white pr-6">
+                    <div className="flex items-center gap-1">
+                      <div className="">5.0</div>
+                      <Star className="w-4 h-4 fill-white" />
+                    </div>
+                    <div>1 reviews</div>
+                  </div> */}
+                </div>
+
+                <div className="flex mt-4 justify-between">
+                  <div className="flex items-center">
+                    <div className="bg-gray-400 rounded-full w-12 h-12">
+                    <Image
+                        className="h-auto w-12 h-12 rounded-full"
+                        src={userIcon}
+                        alt={""}
+                      />
+                    </div>
+                    <a className="text-white ml-3 text-xl" href="/users">
+                      RentPrompt_User
+                    </a>
+                  </div>
+                  <div className="flex items-center">
+                    <Check
+                      aria-hidden="true"
+                      className="h-7 w-7 flex-shrink-0 text-green-500"
+                    />
+                    <p className="ml-2 text-xl text-white">Verified</p>
+                  </div>
+                </div>
+
+                <section className="mt-4">
+                  <div className="mt-4 space-y-6">
+                    <p className="text-base text-white">
+                      {product.description}
+                    </p>
+                  </div>
+                </section>
+              </div>
+
+              {/* Divider */}
+              <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-8 h-[1px] w-full" />
+
+              {/* Product Examples */}
+              <div className="flex flex-col gap-4">
+                <div className="">Examples</div>
+                <ScrollArea className="w-[550px]">
+                  <div className="flex gap-4">
+                    {validUrls.map((url, i) => {
+                      return (
+                        
+                          <Image
+                          key={i}
+                            className="rounded-lg w-auto"
+                            src={url}
+                            alt="Product image"
+                            width={310}
+                            height={310}
+                          />
+                        
+                      );
+                    })}
+                  </div>
+                  <ScrollBar orientation="horizontal" />
+                </ScrollArea>
+              </div>
+            </div>
+          </div>
+
+          <div className="border border-white w-full rounded-lg p-4 flex flex-col justify-between mt-6 md:mt-0 h-[700px]">
+            <div className="flex flex-col gap-3">
+              {type === "3D" ? (
+                <>
+                  <div>Enter 3D</div>
+                  <div>
+                    Enter subject as simple or complex as required to apply 3D
+                    Flower Pattern Effect.
+                  </div>
+                </>
+              ) : type === "gpt" ? (
+                <>
+                  <div>Enter gpt</div>
+                  <div>Put the object you want</div>
+                </>
+              ) : type === "image" ? (
+                <>
+                  <div>Enter image</div>
+                  <div>
+                    Enter subject as simple or complex as required to apply Bold
+                    Indigo Bloom Art effect.
+                  </div>
+                </>
+              ) : type === "music" ? (
+                <>
+                  <div>Enter music</div>
+                  <div>Enter entities for music.</div>
+                </>
+              ) : (
+                <>
+                  <div>Enter video</div>
+                  <div>
+                    Craft a LoFi anime wallpaper video clip GIF with a
+                    placeholder for ambient weather.
+                  </div>
+                </>
+              )}
+
+              <input
+                type="text"
+                className="rounded-lg bg-muted-foreground p-2 border--none focus:outline-0 placeholder:text-white"
+                placeholder="Bird On A Branch"
+              />
+            </div>
+            <div className="bg-muted-foreground p-6 rounded-lg flex flex-col justify-center items-center">
+              <button className="bg-gradient-to-r from-amber-500 to-pink-500 px-12 py-4 rounded-lg">
+                <Play className="fill-black text-black" />
+              </button>
+            </div>
+          </div>
+
+          {/* <ScrollArea className="h-[828px]">
+            <div className="flex flex-col w-auto gap-4">
+              {validUrls.map((url, i) => {
+                return (
+                  <div key={i} className="rounded-lg">
+                    <Image
+                      className="rounded-lg aspect-square"
+                      src={url}
+                      alt="Product image"
+                      width={410}
+                      height={410}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+            <ScrollBar orientation="vertical" />
+          </ScrollArea> */}
+        </div>
+      </div>
     </MaxWidthWrapper>
   );
 };
 
 export default Page;
-
-// <MaxWidthWrapper>
-//       <div className='bg-white'>
-//         <div className='mx-auto max-w-2xl py-12 px-4 sm:px-6 sm:py-24 lg:grid lg:max-w-7xl lg:grid-cols-2 lg:gap-x-12 lg:px-8'>
-//           {/* Product Details */}
-//           <div className='p-[32px] border-x border-t border-blue-200 rounded-t-xl'>
-//             <ol className='flex items-center space-x-2'>
-//               {BREADCRUMBS.map((breadcrumb, i) => (
-//                 <li key={breadcrumb.href}>
-//                   <div className='flex items-center text-sm'>
-//                     <Link
-//                       href={breadcrumb.href}
-//                       className='font-medium text-sm text-muted-foreground hover:text-gray-900'>
-//                       {breadcrumb.name}
-//                     </Link>
-//                     {i !== BREADCRUMBS.length - 1 ? (
-//                       <svg
-//                         viewBox='0 0 20 20'
-//                         fill='currentColor'
-//                         aria-hidden='true'
-//                         className='ml-2 h-5 w-5 flex-shrink-0 text-gray-300'>
-//                         <path d='M5.555 17.776l8-16 .894.448-8 16-.894-.448z' />
-//                       </svg>
-//                     ) : null}
-//                   </div>
-//                 </li>
-//               ))}
-//             </ol>
-
-//             <div className='mt-4'>
-//               <h1 className='text-3xl font-bold tracking-tight sm:text-4xl text-blue-900'>
-//                 {product.name}
-//               </h1>
-//             </div>
-
-//             <section className='mt-4'>
-//               <div className='flex items-center'>
-//                 <p className='font-medium text-gray-900'>
-//                   {formatPrice(product.price)}
-//                 </p>
-
-//                 <div className='ml-4 border-l text-muted-foreground border-gray-300 pl-4'>
-//                   {label}
-//                 </div>
-//               </div>
-
-//               <div className='mt-4 space-y-6'>
-//                 <p className='text-base text-muted-foreground'>
-//                   {product.description}
-//                 </p>
-//               </div>
-
-//               <div className='mt-6 flex items-center'>
-//                 <Check
-//                   aria-hidden='true'
-//                   className='h-5 w-5 flex-shrink-0 text-green-500'
-//                 />
-//                 <p className='ml-2 text-sm text-muted-foreground'>
-//                   Eligible for instant delivery
-//                 </p>
-//               </div>
-//             </section>
-//           </div>
-
-//           {/* Product images */}
-//           <div className='mt-10 lg:col-start-2 lg:row-span-2 lg:mt-0 lg:self-center'>
-//             <div className='aspect-square rounded-lg'>
-//               <ImageSlider urls={validUrls} label={label} />
-
-//             </div>
-//           </div>
-
-//           {/* add to cart part */}
-//           <div className='lg:col-start-1 lg:row-start-2 border-x border-b border-blue-200 rounded-b-xl bg-blue-100'>
-//             <div>
-//               <div className='mt-10'>
-//                 <AddToCartButton product={product} />
-//               </div>
-//               <div className='mt-6 text-center'>
-//                 <div className='group inline-flex text-sm text-medium'>
-//                   <Shield
-//                     aria-hidden='true'
-//                     className='mr-2 h-5 w-5 flex-shrink-0 text-gray-400'
-//                   />
-//                   <span className='text-muted-foreground hover:text-gray-700'>
-//                     30 Day Return Guarantee
-//                   </span>
-//                 </div>
-//               </div>
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-
-//       <ProductReel
-//         href='/products'
-//         query={{ category: product.category, limit: 4 }}
-//         title={`Similar products`}
-//         subtitle={`Browse similar products just like '${product.name}'`}
-//       />
-// </MaxWidthWrapper>
