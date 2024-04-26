@@ -32,7 +32,7 @@ const Footer = () => {
         </li>
 
         <li>
-            <a className="text-primary transition hover:text-blue-500" href="#"> Services </a>
+            <a className="text-primary transition hover:text-blue-500" href="/services"> Services </a>
         </li>
 
         <li>

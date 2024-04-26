@@ -1,3 +1,4 @@
+"use client";
 import Image from "next/image";
 import { Icons } from "../Icons";
 import MaxWidthWrapper from "../MaxWidthWrapper";
@@ -10,10 +11,16 @@ import {
   Twitter,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 
 // import logo from "../../public/img/aitoolimg/nft-stonks-up.png"
 
 const JoinOurCommunity = () => {
+  const router = useRouter();
+
+  const ViewServices = () => {
+    router.push("/services");
+  };
   return (
     <>
       <MaxWidthWrapper className="px-8 md:px-10">
@@ -38,6 +45,7 @@ const JoinOurCommunity = () => {
                 <Button
                   size="sm"
                   className="bg-gradient-to-r from-blue-600 to-violet-600 rounded text-white hover:text-white hover:-translate-y-1 scale-105 py-4 px-5 text-md mt-2 rounded transition-transform duration-300"
+                  onClick={ViewServices}
                 >
                   View All
                 </Button>
