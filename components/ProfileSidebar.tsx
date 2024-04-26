@@ -23,14 +23,18 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
     <>
       <div
         className={cn(
-          `pb-12  ${className} ${pathname === "profile" ? "block " : " hidden"}`
+          `pb-12  ${className} ${
+            pathname === "/profile" ? "block " : " hidden lg:block"
+          }`
         )}
       >
-        {pathname === "profile" ? (
-          <h1 className="text-xl mt-4 mb-2 font-semibold ">Profile</h1>
-        ) : (
-          ""
-        )}
+        <h1
+          className={`text-xl mt-4 mb-2 font-semibold ${
+            pathname === "/profile" ? "block lg:hidden" : ""
+          } `}
+        >
+          Profile
+        </h1>
 
         {/* <Button
           variant="ghost"
