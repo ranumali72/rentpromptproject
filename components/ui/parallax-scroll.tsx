@@ -9,7 +9,7 @@ export const ParallaxScroll = ({
   images,
   className,
 }: {
-  images: string[];
+  images: {img: string; prompt: string}[];
   className?: string;
 }) => {
   const gridRef = useRef<any>(null);
@@ -43,16 +43,16 @@ return (
         {firstPart.map((el, idx) => (
           <motion.div style={{ y: translateFirst }} key={'grid-1' + idx} className="relative">
             <Image
-              src={el}
-              className="h-80 w-full object-cover object-left-top rounded-lg gap-10 !m-0 !p-0 transition-opacity duration-300 hover:opacity-100"
+              src={el.img}
+              className="h-80 w-full object-cover object-center rounded-lg gap-10 !m-0 !p-0 transition-opacity duration-300 hover:opacity-100"
               height="400"
               width="400"
               alt="thumbnail"
             />
             <div className="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-black bg-opacity-75 transition-opacity duration-300 opacity-0 hover:opacity-100">
               <div className="text-white text-center">
-                <h2 className="text-xl font-bold">Title</h2>
-                <p className="text-sm">Description goes here...</p>
+                <h2 className="text-xl px-5 font-bold">{el.prompt}</h2>
+                {/* <p className="text-sm">Description goes here...</p> */}
               </div>
             </div>
           </motion.div>
@@ -62,16 +62,16 @@ return (
         {secondPart.map((el, idx) => (
           <motion.div style={{ y: translateSecond }} key={'grid-1' + idx} className="relative">
             <Image
-              src={el}
-              className="h-80 w-full object-cover object-left-top rounded-lg gap-10 !m-0 !p-0 transition-opacity duration-300 hover:opacity-100"
+              src={el.img}
+              className="h-80 w-full object-cover object-center rounded-lg gap-10 !m-0 !p-0 transition-opacity duration-300 hover:opacity-100"
               height="400"
               width="400"
               alt="thumbnail"
             />
             <div className="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-black bg-opacity-75 transition-opacity duration-300 opacity-0 hover:opacity-100">
               <div className="text-white text-center">
-                <h2 className="text-xl font-bold">Title</h2>
-                <p className="text-sm">Description goes here...</p>
+                <h2 className="text-xl px-5 font-bold">{el.prompt}</h2>
+                {/* <p className="text-sm">Description goes here...</p> */}
               </div>
             </div>
           </motion.div>
@@ -81,16 +81,16 @@ return (
         {thirdPart.map((el, idx) => (
           <motion.div style={{ y: translateThird }} key={'grid-1' + idx} className="relative">
             <Image
-              src={el}
-              className="h-80 w-full object-cover object-left-top rounded-lg gap-10 !m-0 !p-0 transition-opacity duration-300 hover:opacity-100"
+              src={el.img}
+              className="h-80 w-full object-cover object-center rounded-lg gap-10 !m-0 !p-0 transition-opacity duration-300 hover:opacity-100"
               height="400"
               width="400"
               alt="thumbnail"
             />
             <div className="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-black bg-opacity-75 transition-opacity duration-300 opacity-0 hover:opacity-100">
               <div className="text-white text-center">
-                <h2 className="text-xl font-bold">Title</h2>
-                <p className="text-sm">Description goes here...</p>
+                <h2 className="text-xl px-5 font-bold">{el.prompt}</h2>
+                {/* <p className="text-sm">Description goes here...</p> */}
               </div>
             </div>
           </motion.div>
@@ -100,16 +100,16 @@ return (
         {fourthPart.map((el, idx) => (
           <motion.div style={{ y: translateFourth }} key={'grid-1' + idx} className="relative">
             <Image
-              src={el}
-              className="h-80 w-full object-cover object-left-top rounded-lg gap-10 !m-0 !p-0 transition-opacity duration-300 hover:opacity-100"
+              src={el.img}
+              className="h-80 w-full object-cover object-center rounded-lg gap-10 !m-0 !p-0 transition-opacity duration-300 hover:opacity-100"
               height="400"
               width="400"
               alt="thumbnail"
             />
             <div className="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-black bg-opacity-75 transition-opacity duration-300 opacity-0 hover:opacity-100">
               <div className="text-white text-center">
-                <h2 className="text-xl font-bold">Title</h2>
-                <p className="text-sm">Description goes here...</p>
+                <h2 className="text-xl px-5 font-bold">{el.prompt}</h2>
+                {/* <p className="text-sm">Description goes here...</p> */}
               </div>
             </div>
           </motion.div>

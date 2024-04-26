@@ -7,7 +7,7 @@ const WhoWeAre = () => {
   return (
     <>
     <MaxWidthWrapper className="md:px-10 rounded md:rounded-lg">
-      <div className="bg-card relative h-auto md:h-[350px]">
+      <div className="bg-gradient-to-br from-indigo-600 to-indigo-700 mt-24 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all relative h-auto md:h-[350px]">
         <div className="absolute inset-0">
           <Image
             height={400}
