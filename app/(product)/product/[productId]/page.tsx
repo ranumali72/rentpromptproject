@@ -54,7 +54,7 @@ const Page = async ({ params }: PageProps) => {
     )
     .filter(Boolean) as string[]
 
-  return (
+  return (<>
     <MaxWidthWrapper>
       <div className='bg-black/20'>
         <div className='mx-auto max-w-2xl py-12 px-4 sm:px-6 sm:py-24 lg:grid lg:max-w-7xl lg:grid-cols-2 lg:gap-x-8 lg:px-8'>
@@ -155,7 +155,7 @@ const Page = async ({ params }: PageProps) => {
         subtitle={`Browse similar products just like '${product.name}'`}
       />
     </MaxWidthWrapper>
-  )
+    </>)
 }
 
 export default Page
