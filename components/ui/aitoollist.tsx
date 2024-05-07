@@ -86,14 +86,14 @@ export const AiTools = ({
       <ul
         ref={scrollerRef}
         className={cn(
-          " flex min-w-full shrink-0 gap-4 py-4 w-max flex-nowrap",
+          " flex min-w-full shrink-0 gap-4 py-2 w-max flex-nowrap",
           start && "animate-scroll ",
           pauseOnHover && "hover:[animation-play-state:paused]"
         )}
       >
         {items.map((item, idx) => (
           <li
-            className="h-[120px] min-w-[300px] md:min-w-[250px] relative border border-transparent shadow transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-90 duration-300 bg-[#FFFFFF0F] rounded-md flex-shrink-0 px-5 py-3"
+            className={`relative transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-90 duration-300 rounded-md flex-shrink-0 ${infobox ? "px-2 py-1":"px-5 py-3 bg-[#FFFFFF0F] h-[120px] min-w-[300px] md:min-w-[250px] border border-transparent shadow"}`}
             //    style={{ boxShadow: 'inset 0 3px 13px -3px #04a038' }}
             key={item.name}
           >
@@ -107,19 +107,19 @@ export const AiTools = ({
               </span> */}
               <div className="relative z-20 flex flex-row items-center justify-center">
                 <span className="flex gap-1 items-center">
-                  {/* <span className="rounded-full shadow bg-[#FFFFFF0F] p-2">
+                  <span className="rounded-full shadow bg-[#FFFFFF0F] p-2">
                     <Image
                       src={item.img}
                       alt={item.name}
-                      width={30}
-                      height={30}
+                      width={25}
+                      height={25}
                       className="rounded-full"
                     />
                   </span>
-                  <span className="font-semibold text-lg leading-[1.6] text-white font-normal">
+                  <span className={`text-white font-normal ${infobox ? "text-sm":"font-semibold text-lg leading-[1.6]"}`}>
                     {item.name}
-                  </span> */}
-                  {infobox ? (
+                  </span>
+                  {/* {infobox ? (
                     <>
                       <div className="flex flex-col gap-2 text-center">
                         <span className="font-semibold text-lg leading-[1.6] text-white font-normal">
@@ -143,7 +143,7 @@ export const AiTools = ({
                         {item.name}
                       </span>
                     </>
-                  )}
+                  )} */}
                 </span>
               </div>
             </blockquote>

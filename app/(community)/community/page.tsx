@@ -163,7 +163,7 @@ const page = () => {
       </div>
       <div className="flex flex-col pb-36 px-4 w-full justify-center items-center gap-5">
         <div className="text-lg sm:text-4xl text-white font-semibold">
-          Join Rentprompts Engineer's Community
+          Join Rentprompts Engineers Community
         </div>
         <div className="m-4 flex justify-center text-center">
           <HoverBorderGradient

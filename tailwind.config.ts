@@ -9,11 +9,11 @@ const {
 module.exports = {
   darkMode: ["class"],
   content: [
-    './pages/**/*.{ts,tsx}',
-    './components/**/*.{ts,tsx}',
-    './app/**/*.{ts,tsx}',
-    './src/**/*.{ts,tsx}',
-	],
+    "./pages/**/*.{ts,tsx}",
+    "./components/**/*.{ts,tsx}",
+    "./app/**/*.{ts,tsx}",
+    "./src/**/*.{ts,tsx}",
+  ],
   theme: {
     container: {
       center: true,
@@ -60,6 +60,9 @@ module.exports = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        boxShadow: {
+          input: `0px 2px 3px -1px rgba(0,0,0,0.1), 0px 1px 0px 0px rgba(25,28,33,0.02), 0px 0px 0px 1px rgba(25,28,33,0.08)`,
+        },
         color: {
           1: "#AC6AFF",
           2: "#FFC876",
@@ -92,10 +95,12 @@ module.exports = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
-      opacity: {
-        15: ".15",
-      },
       keyframes: {
+        scroll: {
+          to: {
+            transform: "translate(calc(-50% - 0.5rem))",
+          },
+        },
         "accordion-down": {
           from: { height: 0 },
           to: { height: "var(--radix-accordion-content-height)" },
@@ -104,7 +109,7 @@ module.exports = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: 0 },
         },
-        "spotlight": {
+        spotlight: {
           "0%": {
             opacity: 0,
             transform: "translate(-72%, -62%) scale(0.5)",
@@ -114,23 +119,28 @@ module.exports = {
             transform: "translate(-50%,-40%) scale(1)",
           },
         },
-        "shimmer": {
-          "from": {
+        shimmer: {
+          from: {
             backgroundPosition: "0 0",
           },
-          "to": {
-            backgroundPosition: "-200% 0",
-        "scroll": {
           to: {
-            transform: "translate(calc(-50% - 0.5rem))",
+            backgroundPosition: "-200% 0",
+            scroll: {
+              to: {
+                transform: "translate(calc(-50% - 0.5rem))",
+              },
+            },
           },
+         },
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
-        "spotlight": "spotlight 2s ease .75s 1 forwards",
-        "shimmer": "shimmer 2s linear infinite",
+            "accordion-down": "accordion-down 0.2s ease-out",
+            "accordion-up": "accordion-up 0.2s ease-out",
+            spotlight: "spotlight 2s ease .75s 1 forwards",
+            shimmer: "shimmer 2s linear infinite",
+            scroll:
+            "scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite",
       },
       backgroundImage: {
         "radial-gradient": "radial-gradient(var(--tw-gradient-stops))",
@@ -160,10 +170,8 @@ module.exports = {
         DEFAULT: "0.0625rem",
       },
     },
+    plugins: [require("tailwindcss-animate"), addVariablesForColors],
   },
-  },
-  },
-  plugins: [require("tailwindcss-animate"), addVariablesForColors],
 };
 
 function addVariablesForColors({ addBase, theme }: any) {
@@ -176,3 +184,4 @@ function addVariablesForColors({ addBase, theme }: any) {
     ":root": newVars,
   });
 }
+
