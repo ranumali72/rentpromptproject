@@ -11,10 +11,13 @@ const cabin = Cabin({ subsets: ['latin'] })
 import { Toaster } from "sonner";
 import Footer from "@/components/Footer";
 
-// export const metadata: Metadata = {
-//   title: 'RentPrompts',
-//   description: 'One place for all your generatives',
-//  }
+export const metadata: Metadata = {
+  title: {
+    default:'RentPrompts',
+    template: "%s - RentPrompts"
+  },
+  description: 'One place for all your generatives',
+ }
 
 export default function RootLayout({
   children,

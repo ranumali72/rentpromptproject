@@ -1,7 +1,10 @@
+'use client'
 import Image from "next/image";
 import { Icons } from "../Icons";
 import MaxWidthWrapper from "../MaxWidthWrapper";
 import { Button } from "@/components/ui/button";
+import { useRouter, useSearchParams } from 'next/navigation'
+
 import {
   Facebook,
   Instagram,
@@ -14,6 +17,11 @@ import Link from "next/link";
 // import logo from "../../public/img/aitoolimg/nft-stonks-up.png"
 
 const JoinOurCommunity = () => {
+  const router = useRouter()
+
+  const ViewServices =()=>{
+    router.push("/services")
+  }
   return (
     <>
       <MaxWidthWrapper className="px-8 md:px-10">
@@ -29,7 +37,7 @@ const JoinOurCommunity = () => {
                   className="object-cover w-full h-full rounded"
                 />
               </div>
-              <div className="m-7 flex flex-col py-6 md:px-8 text-center gap-1.5 justify-center px-4 w-10/12 h-[80%] items-center rounded bg-[#FFFFFF1F] backdrop-blur-sm z-10">
+              <div className="m-7 flex flex-col py-6 md:px-8 text-center gap-1.5 justify-center px-4 h-[80%] items-center rounded bg-[#FFFFFF1F] backdrop-blur-sm z-10 w-10/12">
                 <h3 className="text-2xl font-medium">
                   {/* Do you have any questions?{" "} */}
                   Our Services
@@ -38,6 +46,7 @@ const JoinOurCommunity = () => {
                 <Button
                   size="sm"
                   className="bg-gradient-to-r from-blue-600 to-violet-600 rounded text-white hover:text-white hover:-translate-y-1 scale-105 py-4 px-5 text-md mt-2 rounded transition-transform duration-300"
+                onClick={ViewServices}
                 >
                   View All
                 </Button>
@@ -59,21 +68,12 @@ const JoinOurCommunity = () => {
                       Click
                     </Link>
                   </span>
-                  {/* <Button
-                    size="sm"
-                    className="ms-2 bg-gradient-to-r from-blue-600 to-violet-600 rounded text-white hover:text-white hover:-translate-y-1 scale-105 py-4 px-5 text-md mt-2 rounded transition-transform duration-300"
-                  >
-                    Click
-                  </Button> */}
                 </span>
                 <span className="text-base ">
                   Join our social networks and stay updated with all the latest
                   news!
                 </span>
-                {/* <ul className="list-disc mt-4">
-                    <li>List some key features of your product.</li>
-                    <li>Highlight any unique selling points.</li>
-                  </ul> */}
+
                 <ul className="mt-3 flex justify-center gap-4 md:gap-6">
                   <li>
                     <a
@@ -165,16 +165,6 @@ const JoinOurCommunity = () => {
             </a>
         </li> */}
                 </ul>
-
-                {/* <div className="text-base flex flex-col gap-1.5 justify-center mt-4">
-                  Connect with us on discord
-                  <Button
-                    size="sm"
-                    className="w-auto md:w-1/4 mx-auto mt-2 bg-gradient-to-r from-blue-600 to-violet-600 rounded text-white hover:text-white hover:-translate-y-1 scale-105 py-4 px-5 text-md rounded transition-transform duration-300"
-                  >
-                    Click
-                  </Button>
-                </div> */}
               </div>
             </div>
           </div>
