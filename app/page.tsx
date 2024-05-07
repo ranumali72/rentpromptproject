@@ -172,8 +172,8 @@ export default async function Home() {
           <ParallaxScroll images={images} />
         </div>
       </div>
-      <WhoWeAre />     
-      <JoinOurCommunity/>
+        <WhoWeAre />
+        <JoinOurCommunity/>      
     </Container>
   );
 }
