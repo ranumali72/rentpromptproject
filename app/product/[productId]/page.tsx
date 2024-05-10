@@ -43,7 +43,9 @@ const Page = async ({ params }: PageProps) => {
   });
 
   const [product] = products;
-
+console.log('====================================');
+console.log("product listing user",product.user);
+console.log('====================================');
   if (!product) return notFound();
 
   const label = PRODUCT_CATEGORIES.find(

@@ -17,7 +17,15 @@ import {
     PopoverContent,
     PopoverTrigger,
   } from "@/components/ui/popover"
+import { Metadata } from "next";
+  export const metadata: Metadata = {
+    // title: "Services",
+    title: {
+      absolute:"Explore",
+    },
   
+    description: "All Service",
+  };
 
 
 const images = [

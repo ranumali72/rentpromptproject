@@ -31,7 +31,17 @@ import WhoWeAre from "../components/ui/whoweare";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import { CustomTools } from "@/components/ui/custTool";
 import JoinOurCommunity from "@/components/ui/ourcommunity";
+import { Metadata } from "next";
 
+
+export const metadata: Metadata = {
+  // title: "Services",
+  title: {
+    absolute:"Renprompt",
+  },
+
+  description: "Home page",
+};
 const products = [
   {
     id: "1",

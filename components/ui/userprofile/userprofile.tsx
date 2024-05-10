@@ -1,8 +1,13 @@
-"use client";
-
 import Image from "next/image";
+import { getServerSideUser } from "@/lib/payload-utils";
+import { cookies } from "next/headers";
+import { User } from '@/server/payload-types'
 
-const UserProfile = () => {
+
+const UserProfile = async () => {
+  const nextCookies = cookies();
+  const { user } = await getServerSideUser(nextCookies);
+
   return (
     <>
       <div className="bg-card rounded-xl pb-3 mb-4">
@@ -24,10 +29,10 @@ const UserProfile = () => {
         {/* Name and position */}
         <div className="mt-16 flex flex-col items-center">
           <h4 className="text-xl font-bold text-navy-700 dark:text-white">
-            Adela Parkson
+            {user ? user.email : "  "}
           </h4>
           <h5 className="text-base font-normal text-slate-400">
-            Product Manager
+            {user ? user.role : "  "}
           </h5>
         </div>
 
