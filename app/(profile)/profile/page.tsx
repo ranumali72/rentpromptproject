@@ -46,6 +46,8 @@ export default function ProfilePage() {
                   {/* all project details */}
                   <AllProject />
 
+                  
+                    {/* in below this previous tabing */}
                   {/* <Tabs defaultValue="Product" className="h-full space-y-6">
                     <div className="space-between flex items-center">
                       <TabsList>
