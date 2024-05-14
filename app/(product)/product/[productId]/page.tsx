@@ -139,7 +139,7 @@ const Page = async ({ params }: PageProps) => {
                     className='mr-2 h-5 w-5 flex-shrink-0 text-primary'
                   />
                   <span className='text-muted-foreground hover:text-gray-400'>
-                    30 Day Return Guarantee
+                    30 Day Return Guaranteeeee
                   </span>
                 </div>
               </div>
