@@ -10,6 +10,7 @@ import {
   GlowingStarsBackground,
   Illustration,
 } from "@/components/ui/glowing-stars";
+
 import { useState } from "react";
 import { ParallaxScroll } from "@/components/ui/parallax-scroll";
 import CarouselCard from "@/components/ui/carouselcard";
