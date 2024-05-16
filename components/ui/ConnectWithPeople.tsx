@@ -39,11 +39,11 @@ export const ConnectWithPeople = () => {
                     <div className="flex gap-2 items-center text-md w-[130px]">
                       <div>{link.icon}</div>
 
-                      <div className="font-semibold text-xl">{link.name}</div>
+                      <h3 className="font-semibold text-xl">{link.name}</h3>
                     </div>
-                    <div className="text-base text-[#818cf8]">
+                    <p className="text-base text-[#818cf8]">
                       {link.description}
-                    </div>
+                    </p>
                   </div>
                   <div>
                     <ExternalLink />
