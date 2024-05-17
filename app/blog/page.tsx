@@ -1,3 +1,47 @@
+"use client";
+import { motion } from "framer-motion";
+import { HeroHighlight, Highlight } from "@/components/ui/hero-highlight";
+import React from 'react'
+
+const BlogPage = () => {
+  return (
+<>
+
+<HeroHighlight>
+      <motion.h1
+        initial={{
+          opacity: 0,
+          y: 20,
+        }}
+        animate={{
+          opacity: 1,
+          y: [20, -5, 0],
+        }}
+        transition={{
+          duration: 0.5,
+          ease: [0.4, 0.0, 0.2, 1],
+        }}
+        className="py-48 text-2xl px-4 md:text-4xl lg:text-5xl font-bold text-white dark:text-white max-w-4xl leading-relaxed lg:leading-snug text-center mx-auto "
+      >
+        <div>From the BLOG</div> 
+        {" "}
+        <Highlight className="text-indigo-800 dark:text-white">
+          learn how to grow. 
+        </Highlight>
+      </motion.h1>
+    </HeroHighlight>
+
+    <h1>Blog Page</h1>
+
+</>
+
+  );
+};
+
+export default BlogPage;
+
+
+{/*
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils";
@@ -91,6 +135,7 @@ const categories  = [
    },
 ];
 
+/*
 const posts = [
   {
     id: 1,
@@ -152,7 +197,7 @@ const posts = [
 
 const BlogPage = () => {
     return (
-<div>
+<>
 
 <HeroHighlight>
       <motion.h1
@@ -170,32 +215,28 @@ const BlogPage = () => {
         }}
         className="text-2xl px-4 md:text-4xl lg:text-5xl font-bold text-neutral-700 dark:text-white max-w-4xl leading-relaxed lg:leading-snug text-center mx-auto "
       >
-        With insomnia, nothing&apos;s real. Everything is far away. Everything
+        Blog page
         is a{" "}
         <Highlight className="text-black dark:text-white">
           copy, of a copy, of a copy.
         </Highlight>
       </motion.h1>
 </HeroHighlight>
-   
+  
+</>
 
-     
+    );
+  };
+export default BlogPage
+
+*/}
+ 
+
+{/*     
 
 
 
     <div className="flex flex-wrap space-x-16 px-24">
-{/*
-    <div className="bg-white py-24 sm:py-32">
-        
-         <div className="mx-auto max-w-lg px-6 lg:px-8">
-        
-        <div className="mx-auto max-w-lg lg:mx-0">
-          <h2 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">From the blog</h2>
-          <p className="mt-2 text-lg leading-8 text-gray-600">
-            Learn how to grow your business with our expert advice.
-          </p>
-        </div>
-    */}
         <div className="grid max-w-xl grid-cols-2 gap-x-4 gap-y-16 sm:mt- sm:pt- lg:mx-0 lg:max-w-none lg:grid-cols-2">
           {posts.map((post) => (
             <article key={post.id} className="flex max-w-sm flex-col items-start justify-between shadow-sm shadow-indigo-300">
@@ -208,7 +249,7 @@ const BlogPage = () => {
               className={` `}
             /> 
                </div>
-          */}
+      
               <div className="flex items-center gap-x-4 text-xs">
                 <time dateTime={post.datetime} className="text-gray-500">
                   {post.date}
@@ -244,7 +285,7 @@ const BlogPage = () => {
             </article>
           ))}
         </div>
-    
+       
 
 
 {/*-------------bentogrid code--------------
@@ -260,9 +301,9 @@ const BlogPage = () => {
         />
       ))}
     </BentoGrid>
-    --------------------*/}
+    --------------------*/
   
-    
+/*    
 <div className="flex">
 <Accordion type="single" collapsible className="w-full">
 <div className="flex w-full max-w-lg items-center space-x-1 pr-12">
@@ -273,176 +314,10 @@ const BlogPage = () => {
         
       {categories.map((categories, index) => (
         <div key={index}>
-            {/*
+          
           <span className="mr-2">{categories.icon}</span>
           <span>{categories.description}</span>
-      */}
-       <AccordionItem value="item-1">
-        <AccordionTrigger>{categories.description}</AccordionTrigger>
-      </AccordionItem>
-        </div>
-      ))}
-    </div>
-</Accordion>
-
-    </div></div>
-
-    </div>
-    );
-  };
-export default BlogPage
-
-
-
-{/*
-
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { cn } from "@/lib/utils";
-import React from "react";
-import Image from "next/image";
-import { BentoGrid , BentoGridItem } from "@/components/ui/bento-grid";
-import {
-  IconArrowWaveRightUp,
-  IconBoxAlignRightFilled,
-  IconBoxAlignTopLeft,
-  IconClipboardCopy,
-  IconFileBroken,
-  IconSignature,
-  IconTableColumn,
-} from "@tabler/icons-react";
-
-import { Accordion } from "@/components/ui/accordion";
-import { AccordionContent , AccordionItem , AccordionTrigger } from "@/components/ui/accordion";
-
-import { IconCategory2 } from "@tabler/icons-react";
-import { TrendingUp , RotateCcw , Building2,  Computer, Search } from 'lucide-react';
-import { Description } from "@radix-ui/react-dialog";
-
-const Skeleton = () => (
-  <div className="flex flex-1 w-full h-full min-h-[6rem] rounded-xl bg-gradient-to-br from-neutral-200 dark:from-neutral-900 dark:to-neutral-800 to-neutral-100"></div>
-);
-  const items = [
-    { 
-      img:"",
-      title: "The Dawn of Innovation",
-      description: "Explore the birth of groundbreaking ideas and inventions.",
-      header:<Skeleton />,
-      icon: <IconClipboardCopy className="h-4 w-4 text-white" />,
-    },
-    {
-      title: "The Digital Revolution", 
-      description: "Dive into the transformative power of technology.",
-      header: <Skeleton />,
-      icon: <IconFileBroken className="h-4 w-4 text-neutral-500" />,
-    },
-    {
-      title: "The Art of Design",
-      description: "Discover the beauty of thoughtful and functional design.",
-      header: <Skeleton />,
-      icon: <IconSignature className="h-4 w-4 text-neutral-500" />,
-    },
-    {
-      title: "The Power of Communication",
-      description: "Understand the impact of effective communication in our lives.",
-      header: <Skeleton />,
-      icon: <IconTableColumn className="h-4 w-4 text-neutral-500" />,
-    },
-    {
-      title: "The Pursuit of Knowledge",
-      description: "Join the quest for understanding and enlightenment.",
-      header: <Skeleton />,
-      icon: <IconArrowWaveRightUp className="h-4 w-4 text-neutral-500" />,
-    },
-    {
-      title: "The Joy of Creation",
-      description: "Experience the thrill of bringing ideas to life.",
-      header: <Skeleton />,
-      icon: <IconBoxAlignTopLeft className="h-4 w-4 text-neutral-500" />,
-    },
-    {
       
-      image: "/img/blog4.PNG",
-      title: "The Spirit of Adventure",
-      description: "Embark on exciting journeys and thrilling discoveries.",
-      header: <Skeleton />,
-      icon: <IconBoxAlignRightFilled className="h-4 w-4 text-neutral-500" />,
-    },
-  ];
-
-  
-const TitleComponent = ({
-  title,
-  avatar,
-}: {
-  title: string;
-  avatar: string;
-}) => (
-  <div className="flex space-x-2 items-center">
-    <Image
-      src={avatar}
-      height="20"
-      width="20"
-      alt="one"
-      className="rounded-full border-2 border-white"
-    />
-    <p>{title}</p>
-  </div>
-);
-
-const categories  = [
-   {
-    description: "TREND",
-   },
-   {
-    description: "LATEST",
-   },
-   {
-    description: "BUSINESS",
-   },
-   {
-    description: "IT INDUSTRY",
-   },
-   {
-    description: "TECHNOLOGY",
-   },
-];
-
-
-const BlogPage = () => {
-    return (
-<div>
-    <div className=" mt-6 mb-12 justify-items-center text-4xl text-white font-bold border-b-2 border-indigo-300 text-center">
-    <h1>BLOGS</h1>
-    </div>
-
-    <div className="flex flex-wrap">
-     
-    <BentoGrid className="max-w-5xl mx-auto">
-      {items.map((item, i) => (
-        <BentoGridItem
-          key={i}
-          title={item.title}
-          description={item.description}
-          header={item.header}
-          icon={item.icon}
-          className={i === 3 || i === 6 ? "md:col-span-2" : ""}
-        />
-      ))}
-    </BentoGrid>
-
-<div className="flex">
-
-<Accordion type="single" collapsible className="w-full ">
-<div className="flex w-full max-w-lg items-center space-x-1 pr-12">
-      <Input type="search" placeholder="Search" />
-      <Button type="submit"><Search /> </Button>
-      </div>
-      <div>
-
-      {categories.map((categories, index) => (
-        <div key={index}>
-           
        <AccordionItem value="item-1">
         <AccordionTrigger>{categories.description}</AccordionTrigger>
       </AccordionItem>
@@ -452,13 +327,4 @@ const BlogPage = () => {
 </Accordion>
 
     </div></div>
-
-    </div>
-    );
-  };
-
-
-export default BlogPage
-
-
-*/}
+    */}
