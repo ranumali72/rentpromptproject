@@ -7,7 +7,7 @@ const SearchBar = ({ mainheader }: MenuItemProps) => {
       <div
         className={`flex border border-white rounded-lg  ${
           mainheader
-            ? "mt-0 hidden md:flex md:w-80 lg:w-80"
+            ? "mt-0 hidden md:block md:w-80 lg:w-60 mx-6"
             : "w-full justify-between mt-6"
         }`}
       >
@@ -29,9 +29,9 @@ const SearchBar = ({ mainheader }: MenuItemProps) => {
             >
               <path
                 stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
                 d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"
               ></path>
             </svg>

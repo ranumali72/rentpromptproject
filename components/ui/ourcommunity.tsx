@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import { Icons } from "../Icons";
 import MaxWidthWrapper from "../MaxWidthWrapper";
@@ -17,7 +18,7 @@ const JoinOurCommunity = () => {
   return (
     <>
       <MaxWidthWrapper className="px-8 md:px-10">
-        <div className="relative mb-20  h-auto ">
+        <div className="relative  h-auto ">
           <div className="mx-auto pt-[50px] pb-8 px-0 sm:pb-5 md:grid lg:grid-cols-2 md:gap-x-8">
             <div className="relative md:self-center h-full z-10 flex flex-col justify-center items-center bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all ">
               <div className="absolute inset-0 flex justify-center items-center rounded">
