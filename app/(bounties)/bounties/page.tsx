@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import userImage from "@/media/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import Image from "next/image";
+import Link from "next/link";
 
 import { useSpace } from "@/app/hooks/use-space";
 import { SpaceModal } from "@/components/SpaceModal";
@@ -41,7 +42,7 @@ const bounty_detail = [
       creator : "BugFixer",
       posting_date : "2 weeks ago",
       No_of_applicants : "2",
-      image : {image1}
+      image : "/img/1.png"
    },
    {
       dollor_price : "$61.30",
@@ -53,7 +54,7 @@ const bounty_detail = [
       creator : "rlvntapp",
       posting_date : "3 weeks ago",
       No_of_applicants : "5",
-      image : {image2}
+      image : "/img/2.png"
    },
    {
       dollor_price : "$157.00",
@@ -65,7 +66,7 @@ const bounty_detail = [
       creator : "JoshuaStapleto2",
       posting_date : "4 weeks ago",
       No_of_applicants : "0",
-      image : {image3}
+      image : "/img/3.png"
    },
    {
       dollor_price : "$249.30",
@@ -77,7 +78,7 @@ const bounty_detail = [
       creator : "RoshanMirajkar",
       posting_date : "1 weeks ago",
       No_of_applicants : "3",
-      image : {image4}
+      image : "/img/4.png"
    },
 ]
 
@@ -130,10 +131,19 @@ const page = () => {
         </p>
         <div className="flex flex-row  items-center gap-4 mt-6">
           
-          <Button className="text-sm font-semibold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none flex justify-center items-center gap-2">
+          <Button size="lg" className="text-sm lg:text-xl font-semibold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none flex justify-center items-center gap-2">
             <p>Create a Bounty</p> 
             <Plus size={20}/> 
           </Button>
+
+          <Link href="/">
+                    <Button
+                      size="lg"
+                      className=" py-3 text-sm lg:text-xl font-extrabold text-primary-muted bg-white text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
+                    >
+                      <Link href="/#">Join Discord →</Link>
+                    </Button>
+                  </Link>
         </div>
 
       </div>
@@ -258,10 +268,10 @@ const page = () => {
       </SpaceModal>  */}
 
       {/* All Bounties */}
-      <div className="px-4 md:px-8 lg:px-12 py-10 md:py-20">
+      <div className="px-4 md:px-0 md:w-9/12 mx-auto py-10 md:py-20">
          {/* searcbar with button */}
          <div className="flex flex-col md:flex-row items-center justify-between gap-3 md:gap-8 w-full">
-            <div className="w-full md:w-[60%] md:-mt-6">
+            <div className="w-full md:w-[50%] md:-mt-6">
                <SearchBar />
             </div>
 
@@ -361,7 +371,7 @@ const page = () => {
          </div>
 
          {/* Cards */}
-         <div className="flex flex-col gap-3 w-full">
+         <div className="flex flex-col gap-4 w-full md:mt-3">
          
          {
             // bounty_detail.map((bounty, index) => (
@@ -406,13 +416,13 @@ const page = () => {
 
 
             bounty_detail.map((bounty, index) => (
-               <div className="dark:bg-black bg-gradient-to-l from-indigo-100 from-indigo-500 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all mt-5 md:mt-0  border-slate-800 h-full px-4 md:px-8 py-8 flex flex-col justify-between items-center md:flex-row gap-4" key={index}>
+               <div className="dark:bg-black bg-gradient-to-l from-indigo-100 from-indigo-500 border border-transparent text-white z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all  border-slate-800 h-full px-4 md:px-8 py-3 flex flex-col justify-between items-center md:flex-row gap-4 rounded-xl" key={index}>
                
                <div className="md:w-[30%]">
-               <Image
+               <img
                   
-                  className='-z-10 object-cover h-[250px] w-[300px] object-center'
-                  src={image1}
+                  className='-z-10 h-[170px] w-[100vw] object-fill'
+                  src={bounty.image}
                   alt='cards image'
                   
                />
@@ -424,17 +434,17 @@ const page = () => {
                         <span className="text-2xl font-bold">{bounty.dollor_price}</span>
                         <span className="text-gray-300">{bounty.rupees_price}</span>
                      </div>
-                     <div className="flex flex-col-reverse md:flex-row justify-between items-center gap-2">
+                     <div className="flex flex-col-reverse md:flex-row justify-between items-end md:items-center md:gap-2">
                         <div className="text-sm text-gray-300">{bounty.due_date}</div>
                         <div className=" bg-indigo-900 px-2 py-1 rounded-full text-sm">{bounty.status}</div>
                      </div>
                   </div>
    
                   <div>
-                     <h3 className="text-2xl md:text-3xl">{bounty.title}</h3>
+                     <h3 className="text-2xl md:text-3xl">{`${bounty.title.substring(0,40)+"..."}`}</h3>
                   </div>
                   <div className="text-sm text-gray-300">
-                  {bounty.description}
+                  {`${bounty.description.substring(0,100) + "..."}`}
                   </div>
                   <div className="flex justify-between items-center">
                      <div className="flex justify-between items-center gap-3">
@@ -442,10 +452,15 @@ const page = () => {
                            <Image
                            className="h-auto w-8 sm:w-8 sm:h-8 rounded-full"
                            src={userImage}
+                           alt="user image"
                            />
-                           <p>{bounty.creator}</p>
+                           
                         </div>
-                        <div className="text-gray-300">{bounty.posting_date}</div>
+                        <div className="flex flex-col md:flex-row md:items-center md:gap-2">
+                           <p>{bounty.creator}</p>
+                           <div className="text-gray-300 text-sm">{bounty.posting_date}</div>
+                        </div>
+                        
                      </div>
                      <div>
                         {bounty.No_of_applicants} Applicants
