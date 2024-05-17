@@ -25,7 +25,7 @@ export const BountySection = () => {
             <HoverBorderGradient
               containerClassName="rounded-xl"
               as="button"
-              className="dark:bg-black bg-gradient-to-r from-indigo-400 to-cyan-400 text-xl md:text-3xl text-white dark:text-white flex items-center space-x-2 hover:bg-blue-500 transition-all duration-200 px-6 md:px-10 py-1 md:py-3 hover:text-black"
+              className="dark:bg-black bg-gradient-to-l from-indigo-300 to-indigo-700 text-xl md:text-3xl text-white dark:text-white flex items-center space-x-2 hover:bg-blue-500 transition-all duration-200 px-6 md:px-10 py-1 md:py-3 hover:text-black"
             >
               <Link href={"/bounties"}>Explore Now</Link>
               <BottomGradient/>
@@ -38,7 +38,7 @@ export const BountySection = () => {
           </div>
         </div>
 
-        <p className="md:w-[50%] bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all text-start mt-5 md:mt-0  border-slate-800 md:self-end h-full px-4 md:px-8 py-8">
+        <p className="md:w-[50%] bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all text-justify mt-5 md:mt-0  border-slate-800 md:self-end h-full px-4 md:px-8 py-8">
         Bounties are the easiest way to exchange Cycles for various types of work on RentPrompts. Do you have a new product idea, need help coding a side project, or want to integrate an API? Post a Bounty! You’ll be able to review applications and select the developer (which we call a Bounty Hunter) to code the solution (which we call the “work”) for you. When you post a Bounty, RentPrompts will deduct Cycles from your account to hold until completion of the project.
         </p>
       
