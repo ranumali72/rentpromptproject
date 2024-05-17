@@ -7,6 +7,7 @@ import { Spotlight } from "@/components/ui/Spotlight";
 import { TypewriterEffectSmooth } from "@/components/ui/typewriter-effect";
 import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
 import { HoverEffect } from "@/components/ui/card-hover-effect";
+import { Button } from "@/components/ui/button"
 import { AnimatedTooltip } from "@/components/ui/animated-tooltip";
 import { FollowerPointerCard } from "@/components/ui/following-pointer";
 
@@ -15,7 +16,6 @@ import {
   Illustration,
 } from "@/components/ui/glowing-stars";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 
 
 import { BrainCircuit, Clock, Code, Database, FileCog, Newspaper, Share2 } from 'lucide-react';
@@ -104,8 +104,6 @@ const people = [
   },
 ];
 
-
-
 const page = () => {
   const copy = (button: any) => {
     if (button.code) {
@@ -143,11 +141,11 @@ const page = () => {
     time : "20 mins",
     title: "The future of AI and its Impact on jobs and lifestyle",
     description:
-      "The future of AI holds the potential for even greater integration into daily life, with advancements in natural language.",
+      "The future of AI holds the potential for even greater integration into daily life, with advancements in NLPs.",
     image: "/img/one.jpg",
     tag1:"technology",
     tag2:"AI",
-    authorAvatar: "/manu.png",
+    authorAvatar: "/img/author.png",
   },
   {
     id:"2",
@@ -158,11 +156,11 @@ const page = () => {
     time : "25 mins",
     title: "Doubling India's GDP by 2030 : Technology and development",
     description:
-      "Though India still has much work to do, with a sustained focus on addressing existing bottlenecks and promoting innovation, research.",
-    image: "/img/blog2.PNG",
+      "Though India still has much work to do, with a sustained focus on addressing existing bottlenecks and promoting innovation.",
+    image: "/img/one.jpg",
     tag1:"tech",
     tag2:"2030",
-    authorAvatar: "/manu.png",
+    authorAvatar: "/img/author.png",
   },
   { 
     id: "3" ,
@@ -173,26 +171,11 @@ const page = () => {
     time : "15 mins",
     title: "Are we prepared for inevitable global health crises?",
     description:
-      "In the realm of health emergency preparedness, robust digital surveillance systems stand as crucial pillars.",
-    image: "/img/blog3.PNG",
+      "In the realm of health emergency preparedness, robust digital surveillance systems stand as crucial pillars and innovations.",
+    image: "/img/one.jpg",
     tag1:"current affairs",
     tag2:"News",
-    authorAvatar: "/manu.png",
-  },
-  {
-    id:"4",
-    slug: "amazing-tailwindcss-grid-layouts",
-    author: "Manisha Sharma",
-    hash:"leadership",
-    date: "Aug 18, 2022",
-    time : "45 mins",
-    title: "What Andrew Moses taught about leadership",
-    description:
-      "Learn to internalise this simple message of focussing more on the team than on myself by using ‘we’ a lot more than ‘I’.",
-       image: "/img/blog4.PNG",
-    tag1:"TeamSpirit",
-    tag2:"Leader",
-    authorAvatar: "/manu.png",
+    authorAvatar: "/img/author.png",
   },
 ];
 
@@ -229,8 +212,7 @@ const cardsData = [
   },
 ];
 
- 
-  const TitleComponent = ({
+const TitleComponent = ({
     title,
     avatar,
   }: {
@@ -293,36 +275,33 @@ const cardsData = [
           <Illustration mouseEnter={false} />
         </div>
 
-      {/* ---------------------- Connect with people --------------------*/}
+{/* ---------------------- Connect with people --------------------*/}
       <ConnectWithPeople/>
 
-      {/* ----------------------- Bounties ------------------ */}
+{/* ----------------------- Bounties ------------------ */}
       <BountySection/>
      
 
-      {/*------------------------------------Blog Section(Ayushi)-----------------------------------*/}
-      
-      {/* <div className="py-2 flex flex-wrap">
-      <h2 className=" ps-8 w-11/12 mx-auto flex justify-start items-center gap-3 mb-10 text-2xl md:text-4xl font-semibold text-white">
+{/*------------------------------------Blog Section-----------------------------------*/}
+<div className="flex flex-wrap lg:px-12 sm:px-4 md:px-8">
+      <h2 className="ps-8 w-11/12 md:w-lg sm:w-sm mx-auto px-4 md:px-8 lg:px-12 flex justify-start items-center gap-3 mb-2 text-2xl md:text-4xl font-semibold text-white">
           <div ><Newspaper size={30}/></div>
           <p>Blogs</p>
       </h2>
-
-      <div className="pr-6">
-        <button className=" hidden text-sm font-medium text-primary-muted  md:block dark:bg-black bg-gradient-to-r from-indigo-400 to-cyan-400
-        border border-transparent text-white rounded-full z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 
-        focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg
-        hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] 
-        active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none ">  
-        <ArrowRight size={20} />
-        </button>
+      <div className="flex">
+      <button className="px-2 rounded-xl bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-sm">
+    <div className="flex flex-wrap">
+    <h1><Link href={"/blog"}>READ MORE</Link></h1>
+     <div className="flex"><ArrowRight /> </div>
+    </div>
+    </button>
       </div>
-      </div>
+</div>
 
-    <div className="flex flex-wrap justify-center space-x-10">
+    <div className="mx-auto px-24 md:px-2xl grid max-w-4xl sm:max-w-xl grid-cols-1 sm:mt-16 lg:mx-0 lg:max-w-none lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">
     {blogs.map((blogContent, index) => (
       <div className="blogContent" key={index}>
-    <div className="w-80  mx-auto">
+    <div className="px-6 h-full">
       <FollowerPointerCard
         title={
           <TitleComponent
@@ -331,71 +310,45 @@ const cardsData = [
           />
         }
       >
-        <div className="relative overflow-hidden rounded-lg border-2 border-muted-foreground transition duration-200 group bg-indigo-700 hover:shadow-xl">
-          <div className="w-full aspect-w-16 aspect-h-10 bg-gray-100 rounded-tr-lg rounded-tl-lg overflow-hidden xl:aspect-w-16 xl:aspect-h-10 relative">
-            <Image
-              src={blogContent.image}
-              alt="one"
-              layout="fill"
-              objectFit="cover"
-              className={`group-hover:scale-95 p-3 group-hover:rounded-2xl transform object-cover transition duration-200 `}
-            /> 
-            <img src={blogContent.image} alt=""/>
+      <div className="relative overflow-hidden rounded-2xl border-muted-foreground transition duration-200 group bg-gradient-to-br from indigo-600 to-indigo-700 shadow-xl shadow-indigo-900 hover:shadow-black-300">
+          <div className="px-8 w-84 aspect-h-10 overflow-hidden xl:aspect-w-16 xl:aspect-h-10 relative">
+          <img src={blogContent.image} alt="" className="rounede-xl p-2"/>
           </div>
 
-          <div className=" p-2">
-            <h2 className="font-bold mt-4  text-lg text-white hover:underline"> {blogContent.title} </h2>
+          <div className="flex flex-wrap py-2 px-4 mt-4 space-x-4">
+            <h1 className="text-sm text-indigo-200 font-bold">{blogContent.date}</h1>
+            <h1 className="bg-indigo-600 text-indigo-200 font-bold text-sm rounded-lg"> {blogContent.hash}</h1>
+          </div>
+
+          <div className="py-2 px-4">
+            <h2 className="font-bold text-lg text-white hover:underline"> {blogContent.title} </h2>
             <h2 className="font-normal text-sm text-indigo-300">   {blogContent.description}  </h2>
           </div>
-  
-          <div className="flex flex-wrap pt-6">
-            <h2 className="flex pl-2 text-sm font-bold text-indigo-200"><div ><Hash size={18}/></div>
-            <p>{blogContent.hash}</p>
-            </h2>
+
+          <div className="py-2 px-4">
+            <p className="text-indigo-200 text-sm">Reading time - {blogContent.time} read</p>
           </div>
 
-          <div className="flex flex-wrap">
-            <h2 className="flex pl-4 pt-1 text-sm font-bold text-indigo-200">
-            <p className="text-indego-200 text-sm">Reading time - {blogContent.time} read</p>
-            </h2>
-          </div>
-          
-        <div className="flex flex-wrap space-x-5 pt-6">
-          <h2 className="flex pl-3 pt-2  text-sm font-bold text-gray-300 space-x-2">{blogContent.author}</h2>
-           <div className="flex pt-2 mb-1 text-sm font-bold text-gray-300 space-x-5"><h1>|</h1>
-           <h1>{blogContent.date}</h1> 
+          <div className="flex flex-wrap py-2 px-4 space-x-4 mt-5">
+                <img src={blogContent.authorAvatar} className="h-10 w-10 rounded-full"></img>
+                <div className="text-sm leading-6 text-indigo-200">
+                  <p className="font-semibold text-indigo-200">{blogContent.author} </p>
+                  <p className="text-indigo-200">Founder</p>
+                </div>
           </div>
         </div>
-            
-        </div>
-</FollowerPointerCard>
+    </FollowerPointerCard>
     </div>
       </div>
     ))}
-  </div>*/}
-
+  </div>
 
  {/*------------------------------------Academy Section(Ayushi)----------------------------------*/}
- {/* <div className="pt-10 pb-3 flex flex-wrap">
-      <h2 className="ps-8 w-11/12 mx-auto flex justify-start items-center gap-3 mb-10 text-2xl md:text-4xl font-semibold text-white">
-          <div><GraduationCap size={30}/></div>
-          <p>Academy</p>
-      </h2>
-      <div className="pr-6">
-        <button className=" hidden text-sm font-medium text-primary-muted  md:block dark:bg-black bg-gradient-to-r from-indigo-400 to-cyan-400
-        border border-transparent text-white rounded-full z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 
-        focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg
-        hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] 
-        active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none ">
-        <ArrowRight size={20} /> </button>
-      </div>
- </div>
-
- <h1 className="text-lg sm:text-4xl text-white font-semibold text-center mb-16">
+ <h1 className="text-lg mt-32 sm:text-4xl text-white font-semibold text-center mb-16">
         Find the best online training courses
  </h1>
 
-<div className="grid grid-cols-3 gap-x-12 justify-center px-48">
+<div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-x-12 justify-center lg:px-48 md:px-24 sm:px-12 ">
       {cardsData.map((card, index) => ( 
         <div className=" h-64 w-96">
       <div key={index} className="m-4 max-w-lg rounded overflow-hidden hover:bg-indigo-900 ">{card.icon}
@@ -405,7 +358,7 @@ const cardsData = [
           </div>
         </div></div>
       ))}
-</div>  */}
+</div>  
              
       <div className="flex flex-col w-11/12 mx-auto pb-36 pt-5 justify-center items-center gap-5">
         <div className="text-3xl md:text-4xl text-white font-semibold">
