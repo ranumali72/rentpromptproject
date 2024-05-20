@@ -1,7 +1,7 @@
 "use client";
 
-import { ConnectWithPeople } from "@/components/ui/ConnectWithPeople";
-import { BountySection } from "@/components/ui/Bounty-section";
+import { ConnectWithPeople } from "@/components/ConnectWithPeople";
+import { BountySection } from "@/components/Bounty-section";
 import CommunityHeroSec from "@/components/CommunityHeroSec";
 import CommunityFeatures from "@/components/CommunityFeatures";
 import CommunityMembers from "@/components/CommunityMembers";
