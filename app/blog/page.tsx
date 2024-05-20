@@ -1,13 +1,134 @@
 "use client";
+import React from "react";
 import { motion } from "framer-motion";
-import { HeroHighlight, Highlight } from "@/components/ui/hero-highlight";
-import React from 'react'
+import {HeroHighlight , Highlight} from "@/components/ui/hero-highlight";
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Search } from "lucide-react";
+import { FollowerPointerCard } from "@/components/ui/following-pointer";
+import { Accordion } from "@/components/ui/accordion";
+import { AccordionContent , AccordionItem , AccordionTrigger } from "@/components/ui/accordion";
+import Image from "next/image";
+import { AuroraBackground } from "@/components/ui/aurora-background";
+
+const categories  = [
+  {
+   description: "TREND",
+  },
+  {
+   description: "LATEST",
+  },
+  {
+   description: "BUSINESS",
+  },
+  {
+   description: "IT INDUSTRY",
+  },
+  {
+   description: "TECHNOLOGY",
+  },
+];
+
+const blogs =[
+  { 
+    id: "1" ,
+    slug: "amazing-tailwindcss-grid-layouts",
+    author: "Blake Lawit ",
+    hash:"Artificial intelligence",
+    date: "March 28, 2023",
+    time : "20 mins",
+    title: "The future of AI and its Impact on jobs and lifestyle",
+    description:
+      "The future of AI holds the potential for even greater integration into daily life, with advancements in NLPs.",
+    image: "/img/blog5.jpg",
+    tag1:"technology",
+    tag2:"AI",
+    authorAvatar: "/img/author.png",
+  },
+  { 
+    id: "2" ,
+    slug: "amazing-tailwindcss-grid-layouts",
+    author: "Blake Lawit ",
+    hash:"Artificial intelligence",
+    date: "March 28, 2023",
+    time : "20 mins",
+    title: "The future of AI and its Impact on jobs and lifestyle",
+    description:
+      "The future of AI holds the potential for even greater integration into daily life, with advancements in NLPs.",
+    image: "/img/blog6.PNG",
+    tag1:"technology",
+    tag2:"AI",
+    authorAvatar: "/img/author.png",
+  },
+  
+  { 
+    id: "2" ,
+    slug: "amazing-tailwindcss-grid-layouts",
+    author: "Blake Lawit ",
+    hash:"Artificial intelligence",
+    date: "March 28, 2023",
+    time : "20 mins",
+    title: "The future of AI and its Impact on jobs and lifestyle",
+    description:
+      "The future of AI holds the potential for even greater integration into daily life, with advancements in NLPs.",
+    image: "/img/blog6.PNG",
+    tag1:"technology",
+    tag2:"AI",
+    authorAvatar: "/img/author.png",
+  },
+  
+  { 
+    id: "2" ,
+    slug: "amazing-tailwindcss-grid-layouts",
+    author: "Blake Lawit ",
+    hash:"Artificial intelligence",
+    date: "March 28, 2023",
+    time : "20 mins",
+    title: "The future of AI and its Impact on jobs and lifestyle",
+    description:
+      "The future of AI holds the potential for even greater integration into daily life, with advancements in NLPs.",
+    image: "/img/blog6.PNG",
+    tag1:"technology",
+    tag2:"AI",
+    authorAvatar: "/img/author.png",
+  },
+];
+
+const TitleComponent = ({
+  title,
+  avatar,
+}: {
+  title: string;
+  avatar: string;
+}) => (
+  <div className="flex space-x-2 items-center">
+    <Image
+      src={avatar}
+      height="20"
+      width="20"
+      alt="one"
+      className="rounded-full border-2 border-white"
+    />
+    <p>{title}</p>
+  </div>
+);
 
 const BlogPage = () => {
   return (
 <>
 
-<HeroHighlight>
+<AuroraBackground>
+      <motion.div
+        initial={{ opacity: 0.0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{
+          delay: 0.3,
+          duration: 0.8,
+          ease: "easeInOut",
+        }}
+        className="relative flex flex-col gap-4 items-center justify-center px-4 w-full"
+      >
+      </motion.div>
       <motion.h1
         initial={{
           opacity: 0,
@@ -21,310 +142,114 @@ const BlogPage = () => {
           duration: 0.5,
           ease: [0.4, 0.0, 0.2, 1],
         }}
-        className="py-48 text-2xl px-4 md:text-4xl lg:text-5xl font-bold text-white dark:text-white max-w-4xl leading-relaxed lg:leading-snug text-center mx-auto "
+        className="text-2xl px-4 md:text-4xl lg:text-5xl font-bold text-white dark:text-white max-w-4xl leading-relaxed lg:leading-snug text-center "
       >
-        <div>From the BLOG</div> 
+        <div>The #1 source for News</div> 
         {" "}
         <Highlight className="text-indigo-800 dark:text-white">
-          learn how to grow. 
+          Read and Explore. 
         </Highlight>
       </motion.h1>
-    </HeroHighlight>
-
-    <h1>Blog Page</h1>
-
-</>
-
-  );
-};
-
-export default BlogPage;
+    </AuroraBackground>
 
 
-{/*
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { cn } from "@/lib/utils";
-import React from "react";
-import Image from "next/image";
-import { BentoGrid , BentoGridItem } from "@/components/ui/bento-grid";
-import { motion } from "framer-motion";
-import { HeroHighlight, Highlight } from "@/components/ui/hero-highlight";
-import {
-  IconArrowWaveRightUp,
-  IconBoxAlignRightFilled,
-  IconBoxAlignTopLeft,
-  IconClipboardCopy,
-  IconFileBroken,
-  IconSignature,
-  IconTableColumn,
-} from "@tabler/icons-react";
+  <div className="flex flex-wrap">
+    <div className=" container max-w-xs ">
+<Accordion type="single" collapsible className="">
+<div className="flex items-center space-x-8 pr-12">
+      <Input type="search" placeholder="Search"  className="w-xl"/>
+      </div>
+      <div>
+        <hr className="mt-4 border-gray-300" />
+      {categories.map((categories, index) => (
+        <div key={index}>
+      <AccordionItem value="item-1" className="text-white text-xl">
+      <AccordionTrigger>{categories.description}</AccordionTrigger>
+      </AccordionItem>
+        </div>
+      ))}
+    </div>
+</Accordion>  
+    </div>
 
-import { Accordion } from "@/components/ui/accordion";
-import { AccordionContent , AccordionItem , AccordionTrigger } from "@/components/ui/accordion";
+    <div className="flex container max-w-5xl">
 
-import { IconCategory2 } from "@tabler/icons-react";
-import { TrendingUp , RotateCcw , Building2,  Computer, Search } from 'lucide-react';
-import { Description } from "@radix-ui/react-dialog";
+    <div className="bg-indigo-800 ">
+      <div className=" max-w-7xl">
+        <div className="">
+          <h2 className="text-3xl font-bold  text-white sm:text-4xl">Latest Blogs</h2>
 
-const Skeleton = () => (
-  <div className="flex flex-1 w-full h-full min-h-[6rem] rounded-xl bg-gradient-to-br from-neutral-200 dark:from-neutral-900 dark:to-neutral-800 to-neutral-100"></div>
-);
-  const items = [
-    { 
-      image: "/img/blog2.PNG",
-      title: "The Dawn of Innovation",
-      description: "Explore the birth of groundbreaking ideas and inventions.",
-      icon: <IconClipboardCopy className="h-4 w-4 text-white" />,
-    },
-    {
-      title: "The Digital Revolution", 
-      description: "Dive into the transformative power of technology.",
-      header: <Skeleton />,
-      icon: <IconFileBroken className="h-4 w-4 text-neutral-500" />,
-    },
-    {
-      title: "The Art of Design",
-      description: "Discover the beauty of thoughtful and functional design.",
-      header: <Skeleton />,
-      icon: <IconSignature className="h-4 w-4 text-neutral-500" />,
-    },
-    {
-      title: "The Power of Communication",
-      description: "Understand the impact of effective communication in our lives.",
-      header: <Skeleton />,
-      icon: <IconTableColumn className="h-4 w-4 text-neutral-500" />,
-    },
-    {
-      title: "The Pursuit of Knowledge",
-      description: "Join the quest for understanding and enlightenment.",
-      header: <Skeleton />,
-      icon: <IconArrowWaveRightUp className="h-4 w-4 text-neutral-500" />,
-    },
-    {
-      title: "The Joy of Creation",
-      description: "Experience the thrill of bringing ideas to life.",
-      header: <Skeleton />,
-      icon: <IconBoxAlignTopLeft className="h-4 w-4 text-neutral-500" />,
-    },
-    {
-      
-      image: "/img/blog4.PNG",
-      title: "The Spirit of Adventure",
-      description: "Embark on exciting journeys and thrilling discoveries.",
-      header: <Skeleton />,
-      icon: <IconBoxAlignRightFilled className="h-4 w-4 text-neutral-500" />,
-    },
-  ];
+          <div className="grid grid-cols-1 space-x-2 grid-cols-8 text-center py-4 "> 
+          <h4 className="bg-gradient-to-r from-violet-200 to-pink-200 font-bold text-indigo-800 rounded-2xl">technology</h4>
+          <h4 className="bg-gradient-to-r from-violet-200 to-pink-200 font-bold text-indigo-800 rounded-2xl">community</h4>
+          <h4 className="bg-gradient-to-r from-violet-200 to-pink-200 font-bold text-indigo-800 rounded-2xl">guide</h4>
+          <h4 className="bg-gradient-to-r from-violet-200 to-pink-200 font-bold text-indigo-800 rounded-2xl">Case Studies</h4>
+          <h4 className="bg-gradient-to-r from-violet-200 to-pink-200 font-bold text-indigo-800 rounded-2xl">research</h4>
+        </div></div>
 
-const categories  = [
-   {
-    description: "TREND",
-   },
-   {
-    description: "LATEST",
-   },
-   {
-    description: "BUSINESS",
-   },
-   {
-    description: "IT INDUSTRY",
-   },
-   {
-    description: "TECHNOLOGY",
-   },
-];
-
-/*
-const posts = [
-  {
-    id: 1,
-    title: 'Boost your conversion rate',
-    href: '#',
-    description:
-      'Illo sint voluptas. Error voluptates culpa eligendi. Hic vel totam vitae illo. Non aliquid explicabo necessitatibus unde. Sed exercitationem placeat consectetur nulla deserunt vel. Iusto corrupti dicta.',
-    date: 'Mar 16, 2020',
-    datetime: '2020-03-16',
-    category: { title: 'Marketing', href: '#' },
-    author: {
-      name: 'Michael Foster',
-      role: 'Co-Founder / CTO',
-      href: '#',
-      imageUrl:
-        'https://images.unsplash.com/photo-1519244703995-f4e0f30006d5?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
-    },
-    image: '/img/blog2.PNG',
-  },
-  {
-    id: 1,
-    title: 'Boost your conversion rate',
-    href: '#',
-    description:
-      'Illo sint voluptas. Error voluptates culpa eligendi. Hic vel totam vitae illo. Non aliquid explicabo necessitatibus unde. Sed exercitationem placeat consectetur nulla deserunt vel. Iusto corrupti dicta.',
-    date: 'Mar 16, 2020',
-    datetime: '2020-03-16',
-    category: { title: 'Marketing', href: '#' },
-    author: {
-      name: 'Michael Foster',
-      role: 'Co-Founder / CTO',
-      href: '#',
-      imageUrl:
-        'https://images.unsplash.com/photo-1519244703995-f4e0f30006d5?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
-    },
-    image: '/img/blog2.PNG',
-  },
-  {
-    id: 1,
-    title: 'Boost your conversion rate',
-    href: '#',
-    description:
-      'Illo sint voluptas. Error voluptates culpa eligendi. Hic vel totam vitae illo. Non aliquid explicabo necessitatibus unde. Sed exercitationem placeat consectetur nulla deserunt vel. Iusto corrupti dicta.',
-    date: 'Mar 16, 2020',
-    datetime: '2020-03-16',
-    category: { title: 'Marketing', href: '#' },
-    author: {
-      name: 'Michael Foster',
-      role: 'Co-Founder / CTO',
-      href: '#',
-      imageUrl:
-        'https://images.unsplash.com/photo-1519244703995-f4e0f30006d5?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80',
-    },
-    image: '/img/blog2.PNG',
-  },
-
-  // More posts...
-]
-
-const BlogPage = () => {
-    return (
-<>
-
-<HeroHighlight>
-      <motion.h1
-        initial={{
-          opacity: 0,
-          y: 20,
-        }}
-        animate={{
-          opacity: 1,
-          y: [20, -5, 0],
-        }}
-        transition={{
-          duration: 0.5,
-          ease: [0.4, 0.0, 0.2, 1],
-        }}
-        className="text-2xl px-4 md:text-4xl lg:text-5xl font-bold text-neutral-700 dark:text-white max-w-4xl leading-relaxed lg:leading-snug text-center mx-auto "
-      >
-        Blog page
-        is a{" "}
-        <Highlight className="text-black dark:text-white">
-          copy, of a copy, of a copy.
-        </Highlight>
-      </motion.h1>
-</HeroHighlight>
-  
-</>
-
-    );
-  };
-export default BlogPage
-
-*/}
- 
-
-{/*     
-
-
-
-    <div className="flex flex-wrap space-x-16 px-24">
-        <div className="grid max-w-xl grid-cols-2 gap-x-4 gap-y-16 sm:mt- sm:pt- lg:mx-0 lg:max-w-none lg:grid-cols-2">
-          {posts.map((post) => (
-            <article key={post.id} className="flex max-w-sm flex-col items-start justify-between shadow-sm shadow-indigo-300">
-             {/*  <div className="p-2 w-sm h-sm rounded rounded-lg">
-              <Image
-              src={post.image}
-              alt="one"
-              layout="fill"
-              objectFit="cover"
-              className={` `}
-            /> 
-               </div>
-      
-              <div className="flex items-center gap-x-4 text-xs">
-                <time dateTime={post.datetime} className="text-gray-500">
-                  {post.date}
-                </time>
-                <a
-                  href={post.category.href}
-                  className="relative z-10 rounded-full bg-gray-50 px-3 py-1.5 font-medium text-white hover:bg-gray-100"
-                >
-                  {post.category.title}
-                </a>
-              </div>
-              <div className="group relative">
-                <h3 className="mt-3 text-lg font-semibold leading-6 text-white group-hover:text-gray-600">
-                  <a href={post.href}>
-                    <span className="absolute inset-0" />
-                    {post.title}
-                  </a>
-                </h3>
-                <p className="mt-5 line-clamp-3 text-sm leading-6 text-white">{post.description}</p>
-              </div>
-              <div className="relative mt-8 flex items-center gap-x-4">
-                <img src={post.author.imageUrl} alt="" className="h-10 w-10 rounded-full bg-gray-50" />
+        <div className="mx-auto py-12 grid max-w-6xl grid-cols-1 gap-x-8 gap-y-16 border-t border-indigo-300 lg:mx-0 lg:max-w-none lg:grid-cols-2">
+        {blogs.map((blogContent, index) => (
+            <article key={blogContent.id} className="flex max-w-xl flex-col items-start justify-between border border-indigo-600 rounded-2xl">
+            <div className="px-6 py-2 aspect-h-10 overflow-hidden xl:aspect-w-16 xl:aspect-h-10 relative">
+                <img src={blogContent.image} alt="" className="rounded-lg max-w-xl h-44"/>
+            </div>
+             <div className="flex flex-wrap py-2 px-4 mt-4 space-x-4">
+            <h1 className="text-sm text-indigo-200 font-bold">{blogContent.date}</h1>
+            <h1 className="bg-indigo-600 text-indigo-200 font-bold text-sm rounded-lg"> {blogContent.hash}</h1>
+          </div>
+              <div className="py-2 px-6">
+            <h2 className="font-bold text-lg text-white hover:underline">{`${blogContent.title.substring(0,50) + "..."}`} </h2>
+            <h2 className="font-normal text-sm text-indigo-300"> {`${blogContent.description.substring(0,100) + "..."}`} </h2>
+          </div>
+              <div className="relative px-6 mt-8 flex items-center gap-x-4">
+                <img src={blogContent.authorAvatar} alt="" className="h-10 w-10 rounded-full bg-gray-50" />
                 <div className="text-sm leading-6">
-                  <p className="font-semibold text-gray-900">
-                    <a href={post.author.href}>
-                      <span className="absolute inset-0" /> 
-                      {post.author.name}
-                    </a>
-                  </p>
-                  <p className="text-gray-600">{post.author.role}</p>
+                  <p className="font-semibold text-indigo-200">{blogContent.author} </p>
+                  <p className="text-indigo-200">Founder</p>
                 </div>
               </div>
             </article>
           ))}
         </div>
-       
 
-
-{/*-------------bentogrid code--------------
-      <BentoGrid className="max-w-5xl mx-auto">
-      {items.map((item, i) => (
-        <BentoGridItem
-          key={i}
-          title={item.title}
-          description={item.description}
-          header={item.header}
-          icon={item.icon}
-          className={i === 3 || i === 6 ? "md:col-span-2" : ""}
-        />
-      ))}
-    </BentoGrid>
-    --------------------*/
-  
-/*    
-<div className="flex">
-<Accordion type="single" collapsible className="w-full">
-<div className="flex w-full max-w-lg items-center space-x-1 pr-12">
-      <Input type="search" placeholder="Search" />
-      <Button type="submit"><Search /> </Button>
-      </div>
-      <div>
-        
-      {categories.map((categories, index) => (
-        <div key={index}>
-          
-          <span className="mr-2">{categories.icon}</span>
-          <span>{categories.description}</span>
-      
-       <AccordionItem value="item-1">
-        <AccordionTrigger>{categories.description}</AccordionTrigger>
-      </AccordionItem>
+{/*-----2nd blog row ----*/}
+<div className="mx-auto py-6 grid max-w-6xl grid-cols-1 gap-x-8 gap-y-16 lg:mx-0 lg:max-w-none lg:grid-cols-3">
+        {blogs.map((blogContent, index) => (
+            <article key={blogContent.id} className="flex max-w-xl flex-col items-start justify-between border border-indigo-600 rounded-2xl">
+            <div className="px-6 py-4 aspect-h-10 overflow-hidden xl:aspect-w-16 xl:aspect-h-10 relative">
+                <img src={blogContent.image} alt="" className="rounded-lg max-w-50 h-32"/>
+            </div>
+            <div className="flex px-6 items-center gap-x-4 text-sm text-indigo-200 font-bold">
+                <time dateTime={blogContent.time} className="">
+                  {blogContent.date}
+                </time>
+                  {blogContent.hash}
+              </div>
+              <div className="py-2 px-6">
+            <h2 className="font-bold text-lg text-white hover:underline">{`${blogContent.title.substring(0,50) + "..."}`} </h2>
+            <h2 className="font-normal text-sm text-indigo-300"> {`${blogContent.description.substring(0,100) + "..."}`} </h2>
+          </div>
+              <div className="relative px-6 mt-8 flex items-center gap-x-4">
+                <img src={blogContent.authorAvatar} alt="" className="h-10 w-10 rounded-full bg-gray-50" />
+                <div className="text-sm leading-6">
+                  <p className="font-semibold text-indigo-200">{blogContent.author} </p>
+                  <p className="text-gray-600">Founder</p>
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
-      ))}
-    </div>
-</Accordion>
 
-    </div></div>
-    */}
+
+      </div>
+    </div>
+    </div>
+
+  </div>
+
+  
+</>
+  );
+};
+
+export default BlogPage;

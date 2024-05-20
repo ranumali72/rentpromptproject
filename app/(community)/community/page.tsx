@@ -8,7 +8,6 @@ import CommunityMembers from "@/components/CommunityMembers";
 import CommunityBlog from "@/components/CommunityBlog";
 import CommunityAcademy from "@/components/CommunityAcademy";
 
-
 const page = () => {
   // const copy = (button: any) => {
   //   if (button.code) {
