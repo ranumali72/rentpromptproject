@@ -49,9 +49,11 @@ const cardsData = [
 const CommunityAcademy = () => {
   return (
     <>
+    
+    <Link href={"/academy"}>
        <h1 className="text-lg mt-32 sm:text-4xl text-white font-semibold text-center mb-16">
         Find the best online training courses
- </h1>
+ </h1></Link>
 
 <div className="grid lg:gap-4 md:gap-6 sm:gap-24 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 mb-24 md:px-8 sm:px-4 lg:px-48">
       {cardsData.map((card, index) => ( 
