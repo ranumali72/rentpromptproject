@@ -14,69 +14,54 @@ import Link from "next/link";
 
 const cardsData = [
   {
-    icon: <Code size={60} />,
-    content: "Frontend",
-    description:
-      "Learning frontend languages involves mastering technologies like HTML, CSS, and JavaScript.",
+    icon: <Code size={60}/>,
+    content: 'Frontend',
+    description: "Learning frontend languages involves technologies like HTML, CSS, and JS.",
+    },
+  {
+    icon: <Database size={60}/>,
+    content: 'Backend',
+    description: "Learning backend languages involves Python, Java, or Node.js to develop.",
   },
   {
-    icon: <Database size={60} />,
-    content: "Backend",
-    description:
-      "Learning backend languages involves mastering technologies like Python, Java, or Node.js to develop.",
+    icon: <Share2 size={60}/>,
+    content: 'Data Science',
+    description: "Deliver L&D programs that upskill your entire workforce with courses.",
   },
   {
-    icon: <Share2 size={60} />,
-    content: "Data Science",
-    description:
-      "Deliver L&D programs that upskill your entire workforce with courses taught by instructors.",
+    icon: <FileCog size={60}/>,
+    content: 'It Ops',
+    description:"Learning IT operations involves management and maintenance.",
+   },
+   
+  {
+    icon: <CloudCog size={60}/>,
+    content: 'Cloud computing',
+    description: "Involves understanding how to use remote servers hosted on the internet to store.",
   },
   {
-    icon: <FileCog size={60} />,
-    content: "It Ops",
-    description:
-      "Learning IT operations involves understanding the management and maintenance of an organization's IT.",
-  },
-
-  {
-    icon: <CloudCog size={60} />,
-    content: "Cloud computing",
-    description:
-      "Involves understanding how to use remote servers hosted on the internet to store, manage, and process.",
-  },
-  {
-    icon: <BrainCircuit size={60} />,
-    content: "Prompt Eng ",
-    description:
-      "Learning prompt engineering involves developing skills to design, implement, and maintain.",
+    icon: <BrainCircuit size={60}/>,
+    content: 'Prompt Eng ',
+    description: "Learning prompt engineering involves developing skills to design and train.",
   },
 ];
 
 const CommunityAcademy = () => {
   return (
     <>
-      <h1 className="text-lg mt-32 sm:text-4xl text-white font-semibold text-center mb-16">
+       <h1 className="text-lg mt-32 sm:text-4xl text-white font-semibold text-center mb-16">
         Find the best online training courses
-      </h1>
+ </h1>
 
-      <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-x-12 gap-y-1 lg:px-48 md:px-24 sm:px-12 m-2 mb-24">
-        {cardsData.map((card, index) => (
-          <div className="h-48 w-96 bg-indigo-700">
-            <div
-              key={index}
-              className="max-w-lg rounded overflow-hidden px-40 py-2 mt-4"
-            >
-              {card.icon}
-            </div>
-            <div className="font-bold text-white text-center text-xl hover:underline">
-              {card.content}
-            </div>
-            <p className="text-indigo-300 text-sm px-8 py-2">
-              {card.description}
-            </p>
-          </div>
-        ))}
-      </div>
+<div className="grid lg:gap-4 md:gap-6 sm:gap-24 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 mb-24 md:px-8 sm:px-4 lg:px-48">
+      {cardsData.map((card, index) => ( 
+        <div className="h-58 bg-indigo-700">
+     <div key={index} className="max-w-lg rounded overflow-hidden place-self-auto py-2 lg:px-36 md:px-38 sm:px-24 mt-4">{card.icon}</div>  
+            <div className="font-bold text-white text-center text-xl hover:underline">{card.content}</div>
+            <p className="text-indigo-300 text-sm text-center px-8 mb-4">{card.description}</p>
+        </div>
+      ))}
+</div>
 
       {/*------------------------------------------------Academy Section (2nd design)------------------------------ */}
       <div className="bg-indigo-800 py-12">
