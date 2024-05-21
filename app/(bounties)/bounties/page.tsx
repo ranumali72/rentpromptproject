@@ -337,33 +337,33 @@
 //                   />
 //                   </div>
 
-//                   <div>
-//                   <FormField
-//                         name="type"
-//                         render={({ field }) => (
-//                               <FormItem className="py-2 col-span-12 lg:col-span-10">
-//                                  {/* <FormLabel>Communication Method</FormLabel> */}
-//                                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-//                                     <FormControl>
-//                                        <SelectTrigger>
-//                                        <SelectValue placeholder="Bounties" />
-//                                        </SelectTrigger>
-//                                     </FormControl>
-//                                     <SelectContent>
-//                                        <SelectItem value="all-bounties">All Bounties</SelectItem>
-//                                        <SelectItem value="open-bounties">Open Bounties</SelectItem>
-//                                        <SelectItem value="progress-bounties">In Progress Bounties</SelectItem>
-//                                        <SelectItem value="completed-bounties">Completed Bounties</SelectItem>
-//                                        <SelectItem value="canceled-bounties">Canceled Bounties</SelectItem>
+                //   <div>
+                //   <FormField
+                //         name="type"
+                //         render={({ field }) => (
+                //               <FormItem className="py-2 col-span-12 lg:col-span-10">
+                //                  {/* <FormLabel>Communication Method</FormLabel> */}
+                //                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                //                     <FormControl>
+                //                        <SelectTrigger>
+                //                        <SelectValue placeholder="Bounties" />
+                //                        </SelectTrigger>
+                //                     </FormControl>
+                //                     <SelectContent>
+                //                        <SelectItem value="all-bounties">All Bounties</SelectItem>
+                //                        <SelectItem value="open-bounties">Open Bounties</SelectItem>
+                //                        <SelectItem value="progress-bounties">In Progress Bounties</SelectItem>
+                //                        <SelectItem value="completed-bounties">Completed Bounties</SelectItem>
+                //                        <SelectItem value="canceled-bounties">Canceled Bounties</SelectItem>
                                        
-//                                     </SelectContent>
+                //                     </SelectContent>
                                     
-//                                  </Select>
-//                                  <FormMessage />
-//                               </FormItem>
-//                         )}
-//                   />
-//                   </div>
+                //                  </Select>
+                //                  <FormMessage />
+                //               </FormItem>
+                //         )}
+                //   />
+                //   </div>
 
 //                </form>
 //                </Form>
@@ -507,7 +507,7 @@ import { BackgroundBeams } from "@/components/ui/background-beams";
 import { Plus } from 'lucide-react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
+import { ChevronDown } from 'lucide-react';
 
 import Link from "next/link";
 
@@ -538,7 +538,7 @@ import BountyCard from "@/components/BountyCard";
 
 const bounty_detail = [
    {
-      dollor_price : "$249.30",
+      dollor_price : "$249",
       rupees_price : "24,900",
       due_date : "due 15 days from now",
       status : "Open",
@@ -550,7 +550,7 @@ const bounty_detail = [
       image : "/img/1.png"
    },
    {
-      dollor_price : "$61.30",
+      dollor_price : "$61",
       rupees_price : "6,100",
       due_date : "due 4 days from now",
       status : "Open",
@@ -562,7 +562,7 @@ const bounty_detail = [
       image : "/img/2.png"
    },
    {
-      dollor_price : "$157.00",
+      dollor_price : "$157",
       rupees_price : "15,700",
       due_date : "due 10 days from now",
       status : "Open",
@@ -574,7 +574,7 @@ const bounty_detail = [
       image : "/img/3.png"
    },
    {
-      dollor_price : "$249.30",
+      dollor_price : "$249",
       rupees_price : "24,900",
       due_date : "due 7 days from now",
       status : "Open",
@@ -714,7 +714,7 @@ const page = () => {
                                     />
                                 </div>
 
-                                <div>
+                                {/* <div>
                                     <FormField
                                         name="status"
                                         render={({ field }) => (
@@ -734,7 +734,37 @@ const page = () => {
                                             </FormItem>
                                         )}
                                     />
-                                </div>
+                                </div> */}
+
+                                <div>
+                                    <FormField
+                                            name="type"
+                                            render={({ field }) => (
+                                                <FormItem className="py-2 col-span-12 lg:col-span-10">
+                                                    {/* <FormLabel>Communication Method</FormLabel> */}
+                                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                        <FormControl>
+                                                        <SelectTrigger>
+                                                        <SelectValue placeholder="Bounties" />
+                                                        </SelectTrigger>
+                                                        </FormControl>
+                                                        <SelectContent>
+                                                        <SelectItem value="all-bounties">All Bounties</SelectItem>
+                                                        <SelectItem value="open-bounties">Open Bounties</SelectItem>
+                                                        <SelectItem value="progress-bounties">In Progress Bounties</SelectItem>
+                                                        <SelectItem value="completed-bounties">Completed Bounties</SelectItem>
+                                                        <SelectItem value="canceled-bounties">Canceled Bounties</SelectItem>
+                                                        
+                                                        </SelectContent>
+                                                        
+                                                    </Select>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                    </div>
+
+                                
                             </form>
                         </Form>
                     </div>
@@ -745,6 +775,16 @@ const page = () => {
                         <BountyCard key={index} bounty={bounty} />
                     ))}
                 </div>
+
+                <div className="pt-16 text-lg">
+                    <a className="hover:text-indigo-500  flex justify-center items-center gap-1" href="#"> 
+                        <p>Read More</p>
+                        <div><ChevronDown /></div>
+                    </a>
+                    
+                </div>
+
+                
             </div>
         </div>
     );

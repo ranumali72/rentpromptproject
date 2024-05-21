@@ -23,9 +23,6 @@ export const ConnectWithPeople = () => {
     return (
         <div className=" pb-16 w-11/12 mx-auto">
           <h2 className="flex justify-start items-center gap-3 mb-10 text-3xl md:text-4xl font-semibold text-white">
-            <div>
-              <Users size={36} />
-            </div>
             <p>Connect With People</p>
           </h2>
           {links.map((link, index) => {

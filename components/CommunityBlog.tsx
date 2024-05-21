@@ -74,9 +74,9 @@ const CommunityBlog = () => {
   );
   return (
     <>
-  <div className="bg-indigo-800 text-white flex items-center justify-between px-4 md:px-8 lg:px-14">
-      <div className="flex gap-3 items-center">
-        <Newspaper size={36} />
+    <div className="py-12">
+  <div className="w-11/12 mx-auto mb-12 bg-indigo-800 text-white flex items-center justify-between">
+      <div>
         <h1 className="text-3xl md:text-4xl mx-auto text-white font-medium">Blogs</h1>
       </div>
       
@@ -86,7 +86,7 @@ const CommunityBlog = () => {
       </button></Link>
     </div>
 
-    <div className="mx-auto px-24 md:px-12 grid lg:max-w-4xl md:max-w-2xl sm:max-w-xl h-11/12 grid-cols-1 sm:mt-16 lg:mx-0 lg:max-w-none lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">
+    <div className="w-11/12 mx-auto grid gap-4 md:gap-0 md:max-w-2xl sm:max-w-xl h-11/12 grid-cols-1 lg:max-w-none lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">
     {blogs.map((blogContent, index) => (
       <div className="blogContent" key={index}>
     <div className="px-6">
@@ -99,13 +99,13 @@ const CommunityBlog = () => {
         }
       >
       <div className="relative border border-indigo-700 overflow-hidden rounded-2xl border-muted-foreground transition duration-200 group bg-gradient-to-br from indigo-600 to-indigo-700 shadow-xl shadow-indigo-900 hover:shadow-black-300">
-          <div className="px-8 py-2 mt-2 aspect-h-10 overflow-hidden xl:aspect-w-16 xl:aspect-h-10 relative">
+          <div className="px-8 py-2 mt-2 aspect-h-8 overflow-hidden xl:aspect-w-16 xl:aspect-h-8 relative">
           <img src={blogContent.image} alt="" className="rounded-lg w-82 h-60"/>
           </div>
 
           <div className="flex flex-wrap py-2 px-8  space-x-4">
             <h1 className="text-sm text-indigo-200 font-bold">{blogContent.date}</h1>
-            <h1 className="bg-indigo-600 text-indigo-200 font-bold text-sm rounded-lg"> {blogContent.hash}</h1>
+            <h1 className="bg-indigo-600 text-indigo-200 font-bold text-sm rounded-lg px-2"> {blogContent.hash}</h1>
           </div>
 
           <div className="py-2 px-8">
@@ -129,6 +129,7 @@ const CommunityBlog = () => {
     </div>
       </div>
     ))}
+  </div>
   </div>
       </>
   );
