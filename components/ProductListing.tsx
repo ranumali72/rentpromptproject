@@ -55,20 +55,6 @@ const ProductListing = ({ product, index }: ProductListingProps) => {
         href={`/product/${product.id}`}>
 
           <ImageSlider urls={validUrls} />
-          {/* <div className='flex w-full rounded-b-lg justify-between items-end bg-primary'>
-            <p className=' w-auto px-2 rounded-tr-[8px] z-5 text-md bg-pink-500 text-primary-foreground'>
-            {label}
-            </p>
-            <p className=' w-auto px-2 rounded-br-lg text-md bg-primary text-primary-foreground'>
-            {product.price && formatPrice(product.price)}
-          </p>
-          </div>
-          <h3 className='mt-1 font-medium text-md'>
-            {product.name}
-          </h3>
-          <h3 className='mt-1 font-medium text-sm'>
-            {product.description}
-          </h3> */}
 
 <div className="flex flex-col-2 items-start gap-4 md:gap-8 justify-between mt-4">
           <div>
@@ -91,34 +77,6 @@ const ProductListing = ({ product, index }: ProductListingProps) => {
       </Link>
       </GlowingStarsBackgroundCard>
 
-
-      // <div className="bg-black p-4 md:w:60 rounded-lg">
-      //   <Link
-      //   className={cn(
-      //     "invisible h-full w-full cursor-pointer rounded-t-lg group/main",
-      //     {
-      //       "visible animate-in fade-in-5": isVisible,
-      //     }
-      //   )}
-      //   href={`/product/${product.id}`}
-      // >
-      //   <ImageSlider urls={validUrls} />
-        // <div className="flex flex-col-2 items-start gap-4 justify-between mt-4">
-        //   <div>
-        //     <h3 className="mt-1 font-medium text-sm">{product.name}</h3>
-        //     <h3 className="mt-1 font-medium tex-wrap text-overflow-hidden text-xs">{product.description}</h3>
-        //   </div>
-        //   <div className="block items-center justify-end rounded-b-lg">
-        //     <p className=" px-2  z-5 text-sm bg-pink-500 text-primary-foreground">
-        //       {label}
-        //     </p>
-        //     <p className=" px-2 rounded-br-lg text-sm bg-primary text-primary-foreground">
-        //       {product.price && formatPrice(product.price)}
-        //     </p>
-        //   </div>
-        // </div>
-      // </Link>
-      // </div>
     );
   }
 };

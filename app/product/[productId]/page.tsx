@@ -224,6 +224,7 @@ console.log('====================================');
                 <div className="flex my-5 space-x-8">
                   {productRatings.map((item, index) => {
                     return (
+
                       <div className="flex flex-col border-r border-white pr-8" key={index}>
                         <div className="flex items-center gap-1">
                           <div className="">{item.number}</div>

@@ -17,15 +17,77 @@ import { LayoutGrid } from "@/components/ui/layoutgrid";
 import { LayoutGridDemo } from "@/components/ui/layoutgridelem";
 
 const images = [
-  "/img/1.png",
-  "/img/2.png",
-  "/img/3.png",
-  "/img/4.png",
-  "/img/5.png",
-  "/img/6.png",
-  "/img/7.png",
-  "/img/8.png",
+  {
+     img: "/img/prompt1.png",
+     prompt: "Cube cutout of an isometric living room, isometric 3d render, pastel colors, soft lighting, high detail behance, ray tracing.",
+    
+  },
+  {
+    img: "/img/prompt2.png",
+    prompt: "a hysteric news reporter, with exaggerated features and a flurry of wild gestures,Their eyes widen comically, comic style.",
+
+  },
+  {
+    img: "/img/prompt3.png",
+    prompt: "ultra futuristic minimal design bike Designed by 8k resolution,hyper realistic, detailed render, extremely complex and advanced chassis, natural dirt and debris detail, Teenage Engineering, Stunning details.",
+
+  },
+  {
+    img: "/img/prompt4.png",
+    prompt: "A smile arctic fox, illustrate by duncan beedie children book illustration, simple, cute, full colour, minimalist, detailed, vector illustration.",
+
+  },
+  {
+    img: "/img/prompt5.png",
+    prompt: "A father and son raccoon playing baseball while celebrating fathers day, life-like.",
+
+  },
+  {
+    img: "/img/prompt6.png",
+    prompt: "An imaginative illustration of a software developer exploring a new language. The illustration is vibrant and dynamic, with bold colors and clean lines. The developer is shown with a determined expression.",
+
+  },
+  {
+    img: "/img/prompt7.png",
+    prompt: "A 45 year old masculine man with trim beard in futuristic long coat shoots a sleek laser gun at a flying black patrol bot with robotic tentacles inside space port, realistic, futuristic, sci-fi.",
+
+  },
+  {
+    img: "/img/prompt8.png",
+    prompt: "1 woman, beautiful, 25 years old, short hair, standing in the rain, studio ghibli style illustration, wide angle.",
+
+  },
+  {
+    img: "/img/prompt9.png",
+    prompt: "A small hedgehog holding a piece of watermelon with its tiny paws, taking little bites, eyes closed in delight, cute ink sketch style illustration.",
+
+  },
+  {
+    img: "/img/prompt10.png",
+    prompt: "White purple Dragon Cat with wings the wizard, fantasy, anime 90 style, Profile, Steamer Logo.",
+
+  },
+  {
+    img: "/img/prompt11.png",
+    prompt: "colorful blue and purple background with An AI robot making connections with photos.",
+
+  },
+  {
+    img: "/img/prompt12.png",
+    prompt: "Indian man blogging and gaming with a background of software architecture in the style of a cartoon.",
+
+  },
+  // "/img/2.png",
+  // "/img/3.png",
+  // "/img/4.png",
+  // "/img/5.png",
+  // "/img/6.png",
+  // "/img/7.png",
+  // "/img/8.png",
 ];
+
+
+
 
 import WhoWeAre from "../components/ui/whoweare";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
@@ -121,17 +183,16 @@ export default async function Home() {
                 <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
                   <Button
                     size="lg"
-                    className=" py-6 text-xl lg:mr-6 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
+                    className=" py-7 text-sm lg:text-xl lg:mr-6 font-extrabold text-primary-muted bg-white text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
                   >
                     <Link href="/sign-in">Get started</Link>
                   </Button>
                   <Link href="/sell">
                     <Button
-                      variant="outline"
                       size="lg"
-                      className=" py-6 text-xl transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
+                      className=" py-7 text-sm lg:text-xl font-extrabold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
                     >
-                      Learn more <span aria-hidden="true">→</span>
+                      <Link href="/#">Learn more →</Link>
                     </Button>
                   </Link>
                 </div>

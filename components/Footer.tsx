@@ -5,7 +5,7 @@ import { Icons } from './Icons'
 
 const Footer = () => {
   return (
-    <footer className="bg-gray/5">
+    <footer className="bg-gray/5 border-t-2 border-t-indigo-600">
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex justify-center text-primary">
         <Link href="/" className="flex ml-4 lg:ml-0">

@@ -87,7 +87,7 @@ const Header = () => {
               <Button variant="ghost">
                 <Link
                   href="/explore"
-                  className="text-base font-medium transition-colors"
+                  className="text-base font-medium focus:text-muted-foreground transition-colors"
                 >
                   Explore
                 </Link>
@@ -95,7 +95,7 @@ const Header = () => {
               <Button variant="ghost">
                 <Link
                   href="/generate"
-                  className="text-base font-medium transition-colors"
+                  className="text-base font-medium focus:text-muted-foreground transition-colors"
                 >
                   Generate
                 </Link>
@@ -103,7 +103,7 @@ const Header = () => {
               <Button variant="ghost">
                 <Link
                   href="/rent"
-                  className="text-base font-medium transition-colors"
+                  className="text-base focus:text-muted-foreground font-medium transition-colors"
                 >
                   Rent
                 </Link>
