@@ -17,6 +17,7 @@ import {
 interface ProductListingProps {
   product: Product | null;
   index: number;
+  
 }
 
 const ProductListing = ({ product, index }: ProductListingProps) => {
@@ -40,6 +41,7 @@ const ProductListing = ({ product, index }: ProductListingProps) => {
     .map(({ image }) => (typeof image === "string" ? image : image.url))
     .filter(Boolean) as string[];
 
+ 
   if (isVisible && product) {
     return (
       <GlowingStarsBackgroundCard>
@@ -79,6 +81,7 @@ const ProductListing = ({ product, index }: ProductListingProps) => {
             </p>
             <p className=" px-2 rounded text-sm bg-primary text-indigo-600">
               {product.price && formatPrice(product.price)}
+              
             </p>
           </div>
           

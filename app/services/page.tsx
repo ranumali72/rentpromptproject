@@ -19,14 +19,14 @@ export const metadata: Metadata = {
 
 export default function Services() {
   return (
-    <div>
+    <>
       <Domainservices />
       <ServiceBanner />
       <ServicesandDomain />
       <Counter />
       <HowWeDid />
       <WriteToUs />
-    </div>
+    </>
   );
 }
 

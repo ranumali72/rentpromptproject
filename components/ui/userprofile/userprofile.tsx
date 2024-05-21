@@ -30,6 +30,7 @@ const UserProfile = async () => {
         <div className="mt-16 flex flex-col items-center">
           <h4 className="text-xl font-bold text-navy-700 dark:text-white">
             {user ? user.email : "  "}
+            {user && user.id }
           </h4>
           <h5 className="text-base font-normal text-slate-400">
             {user ? user.role : "  "}

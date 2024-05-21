@@ -22,6 +22,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
   };
   return (
     <>
+    {/* user profile sidebar */}
       <div
         className={cn(
           `pb-12  ${className} ${
@@ -51,9 +52,6 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
           }`}
         >
           <div className="px-3 md:py-2">
-            {/* <h2 className="mb-2 px-4 text-lg font-semibold tracking-tight">
-            PROFILE
-          </h2> */}
             <div className="space-y-1">
               <Button variant="dark" className="w-full justify-start">
                 <svg

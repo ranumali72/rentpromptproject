@@ -33,17 +33,18 @@ export default function ProfilePage() {
           <div className="bg-background">
             <div className="grid lg:grid-cols-5 ">
               <div className="hidden lg:block">
+        {/* user profile sidebar */}
                 <ProfileSidebar playlists={spacelists} />
               </div>
               <div className="col-span-3 lg:col-span-4 lg:border-l">
                 <div className="h-full px-4 py-6 lg:px-8">
-                  {/* userprofile */}
+                  {/* userprofile section*/}
                   <UserProfile />
 
-                  {/* General Information */}
+                  {/* General Information section*/}
                   <GeneralInfo />
 
-                  {/* all project details */}
+                  {/* all project details section*/}
                   <AllProject />
 
                   
