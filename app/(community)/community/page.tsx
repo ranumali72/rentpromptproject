@@ -7,8 +7,25 @@ import CommunityFeatures from "@/components/CommunityFeatures";
 import CommunityMembers from "@/components/CommunityMembers";
 import CommunityBlog from "@/components/CommunityBlog";
 import CommunityAcademy from "@/components/CommunityAcademy";
+import React from 'react';
+import { GetStaticProps } from 'next';
+import axios from 'axios';
+import { Product } from '@/server/payload-types';
 
-const page = () => {
+
+const fetchProducts = async (): Promise<Product[]> => {
+  try {
+    const response = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_API_URL}/products`);
+    return response.data.docs;
+  } catch (error) {
+    console.error("Error fetching products:", error);
+    return [];
+  }
+};
+
+
+const page: React.FC = async () => {
+  const products = await fetchProducts();
   // const copy = (button: any) => {
   //   if (button.code) {
   //     copyToClipboard(button.code);
@@ -39,6 +56,14 @@ const page = () => {
     <>
       {/* ---------------------- Hero Section --------------------*/}
       <CommunityHeroSec />
+
+      {products.map((product) => (
+        <div key={product.id}>
+          <div className="text-white text-3xl">{product.name}</div>
+          <p>{product.description}</p>
+          <p>Price: ${product.price}</p>
+        </div>
+      ))}
 
       {/* ----------------------  Divider --------------------*/}
       <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent mb-8 h-[1px] w-full" />

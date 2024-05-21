@@ -129,9 +129,11 @@ const CommunityAcademy = () => {
       </div>
 
 
+
     {/* --------------------------- Join Commmunity Section--------------------------- */}
       <div className="flex flex-col w-11/12 mx-auto pb-36 py-12 justify-center items-center gap-5">
         <div className="text-3xl md:text-4xl text-white font-semibold">
+
           Join Rentprompts Engineer's Community
         </div>
         <div className="m-4 flex justify-center text-center">
