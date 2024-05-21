@@ -100,7 +100,7 @@ const CommunityAcademy = () => {
       </div>
 
       <div className="flex flex-col w-11/12 mx-auto pb-36 pt-5 justify-center items-center gap-5">
-        <div className="text-3xl md:text-4xl text-white font-semibold">
+        <div className="text-3xl md:text-4xl text-white font-semibold text-center">
           Join Rentprompts Engineer's Community
         </div>
         <div className="m-4 flex justify-center text-center">
