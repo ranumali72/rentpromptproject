@@ -77,14 +77,7 @@ const images = [
     img: "/img/prompt12.png",
     prompt: "Indian man blogging and gaming with a background of software architecture in the style of a cartoon.",
 
-  },
-  // "/img/2.png",
-  // "/img/3.png",
-  // "/img/4.png",
-  // "/img/5.png",
-  // "/img/6.png",
-  // "/img/7.png",
-  // "/img/8.png",
+  }
 ];
 
 
@@ -174,18 +167,18 @@ export default async function Home() {
                 <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
                   <Button
                     size="lg"
-                    className=" py-7 text-sm lg:text-xl lg:mr-6 font-extrabold text-primary-muted bg-white text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
+                    className=" py-7 text-sm lg:text-xl lg:mr-6 font-extrabold text-primary-muted bg-white text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
                   >
                     <Link href="/sign-in">Get started</Link>
                   </Button>
-                  <Link href="/sell">
+                
                     <Button
                       size="lg"
-                      className=" py-7 text-sm lg:text-xl font-extrabold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
+                      className=" py-7 text-sm lg:text-xl font-extrabold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
                     >
-                      <Link href="/#">Learn more →</Link>
+                      <Link href="/sell">Learn more →</Link>
                     </Button>
-                  </Link>
+                  
                 </div>
               </div>
               <LayoutGridDemo />
@@ -212,17 +205,17 @@ export default async function Home() {
           {/* <h1 className="text-2xl">Popular Products</h1>
             <ProductList items={products} /> */}
           <ProductReel
-            query={{ sort: "desc", limit: 5 }}
+            query={{ sort: "desc", limit: 4 }}
             href="/products?sort=recent"
             title="Brand new"
           />
           <ProductReel
-            query={{ sort: "desc", limit: 5 }}
+            query={{ sort: "desc", limit: 4 }}
             href="/products?sort=recent"
             title="Trending Products"
           />
           <ProductReel
-            query={{ sort: "desc", limit: 5 }}
+            query={{ sort: "desc", limit: 4 }}
             href="/products?sort=recent"
             title="Popular Products"
           />
