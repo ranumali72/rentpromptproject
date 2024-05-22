@@ -1,11 +1,12 @@
 "use client"
 import Image from "next/image";
 import userImage from "@/media/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+import { Users } from 'lucide-react';
 
 const BountyCard = ({bounty, index}) => {
   return (
     <div>
-      <div className="dark:bg-black bg-gradient-to-l from-indigo-100 from-indigo-500 border border-transparent text-white z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all  border-slate-800 h-full px-4 md:px-8 py-3 flex flex-col justify-between items-center md:flex-row gap-4 rounded-xl" key={index}>
+      <div className="dark:bg-black bg-gradient-to-l from-indigo-500 border border-transparent text-white z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all  border-slate-800 h-full px-4 md:px-8 py-3 flex flex-col justify-between items-center md:flex-row gap-4 md:gap-6 rounded-xl" key={index}>
                
                <div className="md:w-[20%]">
                <img
@@ -18,23 +19,28 @@ const BountyCard = ({bounty, index}) => {
                </div>
 
                <div className="flex flex-col gap-4 md:w-[80%]">
+
                   <div className="flex justify-between items-center">
                      <div className="flex gap-2 items-center">
-                        <span className="text-2xl font-bold">{bounty.dollor_price}</span>
+                        <span className="text-2xl font-extrabold">{bounty.dollor_price}</span>
                         <span className="text-gray-300">{bounty.rupees_price}</span>
                      </div>
                      <div className="flex flex-col-reverse md:flex-row justify-between items-end md:items-center md:gap-2">
-                        <div className="text-sm text-gray-300">{bounty.due_date}</div>
-                        <div className=" bg-indigo-900 px-2 py-1 rounded-full text-sm">{bounty.status}</div>
+                        <p className="text-sm text-gray-300">{bounty.due_date}</p>
+                        <p className=" bg-indigo-900 px-2 py-1 rounded-full text-sm">{bounty.status}</p>
                      </div>
                   </div>
    
                   <div>
-                     <h3 className="text-2xl md:text-3xl">{`${bounty.title.substring(0,40)+"..."}`}</h3>
+                     <h3 className="text-2xl md:text-3xl font-bold">{`${bounty.title.substring(0,40)+"..."}`}</h3>
                   </div>
-                  <div className="text-sm text-gray-300">
+                  <p className="text-sm text-gray-300">
                   {`${bounty.description.substring(0,100) + "..."}`}
-                  </div>
+                  </p>
+
+                  
+
+
                   <div className="flex justify-between items-center">
                      <div className="flex justify-between items-center gap-3">
                         <div className="flex justify-center items-center gap-2">
@@ -47,17 +53,18 @@ const BountyCard = ({bounty, index}) => {
                         </div>
                         <div className="flex flex-col md:flex-row md:items-center md:gap-2">
                            <p>{bounty.creator}</p>
-                           <div className="text-gray-300 text-sm">{bounty.posting_date}</div>
+                           <p className="text-gray-300 text-sm">{bounty.posting_date}</p>
                         </div>
                         
                      </div>
-                     <div>
-                        {bounty.No_of_applicants} Applicants
+                     <div className="font-bold flex gap-1 items-center">
+                        <p className="text-xl">{bounty.No_of_applicants}</p> 
+                        <Users size={20} />
                      </div>
                   </div>
                </div>
 
-               </div>
+      </div>
         
     </div>
   )

@@ -46,10 +46,11 @@ export const BountySection = () => {
 
 
       // 2nd Varient
-      <div className="mx-4 md:mx-8 lg:mx-12 py-10 md:py-20 lg:py-28 flex justify-center items-center bg-gradient-to-br from-indigo-600 to-indigo-700 flex-col md:flex-row gap-6 md:gap-10">
+      <div className="py-12">
+      <div className="w-11/12 mx-auto py-10 md:py-20 lg:py-28 flex justify-center items-center bg-gradient-to-br from-indigo-600 to-indigo-700 flex-col md:flex-row gap-6 md:gap-0 rounded-md">
         
-        <div className="md:w-[50%] flex gap-3 flex-col items-center justify-center">
-          <h2 className="text-3xl md:text-4xl text-white font-semibold">Want to Explore Bounties</h2>
+        <div className="md:w-[50%] flex gap-3 flex-col items-center justify-center px-4 md:px-8 py-3 md:py-8">
+          <h2 className="text-3xl md:text-4xl text-white font-semibold text-center">Want to Explore Bounties</h2>
           <div className="hidden md:flex justify-center text-center">
             <HoverBorderGradient
               containerClassName="rounded-xl"
@@ -67,7 +68,7 @@ export const BountySection = () => {
           </div>
         </div>
 
-        <p className="md:w-[50%]  border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all text-justify   border-slate-800 md:self-end h-full px-4 md:px-8 py-3 md:py-8">
+        <p className="md:w-[50%]  border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all text-justify   border-slate-800 h-full px-4 md:px-8 py-3 md:py-8">
         Bounties are the easiest way to exchange Cycles for various types of work on RentPrompts. Do you have a new product idea, need help coding a side project, or want to integrate an API? Post a Bounty! You’ll be able to review applications and select the developer (which we call a Bounty Hunter) to code the solution (which we call the “work”) for you. When you post a Bounty, RentPrompts will deduct Cycles from your account to hold until completion of the project.
         </p>
 
@@ -88,7 +89,7 @@ export const BountySection = () => {
           </div>
       
       </div>
-
+      </div>
 
     )
 }

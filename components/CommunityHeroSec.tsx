@@ -35,12 +35,12 @@ const CommunityHeroSec = () => {
         className="-top-40 left-0 md:left-60 md:-top-20"
         fill="white"
       />
-      <div className=" p-4 max-w-7xl  mx-auto relative z-10  w-full pt-20 md:pt-0 flex flex-col justify-center items-center">
+      <div className="gap-2 p-4 max-w-7xl  mx-auto relative z-10  w-full pt-20 md:pt-0 flex flex-col justify-center items-center">
         <h1 className="text-7xl font-bold text-center bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
           <TypewriterEffectSmooth words={words} />
         </h1>
-        <div className="text-xl text-center">At Rentprompts, we believe that a strong, supportive community is essential for driving innovation and adoption. We provide a platform for our users to connect, share knowledge, and collaborate on projects. Our community is dedicated to creating a safe and inclusive space for users to learn, grow, and thrive.</div>
-        <div className="m-4 flex justify-center text-center">
+        <div className="text-xl text-center mt-4">At Rentprompts, we believe that a strong, supportive community is essential for driving innovation and adoption. We provide a platform for our users to connect, share knowledge, and collaborate on projects. Our community is dedicated to creating a safe and inclusive space for users to learn, grow, and thrive.</div>
+        <div className="mx-4 mb-4 mt-10 flex justify-center text-center">
           <HoverBorderGradient
             containerClassName="rounded-xl"
             as="button"
