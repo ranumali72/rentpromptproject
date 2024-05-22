@@ -2,7 +2,7 @@
 
 import { TQueryValidator } from '@/lib/validators/query-validator'
 
-import { Category, Product } from '@/server/payload-types'
+import { Product } from '@/server/payload-types'
 import { trpc } from '@/trpc/client'
 import Link from 'next/link'
 import ProductListing from './ProductListing'
@@ -10,8 +10,7 @@ import { BackgroundGradient } from './ui/background-gradient'
 
 interface ExploreReelProps {
   href?: string
-  query: TQueryValidator
-  category?: Category;
+  query: TQueryValidator,
   setUseCategory: (category: string | undefined) => void; 
 }
 
