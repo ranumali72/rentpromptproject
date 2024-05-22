@@ -6,7 +6,7 @@ import { Users } from 'lucide-react';
 const BountyCard = ({bounty, index}) => {
   return (
     <div>
-      <div className="dark:bg-black bg-gradient-to-l from-indigo-100 from-indigo-500 border border-transparent text-white z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all  border-slate-800 h-full px-4 md:px-8 py-3 flex flex-col justify-between items-center md:flex-row gap-4 md:gap-6 rounded-xl" key={index}>
+      <div className="dark:bg-black bg-gradient-to-l from-indigo-500 border border-transparent text-white z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all  border-slate-800 h-full px-4 md:px-8 py-3 flex flex-col justify-between items-center md:flex-row gap-4 md:gap-6 rounded-xl" key={index}>
                
                <div className="md:w-[20%]">
                <img
@@ -19,6 +19,7 @@ const BountyCard = ({bounty, index}) => {
                </div>
 
                <div className="flex flex-col gap-4 md:w-[80%]">
+
                   <div className="flex justify-between items-center">
                      <div className="flex gap-2 items-center">
                         <span className="text-2xl font-extrabold">{bounty.dollor_price}</span>
@@ -36,6 +37,10 @@ const BountyCard = ({bounty, index}) => {
                   <p className="text-sm text-gray-300">
                   {`${bounty.description.substring(0,100) + "..."}`}
                   </p>
+
+                  
+
+
                   <div className="flex justify-between items-center">
                      <div className="flex justify-between items-center gap-3">
                         <div className="flex justify-center items-center gap-2">
