@@ -49,7 +49,7 @@ const bounty_detail = [
       creator : "BugFixer",
       posting_date : "2 weeks ago",
       No_of_applicants : "2",
-      image : "/img/1.png"
+      image : "/img/bountyCard1.avif"
    },
    {
       dollor_price : "$61",
@@ -61,7 +61,7 @@ const bounty_detail = [
       creator : "rlvntapp",
       posting_date : "3 weeks ago",
       No_of_applicants : "5",
-      image : "/img/2.png"
+      image : "/img/bountyCard3.avif"
    },
    {
       dollor_price : "$157",
@@ -73,7 +73,7 @@ const bounty_detail = [
       creator : "JoshuaStapleto2",
       posting_date : "4 weeks ago",
       No_of_applicants : "0",
-      image : "/img/3.png"
+      image : "/img/bountyCard2.avif"
    },
    {
       dollor_price : "$249",
@@ -85,7 +85,7 @@ const bounty_detail = [
       creator : "RoshanMirajkar",
       posting_date : "1 weeks ago",
       No_of_applicants : "3",
-      image : "/img/4.png"
+      image : "/img/bountyCard4.avif"
    },
 ]
 
