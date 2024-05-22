@@ -4,6 +4,9 @@ import { Newspaper } from "lucide-react";
 import { FollowerPointerCard } from "@/components/ui/following-pointer";
 import Image from "next/image";
 import Link from "next/link";
+import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
+import { BackgroundGradient } from "@/components/ui/background-gradient";
+
 
 const blogs =[
   { 
@@ -16,7 +19,7 @@ const blogs =[
     title: "The future of AI and its Impact on jobs",
     description:
       "The future of AI holds the potential for even greater integration into daily life, with advancements in NLPs.",
-    image: "/img/one.jpg",
+    image: "/img/course1.jpg",
     tag1:"technology",
     tag2:"AI",
     authorAvatar: "/img/author.png",
@@ -31,7 +34,7 @@ const blogs =[
     title: "Doubling India's GDP by 2030",
     description:
       "Though India still has much work to do, with a sustained focus on addressing existing bottlenecks and promoting innovation.",
-    image: "/img/blog2.PNG",
+    image: "/img/three.jpg",
     tag1:"tech",
     tag2:"2030",
     authorAvatar: "/img/author.png",
@@ -46,10 +49,10 @@ const blogs =[
     title: "Learn from Experts in Real Time",
     description:
       "Enhance your learning experience with personalized guidance and interactive sessions by joining webinars and effective learning sources.",
-    image: "/img/blog3.jpg",
+    image: "/img/two.jpg",
     tag1:"current affairs",
     tag2:"News",
-    authorAvatar: "/img/author.png",
+    authorAvatar: "/img/two.jpg",
   },
 ];
 
@@ -74,9 +77,9 @@ const CommunityBlog = () => {
   );
   return (
     <>
-    <div className="py-12">
-  <div className="w-11/12 mx-auto mb-12 bg-indigo-800 text-white flex items-center justify-between">
-      <div>
+  <div className="bg-indigo-800 text-white flex items-center justify-between px-4 mt-24 md:px-8 lg:px-14">
+      <div className="flex gap-3 items-center">
+        <Newspaper size={36} />
         <h1 className="text-3xl md:text-4xl mx-auto text-white font-medium">Blogs</h1>
       </div>
       
@@ -86,7 +89,7 @@ const CommunityBlog = () => {
       </button></Link>
     </div>
 
-    <div className="w-11/12 mx-auto grid gap-4 md:gap-0 md:max-w-2xl sm:max-w-xl h-11/12 grid-cols-1 lg:max-w-none lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">
+    <div className="w-11/12 mx-auto grid gap-4 md:gap-0 md:max-w-4xl md:gap-6 sm:max-w-xl h-11/12 grid-cols-1 lg:max-w-none lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">
     {blogs.map((blogContent, index) => (
       <div className="blogContent" key={index}>
     <div className="px-6">
@@ -98,40 +101,45 @@ const CommunityBlog = () => {
           />
         }
       >
-      <div className="relative border border-indigo-700 overflow-hidden rounded-2xl border-muted-foreground transition duration-200 group bg-gradient-to-br from indigo-600 to-indigo-700 shadow-xl shadow-indigo-900 hover:shadow-black-300">
-          <div className="px-8 py-2 mt-2 aspect-h-8 overflow-hidden xl:aspect-w-16 xl:aspect-h-8 relative">
+
+    <CardContainer className="inter-var">
+    <CardBody>
+      <div className="relative border border-indigo-700 overflow-hidden rounded-2xl border-muted-foreground transition duration-200 group shadow-xl shadow-indigo-900 hover:shadow-black-300">
+      <CardItem><div className="px-8 py-2 mt-2 aspect-h-8 overflow-hidden xl:aspect-w-16 xl:aspect-h-8 relative">
           <img src={blogContent.image} alt="" className="rounded-lg w-82 h-60"/>
-          </div>
+          </div></CardItem>
 
-          <div className="flex flex-wrap py-2 px-8  space-x-4">
+          <CardItem><div className="flex flex-wrap py-2 px-8  space-x-4">
             <h1 className="text-sm text-indigo-200 font-bold">{blogContent.date}</h1>
-            <h1 className="bg-indigo-600 text-indigo-200 font-bold text-sm rounded-lg px-2"> {blogContent.hash}</h1>
-          </div>
+            <h1 className="bg-indigo-600 justify-items-end text-indigo-200 font-bold text-sm rounded-lg px-2"> {blogContent.hash}</h1>
+          </div></CardItem>
 
-          <div className="py-2 px-8">
+          <CardItem><div className="py-2 px-8">
             <h2 className="font-bold text-lg text-white hover:underline">{blogContent.title} </h2>
             <h2 className="font-normal text-sm text-indigo-300"> {`${blogContent.description.substring(0,100)+ "..."}`} </h2>
-          </div>
+          </div></CardItem>
 
-          <div className="py-2 px-8">
+          <CardItem><div className="py-2 px-8">
             <p className="text-indigo-200 text-sm">Reading time - {blogContent.time} read</p>
-          </div>
+          </div></CardItem>
 
-          <div className="flex flex-wrap py-2 px-8 space-x-4 mt-5">
+          <CardItem><div className="flex flex-wrap py-2 px-8 space-x-4 mt-5">
                 <img src={blogContent.authorAvatar} className="h-10 w-10 rounded-full"></img>
                 <div className="text-sm leading-6 text-indigo-200">
                   <p className="font-semibold text-indigo-200">{blogContent.author} </p>
                   <p className="text-indigo-200">Founder</p>
                 </div>
-          </div>
-        </div>
-    </FollowerPointerCard>
+          </div></CardItem>
+      </div>
+      </CardBody></CardContainer>
+    </FollowerPointerCard> 
     </div>
       </div>
     ))}
   </div>
-  </div>
-      </>
+ 
+  
+</>
   );
 };
 
