@@ -55,7 +55,7 @@ export const BackgroundGradient = ({
                 repeat: Infinity,
                 repeatType: "reverse",
               }
-            : undefined
+            : undefined 
         }
         style={{
           backgroundSize: animate ? "400% 400%" : undefined,
