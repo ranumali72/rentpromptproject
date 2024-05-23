@@ -114,8 +114,8 @@ export const AiTools = ({
                     <Image
                       src={item.img}
                       alt={item.name}
-                      width={30}
-                      height={30}
+                      width={infobox ? 15 : 30}
+                      height={infobox ? 15 : 30}
                       className="rounded-full"
                     />
                   </span>

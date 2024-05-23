@@ -22,9 +22,9 @@ export default function Services() {
     <>
       <Domainservices />
       <ServiceBanner />
-      <ServicesandDomain />
       <Counter />
-      <HowWeDid />
+      <ServicesandDomain />
+      {/* <HowWeDid /> */}
       <WriteToUs />
     </>
   );
