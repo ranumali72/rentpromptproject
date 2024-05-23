@@ -95,7 +95,7 @@ const CommunityAcademy = () => {
     </div>
 
       {/*------------------------Course Cards Section------------------------------ */}
-      <div className="bg-indigo-800 py-12 w-11/12 mx-auto">
+      {/* <div className="bg-indigo-800 py-12 w-11/12 mx-auto">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
             Training Courses
@@ -126,7 +126,7 @@ const CommunityAcademy = () => {
             ))}
           </div>
         </div>
-      </div>
+      </div> */}
 
 
 
