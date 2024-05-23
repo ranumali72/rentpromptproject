@@ -12,7 +12,7 @@ import { Users } from 'lucide-react';
 
 const links = [
     { name: 'Blog', icon: <Newspaper/>, description: "Exploring blogs with insights, tips, and inspiration.", href: '#' },
-    { name: 'Events', icon: <Trophy/>, description: "Join us for virtual and in-person events, hack nights, workshops and more.",  href: '#' },
+    { name: 'Events', icon: <Trophy/>, description: "Join us for virtual and in-person events, hack nights, workshops and more.",  href: '/event' },
     { name: 'Academy', icon: <GraduationCap/>, description: "Empowering learners with comprehensive courses and expert guidance to unlock their full potential.", href: '#' },
     { name: 'Bounties', icon: <Award/>, description: "Explore rewarding opportunities and incentives through our diverse array of bounties.", href: '/bounties' },
     { name: 'Resources', icon: <CandlestickChart/>, description: "Access a wealth of valuable resources curated to empower and inspire your journey.", href: '#' },

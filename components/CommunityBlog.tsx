@@ -75,8 +75,16 @@ const CommunityBlog = () => {
   );
   return (
     <>
-      <div className="w-11/12 mx-auto bg-indigo-800 text-white flex justify-between mt-12">
-        <h1 className="text-3xl md:text-4xl text-white font-medium">Blogs</h1>
+    <div className="bg-indigo-800 text-white flex items-center justify-between w-11/12 mx-auto py-12">
+      <div>
+        <h1 className="text-3xl md:text-4xl mx-auto text-white font-medium">Blogs</h1>
+      </div>
+      
+      <Link href={"/blog"}>
+      <button className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-2 px-4 rounded-full transition duration-300">
+        READ MORE →
+      </button></Link>
+    </div>
 
         <Link href={"/blog"}>
           <button className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-2 px-4 rounded-full transition duration-300">
@@ -156,7 +164,13 @@ const CommunityBlog = () => {
           </div>
         ))}
       </div>
-    </>
+
+    ))}
+    </div>
+ 
+  
+</>
+
   );
 };
 
