@@ -11,7 +11,6 @@ import MainMenu from "./MainMenu";
 import ProfileSidebar from "./ProfileSidebar";
 import { spacelists } from "@/app/(profile)/data/spacelists";
 
-
 const Header = () => {
   return (
     <header
@@ -19,7 +18,7 @@ const Header = () => {
      "
     >
       <Container>
-        <div className=" px-4 sm:px-6 lg:px-8 flex h-16 z-20 items-center justify-between w-full fixed top-0 left-0 right-0 bg-black/[0.4] p-2 backdrop-blur-md dark:bg-black/[0.6]">
+        <div className=" px-4 sm:px-6 lg:px-8 flex h-16 z-20 items-center justify-between w-full fixed top-0 left-0 right-0 bg-black/[0.4] p-2 backdrop-blur-md">
           <div className="flex items-center">
             <Sheet>
               <SheetTrigger>
@@ -36,6 +35,12 @@ const Header = () => {
                 <SearchBar mainheader={false} />
                 {/* searcbar with button */}
                 <nav className="mt-4 mb-2">
+                <Link
+                    href="/community/"
+                    className="font-bold block  rounded-md px-2 text-base py-2"
+                  >
+                    Community
+                  </Link>
                   <Link
                     href="/explore"
                     className="font-bold block  rounded-md px-2 text-base py-2"
@@ -77,13 +82,21 @@ const Header = () => {
                 RENTPROMPTS
               </h1>
             </Link>
-          </div>
+          </div> 
 
           <div>
-          <SearchBar mainheader />
+            <SearchBar mainheader />
           </div>
           <div className="flex items-center">
-            <nav className="mx-2 items-center space-x-2 lg:space-x-4 hidden lg:block">
+            <nav className=" items-center gap-1 lg:gap-1 hidden lg:flex">
+            <Button variant="ghost">
+                <Link
+                  href="/community/"
+                  className="text-base focus:text-muted-foreground font-medium transition-colors"
+                >
+                  Community
+                </Link>
+              </Button>
               <Button variant="ghost">
                 <Link
                   href="/explore"

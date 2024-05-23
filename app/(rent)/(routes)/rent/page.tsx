@@ -1,5 +1,15 @@
 import RentProduct from "@/components/RentProducts"
 import { Vortex } from "@/components/ui/vortex"
+import DropdownCategory from "@/components/ui/dropdownCategory"
+import FilterSearch from "@/components/ui/filterSearch";
+import {DrawerDialogDemo} from "@/components/ui/drawercard";
+
+const categories = [
+  { id: 0, name: 'Image Generation', url: '#' },
+  { id: 1, name: 'Video Generation', url: '#' },
+  { id: 2, name: 'Music Generation', url: '#' },
+  { id: 3, name: '3D Generation', url: '#' },
+];
 
 const RentPage = () => {
   return (
@@ -23,12 +33,18 @@ const RentPage = () => {
         </div>
       </Vortex>
     </div>
+    <div className="flex items-center justify-center">
+    <DropdownCategory categories={categories}/>
+
+    </div>
+       {/* <FilterSearch/> */}
       <div className="flex flex-col gap-y-6 px-4 sm:px-6 lg:px-8">
           <RentProduct
             query={{ sort: "desc", limit: 5 }}
             href="/products?sort=recent"
             title="Popular Products"
           />
+          <DrawerDialogDemo/>
         </div>
     </div>
 

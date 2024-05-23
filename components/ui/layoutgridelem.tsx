@@ -26,7 +26,7 @@ const SkeletonOne = () => {
 const SkeletonTwo = () => {
   return (
     <div>
-      <p className="font-bold text-1xl text-white">Ultra realistic в взphoto of a very high tech 3d software code lit with golden hour light.</p>
+      <p className="font-bold text-xl text-white">Ultra realistic в взphoto of a very high tech 3d software code lit with golden hour light.</p>
       <p className="font-normal text-base text-white"></p>
       {/* <p className="font-normal text-base my-4 max-w-lg text-neutral-200">
       ultra realistic в взphoto of a very high tech 3d software code lit with golden hour light.
@@ -37,7 +37,7 @@ const SkeletonTwo = () => {
 const SkeletonThree = () => {
   return (
     <div>
-      <p className="font-bold text-1xl text-white">robot in the style of 90s vintage anime, holding smartphone in hand, surrealism, akira style, detailed line art, HDR,realistic, cinematic light, fine details, cute face, dramatic light 50mm film photography. inside an nebula.</p>
+      <p className="font-bold text-xl text-white">robot in the style of 90s vintage anime, holding smartphone in hand, surrealism, akira style, detailed line art, HDR,realistic, cinematic light, fine details, cute face, dramatic light 50mm film photography. inside an nebula.</p>
       <p className="font-normal text-base text-white"></p>
       {/* <p className="font-normal text-base my-4 max-w-lg text-neutral-200">
       robot in the style of 90s vintage anime, holding smartphone in hand, surrealism, akira style, detailed line art, HDR,realistic, cinematic light, fine details, cute face, dramatic light 50mm film photography. inside an nebula.
@@ -48,7 +48,7 @@ const SkeletonThree = () => {
 const SkeletonFour = () => {
   return (
     <div>
-      <p className="font-bold text-1xl text-white">Violet Blue futuristic world, 8K, cinematic</p>
+      <p className="font-bold text-xl text-white">Violet Blue futuristic world, 8K, cinematic</p>
       <p className="font-normal text-base text-white"></p>
       {/* <p className="font-normal text-base my-4 max-w-lg text-neutral-200">
         A house by the river is a place of peace and tranquility. It&apos;s the

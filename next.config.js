@@ -16,6 +16,9 @@ const nextConfig = {
 		],
 	},
 	swcMinify: true,
+	fastRefresh: true,
+	optimizeFonts: false, // Disable font optimization
+    minify: false,
 };
 
 module.exports = nextConfig
