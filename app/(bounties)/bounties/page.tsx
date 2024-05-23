@@ -134,10 +134,13 @@ const page = () => {
                     className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"
                 ></BackgroundBeams>
                 <h2 className="text-white text-4xl md:text-6xl font-bold text-center">
-                    Create Your Bounties
+                    Shape the Future of Generative AI
+                    {/* Unlock Rewards, Unleash Your Potential */}
                 </h2>
                 <p className="text-white text-lg md:text-2xl max-w-xl mt-6 text-center">
-                    create and rent your bounties
+                Join the Rentprompts community and unleash the full potential of generative AI. Contribute your skills, ideas, and creativity to shape the future of AI-driven content creation. Every contribution counts, and every contributor is rewarded in our bounty program. Be part of the revolution and watch your ideas come to life.
+
+                {/* Collaborate, Contribute, and Earn: Join our bounty program to shape the future of AI-driven content creation and get rewarded for your ideas! */}
                 </p>
                 <div className="flex flex-row  items-center gap-4 mt-6">
                     <Button size="lg" className="text-sm lg:text-xl font-semibold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-2 md:py-3 px-4 md:px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none flex justify-center items-center gap-2">
@@ -150,7 +153,7 @@ const page = () => {
                             size="lg"
                             className=" py-2 md:py-3 px-4 md:px-6 text-sm lg:text-xl font-extrabold text-primary-muted bg-white text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
                         >
-                            <Link href="/#">Join Discord →</Link>
+                            <Link href="https://discordapp.com/channels/1179720072370065428/1179724278736896050">Join Discord →</Link>
                         </Button>
                     </Link>
                 </div>

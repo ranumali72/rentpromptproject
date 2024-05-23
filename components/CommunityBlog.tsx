@@ -77,9 +77,8 @@ const CommunityBlog = () => {
   );
   return (
     <>
-  <div className="bg-indigo-800 text-white flex items-center justify-between px-4 mt-24 md:px-8 lg:px-14">
-      <div className="flex gap-3 items-center">
-        <Newspaper size={36} />
+    <div className="bg-indigo-800 text-white flex items-center justify-between w-11/12 mx-auto py-12">
+      <div>
         <h1 className="text-3xl md:text-4xl mx-auto text-white font-medium">Blogs</h1>
       </div>
       
@@ -136,7 +135,7 @@ const CommunityBlog = () => {
     </div>
       </div>
     ))}
-  </div>
+    </div>
  
   
 </>

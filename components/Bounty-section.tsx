@@ -1,11 +1,12 @@
 "use client"
-
+import React from "react";
 import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
 import Link from "next/link";
 import {
     Button,
     buttonVariants,
   } from '@/components/ui/button'
+import { WavyBackground } from "./ui/wavy-background";
 
 export const BountySection = () => {
     const BottomGradient = () => {
@@ -16,6 +17,7 @@ export const BountySection = () => {
           </>
         );
       };
+
     return (
       //   <div className="px-4 md:px-8 lg:px-12 py-10 md:py-20 lg:py-28 flex justify-center items-center flex-col md:flex-row gap-6 md:gap-10">
         
@@ -46,9 +48,13 @@ export const BountySection = () => {
 
 
       // 2nd Varient
+
+
+
+
       <div className="py-12">
-      <div className="w-11/12 mx-auto py-10 md:py-20 lg:py-28 flex justify-center items-center bg-gradient-to-br from-indigo-600 to-indigo-700 flex-col md:flex-row gap-6 md:gap-0 rounded-md">
         
+      <div className="w-11/12 mx-auto py-10 md:py-20 lg:py-28 flex justify-center items-center bg-gradient-to-br from-indigo-600 to-indigo-700 flex-col md:flex-row gap-6 md:gap-0 rounded-md">
         <div className="md:w-[50%] flex gap-3 flex-col items-center justify-center px-4 md:px-8 py-3 md:py-8">
           <h2 className="text-3xl md:text-4xl text-white font-semibold text-center">Want to Explore Bounties</h2>
           <div className="hidden md:flex justify-center text-center">
@@ -87,7 +93,6 @@ export const BountySection = () => {
                 <BottomGradient />
               </Button> */}
           </div>
-      
       </div>
       </div>
 
