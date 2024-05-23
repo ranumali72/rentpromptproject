@@ -156,7 +156,7 @@ export const TypewriterEffectSmooth = ({
         }}
       >
         <div
-          className="text-3xl md:text-4xl lg:text-6xl font-bold"
+          className="text-[26px] md:text-4xl lg:text-6xl font-bold"
           style={{
             whiteSpace: "nowrap",
           }}
