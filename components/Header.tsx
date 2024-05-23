@@ -8,6 +8,8 @@ import { Menu, Moon, ShoppingCart, Sun, Search } from "lucide-react";
 import NavIteams from "./NavItems";
 import SearchBar from "./ui/searchbar";
 import MainMenu from "./MainMenu";
+import ProfileSidebar from "./ProfileSidebar";
+import { spacelists } from "@/app/(profile)/data/spacelists";
 
 const Header = () => {
   return (
@@ -63,6 +65,14 @@ const Header = () => {
                     Product Type
                   </h1>
                   <MainMenu sidebarnav={true} />
+                </div>
+                <div>
+                  <div>
+                    <ProfileSidebar
+                      playlists={spacelists}
+                      className="bg-card "
+                    />
+                  </div>
                 </div>
               </SheetContent>
             </Sheet>
