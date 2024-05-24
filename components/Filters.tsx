@@ -47,13 +47,13 @@ const Filters: React.FC<FiltersProps> = ({ onFilterChange }) => {
     <div>
      
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="w-2/3 space-y-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="w-full space-y-2 gap-3 grid grid-cols-2">
           <FormField
             control={form.control}
             name="category"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Categories</FormLabel>
+                <FormLabel></FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger className="w-[180px]">
@@ -70,7 +70,7 @@ const Filters: React.FC<FiltersProps> = ({ onFilterChange }) => {
               </FormItem>
             )}
           />
-          <Button type="submit">Submit</Button>
+          <Button className='max-w-20' type="submit">Submit</Button>
         </form>
       </Form>
 
