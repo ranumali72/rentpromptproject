@@ -10,16 +10,19 @@ export const AiTools = ({
   speed = "fast",
   pauseOnHover = true,
   className,
+  infobox = false,
 }: {
   items: {
     img: string;
     // quote: string;
     name: string;
+    institution?: string;
     // title: string;
   }[];
   direction?: "left" | "right";
   speed?: "fast" | "normal" | "slow";
   pauseOnHover?: boolean;
+  infobox: boolean;
   className?: string;
 }) => {
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -82,15 +85,19 @@ export const AiTools = ({
       <ul
         ref={scrollerRef}
         className={cn(
-          " flex min-w-full shrink-0 gap-4 py-4 w-max flex-nowrap",
+          " flex min-w-full shrink-0 gap-4 py-2 w-max flex-nowrap",
           start && "animate-scroll ",
           pauseOnHover && "hover:[animation-play-state:paused]"
         )}
       >
         {items.map((item, idx) => (
           <li
-            className="h-[120px] min-w-[300px] md:min-w-[250px] relative border border-transparent shadow transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-90 duration-300 bg-[#FFFFFF0F] rounded-md flex-shrink-0 px-5 py-3"
-        //    style={{ boxShadow: 'inset 0 3px 13px -3px #04a038' }}
+            className={`relative transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-90 duration-300 rounded-md flex-shrink-0 ${
+              infobox
+                ? "px-2 py-1"
+                : "px-5 py-3 bg-[#FFFFFF0F] h-[120px] min-w-[300px] md:min-w-[250px] border border-transparent shadow"
+            }`}
+            //    style={{ boxShadow: 'inset 0 3px 13px -3px #04a038' }}
             key={item.name}
           >
             <blockquote className="h-full flex justify-center">
@@ -107,12 +114,18 @@ export const AiTools = ({
                     <Image
                       src={item.img}
                       alt={item.name}
-                      width={30}
-                      height={30}
+                      width={infobox ? 15 : 30}
+                      height={infobox ? 15 : 30}
                       className="rounded-full"
                     />
                   </span>
-                  <span className="font-semibold text-lg leading-[1.6] text-white">
+                  <span
+                    className={`text-white font-normal ${
+                      infobox
+                        ? "text-sm"
+                        : "font-semibold text-lg leading-[1.6]"
+                    }`}
+                  >
                     {item.name}
                   </span>
                   {/* <span className=" text-sm leading-[1.6] text-gray-400 font-normal">

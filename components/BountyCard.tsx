@@ -6,7 +6,8 @@ import { Users } from 'lucide-react';
 const BountyCard = ({bounty, index}) => {
   return (
     <div>
-      <div className="dark:bg-black bg-gradient-to-l from-indigo-500 border border-transparent text-white z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all  border-slate-800 h-full px-4 md:px-8 py-3 flex flex-col justify-between items-center md:flex-row gap-4 md:gap-6 rounded-xl" key={index}>
+      
+      <div className="dark:bg-black bg-gradient-to-l from-indigo-500 to border border-transparent text-white z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all  border-slate-800 h-full px-4 py-3 flex flex-col justify-between items-center md:flex-row gap-4 md:gap-6 rounded-xl hover:scale-[1.05] duration-200 hover:shadow-lg group" key={index}>
                
                <div className="md:w-[20%]">
                <img
@@ -71,3 +72,7 @@ const BountyCard = ({bounty, index}) => {
 }
 
 export default BountyCard
+
+
+
+        

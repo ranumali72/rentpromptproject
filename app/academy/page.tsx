@@ -3,100 +3,224 @@
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import React from "react";
-
-import { Boxes } from "@/components/ui/background-boxes";
 import { Search } from "lucide-react";
+import { BackgroundGradientAnimation } from "@/components/ui/background-gradient-animation";
+import { CardStack } from "@/components/ui/card-stack";
+import { BackgroundGradient } from "@/components/ui/background-gradient";
+import { FlipWords } from "@/components/ui/flip-words";
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+  navigationMenuTriggerStyle,
+} from "@/components/ui/navigation-menu"
+import Link from "next/link";
+import { IconSTurnDown } from "@tabler/icons-react";
+ 
+const words = ["Better", "Strong", "Advance", "modern"];
 
-const courses = [
-    {
-      title: 'NLP Course',
-      description: 'This course will teach you about natural language processing using libraries from the HF ecosystem.',
-      image: '/img/course1.jpg'
-    },
-    {
-      title: 'Deep RL Course',
-      description: 'This course will teach you about deep reinforcement learning using libraries from the HF ecosystem.',
-      image: '/img/course2.PNG'
-    },
-    {
-      title: 'Community Computer Vision Course',
-      description: 'This course will teach you about computer vision using libraries from the HF ecosystem.',
-      image: '/img/course3.PNG'
-    },
-    {
-      title: 'Audio Course',
-      description: 'This course will teach you about audio processing using libraries from the HF ecosystem.',
-      image: '/img/course1.jpg'
-    },
-  ];
+export const Highlight = ({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) => {
+  return (
+    <span
+      className={cn(
+        "font-bold bg-indigo-400 text-indigo-800 dark:bg-emerald-700/[0.2] dark:text-emerald-500 border border-white px-1 py-0.5",
+        className
+      )}
+    >
+      {children}
+    </span>
+  );
+};
+
+const components: { title: string }[] = [
+  {
+    title: "Web Development",
+  },
+  {
+    title: "React",
+  },
+  {
+    title: "Python",
+  },
+  {
+    title: "Data Structure",
+  },
+  {
+    title: "Machine Learning",
+  },
+  {
+    title: "Java",
+  },
+]
+
+
+const ListItem = React.forwardRef<
+  React.ElementRef<"a">,
+  React.ComponentPropsWithoutRef<"a">
+>(({ className, title, children, ...props }, ref) => {
+  return (
+    <li>
+      <NavigationMenuLink asChild>
+        <a
+          ref={ref}
+          className={cn(
+            "block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
+            className
+          )}
+          {...props}
+        >
+          <div className="text-sm font-medium leading-none">{title}</div>
+          <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
+            {children}
+          </p>
+        </a>
+      </NavigationMenuLink>
+    </li>
+  )
+})
+ListItem.displayName = "ListItem"
+ 
+const CARDS = [
+  {
+    id: 0,
+    name: "514+ enrolled",
+    designation: "View All available",
+    image: "/img/course1.jpg",
+    content: (
+      <p>
+       <Highlight>Web Devlopment</Highlight> 
+      </p>
+    ),
+  },
+  {
+    id: 1,
+    name: "214+ enrolled",
+    designation: "View All",
+    image: "/img/course1.jpg",
+    content: (
+      <p>
+       <Highlight> Data Structure</Highlight> 
+      </p>
+    ),
+  },
+  {
+    id: 2,
+    name: "121+ enrolled",
+    designation: "View All",
+    image: "/img/course1.jpg",
+    content: (
+      <p>
+      <Highlight>Machine Learning</Highlight> 
+      </p>
+    ),
+  },
+];
 
 const AcademyPage = () => {
     return (
   <>
-{/*-----------background
+   <BackgroundGradientAnimation>
+      <div className="absolute  inset-0 items-center justify-center font-bold px-4 pointer-events-none text-3xl text-center md:text-4xl lg:text-7xl"> 
 
-    <div className="h-96 relative w-full overflow-hidden bg-indigo-800 flex flex-col items-center justify-center rounded-lg">
-      <div className="absolute inset-0 w-full h-full bg-indigo-800 z-20 [mask-image:radial-gradient(transparent,white)] pointer-events-none" />
-
-      <Boxes />
-      <h1 className={cn("md:text-4xl text-4xl text-white relative z-20")}>
-        Upgrade Yourselg
-      </h1>
-      <p className="text-center mt-2 text-neutral-300 relative z-20">
-        Framer motion is the best animation library ngl
-      </p>
+         {/*---------------flip words-------------*/}
+         <div className="h-24 pt-60 flex justify-center items-center px-4">
+      <div className="text-6xl mx-auto font-normal text-white dark:text-neutral-400">
+        Become
+        <FlipWords words={words} /> <br />
+        
+      </div>
     </div>
-
-    ---------------*/}
-
-
-    <div className="container mx-auto px-4 py-8">
-
-    {/*
-    <div className=" justify-center px-80 py-32 space-x-4">
-    <Input className="max-w-2xl" placeholder="Search any courses" />
     </div>
-*/}
+    </BackgroundGradientAnimation>
 
-    <div className="flex justify-center items-center py-32">
+    <div className="container max-w-6xl">
+      {/*-----search bar */}
+      <div className="flex justify-center items-center pb-24">
       <div className="relative w-1/2">
         <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-          <Search className="h-5 w-5 text-gray-500" />
+          <Search className="h-5 w-5 bg-white" />
         </div>
+        <BackgroundGradient>
         <Input
           type="text"
-          className="w-full py-2 pl-10 pr-3 border border-indigo-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full py-2 pl-10 pr-3  rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           placeholder="Search..."
-        />
+        /></BackgroundGradient>
       </div>
     </div>
-
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-7 text-xl py-6">
-    <h1 className="bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-center font-bold">Web Devlopment</h1>
-    <h1 className="bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-center font-bold">Machine Learning</h1>
-    <h1 className="bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-center font-bold">Prompt Eng</h1>
-    <h1 className="bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-center font-bold">Full Stack</h1>
-    <h1 className="bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-center font-bold">UI/UX</h1>
-    <h1 className="bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-center font-bold">Git /Git Hub</h1>
-    <h1 className="bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-center font-bold">UI/UX</h1>
-    </div>
-
       
+    {/*  <div className="h-[40rem] flex items-center justify-center w-full">
+      <CardStack items={CARDS} />
+      </div>
+    */}
 
-{/*--------course cards */}
-      <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2">
-        {courses.map((course, index) => (
-          <div key={index} className="bg-white text-indigo-800 rounded-lg shadow-lg shadow-indigo-900 overflow-hidden">
-            <img src={course.image} alt={course.title} className="opacity-75 w-full h-48 object-cover" />
-            <div className="p-4">
-              <h2 className="text-xl font-bold mb-2">{course.title}</h2>
-              <p className="text-gray-700">{course.description}</p>
-            </div>
-          </div>
+    <NavigationMenu>
+      <NavigationMenuList>
+        <NavigationMenuItem>
+          <NavigationMenuTrigger>Beginner</NavigationMenuTrigger>
+          <NavigationMenuContent>
+          <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-3 lg:w-[600px] ">
+              {components.map((component) => (
+                <ListItem
+                  key={component.title}
+                  title={component.title}
+                >
+                </ListItem>
+              ))}
+            </ul>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+        <NavigationMenuItem>
+          <NavigationMenuTrigger>Intermediate</NavigationMenuTrigger>
+          <NavigationMenuContent>
+            <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px] ">
+              {components.map((component) => (
+                <ListItem
+                  key={component.title}
+                  title={component.title}
+                >
+                </ListItem>
+              ))}
+            </ul>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+        <NavigationMenuItem>
+          <NavigationMenuTrigger>Advanced</NavigationMenuTrigger>
+          <NavigationMenuContent>
+            <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px] ">
+              {components.map((component) => (
+                <ListItem
+                  key={component.title}
+                  title={component.title}
+                >
+                </ListItem>
+              ))}
+            </ul>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+      </NavigationMenuList>
+    </NavigationMenu>
+
+    
+    <hr className="border border-white"/>
+
+    <div className="grid gap-2 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 pt-16">
+        {CARDS.map((CARD, index) => (
+            <CardStack items={CARDS} />
         ))}
       </div>
+      
+     
     </div>
-
     
 </>
     );
