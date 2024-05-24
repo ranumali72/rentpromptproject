@@ -1,0 +1,144 @@
+"use client";
+import { ImagesSlider } from "@/components/ui/image-slider";
+import { motion } from "framer-motion";
+import React from "react";
+import { ChevronDown } from 'lucide-react';
+import { cn } from "@/lib/utils";
+
+import {
+  IconArrowWaveRightUp,
+  IconBoxAlignRightFilled,
+  IconBoxAlignTopLeft,
+  IconClipboardCopy,
+  IconFileBroken,
+  IconSignature,
+  IconTableColumn,
+} from "@tabler/icons-react";
+import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid";
+
+
+const ImagesSliderDemo =()=> {
+  const images = [
+    "/img/TechEvents3.jpg",
+    "/img/TechEvents7.jpg",
+    "/img/TechEvents1.jpg",
+    "/img/TechEvents4.jpg",
+    "/img/TechEvents5.webp",
+    "/img/TechEvents8.jpg"
+    
+  ];
+
+  
+
+
+const Skeleton = ({url}) => (
+  <div className="flex w-full h-full object-cover min-h-[6rem] rounded-xl bg-gradient-to-br from-neutral-200 to-neutral-100">
+    <img src={url} alt="events" className="rounded-xl w-full"/>
+  </div>
+);
+const items = [
+  {
+    title: "The Dawn of Innovation",
+    description: "Explore the birth of groundbreaking ideas and inventions.",
+    header: <Skeleton url="/img/TechEvents6.jpg"/>,
+    icon: <IconClipboardCopy className="h-4 w-4 text-white" />,
+  },
+  {
+    title: "The Digital Revolution",
+    description: "Dive into the transformative power of technology.",
+    header: <Skeleton url="/img/TechEvents3.jpg"/>,
+    icon: <IconFileBroken className="h-4 w-4 text-white" />,
+  },
+  {
+    title: "Future of Blockchain Conference",
+    description: "Delve into the world of blockchain technology and its...",
+    header: <Skeleton url="/img/TechEvents7.jpg"/>,
+    icon: <IconSignature className="h-4 w-4 text-white" />,
+  },
+  {
+    title: "Cybersecurity World Expo",
+    description:
+      " Learn about the latest trends and solutions in cybersecurity to protect against evolving threats.",
+    header: <Skeleton url="/img/TechEvents1.jpg"/>,
+    icon: <IconTableColumn className="h-4 w-4 text-white" />,
+  },
+  {
+    title: "Tech Startups Showcase",
+    description: "Meet innovative startups and discover the next big tech...",
+    header: <Skeleton url="/img/TechEvents4.jpg"/>,
+    icon: <IconArrowWaveRightUp className="h-4 w-4 text-white" />,
+  },
+  {
+    title: "Green Tech Forum",
+    description: " Explore eco-friendly technologies and their role in combating...",
+    header: <Skeleton url="/img/TechEvents8.jpg"/>,
+    icon: <IconBoxAlignTopLeft className="h-4 w-4 text-white" />,
+  },
+  {
+    title: "Virtual Reality Conclave",
+    description: "Experience the future of virtual reality and its applications in gaming, education, and more.",
+    header: <Skeleton url="/img/TechEvents5.webp"/>,
+    icon: <IconBoxAlignRightFilled className="h-4 w-4 text-white" />,
+  },
+];
+
+
+  return (
+    <>
+      <ImagesSlider className="h-[80vh] lg:-mt-[2.8rem] object-fill" images={images}>
+        <motion.div
+          initial={{
+            opacity: 0,
+            y: -80,
+          }}
+          animate={{
+            opacity: 1,
+            y: 0,
+          }}
+          transition={{
+            duration: 0.6,
+          }}
+          className="z-50 flex flex-col justify-center items-center"
+        >
+          <motion.p className="font-bold text-xl md:text-6xl text-center bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 py-4">
+          Join Us <br /> for an Unforgettable Experience 
+          </motion.p>
+          <button className="px-4 py-2 backdrop-blur-sm border bg-emerald-300/10 border-emerald-500/20 text-white mx-auto text-center rounded-full relative mt-4">
+            <span>Join now →</span>
+            <div className="absolute inset-x-0  h-px -bottom-px bg-gradient-to-r w-3/4 mx-auto from-transparent via-emerald-500 to-transparent" />
+          </button>
+        </motion.div>
+      </ImagesSlider>
+
+      <div className="w-11/12 mx-auto py-12">
+          <h2 className="text-3xl md:text-4xl text-white font-medium">Upcoming Events</h2>
+
+          {/* ------------------------Bento-Grid------------------- */}
+          <div className="py-12">
+            <BentoGrid className="max-w-4xl mx-auto">
+              {items.map((item, i) => (
+                <BentoGridItem
+                  key={i}
+                  title={item.title}
+                  description={item.description}
+                  header={item.header}
+                  icon={item.icon}
+                  className={i === 3 || i === 6 ? "md:col-span-2" : ""}
+                />
+              ))}
+            </BentoGrid>
+          </div>
+
+          <div className="pt-12 text-lg flex justify-center">
+            <a className="hover:text-indigo-500  flex justify-center items-center gap-1 w-fit" href="#"> 
+              <p>Read More</p>
+              <div><ChevronDown /></div>
+            </a>
+                    
+          </div>
+      </div>
+    </>
+  );
+}
+
+export default ImagesSliderDemo;
