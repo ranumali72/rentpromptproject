@@ -39,46 +39,60 @@ const Skeleton = ({url}) => (
 const items = [
   {
     title: "The Dawn of Innovation",
-    description: "Explore the birth of groundbreaking ideas and inventions.",
+    hostedBy: "RentPrompts",
     header: <Skeleton url="/img/TechEvents6.jpg"/>,
     icon: <IconClipboardCopy className="h-4 w-4 text-white" />,
+    location:"New Delhi, IN",
+    eventDate: "31 May 2024, 10:30 AM"
   },
   {
     title: "The Digital Revolution",
-    description: "Dive into the transformative power of technology.",
+    hostedBy: "RentPrompts",
     header: <Skeleton url="/img/TechEvents3.jpg"/>,
     icon: <IconFileBroken className="h-4 w-4 text-white" />,
-  },
-  {
-    title: "Future of Blockchain Conference",
-    description: "Delve into the world of blockchain technology and its...",
-    header: <Skeleton url="/img/TechEvents7.jpg"/>,
-    icon: <IconSignature className="h-4 w-4 text-white" />,
+    location:"Banglore, IN",
+    eventDate: "04 June 2024, 12:30 PM"
   },
   {
     title: "Cybersecurity World Expo",
-    description:
-      " Learn about the latest trends and solutions in cybersecurity to protect against evolving threats.",
+    hostedBy: "RentPrompts",
+    header: <Skeleton url="/img/TechEvents7.jpg"/>,
+    icon: <IconSignature className="h-4 w-4 text-white" />,
+    location:"Hydrabad, IN",
+    eventDate: "10 June 2024, 4:30 PM"
+  },
+  {
+    title: "Future of Blockchain Conference",
+    hostedBy:
+      "RentPrompts",
     header: <Skeleton url="/img/TechEvents1.jpg"/>,
     icon: <IconTableColumn className="h-4 w-4 text-white" />,
+    location:"New York, UK",
+    eventDate: "20 June 2024, 10:30 AM"
   },
   {
     title: "Tech Startups Showcase",
-    description: "Meet innovative startups and discover the next big tech...",
+    hostedBy: "RentPrompts",
     header: <Skeleton url="/img/TechEvents4.jpg"/>,
     icon: <IconArrowWaveRightUp className="h-4 w-4 text-white" />,
+    location:"Pune, IN",
+    eventDate: "05 July 2024, 2:30 PM"
   },
   {
     title: "Green Tech Forum",
-    description: " Explore eco-friendly technologies and their role in combating...",
+    hostedBy: "RentPrompts",
     header: <Skeleton url="/img/TechEvents8.jpg"/>,
     icon: <IconBoxAlignTopLeft className="h-4 w-4 text-white" />,
+    location:"Banglore, IN",
+    eventDate: "31 July 2024, 6:30 PM"
   },
   {
     title: "Virtual Reality Conclave",
-    description: "Experience the future of virtual reality and its applications in gaming, education, and more.",
+    hostedBy: "RentPrompts",
     header: <Skeleton url="/img/TechEvents5.webp"/>,
     icon: <IconBoxAlignRightFilled className="h-4 w-4 text-white" />,
+    location:"Indore, IN",
+    eventDate: "15 August 2024, 10:30 AM"
   },
 ];
 
@@ -120,7 +134,9 @@ const items = [
                 <BentoGridItem
                   key={i}
                   title={item.title}
-                  description={item.description}
+                  description={item.hostedBy}
+                  location={item.location}
+                  eventDate={item.eventDate}
                   header={item.header}
                   icon={item.icon}
                   className={i === 3 || i === 6 ? "md:col-span-2" : ""}
