@@ -282,7 +282,7 @@ const page = () => {
                     ))}
                 </div>
 
-                <div className="pt-16 text-lg flex justify-center">
+                <div className="pt-12 text-lg flex justify-center">
                     <a className="hover:text-indigo-500  flex justify-center items-center gap-1 w-fit" href="#"> 
                         <p>Read More</p>
                         <div><ChevronDown /></div>
