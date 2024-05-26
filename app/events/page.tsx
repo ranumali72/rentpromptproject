@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import React from "react";
 import { ChevronDown } from 'lucide-react';
 import { cn } from "@/lib/utils";
+import { MapPin } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 
 import {
   IconArrowWaveRightUp,
@@ -40,7 +42,8 @@ const items = [
   {
     title: "The Dawn of Innovation",
     hostedBy: "RentPrompts",
-    header: <Skeleton url="/img/TechEvents6.jpg"/>,
+    // header: <Skeleton url="/img/TechEvents6.jpg"/>,
+    header: "/img/TechEvents6.jpg",
     icon: <IconClipboardCopy className="h-4 w-4 text-white" />,
     location:"New Delhi, IN",
     eventDate: "31 May 2024, 10:30 AM"
@@ -48,7 +51,8 @@ const items = [
   {
     title: "The Digital Revolution",
     hostedBy: "RentPrompts",
-    header: <Skeleton url="/img/TechEvents3.jpg"/>,
+    // header: <Skeleton url="/img/TechEvents3.jpg"/>,
+    header: "/img/TechEvents3.jpg",
     icon: <IconFileBroken className="h-4 w-4 text-white" />,
     location:"Banglore, IN",
     eventDate: "04 June 2024, 12:30 PM"
@@ -56,7 +60,8 @@ const items = [
   {
     title: "Cybersecurity World Expo",
     hostedBy: "RentPrompts",
-    header: <Skeleton url="/img/TechEvents7.jpg"/>,
+    // header: <Skeleton url="/img/TechEvents7.jpg"/>,
+    header: "/img/TechEvents7.jpg",
     icon: <IconSignature className="h-4 w-4 text-white" />,
     location:"Hydrabad, IN",
     eventDate: "10 June 2024, 4:30 PM"
@@ -65,7 +70,8 @@ const items = [
     title: "Future of Blockchain Conference",
     hostedBy:
       "RentPrompts",
-    header: <Skeleton url="/img/TechEvents1.jpg"/>,
+    // header: <Skeleton url="/img/TechEvents1.jpg"/>,
+    header: "/img/TechEvents1.jpg",
     icon: <IconTableColumn className="h-4 w-4 text-white" />,
     location:"New York, UK",
     eventDate: "20 June 2024, 10:30 AM"
@@ -73,7 +79,8 @@ const items = [
   {
     title: "Tech Startups Showcase",
     hostedBy: "RentPrompts",
-    header: <Skeleton url="/img/TechEvents4.jpg"/>,
+    // header: <Skeleton url="/img/TechEvents4.jpg"/>,
+    header: "/img/TechEvents4.jpg",
     icon: <IconArrowWaveRightUp className="h-4 w-4 text-white" />,
     location:"Pune, IN",
     eventDate: "05 July 2024, 2:30 PM"
@@ -81,19 +88,21 @@ const items = [
   {
     title: "Green Tech Forum",
     hostedBy: "RentPrompts",
-    header: <Skeleton url="/img/TechEvents8.jpg"/>,
+    // header: <Skeleton url="/img/TechEvents8.jpg"/>,
+    header: "/img/TechEvents8.jpg",
     icon: <IconBoxAlignTopLeft className="h-4 w-4 text-white" />,
     location:"Banglore, IN",
     eventDate: "31 July 2024, 6:30 PM"
   },
-  {
-    title: "Virtual Reality Conclave",
-    hostedBy: "RentPrompts",
-    header: <Skeleton url="/img/TechEvents5.webp"/>,
-    icon: <IconBoxAlignRightFilled className="h-4 w-4 text-white" />,
-    location:"Indore, IN",
-    eventDate: "15 August 2024, 10:30 AM"
-  },
+  // {
+  //   title: "Virtual Reality Conclave",
+  //   hostedBy: "RentPrompts",
+  //   // header: <Skeleton url="/img/TechEvents5.webp"/>,
+  //   header: "/img/TechEvents5.webp",
+  //   icon: <IconBoxAlignRightFilled className="h-4 w-4 text-white" />,
+  //   location:"Indore, IN",
+  //   eventDate: "15 August 2024, 10:30 AM"
+  // },
 ];
 
 
@@ -127,9 +136,10 @@ const items = [
       <div className="w-11/12 mx-auto py-12">
           <h2 className="text-3xl md:text-4xl text-white font-medium">Upcoming Events</h2>
 
-          {/* ------------------------Bento-Grid------------------- */}
+          
           <div className="py-12">
-            <BentoGrid className="max-w-4xl mx-auto">
+          {/* ------------------------Bento-Grid------------------- */}
+            {/* <BentoGrid className="max-w-4xl mx-auto">
               {items.map((item, i) => (
                 <BentoGridItem
                   key={i}
@@ -142,7 +152,33 @@ const items = [
                   className={i === 3 || i === 6 ? "md:col-span-2" : ""}
                 />
               ))}
-            </BentoGrid>
+            </BentoGrid> */}
+
+
+            {/* ------------------Normal Cards with Effect--------------- */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-10/12 mx-auto">
+              {
+                items.map((item, index) => (
+                  <div className="relative hover:shadow-inner shadow-black group rounded-xl hover:scale-105 trasition-all duration-200">
+                    <div>
+                      <img src={item.header} className="h-[350px] z-0 rounded-xl group-hover:brightness-25"/>
+                    </div>
+                    <div className="absolute z-10 bottom-3 left-3 flex flex-col gap-1">
+                      <h2 className="font-bold text-lg">{item.title}</h2>
+                      <p>Hosted by: {item.hostedBy}</p>
+                      <div className="flex items-center gap-1 text-sm">
+                        <MapPin size={20}/>
+                        <p>{item.location}</p>
+                      </div>
+                      <div className="flex items-center gap-1 text-sm">
+                        <CalendarDays size={20}/>
+                        <p>{item.eventDate}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              }
+            </div>
           </div>
 
           <div className="pt-12 text-lg flex justify-center">

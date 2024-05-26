@@ -61,6 +61,9 @@ module.exports = {
           foreground: "hsl(var(--card-foreground))",
         },
       },
+      brightness: {
+        25: '.25',
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
