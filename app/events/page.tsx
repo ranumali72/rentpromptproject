@@ -33,7 +33,7 @@ const ImagesSliderDemo =()=> {
   
 
 
-const Skeleton = ({url}) => (
+const Skeleton = ({url}:any) => (
   <div className="flex w-full h-full object-cover min-h-[6rem] rounded-xl bg-gradient-to-br from-neutral-200 to-neutral-100">
     <img src={url} alt="events" className="rounded-xl w-full"/>
   </div>
