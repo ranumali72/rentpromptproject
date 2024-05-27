@@ -1,33 +1,17 @@
 "use client";
 import React from "react";
+import Image from "next/image";
+import { useState } from "react";
+import Sidebar from "../blog/sidebar";
+import { Activity, Briefcase, Calendar, Computer, TrendingUp, Upload } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { FollowerPointerCard } from "@/components/ui/following-pointer";
+import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
+import { BackgroundGradient } from "@/components/ui/background-gradient";
+import { AuroraBackground } from "@/components/ui/aurora-background";
 import { motion } from "framer-motion";
 import {HeroHighlight , Highlight} from "@/components/ui/hero-highlight";
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Search } from "lucide-react";
-import { FollowerPointerCard } from "@/components/ui/following-pointer";
-import { Accordion } from "@/components/ui/accordion";
-import { AccordionContent , AccordionItem , AccordionTrigger } from "@/components/ui/accordion";
-import Image from "next/image";
-import { AuroraBackground } from "@/components/ui/aurora-background";
-
-const categories  = [
-  {
-   description: "TREND",
-  },
-  {
-   description: "LATEST",
-  },
-  {
-   description: "BUSINESS",
-  },
-  {
-   description: "IT INDUSTRY",
-  },
-  {
-   description: "TECHNOLOGY",
-  },
-];
 
 const blogs =[
   { 
@@ -37,57 +21,55 @@ const blogs =[
     hash:"Artificial intelligence",
     date: "March 28, 2023",
     time : "20 mins",
-    title: "The future of AI and its Impact on jobs and lifestyle",
+    title: "Revolutionize Your AI with Prompt Engineering ",
     description:
       "The future of AI holds the potential for even greater integration into daily life, with advancements in NLPs.",
-    image: "/img/blog5.jpg",
+    image: "/img/blog4.png",
     tag1:"technology",
     tag2:"AI",
     authorAvatar: "/img/author.png",
   },
+  {
+    id:"2",
+    slug: "amazing-tailwindcss-grid-layouts",
+    author: "Sarah Wight",
+    hash:"development",
+    date: "Nov 4, 2022",
+    time : "25 mins",
+    title: "AI - Boon or a bane",
+    description:
+      "Though India still has much work to do, with a sustained focus on addressing existing bottlenecks and promoting innovation.",
+    image: "/img/blog2.png",
+    tag1:"tech",
+    tag2:"2030",
+    authorAvatar: "/img/author.png",
+  },
   { 
-    id: "2" ,
+    id: "3" ,
+    slug: "amazing-tailwindcss-grid-layouts",
+    author: "Imani Dunbar",
+    hash:"health",
+    date: "Nov 1, 2021",
+    time : "15 mins",
+    title: "Learn from Experts in Real Time",
+    description:
+      "Enhance your learning experience with personalized guidance and interactive sessions by joining webinars and effective learning sources.",
+    image: "/img/blog3.jpg",
+    tag1:"current affairs",
+    tag2:"News",
+    authorAvatar: "/img/two.jpg",
+  },
+  { 
+    id: "4" ,
     slug: "amazing-tailwindcss-grid-layouts",
     author: "Blake Lawit ",
     hash:"Artificial intelligence",
     date: "March 28, 2023",
     time : "20 mins",
-    title: "The future of AI and its Impact on jobs and lifestyle",
+    title: "The future of AI and its Impact on jobs",
     description:
       "The future of AI holds the potential for even greater integration into daily life, with advancements in NLPs.",
-    image: "/img/blog6.PNG",
-    tag1:"technology",
-    tag2:"AI",
-    authorAvatar: "/img/author.png",
-  },
-  
-  { 
-    id: "2" ,
-    slug: "amazing-tailwindcss-grid-layouts",
-    author: "Blake Lawit ",
-    hash:"Artificial intelligence",
-    date: "March 28, 2023",
-    time : "20 mins",
-    title: "The future of AI and its Impact on jobs and lifestyle",
-    description:
-      "The future of AI holds the potential for even greater integration into daily life, with advancements in NLPs.",
-    image: "/img/blog6.PNG",
-    tag1:"technology",
-    tag2:"AI",
-    authorAvatar: "/img/author.png",
-  },
-  
-  { 
-    id: "2" ,
-    slug: "amazing-tailwindcss-grid-layouts",
-    author: "Blake Lawit ",
-    hash:"Artificial intelligence",
-    date: "March 28, 2023",
-    time : "20 mins",
-    title: "The future of AI and its Impact on jobs and lifestyle",
-    description:
-      "The future of AI holds the potential for even greater integration into daily life, with advancements in NLPs.",
-    image: "/img/blog6.PNG",
+    image: "/img/course1.jpg",
     tag1:"technology",
     tag2:"AI",
     authorAvatar: "/img/author.png",
@@ -113,9 +95,9 @@ const TitleComponent = ({
   </div>
 );
 
-const BlogPage = () => {
-  return (
-<>
+const App = () => {
+  return(
+<>    
 
 <AuroraBackground>
       <motion.div
@@ -152,104 +134,59 @@ const BlogPage = () => {
       </motion.h1>
     </AuroraBackground>
 
-
-  <div className="flex flex-wrap">
-    <div className=" container max-w-xs ">
-<Accordion type="single" collapsible className="">
-<div className="flex items-center space-x-8 pr-12">
-      <Input type="search" placeholder="Search"  className="w-xl"/>
-      </div>
-      <div>
-        <hr className="mt-4 border-gray-300" />
-      {categories.map((categories, index) => (
-        <div key={index}>
-      <AccordionItem value="item-1" className="text-white text-xl">
-      <AccordionTrigger>{categories.description}</AccordionTrigger>
-      </AccordionItem>
-        </div>
-      ))}
-    </div>
-</Accordion>  
-    </div>
-
-    <div className="flex container max-w-5xl">
-
-    <div className="bg-indigo-800 ">
-      <div className=" max-w-7xl">
-        <div className="">
-          <h2 className="text-3xl font-bold  text-white sm:text-4xl">Latest Blogs</h2>
-
-          <div className="grid grid-cols-1 space-x-2 grid-cols-8 text-center py-4 "> 
-          <h4 className="bg-gradient-to-r from-violet-200 to-pink-200 font-bold text-indigo-800 rounded-2xl">technology</h4>
-          <h4 className="bg-gradient-to-r from-violet-200 to-pink-200 font-bold text-indigo-800 rounded-2xl">community</h4>
-          <h4 className="bg-gradient-to-r from-violet-200 to-pink-200 font-bold text-indigo-800 rounded-2xl">guide</h4>
-          <h4 className="bg-gradient-to-r from-violet-200 to-pink-200 font-bold text-indigo-800 rounded-2xl">Case Studies</h4>
-          <h4 className="bg-gradient-to-r from-violet-200 to-pink-200 font-bold text-indigo-800 rounded-2xl">research</h4>
-        </div></div>
-
-        <div className="mx-auto py-12 grid max-w-6xl grid-cols-1 gap-x-8 gap-y-16 border-t border-indigo-300 lg:mx-0 lg:max-w-none lg:grid-cols-2">
-        {blogs.map((blogContent, index) => (
-            <article key={blogContent.id} className="flex max-w-xl flex-col items-start justify-between border border-indigo-600 rounded-2xl">
-            <div className="px-6 py-2 aspect-h-10 overflow-hidden xl:aspect-w-16 xl:aspect-h-10 relative">
-                <img src={blogContent.image} alt="" className="rounded-lg max-w-xl h-44"/>
-            </div>
-             <div className="flex flex-wrap py-2 px-4 mt-4 space-x-4">
-            <h1 className="text-sm text-indigo-200 font-bold">{blogContent.date}</h1>
-            <h1 className="bg-indigo-600 text-indigo-200 font-bold text-sm rounded-lg"> {blogContent.hash}</h1>
-          </div>
-              <div className="py-2 px-6">
-            <h2 className="font-bold text-lg text-white hover:underline">{`${blogContent.title.substring(0,50) + "..."}`} </h2>
-            <h2 className="font-normal text-sm text-indigo-300"> {`${blogContent.description.substring(0,100) + "..."}`} </h2>
-          </div>
-              <div className="relative px-6 mt-8 flex items-center gap-x-4">
-                <img src={blogContent.authorAvatar} alt="" className="h-10 w-10 rounded-full bg-gray-50" />
+   
+    <div className="flex bg-indigo-800 lg:space-x-12 sm:space-x-2 lg:px-24 md:px-12 ">
+      <Sidebar />
+      <div className="flex flex-col">
+        <div className="mx-auto py-12 grid grid-cols-1 gap-8 border-t border-indigo-300 lg:mx-0 lg:max-w-4xl lg:grid-cols-2 md:grid-cols-2 sm:grid-cols-1 ">
+          {blogs.map((blogContent) => (
+            <article
+              key={blogContent.id}
+              className="flex max-w-lg flex-col justify-between border border-indigo-600 rounded-2xl"
+            >
+              <div className="justify-center pt-6 aspect-h-10 overflow-hidden xl:aspect-h-10 relative">
+                <img
+                  src={blogContent.image}
+                  alt=""
+                  className="rounded-lg w-full h-44 px-8"
+                />
+              </div>
+              <div className="flex flex-wrap py-2 px-8 mt-4 space-x-4">
+                <h1 className="text-sm text-indigo-200 font-bold">
+                  {blogContent.date}
+                </h1>
+                <h1 className="bg-indigo-600 text-indigo-200 font-bold text-sm rounded-lg px-2">
+                  {blogContent.hash}
+                </h1>
+              </div>
+              <div className="py-2 px-8">
+                <h2 className="font-bold text-lg text-white hover:underline">
+                  {`${blogContent.title.substring(0, 50)}...`}
+                </h2>
+                <h2 className="font-normal text-sm text-indigo-300">
+                  {`${blogContent.description.substring(0, 100)}...`}
+                </h2>
+              </div>
+              <div className="relative px-8 pt-4 flex items-center gap-x-4">
+                <img
+                  src={blogContent.authorAvatar}
+                  alt=""
+                  className="h-10 w-10 rounded-full bg-gray-50"
+                />
                 <div className="text-sm leading-6">
-                  <p className="font-semibold text-indigo-200">{blogContent.author} </p>
+                  <p className="font-semibold text-indigo-200">
+                    {blogContent.author}
+                  </p>
                   <p className="text-indigo-200">Founder</p>
                 </div>
               </div>
             </article>
           ))}
         </div>
-
-{/*-----2nd blog row ----*/}
-<div className="mx-auto py-6 grid max-w-6xl grid-cols-1 gap-x-8 gap-y-16 lg:mx-0 lg:max-w-none lg:grid-cols-3">
-        {blogs.map((blogContent, index) => (
-            <article key={blogContent.id} className="flex max-w-xl flex-col items-start justify-between border border-indigo-600 rounded-2xl">
-            <div className="px-6 py-4 aspect-h-10 overflow-hidden xl:aspect-w-16 xl:aspect-h-10 relative">
-                <img src={blogContent.image} alt="" className="rounded-lg max-w-50 h-32"/>
-            </div>
-            <div className="flex px-6 items-center gap-x-4 text-sm text-indigo-200 font-bold">
-                <time dateTime={blogContent.time} className="">
-                  {blogContent.date}
-                </time>
-                  {blogContent.hash}
-              </div>
-              <div className="py-2 px-6">
-            <h2 className="font-bold text-lg text-white hover:underline">{`${blogContent.title.substring(0,50) + "..."}`} </h2>
-            <h2 className="font-normal text-sm text-indigo-300"> {`${blogContent.description.substring(0,100) + "..."}`} </h2>
-          </div>
-              <div className="relative px-6 mt-8 flex items-center gap-x-4">
-                <img src={blogContent.authorAvatar} alt="" className="h-10 w-10 rounded-full bg-gray-50" />
-                <div className="text-sm leading-6">
-                  <p className="font-semibold text-indigo-200">{blogContent.author} </p>
-                  <p className="text-gray-600">Founder</p>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-
-
       </div>
-    </div>
-    </div>
-
-  </div>
-
-  
+      </div>
+    
 </>
   );
 };
-
-export default BlogPage;
+export default App;
