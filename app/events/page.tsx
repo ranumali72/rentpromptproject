@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import React from "react";
 import { ChevronDown } from 'lucide-react';
 import { cn } from "@/lib/utils";
+import { MapPin } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 
 import {
   IconArrowWaveRightUp,
@@ -36,11 +38,15 @@ const Skeleton = ({url}) => (
     <img src={url} alt="events" className="rounded-xl w-full"/>
   </div>
 );
+
 const items = [
+
+  // --------- First Variation -------------------
+
   {
     title: "The Dawn of Innovation",
     hostedBy: "RentPrompts",
-    header: <Skeleton url="/img/TechEvents6.jpg"/>,
+    header: <Skeleton url="/img/Event1.jpeg"/>,
     icon: <IconClipboardCopy className="h-4 w-4 text-white" />,
     location:"New Delhi, IN",
     eventDate: "31 May 2024, 10:30 AM"
@@ -48,7 +54,7 @@ const items = [
   {
     title: "The Digital Revolution",
     hostedBy: "RentPrompts",
-    header: <Skeleton url="/img/TechEvents3.jpg"/>,
+    header: <Skeleton url="/img/event_image2.jpg"/>,
     icon: <IconFileBroken className="h-4 w-4 text-white" />,
     location:"Banglore, IN",
     eventDate: "04 June 2024, 12:30 PM"
@@ -56,7 +62,7 @@ const items = [
   {
     title: "Cybersecurity World Expo",
     hostedBy: "RentPrompts",
-    header: <Skeleton url="/img/TechEvents7.jpg"/>,
+    header: <Skeleton url="/img/event_image3.jpg"/>,
     icon: <IconSignature className="h-4 w-4 text-white" />,
     location:"Hydrabad, IN",
     eventDate: "10 June 2024, 4:30 PM"
@@ -65,7 +71,7 @@ const items = [
     title: "Future of Blockchain Conference",
     hostedBy:
       "RentPrompts",
-    header: <Skeleton url="/img/TechEvents1.jpg"/>,
+    header: <Skeleton url="/img/event_image4.jpg"/>,
     icon: <IconTableColumn className="h-4 w-4 text-white" />,
     location:"New York, UK",
     eventDate: "20 June 2024, 10:30 AM"
@@ -73,7 +79,7 @@ const items = [
   {
     title: "Tech Startups Showcase",
     hostedBy: "RentPrompts",
-    header: <Skeleton url="/img/TechEvents4.jpg"/>,
+    header: <Skeleton url="/img/event_image5.jpg"/>,
     icon: <IconArrowWaveRightUp className="h-4 w-4 text-white" />,
     location:"Pune, IN",
     eventDate: "05 July 2024, 2:30 PM"
@@ -81,7 +87,7 @@ const items = [
   {
     title: "Green Tech Forum",
     hostedBy: "RentPrompts",
-    header: <Skeleton url="/img/TechEvents8.jpg"/>,
+    header: <Skeleton url="/img/event_image6.jpg"/>,
     icon: <IconBoxAlignTopLeft className="h-4 w-4 text-white" />,
     location:"Banglore, IN",
     eventDate: "31 July 2024, 6:30 PM"
@@ -89,12 +95,127 @@ const items = [
   {
     title: "Virtual Reality Conclave",
     hostedBy: "RentPrompts",
-    header: <Skeleton url="/img/TechEvents5.webp"/>,
+    header: <Skeleton url="/img/Event2.jpeg"/>,
     icon: <IconBoxAlignRightFilled className="h-4 w-4 text-white" />,
     location:"Indore, IN",
     eventDate: "15 August 2024, 10:30 AM"
   },
 ];
+
+
+  // -----------------Second Variation----------------
+
+  const secondItems = [
+
+  {
+    title: "The Dawn of Innovation",
+    hostedBy: "RentPrompts",
+    header: "/img/Event1.jpeg",
+    icon: <IconClipboardCopy className="h-4 w-4 text-white" />,
+    location:"New Delhi, IN",
+    eventDate: "31 May 2024, 10:30 AM"
+  },
+  {
+    title: "The Digital Revolution",
+    hostedBy: "RentPrompts",
+    header: "/img/event_image2.jpg",
+    icon: <IconFileBroken className="h-4 w-4 text-white" />,
+    location:"Banglore, IN",
+    eventDate: "04 June 2024, 12:30 PM"
+  },
+  {
+    title: "Cybersecurity World Expo",
+    hostedBy: "RentPrompts",
+    header: "/img/event_image3.jpg",
+    icon: <IconSignature className="h-4 w-4 text-white" />,
+    location:"Hydrabad, IN",
+    eventDate: "10 June 2024, 4:30 PM"
+  },
+  {
+    title: "Future of Blockchain Conference",
+    hostedBy:
+      "RentPrompts",
+    header: "/img/event_image4.jpg",
+    icon: <IconTableColumn className="h-4 w-4 text-white" />,
+    location:"New York, UK",
+    eventDate: "20 June 2024, 10:30 AM"
+  },
+  {
+    title: "Tech Startups Showcase",
+    hostedBy: "RentPrompts",
+    header: "/img/event_image5.jpg",
+    icon: <IconArrowWaveRightUp className="h-4 w-4 text-white" />,
+    location:"Pune, IN",
+    eventDate: "05 July 2024, 2:30 PM"
+  },
+  {
+    title: "Green Tech Forum",
+    hostedBy: "RentPrompts",
+    header: "/img/event_image6.jpg",
+    icon: <IconBoxAlignTopLeft className="h-4 w-4 text-white" />,
+    location:"Banglore, IN",
+    eventDate: "31 July 2024, 6:30 PM"
+  }
+
+]
+
+
+// ------------- Third Variation Items -------------------
+const thirdItems = [
+
+  {
+    title: "Hackathon 2024",
+    hostedBy: "RentPrompts",
+    header: "/img/Event1.jpeg",
+    icon: <IconClipboardCopy className="h-4 w-4 text-white" />,
+    location:"New Delhi, IN",
+    eventDate: "31 May 2024, 10:30 AM"
+  },
+  {
+    title: "Analog Kairos Hackathons",
+    hostedBy: "RentPrompts",
+    header: "/img/event_image2.jpg",
+    icon: <IconFileBroken className="h-4 w-4 text-white" />,
+    location:"Banglore, IN",
+    eventDate: "04 June 2024, 12:30 PM"
+  },
+  {
+    // title: "Cybersecurity World Expo",
+    title: "Akamai Codeathon 2024",
+    hostedBy: "RentPrompts",
+    // header: "/img/event_image3.jpg",
+    header: "/img/akamai logo.png",
+    icon: <IconSignature className="h-4 w-4 text-white" />,
+    location:"Hydrabad, IN",
+    eventDate: "10 June 2024, 4:30 PM"
+  },
+  {
+    title: "KnacktoHack",
+    hostedBy:
+      "RentPrompts",
+    header: "/img/event_image4.jpg",
+    icon: <IconTableColumn className="h-4 w-4 text-white" />,
+    location:"New York, UK",
+    eventDate: "20 June 2024, 10:30 AM"
+  },
+  {
+    title: "Shell.ai Hackathon 2024",
+    hostedBy: "RentPrompts",
+    header: "/img/event_image5.jpg",
+    icon: <IconArrowWaveRightUp className="h-4 w-4 text-white" />,
+    location:"Pune, IN",
+    eventDate: "05 July 2024, 2:30 PM"
+  },
+  {
+    title: "Tic Teck Toe 2023",
+    hostedBy: "RentPrompts",
+    header: "/img/event_image6.jpg",
+    icon: <IconBoxAlignTopLeft className="h-4 w-4 text-white" />,
+    location:"Banglore, IN",
+    eventDate: "31 July 2024, 6:30 PM"
+  }
+
+]
 
 
   return (
@@ -127,8 +248,9 @@ const items = [
       <div className="w-11/12 mx-auto py-12">
           <h2 className="text-3xl md:text-4xl text-white font-medium">Upcoming Events</h2>
 
-          {/* ------------------------Bento-Grid------------------- */}
+          
           <div className="py-12">
+          {/* ------------------------Bento-Grid------------------- */}
             <BentoGrid className="max-w-4xl mx-auto">
               {items.map((item, i) => (
                 <BentoGridItem
@@ -143,6 +265,61 @@ const items = [
                 />
               ))}
             </BentoGrid>
+
+
+            {/* ------------------Second Variation--------------- */}
+            <div className="mt-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-10/12 mx-auto">
+              {
+                secondItems.map((item, index) => (
+                  <div className="relative hover:shadow-inner shadow-black group rounded-xl hover:scale-105 trasition-all duration-200">
+                    <div>
+                      <img src={item.header} className="h-[350px] z-0 rounded-xl group-hover:brightness-25"/>
+                    </div>
+                    <div className="absolute z-10 bottom-3 left-3 flex flex-col gap-1">
+                      <h2 className="font-bold text-lg">{item.title}</h2>
+                      <p>Hosted by: {item.hostedBy}</p>
+                      <div className="flex items-center gap-1 text-sm">
+                        <MapPin size={20}/>
+                        <p>{item.location}</p>
+                      </div>
+                      <div className="flex items-center gap-1 text-sm">
+                        <CalendarDays size={20}/>
+                        <p>{item.eventDate}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              }
+            </div>
+
+
+            {/* ------------------Third Variation--------------- */}
+            <div className="mt-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-10/12 mx-auto">
+              {
+                thirdItems.map((item, index) => (
+                  <div className=" rounded-xl group hover:shadow-xl transition duration-200 shadow-input bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent justify-between flex flex-col space-y-4" key={index}>
+                    <div>
+                      <img src={item.header} className="w-full h-44 rounded-t-xl"/>
+                    </div>
+                    <div className="flex flex-col gap-1 p-4 justify-center">
+                      <h2 className="font-bold text-xl text-center">{item.title}</h2>
+                      <p className="text-center">Hosted by: {item.hostedBy}</p>
+                      <div className="flex items-center gap-1 text-sm justify-center">
+                        <MapPin size={20}/>
+                        <p>{item.location}</p>
+                      </div>
+                      <div className="flex items-center gap-1 text-sm justify-center">
+                        <CalendarDays size={20}/>
+                        <p>{item.eventDate}</p>
+                      </div>
+                      <button className=" mt-4 py-2 rounded-xl group hover:shadow-xl transition duration-200 shadow-input bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent">REGISTER</button>
+                    </div>
+                  </div>
+                ))
+              }
+            </div>
+
+
           </div>
 
           <div className="pt-12 text-lg flex justify-center">
