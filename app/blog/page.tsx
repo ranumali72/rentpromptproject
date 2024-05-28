@@ -3,22 +3,20 @@ import React from "react";
 import Image from "next/image";
 import { useState } from "react";
 import Sidebar from "../blog/sidebar";
-import { Activity, Briefcase, Calendar, Computer, TrendingUp, Upload } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
-import { FollowerPointerCard } from "@/components/ui/following-pointer";
+//import { Separator } from "@/components/ui/separator";
+//import { BackgroundGradient } from "@/components/ui/background-gradient";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
-import { BackgroundGradient } from "@/components/ui/background-gradient";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import { motion } from "framer-motion";
 import {HeroHighlight , Highlight} from "@/components/ui/hero-highlight";
+import { Badge } from "@/components/ui/badge";
 
 const blogs =[
   { 
     id: "1" ,
     slug: "amazing-tailwindcss-grid-layouts",
     author: "Blake Lawit ",
-    hash:"Artificial intelligence",
+    hash:"AI / ML",
     date: "March 28, 2023",
     time : "20 mins",
     title: "Revolutionize Your AI with Prompt Engineering ",
@@ -36,7 +34,7 @@ const blogs =[
     hash:"development",
     date: "Nov 4, 2022",
     time : "25 mins",
-    title: "AI - Boon or a bane",
+    title: "AI - Boon or a bane for the upcoming years",
     description:
       "Though India still has much work to do, with a sustained focus on addressing existing bottlenecks and promoting innovation.",
     image: "/img/blog2.png",
@@ -99,6 +97,7 @@ const App = () => {
   return(
 <>    
 
+{/*-----------------------------------Hero section------------------------------*/}
 <AuroraBackground>
       <motion.div
         initial={{ opacity: 0.0, y: 40 }}
@@ -126,60 +125,83 @@ const App = () => {
         }}
         className="text-2xl px-4 md:text-4xl lg:text-5xl font-bold text-white dark:text-white max-w-4xl leading-relaxed lg:leading-snug text-center "
       >
-        <div>The #1 source for News</div> 
+        <div>The #1 source for Updates</div> 
         {" "}
         <Highlight className="text-indigo-800 dark:text-white">
           Read and Explore. 
         </Highlight>
       </motion.h1>
     </AuroraBackground>
-
    
-    <div className="flex bg-indigo-800 lg:space-x-12 sm:space-x-2 lg:px-24 md:px-12 ">
+
+
+{/*-----------------------------------Blog Container------------------------------*/}   
+    <div className="container flex bg-indigo-800 lg:space-x-12 sm:space-x-2">
       <Sidebar />
+
       <div className="flex flex-col">
-        <div className="mx-auto py-12 grid grid-cols-1 gap-8 border-t border-indigo-300 lg:mx-0 lg:max-w-4xl lg:grid-cols-2 md:grid-cols-2 sm:grid-cols-1 ">
+        <div>
+          <h1 className="text-3xl font-bold text-indigo-300 mx-4 mt-4"> Latest Blogs</h1>
+          <hr className="border-2 border-cyan-500 my-4"/>
+        </div>
+
+        <div className="grid grid-cols-1 gap-8 lg:mx-0 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 ">
           {blogs.map((blogContent) => (
             <article
               key={blogContent.id}
-              className="flex max-w-lg flex-col justify-between border border-indigo-600 rounded-2xl"
+              className="flex flex-col justify-between border border-indigo-600 rounded-2xl md:max-w-xl sm:w-sm"
             >
-              <div className="justify-center pt-6 aspect-h-10 overflow-hidden xl:aspect-h-10 relative">
+            <CardContainer className="inter-var">
+              <CardBody>
+                <CardItem>
+              <div className="justify-center aspect-h-10 overflow-hidden xl:aspect-h-10 relative">
                 <img
                   src={blogContent.image}
                   alt=""
                   className="rounded-lg w-full h-44 px-8"
                 />
               </div>
-              <div className="flex flex-wrap py-2 px-8 mt-4 space-x-4">
+              </CardItem>
+
+              <CardItem>
+               <div className="flex flex-wrap py-2 px-8 mt-2 lg:justify-between md:space-x-2 sm:justify-between">
                 <h1 className="text-sm text-indigo-200 font-bold">
                   {blogContent.date}
                 </h1>
-                <h1 className="bg-indigo-600 text-indigo-200 font-bold text-sm rounded-lg px-2">
-                  {blogContent.hash}
-                </h1>
+                <Badge>{blogContent.hash}</Badge>
+              {/*  <h1 className="bg-indigo-600 text-indigo-200 font-bold text-sm rounded-lg px-2"> {blogContent.hash} </h1>   */}
               </div>
+              </CardItem>
+
+              <CardItem>
               <div className="py-2 px-8">
                 <h2 className="font-bold text-lg text-white hover:underline">
-                  {`${blogContent.title.substring(0, 50)}...`}
+                  {`${blogContent.title.substring(0, 25)}...`}
                 </h2>
                 <h2 className="font-normal text-sm text-indigo-300">
-                  {`${blogContent.description.substring(0, 100)}...`}
+                  {`${blogContent.description.substring(0, 50)}...`}
                 </h2>
               </div>
-              <div className="relative px-8 pt-4 flex items-center gap-x-4">
+              </CardItem>
+
+              <CardItem>
+              <div className="relative px-8 py-4 flex items-center gap-x-2">
                 <img
                   src={blogContent.authorAvatar}
                   alt=""
                   className="h-10 w-10 rounded-full bg-gray-50"
                 />
-                <div className="text-sm leading-6">
+                <div className="text-sm">
                   <p className="font-semibold text-indigo-200">
                     {blogContent.author}
                   </p>
                   <p className="text-indigo-200">Founder</p>
                 </div>
               </div>
+              </CardItem>
+
+              </CardBody>
+              </CardContainer>
             </article>
           ))}
         </div>
