@@ -68,7 +68,7 @@ const Filters: React.FC<FiltersProps> = ({ onFilterChange }) => {
                 </Select>
                 <FormMessage />
               </FormItem>
-            )}
+            )} 
           />
           <Button type="submit">Submit</Button>
         </form>

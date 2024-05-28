@@ -37,7 +37,7 @@ const Header = () => {
                 <nav className="mt-4 mb-2">
                 <Link
                     href="/community/"
-                    className="font-bold block  rounded-md px-2 text-base py-2"
+                    className="font-bold block rounded-md px-2 text-base py-2"
                   >
                     Community
                   </Link>

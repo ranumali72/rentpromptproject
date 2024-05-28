@@ -75,29 +75,18 @@ const CommunityBlog = () => {
   );
   return (
     <>
-      {/* <div className="w-11/12 mx-auto flex justify-between bg-indigo-800 text-white py-12">
-        <h1 className="text-3xl md:text-4xl mx-auto text-white font-medium">
-          Blogs
-        </h1>
-
-        <Link href={"/blog"}>
-          <button className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-2 px-4 rounded-full transition duration-300">
-            READ MORE →
-          </button>
-        </Link>
-      </div> */}
-       <div className="bg-indigo-800 text-white flex items-center justify-between w-11/12 mx-auto pt-12">
-      <div>
-        <h1 className="text-3xl md:text-4xl mx-auto text-white font-medium">Blogs</h1>
-      </div>
-      
-      <Link href={"/blog"}>
-      <button className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-2 px-4 rounded-full transition duration-300">
-        READ MORE →
-      </button></Link>
-    </div>
-
-      <div className="w-11/12 mx-auto grid gap-4 md:gap-0 md:max-w-4xl md:gap-6 sm:max-w-xl h-11/12 grid-cols-1 lg:max-w-none lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 mb-12">
+      <div className="w-11/12 mx-auto pb-24">
+        <div className="flex items-center justify-between mb-10">
+          <div className="text-white text-3xl md:text-4xl font-medium">
+            Blogs
+          </div>
+          <Link href={"/blog"}>
+            <button className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-2 px-4 rounded-full">
+              READ MORE →
+            </button>
+          </Link>
+        </div>
+        <div className="grid gap-4 md:gap-0 md:max-w-4xl md:gap-6 sm:max-w-xl h-11/12 grid-cols-1 lg:max-w-none lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">
         {blogs.map((blogContent, index) => (
           <div className="blogContent" key={index}>
             <CardContainer className="inter-var">
@@ -121,10 +110,6 @@ const CommunityBlog = () => {
                         {blogContent.date}
                       </h1>
                       <Badge>{blogContent.hash}</Badge>
-                      {/* <h1 className="bg-indigo-600 justify-items-end text-indigo-200 font-bold text-sm rounded-lg px-2">
-                            {" "}
-                            {blogContent.hash}
-                          </h1> */}
                     </div>
                   </CardItem>
 
@@ -169,6 +154,7 @@ const CommunityBlog = () => {
             </CardContainer>
           </div>
         ))}
+      </div>
       </div>
     </>
   );

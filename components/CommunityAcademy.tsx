@@ -74,14 +74,14 @@ const CommunityAcademy = () => {
   return (
     <>
     {/* --------------------Academy Section------------------------ */}
-    <div className="w-11/12 mx-auto py-12">
+    <div className="w-11/12 mx-auto pb-24">
       <Link href={"/academy"}>
-        <h1 className="text-3xl font-extrabold text-white md:text-4xl mb-12">
+        <h1 className="text-3xl font-extrabold text-white md:text-4xl mb-10">
           Academy
         </h1>
       </Link>
 
-      <div className="grid gap-3 md:gap-6  lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">
+      <div className="grid gap-3 md:gap-6 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">
             {cardsData.map((card, index) => ( 
               <div className="h-58 bg-indigo-700 flex flex-col gap-3 p-5 items-center justify-center">
                   <div key={index} className="max-w-lg rounded ">
