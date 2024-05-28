@@ -12,7 +12,7 @@ export const BentoGrid = ({
   return (
     <div
       className={cn(
-        "grid md:auto-rows-[18rem] grid-cols-1 md:grid-cols-3 gap-4 max-w-7xl mx-auto ",
+        "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 ",
         className
       )}
     >
@@ -41,7 +41,7 @@ export const BentoGridItem = ({
   return (
     <div
       className={cn(
-        "row-span-1 rounded-xl group/bento hover:shadow-xl transition duration-200 shadow-input dark:shadow-none p-4 dark:bg-black dark:border-white/[0.2] bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent justify-between flex flex-col space-y-4",
+        " rounded-xl group/bento hover:shadow-xl transition duration-200 shadow-input dark:shadow-none p-4 dark:bg-black dark:border-white/[0.2] bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent justify-between flex flex-col space-y-4 h-fit",
         className
       )}
     >
@@ -54,14 +54,19 @@ export const BentoGridItem = ({
         <div className="font-sans font-normal text-white text-sm">
           <span>Hosted By: </span>{description}
         </div>
-        <div className="flex items-center gap-1 text-sm">
-          <MapPin size={20}/>
-          <p>{location}</p>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1 text-sm">
+            <CalendarDays size={20}/>
+            <p>{eventDate}</p>
+          </div>
+          <div className="flex items-center gap-1 text-sm">
+            <MapPin size={20}/>
+            <p>{location}</p>
+          </div>
+          
         </div>
-        <div className="flex items-center gap-1 text-sm">
-          <CalendarDays size={20}/>
-          <p>{eventDate}</p>
-        </div>
+        
+        <button className="mt-2 py-2 rounded-xl group hover:shadow-xl transition duration-200 shadow-input bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent">REGISTER</button>
       </div>
     </div>
   );
