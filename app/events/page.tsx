@@ -21,12 +21,12 @@ import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid";
 
 const ImagesSliderDemo =()=> {
   const images = [
-    "/img/TechEvents3.jpg",
-    "/img/TechEvents7.jpg",
-    "/img/TechEvents1.jpg",
-    "/img/TechEvents4.jpg",
-    "/img/TechEvents5.webp",
-    "/img/TechEvents8.jpg"
+    "/img/event1.jpg",
+    "/img/event2.jpg",
+    "/img/event3.jpg",
+    "/img/event4.jpg",
+    "/img/event5.jpg",
+    "/img/event6.jpg"
     
   ];
 
@@ -106,7 +106,7 @@ const items = [
 
   return (
     <>
-      <ImagesSlider className="h-[80vh] lg:-mt-[2.8rem] object-fill" images={images}>
+      <ImagesSlider className="h-[80vh] lg:-mt-[2.8rem] object-cover" images={images}>
         <motion.div
           initial={{
             opacity: 0,
