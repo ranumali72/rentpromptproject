@@ -161,7 +161,7 @@ const AcademyPage = () => {
         <div className="absolute  inset-0 items-center justify-center font-bold px-4 pointer-events-none text-3xl text-center md:text-4xl lg:text-7xl">
 
           <div className="h-48 pt-60 flex justify-center items-center px-4">
-            <div className="text-6xl mx-auto font-normal text-white dark:text-neutral-400">
+            <div className="sm:text-5xl lg:text-6xl mx-auto font-normal text-white dark:text-neutral-400">
               Become
               <FlipWords words={words} /> <br />
             </div>
@@ -190,11 +190,14 @@ const AcademyPage = () => {
           <hr className="border border-white my-2" />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-10 sm:gap-12 pt-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-16 pt-8">
           {CARDS.map((CARD, index) => (
-            <CardStack items={CARDS} />
-          ))}
+           <div key={index} className="flex justify-center">
+             <CardStack items={CARDS} />
+           </div>
+           ))}
         </div>
+
 
         {/*-----------------------------------course card section---------------------------------*/}
         <div className="pt-20">
@@ -252,7 +255,7 @@ const AcademyPage = () => {
         <hr className="border border-white" />
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-8">
           {Courses.map((Course, index) => (
-            <div className="bg-indigo-900 border border-indigo-400 shadow-md rounded-2xl overflow-hidden">
+            <div className="bg-indigo-900 border border-indigo-400 shadow-md shadow-indigo-600 rounded-2xl overflow-hidden">
               <img src={Course.image} alt="Topic" className="w-full h-40 py-4 px-6 object-cover rounded-lg" />
               <div className="py-2 px-6">
                 <h3 className="text-lg text-center text-white font-semibold mb-2 underline">{Course.title}</h3>
