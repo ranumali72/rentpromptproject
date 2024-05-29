@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
+import { IconHours12 } from "@tabler/icons-react";
 
 let interval: any;
 
@@ -42,12 +43,12 @@ export const CardStack = ({
   };
 
   return (
-    <div className="relative  h-60 w-60 md:h-60 md:w-96">
+    <div className="relative h-60 w-60 md:h-60 md:w-96">
       {cards.map((card, index) => {
         return (
           <motion.div
             key={card.id}
-            className="absolute dark:bg-black bg-gradient-to-r from-indigo-600 to-indigo-900 h-68 w-60 md:h-60 md:w-64 lg:w-80 rounded-2xl border border-indigo-500 p-4 shadow-xl  dark:border-white/[0.1]  shadow-black/[0.1] dark:shadow-white/[0.05] flex flex-col justify-between"
+            className="absolute dark:bg-black bg-indigo-900 w-80 rounded-2xl border border-indigo-500 p-2 shadow-xl  dark:border-white/[0.1]  shadow-black/[0.1] dark:shadow-white/[0.05] flex flex-col justify-between"
             style={{
               transformOrigin: "top center",
             }}
@@ -57,24 +58,16 @@ export const CardStack = ({
               zIndex: cards.length - index, //  decrease z-index for the cards that are behind
             }}
           >
-            <img src={card.image} alt="" className="opacity-75 w-64 rounded-2xl px-2 h-24 object-cover" />
-            <div className="font-normal text-center py-4 text-white dark:text-neutral-200">
-              {card.content}
+          <div className="p-4">
+            <img src={card.image} alt="" className="w-72 h-24 rounded-xl px-4 object-cover" />
+            <h1 className="pt-2 text-bold text-lg text-center">Basics of</h1>
+            <h1 className="font-normal font-bold text-center text-white dark:text-neutral-200">{card.content}</h1>
+            <div className="flex flex-wrap py-2 mt-2 font-bold text-sm px-4 space-x-12 lg:space-x-20 md:space-x-16">
+                <h1 className="">{card.designation}</h1>
+                <h1 className="">{card.name}</h1>
             </div>
-            <div>
-              <p className="text-indigo-200 font-medium text-center dark:text-white">
-                {card.name}
-              </p>
-             {/* <p className="text-white text-sm text-center py-2 dark:text-neutral-200">
-                {card.designation}
-              </p>
-          */}
-          <div className="flex flex-wrap px-6 space-x-24 py-2">
-            <div className="flex font-bold">Beginner</div>
-            <button className="bg-gradient-to-r from-blue-200 to-cyan-200 hover:bg-blue-700 text-indigo-800 font-bold hover:underline rounded-lg">Enroll Now</button>
           </div>
-
-            </div>
+       
           </motion.div>
         );
       })}
