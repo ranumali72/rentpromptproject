@@ -10,9 +10,11 @@ import Header from "@/components/Header";
 import ProductReel from "@/components/ProductReel";
 import Link from "next/link";
 import { GlowingStarsBackground, Illustration } from "@/components/ui/glowing-stars";
-import { useState } from "react";
+
 import { ParallaxScroll } from "@/components/ui/parallax-scroll";
 import CarouselCard from "@/components/ui/carouselcard";
+import Filters from "@/components/Filters";
+import ExploreReel from "@/components/ExploreReel";
 
 import {
     Popover,
@@ -28,31 +30,21 @@ import { Metadata } from "next";
   
     description: "All Service",
   };
+  interface PageProps {
+    params: {
+      productId: string;
+    };
+  }
 
-
-
-
-
-
-export default async function Home() {
- 
-import Filters from "@/components/Filters";
-import ExploreReel from "@/components/ExploreReel";
-
-interface PageProps {
-  params: {
-    productId: string;
-  };
-}
 
 const Page: React.FC<PageProps> = ({ params }) => {
   const { productId } = params;
   const [selectedCategory, setSelectedCategory] = useState<string>("image");
   const [limit, setLimit] = useState(10);
 
-  const handleFilterChange = (category: string, newLimit: number) => {
+  const handleFilterChange = (category: string) => {
     setSelectedCategory(category);
-    setLimit(newLimit);
+    // setLimit(newLimit);
   };
 
   return (

@@ -1,27 +1,20 @@
 "use client";
 
-import { Newspaper } from "lucide-react";
-import { Trophy } from "lucide-react";
-import { GraduationCap } from "lucide-react";
-import { Award } from "lucide-react";
-import { CandlestickChart } from "lucide-react";
-import { MessagesSquare } from "lucide-react";
-import { ExternalLink } from "lucide-react";
-import { Users } from "lucide-react";
+import { Newspaper, Trophy, GraduationCap, Award, MessagesSquare, ExternalLink } from "lucide-react";
 
 const links = [
+  {
+    name: "Bounties",
+    icon: <Award />,
+    description:
+      "Explore rewarding opportunities and incentives through our diverse array of bounties.",
+    href: "/bounties",
+  },
   {
     name: "Blog",
     icon: <Newspaper />,
     description: "Exploring blogs with insights, tips, and inspiration.",
     href: "#",
-  },
-  {
-    name: "Events",
-    icon: <Trophy />,
-    description:
-      "Join us for virtual and in-person events, hack nights, workshops and more.",
-    href: "/events",
   },
   {
     name: "Academy",
@@ -31,18 +24,11 @@ const links = [
     href: "#",
   },
   {
-    name: "Bounties",
-    icon: <Award />,
+    name: "Events",
+    icon: <Trophy />,
     description:
-      "Explore rewarding opportunities and incentives through our diverse array of bounties.",
-    href: "/bounties",
-  },
-  {
-    name: "Resources",
-    icon: <CandlestickChart />,
-    description:
-      "Access a wealth of valuable resources curated to empower and inspire your journey.",
-    href: "#",
+      "Join us for virtual and in-person events, hack nights, workshops and more.",
+    href: "/events",
   },
   {
     name: "Discussion",
