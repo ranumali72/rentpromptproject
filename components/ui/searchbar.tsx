@@ -1,7 +1,19 @@
+
+
+"use client"
+
+import React from 'react';
+
 interface MenuItemProps {
   mainheader: boolean;
+  onSearch: (query: string) => void;
 }
-const SearchBar = ({ mainheader }: MenuItemProps) => {
+
+const SearchBar = ({ mainheader, onSearch }: MenuItemProps) => {
+  const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
+    onSearch(event.target.value);
+  };
+
   return (
     <>
       <div
@@ -17,6 +29,7 @@ const SearchBar = ({ mainheader }: MenuItemProps) => {
             id="default-search"
             className="block w-full py-2 px-9 text-sm text-white bg-transparent focus:outline-none"
             placeholder="Search..."
+            onChange={handleSearch}
           />
 
           <div className="absolute inset-y-0 start-0 flex items-center pointer-events-none">
@@ -43,3 +56,4 @@ const SearchBar = ({ mainheader }: MenuItemProps) => {
 };
 
 export default SearchBar;
+
