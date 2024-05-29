@@ -9,6 +9,7 @@ let interval: any;
 type Card = {
   id: number;
   name: string;
+  title:string;
   designation: string;
   content: React.ReactNode;
   image?:string;
@@ -60,8 +61,10 @@ export const CardStack = ({
           >
           <div className="p-4">
             <img src={card.image} alt="" className="w-72 h-24 rounded-xl px-4 object-cover" />
+
             <h1 className="pt-2 text-bold text-lg text-center">Basics of</h1>
             <h1 className="font-bold text-center text-white dark:text-neutral-200">{card.content}</h1>
+
             <div className="flex flex-wrap py-2 mt-2 font-bold text-sm px-4 space-x-12 lg:space-x-20 md:space-x-16">
                 <h1 className="">{card.designation}</h1>
                 <h1 className="">{card.name}</h1>

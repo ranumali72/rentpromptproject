@@ -92,7 +92,7 @@ ListItem.displayName = "ListItem"
 
 const Courses = [
   {
-    image: "/img/course3.png",
+    image: "/img/course3.jpg",
     title: "Basics of Deep Neural Networks",
     Description: "Learn to create Deep Learning models in Python from two Machine Learning, Data Science experts. Code templates included.",
     status: "Beginner",
@@ -120,6 +120,7 @@ const CARDS = [
     name: "514+ enrolled",
     designation: "Beginner",
     image: "/img/course1.png",
+    title:"Basics of",
     content: (
       <p>
         <Highlight>Prompt Engg</Highlight>
@@ -130,7 +131,8 @@ const CARDS = [
     id: 1,
     name: "214+ enrolled",
     designation: "Intermediate",
-    image: "/img/course3.png",
+    image: "/img/course3.jpg",
+    title:"Introduction of",
     content: (
       <p>
         <Highlight> Deep Learning</Highlight>
@@ -142,6 +144,7 @@ const CARDS = [
     name: "121+ enrolled",
     designation: "Advance",
     image: "/img/ml.jpg",
+    title:"Algorithms of",
     content: (
       <p>
         <Highlight>Machine Learning</Highlight>
@@ -161,7 +164,6 @@ const AcademyPage = () => {
             <div className="text-6xl mx-auto font-normal text-white dark:text-neutral-400">
               Become
               <FlipWords words={words} /> <br />
-
             </div>
           </div>
         </div>
@@ -250,7 +252,7 @@ const AcademyPage = () => {
         <hr className="border border-white" />
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-8">
           {Courses.map((Course, index) => (
-            <div className="bg-indigo-900 border border-indigo-600 shadow-md rounded-2xl overflow-hidden">
+            <div className="bg-indigo-900 border border-indigo-400 shadow-md rounded-2xl overflow-hidden">
               <img src={Course.image} alt="Topic" className="w-full h-40 py-4 px-6 object-cover rounded-lg" />
               <div className="py-2 px-6">
                 <h3 className="text-lg text-center text-white font-semibold mb-2 underline">{Course.title}</h3>
@@ -262,8 +264,8 @@ const AcademyPage = () => {
                     <p className="text-sm sm:text-base md:text-lg text-indigo-200 font-bold ml-2">{Course.status}</p>
                   </div>
                   <div className="flex items-center py-2">
-                    <IndianRupee size={16} className="mt-1" />
-                    <p className="text-sm sm:text-2xl md:text-lg text-indigo-200 font-bold ml-2">{Course.amount}</p>
+                    <IndianRupee size={16} />
+                    <p className="text-sm sm:text-2xl md:text-lg text-indigo-200 font-bold">{Course.amount}</p>
                   </div>
                 </div>
                 <div className="flex justify-center my-2">
