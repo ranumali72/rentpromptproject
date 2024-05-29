@@ -61,13 +61,7 @@ export const EvervaultCard = ({
           </div>
 
           <p className="hidden md:block text-xl font-normal text-justify">
-            Bounties are the easiest way to exchange Cycles for various types of
-            work on RentPrompts. Do you have a new product idea, need help
-            coding a side project, or want to integrate an API? Post a Bounty!
-            You’ll be able to review applications and select the developer
-            (which we call a Bounty Hunter) to code the solution (which we call
-            the “work”) for you. When you post a Bounty, RentPrompts will deduct
-            Cycles from your account to hold until completion of the project.
+          Share your expertise, and propel the field forward! Turn your generative AI idea into a reality with Rentprompts' Bounty feature. Post a bounty and receive proposals from our community of expert developers. Contribute your skills and expertise to the development of generative AI, and earn rewards for your efforts.
           </p>
         </div>
       </div>
