@@ -29,7 +29,7 @@ const content = [
     description:
       "Work together in real time with your team, clients, and stakeholders. Collaborate on documents, share ideas, and make decisions quickly. With our platform, you can streamline your workflow and increase productivity.",
     content: (
-        <div className="h-full w-full  flex items-center justify-center text-white">
+      <div className="h-full w-full  flex items-center justify-center text-white">
         <Image
           src="/img/TechEvents3.jpg"
           width={500}
@@ -61,7 +61,7 @@ const content = [
     description:
       "Experience real-time updates and never stress about version control again. Our platform ensures that you're always working on the most recent version of your project, eliminating the need for constant manual updates. Stay in the loop, keep your team aligned, and maintain the flow of your work without any interruptions.",
     content: (
-        <div className="h-full w-full  flex items-center justify-center text-white">
+      <div className="h-full w-full  flex items-center justify-center text-white">
         <Image
           src="/img/TechEvents1.jpg"
           width={500}
@@ -77,7 +77,7 @@ const content = [
     description:
       "Experience real-time updates and never stress about version control again. Our platform ensures that you're always working on the most recent version of your project, eliminating the need for constant manual updates. Stay in the loop, keep your team aligned, and maintain the flow of your work without any interruptions.",
     content: (
-        <div className="h-full w-full  flex items-center justify-center text-white">
+      <div className="h-full w-full  flex items-center justify-center text-white">
         <Image
           src="/img/TechEvents4.jpg"
           width={500}
@@ -124,20 +124,17 @@ const CommunityEvents = () => {
 
         <div className="grid gap-3 md:gap-14 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">
           {cardsData.map((card, index) => (
-            <div
-              key={index}
-              className="flex flex-col gap-4"
-            >
-                <div className="rounded-full h-[25rem]">
-                    <Image
-                        src={card.image}
-                        width={300}
-                        height={300}
-                        className="h-full w-full object-cover rounded-full"
-                        alt="linear board demo"
-                    />
-                </div>
-                <div className="text-center text-lg">{card.description}</div>
+            <div key={index} className="flex flex-col gap-4">
+              <div className="rounded-full h-[25rem]">
+                <Image
+                  src={card.image}
+                  width={300}
+                  height={300}
+                  className="h-full w-full object-cover rounded-full"
+                  alt="linear board demo"
+                />
+              </div>
+              <div className="text-center text-lg">{card.description}</div>
             </div>
           ))}
         </div>
