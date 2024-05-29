@@ -27,13 +27,13 @@ const cardsData = [
     icon: <BrainCircuit size={60} />,
     content: "Advance Prompt Engineering",
     description:
-      "Focuses on optimizing prompts for precise and nuanced AI model outputs.",
+      "Learn cutting-edge techniques to craft precise and effective prompts, optimizing the performance of generative AI models.",
   },
   {
     icon: <DatabaseBackup size={60} />,
     content: "Retrieval Augmented Generation",
     description:
-      "combines information retrieval techniques with generative models to enhance the accuracy and relevance of AI-generated content.",
+      "Learn how to enhance generative models by integrating powerful retrieval mechanisms, improving accuracy and relevance in AI outputs.",
   },
 
   {

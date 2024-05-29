@@ -25,9 +25,9 @@ const cardsData = [
 
 const content = [
   {
-    title: "Collaborative Editing",
+    title: "Community Meetups",
     description:
-      "Work together in real time with your team, clients, and stakeholders. Collaborate on documents, share ideas, and make decisions quickly. With our platform, you can streamline your workflow and increase productivity.",
+      "Join us for regular meet-up sessions to stay connected with fellow community members and stay updated on the latest developments in generative AI. Enjoy a casual setting, and take advantage of networking opportunities with fellow professionals.",
     content: (
       <div className="h-full w-full  flex items-center justify-center text-white">
         <Image
@@ -41,9 +41,9 @@ const content = [
     ),
   },
   {
-    title: "Real time changes",
+    title: "Interactive Workshops",
     description:
-      "See changes as they happen. With our platform, you can track every modification in real time. No more confusion about the latest version of your project. Say goodbye to the chaos of version control and embrace the simplicity of real-time updates.",
+      "Join our workshops to take your skills to the next level and stay ahead of the curve in the rapidly evolving world of generative AI. Receive expert guidance, and gain practical experience in building and fine-tuning generative models.",
     content: (
       <div className="h-full w-full  flex items-center justify-center text-white">
         <Image
@@ -57,9 +57,9 @@ const content = [
     ),
   },
   {
-    title: "Version control",
+    title: "Hackathons",
     description:
-      "Experience real-time updates and never stress about version control again. Our platform ensures that you're always working on the most recent version of your project, eliminating the need for constant manual updates. Stay in the loop, keep your team aligned, and maintain the flow of your work without any interruptions.",
+      "Participate in our hackathons and unleash your creativity and technical skills in a supportive and collaborative environment. Show off your projects and take home recognition and prizes.",
     content: (
       <div className="h-full w-full  flex items-center justify-center text-white">
         <Image
@@ -73,9 +73,9 @@ const content = [
     ),
   },
   {
-    title: "Running out of content",
+    title: "Webinars",
     description:
-      "Experience real-time updates and never stress about version control again. Our platform ensures that you're always working on the most recent version of your project, eliminating the need for constant manual updates. Stay in the loop, keep your team aligned, and maintain the flow of your work without any interruptions.",
+      "Join webinars where our expert speaker will share strategies and techniques for building advanced generative models. Learn how to overcome common challenges and optimize your model performance. From understanding the limitations of your data to techniques for model interpretation, get ready to take your generative modeling skills to the next level.",
     content: (
       <div className="h-full w-full  flex items-center justify-center text-white">
         <Image
