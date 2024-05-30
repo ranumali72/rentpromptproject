@@ -1,3 +1,5 @@
+
+
 "use client";
 import Image from "next/image";
 import React, { useState } from "react";
@@ -9,9 +11,11 @@ import {
   useSpring,
 } from "framer-motion";
 
-export const AnimatedTooltip = ({
-  items,
-}: {
+interface AnimatedTooltipProps {
+  items: any[]; // Adjust the type as per your requirements
+  bountypage: boolean; // Define the type of the bountypage prop
+}
+export const AnimatedTooltip: React.FC<AnimatedTooltipProps> = ({ items, bountypage }: {
   items: {
     id: number;
     name: string;
@@ -66,10 +70,10 @@ export const AnimatedTooltip = ({
                   rotate: rotate,
                   whiteSpace: "nowrap",
                 }}
-                className="absolute -top-16 -left-1/2 translate-x-1/2 flex text-xs  flex-col items-center justify-center rounded-md bg-black z-50 shadow-xl px-4 py-2"
+                className="absolute -top-16 -left-1/2 translate-x-1/2 flex text-xs  flex-col items-center justify-center rounded-md bg-black z-10 shadow-xl px-4 py-2"
               >
-                <div className="absolute inset-x-10 z-30 w-[20%] -bottom-px bg-gradient-to-r from-transparent via-emerald-500 to-transparent h-px " />
-                <div className="absolute left-10 w-[40%] z-30 -bottom-px bg-gradient-to-r from-transparent via-sky-500 to-transparent h-px " />
+                <div className="absolute inset-x-10 z-10 w-[20%] -bottom-px bg-gradient-to-r from-transparent via-emerald-500 to-transparent h-px " />
+                <div className="absolute left-10 w-[40%] z-10 -bottom-px bg-gradient-to-r from-transparent via-sky-500 to-transparent h-px " />
                 <div className="font-bold text-white relative z-30 text-base">
                   {item.name}
                 </div>
@@ -83,10 +87,11 @@ export const AnimatedTooltip = ({
             width={100}
             src={item.image}
             alt={item.name}
-            className="object-cover !m-0 !p-0 object-top rounded-full h-32 w-32 border-2 group-hover:scale-105 group-hover:z-30 border-white  relative transition duration-500"
+            className={`object-cover !m-0 !p-0 object-top rounded-full ${bountypage ? "h-8 w-8 sm:h-10 sm:w-10" : "sm:h-32 sm:w-32 h-24 w-24"} border-2 group-hover:scale-105 group-hover:z-10 border-white  relative transition duration-500`}
           />
         </div>
       ))}
     </>
   );
 };
+
