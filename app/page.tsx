@@ -16,69 +16,8 @@ import { ParallaxScroll } from "@/components/ui/parallax-scroll";
 import CarouselCard from "@/components/ui/carouselcard";
 import { LayoutGrid } from "@/components/ui/layoutgrid";
 import { LayoutGridDemo } from "@/components/ui/layoutgridelem";
+import { homeImages } from "@/constants";
 
-const images = [
-  {
-    img: "/img/prompt1.png",
-    prompt:
-      "Cube cutout of an isometric living room, isometric 3d render, pastel colors, soft lighting, high detail behance, ray tracing.",
-  },
-  {
-    img: "/img/prompt2.png",
-    prompt:
-      "a hysteric news reporter, with exaggerated features and a flurry of wild gestures,Their eyes widen comically, comic style.",
-  },
-  {
-    img: "/img/prompt3.png",
-    prompt:
-      "ultra futuristic minimal design bike Designed by 8k resolution,hyper realistic, detailed render, extremely complex and advanced chassis, natural dirt and debris detail, Teenage Engineering, Stunning details.",
-  },
-  {
-    img: "/img/prompt4.png",
-    prompt:
-      "A smile arctic fox, illustrate by duncan beedie children book illustration, simple, cute, full colour, minimalist, detailed, vector illustration.",
-  },
-  {
-    img: "/img/prompt5.png",
-    prompt:
-      "A father and son raccoon playing baseball while celebrating fathers day, life-like.",
-  },
-  {
-    img: "/img/prompt6.png",
-    prompt:
-      "An imaginative illustration of a software developer exploring a new language. The illustration is vibrant and dynamic, with bold colors and clean lines. The developer is shown with a determined expression.",
-  },
-  {
-    img: "/img/prompt7.png",
-    prompt:
-      "A 45 year old masculine man with trim beard in futuristic long coat shoots a sleek laser gun at a flying black patrol bot with robotic tentacles inside space port, realistic, futuristic, sci-fi.",
-  },
-  {
-    img: "/img/prompt8.png",
-    prompt:
-      "1 woman, beautiful, 25 years old, short hair, standing in the rain, studio ghibli style illustration, wide angle.",
-  },
-  {
-    img: "/img/prompt9.png",
-    prompt:
-      "A small hedgehog holding a piece of watermelon with its tiny paws, taking little bites, eyes closed in delight, cute ink sketch style illustration.",
-  },
-  {
-    img: "/img/prompt10.png",
-    prompt:
-      "White purple Dragon Cat with wings the wizard, fantasy, anime 90 style, Profile, Steamer Logo.",
-  },
-  {
-    img: "/img/prompt11.png",
-    prompt:
-      "colorful blue and purple background with An AI robot making connections with photos.",
-  },
-  {
-    img: "/img/prompt12.png",
-    prompt: "Indian man blogging and gaming with a background of software architecture in the style of a cartoon.",
-
-  }
-];
 
 import WhoWeAre from "../components/ui/whoweare";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
@@ -230,7 +169,7 @@ export default async function Home() {
           <h1 className="text-2xl font-bold sm:text-3xl px-8 py-8">
             Top Generations
           </h1>
-          <ParallaxScroll images={images} />
+          <ParallaxScroll images={homeImages} />
         </div>
       </div>
       <WhoWeAre />

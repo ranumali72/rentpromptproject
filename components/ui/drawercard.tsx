@@ -23,6 +23,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer"
 import Image from "next/image"
+import { RentCard } from "./DirectionAwareHover"
 
 const BottomGradient = () => {
   return (
@@ -33,36 +34,16 @@ const BottomGradient = () => {
   );
 };
 
+const imageUrl =
+  "/img/prompt3.png";
 
-
-export function DrawerDialogDemo() {
+export function RentDrawer() {
   const [open, setOpen] = React.useState(false)
-//   const isDesktop = useMediaQuery("(min-width: 768px)")
 
-//   if (isDesktop) {
-//     return (
-//       <Dialog open={open} onOpenChange={setOpen}>
-//         <DialogTrigger asChild>
-//           <Button variant="outline">Edit Profile</Button>
-//         </DialogTrigger>
-//         <DialogContent className="sm:max-w-[425px]">
-//           <DialogHeader>
-//             <DialogTitle>Edit profile</DialogTitle>
-//             <DialogDescription>
-//               Make changes to your profile here. Click save when you are done.
-//             </DialogDescription>
-//           </DialogHeader>
-//           <ProfileForm />
-//         </DialogContent>
-//       </Dialog>
-//     )
-//   }
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
-      <DrawerTrigger asChild>
-        <Button variant="outline">Drawer</Button>
-      </DrawerTrigger>
+      <RentCard/>
       <DrawerContent>
         <div className="flex flex-cols-2 w-full justify-center items-center">
         <ProfileForm className="px-4" />
@@ -80,6 +61,13 @@ function ProfileForm({ className }: React.ComponentProps<"form">) {
     setActiveImage(imageSrc); // Set clicked image as active
   };
 
+ const images = [
+  "/img/prompt1.png",
+  "/img/prompt4.png",
+  "/img/prompt3.png",
+  "/img/prompt6.png",
+ ]
+
 
   return (
     <div className={cn("grid grid-cols-2 align-top items-start w-full gap-10 mt-5 mb-5", className)}>
@@ -93,7 +81,7 @@ function ProfileForm({ className }: React.ComponentProps<"form">) {
         />
          <div className="grid grid-cols-4 md:grid-cols-2 gap-1 mt-3">
           {/* Map through other images and render them */}
-          {["/img/prompt1.png", "/img/prompt4.png", "/img/prompt3.png","/img/prompt6.png"].map((imageSrc, index) => (
+          {images.map((imageSrc, index) => (
             <div key={index} onClick={() => handleImageClick(imageSrc)}>
               <Image
                 src={imageSrc}

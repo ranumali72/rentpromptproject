@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Container from "@/components/ui/container";
+import { BackgroundBoxesDemo } from "@/components/ui/backgroundBoxes";
 import Image from 'next/image'
 import { Button } from "@/components/ui/button";
 import ProductList from "@/components/ProductList";
@@ -50,8 +51,11 @@ const Page: React.FC<PageProps> = ({ params }) => {
 
   return (
     <Container>
+      <BackgroundBoxesDemo/>
       <div className="space-y-10 pb-4">
+        <div className="flex flex-cols items-center justify-center">
         <Filters onFilterChange={handleFilterChange} />
+        </div>
         <div className="relative isolate px-6 pt-7 lg:px-8">
         </div>
         <ExploreReel
