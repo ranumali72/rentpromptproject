@@ -60,7 +60,7 @@ const items = [
   {
     title: "Cybersecurity World Expo",
     hostedBy: "RentPrompts",
-    header: <Skeleton url="/img/event_image3.jpg"/>,
+    header: <Skeleton url="/img/techevent6.jpg"/>,
     icon: <IconSignature className="h-4 w-4 text-white" />,
     location:"Hydrabad, IN",
     eventDate: "10 June 2024, 4:30 PM"
@@ -69,7 +69,7 @@ const items = [
     title: "Future of Blockchain Conference",
     hostedBy:
       "RentPrompts",
-    header: <Skeleton url="/img/event_image4.jpg"/>,
+    header: <Skeleton url="/img/techevent3.jpg"/>,
     icon: <IconTableColumn className="h-4 w-4 text-white" />,
     location:"New York, UK",
     eventDate: "20 June 2024, 10:30 AM"
@@ -77,7 +77,7 @@ const items = [
   {
     title: "Tech Startups Showcase",
     hostedBy: "RentPrompts",
-    header: <Skeleton url="/img/event_image5.jpg"/>,
+    header: <Skeleton url="/img/techevent4.jpg"/>,
     icon: <IconArrowWaveRightUp className="h-4 w-4 text-white" />,
     location:"Pune, IN",
     eventDate: "05 July 2024, 2:30 PM"
