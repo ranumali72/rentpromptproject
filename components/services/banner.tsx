@@ -17,35 +17,7 @@ const ServiceBanner = () => {
   // ];
   return (
     <>
-      {/* <div className="relative isolate px-6 pt-10 lg:px-8 min-h-[370px] bg-card">
-        <Image
-          src="/img/bg-services3.jpg"
-          width={1265}
-          height={370}
-          alt="adjf"
-          className="absolute inset-x-0 w-full h-full top-0 object-cover"
-        />
-        <div className="mx-auto max-w-3xl my-19 lg:my-19 z-index-9 relative">
-          <div className="hidden sm:mb-8 sm:flex sm:justify-center"></div>
-          <div className="text-center">
-            <Link
-              href="/"
-              className="flex
-             justify-center mb-4"
-            >
-              <Icons.logo className="h-8 w-auto fill-primary" />
-              <h1 className="text-xl ml-2 italic font-semibold ">
-                RENTPROMPTS SERVICES
-              </h1>
-            </Link>
-            <h1 className="text-4xl font-bold tracking-tight text-primary sm:text-6xl">
-              TRANSFORMING IDEAS INTO REALITY
-            </h1>
-          </div>
-        </div>
-      </div> */}
-
-      <div className="flex bg-white justify-center" style={{ height: "387px" }}>
+        <div className="flex bg-white justify-center" style={{ height: "387px" }}>
         <div className="flex items-center text-center lg:text-left px-8 md:px-12 lg:w-1/2">
           <div>
             <h2 className="text-3xl font-semibold text-gray-800 md:text-4xl flex items-center">
