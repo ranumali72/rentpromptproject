@@ -21,15 +21,16 @@ import {
     PopoverContent,
     PopoverTrigger,
   } from "@/components/ui/popover"
-import { Metadata } from "next";
-  export const metadata: Metadata = {
-    // title: "Services",
-    title: {
-      absolute:"Explore",
-    },
-  
-    description: "All Service",
-  };
+// import { Metadata } from "next";
+
+
+  // export const metadata: Metadata = {
+  //   // title: "Services",
+  //   title: {
+  //     absolute:"Explore",
+  //   },
+
+ 
   interface PageProps {
     params: {
       productId: string;
@@ -62,4 +63,4 @@ const Page: React.FC<PageProps> = ({ params }) => {
   );
 };
 
-export default Page;
+export default Page
