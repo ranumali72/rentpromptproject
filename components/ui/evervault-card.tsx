@@ -3,6 +3,7 @@ import { useMotionValue } from "framer-motion";
 import React, { useState, useEffect } from "react";
 import { useMotionTemplate, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 export const EvervaultCard = ({
   text,
@@ -17,7 +18,7 @@ export const EvervaultCard = ({
   const [randomString, setRandomString] = useState("");
 
   useEffect(() => {
-    let str = generateRandomString(1500);
+    let str = generateRandomString(3000);
     setRandomString(str);
   }, []);
 
@@ -26,31 +27,42 @@ export const EvervaultCard = ({
     mouseX.set(clientX - left);
     mouseY.set(clientY - top);
 
-    const str = generateRandomString(1500);
+    const str = generateRandomString(5000);
     setRandomString(str);
   }
 
   return (
     <div
       className={cn(
-        "p-0.5  bg-transparent aspect-square  flex items-center justify-center w-full h-full relative",
+        "p-0.5  bg-transparent flex items-center justify-center w-full h-full relative",
         className
       )}
     >
       <div
         onMouseMove={onMouseMove}
-        className="group/card rounded-3xl w-full relative overflow-hidden bg-transparent flex items-center justify-center h-full"
+        className="group/card lg:p-24 rounded-3xl w-full relative overflow-hidden bg-transparent flex items-center justify-center h-full"
       >
         <CardPattern
           mouseX={mouseX}
           mouseY={mouseY}
           randomString={randomString}
         />
-        <div className="relative z-10 flex items-center justify-center">
-          <div className="relative h-44 w-44  rounded-full flex items-center justify-center text-white font-bold text-4xl">
-            <div className="absolute w-full h-full bg-white/[0.8] dark:bg-black/[0.8] blur-sm rounded-full" />
-            <span className="dark:text-white text-black z-20">{text}</span>
+        <div className="relative z-10 flex md:gap-6 lg:gap-20 justify-between items-center">
+          <div className="md:pl-1 lg:pl-0">
+            <div className="relative h-56 w-56 md:h-48 md:w-48 lg:h-56 lg:w-56 rounded-full flex items-center justify-center text-white font-bold text-4xl">
+              <div className="absolute w-full h-full bg-white/[0.8] dark:bg-black/[0.8] blur-sm rounded-full" />
+              <Link
+                href={"/bounties"}
+                className="dark:text-white text-muted z-20 text-center cursor-pointer"
+              >
+                {text}
+              </Link>
+            </div>
           </div>
+
+          <p className="hidden md:block text-xl font-normal text-justify">
+          Share your expertise, and propel the field forward! Turn your generative AI idea into a reality with Rentprompts' Bounty feature. Post a bounty and receive proposals from our community of expert developers. Contribute your skills and expertise to the development of generative AI, and earn rewards for your efforts.
+          </p>
         </div>
       </div>
     </div>

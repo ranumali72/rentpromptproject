@@ -68,7 +68,7 @@ const Filters: React.FC<FiltersProps> = ({ onFilterChange }) => {
                 </Select>
                 <FormMessage />
               </FormItem>
-            )}
+            )} 
           />
           <Button className='max-w-20' type="submit">Submit</Button>
         </form>

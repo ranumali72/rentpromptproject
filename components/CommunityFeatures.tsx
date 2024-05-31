@@ -4,21 +4,21 @@ import { HoverEffect } from "@/components/ui/card-hover-effect";
 
 export const projects = [
   {
-    title: "Member support",
+    title: "Stay ahead of the curve",
     description:
-      "Receive direct, private 1:1 support and assistance from our dedicated team of experts.",
+      "Discuss the latest trends and breakthroughs in generative AI",
     link: "https://stripe.com",
   },
   {
-    title: "Early feature access",
+    title: "Colloborate & create",
     description:
-      "Replit Core members get early access to new features and cutting-edge tools before public release.",
+      "Share knowledge and expertise with fellow prompt engineers/builders",
     link: "https://netflix.com",
   },
   {
-    title: "Builder community",
+    title: "Community Driven",
     description:
-      "Connect, collaborate, and learn from your fellow builders. Join a community of creators and developers.",
+      "Leverage the collective wisdom of our community to overcome challenges",
     link: "https://google.com",
   },
 ];

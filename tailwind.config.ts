@@ -27,6 +27,14 @@ module.exports = {
         input: `0px 2px 3px -1px rgba(0,0,0,0.1), 0px 1px 0px 0px rgba(25,28,33,0.02), 0px 0px 0px 1px rgba(25,28,33,0.08)`,
       },
       colors: {
+
+        'custom-bg1': '#C7CAFF',
+        'custom-bg2': '#F6CA94',
+        'custom-bg3': '#FAFABE',
+        'custom-bg4': '#C1EBC0',
+        'custom-bg5': '#C7CAFF',
+        'custom-bg6': '#CDABEB',
+
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -112,7 +120,7 @@ module.exports = {
           "scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite",
       },
   },
-  plugins: [require("tailwindcss-animate"), addVariablesForColors],
+  plugins: [require("tailwindcss-animate"), addVariablesForColors,],
 };
 
 function addVariablesForColors({ addBase, theme }: any) {

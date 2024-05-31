@@ -7,12 +7,12 @@ export const BackgroundGradientAnimation = ({
   gradientBackgroundEnd = "#3730a3", //"rgb(0, 17, 82)",
 
   firstColor = "18, 113, 255",
-  secondColor = "79,70,229",
+  secondColor = "",//"79,70,229",
   thirdColor = "",//"100, 220, 255",
   fourthColor = "",//200, 50, 50",
   fifthColor = "",//"180, 180, 50",
 
-  pointerColor = "56, 189, 248",//"140, 100, 255",
+  pointerColor = "67,56, 202",//"140, 100, 255",
   size = "80%",
   blendingValue = "hard-light",
   children,
