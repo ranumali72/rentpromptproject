@@ -73,7 +73,7 @@ const CommunityAcademy = () => {
               className="rounded-lg border border-muted-foreground hover:border-gray-300 p-3 shadow-2xl hover:shadow-black-300"
             >
               <div className="group relative cursor-pointer flex justify-center shadow-2xl">
-                <div className="h-44 pt-7 group-hover:opacity-0">
+                <div className="h-52 pt-7 group-hover:opacity-0">
                   {card.icon}
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-b group-hover:from-black/70 group-hover:via-black/60 group-hover:to-black/70"></div>
@@ -84,9 +84,11 @@ const CommunityAcademy = () => {
                   <p className="text-indigo-300 text-lg italic opacity-0 group-hover:opacity-100">
                     {card.description}
                   </p>
-                  <button className="rounded-full bg-primary-foreground py-2 px-3.5 font-com text-sm capitalize text-white opacity-0 group-hover:opacity-100 shadow shadow-black/60">
-                    See More
-                  </button>
+                  <Link href={"/academy"}>
+                    <button className="rounded-full bg-primary-foreground py-2 px-3.5 font-com text-sm capitalize text-white opacity-0 group-hover:opacity-100 shadow shadow-black/60">
+                      See More
+                    </button>
+                  </Link>
                 </div>
               </div>
             </div>

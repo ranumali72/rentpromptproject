@@ -14,6 +14,10 @@ interface Props {
 
 const DropdownCategory: React.FC<Props> = ({ categories }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+    const handleSearch = (query: string) => {
+        setSearchQuery(query.toLowerCase());
+      };
 
   const toggleMenu = () => {
     setIsOpen(!isOpen);
@@ -64,7 +68,7 @@ const DropdownCategory: React.FC<Props> = ({ categories }) => {
         </div>
       )}
       </div>
-      <SearchBar mainheader/>
+      <SearchBar mainheader onSearch={handleSearch} />
     </div>
   );
 };

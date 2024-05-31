@@ -2,7 +2,7 @@
 import React from "react";
 import Image from "next/image";
 import { useState } from "react";
-import Sidebar from "../blog/sidebar";
+import BlogSidebar from "@/components/BlogSidebar";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import { motion } from "framer-motion";
@@ -86,8 +86,7 @@ const App = () => {
             ease: "easeInOut",
           }}
           className="relative flex flex-col gap-4 items-center justify-center px-4 w-full"
-        >
-        </motion.div>
+        ></motion.div>
         <motion.h1
           initial={{
             opacity: 0,
@@ -103,52 +102,34 @@ const App = () => {
           }}
           className="text-2xl px-4 md:text-4xl lg:text-5xl font-bold text-white dark:text-white max-w-4xl leading-relaxed lg:leading-snug text-center "
         >
-          <div>The #1 source for Updates</div>
-          {" "}
+          <div>The #1 source for Updates</div>{" "}
           <Highlight className="text-indigo-800 dark:text-white">
             Read and Explore.
           </Highlight>
         </motion.h1>
       </AuroraBackground>
 
-      <div className="container flex bg-indigo-800 lg:space-x-12 sm:space-x-2">
-        <Sidebar />
+      <div className="container flex lg:space-x-12 sm:space-x-2">
+        <div className="hidden lg:block">
+          <BlogSidebar />
+        </div>
         <div className="flex flex-col">
-
-          {/*-----------------------------------navbar code(sm screen)----------------------------------*/}
-          <nav className="block md:hidden p-4">
-            <ul className="flex justify-around space-x-1">
-              <li>
-                <a href="#trending" className="bg-gradient-to-r from-indigo-400 to-cyan-400 font-bold text-indigo-900 hover:underline p-2">Trending</a>
-              </li>
-              <li>
-                <a href="#latest" className="bg-gradient-to-r from-indigo-400 to-cyan-400 font-bold text-indigo-900 hover:underline p-2">Latest</a>
-              </li>
-              <li>
-                <a href="#cs-it-industry" className="bg-gradient-to-r from-indigo-400 to-cyan-400 font-bold text-indigo-900 hover:underline p-2">IT Industry</a>
-              </li>
-              <li>
-                <a href="#health" className="bg-gradient-to-r from-indigo-400 to-cyan-400 font-bold text-indigo-900 hover:underline p-2">Health</a>
-              </li>
-              <li>
-                <a href="#health" className="bg-gradient-to-r from-indigo-400 to-cyan-400 font-bold text-indigo-900 hover:underline p-2">Business</a>
-              </li>
-            </ul>
-          </nav>
-
           <div>
-            <h1 className="text-3xl font-bold text-indigo-200 mx-4 mt-4"> Latest Blogs</h1>
+            <h1 className="text-3xl font-bold text-indigo-200 mx-4 mt-4">
+              {" "}
+              Latest Blogs
+            </h1>
             <hr className="border-2 border-cyan-500 my-4" />
           </div>
 
-          <div className="grid grid-cols-1 gap-8 lg:mx-0 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 ">
+          <div className="grid grid-cols-1 gap-8 lg:mx-0 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 pt-2">
             {blogs.map((blogContent) => (
-            <CardContainer className="inter-var">
-             <CardBody>
-              <article
-                key={blogContent.id}
-                className="flex flex-col justify-between border border-indigo-600 rounded-2xl md:max-w-xl sm:w-sm"
-              >
+              <CardContainer className="inter-var">
+                <CardBody>
+                  <article
+                    key={blogContent.id}
+                    className="flex flex-col justify-between border border-indigo-600 rounded-2xl md:max-w-xl sm:w-sm"
+                  >
                     <CardItem>
                       <div className="justify-center aspect-h-10 overflow-hidden xl:aspect-h-10 relative">
                         <img
@@ -169,8 +150,8 @@ const App = () => {
                     <CardItem>
                       <div className="py-2 px-8">
                         <h2 className="font-bold text-lg md:text-sm lg:text-lg text-white hover:underline">
-                  {/*        {`${blogContent.title.substring(0, 50)}...`}                */}
-                              {blogContent.title}
+                          {/*        {`${blogContent.title.substring(0, 50)}...`}                */}
+                          {blogContent.title}
                         </h2>
                         <h2 className="font-normal text-sm text-indigo-300">
                           {`${blogContent.description.substring(0,150)}...`}
@@ -195,18 +176,19 @@ const App = () => {
                           <p className="font-semibold text-indigo-200">
                             {blogContent.author}
                           </p>
-                          <p className="text-indigo-200">{blogContent.designation}</p>
+                          <p className="text-indigo-200">
+                            {blogContent.designation}
+                          </p>
                         </div>
                       </div>
                     </CardItem>
-              </article>
-            </CardBody>
-          </CardContainer>
-        ))}
+                  </article>
+                </CardBody>
+              </CardContainer>
+            ))}
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
-
     </>
   );
 };
