@@ -17,7 +17,7 @@ const blogs = [
     date: "March 28, 2023",
     title: "Revolutionize Your AI.",
     description:
-      "The future of AI holds the potential for even greater integration into daily life, with advancements in NLPs.",
+    "Revolutionizing AI with prompt engineering is transforming the landscape of artificial intelligence, enhancing the accuracy and efficiency of AI models. Prompt engineering involves crafting precise and contextually relevant prompts that guide AI systems, such as large language models, to generate more accurate and desired outputs. This innovative approach optimizes the interaction between humans and AI, allowing for more nuanced and sophisticated responses. By refining prompts, we can unlock new potentials in AI applications, from natural language processing to complex decision-making tasks. As a result, prompt engineering is paving the way for more intelligent, reliable, and versatile AI systems, driving forward advancements in various fields and industries.",
     time: "15 mins",
     image: "/img/blog4.png",
     authorAvatar: "/img/two.jpg",
@@ -30,7 +30,8 @@ const blogs = [
     date: "Nov 4, 2022",
     title: "AI - Boon or a bane.",
     description:
-      "Though India still has much work to do, with a sustained focus on addressing existing bottlenecks and promoting innovation.",
+    "AI, often hailed as a revolutionary force, can be both a boon and a bane. As a boon, AI enhances productivity, improves decision-making, and enables innovations across various sectors, from healthcare to finance. It can process vast amounts of data quickly, identify patterns, and predict outcomes with remarkable accuracy, leading to significant advancements and efficiencies. However, as a bane, AI poses challenges such as job displacement, privacy concerns, and ethical dilemmas. The potential misuse of AI for malicious purposes and the inherent biases in AI algorithms can lead to unfair outcomes. Therefore, while AI holds immense promise, it requires careful management and ethical considerations to ensure it serves humanity positively. ",
+     // "Though India still has much work to do, with a sustained focus on addressing existing bottlenecks and promoting innovation.",
     image: "/img/blog2.png",
     time: "25 mins",
     authorAvatar: "/img/two.jpg",
@@ -39,11 +40,12 @@ const blogs = [
   {
     id: "3",
     author: "Imani Dunbar",
-    hash: "health",
+    hash: "trending",
     date: "Nov 1, 2021",
     title: "Learn from Experts in Real Time.",
     description:
-      "Enhance your learning experience with personalized guidance and interactive sessions by joining webinars and effective learning sources.",
+    "Learning from experts in real-time has become a game-changer in education and professional development. This approach leverages advanced technologies, such as live streaming, interactive webinars, and virtual reality, to provide immediate access to top-tier knowledge and skills. Real-time learning enables dynamic interaction between learners and experts, allowing for immediate feedback, personalized guidance, and the opportunity to engage in meaningful discussions. This immediacy and interactivity enhance the learning experience, making it more effective and engaging compared to traditional methods. Furthermore, real-time learning from experts can bridge geographical barriers, making high-quality education and mentorship accessible to a global audience, fostering continuous learning and professional growth. ",
+    //"Enhance your learning experience with personalized guidance and interactive sessions by joining webinars and effective learning sources.",
     image: "/img/blog3.jpg",
     time: "45 mins",
     authorAvatar: "/img/two.jpg",
@@ -156,7 +158,6 @@ const App = () => {
                         />
                       </div>
                     </CardItem>
-
                     <CardItem>
                       <div className="flex flex-wrap py-2 px-8 mt-2 justify-between md:space-x-2 sm:justify-between">
                         <h1 className="text-sm text-indigo-200 font-bold">
@@ -165,7 +166,6 @@ const App = () => {
                         <Badge>{blogContent.hash}</Badge>
                       </div>
                     </CardItem>
-
                     <CardItem>
                       <div className="py-2 px-8">
                         <h2 className="font-bold text-lg md:text-sm lg:text-lg text-white hover:underline">
@@ -173,19 +173,17 @@ const App = () => {
                               {blogContent.title}
                         </h2>
                         <h2 className="font-normal text-sm text-indigo-300">
-                          {`${blogContent.description.substring(0,50)}...`}
+                          {`${blogContent.description.substring(0,150)}...`}
                         </h2>
                       </div>
                     </CardItem>
-
                     <CardItem>
                     <div className="py-2 px-8">
                       <p className="text-indigo-200 text-sm">
-                        Reading time : {blogContent.time} read
+                        Reading time : {blogContent.time}
                       </p>
                     </div>
                   </CardItem>
-
                     <CardItem>
                       <div className="relative px-8 py-4 flex items-center gap-x-2">
                         <img

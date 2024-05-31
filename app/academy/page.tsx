@@ -169,17 +169,16 @@ const AcademyPage = () => {
         </div>
       </BackgroundGradientAnimation>
 
-      <div className="container sm:max-w-xl md:max-w-3xl lg:max-w-6xl ">
-    
+      <div className="container sm:max-w-xl md:max-w-3xl lg:max-w-6xl justify-center">
         <div className="flex justify-center items-center pb-24">
           <div className="relative w-1/2">
-            <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-              <Search className="h-5 w-5 bg-white" />
+            <div className="absolute inset-y-0 left-0 flex pl-3 pointer-events-none">
+              <Search className="h-5 w-5" />
             </div>
             <BackgroundGradient>
               <Input
                 type="text"
-                className="w-full py-2 pl-10 pr-3  rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full py-2 pl-10 pr-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="Search..."
               /></BackgroundGradient>
           </div>
@@ -198,9 +197,7 @@ const AcademyPage = () => {
            ))}
         </div>
 
-
-        {/*-----------------------------------course card section---------------------------------*/}
-        <div className="pt-20">
+        <div className="pt-20">                                   {/*           courses card section             */}
           <div>
             <h1 className="py-4 font-bold text-xl px-4">View all Courses</h1>
           </div>
@@ -235,7 +232,7 @@ const AcademyPage = () => {
                 </NavigationMenuContent>
               </NavigationMenuItem>
               <NavigationMenuItem>
-                <NavigationMenuTrigger>Advanced</NavigationMenuTrigger>
+                <NavigationMenuTrigger>Advance</NavigationMenuTrigger>
                 <NavigationMenuContent>
                   <ul className="grid grid-cols-3 w-[400px] gap-3 p-4 md:w-[500px] lg:w-[600px] ">
                     {components.map((component) => (
@@ -253,33 +250,37 @@ const AcademyPage = () => {
         </div>
 
         <hr className="border border-white" />
+
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-8">
           {Courses.map((Course, index) => (
-            <div className="bg-indigo-900 border border-indigo-400 shadow-md shadow-indigo-600 rounded-2xl overflow-hidden">
-              <img src={Course.image} alt="Topic" className="w-full h-40 py-4 px-6 object-cover rounded-lg" />
+            <div className="bg-indigo-900 border border-cyan-400 shadow-md shadow-indigo-600 rounded-2xl overflow-hidden hover:border-violet-500 hover:scale-[1.05] transition-all duration-200"> 
+              <img src={Course.image} alt="Topic" className="w-full h-40 pt-6 px-6 object-cover rounded-lg" />
               <div className="py-2 px-6">
-                <h3 className="text-lg text-center text-white font-semibold mb-2 underline">{Course.title}</h3>
+                <h3 className="text-lg text-center text-cyan-400 font-semibold mb-2 underline">{Course.title}</h3>
                 <p className="text-indigo-200 text-sm mb-2">{Course.Description}</p>
 
-                <div className="flex flex-wrap justify-between w-full">
-                  <div className="flex items-center py-2">
+                <div className="flex flex-wrap justify-between w-full py-2 pb-4">
+                  <div className="flex items-center">
                     <BarChart size={20} />
-                    <p className="text-sm sm:text-base md:text-lg text-indigo-200 font-bold ml-2">{Course.status}</p>
+                    <p className="text-sm sm:text-base md:text-lg text-indigo-200  font-bold ml-2">{Course.status}</p>
                   </div>
-                  <div className="flex items-center py-2">
+                  <div className="flex items-center ">
                     <IndianRupee size={16} />
                     <p className="text-sm sm:text-2xl md:text-lg text-indigo-200 font-bold">{Course.amount}</p>
                   </div>
                 </div>
-                <div className="flex justify-center my-2">
-                  <Button className="bg-gradient-to-r from-indigo-400 to-cyan-400 text-indigo-900 py-2 rounded-md hover:bg-indigo-900 hover:text-white">
+                {/*
+                <div className="flex justify-center py-2 pb-4">
+                  <Button className="bg-gradient-to-r from-indigo-400 to-cyan-400 text-indigo-900 font-bold py-2 rounded-md hover:bg-indigo-900 hover:text-white">
                     Enroll Now
                   </Button>
                 </div>
+                */}
               </div>
             </div>
           ))}
         </div>
+
 
       </div>
     </>
