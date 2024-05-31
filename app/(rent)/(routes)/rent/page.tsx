@@ -2,7 +2,7 @@ import RentProduct from "@/components/RentProducts"
 import { Vortex } from "@/components/ui/vortex"
 import DropdownCategory from "@/components/ui/dropdownCategory"
 import FilterSearch from "@/components/ui/filterSearch";
-import {DrawerDialogDemo} from "@/components/ui/drawercard";
+import {RentDrawer} from "@/components/ui/drawercard";
 
 const categories = [
   { id: 0, name: 'Image Generation', url: '#' },
@@ -15,40 +15,47 @@ const RentPage = () => {
   return (
     <div>
       <div className="w-[calc(100%)] mx-auto rounded-md  h-[20rem] overflow-hidden">
-      <Vortex
-        backgroundColor="black"
-        className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"
-      >
-        <h2 className="text-white text-4xl md:text-6xl font-bold text-center">
-        Rent your Generative Spaces
-        </h2>
-        <p className="text-white text-lg md:text-2xl max-w-xl mt-6 text-center">
-        we will help you to rent your prompts
-        </p>
-        <div className="flex flex-row  items-center gap-4 mt-6">
-          <button className="text-sm font-extrabold text-primary-muted  md:block bg-white border border-transparent text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
-            Explore
-          </button>
-          <button className="text-sm font-extrabold text-primary-muted  md:block bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none ">Rent Now</button>
-        </div>
-      </Vortex>
+        <Vortex
+          backgroundColor="black"
+          className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"
+        >
+          <h2 className="text-white text-4xl md:text-6xl font-bold text-center">
+            Rent your Generative Spaces
+          </h2>
+          <p className="text-white text-lg md:text-2xl max-w-xl mt-6 text-center">
+            we will help you to rent your prompts
+          </p>
+          <div className="flex flex-row  items-center gap-4 mt-6">
+            <button className="text-sm font-extrabold text-primary-muted  md:block bg-white border border-transparent text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
+              Explore
+            </button>
+            <button className="text-sm font-extrabold text-primary-muted  md:block bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none ">
+              Rent Now
+            </button>
+          </div>
+        </Vortex>
+      </div>
+      <div className="flex items-center justify-center">
+        <DropdownCategory categories={categories} />
+      </div>
+      <div>
+      <h1 className="text-2xl font-bold sm:text-3xl px-24 py-4">
+        Top Featured
+      </h1>
+      <div className="flex items-center justify-center px-20">
+        <RentDrawer />
+      </div>
+      </div>
+      <div>
+      <h1 className="text-2xl font-bold sm:text-3xl px-24 py-4">
+        Newest App
+      </h1>
+      <div className="flex items-center justify-center px-20">
+        <RentDrawer />
+      </div>
+      </div>
     </div>
-    <div className="flex items-center justify-center">
-    <DropdownCategory categories={categories}/>
-
-    </div>
-       {/* <FilterSearch/> */}
-      <div className="flex flex-col gap-y-6 px-4 sm:px-6 lg:px-8">
-          <RentProduct
-            query={{ sort: "desc", limit: 5 }}
-            href="/products?sort=recent"
-            title="Popular Products"
-          />
-          <DrawerDialogDemo/>
-        </div>
-    </div>
-
-  )
+  );
 }
 
 export default RentPage
