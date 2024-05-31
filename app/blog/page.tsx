@@ -18,6 +18,7 @@ const blogs = [
     title: "Revolutionize Your AI.",
     description:
       "The future of AI holds the potential for even greater integration into daily life, with advancements in NLPs.",
+    time: "15 mins",
     image: "/img/blog4.png",
     authorAvatar: "/img/two.jpg",
     designation: "Founder",
@@ -31,6 +32,7 @@ const blogs = [
     description:
       "Though India still has much work to do, with a sustained focus on addressing existing bottlenecks and promoting innovation.",
     image: "/img/blog2.png",
+    time: "25 mins",
     authorAvatar: "/img/two.jpg",
     designation: "Member",
   },
@@ -43,6 +45,7 @@ const blogs = [
     description:
       "Enhance your learning experience with personalized guidance and interactive sessions by joining webinars and effective learning sources.",
     image: "/img/blog3.jpg",
+    time: "45 mins",
     authorAvatar: "/img/two.jpg",
     designation: "Developer",
   },
@@ -112,7 +115,7 @@ const App = () => {
 
           {/*-----------------------------------navbar code(sm screen)----------------------------------*/}
           <nav className="block md:hidden p-4">
-            <ul className="flex justify-around">
+            <ul className="flex justify-around space-x-1">
               <li>
                 <a href="#trending" className="bg-gradient-to-r from-indigo-400 to-cyan-400 font-bold text-indigo-900 hover:underline p-2">Trending</a>
               </li>
@@ -138,12 +141,12 @@ const App = () => {
 
           <div className="grid grid-cols-1 gap-8 lg:mx-0 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 ">
             {blogs.map((blogContent) => (
+            <CardContainer className="inter-var">
+             <CardBody>
               <article
                 key={blogContent.id}
                 className="flex flex-col justify-between border border-indigo-600 rounded-2xl md:max-w-xl sm:w-sm"
               >
-                <CardContainer className="inter-var">
-                  <CardBody>
                     <CardItem>
                       <div className="justify-center aspect-h-10 overflow-hidden xl:aspect-h-10 relative">
                         <img
@@ -176,6 +179,14 @@ const App = () => {
                     </CardItem>
 
                     <CardItem>
+                    <div className="py-2 px-8">
+                      <p className="text-indigo-200 text-sm">
+                        Reading time : {blogContent.time} read
+                      </p>
+                    </div>
+                  </CardItem>
+
+                    <CardItem>
                       <div className="relative px-8 py-4 flex items-center gap-x-2">
                         <img
                           src={blogContent.authorAvatar}
@@ -190,14 +201,13 @@ const App = () => {
                         </div>
                       </div>
                     </CardItem>
-
-                  </CardBody>
-                </CardContainer>
               </article>
-            ))}
-          </div>
-        </div>
+            </CardBody>
+          </CardContainer>
+        ))}
       </div>
+    </div>
+  </div>
 
     </>
   );

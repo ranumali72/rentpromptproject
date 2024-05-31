@@ -49,7 +49,7 @@ export const CardStack = ({
         return (
           <motion.div
             key={card.id}
-            className="absolute dark:bg-black bg-indigo-900 w-80 rounded-2xl border border-indigo-500 p-2 shadow-xl  dark:border-white/[0.1]  shadow-black/[0.1] dark:shadow-white/[0.05] flex flex-col justify-between"
+            className="absolute dark:bg-black bg-indigo-900 w-80 rounded-2xl border border-indigo-500 p-2 shadow-xl dark:border-white/[0.1]  shadow-black/[0.1] dark:shadow-white/[0.05] flex flex-col justify-between"
             style={{
               transformOrigin: "top center",
             }}
