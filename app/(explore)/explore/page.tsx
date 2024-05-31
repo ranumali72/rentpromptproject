@@ -22,17 +22,15 @@ import {
     PopoverTrigger,
   } from "@/components/ui/popover"
 // import { Metadata } from "next";
-import Filters from "@/components/Filters";
-import ExploreReel from "@/components/ExploreReel";
+
 
   // export const metadata: Metadata = {
   //   // title: "Services",
   //   title: {
   //     absolute:"Explore",
   //   },
-  
-    description: "All Service",
-  };
+
+ 
   interface PageProps {
     params: {
       productId: string;
