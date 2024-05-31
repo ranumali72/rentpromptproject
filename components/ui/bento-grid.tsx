@@ -66,7 +66,7 @@ export const BentoGridItem = ({
           
         </div>
         
-        <button className="mt-2 py-2 rounded-xl group hover:shadow-xl transition duration-200 shadow-input bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent">REGISTER</button>
+        
       </div>
     </div>
   );
