@@ -9,6 +9,7 @@ import NavIteams from "./NavItems";
 import SearchBar from "./ui/searchbar";
 import MainMenu from "./MainMenu";
 import ProfileSidebar from "./ProfileSidebar";
+import BlogSidebar from "./BlogSidebar";
 import { spacelists } from "@/app/(profile)/data/spacelists";
 
 const Header = () => {
@@ -72,6 +73,7 @@ const Header = () => {
                       playlists={spacelists}
                       className="bg-card "
                     />
+                    <BlogSidebar className="bg-card "/>
                   </div>
                 </div>
               </SheetContent>

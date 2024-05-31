@@ -10,9 +10,11 @@ import Header from "@/components/Header";
 import ProductReel from "@/components/ProductReel";
 import Link from "next/link";
 import { GlowingStarsBackground, Illustration } from "@/components/ui/glowing-stars";
-// import { useState } from "react";
+
 import { ParallaxScroll } from "@/components/ui/parallax-scroll";
 import CarouselCard from "@/components/ui/carouselcard";
+import Filters from "@/components/Filters";
+import ExploreReel from "@/components/ExploreReel";
 
 import {
     Popover,
@@ -29,18 +31,14 @@ import ExploreReel from "@/components/ExploreReel";
   //     absolute:"Explore",
   //   },
   
-  //   description: "All Service",
-  // };
-
- 
-
-
-
-interface PageProps {
-  params: {
-    productId: string;
+    description: "All Service",
   };
-}
+  interface PageProps {
+    params: {
+      productId: string;
+    };
+  }
+
 
 const Page: React.FC<PageProps> = ({ params }) => {
   const { productId } = params;

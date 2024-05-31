@@ -3,7 +3,6 @@
 import { Spotlight } from "@/components/ui/Spotlight";
 import { TypewriterEffectSmooth } from "@/components/ui/typewriter-effect";
 import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
-import { SparklesCore } from "@/components/ui/sparkles";
 import Link from "next/link";
 
 const words = [
@@ -32,17 +31,6 @@ const CommunityHeroSec = () => {
   return (
     <>
       <div className="h-[38rem] relative w-full flex flex-col items-center justify-center rounded-md">
-        {/* <div className="w-full absolute -inset-[36px] h-screen">
-          <SparklesCore
-            id="tsparticlesfullpage"
-            background="transparent"
-            minSize={0.6}
-            maxSize={1.4}
-            particleDensity={100}
-            className="w-full h-full"
-            particleColor="#FFFFFF"
-          />
-        </div> */}
         <div className="w-11/12 mx-auto rounded-md flex md:items-center md:justify-center antialiased bg-grid-white/[0.02] relative">
           <Spotlight
             className="-top-40 left-0 md:left-60 md:-top-20"

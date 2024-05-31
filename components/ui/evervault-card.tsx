@@ -40,16 +40,16 @@ export const EvervaultCard = ({
     >
       <div
         onMouseMove={onMouseMove}
-        className="group/card p-24 rounded-3xl w-full relative overflow-hidden bg-transparent flex items-center justify-center h-full"
+        className="group/card lg:p-24 rounded-3xl w-full relative overflow-hidden bg-transparent flex items-center justify-center h-full"
       >
         <CardPattern
           mouseX={mouseX}
           mouseY={mouseY}
           randomString={randomString}
         />
-        <div className="relative z-10 flex justify-between items-center">
-          <div className="w-[30%]">
-            <div className="relative h-56 w-56  rounded-full flex items-center justify-center text-white font-bold text-4xl">
+        <div className="relative z-10 flex md:gap-6 lg:gap-20 justify-between items-center">
+          <div className="md:pl-1 lg:pl-0">
+            <div className="relative h-56 w-56 md:h-48 md:w-48 lg:h-56 lg:w-56 rounded-full flex items-center justify-center text-white font-bold text-4xl">
               <div className="absolute w-full h-full bg-white/[0.8] dark:bg-black/[0.8] blur-sm rounded-full" />
               <Link
                 href={"/bounties"}
@@ -60,14 +60,8 @@ export const EvervaultCard = ({
             </div>
           </div>
 
-          <p className="w-[70%] text-xl font-normal text-justify">
-            Bounties are the easiest way to exchange Cycles for various types of
-            work on RentPrompts. Do you have a new product idea, need help
-            coding a side project, or want to integrate an API? Post a Bounty!
-            You’ll be able to review applications and select the developer
-            (which we call a Bounty Hunter) to code the solution (which we call
-            the “work”) for you. When you post a Bounty, RentPrompts will deduct
-            Cycles from your account to hold until completion of the project.
+          <p className="hidden md:block text-xl font-normal text-justify">
+          Share your expertise, and propel the field forward! Turn your generative AI idea into a reality with Rentprompts' Bounty feature. Post a bounty and receive proposals from our community of expert developers. Contribute your skills and expertise to the development of generative AI, and earn rewards for your efforts.
           </p>
         </div>
       </div>

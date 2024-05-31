@@ -3,9 +3,7 @@ import { ImagesSlider } from "@/components/ui/image-slider";
 import { motion } from "framer-motion";
 import React from "react";
 import { ChevronDown } from 'lucide-react';
-import { cn } from "@/lib/utils";
-import { MapPin } from 'lucide-react';
-import { CalendarDays } from 'lucide-react';
+
 
 import {
   IconArrowWaveRightUp,
@@ -16,17 +14,17 @@ import {
   IconSignature,
   IconTableColumn,
 } from "@tabler/icons-react";
-import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid";
+import { EventCards, EventCardItems } from "@/components/EventCards";
 
 
 const ImagesSliderDemo =()=> {
   const images = [
-    "/img/TechEvents3.jpg",
-    "/img/TechEvents7.jpg",
-    "/img/TechEvents1.jpg",
-    "/img/TechEvents4.jpg",
-    "/img/TechEvents5.webp",
-    "/img/TechEvents8.jpg"
+    "/img/event1.jpg",
+    "/img/event2.jpg",
+    "/img/event3.jpg",
+    "/img/event4.jpg",
+    "/img/event5.jpg",
+    "/img/event6.jpg"
     
   ];
 
@@ -62,7 +60,7 @@ const items = [
   {
     title: "Cybersecurity World Expo",
     hostedBy: "RentPrompts",
-    header: <Skeleton url="/img/event_image3.jpg"/>,
+    header: <Skeleton url="/img/techevent6.jpg"/>,
     icon: <IconSignature className="h-4 w-4 text-white" />,
     location:"Hydrabad, IN",
     eventDate: "10 June 2024, 4:30 PM"
@@ -71,7 +69,7 @@ const items = [
     title: "Future of Blockchain Conference",
     hostedBy:
       "RentPrompts",
-    header: <Skeleton url="/img/event_image4.jpg"/>,
+    header: <Skeleton url="/img/techevent3.jpg"/>,
     icon: <IconTableColumn className="h-4 w-4 text-white" />,
     location:"New York, UK",
     eventDate: "20 June 2024, 10:30 AM"
@@ -79,7 +77,7 @@ const items = [
   {
     title: "Tech Startups Showcase",
     hostedBy: "RentPrompts",
-    header: <Skeleton url="/img/event_image5.jpg"/>,
+    header: <Skeleton url="/img/techevent4.jpg"/>,
     icon: <IconArrowWaveRightUp className="h-4 w-4 text-white" />,
     location:"Pune, IN",
     eventDate: "05 July 2024, 2:30 PM"
@@ -106,7 +104,7 @@ const items = [
 
   return (
     <>
-      <ImagesSlider className="h-[80vh] lg:-mt-[2.8rem] object-fill" images={images}>
+      <ImagesSlider className="h-[80vh] lg:-mt-[2.8rem] object-cover" images={images}>
         <motion.div
           initial={{
             opacity: 0,
@@ -136,10 +134,10 @@ const items = [
 
           
           <div className="py-12">
-          {/* ------------------------Bento-Grid------------------- */}
-            <BentoGrid className="">
+          {/* ------------------------Event Cards------------------- */}
+            <EventCards className="">
               {items.map((item, i) => (
-                <BentoGridItem
+                <EventCardItems
                   key={i}
                   title={item.title}
                   description={item.hostedBy}
@@ -150,7 +148,8 @@ const items = [
                   className={i === 3 || i === 6 ? "md:col-span-2" : ""}
                 />
               ))}
-            </BentoGrid>
+            </EventCards>
+
           </div>
 
           <div className="pt-12 text-lg flex justify-center">
@@ -158,7 +157,6 @@ const items = [
               <p>Read More</p>
               <div><ChevronDown /></div>
             </a>
-                    
           </div>
       </div>
     </>
