@@ -3,9 +3,7 @@ import { ImagesSlider } from "@/components/ui/image-slider";
 import { motion } from "framer-motion";
 import React from "react";
 import { ChevronDown } from 'lucide-react';
-import { cn } from "@/lib/utils";
-import { MapPin } from 'lucide-react';
-import { CalendarDays } from 'lucide-react';
+
 
 import {
   IconArrowWaveRightUp,
@@ -16,7 +14,7 @@ import {
   IconSignature,
   IconTableColumn,
 } from "@tabler/icons-react";
-import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid";
+import { EventCards, EventCardItems } from "@/components/EventCards";
 
 
 const ImagesSliderDemo =()=> {
@@ -136,10 +134,10 @@ const items = [
 
           
           <div className="py-12">
-          {/* ------------------------Bento-Grid------------------- */}
-            <BentoGrid className="">
+          {/* ------------------------Event Cards------------------- */}
+            <EventCards className="">
               {items.map((item, i) => (
-                <BentoGridItem
+                <EventCardItems
                   key={i}
                   title={item.title}
                   description={item.hostedBy}
@@ -150,7 +148,8 @@ const items = [
                   className={i === 3 || i === 6 ? "md:col-span-2" : ""}
                 />
               ))}
-            </BentoGrid>
+            </EventCards>
+
           </div>
 
           <div className="pt-12 text-lg flex justify-center">
@@ -158,7 +157,6 @@ const items = [
               <p>Read More</p>
               <div><ChevronDown /></div>
             </a>
-                    
           </div>
       </div>
     </>
