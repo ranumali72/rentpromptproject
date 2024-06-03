@@ -55,7 +55,7 @@ const CommunityHeroSec = () => {
           Top Builder Profiles
         </div>
         <div className="flex flex-row items-center justify-center w-full mt-20">
-          <AnimatedTooltip items={people} />
+          <AnimatedTooltip items={people} component={'communitypage'} />
         </div>
       </div>
       <Illustration mouseEnter={false} />
