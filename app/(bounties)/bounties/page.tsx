@@ -157,7 +157,8 @@ const page = () => {
         {/* Unlock Rewards: Participate in Our Generative AI Bounty Program */}
           {/* Collaborate, Contribute, and Earn */}
           {/* Shape the Future of Generative AI */}
-          Unlock Rewards, <br/> Unleash Your Potential
+          {/* Unlock Rewards, <br/> Unleash Your Potential */}
+          Explore, Solve & Get Rewarded <br/> The Ultimate Bounty
         </h2>
         <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center ">
         Want to turn your Generative AI idea into a reality but lack the development resources? With Rentprompts Bounties, you can create a bounty and receive proposals from our community of expert developers. Choose the best talent for your project and get it done efficiently and cost-effectively.
