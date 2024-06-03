@@ -14,14 +14,14 @@ const links = [
     name: "Blog",
     icon: <Newspaper />,
     description: "Exploring blogs with insights, tips, and inspiration.",
-    href: "#",
+    href: "/blog",
   },
   {
     name: "Academy",
     icon: <GraduationCap />,
     description:
       "Empowering learners with comprehensive courses and expert guidance to unlock their full potential.",
-    href: "#",
+    href: "/academy",
   },
   {
     name: "Events",
@@ -35,7 +35,7 @@ const links = [
     icon: <MessagesSquare />,
     description:
       "Engage, share insights, and connect with a vibrant community of like-minded individuals on our discussion platform.",
-    href: "#",
+    href: "https://discord.com/invite/NeTSFBuGrJ",
   },
 ];
 

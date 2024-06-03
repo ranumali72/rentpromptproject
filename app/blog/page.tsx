@@ -93,12 +93,12 @@ const blogs = [
 ];
 
 const bgColors = [
+  'bg-custom-bg4',// Background color for card 4
+  'bg-custom-bg5',// Background color for card 5
+  'bg-custom-bg6' ,  // Background color for card 6
   'bg-custom-bg1',   // Background color for card 1
   'bg-custom-bg2', // Background color for card 2
   'bg-custom-bg3',  // Background color for card 3
-  'bg-custom-bg4',// Background color for card 4
-  'bg-custom-bg5',// Background color for card 5
-  'bg-custom-bg6'   // Background color for card 6
 ];
 
 
