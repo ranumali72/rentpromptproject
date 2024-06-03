@@ -94,10 +94,12 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index }) => {
             <p className="text-sm text-gray-300">
               {`${bounty.description.substring(0, 100) + "..."}`}
             </p>
-            <div className="font-bold">
-              <div className="flex flex-row items-center justify-end w-full pr-4">
-                <AnimatedTooltip items={people} bountypage={true} />
+            <div>
+              <div className="flex flex-row items-center justify-end w-full fond-bold">
+                <AnimatedTooltip items={people} bountypage={true} /> 
+                <span className="pl-5 text-2xl">+</span>
               </div>
+              
             </div>
           </div>
 
