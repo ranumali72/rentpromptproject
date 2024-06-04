@@ -16,9 +16,9 @@ export const projects = [
     link: "https://netflix.com",
   },
   {
-    title: "Community Driven",
+    title: "Monitize your ideas",
     description:
-      "Leverage the collective wisdom of our community to overcome challenges",
+      "Turn your innovative ideas into profitable ventures with our expert guidance and resources.",
     link: "https://google.com",
   },
 ];

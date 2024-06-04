@@ -85,7 +85,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index }) => {
           </div>
 
           <div>
-            <h3 className="text-2xl md:text-3xl font-bold">{`${
+            <h3 className="text-2xl md:text-3xl font-medium">{`${
               bounty.title.substring(0, 40) + "..."
             }`}</h3>
           </div>
@@ -96,8 +96,9 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index }) => {
             </p>
             <div className="font-bold">
               <div className="flex flex-row items-center justify-end w-full pr-4">
-                <AnimatedTooltip items={people} bountypage={true} />
+                <AnimatedTooltip items={people} component={'bountypage'} />
               </div>
+              
             </div>
           </div>
 

@@ -154,12 +154,13 @@ const page = () => {
       <div className="w-11/12 mx-auto py-10 md:py-20 md:pt-28 rounded-md overflow-hidden flex flex-col items-center justify-center">
         <BackgroundBeams className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
         <h2 className="text-white text-4xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
-        Unlock Rewards: Participate in Our Generative AI Bounty Program
+        {/* Unlock Rewards: Participate in Our Generative AI Bounty Program */}
           {/* Collaborate, Contribute, and Earn */}
           {/* Shape the Future of Generative AI */}
-          {/* Unlock Rewards, Unleash Your Potential */}
+          {/* Unlock Rewards, <br/> Unleash Your Potential */}
+          Explore, Solve & Get Rewarded <br/> The Ultimate Bounty
         </h2>
-        <p className="text-white md:text-lg max-w-xl mt-6 text-center ">
+        <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center ">
         Want to turn your Generative AI idea into a reality but lack the development resources? With Rentprompts Bounties, you can create a bounty and receive proposals from our community of expert developers. Choose the best talent for your project and get it done efficiently and cost-effectively.
           {/* Join the Rentprompts community and unleash the full potential of
           generative AI. Contribute your skills, ideas, and creativity to shape

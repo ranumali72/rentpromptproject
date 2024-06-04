@@ -13,16 +13,9 @@ import {
 
 interface AnimatedTooltipProps {
   items: any[]; // Adjust the type as per your requirements
-  bountypage: boolean; // Define the type of the bountypage prop
+  component: string; // Define the type of the bountypage prop
 }
-export const AnimatedTooltip: React.FC<AnimatedTooltipProps> = ({ items, bountypage }: {
-  items: {
-    id: number;
-    name: string;
-    designation: string;
-    image: string;
-  }[];
-}) => {
+export const AnimatedTooltip: React.FC<AnimatedTooltipProps> = ({ items, component }:AnimatedTooltipProps ) => {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const springConfig = { stiffness: 100, damping: 5 };
   const x = useMotionValue(0); // going to set this value on mouse move
@@ -87,7 +80,7 @@ export const AnimatedTooltip: React.FC<AnimatedTooltipProps> = ({ items, bountyp
             width={100}
             src={item.image}
             alt={item.name}
-            className={`object-cover !m-0 !p-0 object-top rounded-full ${bountypage ? "h-8 w-8 sm:h-10 sm:w-10" : "sm:h-32 sm:w-32 h-24 w-24"} border-2 group-hover:scale-105 group-hover:z-10 border-white  relative transition duration-500`}
+            className={`object-cover !m-0 !p-0 object-top rounded-full ${component === 'bountypage' ? "h-8 w-8 sm:h-10 sm:w-10" : "sm:h-32 sm:w-32 h-24 w-24"} border-2 group-hover:scale-105 group-hover:z-10 border-white  relative transition duration-500`}
           />
         </div>
       ))}
