@@ -21,6 +21,7 @@ import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
 import { ZodError } from 'zod'
 import { useRouter } from 'next/navigation'
+import { Console } from 'console'
 
 const Page = () => {
   const {
@@ -61,6 +62,9 @@ const Page = () => {
         router.push('/verify-email?to=' + sentToEmail)
       },
     })
+
+  const {data} = trpc.anyApiRoute.useQuery()
+  console.log(data)
 
   const onSubmit = ({
     email,
