@@ -12,7 +12,7 @@
         command = [
           "npm"
           "run"
-          "devturbo"
+          "dev"
           "--"
           "--port"
           "$PORT"
