@@ -80,6 +80,8 @@ const Page = () => {
     password,
   }: TAuthCredentialsValidator) => {
     signIn({ email, password })
+    console.log("email:", email)
+    console.log("password:", password)
   }
 
   const BottomGradient = () => {

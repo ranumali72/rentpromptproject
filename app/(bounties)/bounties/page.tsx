@@ -99,18 +99,23 @@ const page = () => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: "",
+      bountyTitle: "",
+      bountyDescription: "",
+      bountyCompletionDate: "",
+      bountyAmount: "",
       type: "",
     },
+  
   });
 
   const isLoading = form.formState.isSubmitting;
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    console.log(values);
+    console.log("Form submitted with values:", values);
   };
 
   const handleSearch = (query: string) => {
+    console.log("Search query:", query);
     setSearchQuery(query.toLowerCase());
   };
 
