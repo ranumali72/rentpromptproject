@@ -68,9 +68,7 @@ const Page = async ({ params }: PageProps) => {
   });
 
   const [product] = products;
-console.log('====================================');
-console.log("product listing user",product.user);
-console.log('====================================');
+
   if (!product) return notFound();
 
   const label = PRODUCT_CATEGORIES.find(
@@ -82,6 +80,10 @@ console.log('====================================');
     .filter(Boolean) as string[];
 
   const type = product.product_type;
+
+  const user = product.user;
+  const userName = user && typeof user !== 'string' ? user.email.split('@')[0] : 'Unknown User'; // Example of extracting username from email
+  const userId = user && typeof user !== 'string' ? user.id : undefined;
 
   return (
     <MaxWidthWrapper>
@@ -136,9 +138,9 @@ console.log('====================================');
                         alt={""}
                       />
                     </div>
-                    <a className="text-white ml-2 text-xl" href="/users">
-                      RentPrompts_User
-                    </a>
+                    <Link className="text-white ml-2 text-xl" href={`/users/${userId}`}>
+                      {userName}
+                    </Link>
                   </div>
                   <div className="flex items-center">
                     <Check

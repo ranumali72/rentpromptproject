@@ -1,8 +1,5 @@
-"use client";
 import Image from "next/image";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import userImage from "@/media/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
-import { AnimatedTooltipUsers } from "@/components/ui/animated-tooltip-users";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Carousel,
@@ -11,54 +8,17 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/corousel";
-
+import { getPayloadClient } from "@/server/get-payload";
+import { notFound } from "next/navigation";
 import { Heart, MessageSquarePlus } from "lucide-react";
-import { Home } from "lucide-react";
 import { Rocket } from "lucide-react";
-import { Highlighter } from "lucide-react";
 import { ThumbsUp } from "lucide-react";
-import Link from "next/link";
-// import { MessageSquarePlus } from "lucide-react";
 
-const people = [
-  {
-    id: 1,
-    name: "John Doe",
-    designation: "Software Engineer",
-    image: "/img/1.png",
-  },
-  {
-    id: 2,
-    name: "Robert Johnson",
-    designation: "Product Manager",
-    image: "/img/2.png",
-  },
-  {
-    id: 3,
-    name: "Jane Smith",
-    designation: "Data Scientist",
-    image: "/img/3.png",
-  },
-  {
-    id: 4,
-    name: "Emily Davis",
-    designation: "UX Designer",
-    image: "/img/4.png",
-  },
-  {
-    id: 5,
-    name: "Tyler Durden",
-    designation: "Soap Developer",
-    image: "/img/5.png",
-  },
-  // {
-  //   id: 6,
-  //   name: "Dora",
-  //   designation: "The Explorer",
-  //   image:
-  //     "/img/1.png",
-  // },
-];
+interface PageProps {
+  params: {
+    userId: string;
+  };
+}
 
 const spaces = [
   {
@@ -98,9 +58,30 @@ const highlights = [
   },
 ];
 
-const page = () => {
+const page = async ({ params }: PageProps) => {
+  const { userId } = params;
 
-  
+  const payload = await getPayloadClient();
+
+  const { docs: users } = await payload.find({
+    collection: "users",
+    limit: 1,
+    where: {
+      id: {
+        equals: userId,
+      },
+    //   approvedForSale: {
+    //     equals: "approved",
+    //   },
+    },
+    // depth: 1,
+  });
+
+  const [user] = users;
+
+  if (!user) return notFound();
+
+  const id = user.id;
 
   return (
     <>
@@ -125,7 +106,7 @@ const page = () => {
 
         <div className="flex flex-col gap-4">
           <div className="text-white text-xl sm:text-4xl font-medium">
-            Prompt Engineer
+            {id}
           </div>
           <div className="flex gap-4 sm:gap-10 items-center">
             <div className="w-max bg-muted-foreground cursor-pointer px-2 py-px sm:px-4 sm:py-1 rounded-lg text-muted sm:text-lg text-base sm:font-medium font-normal">
@@ -373,3 +354,4 @@ const page = () => {
 };
 
 export default page;
+

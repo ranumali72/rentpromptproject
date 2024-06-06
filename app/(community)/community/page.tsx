@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { ConnectWithPeople } from "@/components/ConnectWithPeople";
 import { BountySection } from "@/components/Bounty-section";
