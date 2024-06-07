@@ -121,7 +121,7 @@ const TitleComponent = ({
   </div>
 );
 
-const App = () => {
+const App = async () => {
   return (
     <>
       {/*--------------------------------------------Hero section------------------------------------------*/}
@@ -235,6 +235,7 @@ const App = () => {
               </CardContainer>
             ))}
           </div>
+
         </div>
       </div>
     </>
