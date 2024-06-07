@@ -2,7 +2,9 @@ import RentProduct from "@/components/RentProducts"
 import { Vortex } from "@/components/ui/vortex"
 import DropdownCategory from "@/components/ui/dropdownCategory"
 import FilterSearch from "@/components/ui/filterSearch";
-import {RentDrawer} from "@/components/ui/drawercard";
+import { rentCardData } from "@/constants";
+import { RentCard } from "@/components/ui/rentcard";
+import Link from "next/link";
 
 const categories = [
   { id: 0, name: 'Image Generation', url: '#' },
@@ -30,28 +32,57 @@ const RentPage = () => {
               Explore
             </button>
             <button className="text-sm font-extrabold text-primary-muted  md:block bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none ">
-              Rent Now
+              <Link href="/rent/rentplace">Rent Now</Link>
             </button>
           </div>
         </Vortex>
-      </div>
-      <div className="flex items-center justify-center">
-        <DropdownCategory categories={categories} />
       </div>
       <div>
       <h1 className="text-2xl font-bold sm:text-3xl px-24 py-4">
         Top Featured
       </h1>
-      <div className="flex items-center justify-center px-20">
-        <RentDrawer />
+      <div className="px-24">
+      <div className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-indigo-600 py-6">
+      {rentCardData.map((card, index) => (
+        <RentCard
+          key={index}
+          mainImage={card.mainImage}
+          additionalImages={card.additionalImages}
+          username={card.username}
+          prompt={card.prompt}
+          category={card.category}
+          rating={card.rating}
+          description={card.description}
+          label={card.label}
+          price={card.price}
+          className="inline-block w-72 mx-2"
+        />
+      ))}
+    </div>
       </div>
       </div>
       <div>
       <h1 className="text-2xl font-bold sm:text-3xl px-24 py-4">
         Newest App
       </h1>
-      <div className="flex items-center justify-center px-20">
-        <RentDrawer />
+      <div className="px-24">
+      <div className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-indigo-600 py-6">
+      {rentCardData.map((card, index) => (
+        <RentCard
+          key={index}
+          mainImage={card.mainImage}
+          additionalImages={card.additionalImages}
+          username={card.username}
+          prompt={card.prompt}
+          category={card.category}
+          rating={card.rating}
+          description={card.description}
+          label={card.label}
+          price={card.price}
+          className="inline-block w-72 mx-2"
+        />
+      ))}
+    </div>
       </div>
       </div>
     </div>
