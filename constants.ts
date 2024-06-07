@@ -276,7 +276,6 @@ export const Product_Type = [
     }
   ];
 
-
   export const rentCardData = [
     {
       mainImage: "/img/prompt1.png",
@@ -412,3 +411,17 @@ export const Product_Type = [
     },
   ];
   
+  export const BLOG_TAGS = [
+    {
+      label: "Research",
+      value: "research" as const,
+    },
+    {
+      label: "Case Study",
+      value: "casestudy" as const,
+    },
+    {
+      label: "Learning",
+      value: "learning" as const,
+    }
+  ]
