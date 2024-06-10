@@ -425,3 +425,22 @@ export const Product_Type = [
       value: "learning" as const,
     }
   ]
+
+  export const BOUNTY_TAGS = [
+    {
+      label: "Prompt",
+      value: "prompt" as const,
+    },
+    {
+      label: "Assistant",
+      value: "assistant" as const,
+    },
+    {
+      label: "Bug",
+      value: "bug" as const,
+    }
+  ]
+
+
+
+

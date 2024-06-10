@@ -66,15 +66,28 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index }) => {
           <div className="flex justify-between items-center">
             <div className="flex gap-2 items-baseline">
               <span className="text-5xl font-extrabold">
-                {bounty.dollor_price}
+                {bounty.estimatedPrice}
               </span>
-              <span className="text-gray-300">{bounty.rupees_price}</span>
+              {/* <span className="text-gray-300">{bounty.rupees_price}</span> */}
             </div>
             <div className="flex flex-col-reverse md:flex-row justify-between items-end md:items-center md:gap-2">
               {/* <p className="text-sm text-gray-300">{bounty.due_date}</p> */}
               <ul>
                 <li className="text-gray-300 text-sm list-disc">
-                 {bounty.posting_date} weeks ago
+                 {
+                  (() => {
+                    const createdAtDate = new Date(bounty.createdAt);
+                    const currentDate = new Date();
+                    const timeDifference = currentDate.getTime() - createdAtDate.getTime();
+                    const daysDifference = Math.floor(timeDifference / (1000 * 3600 * 24));
+                    if (daysDifference >= 7) {
+                      const weeksDifference = Math.floor(daysDifference / 7);
+                      return `${weeksDifference} week${weeksDifference > 1 ? 's' : ''} ago`;
+                    } else {
+                      return `${daysDifference} day${daysDifference > 1 ? 's' : ''} ago`;
+                    }
+                  })()
+                 } 
                 </li>
               </ul>
               
@@ -85,14 +98,21 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index }) => {
           </div>
 
           <div>
-            <h3 className="text-2xl md:text-3xl font-medium">{`${
-              bounty.title.substring(0, 40) + "..."
-            }`}</h3>
+            <h3 className="text-2xl md:text-3xl font-medium">
+              {`${
+                bounty.title.length > 50
+                ? bounty.title.substring(0, 50) + "..."
+                : bounty.title
+              }`}</h3>
           </div>
 
           <div className="flex justify-between sm:items-center flex-col sm:flex-row gap-3 -mt-1 md:-mt-2 lg:-mt-3">
             <p className="text-sm text-gray-300">
-              {`${bounty.description.substring(0, 100) + "..."}`}
+              {`${
+                bounty.content.length > 100
+                  ? bounty.content.substring(0, 120) + "..."
+                  : bounty.content
+              }`}
             </p>
             <div className="font-bold">
               <div className="flex flex-row items-center justify-end w-full pr-4">
