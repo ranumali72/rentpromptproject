@@ -13,6 +13,7 @@ export interface Config {
     media: Media;
     product_files: ProductFile;
     orders: Order;
+    bounties: Bounties;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
     blogs:Blog;
@@ -167,4 +168,19 @@ declare module 'payload' {
   export interface GeneratedTypes extends Config {}
 }
 
+
+export interface Bounties {
+  id: string;
+  title: string;
+  content?: string;
+  status: string;
+  updatedAt: string;
+  createdAt: string;
+  estimatedPrice: number;
+  modelType: string ;
+  product_files?: string | null;
+  images?: string | null;
+  user: string;
+  tags: string;
+}
 

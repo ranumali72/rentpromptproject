@@ -1,5 +1,5 @@
-"use client";
-import React, { useState } from "react";
+"use client"
+import React, { useEffect, useState } from "react";
 import { BackgroundBeams } from "@/components/ui/background-beams";
 import { Plus } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -30,64 +30,108 @@ import * as z from "zod";
 import { Input } from "@/components/ui/input";
 import SearchBar from "@/components/ui/searchbar";
 import BountyCard from "@/components/BountyCard";
+import axios from "axios";
 
-const bounty_detail = [
-  {
-    dollor_price: "$249",
-    rupees_price: "24,900",
-    due_date: "due 15 days from now",
-    status: "Open",
-    title: "UI Development with Perplexity API",
-    description:
-      "Add a Swift UI feature where the application will show the pros and cons of different shoes using perplexity AI's API...",
-    creator: "BugFixer",
-    posting_date: "2 ",
-    No_of_applicants: "2",
-    image: "/img/bountyCard1.avif",
-  },
-  {
-    dollor_price: "$61",
-    rupees_price: "6,100",
-    due_date: "due 4 days from now",
-    status: "Progress",
-    title: "Migrate from ethureum to solana blockchain",
-    description:
-      "I have an production grade blockchain appication which is currently using ethereum but I want to migrate it to the solana.",
-    creator: "rlvntapp",
-    posting_date: "3 ",
-    No_of_applicants: "5",
-    image: "/img/bountyCard3.avif",
-  },
-  {
-    dollor_price: "$157",
-    rupees_price: "15,700",
-    due_date: "due 10 days from now",
-    status: "Completed",
-    title:
-      "Flash Development Dash: Deploy a DApp in 15 Minutes with STRATO Asset Framework!",
-    description:
-      "Need to create a DApp or simple app on the STRATO Asset Framework (Build on Ethereum using Solidity) .This task involves utilizing an innovative tool that converts a simple asset data model...",
-    creator: "JoshuaStapleto2",
-    posting_date: "4 ",
-    No_of_applicants: "0",
-    image: "/img/bountyCard2.avif",
-  },
-  {
-    dollor_price: "$249",
-    rupees_price: "24,900",
-    due_date: "due 7 days from now",
-    status: "Canceled",
-    title: "Help me Integrate Ads into my Mobile App (No Code Required)",
-    description:
-      "It's called 'Chat Uncensored AI' on the Apple App store & Google Play Store Currently, users hit a paywall after their free trial...",
-    creator: "RoshanMirajkar",
-    posting_date: "1 ",
-    No_of_applicants: "3",
-    image: "/img/bountyCard4.avif",
-  },
-];
+// const bounty_detail = [
+//   {
+//     dollor_price: "$249",
+//     rupees_price: "24,900",
+//     due_date: "due 15 days from now",
+//     status: "Open",
+//     title: "UI Development with Perplexity API",
+//     description:
+//       "Add a Swift UI feature where the application will show the pros and cons of different shoes using perplexity AI's API...",
+//     creator: "BugFixer",
+//     posting_date: "2 ",
+//     No_of_applicants: "2",
+//     image: "/img/bountyCard1.avif",
+//   },
+//   {
+//     dollor_price: "$61",
+//     rupees_price: "6,100",
+//     due_date: "due 4 days from now",
+//     status: "Progress",
+//     title: "Migrate from ethureum to solana blockchain",
+//     description:
+//       "I have an production grade blockchain appication which is currently using ethereum but I want to migrate it to the solana.",
+//     creator: "rlvntapp",
+//     posting_date: "3 ",
+//     No_of_applicants: "5",
+//     image: "/img/bountyCard3.avif",
+//   },
+//   {
+//     dollor_price: "$157",
+//     rupees_price: "15,700",
+//     due_date: "due 10 days from now",
+//     status: "Completed",
+//     title:
+//       "Flash Development Dash: Deploy a DApp in 15 Minutes with STRATO Asset Framework!",
+//     description:
+//       "Need to create a DApp or simple app on the STRATO Asset Framework (Build on Ethereum using Solidity) .This task involves utilizing an innovative tool that converts a simple asset data model...",
+//     creator: "JoshuaStapleto2",
+//     posting_date: "4 ",
+//     No_of_applicants: "0",
+//     image: "/img/bountyCard2.avif",
+//   },
+//   {
+//     dollor_price: "$249",
+//     rupees_price: "24,900",
+//     due_date: "due 7 days from now",
+//     status: "Canceled",
+//     title: "Help me Integrate Ads into my Mobile App (No Code Required)",
+//     description:
+//       "It's called 'Chat Uncensored AI' on the Apple App store & Google Play Store Currently, users hit a paywall after their free trial...",
+//     creator: "RoshanMirajkar",
+//     posting_date: "1 ",
+//     No_of_applicants: "3",
+//     image: "/img/bountyCard4.avif",
+//   },
+// ];
+
+
+interface Bounty {
+  estimatedPrice: string;
+  rupees_price: string;
+  due_date: string;
+  status: string;
+  title: string;
+  content: string;
+  creator: string;
+  createdAt: string;
+  No_of_applicants: string;
+  image: string;
+  // Add any other properties your bounty data might have
+}
+
 
 const page = () => {
+
+  const [data, setData] = useState<Bounty[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+
+
+  // Fetch data from the API
+  useEffect(() => {
+    fetch('https://3000-idx-rent-prompts-app-mohit-1717785869881.cluster-qpa6grkipzc64wfjrbr3hsdma2.cloudworkstations.dev/api/bounties')
+      .then((res) => res.json())
+      .then((data) => {
+      //  console.log("data: ", data)
+      if(!data){
+        setLoading(false);
+      }
+      else{
+        const approvedCards = (data.docs).filter((card:any) => card.status === 'approved');
+        setData(approvedCards);
+        setLoading(false);
+      }
+       
+      })
+  }, [])
+
+  
+  
+
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState("");
   const [bountyStatus, setBountyStatus] = useState("");
@@ -108,7 +152,7 @@ const page = () => {
   
   });
 
-  const isLoading = form.formState.isSubmitting;
+  // const isLoading = form.formState.isSubmitting;
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     console.log("Form submitted with values:", values);
@@ -119,11 +163,11 @@ const page = () => {
     setSearchQuery(query.toLowerCase());
   };
 
-  const filteredBounties = bounty_detail
+  const filteredBounties = data
     .filter((bounty) => {
       if (
         selectedCategory !== "all" &&
-        !bounty.title.toLowerCase().includes(selectedCategory.toLowerCase())
+        !bounty?.title.toLowerCase().includes(selectedCategory.toLowerCase())
       ) {
         return false;
       }
@@ -142,13 +186,13 @@ const page = () => {
     .sort((a, b) => {
       if (sortBy === "reward") {
         return (
-          parseFloat(b.dollor_price.replace("$", "")) -
-          parseFloat(a.dollor_price.replace("$", ""))
+          parseFloat(b.estimatedPrice.replace("$", "")) -
+          parseFloat(a.estimatedPrice.replace("$", ""))
         );
       }
       if (sortBy === "posting_date") {
-        const dateA = new Date(a.posting_date);
-        const dateB = new Date(b.posting_date);
+        const dateA = new Date(a.createdAt);
+        const dateB = new Date(b.createdAt);
         return dateA.getTime() - dateB.getTime();
       }
       return 0;
@@ -194,7 +238,8 @@ const page = () => {
       </div>
 
       {/* -------------------Space Modal----------------- */}
-
+      
+      
       <SpaceModal
         title="New Bounty"
         description="Create Your Bounty Here"
@@ -203,7 +248,7 @@ const page = () => {
       >
         <div className="space-y-4 py-2 pb-4">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 h-[400px] overflow-auto">
               <FormField
                 name="bountyTitle"
                 render={({ field }) => (
@@ -315,6 +360,7 @@ const page = () => {
           </Form>
         </div>
       </SpaceModal>
+  
 
       <div className="px-4 md:px-0 md:w-9/12 mx-auto py-10 md:py-20">
         <div className="flex flex-col md:flex-row items-center pb-5 justify-between gap-3 md:gap-8 w-full">
@@ -423,11 +469,15 @@ const page = () => {
             </Form>
           </div>
         </div>
-
+      
         <div className="grid gap-5 mt-5">
-          {filteredBounties.map((bounty, index) => (
-            <BountyCard index={index} bounty={bounty} />
-          ))}
+          {
+          loading ? (
+            <p className="text-white text-center">Loading...</p>
+          ) : (
+            filteredBounties.map((bounty, index) => (
+            <BountyCard key={index} bounty={bounty} index={index}/>
+          )))}
         </div>
 
         <div className="pt-12 text-lg flex justify-center">
