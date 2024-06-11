@@ -1,10 +1,6 @@
 import { CollectionConfig } from "payload/types";
-// import { admins } from "../../access/admins";
-// import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
-// import { slugField } from "../../fields/slug";
-// import { addAuditLogs } from "../../hooks/auditlog";
-import { BOUNTY_TAGS, Product_Type } from "../../../constants";
 import { truncate } from "fs";
+import { BOUNTY_TAGS, Product_Type } from "@/constants";
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
@@ -18,9 +14,9 @@ export const Bounties: CollectionConfig = {
     update: () => true,
     delete: () => true,
   },
-//   hooks: {
-//     beforeChange: [addAuditLogs],
-//   },
+  // hooks: {
+  //   beforeChange: [addAuditLogs],
+  // },
   fields: [
     {
       name: "title",
@@ -32,6 +28,12 @@ export const Bounties: CollectionConfig = {
       name: "content", // required
       type: "textarea", // required
       label: "Write about your requirements",
+      required: true,
+    },
+    {
+      name: "completionDate", // required
+      type: "date", // required
+      label: "Completion Date",
       required: true,
     },
     {
@@ -68,8 +70,9 @@ export const Bounties: CollectionConfig = {
       name: "modelType",
       label: "Select model",
       type: "select",
-      defaultValue: "chatgpt",
-      options: Product_Type.map(({ label, value }) => ({ label, value }))
+      defaultValue: "gpt",
+      options: Product_Type.map(({ label, value }) => ({ label, value })),
+      required: true,
     },
     {
       name: "product_files",
@@ -111,7 +114,7 @@ export const Bounties: CollectionConfig = {
       type: "select",
       hasMany: true,
       options: BOUNTY_TAGS.map(({ label, value }) => ({ label, value })),
-      required: true,
+      required: false,
     },
     // slugField(),
     {

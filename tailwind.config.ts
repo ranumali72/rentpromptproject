@@ -120,7 +120,18 @@ module.exports = {
           "scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite",
       },
   },
-  plugins: [require("tailwindcss-animate"), addVariablesForColors,],
+  plugins: [require("tailwindcss-animate"), addVariablesForColors,
+  function ({ addUtilities }:any) {
+    addUtilities({
+      '.no-scrollbar': {
+        'scrollbar-width': 'none', /* Firefox */
+        '-ms-overflow-style': 'none', /* Internet Explorer 10+ */
+      },
+      '.no-scrollbar::-webkit-scrollbar': {
+        'display': 'none', /* Safari and Chrome */
+      },
+    });
+  },],
 };
 
 function addVariablesForColors({ addBase, theme }: any) {
