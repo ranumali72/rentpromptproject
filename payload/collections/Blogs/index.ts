@@ -2,8 +2,9 @@ import { CollectionConfig } from "payload/types";
 // //import { admins } from "../../access/admins";
 // import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 //import { slugField } from "../../fields/slug";
-// import { addAuditLogs } from "../../hooks/auditlog";
+ import { addAuditLogs } from "./hooks/auditlog";
  import { BLOG_TAGS } from "../../../constants";
+import update from "payload/dist/collections/operations/update";
 
 export const Blogs: CollectionConfig = {
   slug: "blogs",
@@ -11,16 +12,16 @@ export const Blogs: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["title", "status"],
   },
- // 
- // access: {
- //   read: admins,
- //   create: admins,
- //   update: admins,
- //   delete: admins,
- // },
- // hooks: {
- //   beforeChange: [addAuditLogs],
- // },
+ 
+  access: {
+    read: () => true,
+    create: () => true,
+    update: () => true,
+    delete: () => true,
+  },
+ hooks: {
+   beforeChange: [addAuditLogs]
+ },
   fields: [
     {
       name: "title",
@@ -59,13 +60,13 @@ export const Blogs: CollectionConfig = {
         },
       ],
     },
-    {
-      name: "product_files",
-      label: "Upload attachments",
-      type: "relationship",
-      required: false,
-      relationTo: "product_files",
-      hasMany: false,
+     {
+       name: "product_files",
+       label: "Upload attachments",
+       type: "relationship",
+       required: false,
+       relationTo: "product_files",
+       hasMany: false,
     },
     {
       name: "images",

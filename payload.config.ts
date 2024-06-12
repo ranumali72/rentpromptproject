@@ -13,8 +13,7 @@ import { ProductFiles } from './payload/collections/ProductFile'
 import { Orders } from './payload/collections/Orders'
 import { Temp } from './payload/collections/Temp'
 import { Bounties } from './payload/collections/Bounties'
-import { Blogs } from './payload/collections/Blog'
-
+import { Blogs } from './payload/collections/Blogs'
 
 
 dotenv.config({

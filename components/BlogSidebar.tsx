@@ -1,5 +1,5 @@
-"use client";
 
+"use client";
 import { cn } from "@/lib/utils";
 import React, { useState } from "react";
 import {
@@ -16,9 +16,9 @@ import SearchBar from "@/components/ui/searchbar";
 import { usePathname } from "next/navigation";
 
 const menus = [
-  { name: "Trending", id: 1, link: "#", icon: TrendingUp },
-  { name: "Latest", id: 2, link: "#", icon: PlusIcon },
-  { name: "Most Liked", id: 3, link: "#", icon: Heart },
+  { name: "Latest", id: 1, link: "#", icon: PlusIcon },
+  { name: "Trending", id: 2, link: "#", icon: TrendingUp },
+  { name: "Most Read", id: 3, link: "#", icon: Heart },
   { name: "Business", id: 4, link: "#", icon: Building2, margin: true },
   { name: "CS / IT", id: 5, link: "#", icon: Computer },
   { name: "Health", id: 6, link: "#", icon: HeartPulse },
