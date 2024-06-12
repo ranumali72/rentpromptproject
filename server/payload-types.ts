@@ -6,6 +6,8 @@
  * and re-run `payload generate:types` to regenerate this file.
  */
 
+import { string } from "zod";
+
 export interface Config {
   collections: {
     users: User;
@@ -144,7 +146,7 @@ export interface PayloadMigration {
 export interface Blog {
   id: string
   title: string
-  content: number
+  content: string
   status: string
   estimatedPrice: number
   images: {

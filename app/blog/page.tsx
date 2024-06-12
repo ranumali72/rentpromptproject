@@ -1,13 +1,26 @@
 "use client";
-import React from "react";
+//import React from "react";
 import Image from "next/image";
-import { useState } from "react";
+import React, { useEffect, useState } from 'react';
+//import { PRODUCT_CATEGORIES } from "@/constants";
+import { getPayloadClient } from "@/server/get-payload";
+//import { GetServerSideProps } from 'next';
 import BlogSidebar from "@/components/BlogSidebar";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import { motion } from "framer-motion";
 import { HeroHighlight, Highlight } from "@/components/ui/hero-highlight";
 import { Badge } from "@/components/ui/badge";
+import { notFound } from "next/navigation";
+import axios from 'axios';
+import { useParams } from 'react-router-dom';
+import payload from 'payload';
+import {Blog } from "@/server/payload-types";
+import { Blogs } from "@/payload/collections/Blogs";
+
+// {for server side fetching code} interface BlogProps {
+//   blogs: [Blog];
+// }
 
 const blogs = [
   {
@@ -101,7 +114,6 @@ const bgColors = [
   'bg-custom-bg3',  // Background color for card 3
 ];
 
-
 const TitleComponent = ({
   title,
   avatar,
@@ -120,8 +132,46 @@ const TitleComponent = ({
     <p>{title}</p>
   </div>
 );
+   
+const App = () => {
+{/* backend code */}
+const [blogs, setBlogs] = useState<Blog[]>([]);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState<string | null>(null); 
 
-const App = async () => {
+  useEffect(() => {
+    const fetchBlogs = async () => {
+      try {
+        const response = await axios.get('http://localhost:3000/api/blogs');
+        setBlogs(response.data.docs); // Assuming response.data.docs contains the array of blogs
+        setLoading(false);
+        
+      } catch (err) {
+        //setError(err.message);
+        setLoading(false);
+      }
+    };
+    fetchBlogs();
+  }, []);
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  if (error) {
+    return <div>Error: {error}</div>;
+   }
+
+   const [blog] = blogs;
+ 
+  //  const validUrls = blog.image
+  //    .map(({ images }) => (typeof images === "string" ? images : images.url))
+  //    .filter(Boolean) as string[];
+
+  // const validUrls = blogs
+  // .flatMap((blog) => blog.images.map(({ image }) => (typeof image === "string" ? image : image.url)))
+  // .filter(Boolean) as string[];
+
   return (
     <>
       {/*--------------------------------------------Hero section------------------------------------------*/}
@@ -172,8 +222,8 @@ const App = async () => {
           </div>
 
           <div className="grid grid-cols-1 gap-8 lg:mx-0 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 ">
-            {blogs.map((blogContent, index) => (
-            <CardContainer className="inter-var">
+          {blogs.map((blogContent, index) => (    
+            <CardContainer className="inter-var"> 
              <CardBody>
               <article
                 key={blogContent.id}
@@ -182,51 +232,52 @@ const App = async () => {
               >
                     <CardItem>
                       <div className="justify-center aspect-h-10 overflow-hidden xl:aspect-h-10 relative">
-                        <img
-                          src={blogContent.image}
+                        {/* <img
+                          src={blogContent.images}
                           alt=""
                           className="rounded-lg w-full h-44 px-8 pt-4"
-                        />
-                      </div>
+                        /> 
+                         <img url={validUrls} />    */}
+                        </div>
                     </CardItem>
                     <CardItem>
                       <div className="flex flex-wrap py-2 px-8 mt-2 justify-between md:space-x-2 sm:justify-between">
                         <h1 className="text-sm text-indigo-800 font-bold">
-                          {blogContent.date}
+                            {blogContent.status}
                         </h1>
-                        <Badge>{blogContent.hash}</Badge>
+                        <Badge>  {/* {blogContent.hash} */}  {blogContent.tags}</Badge>
                       </div>
                     </CardItem>
                     <CardItem>
                       <div className=" px-8">
                         <h2 className="font-bold text-lg md:text-sm lg:text-lg text-indigo-900 hover:underline">
                   {/*        {`${blogContent.title.substring(0, 50)}...`}                */}
-                              {blogContent.title}
+                           {blogContent.title}
                         </h2>
                         <h2 className="font-normal text-sm text-indigo-600">
-                          {`${blogContent.description.substring(0,150)}...`}
+                         {`${blogContent.content.substring(0,150)}...`} 
                         </h2>
                       </div>
                     </CardItem>
                     <CardItem>
                     <div className="py-2 px-8">
                       <p className="text-indigo-900 text-sm font-semibold">
-                        Reading time : {blogContent.time}
+                        Reading time :  {/* {blogContent.time} */}  
                       </p>
                     </div>
                   </CardItem>
                     <CardItem>
                       <div className="relativ px-8 py-4 flex items-center gap-x-2">
-                        <img
+                        {/* <img
                           src={blogContent.authorAvatar}
                           alt=""
                           className="h-10 w-10 rounded-full bg-gray-50"
-                        />
+                        /> */}
                         <div className="text-sm">
                           <p className="font-semibold text-indigo-800">
-                            {blogContent.author}
+                            {blogContent.id}
                           </p>
-                          <p className="text-indigo-800">{blogContent.designation}</p>
+                          <p className="text-indigo-800">{blogContent.id}</p>
                         </div>
                       </div>
                     </CardItem>
@@ -242,3 +293,6 @@ const App = async () => {
   );
 };
 export default App;
+
+
+
