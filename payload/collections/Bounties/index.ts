@@ -1,6 +1,6 @@
 import { CollectionConfig } from "payload/types";
 import { truncate } from "fs";
-import { BOUNTY_TAGS, Product_Type } from "@/constants";
+import { BOUNTY_TAGS, Bounty_Type } from "../../../constants";
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
@@ -67,11 +67,11 @@ export const Bounties: CollectionConfig = {
       type: "text",
     },
     {
-      name: "modelType",
-      label: "Select model",
+      name: "bountyType",
+      label: "Select type",
       type: "select",
-      defaultValue: "gpt",
-      options: Product_Type.map(({ label, value }) => ({ label, value })),
+      defaultValue: "AI",
+      options: Bounty_Type.map(({ label, value }) => ({ label, value })),
       required: true,
     },
     {

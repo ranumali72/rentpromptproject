@@ -1,5 +1,4 @@
 
-
 "use client"
 import React, { useEffect, useState } from "react";
 import { BackgroundBeams } from "@/components/ui/background-beams";
@@ -39,12 +38,17 @@ const Page = () => {
   const [bountyStatus, setBountyStatus] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [user, setUser] = useState("");
+  const [rupees, setRupees] = useState("");
+
+  // const [bounties, setBounties]
 
   const { register, handleSubmit, setValue, formState } = useForm();
 
+
   useEffect(() => {
     fetch(
-      "https://3000-idx-rent-prompts-app-mohit-1717785869881.cluster-qpa6grkipzc64wfjrbr3hsdma2.cloudworkstations.dev/api/bounties"
+      "http://localhost:3000/api/bounties"
     )
       .then((res) => res.json())
       .then((data) => {
@@ -60,46 +64,60 @@ const Page = () => {
       });
   }, []);
 
-  
+
+ //----------------- Fetching Logged in User -----------------
+
+ useEffect(() => {
+  fetch(
+    "http://localhost:3000/api/users/me"
+  )
+    .then((res) => res.json())
+    .then((data) => {
+      if (!data) {
+        setLoading(false);
+      } else {
+        setUser(data?.user?.id)
+      }
+    });
+}, []);
 
   const onSubmit = async (formData: any) => {
     console.log("data:", formData)
-    
-    // try {
-    //   const response = await axios.post(
-    //     "http://localhost:3000/api/bounties",
-    //     formData
-    //   );
-    //   console.log("Form submitted successfully:", response.data);
-    //   // Handle any further actions after successful form submission
-    // } catch (error) {
-    //   console.error("Error submitting form:", error);
-    //   // Handle error cases
-    // }
-        
-    formData.user = "65bca1307188e35ca4638ae9";  
+
+    formData.user = user;
     formData.tags = ["assistant", "bug"];
-    
+
     try {
-      const req = await fetch('https://3000-idx-rent-prompts-app-mohit-1717785869881.cluster-qpa6grkipzc64wfjrbr3hsdma2.cloudworkstations.dev/api/bounties', {
-        method: "POST", 
+      const req = await fetch('http://localhost:3000/api/bounties', {
+        method: "POST",
         credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          title : formData.title,
-          content : formData.content,
-          estimatedPrice : formData.estimatedPrice,
-          modelType : formData.modelType,
-          user : formData.user,   
-          tags : formData.tags,
+          title: formData.title,
+          content: formData.content,
+          completionDate: formData.completionDate,
+          estimatedPrice: formData.estimatedPrice,
+          bountyType: formData.bountyType,
+          user: formData.user,
+          // product_files: formData.product_files,
+          images: formData.images.files,
+          tags: formData.tags,
         }),
       })
       const data = await req.json()
     } catch (err) {
       console.log(err)
     }
+
+    setIsModalOpen(false);
+    
+  };
+
+  const handleInputChange = (event:any) => {
+    const value = event.target.value;
+    setRupees(value);
   };
 
   const handleSearch = (query: string) => {
@@ -110,7 +128,7 @@ const Page = () => {
     .filter((bounty) => {
       if (
         selectedCategory !== "all" &&
-        !bounty.title.toLowerCase().includes(selectedCategory.toLowerCase())
+        !bounty?.title.toLowerCase().includes(selectedCategory.toLowerCase())
       ) {
         return false;
       }
@@ -141,11 +159,6 @@ const Page = () => {
       return 0;
     });
 
-    const options = [
-      { value: 'prompt', label: 'Prompt' },
-      { value: 'bug', label: 'Bug' },
-      { value: 'assistant', label: 'Assistant' }
-    ];
 
   return (
     <div>
@@ -165,7 +178,12 @@ const Page = () => {
           <Button
             size="lg"
             className="text-sm lg:text-xl font-semibold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-2 md:py-3 px-4 md:px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
-            onClick={() => setIsModalOpen(true)}
+            onClick={() => 
+              {
+                user ? setIsModalOpen(true)
+                : alert("Please login to create a bounty")
+              }
+            }
           >
             <p>Create a Bounty</p>
             <Plus size={20} />
@@ -180,7 +198,11 @@ const Page = () => {
         </div>
       </div>
 
-      {/* Space Modal */}
+
+
+
+      {/*------------------------ Space Modal----------------------------- */}
+
       <SpaceModal
         title="New Bounty"
         description="Create Your Bounty Here"
@@ -203,7 +225,7 @@ const Page = () => {
               />
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
-            <label>Bounty Description : <sup className="text-red-500 font-bold">*</sup></label>
+              <label>Bounty Description : <sup className="text-red-500 font-bold">*</sup></label>
               <textarea
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 placeholder="Your bounty description"
@@ -213,46 +235,48 @@ const Page = () => {
               />
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
-            <label>Bounty Completion Date : <sup className="text-red-500 font-bold">*</sup></label>
+              <label>Bounty Completion Date : <sup className="text-red-500 font-bold">*</sup></label>
               <input
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 placeholder="Bounty completion date"
                 type="date"
                 required
-                {...register("bountyCompletionDate")}
+                {...register("completionDate")}
               />
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
-            <label>Bounty Estimate Price : <sup className="text-red-500 font-bold">*</sup></label>
+              <label>Bounty Estimate Coins : <sup className="text-red-500 font-bold">*</sup></label>
               <input
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
-                placeholder="Bounty amount in USD"
+                placeholder="Bounty amount in Coins"
                 type="number"
                 required
                 {...register("estimatedPrice")}
+                onChange={handleInputChange}
               />
+              <p className="text-sm text-green-400">Estimated price in INR : {rupees}</p>
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
-              <label>Bounty Prompt Type : <sup className="text-red-500 font-bold">*</sup></label>
+              <label>Bounty Type : <sup className="text-red-500 font-bold">*</sup></label>
               <Select
-              {...register("modelType")}
+                {...register("bountyType")}
                 onValueChange={(value) => {
-                  setValue("modelType", value)
+                  setValue("bountyType", value)
                   // console.log("Selected model Type:", value);
-                }}               
+                }}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select Prompt Type" />
+                  <SelectValue placeholder="Select Bounty Type" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="GPT">GPT</SelectItem>
-                  <SelectItem value="Image">Image</SelectItem>
-                  <SelectItem value="3D">3D</SelectItem>
-                  <SelectItem value="Music">Music</SelectItem>
-                  <SelectItem value="Video">Video</SelectItem>
+                  <SelectItem value="web">Web</SelectItem>
+                  <SelectItem value="mobile">Mobile</SelectItem>
+                  <SelectItem value="blockchain">Blockchain</SelectItem>
+                  <SelectItem value="ai">AI</SelectItem>
+                  <SelectItem value="ml">ML</SelectItem>
                 </SelectContent>
               </Select>
-            </div> 
+            </div>
 
             <div className="py-2 col-span-12 lg:col-span-10">
               <label>Related Files :</label>
@@ -276,19 +300,19 @@ const Page = () => {
               />
             </div>
 
-            <div className="py-2 col-span-12 lg:col-span-10">
-        <label>Tags : <sup className="text-red-500 font-bold">*</sup></label>
-        <Select 
-          {isMulti:true
-          options={options}
-          name="tags"
-          onChange={(selectedOptions) => {
-            setValue('tags', selectedOptions.map(option => option.value));
-            console.log("Selected Tags:", selectedOptions);
-          }}
-          className="w-full"
-        />
-      </div>
+            {/* <div className="py-2 col-span-12 lg:col-span-10">
+                `<label>Tags : <sup className="text-red-500 font-bold">*</sup></label>
+                <Select 
+                  // options={options}
+                  // name="tags"
+                  // onChange={(selectedOptions: any) => {
+                  //   setValue('tags', selectedOptions.map((option : any) => option.value));
+                  //   console.log("Selected Tags:", selectedOptions);
+                  // }}
+                  // className="w-full"
+                />
+                
+            </div> */}
 
             <div className="pt-6 space-x-2 flex items-center justify-end">
               <Button
@@ -302,11 +326,13 @@ const Page = () => {
           </form>
         </div>
       </SpaceModal>
+  
 
+      {/* ---------------------Search Bar and Filters ----------------*/}
       <div className="px-4 md:px-0 md:w-9/12 mx-auto py-10 md:py-20">
         <div className="flex flex-col md:flex-row items-center pb-5 justify-between gap-3 md:gap-8 w-full">
           <div className="w-full md:w-[50%] md:-mt-6">
-             <SearchBar mainheader={false} onSearch={handleSearch} />
+            <SearchBar mainheader={false} onSearch={handleSearch} />
           </div>
 
           <div>
@@ -363,13 +389,13 @@ const Page = () => {
             </form>
           </div>
         </div>
-
+      
         <div className="grid gap-5 mt-5">
           {loading ? (
             <p className="text-white text-center">Loading...</p>
           ) : (
             filteredBounties.map((bounty, index) => (
-              <BountyCard key={index} bounty={bounty} index={index}/>
+              <BountyCard key={index} bounty={bounty} index={index} />
             ))
           )}
         </div>

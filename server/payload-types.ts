@@ -6,8 +6,6 @@
  * and re-run `payload generate:types` to regenerate this file.
  */
 
-import { string } from "zod";
-
 export interface Config {
   collections: {
     users: User;
@@ -146,7 +144,7 @@ export interface PayloadMigration {
 export interface Blog {
   id: string
   title: string
-  content: string
+  content: number
   status: string
   estimatedPrice: number
   images: {
@@ -179,7 +177,7 @@ export interface Bounties {
   updatedAt: string;
   createdAt: string;
   estimatedPrice: number;
-  modelType: string ;
+  bountyType: string ;
   product_files?: string | null;
   images?: string | null;
   user: string;

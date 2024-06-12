@@ -147,6 +147,31 @@ export const Product_Type = [
     },
   ]  
 
+  export const Bounty_Type = [
+    {
+      label: 'Web',
+      value: 'web' as const,
+      
+    },
+    {
+      label: 'Mobile',
+      value: 'mobile' as const,
+      
+    },
+    {
+      label: 'Blockchain',
+      value: 'blockchain' as const,
+    },
+    {
+      label: 'AI',
+      value: 'ai' as const,
+    },
+    {
+      label: 'ML',
+      value: 'ml' as const,
+    },
+  ]  
+
   export const PRODUCT_CATEGORIES = [
     {
       label: 'All',
