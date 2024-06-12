@@ -453,17 +453,49 @@ export const Product_Type = [
 
   export const BOUNTY_TAGS = [
     {
+      label: "UI/UX",
+      value: "ui/ux" as const,
+    },
+    {
+      label: "Frontend",
+      value: "frontend" as const,
+    },
+    {
+      label: "Backend",
+      value: "backend" as const,
+    },
+    {
+      label: "Fullstack",
+      value: "fullstack" as const,
+    },
+    {
+      label: "Design",
+      value: "design" as const,
+    },
+    {
+      label: "Testing",
+      value: "testing" as const,
+    },
+    {
       label: "Prompt",
       value: "prompt" as const,
     },
     {
-      label: "Assistant",
-      value: "assistant" as const,
+      label: "Assets",
+      value: "assets" as const,
     },
     {
       label: "Bug",
       value: "bug" as const,
-    }
+    },
+    {
+      label: "Chatbot",
+      value: "chatbot" as const,
+    },
+    {
+      label: "Finetuning",
+      value: "finetuning" as const,
+    },
   ]
 
 
