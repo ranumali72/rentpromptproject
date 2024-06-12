@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import axios from "axios";
 import BountyCard from "@/components/BountyCard";
 import SearchBar from "@/components/ui/searchbar";
+import { toast } from 'sonner'
 
 interface Bounty {
   estimatedPrice: string;
@@ -43,7 +44,7 @@ const Page = () => {
 
   // const [bounties, setBounties]
 
-  const { register, handleSubmit, setValue, formState } = useForm();
+  const { register, handleSubmit, setValue, reset, formState } = useForm();
 
 
   useEffect(() => {
@@ -76,16 +77,19 @@ const Page = () => {
       if (!data) {
         setLoading(false);
       } else {
+        console.log(data)
         setUser(data?.user?.id)
       }
     });
 }, []);
 
+
+//  ---------------------- Form Submit -----------------------------
+
   const onSubmit = async (formData: any) => {
     console.log("data:", formData)
 
     formData.user = user;
-    formData.tags = ["assistant", "bug"];
 
     try {
       const req = await fetch('http://localhost:3000/api/bounties', {
@@ -106,13 +110,16 @@ const Page = () => {
           tags: formData.tags,
         }),
       })
-      const data = await req.json()
+      const data = await req.json()  
+      setIsModalOpen(false);
+      toast.success('Bounty Created Successfully')
+      reset();
+      setRupees("");
+
     } catch (err) {
       console.log(err)
+      toast.error('Bounty Creation Failed, Please try again')
     }
-
-    setIsModalOpen(false);
-    
   };
 
   const handleInputChange = (event:any) => {
@@ -158,6 +165,20 @@ const Page = () => {
       }
       return 0;
     });
+
+    const tagOptions = [
+      { value: "ui/ux", label: "UI/UX" },
+      { value: "frontend", label: "Frontend" },
+      { value: "backend", label: "Backend" },
+      { value: "fullstack", label: "Fullstack" },
+      { value: "design", label: "Design" },
+      { value: "testing", label: "Testing" },
+      { value: "prompt", label: "Prompt" },
+      { value: "assets", label: "Assets" },
+      { value: "bug", label: "Bug" },
+      { value: "chatbot", label: "Chatbot" },
+      { value: "finetuning", label: "Finetuning" },
+    ];
 
 
   return (
@@ -230,7 +251,7 @@ const Page = () => {
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 placeholder="Your bounty description"
                 required
-                rows={4}
+                rows={5}
                 {...register("content")}
               />
             </div>
@@ -256,8 +277,9 @@ const Page = () => {
               />
               <p className="text-sm text-green-400">Estimated price in INR : {rupees}</p>
             </div>
+
             <div className="py-2 col-span-12 lg:col-span-10">
-              <label>Bounty Type : <sup className="text-red-500 font-bold">*</sup></label>
+              <label>Bounty Related to: <sup className="text-red-500 font-bold">*</sup></label>
               <Select
                 {...register("bountyType")}
                 onValueChange={(value) => {
@@ -300,19 +322,21 @@ const Page = () => {
               />
             </div>
 
-            {/* <div className="py-2 col-span-12 lg:col-span-10">
-                `<label>Tags : <sup className="text-red-500 font-bold">*</sup></label>
-                <Select 
-                  // options={options}
-                  // name="tags"
-                  // onChange={(selectedOptions: any) => {
-                  //   setValue('tags', selectedOptions.map((option : any) => option.value));
-                  //   console.log("Selected Tags:", selectedOptions);
-                  // }}
-                  // className="w-full"
-                />
-                
-            </div> */}
+            <div className="py-2 col-span-12 lg:col-span-10">
+              <label>Tags: <sup className="text-red-500 font-bold">*</sup></label>
+              <select
+                className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
+                {...register("tags")} // Register the field
+                multiple // Enable multiple selection
+              >
+                {/* Map through tagOptions to generate option elements */}
+                {tagOptions.map((option, index) => (
+                  <option key={index} value={option.value} >
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div> 
 
             <div className="pt-6 space-x-2 flex items-center justify-end">
               <Button
