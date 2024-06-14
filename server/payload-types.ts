@@ -421,46 +421,7 @@ export interface PayloadMigration {
   createdAt: string;
 }
 
-export interface Blog {
-  id: string
-  title: string
-  content: number
-  status: string
-  estimatedPrice: number
-  images: {
-    image: string | Media;
-    id?: string | null;
-  }[];
-  tags: string []
-  user: (string | User)
-  slug?: string | null
-  meta?: {
-    title?: string | null
-    description?: string | null
-    image?: string | Media | null
-  }
-  updatedAt: Date
-  createdAt: Date
-  createBy: string
-  updatedBy: string
-}
+
 declare module 'payload' {
   export interface GeneratedTypes extends Config {}
 }
-
-
-export interface Bounties {
-  id: string;
-  title: string;
-  content?: string;
-  status: string;
-  updatedAt: string;
-  createdAt: string;
-  estimatedPrice: number;
-  bountyType: string ;
-  product_files?: string | null;
-  images?: string | null;
-  user: string;
-  tags: string;
-}
-

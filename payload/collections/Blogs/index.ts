@@ -12,12 +12,13 @@ export const Blogs: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["title", "status"],
   },
+  auth:false,  //either make custom endpoints or use payload fetch method 
  
   access: {
     read: () => true,
-    create: () => true,
-    update: () => true,
-    delete: () => true,
+    create: () => true, //admin only
+    update: () => true, //admin only 
+    delete: () => true, //admin only 
   },
  hooks: {
    beforeChange: [addAuditLogs]

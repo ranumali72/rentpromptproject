@@ -448,6 +448,10 @@ export const Product_Type = [
     {
       label: "Learning",
       value: "learning" as const,
+    },
+    {
+      label: "Development",
+      value: "development" as const,
     }
   ]
 
