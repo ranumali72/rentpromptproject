@@ -1,6 +1,6 @@
-import { RentCard } from "@/components/ui/rentcard";
 import { rentCardData } from "@/constants";
 import { Input } from "@/components/ui/input";
+import RentReel from "@/components/RentReel";
 
 function RentPlace() {
   return (
@@ -186,21 +186,10 @@ function RentPlace() {
         <main className="flex-1">
           <h1 className="text-lg font-bold px-12 py-4">App Category</h1>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 justify-betweens border-t-2 border-indigo-600 py-6 px-6">
-            {rentCardData.map((card, index) => (
-              <RentCard
-                key={index}
-                mainImage={card.mainImage}
-                additionalImages={card.additionalImages}
-                username={card.username}
-                prompt={card.prompt}
-                category={card.category}
-                rating={card.rating}
-                description={card.description}
-                label={card.label}
-                price={card.price}
-                className="inline-block mx-2"
-              />
-            ))}
+          <RentReel
+      href=""
+      query={{ sort: "desc", limit: 4 }}
+      />
           </div>
         </main>
       </div>

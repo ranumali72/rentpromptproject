@@ -11,8 +11,12 @@ export interface Config {
     users: User;
     products: Product;
     media: Media;
+    temp: Temp;
     product_files: ProductFile;
     orders: Order;
+    models: Model;
+    modelLab: ModelLab;
+    rapps: Rapp;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -103,6 +107,218 @@ export interface Media {
     };
   };
 }
+export interface Temp {
+  id: string;
+  modelType: 'text' | 'music' | 'video' | 'image' | '3d';
+  model?: (string | null) | Model;
+  textSettings?:
+    | (
+        | {
+            PromptType: (
+              | {
+                  fixedPrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'fixedPrompt';
+                }
+              | {
+                  variablePrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'variablePrompt';
+                }
+            )[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'positiveprompt';
+          }
+        | {
+            negative: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'negativeprompt';
+          }
+        | {
+            promptinstructions: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'promptinstructions';
+          }
+      )[]
+    | null;
+  imageSettings?:
+    | (
+        | {
+            PromptType: (
+              | {
+                  fixedPrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'fixedPrompt';
+                }
+              | {
+                  variablePrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'variablePrompt';
+                }
+            )[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'positiveprompt';
+          }
+        | {
+            negative: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'negativeprompt';
+          }
+        | {
+            promptinstructions: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'promptinstructions';
+          }
+        | {
+            prompt: 'dp' | 'xyz' | 'abc';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'sampler';
+          }
+      )[]
+    | null;
+  musicSettings?:
+    | (
+        | {
+            PromptType: (
+              | {
+                  fixedPrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'fixedPrompt';
+                }
+              | {
+                  variablePrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'variablePrompt';
+                }
+            )[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'positiveprompt';
+          }
+        | {
+            negative: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'negativeprompt';
+          }
+        | {
+            promptinstructions: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'promptinstructions';
+          }
+      )[]
+    | null;
+  videoSettings?:
+    | (
+        | {
+            PromptType: (
+              | {
+                  fixedPrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'fixedPrompt';
+                }
+              | {
+                  variablePrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'variablePrompt';
+                }
+            )[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'positiveprompt';
+          }
+        | {
+            negative: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'negativeprompt';
+          }
+        | {
+            promptinstructions: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'promptinstructions';
+          }
+      )[]
+    | null;
+  threeDSettings?:
+    | (
+        | {
+            PromptType: (
+              | {
+                  fixedPrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'fixedPrompt';
+                }
+              | {
+                  variablePrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'variablePrompt';
+                }
+            )[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'positiveprompt';
+          }
+        | {
+            negative: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'negativeprompt';
+          }
+        | {
+            promptinstructions: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'promptinstructions';
+          }
+      )[]
+    | null;
+  title: string;
+  description: string;
+  price: number;
+  image: string | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface Model {
+  id: string;
+  name: string;
+  type: 'text' | 'music' | 'video' | 'image' | '3d';
+  url: string;
+  organisation: string;
+  iframe: string;
+  updatedAt: string;
+  createdAt: string;
+}
 export interface Order {
   id: string;
   _isPaid: boolean;
@@ -110,6 +326,220 @@ export interface Order {
   products: (string | Product)[];
   updatedAt: string;
   createdAt: string;
+}
+export interface ModelLab {
+  id: string;
+  title: string;
+  model_type: '3D' | 'gpt' | 'image' | 'music' | 'video';
+  model_url: string;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface Rapp {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  images: {
+    image: string | Media;
+    id?: string | null;
+  }[];
+  modelType: 'text' | 'music' | 'video' | 'image' | '3d';
+  model?: (string | null) | Model;
+  textSettings?:
+    | (
+        | {
+            PromptType: (
+              | {
+                  fixedPrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'fixedPrompt';
+                }
+              | {
+                  variablePrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'variablePrompt';
+                }
+            )[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'positiveprompt';
+          }
+        | {
+            negative: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'negativeprompt';
+          }
+        | {
+            promptinstructions: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'promptinstructions';
+          }
+      )[]
+    | null;
+  imageSettings?:
+    | (
+        | {
+            PromptType: (
+              | {
+                  fixedPrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'fixedPrompt';
+                }
+              | {
+                  variablePrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'variablePrompt';
+                }
+            )[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'positiveprompt';
+          }
+        | {
+            negative: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'negativeprompt';
+          }
+        | {
+            promptinstructions: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'promptinstructions';
+          }
+        | {
+            prompt: 'dp' | 'xyz' | 'abc';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'sampler';
+          }
+      )[]
+    | null;
+  musicSettings?:
+    | (
+        | {
+            PromptType: (
+              | {
+                  fixedPrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'fixedPrompt';
+                }
+              | {
+                  variablePrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'variablePrompt';
+                }
+            )[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'positiveprompt';
+          }
+        | {
+            negative: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'negativeprompt';
+          }
+        | {
+            promptinstructions: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'promptinstructions';
+          }
+      )[]
+    | null;
+  videoSettings?:
+    | (
+        | {
+            PromptType: (
+              | {
+                  fixedPrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'fixedPrompt';
+                }
+              | {
+                  variablePrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'variablePrompt';
+                }
+            )[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'positiveprompt';
+          }
+        | {
+            negative: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'negativeprompt';
+          }
+        | {
+            promptinstructions: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'promptinstructions';
+          }
+      )[]
+    | null;
+  threeDSettings?:
+    | (
+        | {
+            PromptType: (
+              | {
+                  fixedPrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'fixedPrompt';
+                }
+              | {
+                  variablePrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'variablePrompt';
+                }
+            )[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'positiveprompt';
+          }
+        | {
+            negative: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'negativeprompt';
+          }
+        | {
+            promptinstructions: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'promptinstructions';
+          }
+      )[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 export interface PayloadPreference {
   id: string;
