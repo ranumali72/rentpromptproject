@@ -35,6 +35,17 @@ export const Blogs: CollectionConfig = {
       label: "Write your blog content",
       required: true,
     },
+     //field for date
+    {
+      name: 'dateOnly',
+      type: 'date',
+      admin: {
+        date: {
+          pickerAppearance: 'dayOnly',
+          displayFormat: 'd MMM yyy',
+        },
+      },
+    },
     {
       name: "status",
       label: "Blog Status",
@@ -67,6 +78,13 @@ export const Blogs: CollectionConfig = {
        required: false,
        relationTo: "product_files",
        hasMany: false,
+    },
+    //filed for reading time 
+    {
+      name: "time",
+      label: "Mention time required to read",
+      type: "text",
+      required: true,
     },
     {
       name: "images",
