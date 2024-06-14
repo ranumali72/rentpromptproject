@@ -10,6 +10,7 @@ import { motion } from 'framer-motion';
 import { HeroHighlight , Highlight } from '@/components/ui/hero-highlight';
 import { Badge } from "@/components/ui/badge";
 import axios from 'axios';
+import { Blogs } from '@/payload/collections/Blogs';
 
 
 const bgColors = ['bg-custom-bg4', 'bg-custom-bg5', 'bg-custom-bg6', 'bg-custom-bg1', 'bg-custom-bg2', 'bg-custom-bg3'];
@@ -35,6 +36,7 @@ const App = () => {
     };
     fetchBlogs();
   }, []);
+
 
   useEffect(() => {
     if (selectedTags === "All Blogs" || selectedTags === "") {
@@ -65,6 +67,8 @@ const App = () => {
     }
     return null;
   };
+
+  
 
 return (
     <>
@@ -117,8 +121,8 @@ return (
                 <CardBody>
                   <article className={`flex flex-col justify-between border border-white hover:border-violet-500 rounded-2xl md:max-w-xl sm:w-sm ${bgColors[index % bgColors.length]}`}>
                     <CardItem>
-                      <div className="flex flex-wrap px-6 pt-6 justify-between md:space-x-2 sm:justify-between">
-                        <h1 className="text-sm text-indigo-800 font-bold"> Date</h1> 
+                      <div className="flex flex-wrap px-6 pt-4 justify-between md:space-x-2 sm:justify-between">
+                        <h1 className="text-sm text-indigo-800 font-bold"> Date </h1> 
                         <Badge className='bg-indigo-300 rounded-lg'>{blog.tags.join(", ")}</Badge>
                       </div>
                     </CardItem>
@@ -136,7 +140,7 @@ return (
                       </div>
                     </CardItem>
                     <CardItem>
-                      <div className="py-4 text-right px-4">
+                      <div className="py-4 text-right px-6">
                       <p className="text-indigo-900 text-sm font-bold">Reading time: {blog.time} </p>
                       </div>
                     </CardItem>
