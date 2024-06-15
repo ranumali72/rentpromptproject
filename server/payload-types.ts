@@ -17,6 +17,8 @@ export interface Config {
     models: Model;
     modelLab: ModelLab;
     rapps: Rapp;
+    bounties: Bounty;
+    blogs: Blog;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -540,6 +542,63 @@ export interface Rapp {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+export interface Bounty {
+  id: string;
+  title: string;
+  content: string;
+  completionDate: string;
+  status?: ('pending' | 'approved' | 'denied') | null;
+  estimatedPrice?: string | null;
+  bountyType: 'web' | 'mobile' | 'blockchain' | 'ai' | 'ml';
+  product_files?: (string | null) | ProductFile;
+  images?:
+    | {
+        image: string | Media;
+        id?: string | null;
+      }[]
+    | null;
+  user: string | User;
+  tags?:
+    | (
+        | 'ui/ux'
+        | 'frontend'
+        | 'backend'
+        | 'fullstack'
+        | 'design'
+        | 'testing'
+        | 'prompt'
+        | 'assets'
+        | 'bug'
+        | 'chatbot'
+        | 'finetuning'
+      )[]
+    | null;
+  createBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface Blog {
+  id: string;
+  title: string;
+  content: string;
+  dateOnly?: string | null;
+  publishDate: string;
+  status?: ('pending' | 'approved' | 'denied') | null;
+  product_files?: (string | null) | ProductFile;
+  time: string;
+  images?:
+    | {
+        image: string | Media;
+        id?: string | null;
+      }[]
+    | null;
+  user: string | User;
+  tags: ('research' | 'casestudy' | 'learning' | 'development')[];
+  createBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 export interface PayloadPreference {
   id: string;

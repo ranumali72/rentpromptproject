@@ -14,9 +14,7 @@ const nextConfig = {
 			// 	hostname: "digitalhippo-production.up.railway.app",
 			// },
 		],
-	},
-	optimizeFonts: false, // Disable font optimization
-  
+	},	
 };
 
 module.exports = nextConfig

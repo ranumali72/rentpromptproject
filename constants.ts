@@ -147,6 +147,31 @@ export const Product_Type = [
     },
   ]  
 
+  export const Bounty_Type = [
+    {
+      label: 'Web',
+      value: 'web' as const,
+      
+    },
+    {
+      label: 'Mobile',
+      value: 'mobile' as const,
+      
+    },
+    {
+      label: 'Blockchain',
+      value: 'blockchain' as const,
+    },
+    {
+      label: 'AI',
+      value: 'ai' as const,
+    },
+    {
+      label: 'ML',
+      value: 'ml' as const,
+    },
+  ]  
+
   export const PRODUCT_CATEGORIES = [
     {
       label: 'All',
@@ -275,7 +300,6 @@ export const Product_Type = [
   
     }
   ];
-
 
   export const rentCardData = [
     {
@@ -412,3 +436,72 @@ export const Product_Type = [
     },
   ];
   
+  export const BLOG_TAGS = [
+    {
+      label: "Research",
+      value: "research" as const,
+    },
+    {
+      label: "Case Study",
+      value: "casestudy" as const,
+    },
+    {
+      label: "Learning",
+      value: "learning" as const,
+    },
+    {
+      label: "Development",
+      value: "development" as const,
+    }
+  ]
+
+  export const BOUNTY_TAGS = [
+    {
+      label: "UI/UX",
+      value: "ui/ux" as const,
+    },
+    {
+      label: "Frontend",
+      value: "frontend" as const,
+    },
+    {
+      label: "Backend",
+      value: "backend" as const,
+    },
+    {
+      label: "Fullstack",
+      value: "fullstack" as const,
+    },
+    {
+      label: "Design",
+      value: "design" as const,
+    },
+    {
+      label: "Testing",
+      value: "testing" as const,
+    },
+    {
+      label: "Prompt",
+      value: "prompt" as const,
+    },
+    {
+      label: "Assets",
+      value: "assets" as const,
+    },
+    {
+      label: "Bug",
+      value: "bug" as const,
+    },
+    {
+      label: "Chatbot",
+      value: "chatbot" as const,
+    },
+    {
+      label: "Finetuning",
+      value: "finetuning" as const,
+    },
+  ]
+
+
+
+
