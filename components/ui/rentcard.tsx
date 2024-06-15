@@ -225,7 +225,7 @@ const RentListing = ({rentproduct, index, className }: RentListingProps) => {
                   Add to Cart
                 </button>
                 <button className="bg-gradient-to-br from-indigo-600 to-indigo-700 block w-full text-white rounded-md h-10 font-medium text-xs md:text-lg">
-                  <Link href="/rent/rentspace">Try Now</Link>
+                  <Link href={`/rent/${rentproduct.id}`}>Try Now</Link>
                 </button>
               </div>
             </div>

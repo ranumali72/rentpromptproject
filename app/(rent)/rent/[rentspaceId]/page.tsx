@@ -3,9 +3,65 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import ImageSlider from "@/components/ImageSlider";
 import { BadgeCheck, Star, Info, History } from "lucide-react";
+import { getPayloadClient } from "@/server/get-payload";
+import { notFound } from "next/navigation";
+import Link from "next/link";
 
 
-function rentSpace() {
+interface PageProps {
+  params: {
+    rentspaceId: string;
+  };
+}
+
+const BREADCRUMBS = [
+  { id: 1, name: "Home", href: "/" },
+  { id: 2, name: "Rent", href: "/rent" },
+];
+
+
+const Page = async ({ params }: PageProps) => {
+  const { rentspaceId } = params;
+
+  const payload = await getPayloadClient();
+
+  const { docs: rapps } = await payload.find({
+    collection: "rapps",
+    limit: 1,
+    depth: 3,
+    where: {
+      id: {
+        equals: rentspaceId,
+      },
+    },
+  });
+
+  const [rapp] = rapps;
+
+  console.log(rapp.model);
+
+  // if (!rapp) return notFound();
+
+  // const label = PRODUCT_CATEGORIES.find(
+  //   ({ value }) => value === product.category
+  // )?.label;
+
+
+
+  const validUrls = rapp?.images
+    .map(({ image }) => (typeof image === "string" ? image : image.url))
+    .filter(Boolean) as string[];
+
+  const type = rapp.modelType;
+
+  const modelName = typeof rapp.model !== "string" ? rapp.model?.name : "Unknown ID";
+
+  // const user = rapp.user;
+  // const userName = user && typeof user !== 'string' ? user.email.split('@')[0] : 'Unknown User'; // Example of extracting username from email
+  // const userId = user && typeof user !== 'string' ? user.id : undefined;
+
+
+
   return (
     <div className="flex flex-col md:flex-row justify-center gap-10 text-white p-6">
       <div className="w-auto md:w-1/2">
@@ -13,18 +69,18 @@ function rentSpace() {
           <Image
             width="500"
             height="500"
-            src="/img/prompt2.png"
+            src={validUrls[0]}
             alt="App Icon"
             className="w-96 h-60 object-cover rounded mr-3 mb-4"
           />
           <div>
-            <h1 className="text-3xl font-bold">Title</h1>
+            <h1 className="text-3xl font-bold">{rapp.name}</h1>
             <div className="flex flex-row items-center">
-            <BadgeCheck
+            {/* <BadgeCheck
                       aria-hidden="true"
                       className="w-5 mr-1 flex-shrink-0 text-white"
-                    />
-            <p className="text-white">Verified/Unverified</p>
+                    /> */}
+            <p className="text-white">{rapp.modelType}</p>
             </div>
           </div>
         </div>
@@ -64,58 +120,23 @@ function rentSpace() {
           <span className="ml-4 text-zinc-400">1 rating</span>
         </div>
         <p className="text-zinc-400 mb-4">
-          Unique fashion portrait of ARTIST with original collage style, pastel
-          hues, and bold outlines.{" "}
-          <a href="#" className="text-blue-400">
-            ...more
-          </a>
+          {rapp.description}
         </p>
         <p className="text-zinc-400 mb-4">1 hour ago</p>
         <p className="mb-4">Click an example to load it into the app</p>
         <div className="flex overflow-x-scroll space-x-4 mb-4">
-          <Image
+          
+          {validUrls.map((url, i) => (
+            <div key={i}>
+              <Image
             width="500"
             height="500"
-            src="/img/prompt6.png"
+            src={url}
             alt="Example 1"
             className="w-36 h-36 rounded-lg"
           />
-          <Image
-            width="500"
-            height="500"
-            src="/img/prompt6.png"
-            alt="Example 2"
-            className="w-36 h-36 rounded-lg"
-          />
-          <Image
-            width="500"
-            height="500"
-            src="/img/prompt6.png"
-            alt="Example 3"
-            className="w-36 h-36 rounded-lg"
-          />
-          <Image
-            width="500"
-            height="500"
-            src="/img/prompt6.png"
-            alt="Example 4"
-            className="w-36 h-36 rounded-lg"
-          />
-          <Image
-            width="500"
-            height="500"
-            src="/img/prompt6.png"
-            alt="Example 4"
-            className="w-36 h-36 rounded-lg"
-          />
-          <Image
-            width="500"
-            height="500"
-            src="/img/prompt6.png"
-            alt="Example 4"
-            className="w-36 h-36 rounded-lg"
-          />
-          {/* Add more images as needed */}
+            </div>
+          ))}
         </div>
         <div className="bg-indigo-600 p-4 rounded-lg">
           <h2 className="text-xl mb-2">Related prompt</h2>
@@ -129,8 +150,8 @@ function rentSpace() {
             />
             <div>
               <h3 className="text-lg">Artists Fashion Collages</h3>
-              <p className="text-zinc-400">Midjourney</p>
-              <p className="text-zinc-400">$3.99</p>
+              <p className="text-zinc-400">{modelName}</p>
+              <p className="text-zinc-400">{rapp.price}</p>
             </div>
           </div>
         </div>
@@ -169,7 +190,7 @@ function rentSpace() {
             >
               {/* <Image width="500"
                   height="500" src="/img/prompt8.png" alt="play" /> */}
-              Run Now for ₹ 99.9
+              Run Now for ₹ {rapp.price}
             </Button>
           </div>
         </div>
@@ -177,4 +198,4 @@ function rentSpace() {
     </div>
   );
 }
-export default rentSpace;
+export default Page;
