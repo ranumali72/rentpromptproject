@@ -12,9 +12,9 @@ import { Media } from './payload/collections/Media'
 import { ProductFiles } from './payload/collections/ProductFile'
 import { Orders } from './payload/collections/Orders'
 import { Temp } from './payload/collections/Temp'
+import { Rapps } from './payload/collections/Rapps/Rapps'
 import { Bounties } from './payload/collections/Bounties'
 import { Blogs } from './payload/collections/Blogs'
-
 
 dotenv.config({
   path: path.resolve(__dirname, '../.env'),
@@ -23,9 +23,7 @@ dotenv.config({
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
 
-
-  collections: [Users, Products, Media, Temp, ProductFiles, Orders, Models, ModelSpaces, Bounties, Blogs], 
-
+  collections: [Users, Products, Media, Temp, ProductFiles, Orders, Models, ModelSpaces, Bounties, Blogs, Rapps], 
   routes: {
     admin: '/sell',
   },

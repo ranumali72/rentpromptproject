@@ -16,6 +16,7 @@ export interface Config {
     orders: Order;
     models: Model;
     modelLab: ModelLab;
+    rapps: Rapp;
     bounties: Bounty;
     blogs: Blog;
     'payload-preferences': PayloadPreference;
@@ -336,6 +337,211 @@ export interface ModelLab {
   updatedAt: string;
   createdAt: string;
 }
+export interface Rapp {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  images: {
+    image: string | Media;
+    id?: string | null;
+  }[];
+  modelType: 'text' | 'music' | 'video' | 'image' | '3d';
+  model?: (string | null) | Model;
+  textSettings?:
+    | (
+        | {
+            PromptType: (
+              | {
+                  fixedPrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'fixedPrompt';
+                }
+              | {
+                  variablePrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'variablePrompt';
+                }
+            )[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'positiveprompt';
+          }
+        | {
+            negative: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'negativeprompt';
+          }
+        | {
+            promptinstructions: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'promptinstructions';
+          }
+      )[]
+    | null;
+  imageSettings?:
+    | (
+        | {
+            PromptType: (
+              | {
+                  fixedPrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'fixedPrompt';
+                }
+              | {
+                  variablePrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'variablePrompt';
+                }
+            )[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'positiveprompt';
+          }
+        | {
+            negative: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'negativeprompt';
+          }
+        | {
+            promptinstructions: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'promptinstructions';
+          }
+        | {
+            prompt: 'dp' | 'xyz' | 'abc';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'sampler';
+          }
+      )[]
+    | null;
+  musicSettings?:
+    | (
+        | {
+            PromptType: (
+              | {
+                  fixedPrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'fixedPrompt';
+                }
+              | {
+                  variablePrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'variablePrompt';
+                }
+            )[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'positiveprompt';
+          }
+        | {
+            negative: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'negativeprompt';
+          }
+        | {
+            promptinstructions: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'promptinstructions';
+          }
+      )[]
+    | null;
+  videoSettings?:
+    | (
+        | {
+            PromptType: (
+              | {
+                  fixedPrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'fixedPrompt';
+                }
+              | {
+                  variablePrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'variablePrompt';
+                }
+            )[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'positiveprompt';
+          }
+        | {
+            negative: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'negativeprompt';
+          }
+        | {
+            promptinstructions: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'promptinstructions';
+          }
+      )[]
+    | null;
+  threeDSettings?:
+    | (
+        | {
+            PromptType: (
+              | {
+                  fixedPrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'fixedPrompt';
+                }
+              | {
+                  variablePrompt: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'variablePrompt';
+                }
+            )[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'positiveprompt';
+          }
+        | {
+            negative: {
+              [k: string]: unknown;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'negativeprompt';
+          }
+        | {
+            promptinstructions: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'promptinstructions';
+          }
+      )[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 export interface Bounty {
   id: string;
   title: string;

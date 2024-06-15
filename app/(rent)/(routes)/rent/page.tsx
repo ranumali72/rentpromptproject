@@ -3,8 +3,14 @@ import { Vortex } from "@/components/ui/vortex"
 import DropdownCategory from "@/components/ui/dropdownCategory"
 import FilterSearch from "@/components/ui/filterSearch";
 import { rentCardData } from "@/constants";
-import { RentCard } from "@/components/ui/rentcard";
+import RentListing from "@/components/ui/rentcard";
 import Link from "next/link";
+import { getPayloadClient } from "@/server/get-payload";
+import { trpc } from "@/trpc/client";
+import { Rapp } from "@/server/payload-types";
+import { TQueryValidator } from "@/lib/validators/query-validator";
+import RentReel from "@/components/RentReel";
+
 
 const categories = [
   { id: 0, name: 'Image Generation', url: '#' },
@@ -13,7 +19,9 @@ const categories = [
   { id: 3, name: '3D Generation', url: '#' },
 ];
 
+
 const RentPage = () => {
+
   return (
     <div>
       <div className="w-[calc(100%)] mx-auto rounded-md  h-[20rem] overflow-hidden">
@@ -43,21 +51,10 @@ const RentPage = () => {
       </h1>
       <div className="px-24">
       <div className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-indigo-600 py-6">
-      {rentCardData.map((card, index) => (
-        <RentCard
-          key={index}
-          mainImage={card.mainImage}
-          additionalImages={card.additionalImages}
-          username={card.username}
-          prompt={card.prompt}
-          category={card.category}
-          rating={card.rating}
-          description={card.description}
-          label={card.label}
-          price={card.price}
-          className="inline-block w-72 mx-2"
-        />
-      ))}
+      <RentReel
+      href=""
+      query={{ sort: "desc", limit: 4 }}
+      />
     </div>
       </div>
       </div>
@@ -67,26 +64,15 @@ const RentPage = () => {
       </h1>
       <div className="px-24">
       <div className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-indigo-600 py-6">
-      {rentCardData.map((card, index) => (
-        <RentCard
-          key={index}
-          mainImage={card.mainImage}
-          additionalImages={card.additionalImages}
-          username={card.username}
-          prompt={card.prompt}
-          category={card.category}
-          rating={card.rating}
-          description={card.description}
-          label={card.label}
-          price={card.price}
-          className="inline-block w-72 mx-2"
-        />
-      ))}
+      <RentReel
+      href=""
+      query={{ sort: "desc", limit: 4 }}
+      />
     </div>
       </div>
       </div>
     </div>
   );
-}
+};
 
 export default RentPage
