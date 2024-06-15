@@ -133,7 +133,7 @@ const Page = async ({ params }: PageProps) => {
                   <div className="flex items-center">
                     <div className="rounded-full w-12 h-12">
                       <Image
-                        className="h-auto w-12 h-12 rounded-full"
+                        className="h-auto w-12 rounded-full"
                         src={userIcon}
                         alt={""}
                       />
