@@ -19,6 +19,8 @@ export interface Config {
     bounties: Bounty;
     blogs: Blog;
     rapps: Rapp;
+    purchases: Purchase;
+    prices: Price;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -603,6 +605,40 @@ export interface Rapp {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+export interface Purchase {
+  id: string;
+  purchaseType?: ('bounty' | 'assets' | 'hire' | 'rapp') | null;
+  products?:
+    | {
+        product: string | Product;
+        quantity?: number | null;
+        coinsUsed?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  bountiesPurchased?:
+    | {
+        bounty: string | Bounty;
+        quantity?: number | null;
+        coinsUsed?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface Price {
+  id: string;
+  packageName: string;
+  numberOfCoins: number;
+  isTopUp: boolean;
+  rate: number;
+  tax: number;
+  discount: number;
+  active: boolean;
+  updatedAt: string;
+  createdAt: string;
 }
 export interface PayloadPreference {
   id: string;

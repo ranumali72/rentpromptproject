@@ -16,6 +16,7 @@ import { Bounties } from './payload/collections/Bounties'
 import { Users } from './payload/collections/Users'
 import { Blogs } from './payload/collections/Blogs'
 import { Purchases } from './payload/collections/Purchases'
+import { Prices } from './payload/collections/Prices'
 
 
 
@@ -26,7 +27,7 @@ dotenv.config({
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
 
-  collections: [Users, Products, Media, Temp, ProductFiles, Orders, Models, ModelSpaces, Bounties, Blogs, Rapps, Purchases], 
+  collections: [Users, Products, Media, Temp, ProductFiles, Orders, Models, ModelSpaces, Bounties, Blogs, Rapps, Purchases, Prices], 
   routes: {
     admin: '/sell',
   },
