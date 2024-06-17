@@ -16,7 +16,7 @@ const blogs = [
     title: "The future of AI and its Impact on jobs",
     description:
       "The future of AI holds the potential for even greater integration into daily life, with advancements in NLPs.",
-    image: "/img/course1.jpg",
+    image: "/img/TechEvents2.jpeg",
     tag1: "technology",
     tag2: "AI",
     authorAvatar: "/img/author.png",
