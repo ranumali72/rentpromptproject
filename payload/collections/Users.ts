@@ -1,5 +1,6 @@
 //import { PrimaryActionEmailHtml } from '../components/emails/PrimaryActionEmail'
-import { Access, CollectionConfig } from 'payload/types'
+import { CollectionConfig } from 'payload/types'
+import type { Access } from 'payload/config'
 
 const adminsAndUser: Access = ({ req: { user } }) => {
   if (user.role === 'admin') return true
@@ -10,6 +11,8 @@ const adminsAndUser: Access = ({ req: { user } }) => {
     },
   }
 }
+
+export const anyone: Access = () => true
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -26,22 +29,22 @@ export const Users: CollectionConfig = {
 //     },
 //   },
   access: {
-    read: adminsAndUser,
-    create: () => true,
+    read: anyone,
+    create: adminsAndUser,
     update: ({ req }) => req.user.role === 'admin',
     delete: ({ req }) => req.user.role === 'admin',
   },
-  admin: {
-    hidden: ({ user }) => user.role !== 'admin',
-    defaultColumns: ['id'],
-  },
+  // admin: {
+  //   hidden: ({ user }) => user.role !== 'admin',
+  //   defaultColumns: ['id'],
+  // },
   fields: [
     {
       name: 'products',
       label: 'Products',
-      admin: {
-        condition: () => false,
-      },
+    //   admin: {
+    //     condition: () => false,
+    //   },
       type: 'relationship',
       relationTo: 'products',
       hasMany: true,
@@ -67,5 +70,60 @@ export const Users: CollectionConfig = {
         { label: 'User', value: 'user' },
       ],
     },
+    {
+      name: 'bounties',
+      label: 'Bounties',
+    //   admin: {
+    //     condition: () => false,
+    //   },
+      type: 'relationship',
+      relationTo: 'bounties',
+      hasMany: true,
+    },
+
+    {
+      name: "coinBalance",
+      type: "number",
+      label: "Coins Balance",
+      defaultValue: 0,
+      // access: {
+      //   read: true,
+      //   create: true,
+      // },
+      admin: {
+        readOnly: true
+      }
+    },
+
+    // {
+    //   name: 'purchases',
+    //   label: 'Purchases',
+    //   type: 'relationship',
+    //   relationTo: 'purchases',
+    //   hasMany: true,
+    //   // hooks: {
+    //   //   beforeChange: [resolveDuplicatePurchases],
+    //   // },
+    // },
+
+    {
+      name: 'createBy',
+      label: 'Created By',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+        readOnly: true
+      },
+    },
+    {
+      name: 'updatedBy',
+      label: 'Updated By',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+        readOnly: true
+      },
+    },
+    
   ],
 }
