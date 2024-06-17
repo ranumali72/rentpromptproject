@@ -69,7 +69,7 @@ const Pricing = () => {
    //----------------- Fetching Logged in User -----------------
  useEffect(() => {
   fetch(
-    "https://3000-idx-rent-prompts-app-mohit-1717785869881.cluster-qpa6grkipzc64wfjrbr3hsdma2.cloudworkstations.dev/api/users/me"
+    "http://localhost:3000/api/users/me"
   )
     .then((res) => res.json())
     .then((data) => {
