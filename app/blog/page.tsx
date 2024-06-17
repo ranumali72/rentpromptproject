@@ -37,7 +37,6 @@ const App = () => {
     fetchBlogs();
   }, []);
 
-
   useEffect(() => {
     if (selectedTags === "All Blogs" || selectedTags === "") {
       setFilteredBlogs(blogs);
@@ -67,8 +66,6 @@ const App = () => {
     }
     return null;
   };
-
-  
 
 return (
     <>
@@ -122,16 +119,16 @@ return (
                   <article className={`flex flex-col justify-between border border-white hover:border-violet-500 rounded-2xl md:max-w-xl sm:w-sm ${bgColors[index % bgColors.length]}`}>
                     <CardItem>
                       <div className="flex flex-wrap px-6 pt-4 justify-between md:space-x-2 sm:justify-between">
-                        <h1 className="text-sm text-indigo-800 font-bold"> Date </h1> 
-                        <Badge className='bg-indigo-300 rounded-lg'>{blog.tags.join(", ")}</Badge>
+                        <h1 className="text-sm text-indigo-800 font-bold">  {new Date(blog.publishDate).toLocaleDateString()}</h1> 
+                        <Badge className='bg-indigo-300 rounded-lg'>{blog.tags} </Badge>
                       </div>
                     </CardItem>
                     <CardItem>
-                      <div className="justify-center aspect-h-10 overflow-hidden xl:aspect-h-10 relative rounded-lg w-full h-44
-                        p-4 px-6">
-                        {/* <Image src={blog.images} alt="" className="rounded-lg w-full h-44 px-8 pt-4" />    */}
+                        <div className="justify-center aspect-h-10 overflow-hidden xl:aspect-h-10 relative rounded-lg w-full h-44
+                        p-4 px-6 sm:justify-center">
+                        {/* ----- <Image src={blog.images} alt="" className="rounded-lg w-full h-44 px-8 pt-4" />   ---------- */}
                         {blog.images && blog.images.length > 0 && renderImage(blog.images[0].image)}
-                       </div> 
+                       </div>   
                     </CardItem>
                     <CardItem>
                       <div className="px-6 mt-4">
@@ -154,7 +151,7 @@ return (
                         </div>
                       </div>
                     </CardItem>
-                    -----------------------*/}
+                    ------------------------------------------------------------------------------*/}
                   </article>
                 </CardBody>
               </CardContainer>

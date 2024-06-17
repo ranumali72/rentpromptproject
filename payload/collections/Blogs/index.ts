@@ -5,6 +5,11 @@ import { CollectionConfig } from "payload/types";
  import { addAuditLogs } from "./hooks/auditlog";
  import { BLOG_TAGS } from "../../../constants";
 import update from "payload/dist/collections/operations/update";
+import { slateEditor } from '@payloadcms/richtext-slate';
+import type { Access } from "payload/types";
+
+
+export const anyone: Access = () => true
 
 export const Blogs: CollectionConfig = {
   slug: "blogs",
@@ -12,14 +17,15 @@ export const Blogs: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["title", "status"],
   },
-  auth:false,  //either make custom endpoints or use payload fetch method 
- 
+ auth:false,  //either make custom endpoints or use payload fetch method 
+
   access: {
     read: () => true,
     create: () => true, //admin only
     update: () => true, //admin only 
     delete: () => true, //admin only 
   },
+
  hooks: {
    beforeChange: [addAuditLogs]
  },
@@ -140,6 +146,26 @@ export const Blogs: CollectionConfig = {
         readOnly: true,
       },
     },
+    //new field (editor)
+    {
+      name:"blog",
+      type: 'richText',
+      // Pass the Slate editor here and configure it accordingly
+      editor: slateEditor({
+        // admin: {
+        //   elements: [
+        //     // customize elements allowed in Slate editor here
+        //   ],
+        //   leaves: [
+        //     // customize leaves allowed in Slate editor here
+        //   ]
+        // }
+      })
+    },
   ],
   timestamps: true,
 };
+
+function checkRole(arg0: string[], user: any): boolean | Promise<boolean> {
+  throw new Error("Function not implemented.");
+}

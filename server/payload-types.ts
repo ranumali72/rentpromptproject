@@ -380,6 +380,7 @@ export interface ModelLab {
   createdAt: string;
 }
 export interface Blog {
+  publishDate: string | number | Date;
   id: string;
   title: string;
   content: string;
@@ -394,9 +395,14 @@ export interface Blog {
       }[]
     | null;
   user: string | User;
-  tags: ('research' | 'casestudy' | 'learning' | 'development')[];
+  tags: ('research' | 'casestudy' | 'learning' | 'career' | string)[];
   createBy?: string | null;
   updatedBy?: string | null;
+  blog?:
+    | {
+        [k: string]: unknown;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
