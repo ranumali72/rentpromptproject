@@ -6,6 +6,8 @@ import { BadgeCheck, Star, Info, History } from "lucide-react";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { ResolvedAppLinks } from "next/dist/lib/metadata/types/extra-types";
+import { useLivePreview } from '@payloadcms/live-preview-react';
 
 
 interface PageProps {
@@ -45,7 +47,6 @@ const Page = async ({ params }: PageProps) => {
   // const label = PRODUCT_CATEGORIES.find(
   //   ({ value }) => value === product.category
   // )?.label;
-
 
 
   const validUrls = rapp?.images
