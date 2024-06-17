@@ -6,6 +6,7 @@ import creatorImage3 from "@/media/1701021878894k_w_800x800.webp";
 import creatorImage4 from "@/media/1679767480761_w_1000x1000-400x300.webp";
 import creatorImage5 from "@/media/1701021840923q_w_800x800.webp";
 import { AnimatedTooltip } from "./ui/animated-tooltip";
+import { useState } from "react";
 
 const people = [
   {
@@ -49,9 +50,32 @@ const people = [
 interface BountyCardProps {
   bounty: any;
   index: number;
+  user: string;
 }
 
-const BountyCard: React.FC<BountyCardProps> = ({ bounty, index }) => {
+const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user }) => {
+  const [isApplied, setIsApplied] = useState<boolean>(false);
+
+  const registerUser = async() => {
+    setIsApplied(true)
+    // try {
+    //   const req = await fetch('https://3000-idx-rent-prompts-app-mohit-1717785869881.cluster-qpa6grkipzc64wfjrbr3hsdma2.cloudworkstations.dev/api/bounties/bounty.id', {
+    //     method: "PATCH", 
+    //     credentials: "include",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //     },
+    //     body: JSON.stringify({
+    //       user: user,
+    //     }),
+    //   })
+    //   const data = await req.json()
+    // } catch (err) {
+    //   console.log(err)
+    // }
+  }
+
+
   return (
     <div>
 
@@ -91,9 +115,12 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index }) => {
                 </li>
               </ul>
               
-              <p className=" bg-indigo-900 px-2 py-1 rounded-full text-sm">
-                {bounty.status}
-              </p>
+              <button onClick={registerUser}
+              className=" bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
+                {
+                  isApplied ? "Applied" : "Apply"
+                }
+              </button>
             </div>
           </div>
 

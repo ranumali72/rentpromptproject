@@ -17,6 +17,7 @@ import axios from "axios";
 import BountyCard from "@/components/BountyCard";
 import SearchBar from "@/components/ui/searchbar";
 import { toast } from 'sonner'
+import { SubmitHandler } from "react-hook-form";
 
 interface Bounty {
   estimatedPrice: string;
@@ -40,13 +41,15 @@ const Page = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [user, setUser] = useState("");
+  const [userId, setUserId] = useState("");
   const [rupees, setRupees] = useState("");
+  const [myBounties, setMyBounties] = useState<Bounty[]>([]);
+  const [filteredBounties, setFilteredBounties] = useState<Bounty[]>([]);
 
-  // const [bounties, setBounties]
 
   const { register, handleSubmit, setValue, reset, formState } = useForm();
 
-
+// ------------------ Fetching the bounty data --------------------------
   useEffect(() => {
     fetch(
       "http://localhost:3000/api/bounties"
@@ -56,6 +59,7 @@ const Page = () => {
         if (!data) {
           setLoading(false);
         } else {
+          console.log("bounties:", data)
           const approvedCards = data.docs.filter(
             (card: any) => card.status === "approved"
           );
@@ -67,7 +71,6 @@ const Page = () => {
 
 
  //----------------- Fetching Logged in User -----------------
-
  useEffect(() => {
   fetch(
     "http://localhost:3000/api/users/me"
@@ -78,19 +81,31 @@ const Page = () => {
         setLoading(false);
       } else {
         console.log(data)
-        setUser(data?.user?.id)
+        setUser(data?.user)
+        setUserId(data?.user?.id);
+        setMyBounties(data?.user?.bounties || []);
       }
     });
 }, []);
 
 
 //  ---------------------- Form Submit -----------------------------
+type FormData = {
+  // Define the properties of your formData object here
+  [key: string]: any;
+};
 
-  const onSubmit = async (formData: any) => {
-    console.log("data:", formData)
+type User = {
+  id: string;
+  coinBalance: number;
+  // Add other properties of the user object as needed
+};
+const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
 
-    formData.user = user;
-
+    formData.user = userId;
+    console.log("images:", formData.images)
+    console.log("formDAta: ", formData)
+    
     try {
       const req = await fetch('http://localhost:3000/api/bounties', {
         method: "POST",
@@ -106,7 +121,7 @@ const Page = () => {
           bountyType: formData.bountyType,
           user: formData.user,
           // product_files: formData.product_files,
-          images: formData.images.files,
+          // images: formData.images,
           tags: formData.tags,
         }),
       })
@@ -120,51 +135,58 @@ const Page = () => {
       console.log(err)
       toast.error('Bounty Creation Failed, Please try again')
     }
+
+    
   };
 
-  const handleInputChange = (event:any) => {
-    const value = event.target.value;
-    setRupees(value);
-  };
+  const handleValueChange = (value:string) => {
+    setBountyStatus(value)
+    if (value === 'open') {
+      setFilteredBounties(myBounties);
+      console.log("my bounties:", myBounties)
+    } else {
+      setFilteredBounties(data)
+    }
+  }
 
-  const handleSearch = (query: string) => {
-    setSearchQuery(query.toLowerCase());
-  };
+  useEffect(() => {
+    const filtered = (bountyStatus === 'open') ? myBounties : data
+      .filter((bounty) => {
+        if (
+          selectedCategory !== "all" &&
+          !bounty?.title.toLowerCase().includes(selectedCategory.toLowerCase())
+        ) {
+          return false;
+        }
+        if (
+          bountyStatus !== "all" &&
+          bountyStatus &&
+          bounty.status !== bountyStatus
+        ) {
+          return false;
+        }
+        if (searchQuery && !bounty.title.toLowerCase().includes(searchQuery)) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === "reward") {
+          return (
+            parseFloat(b.estimatedPrice.replace("$", "")) -
+            parseFloat(a.estimatedPrice.replace("$", ""))
+          );
+        }
+        if (sortBy === "posting_date") {
+          const dateA = new Date(a.createdAt);
+          const dateB = new Date(b.createdAt);
+          return dateA.getTime() - dateB.getTime();
+        }
+        return 0;
+      });
 
-  const filteredBounties = data
-    .filter((bounty) => {
-      if (
-        selectedCategory !== "all" &&
-        !bounty?.title.toLowerCase().includes(selectedCategory.toLowerCase())
-      ) {
-        return false;
-      }
-      if (
-        bountyStatus !== "all" &&
-        bountyStatus &&
-        bounty.status !== bountyStatus
-      ) {
-        return false;
-      }
-      if (searchQuery && !bounty.title.toLowerCase().includes(searchQuery)) {
-        return false;
-      }
-      return true;
-    })
-    .sort((a, b) => {
-      if (sortBy === "reward") {
-        return (
-          parseFloat(b.estimatedPrice.replace("$", "")) -
-          parseFloat(a.estimatedPrice.replace("$", ""))
-        );
-      }
-      if (sortBy === "posting_date") {
-        const dateA = new Date(a.createdAt);
-        const dateB = new Date(b.createdAt);
-        return dateA.getTime() - dateB.getTime();
-      }
-      return 0;
-    });
+    setFilteredBounties(filtered);
+  }, [data, selectedCategory, bountyStatus, searchQuery, sortBy]);
 
     const tagOptions = [
       { value: "ui/ux", label: "UI/UX" },
@@ -180,9 +202,20 @@ const Page = () => {
       { value: "finetuning", label: "Finetuning" },
     ];
 
+    const handleInputChange = (event:any) => {
+      const value = event.target.value;
+      setRupees(value);
+    };
+  
+    const handleSearch = (query: string) => {
+      setSearchQuery(query.toLowerCase());
+    };
 
   return (
     <div>
+
+      {/* ---------------------- Hero Section ---------------------------- */}
+
       <div className="w-11/12 mx-auto py-10 md:py-20 md:pt-28 rounded-md overflow-hidden flex flex-col items-center justify-center">
         <BackgroundBeams className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
         <h2 className="text-white text-4xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
@@ -202,7 +235,7 @@ const Page = () => {
             onClick={() => 
               {
                 user ? setIsModalOpen(true)
-                : alert("Please login to create a bounty")
+                : toast.error("Please login to create a bounty")
               }
             }
           >
@@ -218,9 +251,6 @@ const Page = () => {
           </a>
         </div>
       </div>
-
-
-
 
       {/*------------------------ Space Modal----------------------------- */}
 
@@ -345,7 +375,7 @@ const Page = () => {
               >
                 Cancel
               </Button>
-              <Button type="submit">Continue</Button>
+              <Button type="submit">Create</Button>
             </div>
           </form>
         </div>
@@ -353,6 +383,7 @@ const Page = () => {
   
 
       {/* ---------------------Search Bar and Filters ----------------*/}
+
       <div className="px-4 md:px-0 md:w-9/12 mx-auto py-10 md:py-20">
         <div className="flex flex-col md:flex-row items-center pb-5 justify-between gap-3 md:gap-8 w-full">
           <div className="w-full md:w-[50%] md:-mt-6">
@@ -393,20 +424,13 @@ const Page = () => {
               </div>
 
               <div className="py-2 col-span-12 lg:col-span-10">
-                <Select onValueChange={(value) => setBountyStatus(value)}>
+                <Select onValueChange={handleValueChange}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Status" />
+                    <SelectValue placeholder="Show" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Bounties</SelectItem>
-                    <SelectItem value="Open">Open Bounties</SelectItem>
-                    <SelectItem value="Progress">
-                      In Progress Bounties
-                    </SelectItem>
-                    <SelectItem value="Completed">
-                      Completed Bounties
-                    </SelectItem>
-                    <SelectItem value="Canceled">Canceled Bounties</SelectItem>
+                    <SelectItem value="open">My Bounties</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -417,23 +441,32 @@ const Page = () => {
         <div className="grid gap-5 mt-5">
           {loading ? (
             <p className="text-white text-center">Loading...</p>
+          ) : filteredBounties.length === 0 ? (
+            <p className="text-white text-center">No bounties present</p>
           ) : (
             filteredBounties.map((bounty, index) => (
-              <BountyCard key={index} bounty={bounty} index={index} />
+              <BountyCard key={index} bounty={bounty} index={index} user={user} />
             ))
           )}
         </div>
 
         <div className="pt-12 text-lg flex justify-center">
-          <a
-            className="hover:text-indigo-500  flex justify-center items-center gap-1 w-fit"
-            href="#"
-          >
-            <p>Read More</p>
-            <div>
-              <ChevronDown />
-            </div>
-          </a>
+          {
+            filteredBounties.length > 5 
+            ? ( 
+            <a
+              className="hover:text-indigo-500  flex justify-center items-center gap-1 w-fit"
+              href="#"
+            >
+              <p>Read More</p>
+              <div>
+                <ChevronDown />
+              </div>
+            </a>
+            )
+            : (<p></p>)
+          }
+         
         </div>
       </div>
     </div>
