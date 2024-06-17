@@ -15,27 +15,36 @@ import { Blogs } from '@/payload/collections/Blogs';
 
 const bgColors = ['bg-custom-bg4', 'bg-custom-bg5', 'bg-custom-bg6', 'bg-custom-bg1', 'bg-custom-bg2', 'bg-custom-bg3'];
 
-const App = () => {
+const App = async () => {
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filteredBlogs, setFilteredBlogs] = useState<Blog[]>([]);
   const [selectedTags, setSelectedTags] = useState<string>("");
 
-  useEffect(() => {
-    const fetchBlogs = async () => {
-      try {
-        const response = await axios.get('http://localhost:3000/api/blogs');
-        setBlogs(response.data.docs);
-        setFilteredBlogs(response.data.docs);
-        setLoading(false);
-      } catch (err) {
-       // setError(err.message);
-        setLoading(false);
-      }
-    };
-    fetchBlogs();
-  }, []);
+  // useEffect(() => {
+  //   const fetchBlogs = async () => {
+  //     try {
+  //       const response = await axios.get('http://localhost:3000/api/blogs');
+  //       setBlogs(response.data.docs);
+  //       setFilteredBlogs(response.data.docs);
+  //       setLoading(false);
+  //     } catch (err) {
+  //      // setError(err.message);
+  //       setLoading(false);
+  //     }
+  //   };
+  //   fetchBlogs();
+  // }, []);
+
+  const response = await fetch('http://localhost:3000/api/blogs', {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*'
+    },
+    credentials: 'include',
+  });
 
   useEffect(() => {
     if (selectedTags === "All Blogs" || selectedTags === "") {
