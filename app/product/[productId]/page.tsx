@@ -68,9 +68,7 @@ const Page = async ({ params }: PageProps) => {
   });
 
   const [product] = products;
-console.log('====================================');
-console.log("product listing user",product.user);
-console.log('====================================');
+
   if (!product) return notFound();
 
   const label = PRODUCT_CATEGORIES.find(
@@ -82,6 +80,10 @@ console.log('====================================');
     .filter(Boolean) as string[];
 
   const type = product.product_type;
+
+  const user = product.user;
+  const userName = user && typeof user !== 'string' ? user.email.split('@')[0] : 'Unknown User'; // Example of extracting username from email
+  const userId = user && typeof user !== 'string' ? user.id : undefined;
 
   return (
     <MaxWidthWrapper>
@@ -131,14 +133,14 @@ console.log('====================================');
                   <div className="flex items-center">
                     <div className="rounded-full w-12 h-12">
                       <Image
-                        className="h-auto w-12 h-12 rounded-full"
+                        className="h-auto w-12 rounded-full"
                         src={userIcon}
                         alt={""}
                       />
                     </div>
-                    <a className="text-white ml-2 text-xl" href="/users">
-                      RentPrompts_User
-                    </a>
+                    <Link className="text-white ml-2 text-xl" href={`/users/${userId}`}>
+                      {userName}
+                    </Link>
                   </div>
                   <div className="flex items-center">
                     <Check
@@ -204,17 +206,17 @@ console.log('====================================');
         subtitle={`Browse similar products just like '${product.name}'`}
       />
 
-      <div className="bg-background pt-4 mb-24">
+      {/* <div className="bg-background pt-4 mb-24">
         <div className="lg:p-14 p-4 md:flex gap-3 lg:gap-7 lg:mx-16 shadow-input rounded-xl mt-8 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
           <div className="w-auto">
-            {/* Product images */}
+            
             <div className="rounded-lg">
               <ImageSliderRent urls={validUrls} label={label} />
             </div>
 
-            <div className="border-x border-b border-muted">
+            <div className="border-x border-b border-muted"> */}
               {/* Product Details */}
-              <div className="px-4 pt-1">
+              {/* <div className="px-4 pt-1">
                 <div className="mt-4">
                   <h1 className="top-2 right-4 text-3xl font-bold tracking-tight sm:text-4xl text-gray-50">
                     {product.name}
@@ -233,13 +235,7 @@ console.log('====================================');
                       </div>
                     );
                   })}
-                  {/* <div className="flex flex-col border-r border-white pr-6">
-                    <div className="flex items-center gap-1">
-                      <div className="">5.0</div>
-                      <Star className="w-4 h-4 fill-white" />
-                    </div>
-                    <div>1 reviews</div>
-                  </div> */}
+                
                 </div>
 
                 <div className="flex mt-4 justify-between">
@@ -271,13 +267,13 @@ console.log('====================================');
                     </p>
                   </div>
                 </section>
-              </div>
+              </div> */}
 
               {/* Divider */}
-              <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-8 h-[1px] w-full" />
+              {/* <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-8 h-[1px] w-full" /> */}
 
               {/* Product Examples */}
-              <div className="flex flex-col gap-4">
+              {/* <div className="flex flex-col gap-4">
                 <div className="">Examples</div>
                 <ScrollArea className="w-[550px]">
                   <div className="flex gap-4">
@@ -351,7 +347,7 @@ console.log('====================================');
                 <Play className="fill-black text-black" />
               </button>
             </div>
-          </div>
+          </div> */}
 
           {/* <ScrollArea className="h-[828px]">
             <div className="flex flex-col w-auto gap-4">
@@ -371,8 +367,8 @@ console.log('====================================');
             </div>
             <ScrollBar orientation="vertical" />
           </ScrollArea> */}
-        </div>
-      </div>
+        {/* </div>
+      </div> */}
     </MaxWidthWrapper>
   );
 };

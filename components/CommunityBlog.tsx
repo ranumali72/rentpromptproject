@@ -16,7 +16,7 @@ const blogs = [
     title: "The future of AI and its Impact on jobs",
     description:
       "The future of AI holds the potential for even greater integration into daily life, with advancements in NLPs.",
-    image: "/img/course1.jpg",
+    image: "/img/TechEvents2.jpeg",
     tag1: "technology",
     tag2: "AI",
     authorAvatar: "/img/author.png",
@@ -74,7 +74,7 @@ const CommunityBlog = () => {
                 <CardBody>
                   <div className="relative border overflow-hidden rounded-2xl border-muted-foreground transition duration-200 group shadow-xl shadow-indigo-900 hover:shadow-black-300">
                     <CardItem>
-                      <div className="px-8 py-2 mt-2 aspect-h-8 overflow-hidden xl:aspect-w-16 xl:aspect-h-8 relative">
+                      <div className="px-8 py-2 mt-4 aspect-h-8 overflow-hidden xl:aspect-w-16 xl:aspect-h-8 relative">
                         <Image
                           src={blogContent.image}
                           alt=""

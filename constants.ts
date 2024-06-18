@@ -147,6 +147,31 @@ export const Product_Type = [
     },
   ]  
 
+  export const Bounty_Type = [
+    {
+      label: 'Web',
+      value: 'web' as const,
+      
+    },
+    {
+      label: 'Mobile',
+      value: 'mobile' as const,
+      
+    },
+    {
+      label: 'Blockchain',
+      value: 'blockchain' as const,
+    },
+    {
+      label: 'AI',
+      value: 'ai' as const,
+    },
+    {
+      label: 'ML',
+      value: 'ml' as const,
+    },
+  ]  
+
   export const PRODUCT_CATEGORIES = [
     {
       label: 'All',
@@ -212,3 +237,271 @@ export const Product_Type = [
       ],
     },
   ]  
+
+  export const homeImages = [
+    {
+      img: "/img/prompt1.png",
+      prompt:
+        "Cube cutout of an isometric living room, isometric 3d render, pastel colors, soft lighting, high detail behance, ray tracing.",
+    },
+    {
+      img: "/img/prompt2.png",
+      prompt:
+        "a hysteric news reporter, with exaggerated features and a flurry of wild gestures,Their eyes widen comically, comic style.",
+    },
+    {
+      img: "/img/prompt3.png",
+      prompt:
+        "ultra futuristic minimal design bike Designed by 8k resolution,hyper realistic, detailed render, extremely complex and advanced chassis, natural dirt and debris detail, Teenage Engineering, Stunning details.",
+    },
+    {
+      img: "/img/prompt4.png",
+      prompt:
+        "A smile arctic fox, illustrate by duncan beedie children book illustration, simple, cute, full colour, minimalist, detailed, vector illustration.",
+    },
+    {
+      img: "/img/prompt5.png",
+      prompt:
+        "A father and son raccoon playing baseball while celebrating fathers day, life-like.",
+    },
+    {
+      img: "/img/prompt6.png",
+      prompt:
+        "An imaginative illustration of a software developer exploring a new language. The illustration is vibrant and dynamic, with bold colors and clean lines. The developer is shown with a determined expression.",
+    },
+    {
+      img: "/img/prompt7.png",
+      prompt:
+        "A 45 year old masculine man with trim beard in futuristic long coat shoots a sleek laser gun at a flying black patrol bot with robotic tentacles inside space port, realistic, futuristic, sci-fi.",
+    },
+    {
+      img: "/img/prompt8.png",
+      prompt:
+        "1 woman, beautiful, 25 years old, short hair, standing in the rain, studio ghibli style illustration, wide angle.",
+    },
+    {
+      img: "/img/prompt9.png",
+      prompt:
+        "A small hedgehog holding a piece of watermelon with its tiny paws, taking little bites, eyes closed in delight, cute ink sketch style illustration.",
+    },
+    {
+      img: "/img/prompt10.png",
+      prompt:
+        "White purple Dragon Cat with wings the wizard, fantasy, anime 90 style, Profile, Steamer Logo.",
+    },
+    {
+      img: "/img/prompt11.png",
+      prompt:
+        "colorful blue and purple background with An AI robot making connections with photos.",
+    },
+    {
+      img: "/img/prompt12.png",
+      prompt: "Indian man blogging and gaming with a background of software architecture in the style of a cartoon.",
+  
+    }
+  ];
+
+  export const rentCardData = [
+    {
+      mainImage: "/img/prompt1.png",
+      label: "Prompt 1",
+      price: "$1299",
+      category: "Category",
+      rating: "4.5",
+      additionalImages: ["/img/1.png", "/img/2.png", "/img/3.png"],
+      username: "User 1",
+      prompt: "This is the prompt for Prompt 1",
+      description: "This is a detailed description for Prompt 1",
+    },
+    {
+      mainImage: "/img/prompt2.png",
+      label: "Prompt 2",
+      price: "$1399",
+      category: "Category",
+      rating: "4.7",
+      additionalImages: ["/img/1.png", "/img/2.png", "/img/3.png"],
+      username: "User 2",
+      prompt: "This is the prompt for Prompt 2",
+      description: "This is a detailed description for Prompt 2",
+    },
+    {
+      mainImage: "/img/prompt3.png",
+      label: "Prompt 3",
+      price: "$1499",
+      category: "Category",
+      rating: "4.6",
+      additionalImages: ["/img/1.png", "/img/2.png", "/img/3.png"],
+      username: "User 3",
+      prompt: "This is the prompt for Prompt 3",
+      description: "This is a detailed description for Prompt 3",
+    },
+    {
+      mainImage: "/img/prompt4.png",
+      label: "Prompt 4",
+      price: "$1599",
+      category: "Prompt",
+      rating: "4.8",
+      additionalImages: ["/img/1.png", "/img/2.png", "/img/3.png"],
+      username: "User 4",
+      prompt: "This is the prompt for Prompt 4",
+      description: "This is a detailed description for Prompt 4",
+    },
+    {
+      mainImage: "/img/prompt5.png",
+      label: "Prompt 5",
+      price: "$1599",
+      category: "Image",
+      rating: "4.4",
+      additionalImages: ["/img/1.png", "/img/2.png", "/img/3.png"],
+      username: "User 5",
+      prompt: "This is the prompt for Prompt 5",
+      description: "This is a detailed description for Prompt 5",
+    },
+    {
+      mainImage: "/img/prompt6.png",
+      label: "Prompt 6",
+      price: "$1599",
+      category: "App",
+      rating: "4.9",
+      additionalImages: ["/img/1.png", "/img/2.png", "/img/3.png"],
+      username: "User 6",
+      prompt: "This is the prompt for Prompt 6",
+      description: "This is a detailed description for Prompt 6",
+    },
+    {
+      mainImage: "/img/prompt7.png",
+      label: "Prompt 7",
+      price: "$1299",
+      category: "Category",
+      rating: "4.5",
+      additionalImages: ["/img/1.png", "/img/2.png", "/img/3.png"],
+      username: "User 1",
+      prompt: "This is the prompt for Prompt 1",
+      description: "This is a detailed description for Prompt 1",
+    },
+    {
+      mainImage: "/img/prompt8.png",
+      label: "Prompt 8",
+      price: "$1399",
+      category: "Category",
+      rating: "4.7",
+      additionalImages: ["/img/1.png", "/img/2.png", "/img/3.png"],
+      username: "User 2",
+      prompt: "This is the prompt for Prompt 2",
+      description: "This is a detailed description for Prompt 2",
+    },
+    {
+      mainImage: "/img/prompt9.png",
+      label: "Prompt 9",
+      price: "$1499",
+      category: "Category",
+      rating: "4.6",
+      additionalImages: ["/img/1.png", "/img/2.png", "/img/3.png"],
+      username: "User 3",
+      prompt: "This is the prompt for Prompt 3",
+      description: "This is a detailed description for Prompt 3",
+    },
+    {
+      mainImage: "/img/prompt10.png",
+      label: "Prompt 10",
+      price: "$1599",
+      category: "Prompt",
+      rating: "4.8",
+      additionalImages: ["/img/1.png", "/img/2.png", "/img/3.png"],
+      username: "User 4",
+      prompt: "This is the prompt for Prompt 4",
+      description: "This is a detailed description for Prompt 4",
+    },
+    {
+      mainImage: "/img/prompt11.png",
+      label: "Prompt 11",
+      price: "$1599",
+      category: "Image",
+      rating: "4.4",
+      additionalImages: ["/img/1.png", "/img/2.png", "/img/3.png"],
+      username: "User 5",
+      prompt: "This is the prompt for Prompt 5",
+      description: "This is a detailed description for Prompt 5",
+    },
+    {
+      mainImage: "/img/prompt12.png",
+      label: "Prompt 12",
+      price: "$1599",
+      category: "App",
+      rating: "4.9",
+      additionalImages: ["/img/1.png", "/img/2.png", "/img/3.png"],
+      username: "User 6",
+      prompt: "This is the prompt for Prompt 6",
+      description: "This is a detailed description for Prompt 6",
+    },
+  ];
+  
+  export const BLOG_TAGS = [
+    {
+      label: "Research",
+      value: "research" as const,
+    },
+    {
+      label: "Case Study",
+      value: "casestudy" as const,
+    },
+    {
+      label: "Learning",
+      value: "learning" as const,
+    },
+    {
+      label: "Development",
+      value: "development" as const,
+    }
+  ]
+
+  export const BOUNTY_TAGS = [
+    {
+      label: "UI/UX",
+      value: "ui/ux" as const,
+    },
+    {
+      label: "Frontend",
+      value: "frontend" as const,
+    },
+    {
+      label: "Backend",
+      value: "backend" as const,
+    },
+    {
+      label: "Fullstack",
+      value: "fullstack" as const,
+    },
+    {
+      label: "Design",
+      value: "design" as const,
+    },
+    {
+      label: "Testing",
+      value: "testing" as const,
+    },
+    {
+      label: "Prompt",
+      value: "prompt" as const,
+    },
+    {
+      label: "Assets",
+      value: "assets" as const,
+    },
+    {
+      label: "Bug",
+      value: "bug" as const,
+    },
+    {
+      label: "Chatbot",
+      value: "chatbot" as const,
+    },
+    {
+      label: "Finetuning",
+      value: "finetuning" as const,
+    },
+  ]
+
+
+
+
