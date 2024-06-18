@@ -24,6 +24,7 @@ export default function Services() {
     <>
       <Domainservices />
       <ServiceBanner />
+      {/* below in counter */}
       <Counter />
     <OurPortfolio recentProject={true} />
       <CunsultingServices />
