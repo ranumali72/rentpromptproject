@@ -17,6 +17,8 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
   const [showButtons, setShowButtons] = useState(false);
   const pathname = usePathname();
 
+  
+
   const toggleButtons = () => {
     setShowButtons(!showButtons);
   };

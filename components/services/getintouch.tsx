@@ -56,7 +56,7 @@ export function GetInTouch() {
           />
         </LabelInputContainer>
         <LabelInputContainer className="mb-4">
-          <Label htmlFor="org-name">Comment</Label>
+          <Label htmlFor="org-name">Your Queries</Label>
           <textarea
             name="comment"
             placeholder="Enter your comment here"

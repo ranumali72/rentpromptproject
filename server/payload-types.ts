@@ -26,15 +26,60 @@ export interface Config {
   };
   globals: {};
 }
+// export interface User {
+//   id: string;
+//   products?: (string | Product)[] | null;
+//   product_files?: (string | ProductFile)[] | null;
+//   role: 'admin' | 'user';
+//   updatedAt: string;
+//   createdAt: string;
+//   email: string;
+//   resetPasswordToken?: string | null;
+//   resetPasswordExpiration?: string | null;
+//   salt?: string | null;
+//   hash?: string | null;
+//   loginAttempts?: number | null;
+//   lockUntil?: string | null;
+//   password: string | null;
+// }
 export interface User {
   id: string;
+  user_name?: string | null;
   products?: (string | Product)[] | null;
   product_files?: (string | ProductFile)[] | null;
+  purchases?: (string | Order)[] | null;
+  cart?: {
+    items: {
+      product: string | Product;
+      quantity: number;
+    }[];
+  } | null;
+  skipSync?: boolean | null;
+  profileImage?: string | Media | null;
+  coverImage?: string | Media | null;
   role: 'admin' | 'user';
   bounties?: (string | Bounty)[] | null;
   coinBalance?: number | null;
   createBy?: string | null;
   updatedBy?: string | null;
+  generalInformation?: {
+    education?: string | null;
+    workExperience?: string | null;
+    skills?: string | null;
+    gender?: 'male' | 'female' | 'other' | null;
+    age?: string | null; // assuming date is stored as ISO string
+    profession?: string | null; // New field for profession
+  } | null;
+  followers?: (string | User)[] | null; // New field for followers
+  following?: (string | User)[] | null; // New field for following
+  socialMediaLinks?: { // New field for social media links
+    facebook?: string | null;
+    instagram?: string | null;
+    twitter?: string | null;
+    github?: string | null;
+    discord?: string | null;
+  } | null;
+  productListing?: number | null; // New field for product listing
   updatedAt: string;
   createdAt: string;
   email: string;
