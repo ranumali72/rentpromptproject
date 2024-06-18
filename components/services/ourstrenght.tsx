@@ -2,6 +2,7 @@
 import Image from "next/image";
 import React, { useState } from "react";
 import MaxWidthWrapper from "../MaxWidthWrapper";
+import { Icons } from "../Icons";
 
 // const strengths = [
 //   {
@@ -146,13 +147,15 @@ const OurStrengths = () => {
 
             {/* Second Box with Image */}
             <div className="bg-indigo-700 p-2 rounded-lg flex items-center justify-center">
-              <Image
+              {/* <Image
                 width={400}
                 height={300}
                 src="/img/bg-services3.jpg"
                 alt="Example"
                 className="h-full w-full rounded-lg"
-              />
+              /> */}
+                <Icons.logo className="h-full fill-transparent w-60 stroke-4 dark:stroke-white stroke-white" />
+
             </div>
 
             {/* Third Box */}

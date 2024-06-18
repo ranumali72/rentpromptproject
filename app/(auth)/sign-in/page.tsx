@@ -31,7 +31,7 @@ const Page = () => {
   const searchParams = useSearchParams()
   const router = useRouter()
   const isSeller = searchParams.get('as') === 'seller'
-  const origin = searchParams.get('origin')
+  const origin = searchParams.get('service')
 
   const continueAsSeller = () => {
     router.push('?as=seller')

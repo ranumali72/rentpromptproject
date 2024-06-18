@@ -1,6 +1,6 @@
 import ServiceBanner from "@/components/services/banner";
 import Counter from "@/components/services/counter";
-import CunsultingServices from "@/components/services/cunsultingservices";
+import CunsultingServices from "@/components/services/consultingservices";
 import { Domainservices } from "@/components/services/domain";
 import ExpandableBox from "@/components/services/expandbox";
 import { OurPortfolio } from "@/components/services/ourportfolio";
@@ -24,8 +24,9 @@ export default function Services() {
     <>
       <Domainservices />
       <ServiceBanner />
+      {/* below in counter */}
       <Counter />
-      <OurPortfolio recentProject={true} />
+    <OurPortfolio recentProject={true} />
       <CunsultingServices />
       <WhyrentPromts />
       {/* <ExpandableBox/> */}
