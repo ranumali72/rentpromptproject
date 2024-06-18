@@ -9,6 +9,7 @@ import {
   PencilIcon,
   TwitterIcon,
 } from "lucide-react";
+import Link from "next/link";
 interface MenuItemProps {
   user: any;
 }
@@ -17,33 +18,33 @@ const SocialMediaIcon = ({ user }: MenuItemProps) => {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [updatedText, setUpdatedText] = useState<string>("");
 
-  const Link = user.socialMediaLinks
+  const userLink = user.socialMediaLinks
   const socialMediaLinks = [
     {
       title: "Facebook",
       icon: FacebookIcon,
-      url: Link.facebook ? Link.facebook  : "",
+      url: userLink?.facebook ? userLink?.facebook  : "",
     },
     {
       title: "Twitter",
       icon: TwitterIcon,
-      url: Link.twitter ? Link.twitter  : "",
+      url: userLink?.twitter ? userLink?.twitter  : "",
     },
     {
       title: "Discord",
       icon: TwitterIcon,
-      url: Link.discord ? Link.discord  : "",
+      url: userLink?.discord ? userLink?.discord  : "",
 
     },
     {
       title: "Instagram",
       icon: InstagramIcon,
-      url: Link.instagram ? Link.instagram  : "",
+      url: userLink?.instagram ? userLink?.instagram  : "",
     },
     {
       title: "Github",
       icon: GithubIcon,
-      url: Link.github ? Link.github  : "",
+      url: userLink?.github ? userLink?.github  : "",
     },
   ];
 
@@ -64,12 +65,12 @@ const SocialMediaIcon = ({ user }: MenuItemProps) => {
       <div className="bg-card rounded-xl px-4 py-10 mt-4">
         <div className=" mb-8 w-full ">
           <h2 className="px-2 text-2xl font-bold text-navy-700 dark:text-white">
-            Social Media Link's
+            Social Media Link
           </h2>
         </div>
         {/* Cards */}
         <div className="grid grid-cols-3 gap-3">
-          {socialMediaLinks.map((link, index) => {
+          {socialMediaLinks?.map((link, index) => {
             const IconComponent = link.icon;
             return (
               <div
@@ -88,12 +89,12 @@ const SocialMediaIcon = ({ user }: MenuItemProps) => {
                         className="bg-transparent w-full mt-1"
                       />
                     ) : (
-                      <a
+                      <Link
                         href={link.url}
                         className="text-base font-medium text-slate-400"
                       >
                         {link.title}
-                      </a>
+                      </Link>
                     )}
                   </div>
                 </div>

@@ -24,7 +24,7 @@ const UserProfile = ({ user, onUpdateImage }: UserProfileProps) => {
   const follower = user?.followers ? user.followers.length : 0;
   const following = user?.following ? user.following.length : 0;
 
-  const socialLink = user?.socialMediaLinks
+  const socialLink = user?.socialMediaLinks ? user?.socialMediaLinks : "";
   const [images, setImages] = useState({
     coverImage: user?.coverImage?.url || "/img/noImage.jpg",
     profileImage: user?.profileImage?.url || "/img/noImage.jpg",
@@ -158,7 +158,7 @@ const UserProfile = ({ user, onUpdateImage }: UserProfileProps) => {
             <div className="flex mt-8 lg:mt-4 items-center lg:items-start lg:justify-start justify-center space-x-6 text-primary">
               <Link
                 className="hover:text-indigo-500"
-                href={socialLink?.facebook}
+                href={socialLink?.facebook ?? ""}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -178,7 +178,7 @@ const UserProfile = ({ user, onUpdateImage }: UserProfileProps) => {
               </Link>
               <Link
                 className="hover:text-indigo-500"
-                href={socialLink?.instagram}
+                href={socialLink?.instagram ?? ""}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -198,7 +198,7 @@ const UserProfile = ({ user, onUpdateImage }: UserProfileProps) => {
               </Link>
               <Link
                 className="hover:text-indigo-500"
-                href={socialLink?.twitter}
+                href={socialLink?.twitter ?? ""}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -214,7 +214,7 @@ const UserProfile = ({ user, onUpdateImage }: UserProfileProps) => {
               </Link>
               <Link
                 className="hover:text-indigo-500"
-                href={socialLink?.github}
+                href={socialLink?.github ?? ""}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -234,7 +234,7 @@ const UserProfile = ({ user, onUpdateImage }: UserProfileProps) => {
               </Link>
               <Link
                 className="hover:text-indigo-500"
-                href={socialLink?.discord}
+                href={socialLink?.discord ?? ""}
                 target="_blank"
                 rel="noreferrer"
               >
