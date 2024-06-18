@@ -9,6 +9,7 @@ import NavIteams from "./NavItems";
 import SearchBar from "./ui/searchbar";
 import MainMenu from "./MainMenu";
 import ProfileSidebar from "./ProfileSidebar";
+import BlogSidebar from "./BlogSidebar";
 import { spacelists } from "@/app/(profile)/data/spacelists";
 
 const Header = () => {
@@ -18,7 +19,7 @@ const Header = () => {
      "
     >
       <Container>
-        <div className=" px-4 sm:px-6 lg:px-8 flex h-16 z-20 items-center justify-between w-full fixed top-0 left-0 right-0 bg-black/[0.4] p-2 backdrop-blur-md">
+        <div className=" px-4 sm:px-6 lg:px-8 flex h-16 z-50 items-center justify-between w-full fixed top-0 left-0 right-0 bg-black/[0.4] p-2 backdrop-blur-md">
           <div className="flex items-center">
             <Sheet>
               <SheetTrigger>
@@ -72,6 +73,7 @@ const Header = () => {
                       playlists={spacelists}
                       className="bg-card "
                     />
+                    <BlogSidebar className="bg-card "/>
                   </div>
                 </div>
               </SheetContent>

@@ -53,7 +53,7 @@ const CommunityHeroSec = () => {
                 as="button"
                 className="bg-gradient-to-r from-violet-400 to-purple-300 text-xl md:text-3xl text-white flex items-center space-x-2 hover:bg-blue-500 px-6 md:px-10 py-1 md:py-3 hover:text-black"
               >
-                <Link href={"#"}>Join Us</Link>
+                <Link href={"https://discord.com/invite/NeTSFBuGrJ"} target="_blank">Join Us</Link>
               </HoverBorderGradient>
             </div>
           </div>

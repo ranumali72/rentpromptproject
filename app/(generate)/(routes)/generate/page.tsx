@@ -13,12 +13,13 @@ import {
 import Link from "next/link";
 import { tools } from "@/constants";
 import Image from "next/image";
+import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 
 export default function GeneratePage() {
   const router = useRouter();
 
   return (
-    <div>
+    <MaxWidthWrapper>
       <div className="mb-8 space-y-4">
         <h2 className="text-2xl md:text-4xl font-bold text-center">
           Explore the power of AI
@@ -27,7 +28,7 @@ export default function GeneratePage() {
           Generate assets with the smartest and latest AI tools
         </p>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-center justify-center">
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 items-center justify-center">
         {/* {tools.map((tool) => (
           <Card onClick={() => router.push(tool.href)} key={tool.href} className="p-4 border-black/5 flex items-center justify-between hover:shadow-md transition cursor-pointer">
             <div className="flex items-center gap-x-4">
@@ -45,7 +46,7 @@ export default function GeneratePage() {
         {tools.map((tool) => (
           <div onClick={() => router.push(tool.href)} key={tool.href}
            className="max-w-fit">
-            <CardContainer className="inter-var px-10">
+            <CardContainer className="inter-var px-2">
             <CardBody className="bg-indigo-100 relative group/card border-black/[0.1] rounded-xl p-6 border ">
               <CardItem
                 translateZ="50"
@@ -77,6 +78,7 @@ export default function GeneratePage() {
           </div>
         ))}
       </div>
-    </div>
+    
+    </MaxWidthWrapper>
   );
 }

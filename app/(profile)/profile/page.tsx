@@ -1,7 +1,8 @@
-import { Metadata } from "next";
+"use client";
+import { useState, useEffect } from "react";
+// import { useRouter } from "next/router";
 import Image from "next/image";
 import { PlusCircleIcon } from "lucide-react";
-
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
@@ -16,136 +17,197 @@ import { spacelists } from "../data/spacelists";
 import UserProfile from "@/components/ui/userprofile/userprofile";
 import GeneralInfo from "@/components/ui/userprofile/generalinfo";
 import AllProject from "@/components/ui/userprofile/allproject";
-
-export const metadata: Metadata = {
-  title: "Profile",
-  description: "using the components.",
-};
+import EditProfile from "@/components/ui/userprofile/editprofile";
+import SocialMediaIcon from "@/components/ui/userprofile/socialmedia";
 
 export default function ProfilePage() {
+  // const [initialValue, setInitialValue] = useState({
+  //   cart: { items: [] },
+  // coverImage: {
+  //   createdAt: "",
+  //   filename: "",
+  //   filesize: 0,
+  //   height: 0,
+  //   id: "",
+  //   mimeType: "",
+  //   // sizes: { thumbnail: {}, card: {}, tablet: {} },
+  //   updatedAt: "",
+  //   url: "",
+  //   user: {
+  //     id: "",
+  //     role: "user",
+  //     email: "",
+  //     createdAt: "",
+  //     updatedAt: ""
+  //   },
+  //   width: 0
+  // },
+  // user: {
+  //   createdAt: "",
+  //   email: "",
+  //   followers: [],
+  //   following: [],
+  //   generalInformation: {
+  //     education: "",
+  //     workExperience: "",
+  //     skills: "",
+  //     gender: "",
+  //     age: ""
+  //   },
+  //   id: "",
+  //   loginAttempts: 0,
+  //   products: [],
+  //   profileImage: {
+  //     createdAt: "",
+  //     filename: "",
+  //     filesize: 0,
+  //     height: 0,
+  //     id: "",
+  //     mimeType: "",
+  //     sizes: { thumbnail: {}, card: {}, tablet: {} },
+  //     updatedAt: "",
+  //     url: "",
+  //     user: {
+  //       id: "",
+  //       role: "user",
+  //       email: "",
+  //       createdAt: "",
+  //       updatedAt: ""
+  //     },
+  //     width: 0
+  //   },
+  //   role: "user",
+  //   socialMediaLinks: {
+  //     facebook: "",
+  //     instagram: "",
+  //     twitter: "",
+  //     github: "",
+  //     discord: ""
+  //   },
+  //   updatedAt: "",
+  //   user_name: ""
+  // }
+  // })
+  const [user, setUser] = useState({
+    coverImage :{
+      filename: "",
+      url:"",
+    },
+    profileImage :{
+      filename: "",
+      url:"",
+    },
+  });
+  const [loading, setLoading] = useState(true);
+  // const [coverImageUploaded, setCoverImageUploaded] = useState(false);
+  // const [profileImageUploaded, setProfileImageUploaded] = useState(false);
+  // const router = useRouter();
+  // const { id } = router.query; // Assumes your URL is something like /profile/[id]
+
+  useEffect(() => {
+    fetchUserData();
+  }, []);
+
+  const fetchUserData = async () => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+          },
+          credentials: "include",
+        }
+      );
+      console.log("response");
+      console.log(response);
+      console.log("response");
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
+      }
+      const data = await response.json();
+      const getdata = data.user;
+      setUser(data.user);
+    } catch (error) {
+      console.error("Error fetching user data:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+  console.log('====================================');
+  console.log();
+  console.log('====================================');
+
+  const handleUpdateImage = async (type, file,) => {
+    // e.preventDefault();
+    const formData = new FormData();
+    console.log('====================================');
+    console.log("formData",type,file);
+    console.log('====================================');
+    formData.append('image', file);
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`,
+        {method: "POST",
+          headers: {
+            "Access-Control-Allow-Origin": "*",
+          },
+          credentials: "include",
+          body: formData,
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to upload image");
+      }
+
+      const data = await response.json();
+      setUser((prevUser) => ({
+        ...prevUser,
+        [type]: data[type], // Assuming the API returns the updated user data with the new image URL
+      }));
+    } catch (error) {
+      console.error("Error uploading image:", error);
+    }
+  };
+ 
+
+  if (loading) return <div className="text-center">Loading...</div>;
+  if (!user) return <div className="text-center">No user data found</div>;
+  console.log("user.user data ====================================");
+  console.log(user);
+  console.log("====================================");
   return (
     <>
-      {/* <div className="px-4 ">
-        PROFILE
-      </div> */}
       <div className="block md:block">
         <div className="border-t">
           <div className="bg-background">
             <div className="grid lg:grid-cols-5 ">
               <div className="hidden lg:block">
-        {/* user profile sidebar */}
+                {/* User profile sidebar */}
                 <ProfileSidebar playlists={spacelists} />
               </div>
               <div className="col-span-3 lg:col-span-4 lg:border-l">
                 <div className="h-full px-4 py-6 lg:px-8">
-                  {/* userprofile section*/}
-                  <UserProfile />
+                  {/* UserProfile component */}
+                  <UserProfile
+                    user={user}
+                    onUpdateImage={handleUpdateImage}
+                 
+                  />
 
-                  {/* General Information section*/}
-                  <GeneralInfo />
+                  {/* General Information component */}
+                  <GeneralInfo user={user} />
 
-                  {/* all project details section*/}
-                  <AllProject />
-
-                  
-                    {/* in below this previous tabing */}
-                  {/* <Tabs defaultValue="Product" className="h-full space-y-6">
-                    <div className="space-between flex items-center">
-                      <TabsList>
-                        <TabsTrigger value="Product" className="relative">
-                          Products
-                        </TabsTrigger>
-                        <TabsTrigger value="Space">Spaces</TabsTrigger>
-                        <TabsTrigger value="live" disabled>
-                          Rent
-                        </TabsTrigger>
-                      </TabsList>
-                      <div className="ml-auto mr-4">
-                        <Button>
-                          <Link href={"/space"} className="flex">
-                          <PlusCircleIcon className="mr-2 h-5 w-4" />
-                          Create space
-                          </Link>
-                        </Button>
-                      </div>
-                    </div>
-                    <TabsContent
-                      value="Product"
-                      className="border-none p-0 outline-none"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="space-y-1">
-                          <h2 className="text-2xl font-semibold tracking-tight">
-                            Listen Now
-                          </h2>
-                          <p className="text-sm text-muted-foreground">
-                            Top picks for you. Updated daily.
-                          </p>
-                        </div>
-                      </div>
-                      <Separator className="my-4" />
-                      <div className="relative">
-                        <ScrollArea>
-                          <div className="flex space-x-4 pb-4">
-                            {YourProduct.map((album) => (
-                              <UserProduct
-                                key={album.name}
-                                album={album}
-                                className="w-[250px]"
-                                aspectRatio="portrait"
-                                width={250}
-                                height={330}
-                              />
-                            ))}
-                          </div>
-                          <ScrollBar orientation="horizontal" />
-                        </ScrollArea>
-                      </div>
-                      <div className="mt-6 space-y-1">
-                        <h2 className="text-2xl font-semibold tracking-tight">
-                          Made for You
-                        </h2>
-                        <p className="text-sm text-muted-foreground">
-                          Your personal playlists. Updated daily.
-                        </p>
-                      </div>
-                      <Separator className="my-4" />
-                      <div className="relative">
-                        <ScrollArea>
-                          <div className="flex space-x-4 pb-4">
-                            {madeForSpaces.map((album) => (
-                              <UserProduct
-                                key={album.name}
-                                album={album}
-                                className="w-[150px]"
-                                aspectRatio="square"
-                                width={150}
-                                height={150}
-                              />
-                            ))}
-                          </div>
-                          <ScrollBar orientation="horizontal" />
-                        </ScrollArea>
-                      </div> 
-                    </TabsContent>
-                    <TabsContent
-                      value="Space"
-                      className="h-full flex-col border-none p-0 data-[state=active]:flex"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="space-y-1">
-                          <h2 className="text-2xl font-semibold tracking-tight">
-                            All Spaces
-                          </h2>
-                          <p className="text-sm text-muted-foreground">
-                            Your Recent Spaces
-                          </p>
-                        </div>
-                      </div>
-                      <Separator className="my-4" /> 
-                      <SpaceEmptyPlaceholder />
-                    </TabsContent>
-                  </Tabs> */}
+                  {/* social media */}
+                  <SocialMediaIcon user={user}/>
+                  {/* AllProject component */}
+                  <AllProject user={user} />
                 </div>
               </div>
             </div>

@@ -1,0 +1,140 @@
+import { CollectionConfig } from "payload/types";
+import { truncate } from "fs";
+import { BOUNTY_TAGS, Bounty_Type } from "../../../constants";
+
+export const Bounties: CollectionConfig = {
+  slug: "bounties",
+  admin: {
+    useAsTitle: "title",
+    defaultColumns: ["title", "status"],
+  },
+  access: {
+    read: () => true,
+    create: () => true,
+    update: () => true,
+    delete: () => true,
+  },
+  // hooks: {
+  //   beforeChange: [addAuditLogs],
+  // },
+  fields: [
+    {
+      name: "title",
+      label: "Title of Bounty",
+      type: "text",
+      required: true,
+    },
+    {
+      name: "content", // required
+      type: "textarea", // required
+      label: "Write about your requirements",
+      required: true,
+    },
+    {
+      name: "completionDate", // required
+      type: "date", // required
+      label: "Completion Date",
+      required: true,
+    },
+    {
+      name: "status",
+      label: "Bounty Status",
+      type: "select",
+      defaultValue: "pending",
+      access: {
+        create: () => true,
+        read: () => true,
+        update: () => true,
+      },
+      options: [
+        {
+          label: "Pending verification",
+          value: "pending",
+        },
+        {
+          label: "Approved",
+          value: "approved",
+        },
+        {
+          label: "Denied",
+          value: "denied",
+        },
+      ],
+    },
+    {
+      name: "estimatedPrice",
+      label: "Enter your estimated price",
+      type: "text",
+    },
+    {
+      name: "bountyType",
+      label: "Select type",
+      type: "select",
+      defaultValue: "AI",
+      options: Bounty_Type.map(({ label, value }) => ({ label, value })),
+      required: true,
+    },
+    {
+      name: "product_files",
+      label: "Upload attachments",
+      type: "relationship",
+      required: false,
+      relationTo: "product_files",
+      hasMany: false,
+    },
+    {
+      name: "images",
+      type: "array",
+      label: "Related images",
+      minRows: 1,
+      maxRows: 4,
+      required: false,
+      labels: {
+        singular: "Image",
+        plural: "Images",
+      },
+      fields: [
+        {
+          name: "image",
+          type: "upload",
+          relationTo: "media",
+          required: true,
+        },
+      ],
+    },
+    {
+      name: "user",
+      type: "relationship",
+      relationTo: "users",
+      required: true
+    },
+    {
+      name: "tags",
+      label: "Tags",
+      type: "select",
+      hasMany: true,
+      options: BOUNTY_TAGS.map(({ label, value }) => ({ label, value })),
+      required: false,
+    },
+    // slugField(),
+    {
+      name: "createBy",
+      label: "Created By",
+      type: "text",
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
+    {
+      name: "updatedBy",
+      label: "Updated By",
+      type: "text",
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
+  ],
+  timestamps: true,
+};

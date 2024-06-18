@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "devturbo": "cross-env PAYLOAD_CONFIG_PATH=payload.config.ts nodemon --turbo",
     "sdev": "cross-env PAYLOAD_CONFIG_PATH=payload.config.ts nodemon",
     "generate:types": "cross-env PAYLOAD_CONFIG_PATH=payload.config.ts payload generate:types",
     "build:payload": "cross-env PAYLOAD_CONFIG_PATH=payload.config.ts payload build",
@@ -53,18 +54,17 @@
     "framer-motion": "^11.0.24",
     "lucide-react": "0.263.1",
     "mongodb": "^6.3.0",
-    "next": "13.5.6",
+    "next": "^14.2.3",
     "next-themes": "^0.2.1",
     "nodemailer": "^6.9.8",
     "openai": "^4.19.0",
-    "payload": "^2.8.2",
+    "payload": "^2.0.0",
     "react": "^18",
     "react-dom": "^18",
     "react-element-to-jsx-string": "^15.0.0",
     "react-email": "^2.0.0",
     "react-hook-form": "^7.48.2",
     "resend": "^3.1.0",
-    "sharp": "^0.33.4",
     "simplex-noise": "^4.0.1",
     "sonner": "^1.4.41",
     "stripe": "^14.13.0",
@@ -90,6 +90,9 @@
     "nodemon": "^3.0.1",
     "postcss": "^8",
     "tailwindcss": "^3",
-    "typescript": "^5"
+    "ts-node": "^10.9.2",
+    "css-loader": "^7.1.2",
+    "postcss-loader": "^8.1.1",
+    "typescript": "^5.4.5"
   }
 }

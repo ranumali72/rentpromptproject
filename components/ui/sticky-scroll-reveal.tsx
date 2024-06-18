@@ -58,7 +58,7 @@ export const StickyScroll = ({
       className="h-[30rem] overflow-y-auto flex justify-center gap-8 relative rounded-md p-10 bg-popover border border-muted shadow-2xl"
       ref={ref}
     >
-      <div className="div relative flex w-[50%]">
+      <div className="div relative flex lg:w-[50%]">
         <div className="w-full">
           {content.map((item, index) => (
             <div key={item.title + index} className="my-28">

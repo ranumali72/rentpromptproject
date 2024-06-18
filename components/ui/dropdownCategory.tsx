@@ -14,14 +14,23 @@ interface Props {
 
 const DropdownCategory: React.FC<Props> = ({ categories }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+
+  const [searchQuery, setSearchQuery] = useState("");
+    const handleSearch = (query: string) => {
+        setSearchQuery(query.toLowerCase());
+      };
 
   const toggleMenu = () => {
     setIsOpen(!isOpen);
   };
 
+  const handleCategorySelect = (id: number) => {
+    setSelectedCategory(id);
+  };
+
   return (
     <div className="relative flex items-center gap-2 justify-center text-left mb-10">
-      <div>
       <div>
         <button
           type="button"
@@ -44,27 +53,41 @@ const DropdownCategory: React.FC<Props> = ({ categories }) => {
             />
           </svg>
         </button>
-      </div>
 
-      {isOpen && (
-        <div className="absolute right z-10 mt-2 w-56 origin-top-right rounded shadow-lg bg-black/[0.2] backdrop-blur-md ring-1 ring-black ring-opacity-5 focus:outline-none">
-          <div className="py-1" role="none">
-            {categories.map((category) => (
-              <a
-                key={category.id}
-                href={category.url}
-                className="text-white hover:bg-indigo-600 block px-4 py-2 text-sm"
-                role="menuitem"
-                tabIndex={-1}
-              >
-                {category.name}
-              </a>
-            ))}
+        {isOpen && (
+          <div className="absolute right z-10 mt-2 w-56 origin-top-right rounded shadow-lg bg-black/[0.2] backdrop-blur-md ring-1 ring-black ring-opacity-5 focus:outline-none">
+            <div className="py-1" role="none">
+              {categories.map((category) => (
+                <a
+                  key={category.id}
+                  href={category.url}
+                  onClick={() => handleCategorySelect(category.id)}
+                  className={`text-white hover:bg-indigo-600 flex items-center px-4 py-2 text-sm`}
+                  role="menuitem"
+                  tabIndex={-1}
+                >
+                  {selectedCategory === category.id && (
+                    <svg
+                      className="mr-2 h-4 w-4 text-white"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M16.707 5.293a1 1 0 00-1.414 0L8 12.586 4.707 9.293a1 1 0 00-1.414 1.414l4 4a1 1 0 001.414 0l8-8a1 1 0 000-1.414z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  )}
+                  {category.name}
+                </a>
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        )}
       </div>
-      <SearchBar mainheader/>
+      <SearchBar mainheader onSearch={handleSearch} />
     </div>
   );
 };

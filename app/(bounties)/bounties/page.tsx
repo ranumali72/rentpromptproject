@@ -1,178 +1,243 @@
-"use client";
-import React, { useState } from "react";
+
+"use client"
+import React, { useEffect, useState } from "react";
 import { BackgroundBeams } from "@/components/ui/background-beams";
-import { Plus } from "lucide-react";
+import { Plus, ChevronDown } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronDown } from "lucide-react";
 import { SpaceModal } from "@/components/SpaceModal";
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
-import { formSchema } from "@/app/(space)/space/constants";
-import * as z from "zod";
-import { Input } from "@/components/ui/input";
-import SearchBar from "@/components/ui/searchbar";
+import axios from "axios";
 import BountyCard from "@/components/BountyCard";
+import SearchBar from "@/components/ui/searchbar";
+import { toast } from 'sonner'
+import { SubmitHandler } from "react-hook-form";
 
-const bounty_detail = [
-  {
-    dollor_price: "$249",
-    rupees_price: "24,900",
-    due_date: "due 15 days from now",
-    status: "Open",
-    title: "UI Development with Perplexity API",
-    description:
-      "Add a Swift UI feature where the application will show the pros and cons of different shoes using perplexity AI's API...",
-    creator: "BugFixer",
-    posting_date: "2 ",
-    No_of_applicants: "2",
-    image: "/img/bountyCard1.avif",
-  },
-  {
-    dollor_price: "$61",
-    rupees_price: "6,100",
-    due_date: "due 4 days from now",
-    status: "Progress",
-    title: "Migrate from ethureum to solana blockchain",
-    description:
-      "I have an production grade blockchain appication which is currently using ethereum but I want to migrate it to the solana.",
-    creator: "rlvntapp",
-    posting_date: "3 ",
-    No_of_applicants: "5",
-    image: "/img/bountyCard3.avif",
-  },
-  {
-    dollor_price: "$157",
-    rupees_price: "15,700",
-    due_date: "due 10 days from now",
-    status: "Completed",
-    title:
-      "Flash Development Dash: Deploy a DApp in 15 Minutes with STRATO Asset Framework!",
-    description:
-      "Need to create a DApp or simple app on the STRATO Asset Framework (Build on Ethereum using Solidity) .This task involves utilizing an innovative tool that converts a simple asset data model...",
-    creator: "JoshuaStapleto2",
-    posting_date: "4 ",
-    No_of_applicants: "0",
-    image: "/img/bountyCard2.avif",
-  },
-  {
-    dollor_price: "$249",
-    rupees_price: "24,900",
-    due_date: "due 7 days from now",
-    status: "Canceled",
-    title: "Help me Integrate Ads into my Mobile App (No Code Required)",
-    description:
-      "It's called 'Chat Uncensored AI' on the Apple App store & Google Play Store Currently, users hit a paywall after their free trial...",
-    creator: "RoshanMirajkar",
-    posting_date: "1 ",
-    No_of_applicants: "3",
-    image: "/img/bountyCard4.avif",
-  },
-];
+interface Bounty {
+  estimatedPrice: string;
+  rupees_price: string;
+  due_date: string;
+  status: string;
+  title: string;
+  content: string;
+  creator: string;
+  createdAt: string;
+  No_of_applicants: string;
+  image: string;
+}
 
-const page = () => {
+const Page = () => {
+  const [data, setData] = useState<Bounty[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState("");
   const [bountyStatus, setBountyStatus] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-
-  // State to control modal visibility
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [user, setUser] = useState("");
+  const [userId, setUserId] = useState("");
+  const [rupees, setRupees] = useState("");
+  const [myBounties, setMyBounties] = useState<Bounty[]>([]);
+  const [filteredBounties, setFilteredBounties] = useState<Bounty[]>([]);
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: "",
-      type: "",
-    },
-  });
 
-  const isLoading = form.formState.isSubmitting;
+  const { register, handleSubmit, setValue, reset, formState } = useForm();
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    console.log(values);
-  };
+// ------------------ Fetching the bounty data --------------------------
+  useEffect(() => {
+    fetch(
+      "http://localhost:3000/api/bounties"
+    )
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data) {
+          setLoading(false);
+        } else {
+          console.log("bounties:", data)
+          const approvedCards = data.docs.filter(
+            (card: any) => card.status === "approved"
+          );
+          setData(approvedCards);
+          setLoading(false);
+        }
+      });
+  }, []);
 
-  const handleSearch = (query: string) => {
-    setSearchQuery(query.toLowerCase());
-  };
 
-  const filteredBounties = bounty_detail
-    .filter((bounty) => {
-      if (
-        selectedCategory !== "all" &&
-        !bounty.title.toLowerCase().includes(selectedCategory.toLowerCase())
-      ) {
-        return false;
+ //----------------- Fetching Logged in User -----------------
+ useEffect(() => {
+  fetch(
+    "http://localhost:3000/api/users/me"
+  )
+    .then((res) => res.json())
+    .then((data) => {
+      if (!data) {
+        setLoading(false);
+      } else {
+        console.log(data)
+        setUser(data?.user)
+        setUserId(data?.user?.id);
+        setMyBounties(data?.user?.bounties || []);
       }
-      if (
-        bountyStatus !== "all" &&
-        bountyStatus &&
-        bounty.status !== bountyStatus
-      ) {
-        return false;
-      }
-      if (searchQuery && !bounty.title.toLowerCase().includes(searchQuery)) {
-        return false;
-      }
-      return true;
-    })
-    .sort((a, b) => {
-      if (sortBy === "reward") {
-        return (
-          parseFloat(b.dollor_price.replace("$", "")) -
-          parseFloat(a.dollor_price.replace("$", ""))
-        );
-      }
-      if (sortBy === "posting_date") {
-        const dateA = new Date(a.posting_date);
-        const dateB = new Date(b.posting_date);
-        return dateA.getTime() - dateB.getTime();
-      }
-      return 0;
     });
+}, []);
+
+
+//  ---------------------- Form Submit -----------------------------
+type FormData = {
+  // Define the properties of your formData object here
+  [key: string]: any;
+};
+
+type User = {
+  id: string;
+  coinBalance: number;
+  // Add other properties of the user object as needed
+};
+const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
+
+    formData.user = userId;
+    console.log("images:", formData.images)
+    console.log("formDAta: ", formData)
+    
+    try {
+      const req = await fetch('http://localhost:3000/api/bounties', {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: formData.title,
+          content: formData.content,
+          completionDate: formData.completionDate,
+          estimatedPrice: formData.estimatedPrice,
+          bountyType: formData.bountyType,
+          user: formData.user,
+          // product_files: formData.product_files,
+          // images: formData.images,
+          tags: formData.tags,
+        }),
+      })
+      const data = await req.json()  
+      setIsModalOpen(false);
+      toast.success('Bounty Created Successfully')
+      reset();
+      setRupees("");
+
+    } catch (err) {
+      console.log(err)
+      toast.error('Bounty Creation Failed, Please try again')
+    }
+
+    
+  };
+
+  const handleValueChange = (value:string) => {
+    setBountyStatus(value)
+    if (value === 'open') {
+      setFilteredBounties(myBounties);
+      console.log("my bounties:", myBounties)
+    } else {
+      setFilteredBounties(data)
+    }
+  }
+
+  useEffect(() => {
+    const filtered = (bountyStatus === 'open') ? myBounties : data
+      .filter((bounty) => {
+        if (
+          selectedCategory !== "all" &&
+          !bounty?.title.toLowerCase().includes(selectedCategory.toLowerCase())
+        ) {
+          return false;
+        }
+        if (
+          bountyStatus !== "all" &&
+          bountyStatus &&
+          bounty.status !== bountyStatus
+        ) {
+          return false;
+        }
+        if (searchQuery && !bounty.title.toLowerCase().includes(searchQuery)) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === "reward") {
+          return (
+            parseFloat(b.estimatedPrice.replace("$", "")) -
+            parseFloat(a.estimatedPrice.replace("$", ""))
+          );
+        }
+        if (sortBy === "posting_date") {
+          const dateA = new Date(a.createdAt);
+          const dateB = new Date(b.createdAt);
+          return dateA.getTime() - dateB.getTime();
+        }
+        return 0;
+      });
+
+    setFilteredBounties(filtered);
+  }, [data, selectedCategory, bountyStatus, searchQuery, sortBy]);
+
+    const tagOptions = [
+      { value: "ui/ux", label: "UI/UX" },
+      { value: "frontend", label: "Frontend" },
+      { value: "backend", label: "Backend" },
+      { value: "fullstack", label: "Fullstack" },
+      { value: "design", label: "Design" },
+      { value: "testing", label: "Testing" },
+      { value: "prompt", label: "Prompt" },
+      { value: "assets", label: "Assets" },
+      { value: "bug", label: "Bug" },
+      { value: "chatbot", label: "Chatbot" },
+      { value: "finetuning", label: "Finetuning" },
+    ];
+
+    const handleInputChange = (event:any) => {
+      const value = event.target.value;
+      setRupees(value);
+    };
+  
+    const handleSearch = (query: string) => {
+      setSearchQuery(query.toLowerCase());
+    };
 
   return (
     <div>
+
+      {/* ---------------------- Hero Section ---------------------------- */}
+
       <div className="w-11/12 mx-auto py-10 md:py-20 md:pt-28 rounded-md overflow-hidden flex flex-col items-center justify-center">
         <BackgroundBeams className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
         <h2 className="text-white text-4xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
-        Unlock Rewards: Participate in Our Generative AI Bounty Program
-          {/* Collaborate, Contribute, and Earn */}
-          {/* Shape the Future of Generative AI */}
-          {/* Unlock Rewards, Unleash Your Potential */}
+          Explore, Solve & Get Rewarded <br /> The Ultimate Bounty
         </h2>
-        <p className="text-white md:text-lg max-w-xl mt-6 text-center ">
-        Want to turn your Generative AI idea into a reality but lack the development resources? With Rentprompts Bounties, you can create a bounty and receive proposals from our community of expert developers. Choose the best talent for your project and get it done efficiently and cost-effectively.
-          {/* Join the Rentprompts community and unleash the full potential of
-          generative AI. Contribute your skills, ideas, and creativity to shape
-          the future of AI-driven content creation and get rewarded for your
-          ideas in our bounty program. Be part of the revolution and watch your
-          ideas come to life. */}
-          {/* Collaborate, Contribute, and Earn: Join our bounty program to shape the future of AI-driven content creation and get rewarded for your ideas! */}
+        <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center ">
+          Want to turn your Generative AI idea into a reality but lack the
+          development resources? With Rentprompts Bounties, you can create a
+          bounty and receive proposals from our community of expert developers.
+          Choose the best talent for your project and get it done efficiently
+          and cost-effectively.
         </p>
         <div className="flex flex-row  items-center gap-4 mt-8">
           <Button
             size="lg"
-            className="text-sm lg:text-xl font-semibold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-2 md:py-3 px-4 md:px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none flex justify-center items-center gap-2"
-            onClick={() => setIsModalOpen(true)}
+            className="text-sm lg:text-xl font-semibold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-2 md:py-3 px-4 md:px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
+            onClick={() => 
+              {
+                user ? setIsModalOpen(true)
+                : toast.error("Please login to create a bounty")
+              }
+            }
           >
             <p>Create a Bounty</p>
             <Plus size={20} />
@@ -187,7 +252,7 @@ const page = () => {
         </div>
       </div>
 
-      {/* -------------------Space Modal----------------- */}
+      {/*------------------------ Space Modal----------------------------- */}
 
       <SpaceModal
         title="New Bounty"
@@ -196,119 +261,128 @@ const page = () => {
         onClose={() => setIsModalOpen(false)}
       >
         <div className="space-y-4 py-2 pb-4">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                name="bountyTitle"
-                render={({ field }) => (
-                  <FormItem className="col-span-12 lg:col-span-10">
-                    <FormLabel>Bounty Title</FormLabel>
-                    <FormControl className="m-0 p-0">
-                      <Input
-                        className="border-2 border-gray-200 px-2 focus-visible:ring-0 focus-visible:ring-transparent"
-                        placeholder="Name your bounty"
-                        required
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="space-y-1 h-[400px] overflow-auto no-scrollbar"
+          >
+            <div className="py-2 col-span-12 lg:col-span-10">
+              <label>Bounty Title : <sup className="text-red-500 font-bold">*</sup></label>
+              <input
+                className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
+                placeholder="Name your bounty"
+                type="text"
+                required
+                {...register("title")}
               />
-              <FormField
-                name="bountyDescription"
-                render={({ field }) => (
-                  <FormItem className="col-span-12 lg:col-span-10">
-                    <FormLabel>Description</FormLabel>
-                    <FormControl className="m-0 p-0">
-                      <textarea
-                        className="border-2 border-gray-200 px-2 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
-                        placeholder="Your bounty description"
-                        required
-                        rows={4}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+            </div>
+            <div className="py-2 col-span-12 lg:col-span-10">
+              <label>Bounty Description : <sup className="text-red-500 font-bold">*</sup></label>
+              <textarea
+                className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
+                placeholder="Your bounty description"
+                required
+                rows={5}
+                {...register("content")}
               />
-              <FormField
-                name="bountyCompletionDate"
-                render={({ field }) => (
-                  <FormItem className="col-span-12 lg:col-span-10">
-                    <FormLabel>Target Completion Date</FormLabel>
-                    <FormControl className="m-0 p-0">
-                      <Input
-                        className="border-2 border-gray-200 px-2 focus-visible:ring-0 focus-visible:ring-transparent"
-                        placeholder="Bounty completion date"
-                        type="date"
-                        required
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+            </div>
+            <div className="py-2 col-span-12 lg:col-span-10">
+              <label>Bounty Completion Date : <sup className="text-red-500 font-bold">*</sup></label>
+              <input
+                className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
+                placeholder="Bounty completion date"
+                type="date"
+                required
+                {...register("completionDate")}
               />
-              <FormField
-                name="bountyAmount"
-                render={({ field }) => (
-                  <FormItem className="col-span-12 lg:col-span-10">
-                    <FormLabel>Bounty Amount</FormLabel>
-                    <FormControl className="m-0 p-0">
-                      <Input
-                        className="border-2 border-gray-200 px-2 focus-visible:ring-0 focus-visible:ring-transparent"
-                        placeholder="Bounty amount in USD"
-                        type="number"
-                        required
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+            </div>
+            <div className="py-2 col-span-12 lg:col-span-10">
+              <label>Bounty Estimate Coins : <sup className="text-red-500 font-bold">*</sup></label>
+              <input
+                className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
+                placeholder="Bounty amount in Coins"
+                type="number"
+                required
+                {...register("estimatedPrice")}
+                onChange={handleInputChange}
               />
-              <FormField
-                name="type"
-                render={({ field }) => (
-                  <FormItem className="col-span-12 lg:col-span-10">
-                    <FormLabel>Prompt Types</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select Prompt Type" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="GPTs/LLMs">GPT</SelectItem>
-                        <SelectItem value="Image">Image</SelectItem>
-                        <SelectItem value="3D">3D</SelectItem>
-                        <SelectItem value="Music">Music</SelectItem>
-                        <SelectItem value="Video">Video</SelectItem>
-                      </SelectContent>
-                      <FormDescription>
-                        Select the type of prompt you want to rent
-                      </FormDescription>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <p className="text-sm text-green-400">Estimated price in INR : {rupees}</p>
+            </div>
 
-              <div className="pt-6 space-x-2 flex items-center justify-end">
-                <Button variant="outline" onClick={() => setIsModalOpen(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit">Continue</Button>
-              </div>
-            </form>
-          </Form>
+            <div className="py-2 col-span-12 lg:col-span-10">
+              <label>Bounty Related to: <sup className="text-red-500 font-bold">*</sup></label>
+              <Select
+                {...register("bountyType")}
+                onValueChange={(value) => {
+                  setValue("bountyType", value)
+                  // console.log("Selected model Type:", value);
+                }}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select Bounty Type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="web">Web</SelectItem>
+                  <SelectItem value="mobile">Mobile</SelectItem>
+                  <SelectItem value="blockchain">Blockchain</SelectItem>
+                  <SelectItem value="ai">AI</SelectItem>
+                  <SelectItem value="ml">ML</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="py-2 col-span-12 lg:col-span-10">
+              <label>Related Files :</label>
+              <input
+                className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
+                placeholder="Name your bounty"
+                type="file"
+                multiple
+                {...register("product_files")}
+              />
+            </div>
+
+            <div className="py-2 col-span-12 lg:col-span-10">
+              <label>Related Images :</label>
+              <input
+                className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
+                placeholder="Name your bounty"
+                type="file"
+                multiple
+                {...register("images")}
+              />
+            </div>
+
+            <div className="py-2 col-span-12 lg:col-span-10">
+              <label>Tags: <sup className="text-red-500 font-bold">*</sup></label>
+              <select
+                className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
+                {...register("tags")} // Register the field
+                multiple // Enable multiple selection
+              >
+                {/* Map through tagOptions to generate option elements */}
+                {tagOptions.map((option, index) => (
+                  <option key={index} value={option.value} >
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div> 
+
+            <div className="pt-6 space-x-2 flex items-center justify-end">
+              <Button
+                variant="outline"
+                onClick={() => setIsModalOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit">Create</Button>
+            </div>
+          </form>
         </div>
       </SpaceModal>
+  
+
+      {/* ---------------------Search Bar and Filters ----------------*/}
 
       <div className="px-4 md:px-0 md:w-9/12 mx-auto py-10 md:py-20">
         <div className="flex flex-col md:flex-row items-center pb-5 justify-between gap-3 md:gap-8 w-full">
@@ -317,127 +391,87 @@ const page = () => {
           </div>
 
           <div>
-            <Form {...form}>
-              <form className="flex gap-3 md:justify-end">
-                <div>
-                  <FormField
-                    name="select"
-                    render={({ field }) => (
-                      <FormItem className="py-2 col-span-12 lg:col-span-10">
-                        <Select
-                          onValueChange={(value) => setSelectedCategory(value)}
-                          defaultValue={field.value}
-                        >
-                          <FormControl>
-                            <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Sort By Categories" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="all">All</SelectItem>
-                            <SelectItem value="Web">Web</SelectItem>
-                            <SelectItem value="Mobile">Mobile</SelectItem>
-                            <SelectItem value="Blockchain">
-                              Blockchain
-                            </SelectItem>
-                            <SelectItem value="AI">AI</SelectItem>
-                            <SelectItem value="ML">ML</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+            <form className="flex gap-3 md:justify-end">
+              <div className="py-2 col-span-12 lg:col-span-10">
+                <Select
+                  onValueChange={(value) => setSelectedCategory(value)}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Sort By Categories" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All</SelectItem>
+                    <SelectItem value="Web">Web</SelectItem>
+                    <SelectItem value="Mobile">Mobile</SelectItem>
+                    <SelectItem value="Blockchain">Blockchain</SelectItem>
+                    <SelectItem value="AI">AI</SelectItem>
+                    <SelectItem value="ML">ML</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-                <div>
-                  <FormField
-                    name="select"
-                    render={({ field }) => (
-                      <FormItem className="py-2 col-span-12 lg:col-span-10">
-                        <Select
-                          onValueChange={(value) => setSortBy(value)}
-                          defaultValue={field.value}
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Sort By" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="recommended">
-                              Recommended
-                            </SelectItem>
-                            <SelectItem value="posting_date">
-                              Posting Date
-                            </SelectItem>
-                            <SelectItem value="reward">Reward</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+              <div className="py-2 col-span-12 lg:col-span-10">
+                <Select onValueChange={(value) => setSortBy(value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Sort By" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="recommended">Recommended</SelectItem>
+                    <SelectItem value="posting_date">Posting Date</SelectItem>
+                    <SelectItem value="reward">Reward</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-                <div>
-                  <FormField
-                    name="status"
-                    render={({ field }) => (
-                      <FormItem className="py-2 col-span-12 lg:col-span-10">
-                        <Select
-                          onValueChange={(value) => setBountyStatus(value)}
-                          defaultValue={field.value}
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Status" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="all">All Bounties</SelectItem>
-                            <SelectItem value="Open">Open Bounties</SelectItem>
-                            <SelectItem value="Progress">
-                              In Progress Bounties
-                            </SelectItem>
-                            <SelectItem value="Completed">
-                              Completed Bounties
-                            </SelectItem>
-                            <SelectItem value="Canceled">
-                              Canceled Bounties
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-              </form>
-            </Form>
+              <div className="py-2 col-span-12 lg:col-span-10">
+                <Select onValueChange={handleValueChange}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Show" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Bounties</SelectItem>
+                    <SelectItem value="open">My Bounties</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </form>
           </div>
         </div>
-
+      
         <div className="grid gap-5 mt-5">
-          {filteredBounties.map((bounty, index) => (
-            <BountyCard index={index} bounty={bounty} />
-          ))}
+          {loading ? (
+            <p className="text-white text-center">Loading...</p>
+          ) : filteredBounties.length === 0 ? (
+            <p className="text-white text-center">No bounties present</p>
+          ) : (
+            filteredBounties.map((bounty, index) => (
+              <BountyCard key={index} bounty={bounty} index={index} user={user} />
+            ))
+          )}
         </div>
 
         <div className="pt-12 text-lg flex justify-center">
-          <a
-            className="hover:text-indigo-500  flex justify-center items-center gap-1 w-fit"
-            href="#"
-          >
-            <p>Read More</p>
-            <div>
-              <ChevronDown />
-            </div>
-          </a>
+          {
+            filteredBounties.length > 5 
+            ? ( 
+            <a
+              className="hover:text-indigo-500  flex justify-center items-center gap-1 w-fit"
+              href="#"
+            >
+              <p>Read More</p>
+              <div>
+                <ChevronDown />
+              </div>
+            </a>
+            )
+            : (<p></p>)
+          }
+         
         </div>
       </div>
     </div>
   );
 };
 
-export default page;
+export default Page;
+

@@ -17,35 +17,7 @@ const ServiceBanner = () => {
   // ];
   return (
     <>
-      {/* <div className="relative isolate px-6 pt-10 lg:px-8 min-h-[370px] bg-card">
-        <Image
-          src="/img/bg-services3.jpg"
-          width={1265}
-          height={370}
-          alt="adjf"
-          className="absolute inset-x-0 w-full h-full top-0 object-cover"
-        />
-        <div className="mx-auto max-w-3xl my-19 lg:my-19 z-index-9 relative">
-          <div className="hidden sm:mb-8 sm:flex sm:justify-center"></div>
-          <div className="text-center">
-            <Link
-              href="/"
-              className="flex
-             justify-center mb-4"
-            >
-              <Icons.logo className="h-8 w-auto fill-primary" />
-              <h1 className="text-xl ml-2 italic font-semibold ">
-                RENTPROMPTS SERVICES
-              </h1>
-            </Link>
-            <h1 className="text-4xl font-bold tracking-tight text-primary sm:text-6xl">
-              TRANSFORMING IDEAS INTO REALITY
-            </h1>
-          </div>
-        </div>
-      </div> */}
-
-      <div className="flex bg-white justify-center" style={{ height: "387px" }}>
+        <div className="flex bg-white justify-center" style={{ height: "387px" }}>
         <div className="flex items-center text-center lg:text-left px-8 md:px-12 lg:w-1/2">
           <div>
             <h2 className="text-3xl font-semibold text-gray-800 md:text-4xl flex items-center">
@@ -61,15 +33,15 @@ const ServiceBanner = () => {
             <div className="flex justify-center lg:justify-start mt-6">
               <Link
                 className="px-4 py-3 bg-gray-900 bg-gradient-to-br from-indigo-600 to-indigo-700 text-white text-xs font-semibold rounded hover:bg-gray-800"
-                href="#"
+                href="/bounties"
               >
-                Get Started
+                Bounties
               </Link>
               <Link
                 className="mx-4 px-4 py-3 bg-gray-300 text-gray-900 text-xs font-semibold rounded hover:bg-gray-400"
-                href="#"
+                href="#connect-us"
               >
-                Learn More
+                Connect Us
               </Link>
             </div>
           </div>

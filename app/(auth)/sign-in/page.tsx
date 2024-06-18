@@ -31,7 +31,7 @@ const Page = () => {
   const searchParams = useSearchParams()
   const router = useRouter()
   const isSeller = searchParams.get('as') === 'seller'
-  const origin = searchParams.get('origin')
+  const origin = searchParams.get('service')
 
   const continueAsSeller = () => {
     router.push('?as=seller')
@@ -80,16 +80,10 @@ const Page = () => {
     password,
   }: TAuthCredentialsValidator) => {
     signIn({ email, password })
+    console.log("email:", email)
+    console.log("password:", password)
   }
 
-  const BottomGradient = () => {
-    return (
-      <>
-        <span className="group-hover/btn:opacity-100 block transition duration-500 opacity-0 absolute h-px w-full -bottom-px inset-x-0 bg-gradient-to-r from-transparent via-cyan-500 to-transparent" />
-        <span className="group-hover/btn:opacity-100 blur-sm block transition duration-500 opacity-0 absolute h-px w-1/2 mx-auto -bottom-px inset-x-10 bg-gradient-to-r from-transparent via-indigo-500 to-transparent" />
-      </>
-    );
-  };
 
   return (
     <>
@@ -206,7 +200,14 @@ const Page = () => {
 
 export default Page
 
-
+export const BottomGradient = () => {
+  return (
+    <>
+      <span className="group-hover/btn:opacity-100 block transition duration-500 opacity-0 absolute h-px w-full -bottom-px inset-x-0 bg-gradient-to-r from-transparent via-cyan-500 to-transparent" />
+      <span className="group-hover/btn:opacity-100 blur-sm block transition duration-500 opacity-0 absolute h-px w-1/2 mx-auto -bottom-px inset-x-10 bg-gradient-to-r from-transparent via-indigo-500 to-transparent" />
+    </>
+  );
+};
  
 const LabelInputContainer = ({
   children,
