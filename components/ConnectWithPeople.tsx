@@ -1,6 +1,7 @@
 "use client";
 
 import { Newspaper, Trophy, GraduationCap, Award, MessagesSquare, ExternalLink } from "lucide-react";
+import Link from "next/link";
 
 const links = [
   {
@@ -48,7 +49,7 @@ export const ConnectWithPeople = () => {
       {links.map((link, index) => {
         return (
           <div className="md:w-10/12 mx-auto" key={index}>
-            <a
+            <Link
               href={link.href}
               className="flex md:items-center justify-between py-4 px-5 hover:bg-primary-foreground"
             >
@@ -65,7 +66,7 @@ export const ConnectWithPeople = () => {
               <div>
                 <ExternalLink />
               </div>
-            </a>
+            </Link>
             <hr className="border-muted-foreground" />
           </div>
         );
