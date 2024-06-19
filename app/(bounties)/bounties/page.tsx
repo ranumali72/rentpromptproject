@@ -423,17 +423,22 @@ const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
                 </Select>
               </div>
 
-              <div className="py-2 col-span-12 lg:col-span-10">
-                <Select onValueChange={handleValueChange}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Show" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Bounties</SelectItem>
-                    <SelectItem value="open">My Bounties</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              {
+                user 
+                ? (<div className="py-2 col-span-12 lg:col-span-10">
+                  <Select onValueChange={handleValueChange}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="All Bounties" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Bounties</SelectItem>
+                      <SelectItem value="open">My Bounties</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>)
+                : ""
+              }
+              
             </form>
           </div>
         </div>

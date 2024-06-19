@@ -1,3 +1,5 @@
+
+
 import type { CollectionConfig } from "payload/types";
 // import { admins } from "../../access/admins";
 
@@ -58,6 +60,12 @@ export const Prices: CollectionConfig = {
         label: 'Activate',
         defaultValue: false,
         required: true
+    },
+    {
+      name: 'benefits',
+      type: 'textarea',
+      label: 'Benefits',
+      required: false,
     }
   ],
   timestamps: true
