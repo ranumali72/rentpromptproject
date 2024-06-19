@@ -33,9 +33,10 @@ const BlogSidebar = ({ className, onFilterChange, blogs }: any) => {
     <div className={cn(`pb-12 ${className} ${pathname === "/blog" ? "block " : " hidden lg:block"}`)}>
       <h1 className={`text-xl mt-4 mb-2 font-semibold ${pathname === "/blog" ? "block lg:hidden" : ""} `}>Blog</h1>
       <div className={`flex flex-col gap-4 relative`}>
-        <div className={`lg:block ${pathname === "/blog" ? "hidden" : ""}`}>
+      <h1 className="text-lg font-bold text-indigo-200 mx-4 mt-4"> Read Blogs </h1> 
+        {/* <div className={`lg:block ${pathname === "/blog" ? "hidden" : ""}`}>
           <SearchBar mainheader={false} onSearch={handleSearch} />
-        </div>
+        </div> */}
         {menus.map((menu, i) => (
           <button
             key={menu.id}
