@@ -1,7 +1,6 @@
 "use client";
 
 import { Pencil, PencilIcon } from "lucide-react";
-import { AiTools } from "../aitoollist";
 import { useEffect, useRef, useState } from "react";
 
 interface MenuItemProps {
