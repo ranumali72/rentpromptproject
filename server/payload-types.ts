@@ -6,6 +6,14 @@
  * and re-run `payload generate:types` to regenerate this file.
  */
 
+export type CartItems =
+  | {
+      product?: (string | null) | Product;
+      quantity?: number | null;
+      id?: string | null;
+    }[]
+  | null;
+
 export interface Config {
   collections: {
     users: User;
@@ -26,60 +34,41 @@ export interface Config {
   };
   globals: {};
 }
-// export interface User {
-//   id: string;
-//   products?: (string | Product)[] | null;
-//   product_files?: (string | ProductFile)[] | null;
-//   role: 'admin' | 'user';
-//   updatedAt: string;
-//   createdAt: string;
-//   email: string;
-//   resetPasswordToken?: string | null;
-//   resetPasswordExpiration?: string | null;
-//   salt?: string | null;
-//   hash?: string | null;
-//   loginAttempts?: number | null;
-//   lockUntil?: string | null;
-//   password: string | null;
-// }
 export interface User {
   id: string;
   user_name?: string | null;
   products?: (string | Product)[] | null;
   product_files?: (string | ProductFile)[] | null;
   purchases?: (string | Order)[] | null;
-  cart?: {
-    items: {
-      product: string | Product;
-      quantity: number;
-    }[];
-  } | null;
-  skipSync?: boolean | null;
-  profileImage?: string | Media | null;
-  coverImage?: string | Media | null;
-  role: 'admin' | 'user';
   bounties?: (string | Bounty)[] | null;
   coinBalance?: number | null;
   createBy?: string | null;
   updatedBy?: string | null;
+  cart?: {
+    items?: CartItems;
+  };
+  skipSync?: boolean | null;
+  profileImage?: string | Media | null;
+  coverImage?: string | Media | null;
+  role?: ('admin' | 'user') | null;
   generalInformation?: {
     education?: string | null;
     workExperience?: string | null;
     skills?: string | null;
-    gender?: 'male' | 'female' | 'other' | null;
-    age?: string | null; // assuming date is stored as ISO string
-    profession?: string | null; // New field for profession
-  } | null;
-  followers?: (string | User)[] | null; // New field for followers
-  following?: (string | User)[] | null; // New field for following
-  socialMediaLinks?: { // New field for social media links
+    gender?: ('male' | 'female' | 'other') | null;
+    age?: string | null;
+    profession?: string | null;
+  };
+  followers?: (string | User)[] | null;
+  following?: (string | User)[] | null;
+  socialMediaLinks?: {
     facebook?: string | null;
     instagram?: string | null;
     twitter?: string | null;
     github?: string | null;
     discord?: string | null;
-  } | null;
-  productListing?: number | null; // New field for product listing
+  };
+  productListing?: number | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -159,6 +148,14 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+export interface Order {
+  id: string;
+  _isPaid: boolean;
+  user: string | User;
+  products: (string | Product)[];
+  updatedAt: string;
+  createdAt: string;
 }
 export interface Bounty {
   id: string;
@@ -408,14 +405,6 @@ export interface Model {
   updatedAt: string;
   createdAt: string;
 }
-export interface Order {
-  id: string;
-  _isPaid: boolean;
-  user: string | User;
-  products: (string | Product)[];
-  updatedAt: string;
-  createdAt: string;
-}
 export interface ModelLab {
   id: string;
   title: string;
@@ -425,7 +414,6 @@ export interface ModelLab {
   createdAt: string;
 }
 export interface Blog {
-  publishDate: string | number | Date;
   id: string;
   title: string;
   content: string;
@@ -440,7 +428,7 @@ export interface Blog {
       }[]
     | null;
   user: string | User;
-  tags: ('research' | 'casestudy' | 'learning' | 'career' | string)[];
+  tags: ('research' | 'casestudy' | 'learning' | 'development')[];
   createBy?: string | null;
   updatedBy?: string | null;
   blog?:
@@ -688,6 +676,7 @@ export interface Price {
   tax: number;
   discount: number;
   active: boolean;
+  benefits?: string | null;
   updatedAt: string;
   createdAt: string;
 }

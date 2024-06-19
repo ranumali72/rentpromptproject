@@ -1,4 +1,5 @@
 
+
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -8,6 +9,7 @@ import {
   useSpring,
 } from "framer-motion";
 import { Check } from "lucide-react";
+import Script from 'next/script'
 
 import {
   Tabs,
@@ -19,9 +21,9 @@ import {
 const planDetails = [
   {
     id: 1,
-    plan: "Free",
-    priceInRupees: 0,
-    priceInDollar: 0,
+    plan: "Standard",
+    priceInRupees: 100,
+    priceInDollar: 1.20,
     discount: 0,
     benefits: [
       "Host unlimited models, datasets, and Spaces",
@@ -65,6 +67,35 @@ const Pricing = () => {
 
   const [user, setUser] = useState("");
   const [loading, setLoading] = useState<boolean>(true);
+  const [plans, setPlans] = useState([]);
+  const [topUp, setTopUp] = useState([]);
+
+  // ------------------- Fetching the plans and top-up details --------------
+
+  useEffect(() => {
+    fetch(
+      "http://localhost:3000/api/prices"
+    )
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data) {
+          setLoading(false);
+        } else {
+          console.log("prices: ", data)
+          const isPlans = data.docs.filter(
+            (card: any) => card.isTopUp === false
+          );
+          setPlans(isPlans)
+          console.log("plans:", isPlans)
+
+          const isTopUp = data.docs.filter(
+            (card: any) => card.isTopUp === true
+          );
+          setTopUp(isTopUp)
+          console.log("topup:", isTopUp)
+        }
+      });
+  }, []);
 
    //----------------- Fetching Logged in User -----------------
  useEffect(() => {
@@ -94,70 +125,47 @@ const Pricing = () => {
         <TabsTrigger value="account" className="font-bold">Plans</TabsTrigger>
         <TabsTrigger value="password">Top-ups</TabsTrigger>
       </TabsList>
+
+      {/* // ---------------------- plan details ----------------- */}
       <TabsContent value="account">
-        
-      <div className="flex flex-col md:flex-row gap-10 w-full justify-center items-center bg-gradient-to-br px-4 py-12 text-slate-900">
-        {planDetails.map((plan) => (
-          <TiltCard key={plan.id} plan={plan} user={user}/>
-        ))}
-      </div>
-         
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-11/12 mx-auto place-items-center bg-gradient-to-br px-4 py-12 text-slate-900">
+          {plans.map((plan) => (
+            <TiltCard key={plan.id} plan={plan} user={user}/>
+          ))}
+        </div>
       </TabsContent>
+
+
+      {/* // ---------------------- Top-up details ----------------- */}
       <TabsContent value="password">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-[80%] mx-auto my-12 border-white">
 
-            <div className="flex justify-between items-center p-3 px-4 rounded-lg bg-white text-black">
-              <p><span className="text-4xl font-extrabold ">₹10</span>
-                $0.12
-              </p>
-              <p >Get <span className="font-bold">10 coins</span></p>
-              <button className="bg-indigo-700 text-white px-3 py-2 rounded-md">Buy Coins</button>
-            </div>
-            <div className="flex justify-between items-center p-3 px-4 rounded-lg bg-white text-black">
-              <p><span className="text-4xl font-extrabold ">₹15</span>
-                $0.18
-              </p>
-              <p >Get <span className="font-bold">15 coins</span></p>
-              <button className="bg-indigo-700 text-white px-3 py-2 rounded-md">Buy Coins</button>
-            </div>
-            <div className="flex justify-between items-center p-3 px-4 rounded-lg bg-white text-black">
-              <p><span className="text-4xl font-extrabold ">₹19</span>
-                $0.23
-              </p>
-              <p >Get <span className="font-bold">19 coins</span></p>
-              <button className="bg-indigo-700 text-white px-3 py-2 rounded-md">Buy Coins</button>
-            </div>
-            <div className="flex justify-between items-center p-3 px-4 rounded-lg bg-white text-black">
-              <p><span className="text-4xl font-extrabold ">₹25</span>
-                $0.30
-              </p>
-              <p >Get <span className="font-bold">25 coins</span></p>
-              <button className="bg-indigo-700 text-white px-3 py-2 rounded-md">Buy Coins</button>
-            </div>
-            <div className="flex justify-between items-center p-3 px-4 rounded-lg bg-white text-black">
-              <p><span className="text-4xl font-extrabold">₹39</span>
-                $0.47
-              </p>
-              <p >Get <span className="font-bold">39 coins</span></p>
-              <button className="bg-indigo-700 text-white px-3 py-2 rounded-md">Buy Coins</button>
-            </div>
-            <div className="flex justify-between items-center p-3 px-4 rounded-lg bg-white text-black">
-              <p><span className="text-4xl font-extrabold">₹49</span>
-                $0.59
-              </p>
-              <p >Get <span className="font-bold">49 coins</span></p>
-              <button className="bg-indigo-700 text-white px-3 py-2 rounded-md">Buy Coins</button>
-            </div>
+            {
+              topUp.map((topUp, index) => (
+                <div className="flex  flex-col p-3 gap-2 px-4 rounded-lg bg-white text-black" key={index}>
+                  <div className="flex justify-between items-center">
+                    <p><span className="text-4xl font-extrabold ">₹{topUp.numberOfCoins}</span>
+                      $0.12
+                    </p>
+                    <p>Get <span className="font-bold">{topUp.numberOfCoins} coins</span></p>
+                  </div>
+                  <div className="flex gap-2">
+                  <button className="border bg-indigo-500 text-uration-200 hover:bg-indigo-700  py-1 px-3 rounded-md text-white font-bold">
+                    Pay with Razorpay
+                  </button>
+                  <button className="border bg-indigo-500 text-uration-200 hover:bg-indigo-700  py-1 px-3 rounded-md text-white font-bold">
+                    Pay with PhonePe
+                  </button>
+                  </div>
+                  
+                </div>
+              ))
+            }
           </div>
       </TabsContent>
     </Tabs>
 
 
-
-
-
-
-      
      </>
   );
 };
@@ -167,6 +175,29 @@ const ROTATION_RANGE = 32.5;
 const HALF_ROTATION_RANGE = 32.5 / 2;
 
 const TiltCard = ({ plan, user}: { plan: any , user: any}) => {
+
+ 
+  
+  
+  
+  
+  const displayRazorpay = () => {
+    const script = document.createElement('script');
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    
+    script.onload = () => {
+      // Initiate the Razorpay payment process here
+      
+      console.log("clicked button")
+    };
+    script.onerror = () => {
+      alert("Failed to load Razorpay SDK. Are you online?");
+    };
+    document.body.appendChild(script);
+  };
+
+
+
   const ref = useRef<HTMLDivElement>(null);
 
   const x = useMotionValue(0);
@@ -200,7 +231,11 @@ const TiltCard = ({ plan, user}: { plan: any , user: any}) => {
     y.set(0);
   };
 
-  return (
+  return (<>
+    <Script
+        id="razorpay-checkout-js"
+        src="https://checkout.razorpay.com/v1/checkout.js"
+      />
     <motion.div
       ref={ref}
       onMouseMove={handleMouseMove}
@@ -209,7 +244,7 @@ const TiltCard = ({ plan, user}: { plan: any , user: any}) => {
         transformStyle: "preserve-3d",
         transform,
       }}
-      className="relative h-[450px] w-96 rounded-xl bg-gradient-to-br from-indigo-300 to-violet-300"
+      className="relative h-[470px] w-96 rounded-xl bg-gradient-to-br from-indigo-300 to-violet-300"
     >
       <div
         style={{
@@ -224,13 +259,13 @@ const TiltCard = ({ plan, user}: { plan: any , user: any}) => {
           }}
           className="relative"
         >
-          <p className="text-2xl font-bold mb-4">{plan.plan}</p>
+          <p className="text-2xl font-bold mb-4">{plan.packageName}</p>
           <div className="flex justify-between items-center">
             <h2 className="text-gray-700">
               <span className="text-5xl font-extrabold text-black">
-              ₹{plan.priceInRupees}
+              ₹{plan.numberOfCoins}
               </span>
-              ${plan.priceInDollar}
+              ${plan.numberOfCoins}
             </h2>
             {
               plan.discount == '0' ? (<div></div>) : (<div className="bg-indigo-500 text-white p-2 rounded-full text-center text-sm">
@@ -244,26 +279,44 @@ const TiltCard = ({ plan, user}: { plan: any , user: any}) => {
 
            <div className="mt-10">
              <div className="flex flex-col gap-1">
-             {plan.benefits.map((benefit: any, index: any) => (
-              <div
-                key={index}
-                className="flex items-start gap-3"
-              >
-                <Check size={20} className="text-green-500 w-5 h-5" />
-                <p className="text-left">{benefit}</p>
-              </div>
-            ))}
+              {
+                plan.benefits.split('",').map((benefit,index) => {
+                  
+                  {
+                    return benefit && 
+                    (
+                      <div
+                      key={index}
+                      className="flex items-start gap-3"
+                      >
+                        <Check size={20} className="text-green-500 w-5 h-5" />
+                        <p className="text-left">{benefit}</p>
+                      </div>
+                    )
+                  }
+                
+                })
+              }
             </div>
           </div>
+          <button onClick={displayRazorpay}
+          className="border absolute bottom-11 bg-indigo-500 text-uration-200 hover:bg-indigo-700 w-full py-2 rounded-md text-white font-bold">
+            Pay with Razorpay
+          </button>
           <button className="border absolute bottom-0 bg-indigo-500 text-uration-200 hover:bg-indigo-700 w-full py-2 rounded-md text-white font-bold">
-            Buy
+          Pay with PhonePe
           </button>
         </div>
       </div>
     </motion.div>
+    </>
   );
+  
 };
 
+
+
 export default Pricing;
+
 
 

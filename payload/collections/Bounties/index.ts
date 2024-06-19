@@ -1,6 +1,9 @@
 import { CollectionConfig } from "payload/types";
 import { truncate } from "fs";
 import { BOUNTY_TAGS, Bounty_Type } from "../../../constants";
+// import type { Access } from 'payload/config'
+
+// export const anyone: Access = () => true
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
@@ -17,6 +20,7 @@ export const Bounties: CollectionConfig = {
   // hooks: {
   //   beforeChange: [addAuditLogs],
   // },
+
   fields: [
     {
       name: "title",
@@ -138,3 +142,5 @@ export const Bounties: CollectionConfig = {
   ],
   timestamps: true,
 };
+
+

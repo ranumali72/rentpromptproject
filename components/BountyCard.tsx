@@ -56,7 +56,7 @@ interface BountyCardProps {
 const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user }) => {
   const [isApplied, setIsApplied] = useState<boolean>(false);
 
-  const registerUser = async() => {
+  const registerUser = () => {
     setIsApplied(true)
     // try {
     //   const req = await fetch('https://3000-idx-rent-prompts-app-mohit-1717785869881.cluster-qpa6grkipzc64wfjrbr3hsdma2.cloudworkstations.dev/api/bounties/bounty.id', {
