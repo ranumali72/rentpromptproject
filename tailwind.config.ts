@@ -6,7 +6,19 @@ const {
 } = require("tailwindcss/lib/util/flattenColorPalette");
 
 /** @type {import('tailwindcss').Config} */
+const path = require('path');
 module.exports = {
+  module: {
+    rules: [
+      {
+        test: /\.node$/,
+        use: 'node-loader',
+      },
+    ],
+  },
+  resolve: {
+    extensions: ['.js', '.jsx', '.ts', '.tsx', '.node'],
+  },
   darkMode: ["class"],
   content: [
     './pages/**/*.{ts,tsx}',
