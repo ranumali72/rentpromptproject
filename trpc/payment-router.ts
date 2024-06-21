@@ -35,12 +35,17 @@ export const paymentRouter = router({
         Boolean(prod.priceId)
       )
 
+     
+
       const order = await payload.create({
         collection: 'orders',
         data: {
           _isPaid: false,
           products: filteredProducts.map((prod) => prod.id),
           user: user.id,
+          totalCoins:0,
+          totalBasePrice: 0,
+          total: 0,
         },
       })
 

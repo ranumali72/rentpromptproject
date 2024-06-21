@@ -29,6 +29,7 @@ export interface Config {
     rapps: Rapp;
     purchases: Purchase;
     prices: Price;
+    paymentdetails: Paymentdetail;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -151,9 +152,41 @@ export interface Media {
 }
 export interface Order {
   id: string;
+  totalCoins: number;
+  totalBasePrice: number;
+  total: number;
+  tax?: number | null;
+  products?: (string | Product)[] | null;
+  paymentMethod?: ('RAZORPAY' | 'PHONEPE') | null;
+  paymentId?: (string | null) | Paymentdetail;
+  stripePaymentIntentID?: string | null;
+  razorPayOrderId?: string | null;
+  status?: ('init' | 'pending' | 'completed' | 'rejected') | null;
   _isPaid: boolean;
   user: string | User;
-  products: (string | Product)[];
+  createBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface Paymentdetail {
+  id: string;
+  paymentMethod: string;
+  providerTxId?: string | null;
+  totalAmountPaid: number;
+  tax?: number | null;
+  status: 'init' | 'paid' | 'pending' | 'rejected';
+  payload?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  createBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
