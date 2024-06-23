@@ -1,5 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 const CarouselCard: React.FC = () => {
   return (
@@ -29,7 +30,7 @@ const CarouselCard: React.FC = () => {
                     </p>
                 </div>
                 <footer className="text-right">
-                    <a className="text-sm font-medium text-indigo-500 hover:underline" href="#0">Read more -</a>
+                    <Link className="text-sm font-medium text-indigo-500 hover:underline" href="#0">Read more -</Link>
                 </footer>
             </article>
         </div>
@@ -51,7 +52,7 @@ const CarouselCard: React.FC = () => {
                     </p>
                 </div>
                 <footer className="text-right">
-                    <a className="text-sm font-medium text-indigo-500 hover:underline" href="#0">Read more -</a>
+                    <Link className="text-sm font-medium text-indigo-500 hover:underline" href="#0">Read more -</Link>
                 </footer>
             </article>
         </div>
