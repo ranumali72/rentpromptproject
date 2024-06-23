@@ -39,7 +39,7 @@ const yourOwnAndPurchased: Access = async ({ req }) => {
 
   const purchasedProductFileIds = orders
     .map((order) => {
-      return order.products.map((product) => {
+      return order.products?.map((product) => {
         if (typeof product === 'string')
           return req.payload.logger.error(
             'Search depth not sufficient to find purchased file IDs'

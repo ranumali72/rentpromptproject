@@ -9,7 +9,6 @@ import {  Models  } from './payload/collections/Models'
 import {  ModelSpaces  } from './payload/collections/Rent/ModelSpaces'
 import { Media } from './payload/collections/Media'
 import { ProductFiles } from './payload/collections/ProductFile'
-import { Orders } from './payload/collections/Orders'
 import { Temp } from './payload/collections/Temp'
 import { Rapps } from './payload/collections/Rapps/Rapps'
 import { Bounties } from './payload/collections/Bounties'
@@ -17,6 +16,8 @@ import { Users } from './payload/collections/Users'
 import { Blogs } from './payload/collections/Blogs'
 import { Purchases } from './payload/collections/Purchases'
 import { Prices } from './payload/collections/Prices'
+import { Orders } from './payload/collections/Orders'
+import { PaymentDetails } from './payload/collections/PaymentDetails'
 
 
 
@@ -27,7 +28,7 @@ dotenv.config({
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
 
-  collections: [Users, Products, Media, Temp, ProductFiles, Orders, Models, ModelSpaces, Bounties, Blogs, Rapps, Purchases, Prices], 
+  collections: [Users, Products, Media, Temp, ProductFiles, Orders, Models, ModelSpaces, Bounties, Blogs, Rapps, Purchases, Prices, PaymentDetails], 
   routes: {
     admin: '/sell',
   },
@@ -50,4 +51,12 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(__dirname, 'server/payload-types.ts'),
   },
+  cors: ['https://checkout.stripe.com', 'https://mercury-uat.phonepe.com/transact/simulator?token=*' ,'https://api-preprod.phonepe.com', 'https://developer.phonepe.com', 
+    'https://checkout.razorpay.com', process.env.PAYLOAD_PUBLIC_SERVER_URL || 'http://localhost:3000/*'].filter(
+    Boolean,
+  ),
+  csrf: ['https://checkout.stripe.com', 'https://mercury-uat.phonepe.com/*', 'https://api-preprod.phonepe.com', 'https://developer.phonepe.com', 
+    'https://checkout.razorpay.com/v1/checkout.js', process.env.PAYLOAD_PUBLIC_SERVER_URL || 'http://localhost:3000/*'].filter(
+    Boolean,
+  ),
 })
