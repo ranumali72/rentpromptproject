@@ -20,7 +20,9 @@ export const Models: CollectionConfig = {
     useAsTitle: "name",
     defaultColumns: ["name", "type", "url"],
     livePreview: {
-      url: "http://localhost:3001",
+      url: ({ data, documentInfo }) => {
+        return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/livepreview/${documentInfo.slug}?id=${data.id}`;
+      },
     },
   },
   access: {
@@ -63,13 +65,26 @@ export const Models: CollectionConfig = {
       required: true,
     },
     {
-      type: "text",
-      name: "url",
-      label: "Model URL",
-      admin: {
-        position: "sidebar",
-      },
-      required: true,
+      type: "group",
+      name: "settings",
+      admin: { position: "sidebar" },
+      fields: [
+        {
+          type: "checkbox",
+          name: "positivePrompts",
+          label: "Positive Prompts",
+        },
+        {
+          type: "checkbox",
+          name: "negativePrompts",
+          label: "Negative Prompts",
+        },
+        {
+          type: "checkbox",
+          name: "promptInstructions",
+          label: "Prompt Instructions",
+        },
+      ],
     },
     {
       type: "text",
@@ -79,40 +94,93 @@ export const Models: CollectionConfig = {
       },
       required: true,
     },
+    // {
+    //   type: "text",
+    //   name: "url",
+    //   label: "Model URL",
+    //   admin: {
+    //     position: "sidebar",
+    //   },
+    //   required: true,
+    // },
+
+    // {
+    //   type: "text",
+    //   name: "iframe",
+    //   admin: {
+    //     position: "sidebar",
+    //   },
+    // },
     {
-      type: "text",
-      name: "iframe",
+      type: "number",
+      name: "contextLength",
       admin: {
         position: "sidebar",
       },
       required: true,
     },
-    // {
-    //   type: "group",
-    //   name: "settings",
-    //   fields: [
-    //     {
-    //       type: "checkbox",
-    //       name: "positivePrompts",
-    //       label: "Positive Prompts",
-    //     },
-    //     {
-    //       type: "checkbox",
-    //       name: "negativePrompts",
-    //       label: "Negative Prompts",
-    //     },
-    //     {
-    //       type: "checkbox",
-    //       name: "sampler",
-    //       label: "Sampler",
-    //     },
-    //   ],
-    // },
-    // {
-    //   name: "form",
-    //   type: "relationship",
-    //   relationTo: "forms",
-    //   required: true,
-    // },
+    {
+      type: "tabs",
+      tabs: [
+        {
+          label: "Test",
+          fields: [
+            {
+              type: "number",
+              name: "testCost",
+              label: "Test Computation Cost",
+              required: true,
+            },
+            {
+              required: true,
+              type: "array",
+              maxRows: 5,
+              name: "testKeys",
+              fields: [
+                {
+                  type: "text",
+                  name: "key",
+                  required: true,
+                },
+                {
+                  type: "text",
+                  name: "value",
+                  required: true,
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: "Prod",
+          fields: [
+            {
+              type: "number",
+              name: "prodCost",
+              label: "Prod Computation Cost",
+              required: true,
+            },
+            {
+              type: "array",
+              required: true,
+              maxRows: 5,
+              name: "prodKeys",
+              fields: [
+                {
+                  type: "text",
+                  name: "key",
+                  required: true,
+                },
+                {
+                  type: "text",
+                  name: "value",
+                  required: true,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
   ],
 };

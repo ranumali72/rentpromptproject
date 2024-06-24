@@ -8,7 +8,7 @@ export const imageSettings: Field = {
   type: "blocks",
   name: "imageSettings",
   label: "Settings",
-  blocks: [positivePrompt,negativeprompt, promptinstructions, sampler],
+  blocks: [],//[positivePrompt,negativeprompt, promptinstructions, sampler],
   admin: {
     condition: (data) => {
       return data.modelType === "image";

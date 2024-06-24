@@ -4,10 +4,10 @@ import { promptinstructions } from "../../blocks/promptInstructions";
 import { negativeprompt } from "../../blocks/negativePrompts";
 
 export const textSettings: Field = {
-  type: "blocks",
+  type: "group",
   name: "textSettings",
-  label: "Settings",
-  blocks: [positivePrompt, negativeprompt, promptinstructions],
+  // add system prompt
+  fields: [positivePrompt, negativeprompt, promptinstructions],
   admin: {
     condition: (data) => {
       return data.modelType === "text";

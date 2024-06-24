@@ -8,7 +8,7 @@ export const threeDSettings: Field = {
   type: "blocks",
   name: "threeDSettings",
   label: "Settings",
-  blocks: [positivePrompt, negativeprompt, promptinstructions],
+  blocks: [],//[positivePrompt, negativeprompt, promptinstructions],
   admin: {
     condition: (data) => {
       return data.modelType === "3d";
