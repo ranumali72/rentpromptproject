@@ -18,6 +18,7 @@ import { Purchases } from './payload/collections/Purchases'
 import { Prices } from './payload/collections/Prices'
 import { Orders } from './payload/collections/Orders'
 import { PaymentDetails } from './payload/collections/PaymentDetails'
+import { verifyRazorPay } from './payload/endpoints/verify-razorpay'
 
 
 
@@ -59,4 +60,11 @@ export default buildConfig({
     'https://checkout.razorpay.com/v1/checkout.js', process.env.PAYLOAD_PUBLIC_SERVER_URL || 'http://localhost:3000/*'].filter(
     Boolean,
   ),
+  endpoints: [
+    {
+      path: '/verify-razorpay',
+      method: 'post',
+      handler: verifyRazorPay
+    }
+  ]
 })

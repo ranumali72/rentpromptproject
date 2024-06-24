@@ -206,6 +206,12 @@ export interface Bounty {
       }[]
     | null;
   user: string | User;
+  applicants?:
+    | {
+        userId?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   tags?:
     | (
         | 'ui/ux'

@@ -106,11 +106,25 @@ export const Bounties: CollectionConfig = {
         },
       ],
     },
+    
     {
       name: "user",
       type: "relationship",
       relationTo: "users",
       required: true
+    },
+    {
+      name: "applicants",
+      label: "Applied Users",
+      type: "array",
+      required: false,
+      fields: [
+        {
+          name: "userId",
+          label: "User IDs",
+          type: "text"
+        },
+      ],
     },
     {
       name: "tags",

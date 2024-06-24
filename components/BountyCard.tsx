@@ -6,7 +6,8 @@ import creatorImage3 from "@/media/1701021878894k_w_800x800.webp";
 import creatorImage4 from "@/media/1679767480761_w_1000x1000-400x300.webp";
 import creatorImage5 from "@/media/1701021840923q_w_800x800.webp";
 import { AnimatedTooltip } from "./ui/animated-tooltip";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from 'sonner'
 
 const people = [
   {
@@ -56,23 +57,50 @@ interface BountyCardProps {
 const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user }) => {
   const [isApplied, setIsApplied] = useState<boolean>(false);
 
-  const registerUser = () => {
-    setIsApplied(true)
-    // try {
-    //   const req = await fetch('https://3000-idx-rent-prompts-app-mohit-1717785869881.cluster-qpa6grkipzc64wfjrbr3hsdma2.cloudworkstations.dev/api/bounties/bounty.id', {
-    //     method: "PATCH", 
-    //     credentials: "include",
-    //     headers: {
-    //       "Content-Type": "application/json",
-    //     },
-    //     body: JSON.stringify({
-    //       user: user,
-    //     }),
-    //   })
-    //   const data = await req.json()
-    // } catch (err) {
-    //   console.log(err)
-    // }
+  useEffect(() => {
+    if (bounty.applicants.some((applicant: any) => applicant.userId === user.id)) {
+      setIsApplied(true);
+      return;
+    }
+  },[])
+  
+
+  const registerUser = async() => {
+
+    if (!user || !user.id) {
+      toast.error("Please login to apply in bounty.");
+      return;
+    }
+
+    if (bounty.applicants.some((applicant: any) => applicant.userId === user.id)) {
+      toast.error("Already Applied")
+      return;
+    }
+
+    try {
+      const payload = {
+        completionDate: bounty.completionDate || null,
+        bountyType: bounty.bountyType,
+        tags: bounty.tags,
+        applicants: [...bounty.applicants, { userId: user.id }],
+      };
+
+      const req = await fetch(`http://localhost:3000/api/bounties/${bounty.id}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+      if (req.ok) {
+        setIsApplied(true);
+      } else {
+        console.error(await req.json());
+      }
+    } catch (err) {
+      console.log(err);
+    }
   }
 
 
@@ -90,7 +118,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user }) => {
           <div className="flex justify-between items-center">
             <div className="flex gap-2 items-baseline">
               <span className="text-5xl font-extrabold">
-                {bounty.estimatedPrice}
+              ₹{bounty.estimatedPrice}
               </span>
               {/* <span className="text-gray-300">{bounty.rupees_price}</span> */}
             </div>
@@ -156,3 +184,4 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user }) => {
 };
 
 export default BountyCard;
+

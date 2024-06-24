@@ -24,7 +24,7 @@ interface Plan {
   id: string;
   packageName: string;
   numberOfCoins: number;
-  discount: string;
+  discount: number;
   benefits: string;
 }
 
@@ -132,9 +132,15 @@ const Pricing: React.FC = () => {
               return;
             }
             const body = await result.json();
-            console.log(body);
-            if (body.success) {
-              alert('Payment is successful');
+            console.log("final response: ",body);
+            if (body.data.status === "completed") {
+              toast.success("Payment is Successfull")
+            }
+            if(body.data.status === "pending"){
+              toast.loading("Your Payment is Pending...")
+            }
+            if(body.data.status === "rejected"){
+              toast.error("Your Payment has Failed")
             }
           },
           prefill: {
@@ -326,7 +332,7 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
               <h2 className="text-gray-700">
                 <span className="text-5xl font-extrabold text-black">₹{plan.numberOfCoins}</span> ${plan.numberOfCoins}
               </h2>
-              {plan.discount === '0' ? ( <div></div> ) : (
+              {plan.discount === 0 ? ( <div></div> ) : (
                 <div className="bg-indigo-500 text-white p-2 rounded-full text-center text-sm">
                   <p>{plan.discount}% Extra</p>
                 </div>
