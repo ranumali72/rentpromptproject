@@ -11,11 +11,12 @@ interface RentReelProps {
   href?: string;
   query: TQueryValidator;
   filters?: { [key: string]: string[] };
+  className?: string;
 }
 
 const FALLBACK_LIMIT = 4;
 
-const RentReel: React.FC<RentReelProps> = ({ href, query, filters }) => {
+const RentReel: React.FC<RentReelProps> = ({ href, query, filters, className }) => {
   const { data: queryResults, isLoading } = trpc.getInfiniteRapps.useInfiniteQuery(
     {
       limit: query.limit ?? FALLBACK_LIMIT,
@@ -25,7 +26,7 @@ const RentReel: React.FC<RentReelProps> = ({ href, query, filters }) => {
       getNextPageParam: (lastPage) => lastPage.nextPage,
     }
   );
-
+  const classes = className;
   const rentProducts = queryResults?.pages.flatMap((page) => page.items) || [];
 
   let map: (Rapp | null)[] = [];
@@ -36,25 +37,11 @@ const RentReel: React.FC<RentReelProps> = ({ href, query, filters }) => {
   }
 
   return (
-    <section className="py-8">
-      <div className="md:flex md:items-center md:justify-between mb-4">
-        {href ? (
-          <Link href={href} className="hidden text-sm font-medium text-primary-muted md:block bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded-full z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
-            View All <span aria-hidden="true">&rarr;</span>
-          </Link>
-        ) : null}
-      </div>
-
-      <div className="relative">
-        <div className="mt-6 flex items-center w-full">
-          <div className="w-full grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-4 md:gap-y-10 lg:gap-x-8">
-            {map.map((rentproduct, i) => (
-              <RentListing key={`product-${i}`} rentproduct={rentproduct} index={i} className="inline-block w-72 mx-2" />
+    <>
+    {map.map((rentproduct, i) => (
+              <RentListing key={`product-${i}`} rentproduct={rentproduct} index={i} className={classes}/>
             ))}
-          </div>
-        </div>
-      </div>
-    </section>
+    </>
   );
 };
 

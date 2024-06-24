@@ -13,12 +13,31 @@ const initialFilters = [
     title: 'Model Type',
     options: [
       { label: 'All', value: 'all', checked: true },
-      { label: 'DALL·E', value: 'dall-e', checked: false },
-      { label: 'GPT', value: 'gpt', checked: false },
-      { label: 'Leonardo Ai', value: 'leonardo-ai', checked: false },
-      { label: 'Llama', value: 'llama', checked: false },
-      { label: 'Midjourney', value: 'midjourney', checked: false },
-      { label: 'Stable Diffusion', value: 'stable-diffusion', checked: false },
+      {
+        label: "Text",
+        value: "text",
+        checked: false
+      },
+      {
+        label: "Music",
+        value: "music",
+        checked: false
+      },
+      {
+        label: "Video",
+        value: "video",
+        checked: false
+      },
+      {
+        label: "Image",
+        value: "image",
+        checked: false
+      },
+      {
+        label: "Three D",
+        value: "3d",
+        checked: false
+      },
     ],
   },
   {
@@ -86,8 +105,8 @@ const RentPlace: React.FC = () => {
 
         <main className="flex-1">
           <h1 className="text-lg font-bold px-12 py-4">App Category</h1>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-6 justify-betweens border-t-2 border-indigo-600 py-6">
-            <RentReel href="" query={{}} filters={filterCriteria} />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 border-t-2 border-indigo-600 px-6 py-6 items-center justify-between">
+            <RentReel href="" query={{}} filters={filterCriteria} className="h-60 md:h-52 lg:h-56"/>
           </div>
         </main>
       </div>
