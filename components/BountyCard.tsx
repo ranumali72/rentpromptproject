@@ -51,14 +51,18 @@ const people = [
 interface BountyCardProps {
   bounty: any;
   index: number;
-  user: string;
+  user: User | null;
 }
+type User = {
+  id: string;
+  // Add other properties of the user if necessary
+};
 
 const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user }) => {
   const [isApplied, setIsApplied] = useState<boolean>(false);
 
   useEffect(() => {
-    if (bounty.applicants.some((applicant: any) => applicant.userId === user.id)) {
+    if (bounty.applicants.some((applicant: any) => applicant.userId === user?.id)) {
       setIsApplied(true);
       return;
     }
