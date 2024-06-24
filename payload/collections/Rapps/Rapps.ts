@@ -21,7 +21,7 @@ export const Rapps: CollectionConfig = {
     },
     livePreview: {
       url: ({ data, documentInfo }) => {
-        return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/${documentInfo.slug}?id=${data.id}`;
+        return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/livepreview/${documentInfo.slug}?id=${data.id}`;
       },
     },
     defaultColumns: ["name", "description"],

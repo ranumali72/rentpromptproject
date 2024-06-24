@@ -8,7 +8,7 @@ export const videoSettings: Field = {
   type: "blocks",
   name: "videoSettings",
   label: "Settings",
-  blocks: [positivePrompt, negativeprompt, promptinstructions],
+  blocks: [],//[positivePrompt, negativeprompt, promptinstructions],
   admin: {
     condition: (data) => {
       return data.modelType === "video";
