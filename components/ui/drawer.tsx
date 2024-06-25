@@ -6,11 +6,12 @@ import { Drawer as DrawerPrimitive } from "vaul"
 import { cn } from "@/lib/utils"
 
 const Drawer = ({
-  shouldScaleBackground = true,
-  ...props
+  shouldScaleBackground = true, className ,
+  ...props 
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) => (
   <DrawerPrimitive.Root
     shouldScaleBackground={shouldScaleBackground}
+    className=""
     {...props}
   />
 )
@@ -33,7 +34,6 @@ const DrawerOverlay = React.forwardRef<
   />
 ))
 DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName
-
 const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>
@@ -43,7 +43,7 @@ const DrawerContent = React.forwardRef<
     <DrawerPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-50 mt-20 flex h-auto flex-col rounded-t-[10px] border bg-background",
+      "fixed inset-x-0 bottom-0 z-50 mt-20 flex h-full overflow-y-scroll flex-col rounded-t-[10px] border bg-background",
         className
       )}
       {...props}
