@@ -26,6 +26,9 @@ import {
 import groqModelCall from "./payload/utilities/groqModel";
 import localModelCall from "./payload/utilities/localModel";
 import openaiModelCall from "./payload/utilities/openaiModel";
+import Dashboard from "./payload/components/views/Dashboard";
+import { Logo } from "./payload/components/graphics/Logo";
+import { Icon } from "./payload/components/graphics/Icon";
 
 dotenv.config({
   path: path.resolve(__dirname, "../.env"),
@@ -89,7 +92,17 @@ export default buildConfig({
       favicon: "/next.svg",
       ogImage: "/next.svg",
     },
-  },
+    components: {
+      views: {
+        // Login: CustomLogin,
+        Dashboard: Dashboard,
+      },
+      graphics: {
+        Logo,
+        Icon,
+      },
+    },
+  },  
   rateLimit: {
     max: 2000,
   },
