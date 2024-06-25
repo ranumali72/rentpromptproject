@@ -42,11 +42,5 @@ const Dashboard: React.FC = () => {
     </div>
   )
 }
-const StatusRow: React.FC = () => (
-  <div className="status">
-    <div className="status-logo"></div>
-    <div className="status-info"></div>
-  </div>
-);
 
 export default Dashboard

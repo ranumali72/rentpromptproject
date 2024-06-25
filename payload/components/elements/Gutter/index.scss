@@ -1,0 +1,18 @@
+
+.gutter {
+  &--left {
+    padding-left: 10%;
+  }
+
+  &--right {
+    padding-right: 10%;
+  }
+
+  &--negative-left {
+    margin-left: 10%;
+  }
+
+  &--negative-right {
+    margin-right: 10%;
+  }
+}
