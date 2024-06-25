@@ -41,7 +41,7 @@ const RentPage = () => {
               Explore
             </button>
             <button className="text-sm font-extrabold text-primary-muted  md:block bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none ">
-              <Link href="/rent/rentplace">Rent Now</Link>
+              <Link href="/rentplace">Rent Now</Link>
             </button>
           </div>
         </Vortex>
@@ -50,11 +50,12 @@ const RentPage = () => {
       <h1 className="text-2xl font-bold sm:text-3xl px-24 py-4">
         Top Featured
       </h1>
-      <div className="px-24">
+      <div className="px-8">
       <div className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-indigo-600 py-6">
       <RentReel
       href=""
       query={{ sort: "desc", limit: 4 }}
+      className="inline-block w-72 m-2 h-48"
       />
     </div>
       </div>
@@ -63,11 +64,12 @@ const RentPage = () => {
       <h1 className="text-2xl font-bold sm:text-3xl px-24 py-4">
         Newest App
       </h1>
-      <div className="px-24">
+      <div className="px-8">
       <div className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-indigo-600 py-6">
       <RentReel
       href=""
       query={{ sort: "desc", limit: 4 }}
+      className="inline-block w-72 m-2 h-48"
       />
     </div>
       </div>

@@ -25,9 +25,7 @@ export const appRouter = router({
       const payload = await getPayloadClient()
 
       const parsedQueryOpts: Record<
-        string,
-        { equals: string }
-      > = {}
+        string, any> = {}
 
       Object.entries(queryOpts).forEach(([key, value]) => {
         parsedQueryOpts[key] = {
@@ -71,20 +69,26 @@ export const appRouter = router({
     )
     .query(async ({ input }) => {
       const { query, cursor } = input
-      const { sort, limit, ...queryOpts } = query
+      const { sort, limit, filters, ...queryOpts } = query
 
       const payload = await getPayloadClient()
 
       const parsedQueryOpts: Record<
-        string,
-        { equals: string }
-      > = {}
+        string, any> = {}
 
       Object.entries(queryOpts).forEach(([key, value]) => {
         parsedQueryOpts[key] = {
           equals: value,
         }
       })
+
+      if (filters) {
+        Object.entries(filters).forEach(([key, values]) => {
+          parsedQueryOpts[key] = {
+            in: values,
+          }
+        })
+      }
 
       const page = cursor || 1
 
