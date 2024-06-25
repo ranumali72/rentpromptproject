@@ -453,6 +453,7 @@ export interface ModelLab {
   createdAt: string;
 }
 export interface Blog {
+  publishDate: string | number | Date;
   id: string;
   title: string;
   content: string;
