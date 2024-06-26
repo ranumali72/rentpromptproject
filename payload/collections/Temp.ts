@@ -4,8 +4,7 @@ import { modelType } from "../fields/modelType";
 import { imageSettings } from "../fields/settings/imageSettings";
 import { textSettings } from "../fields/settings/textSettings";
 import { musicSettings } from "../fields/settings/musicSettings";
-import { CustomSaveButton } from "../components/customButton";
-import customName from "../components/customName";
+
 import { threeDSettings } from "../fields/settings/threeDSettings";
 import { videoSettings } from "../fields/settings/videoSettings";
 
