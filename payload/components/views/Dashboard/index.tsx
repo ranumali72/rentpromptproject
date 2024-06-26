@@ -22,10 +22,10 @@ const Dashboard: React.FC = () => {
   return (
     <div className={baseClass}>
       <Gutter className={`${baseClass}__wrap`}>
-        <h1>Welcome to RentPrompts</h1>
-        
+        {/* <h1>Welcome to RentPrompts</h1> */}
+        <HeroComponent/>
         {/* Main Content */}
-        <div className="main-body">
+        {/* <div className="main-body">
      
           <picture className="morning-img hidden">      
             <img
@@ -33,18 +33,11 @@ const Dashboard: React.FC = () => {
             src="https://github.com/ecemgo/mini-samples-great-tricks/assets/13468728/cce4084a-01a4-428d-961f-935bafe7a6e3"
             alt=""
             />
-          </picture>
-          
-          <div className="main-content">
-            {/* Status Rows */}
-            <StatusRow />
-            <StatusRow />
-            <StatusRow />                    
-          </div>
+          </picture> 
           <ExampleComponent/>
-          <HeroComponent/>
+          
         </div>
-         
+          */}
       </Gutter>
     </div>
   )

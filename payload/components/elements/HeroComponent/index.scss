@@ -66,30 +66,13 @@ h2 a {
     translate: 0 -1em;
     animation: load 2s ease-in 2s forwards, up 1.4s ease-out 2s forwards;
 }
-.header > :nth-child(1) {
-    font-size: 1em;
-    position: absolute; left: 0; right: 29em; margin: 0.2em auto;
-    width: fit-content;
-}
-.header > :nth-child(2) {
-    position: absolute; left: 0; right: 0; margin: 0 auto;
-    width: fit-content;
-}
-.header > h2{
-    opacity: 0.5;
-    cursor: pointer;
-    transition: opacity 0.04s ease-in-out;
-}
-.header > h2:hover {
-    opacity: 1;
-    text-shadow: 0 2px 16px rgba(174,207,242, 0.6);
-    width: fit-content;
-}
 
 .header > div.mid-spot {
-    width: 1.8em; height: 1.8em;
+    width: 2em; height: 2em;
     border-radius: 50%;
     background: black;
+    position: absolute;
+    
     box-shadow: 0 0 1em 0 #98c0ef;
     cursor: pointer;
     transition: box-shadow 1s ease-in-out;
@@ -287,7 +270,7 @@ p {
     position: absolute;left: 0; right: 0; margin: auto;
     width: fit-content;
     
-    font-size: 7em;
+    font-size: 5em;
     font-weight: 600;
     color: #9dc3f7;
     background:

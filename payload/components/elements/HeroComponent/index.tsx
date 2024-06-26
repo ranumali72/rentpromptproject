@@ -9,12 +9,12 @@ const HeroComponent: React.FC = () => {
   return (
     <>
     <div className="header">
-          <h2><a href="https://codepen.io/RAFA3L" target="_blank" rel="noopener noreferrer">RAFA</a></h2>
+          {/* <h2><a href="https://codepen.io/RAFA3L" target="_blank" rel="noopener noreferrer">RAFA</a></h2> */}
           <div className="mid-spot" onClick={handleToggleGold}></div>
-          <button className="contact-btn">
+          {/* <button className="contact-btn">
               <span className="glow"></span>
               <span className="contact-btn-content">Contact Us</span>
-          </button>
+          </button> */}
 
           <div className="spotlight">
               <div></div>
@@ -39,8 +39,8 @@ const HeroComponent: React.FC = () => {
               <p>Introducing</p>
           </div><div className="hero">
               <div className="heroT">
-                  <h2>Eclipx</h2>
-                  <h2>Eclipx</h2>
+                  <h2>RentPrompts.AI</h2>
+                  <h2>RentPrompts.AI</h2>
               </div>
           </div><p className="heroP">The world's best platform, <br />
               powered by EclipxOS + React.</p><div className="mountains">

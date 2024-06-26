@@ -5,7 +5,7 @@ import * as z from "zod";
 import { ImageIcon} from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React from 'react'
+import React, { useState } from 'react'
 
 import { formSchema } from "./constants";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { SpacesHeading } from "@/components/SpacesHeading";
 import Container from "@/components/ui/container";
+
 
 const Imgen = () => {
 
@@ -28,6 +29,10 @@ const Imgen = () => {
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
         console.log("sumitted")
       }
+
+    const [contentRef, setContentRef] = useState<HTMLIFrameElement | null>(null);
+    const mountNode = contentRef?.contentWindow;
+    console.log(mountNode)
 
 // const [name, setName] = useState("")
 // const [description, setDescription] = useState("")
@@ -65,7 +70,7 @@ const Imgen = () => {
                 iconColor="text-green-500"
             />
             <div className="h-screen">
-              <iframe src="https://warp-ai-wuerstchen.hf.space/?__theme=dark" className="container h-full space-iframe flex-grow overflow-hidden px-8 outline-none bg-transparent" scrolling="no">
+              <iframe ref={setContentRef} src="https://warp-ai-wuerstchen.hf.space/?__theme=dark" className="container h-full space-iframe flex-grow overflow-hidden px-8 outline-none bg-transparent" scrolling="no">
               </iframe>
             </div>  
             {/* <form 
