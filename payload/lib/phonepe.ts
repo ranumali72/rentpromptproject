@@ -11,7 +11,7 @@ export const createPhonePePayIntent = async ({total, orderId, user}:any): Promis
     amount: total * 100,
     redirectUrl: `http://localhost:3000/orders/${orderId}`, // configure this, it should be front end success page
     callbackUrl: `http://localhost:3000/api/phonepe-status/${orderId}`,
-    redirectMode: "POST",
+    redirectMode: "REDIRECT",
     mobileNumber: 9131233767, // get it from BE, if user doesnt have a number then use a default number
     paymentInstrument: {
       type: "PAY_PAGE",

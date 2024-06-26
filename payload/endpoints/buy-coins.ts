@@ -113,12 +113,13 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
                     collection: "paymentdetails",
                     id: initpayment.id,
                     data: {
-                        // providerTxId: response.id,
+                        providerTxId: order.id,
                         payload: phoneperes
                     }
                 })
                 console.log("phonepay responose:", phoneperes)
-                return res.redirect(phoneperes?.data?.instrumentResponse?.redirectInfo?.url);
+                // return res.redirect(phoneperes?.data?.instrumentResponse?.redirectInfo?.url);
+                return res.status(201).json({success: true, data: {Url:phoneperes?.data?.instrumentResponse?.redirectInfo?.url, OrderId: order.id}})
             } else {
                 return res.status(500).json({success: false, data: phoneperes})
             }

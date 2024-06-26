@@ -4,24 +4,25 @@ import crypto from "crypto";
 import sha256 from "sha256"
 import { checkStatusRazorPayIntent } from "../lib/razorpay";
 
+
 export const verifyRazorPay: PayloadHandler = async (
     req: PayloadRequest,
     res
   ) => {
     try {
-        console.log("inside verify razorpay")
+        // console.log("inside verify razorpay")
         const { user, body, payload } = req;
         payload.logger.info(`request payment and order :: ${body.razorpayPaymentId}|${body.razorpayOrderId}|${body.orderCreationId}`)
 
         const shasum = crypto.createHmac("sha256", 'rzp_test_1RMP8s6Ky24n7i');
-        console.log("shasum : ", shasum)
+        
         shasum.update(`${body.razorpayOrderId}|${body.razorpayPaymentId}`);
-        console.log("=================================")
+       
         const digest = shasum.digest("hex");
-        console.log("=================================")
-        console.log("digest: ", digest)
-        // console.log('signature :: ', req.headers["x-razorpay-signature"])
-        console.log(digest, req.headers["x-razorpay-signature"]);
+        
+       
+        console.log('signature :: ', req.headers["x-razorpay-signature"])
+        // console.log(digest, req.headers["x-razorpay-signature"]);
 
         // if (digest === req.headers["x-razorpay-signature"]) {
         if (true) {
@@ -50,14 +51,16 @@ export const verifyRazorPay: PayloadHandler = async (
                         payload: verifyRes
                     }
                 })
-                await payload.update({
+                const updatedCoinBalance = await payload.update({
                     collection: "users",
                     id: user.id,
                     data: {
-                        coinBalance: user.coinBalance ? user.coinBalance : 0 + order.totalCoins,
+                        coinBalance: user.coinBalance ? user.coinBalance + order.totalCoins : 0 + order.totalCoins,
                     }
                 })
-                res.status(200).json({ success: true, data: order });
+
+                console.log("updated coin balance : ", updatedCoinBalance)
+                res.status(200).json({ success: true, data: {OrderId: order.id, coinBalance: updatedCoinBalance.coinBalance, status: order.status, isPaid: order._isPaid, paymentMethod: order.paymentMethod, PurchasedCoins: order.totalCoins} });
             } else {
                 const order = await payload.update({
                     collection: "orders",
@@ -76,7 +79,7 @@ export const verifyRazorPay: PayloadHandler = async (
                         payload: verifyRes
                     }
                 })
-                res.status(201).json({ success: true, status: "pending", data: order });
+                res.status(201).json({ success: true, status: "pending", data: {OrderId: order.id, status: order.status, isPaid: order._isPaid, paymentMethod: order.paymentMethod, PurchasedCoins: order.totalCoins} });
             }     
         } else {
             console.log('request is not legit')
@@ -99,7 +102,7 @@ export const verifyRazorPay: PayloadHandler = async (
                 }
             })
             // log this event in the database in a
-            res.status(401).json({ success: false, msg: "Request is not legit.", data: order });
+            res.status(401).json({ success: false, msg: "Request is not legit.", data: {OrderId: order.id, status: order.status, isPaid: order._isPaid, paymentMethod: order.paymentMethod, PurchasedCoins: order.totalCoins}});
         }
         
         
