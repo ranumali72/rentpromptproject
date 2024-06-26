@@ -11,6 +11,7 @@ import { toast } from 'sonner'
 import { Pencil } from 'lucide-react';
 import { Trash2 } from 'lucide-react';
 
+
 const people = [
   {
     id: 1,
@@ -56,14 +57,16 @@ interface BountyCardProps {
   user: User | null;
   bountyStatus: string;
   onDelete: (id: string) => void; // Callback function for deleting bounty
+  onEdit: any; // Callback function for edit bounty
 }
 type User = {
   id: string;
   // Add other properties of the user if necessary
 };
 
-const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStatus, onDelete }) => {
+const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStatus, onDelete, onEdit }) => {
   const [isApplied, setIsApplied] = useState<boolean>(false);
+  
 
   useEffect(() => {
     if (bounty.applicants.some((applicant: any) => applicant.userId === user?.id)) {
@@ -180,7 +183,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
                   }
                 </button> */}
                 <div className="flex gap-2 items-center">
-                  {/* <Pencil size={32} className="p-[6px] bg-indigo-900 text-white rounded-full hover:bg-indigo-800 cursor-pointer"/> */}
+                  <Pencil onClick={() => onEdit(bounty)} size={32} className="p-[6px] bg-indigo-900 text-white rounded-full hover:bg-indigo-800 cursor-pointer"/>
                   <Trash2 size={32} onClick={() => deleteBounty(bounty.id)}
                   className="p-[6px] bg-indigo-900 text-white rounded-full hover:bg-indigo-800 cursor-pointer"/>
                 </div>

@@ -26,6 +26,7 @@ import {
 import groqModelCall from "./payload/utilities/groqModel";
 import localModelCall from "./payload/utilities/localModel";
 import openaiModelCall from "./payload/utilities/openaiModel";
+import { phonepeStatus } from "./payload/endpoints/phonepe-status";
 
 dotenv.config({
   path: path.resolve(__dirname, "../.env"),
@@ -79,6 +80,11 @@ export default buildConfig({
       path: "/verify-razorpay",
       method: "post",
       handler: verifyRazorPay,
+    },
+    {
+      path: '/phonepe-status/:txnId',
+      method: 'get',
+      handler: phonepeStatus,
     },
   ],
   admin: {

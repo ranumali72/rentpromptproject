@@ -11,6 +11,9 @@ import {
 import { Check } from "lucide-react";
 import Script from 'next/script';
 import { toast } from 'sonner'
+import { SpaceModal } from "@/components/SpaceModal";
+import { Button } from "@/components/ui/button";
+import image1 from '../../public/img/partypopper.gif'
 
 import {
   Tabs,
@@ -18,6 +21,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
+import { redirect } from "next/dist/server/api-utils";
 
 // Define TypeScript interfaces for Plan and TopUp
 interface Plan {
@@ -33,11 +37,21 @@ interface TopUp {
   numberOfCoins: number;
 }
 
+interface Response {
+  OrderId: string;
+  paymentMethod:string;
+  PurchasedCoins: number;
+  status: string;
+  coinBalance: number
+}
+
 const Pricing: React.FC = () => {
   const [user, setUser] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(true);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [topUp, setTopUp] = useState<TopUp[]>([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [response, setResponse] = useState<Response>("");
 
   // ------------------- Fetching the plans and top-up details --------------
   useEffect(() => {
@@ -72,6 +86,7 @@ const Pricing: React.FC = () => {
         }
       });
   }, []);
+
 
   // -------------------------- Razorpay Handler ----------------------------------
   const displayRazorpay = async ({ totalCoins, pricePackageId }: { totalCoins: number; pricePackageId: string }) => {
@@ -116,6 +131,8 @@ const Pricing: React.FC = () => {
               razorpaySignature: response.razorpay_signature,
             };
             console.log('data sent to razor pay ::', JSON.stringify(data));
+            toast.loading("Verifying Your Payment...");
+
             const result = await fetch("http://localhost:3000/api/verify-razorpay", {
               method: "POST",
               headers: {
@@ -126,15 +143,22 @@ const Pricing: React.FC = () => {
               credentials: 'include',
               body: JSON.stringify(data)
             });
-
+            
             if (!result) {
+              toast.dismiss();
               alert("Server error. Are you online?");
               return;
             }
             const body = await result.json();
             console.log("final response: ",body);
-            if (body.data.status === "completed") {
-              toast.success("Payment is Successfull")
+
+            toast.dismiss();
+            
+            if (body.data.status === "completed" && body.data.isPaid === true) {
+              
+              setResponse(body.data);
+              setIsModalOpen(true);
+
             }
             if(body.data.status === "pending"){
               toast.loading("Your Payment is Pending...")
@@ -190,7 +214,14 @@ const Pricing: React.FC = () => {
       return;
     }
     const body = await result.json();
+    
     console.log(body);
+
+    if(body.success){
+      const {OrderId, Url} = body.data;
+
+      return redirect(Url) // redirect to this url
+    }
   };
 
   return (
@@ -257,6 +288,33 @@ const Pricing: React.FC = () => {
           </div>
         </TabsContent>
       </Tabs>
+
+
+      {/* --------------------- Modal After payment is Successfull ----------------------- */}
+
+      <SpaceModal
+        title="Payment is Successful"
+        description="Thank You"
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      >
+        <div className="space-y-3 py-2 pb-2">
+          <p>Payment of ₹{response.PurchasedCoins} to Rent Prompts Successful</p>
+          <p>Order Id : {response.OrderId}</p>
+          <p>Payment Status : {response.status}</p>
+          <p>Payment Method : {response.paymentMethod}</p>
+          <div className="pt-6 space-x-2 flex items-center justify-between">
+            <p>COIN BALANCE : {response.coinBalance} 
+            </p>
+              <Button
+                variant="outline"
+                onClick={() => setIsModalOpen(false)}
+              >
+                Close
+              </Button>
+            </div>
+        </div>
+      </SpaceModal>
     </>
   );
 };
@@ -375,6 +433,7 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
           </div>
         </div>
       </motion.div>
+
     </>
   );
 };
