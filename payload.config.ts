@@ -26,7 +26,6 @@ import {
 import groqModelCall from "./payload/utilities/groqModel";
 import localModelCall from "./payload/utilities/localModel";
 import openaiModelCall from "./payload/utilities/openaiModel";
-import { phonepeStatus } from "./payload/endpoints/phonepe-status";
 
 dotenv.config({
   path: path.resolve(__dirname, "../.env"),
@@ -89,6 +88,7 @@ export default buildConfig({
   ],
   admin: {
     user: "users",
+    css: path.resolve(__dirname,'./payload/style.css'), 
     bundler: webpackBundler(),
     meta: {
       titleSuffix: "- RentPrompt",
