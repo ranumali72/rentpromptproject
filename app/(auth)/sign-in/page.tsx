@@ -98,7 +98,7 @@ const Page = () => {
 
             <Link
               className={buttonVariants({
-                variant: 'link',
+                variant: 'link',  
                 className: 'gap-1.5',
               })}
               href='/sign-up'>
