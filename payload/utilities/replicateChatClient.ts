@@ -1,4 +1,4 @@
-import Replicate from "replicate";
+import Replicate from "replicate";	
 
 interface args {
   userPrompt: string;

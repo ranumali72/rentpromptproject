@@ -41,7 +41,7 @@ export const paymentRouter = router({
         collection: 'orders',
         data: {
           _isPaid: false,
-          products: filteredProducts.map((prod) => prod.id),
+          products: filteredProducts.map((prod:any) => prod.id),
           user: user.id,
           totalCoins:0,
           totalBasePrice: 0,
@@ -52,7 +52,7 @@ export const paymentRouter = router({
       const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] =
         []
 
-      filteredProducts.forEach((product) => {
+      filteredProducts.forEach((product:any) => {
         line_items.push({
           price: product.priceId!,
           quantity: 1,

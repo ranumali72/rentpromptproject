@@ -10,13 +10,12 @@ type Props = {
   left?: boolean
   negativeLeft?: boolean
   negativeRight?: boolean
-  ref?: Ref<HTMLDivElement>
   right?: boolean
 }
 
 const baseClass = 'gutter'
 
-export const Gutter: React.FC<Props> = forwardRef<HTMLDivElement, Props>((props, ref) => {
+export const Gutter: React.FC<Props> = forwardRef<HTMLDivElement, Props>((props : Props) => {
   const {
     children,
     className,
@@ -24,7 +23,7 @@ export const Gutter: React.FC<Props> = forwardRef<HTMLDivElement, Props>((props,
     negativeLeft = false,
     negativeRight = false,
     right = true,
-  } = props
+  } = props;
 
   const shouldPadLeft = left && !negativeLeft
   const shouldPadRight = right && !negativeRight
@@ -40,7 +39,6 @@ export const Gutter: React.FC<Props> = forwardRef<HTMLDivElement, Props>((props,
       ]
         .filter(Boolean)
         .join(' ')}
-      ref={ref}
     >
       {children}
     </div>
