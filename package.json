@@ -74,7 +74,6 @@
     "react-hook-form": "^7.48.2",
     "resend": "^3.1.0",
     "sha256": "^0.2.0",
-    "sharp": "^0.33.4",
     "simplex-noise": "^4.0.1",
     "sonner": "^1.4.41",
     "stripe": "^14.13.0",

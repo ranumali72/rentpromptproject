@@ -3,13 +3,14 @@ import { Vortex } from "@/components/ui/vortex"
 import DropdownCategory from "@/components/ui/dropdownCategory"
 import FilterSearch from "@/components/ui/filterSearch";
 import { rentCardData } from "@/constants";
-import RentListing from "@/components/ui/rentcard";
+import RentListing from "@/components/ui/rentListing";
 import Link from "next/link";
 import { getPayloadClient } from "@/server/get-payload";
 import { trpc } from "@/trpc/client";
 import { Rapp } from "@/server/payload-types";
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import RentReel from "@/components/RentReel";
+import Container from "@/components/ui/container";
 
 
 const categories = [
@@ -24,7 +25,8 @@ const RentPage = () => {
   
 
   return (
-    <div>
+    <Container>
+      <div>
       <div className="w-[calc(100%)] mx-auto rounded-md  h-[20rem] overflow-hidden">
         <Vortex
           backgroundColor="black"
@@ -75,6 +77,7 @@ const RentPage = () => {
       </div>
       </div>
     </div>
+    </Container>
   );
 };
 
