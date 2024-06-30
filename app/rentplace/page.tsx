@@ -6,6 +6,7 @@ import RentReel from "@/components/RentReel";
 import FilterComponent from "@/components/ui/filterComponent";
 import { useEffect, useState } from "react";
 import { modelType } from "@/payload/fields/modelType";
+import Container from "@/components/ui/container";
 
 
 const initialFilters = [
@@ -93,7 +94,8 @@ const RentPlace: React.FC = () => {
   }
 
   return (
-    <div>
+    <Container>
+      <div>
       <div className="flex min-h-screen">
         <aside className="sticky top-16 hidden md:flex flex-col px-16 w-60 overflow-y-auto ">
           <FilterComponent 
@@ -111,6 +113,7 @@ const RentPlace: React.FC = () => {
         </main>
       </div>
     </div>
+    </Container>
   );
 }
 export default RentPlace;

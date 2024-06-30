@@ -64,22 +64,6 @@ const PromptInput = ({ rapp }: Props) => {
         value={inputValue}
         onChange={handleInputChange}
       /><p className="mb-2">Choose a theme related to vision</p>
-      <Input
-        type="text"
-        id="promptInput"
-        className="w-full p-2 bg-indigo-600 rounded-lg"
-        placeholder="Enter keyword"
-        value={inputValue}
-        onChange={handleInputChange}
-      /><p className="mb-2">Choose a theme related to vision</p>
-      <Input
-        type="text"
-        id="promptInput"
-        className="w-full p-2 bg-indigo-600 rounded-lg"
-        placeholder="Enter keyword"
-        value={inputValue}
-        onChange={handleInputChange}
-      />
       <div>
       <div className="flex justify-center items-center">
         <Button

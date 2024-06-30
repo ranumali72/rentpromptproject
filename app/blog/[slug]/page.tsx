@@ -1,11 +1,60 @@
-import React from 'react'
+import { Blog } from '@/server/payload-types';
+import Link from 'next/link';
+import { getPayloadClient } from "@/server/get-payload";
+import RichText from '@/components/RichText';
+import { ArrowLeft } from 'lucide-react';
+import { TracingBeam } from "@/components/ui/tracing-beam";
+import { twMerge } from "tailwind-merge";
+import serialize from '@/components/RichText/serialize';
 
-function BlogDetails() {
-  return (
-    <div>
-        single blog details
-    </div>
-  )
+interface PageProps {
+  searchParams: {
+    id: string,
+  };
 }
 
-export default BlogDetails
+const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
+
+  console.log("id is ", id);
+
+  const payload = await getPayloadClient();
+
+  const blog = await payload.findByID({
+    collection: 'blogs',
+    id: id,
+  });
+
+  if (!blog) {
+    return <p>Blog not found</p>;
+  }
+
+  //const serializedData =  <RichText content={blog?.richText} />
+
+  return (
+    <>
+      <div className="container w-3/4 mx-auto p-4 pt-8 shadow-lg shadow-cyan-500">
+      <TracingBeam className="">
+        <div className='flex justify-between items-center flex-wrap text-cyan-400'>
+          <div className='flex items-center'>
+            <ArrowLeft />
+            <p className='text-cyan-400'>
+              <Link href="/blog">Back to Blogs</Link>
+            </p>
+          </div>
+          <div className='underline'>
+          <p>Posted On: {new Date(blog.publishDate).toLocaleDateString()} </p>
+          </div>
+        </div>
+        <h1 className="text-5xl font-bold text-white mb-4 pt-12 ">{blog.title}</h1>
+        <div className='text-indigo-200'>
+          <p>{blog.content}</p>
+          <RichText content={blog?.richText} />
+        </div>
+      </TracingBeam>
+      </div>
+
+    </>
+  );
+};
+
+export default BlogDetails;

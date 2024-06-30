@@ -110,7 +110,7 @@ const RentListing = ({ rentproduct, index, className }: RentListingProps) => {
       <DrawerTitle className="mb-3">{rentproduct.name}</DrawerTitle>
       <DrawerTitle className="mb-3">@username</DrawerTitle>
       <DrawerDescription className="mb-3">
-        {isDescriptionExpanded ? rentproduct.description : `${rentproduct.description.substring(0, 100)}...`}
+        {isDescriptionExpanded ? rentproduct.description : `${rentproduct.description?.substring(0, 100)}...`}
         <span className="text-indigo-500 cursor-pointer" onClick={toggleDescription}>
           {isDescriptionExpanded ? " Show less" : " Show more"}
         </span>

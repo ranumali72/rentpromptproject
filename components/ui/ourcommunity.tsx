@@ -62,7 +62,7 @@ const JoinOurCommunity = () => {
                   Connect with us on discord
                   <span className="transition-transform duration-300">
                     <Link
-                      href="javascript:;"
+                      href="#"
                       className="text-muted-foreground ms-2 font-semibold border-b border-transparent transition-border border-opacity-0 hover:border-opacity-100 hover:border-muted-foreground hover:-translate-y-1 scale-105"
                     >
                       Click Here

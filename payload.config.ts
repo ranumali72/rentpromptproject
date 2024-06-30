@@ -83,9 +83,15 @@ export default buildConfig({
       method: "post",
       handler: verifyRazorPay,
     },
+    {
+      path: '/phonepe-status/:txnId',
+      method: 'get',
+      handler: phonepeStatus,
+    },
   ],
   admin: {
     user: "users",
+    css: path.resolve(__dirname,'./payload/style.css'), 
     bundler: webpackBundler(),
     meta: {
       titleSuffix: "- RentPrompt",

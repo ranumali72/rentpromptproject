@@ -98,7 +98,7 @@ const Page = () => {
 
             <Link
               className={buttonVariants({
-                variant: 'link',
+                variant: 'link',  
                 className: 'gap-1.5',
               })}
               href='/sign-up'>
@@ -146,7 +146,7 @@ const Page = () => {
                 </div>
 
                 <Button 
-                  className="bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 block w-full text-white rounded-md h-10 font-medium"
+                  className="flex bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium"
                   disabled={isLoading}>
                   {isLoading && (
                     <Loader2 className='mr-2 h-4 w-4 animate-spin' />
