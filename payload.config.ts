@@ -19,6 +19,10 @@ import { Orders } from "./payload/collections/Orders";
 import { PaymentDetails } from "./payload/collections/PaymentDetails";
 import { verifyRazorPay } from "./payload/endpoints/verify-razorpay";
 import { handler } from "./payload/endpoints/runModel";
+import Dashboard from "./payload/components/views/Dashboard";
+import { Logo } from "./payload/components/graphics/Logo";
+import { phonepeStatus } from "./payload/endpoints/phonepe-status";
+import { Icon } from "./payload/components/graphics/Icon";
 
 dotenv.config({
   path: path.resolve(__dirname, "../.env"),
@@ -63,16 +67,31 @@ export default buildConfig({
       method: "post",
       handler: verifyRazorPay,
     },
+    {
+      path: "/phonepe-status/:txnId",
+      method: "get",
+      handler: phonepeStatus,
+    },
   ],
   admin: {
     user: "users",
+    css: path.resolve(__dirname, "./payload/style.css"),
     bundler: webpackBundler(),
     meta: {
       titleSuffix: "- RentPrompt",
       favicon: "/next.svg",
       ogImage: "/next.svg",
     },
-    css: path.resolve(__dirname, "./payload/style.css"),
+    components: {
+      views: {
+        // Login: CustomLogin,
+        Dashboard: Dashboard,
+      },
+      graphics: {
+        Logo,
+        Icon,
+      },
+    },
   },
   rateLimit: {
     max: 2000,

@@ -1,11 +1,16 @@
+
 // page.tsx
 import Image from "next/image";
-import ImageSlider from "@/components/ImageSlider";
 import { BadgeCheck, Star, Info, History } from "lucide-react";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import PromptInput from "@/components/rent/PromptInput";
+import { Input } from "@/components/ui/input";
+
+import { extractVariablesInBrackets } from "@/app/utils/extractVariables";
+import { Label } from "@/components/ui/label";
+import RentForm from "../../../../components/rent/RentForm";
+import image from "next/image";
+import { any } from "zod";
 
 interface PageProps {
   params: {
@@ -34,37 +39,94 @@ const Page = async ({ params }: PageProps) => {
     },
   });
 
-  const [rapp] = rapps;
+  const [rapp]: any = rapps;
 
   if (!rapp) return notFound();
 
-  const validUrls = rapp?.images
-    .map(({ image }) => (typeof image === "string" ? image : image.url))
+  const validUrls = rapp.images
+  .map(({ image } :any) => (typeof image === "string" ? image : image.url))
+
     .filter(Boolean) as string[];
 
   const type = rapp.modelType;
 
-  const modelName = typeof rapp.model !== "string" ? rapp.model?.name : "Unknown ID";
+  const modelName =
+    typeof rapp.model !== "string" ? rapp.model?.name : "Unknown ID";
+
+  const positiveVariables = extractVariablesInBrackets(
+    rapp.textSettings?.positivePrompt
+  ).map((variable, i) => (
+    <div key={i} className="mb-4">
+      <Label className="block text-md font-medium ml-1">{variable}:</Label>
+      <Input
+        type="text"
+        name={variable}
+        className="w-full p-2 bg-indigo-600 rounded-lg"
+        placeholder="Enter keyword"
+      />
+    </div>
+  ));
+
+  const negativeVariables = extractVariablesInBrackets(
+    rapp.textSettings?.negativePrompt
+  ).map((variable, i) => (
+    <div key={i} className="mb-4">
+      <Label className="block text-md font-medium ml-1">{variable}:</Label>
+      <Input
+        type="text"
+        name={variable}
+        className="w-full p-2 bg-indigo-600 rounded-lg"
+        placeholder="Enter keyword"
+      />
+    </div>
+  ));
+
+  const instructVariables = extractVariablesInBrackets(
+    rapp.textSettings?.promptInstructions
+  ).map((variable, i) => (
+    <div key={i} className="mb-4">
+      <Label className="block text-md font-medium ml-1">{variable}:</Label>
+      <Input
+        type="text"
+        name={variable}
+        className="w-full p-2 bg-indigo-600 rounded-lg"
+        placeholder="Enter keyword"
+      />
+    </div>
+  ));
 
   return (
     <div className="flex flex-col md:flex-row justify-center gap-10 text-white p-6">
-      <div className="w-auto md:w-1/2">
+      <div className="w-full md:w-1/2 bg-indigo-800 h-fit border-2 border-indigo-600 text-white px-6 py-4 max-w-xl mx-auto md:mx-0 rounded-lg shadow-lg">
         <div className="flex flex-col mb-4">
           <Image
             width="500"
             height="500"
             src={validUrls[0]}
             alt="App Icon"
-            className="w-96 h-60 object-cover rounded mr-3 mb-4"
+            className="h-60 object-cover rounded mr-3 mb-3"
           />
           <div>
             <h1 className="text-3xl font-bold">{rapp.name}</h1>
-            <div className="flex flex-row items-center">
+            <p className="text-zinc-400 mb-4">{rapp.description}</p>
+            {/* <div className="flex flex-row items-center">
+               <BadgeCheck
+                      aria-hidden="true"
+                      className="w-5 mr-1 flex-shrink-0 text-white"
+                    /> 
               <p className="text-white">{rapp.modelType}</p>
-            </div>
+            </div> */}
           </div>
         </div>
-        <div className="flex items-center mb-4">
+        <div className="flex flex-row gap-2">
+          <h1 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
+            {rapp.modelType}
+          </h1>
+          <h1 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
+            {modelName}
+          </h1>
+        </div>
+        <div className="flex items-center mt-4 mb-4">
           <Image
             width="500"
             height="500"
@@ -72,24 +134,8 @@ const Page = async ({ params }: PageProps) => {
             alt="User Avatar"
             className="w-10 h-10 rounded-full mr-2"
           />
-          <span className="bg-white text-indigo-600 px-2 py-1 rounded">@ango0410</span>
-          <span className="ml-4 flex items-center">
-            <svg
-              aria-hidden="true"
-              className="w-4 h-4 text-zinc-400 mr-1"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M5 13l4 4L19 7"
-              />
-            </svg>{" "}
-            15
+          <span className="bg-white text-indigo-600 px-2 py-1 rounded">
+            @ango0410
           </span>
           <div className="flex flex-row items-center">
             <p className="ml-4 flex items-center">5.0</p>
@@ -97,8 +143,7 @@ const Page = async ({ params }: PageProps) => {
           </div>
           <span className="ml-4 text-zinc-400">1 rating</span>
         </div>
-        <p className="text-gray-200 mb-4">{rapp.description}</p>
-        <p className="text-gray-200 mb-4">1 hour ago</p>
+        <p className="text-zinc-400 mb-4">1 hour ago</p>
         <p className="mb-4">Click an example to load it into the app</p>
         <div className="flex overflow-x-scroll space-x-4 mb-4">
           {validUrls.map((url, i) => (
@@ -133,7 +178,18 @@ const Page = async ({ params }: PageProps) => {
       </div>
 
       <div>
-        <PromptInput rapp={rapp} />
+        <div className="bg-indigo-800 border-2 border-indigo-600 text-white px-6 py-4 rounded-lg shadow-lg w-full md:w-96 lg:w-[500px] md:max-w-md lg:max-w-none mx-auto">
+          <div className="flex justify-between items-center mb-2">
+            <h2 className="text-lg font-bold">Try this Prompt</h2>
+            <div className="flex space-x-2">
+              <History className="text-white" />
+              <Info className="text-white" />
+            </div>
+          </div>
+          <RentForm rapp={rapp} />
+          <div className="flex justify-center items-center">
+          </div>
+        </div>
       </div>
     </div>
   );

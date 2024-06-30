@@ -274,6 +274,8 @@ export interface ModelLab {
   createdAt: string;
 }
 export interface Blog {
+  richText: any;
+  publishDate: string | number | Date;
   id: string;
   title: string;
   content: string;
@@ -288,9 +290,14 @@ export interface Blog {
       }[]
     | null;
   user: string | User;
-  tags: ("research" | "casestudy" | "learning" | "development")[];
+  tags: ('research' | 'casestudy' | 'learning' | 'development')[] | string;
   createBy?: string | null;
   updatedBy?: string | null;
+  test?:
+    | {
+        [k: string]: unknown;
+      }[]
+    | null;
   blog?:
     | {
         [k: string]: unknown;

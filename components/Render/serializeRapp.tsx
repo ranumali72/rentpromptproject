@@ -7,32 +7,9 @@ import Model from "../Model";
 import ModelType from "../ModelType";
 import Name from "../Name";
 import Price from "../Price";
+import { Label } from "../ui/label";
+import { Input } from "../ui/input";
 
-import "./global.css";
-
-import classes from "./index.module.scss";
-// import { Rapp } from "@/server/payload-types";
-interface Model {
-  id: string;
-  name: string;
-  type: string;
-  settings: {
-    positivePrompts: boolean;
-    negativePrompts: boolean;
-    sampler: boolean;
-  };
-  url: string;
-  organisation: string;
-  iframe?: string;
-  contextLength: number;
-  testKeys: { [key: string]: string }[];
-  testCost: number;
-  prodKeys: { [key: string]: string }[];
-  prodCost: number;
-  _status?: string;
-  createdAt: string;
-  updatedAt: string;
-}
 interface Rapp {
   id: string;
   name: string;
@@ -40,119 +17,85 @@ interface Rapp {
   price: number;
   image: Object;
   modelType: string;
-  model: Model;
   prompt: string;
-  textSettings: Object;
-  imageSettings: {
-    negativePrompt: string;
-  };
-  videoSettings: Object;
-  musicSettings: Object;
-  threeDSettings: Object;
-  _status?: string;
-  createdAt: string;
-  updatedAt: string;
+  model: { name: string } | null;
 }
 
-const serializeRapp = (children: Rapp, id: string): React.ReactNode[] => {
-  const [output, setOutput] = useState();
+const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
+  const [output, setOutput] = useState<string | undefined>();
+
   if (!children) {
-    return [];
+    return null;
   }
-  const result: React.ReactNode[] = [];
 
-  result.push(
-    <div id="static" className={classes.container}>
-      <div className={classes.wrap}>
-        <Images />
-        <Name name={children.name} />
-        <Description description={children.description} />
-        <div className={classes.price}>
-          <Price price={children.price} />
-        </div>
-      </div>
-      <div className={classes.middleSection}>
-        <ModelType modelType={children.modelType} />
-        <Model model={children.model?.name} />
-      </div>
-    </div>
-  );
-
-  const prompt = extractVariablesInBrackets(children.prompt).map((variable) => {
-    return (
-      <div className={classes.field}>
-        <label className={classes.formlabel}>{variable} : </label>
-        <input
+  const prompt = extractVariablesInBrackets(children.prompt).map(
+    (variable, i) => (
+      <div key={i} className="mb-4">
+        <Label className="block text-md font-medium ml-1">{variable}:</Label>
+        <Input
           type="text"
           name={variable}
-          className={classes.textInput}
+          className="w-full p-2 bg-indigo-600 rounded-lg"
           required={true}
         />
       </div>
-    );
-  });
-
-  // const negativePrompt = extractVariablesInBrackets(
-  //   children.imageSettings?.negativePrompt ?? ""
-  // ).map((variable) => {
-  //   return (
-  //     <div className={classes.field}>
-  //       <label className={classes.formlabel}>{variable} : </label>
-  //       <input
-  //         type="text"
-  //         name={variable}
-  //         className={classes.textInput}
-  //         required={true}
-  //       />
-  //     </div>
-  //   );
-  // });
-
-  const handleSubmit = async (e: any) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const formObject = Object.fromEntries(formData.entries());
-    try {
-      console.log("backend call");
-      console.log(formObject);
-      const res = await axios.post(
-        `http://localhost:3000/api/run/${id}`,
-        formObject
-      );
-      console.log("backend response");
-      console.log(res.data);
-      setOutput(res.data);
-    } catch (e: any) {
-      console.log(e);
-    }
-  };
-
-  result.push(
-    <div id="input" className={classes.formcontainer}>
-      <form className={classes.formgroup} onSubmit={handleSubmit}>
-        {prompt}
-        {/* {children.modelType === "image" ? negativePrompt : null} */}
-        <button type="submit" className={classes.button}>
-          Submit
-        </button>
-      </form>
-    </div>
+    )
   );
 
-  if (children.modelType === "text") {
-    result.push(
-      <div id="output" className={classes.output}>
-        Output Section{output}
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-white p-6">
+      <div className="bg-indigo-800 h-fit border-2 border-indigo-600 text-white px-6 py-4 rounded-lg shadow-lg">
+        <div className="flex flex-col mb-4">
+          <Images />
+          <Name name={children.name} />
+          <Description description={children.description} />
+          <div className="price">
+            <Price price={children.price} />
+          </div>
+        </div>
+        <div className="flex items-center mb-4">
+          <ModelType modelType={children.modelType} />
+          <Model model={children.model?.name || "Unknown ID"} />
+        </div>
       </div>
-    );
-  }
-  if (children.modelType === "image") {
-    result.push(
       <div>
-        <img src={output} alt="Generated Image" />
+        <div className="bg-indigo-800 h-fit min-h-96 border-2 border-indigo-600 text-white px-6 py-4 rounded-lg shadow-lg">
+          <form
+            className="flex flex-col"
+            onSubmit={async (e: any) => {
+              e.preventDefault();
+              const formData = new FormData(e.target);
+              const formObject = Object.fromEntries(formData.entries());
+              try {
+                const res = await axios.post(
+                  `http://localhost:3000/api/run/${id}`,
+                  formObject
+                );
+                setOutput(res.data);
+              } catch (e: any) {
+                console.log(e);
+              }
+            }}
+          >
+            <p className="mb-2 text-lg">Choose a theme related to vision</p>
+            {prompt}
+            <button
+              type="submit"
+              className="bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-lg mt-4"
+            >
+              Submit
+            </button>
+          </form>
+        </div>
+        {output && (
+          <div className="bg-indigo-800 mt-4 h-fit border-2 border-indigo-600 text-white px-6 py-4 rounded-lg shadow-lg">
+            <h2 className="text-lg mb-2">Output Section:</h2>{" "}
+            <div className="bg-indigo-500 px-4 py-3 rounded-lg">{output}</div>
+          </div>
+        )}
       </div>
-    );
-  }
-  return result;
+    </div>
+  );
 };
-export default serializeRapp;
+
+export default SerializeRapp;

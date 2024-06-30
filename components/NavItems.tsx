@@ -31,15 +31,19 @@ const NavIteams =async () => {
                 <p className="text-base">Sell</p>
               </Link>
             )} 
+
+            {user ? <Cart/>: null} 
+
             {user ? (<UserAccountNav user={user} />): (
              null )}    
+             
             {/* <Link href="/profile">
               <Avatar>
                 <AvatarImage src="https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain" />
                 <AvatarFallback>CN</AvatarFallback>
               </Avatar>
             </Link> */}
-            {user ? <Cart/>: null}  
+             
             
           </div>
     )
