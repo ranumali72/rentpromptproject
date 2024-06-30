@@ -2,7 +2,7 @@ import Replicate from "replicate";
 
 interface args {
   userPrompt: string;
-  systemPrompt: string;
+  systemPrompt?: string;
   settings: {
     apiKey: string;
     model: `${string}/${string}` | `${string}/${string}:${string}`;
@@ -19,6 +19,7 @@ interface args {
 }
 
 export default async function name(arg: args) {
+  console.log("replicatechat", arg);
   const { userPrompt, systemPrompt, settings } = arg;
 
   const replicate = new Replicate({ auth: settings.apiKey });

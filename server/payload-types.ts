@@ -19,7 +19,6 @@ export interface Config {
     users: User;
     products: Product;
     media: Media;
-    temp: Temp;
     product_files: ProductFile;
     orders: Order;
     models: Model;
@@ -30,8 +29,8 @@ export interface Config {
     purchases: Purchase;
     prices: Price;
     paymentdetails: Paymentdetail;
-    'payload-preferences': PayloadPreference;
-    'payload-migrations': PayloadMigration;
+    "payload-preferences": PayloadPreference;
+    "payload-migrations": PayloadMigration;
   };
   globals: {};
 }
@@ -51,12 +50,12 @@ export interface User {
   skipSync?: boolean | null;
   profileImage?: string | Media | null;
   coverImage?: string | Media | null;
-  role?: ('admin' | 'user') | null;
+  role?: ("admin" | "user") | null;
   generalInformation?: {
     education?: string | null;
     workExperience?: string | null;
     skills?: string | null;
-    gender?: ('male' | 'female' | 'other') | null;
+    gender?: ("male" | "female" | "other") | null;
     age?: string | null;
     profession?: string | null;
   };
@@ -87,10 +86,10 @@ export interface Product {
   name: string;
   description?: string | null;
   price: number;
-  product_type: '3D' | 'gpt' | 'image' | 'music' | 'video';
-  category: 'all' | 'gpt' | 'image';
+  product_type: "3D" | "gpt" | "image" | "music" | "video";
+  category: "all" | "gpt" | "image";
   product_files: string | ProductFile;
-  approvedForSale?: ('pending' | 'approved' | 'denied') | null;
+  approvedForSale?: ("pending" | "approved" | "denied") | null;
   priceId?: string | null;
   stripeId?: string | null;
   images: {
@@ -157,11 +156,11 @@ export interface Order {
   total: number;
   tax?: number | null;
   products?: (string | Product)[] | null;
-  paymentMethod?: ('RAZORPAY' | 'PHONEPE') | null;
+  paymentMethod?: ("RAZORPAY" | "PHONEPE") | null;
   paymentId?: (string | null) | Paymentdetail;
   stripePaymentIntentID?: string | null;
   razorPayOrderId?: string | null;
-  status?: ('init' | 'pending' | 'completed' | 'rejected') | null;
+  status?: ("init" | "pending" | "completed" | "rejected") | null;
   _isPaid: boolean;
   user: string | User;
   createBy?: string | null;
@@ -175,7 +174,7 @@ export interface Paymentdetail {
   providerTxId?: string | null;
   totalAmountPaid: number;
   tax?: number | null;
-  status: 'init' | 'paid' | 'pending' | 'rejected';
+  status: "init" | "paid" | "pending" | "rejected";
   payload?:
     | {
         [k: string]: unknown;
@@ -195,9 +194,9 @@ export interface Bounty {
   title: string;
   content: string;
   completionDate: string;
-  status?: ('pending' | 'approved' | 'denied') | null;
+  status?: ("pending" | "approved" | "denied") | null;
   estimatedPrice?: string | null;
-  bountyType: 'web' | 'mobile' | 'blockchain' | 'ai' | 'ml';
+  bountyType: "web" | "mobile" | "blockchain" | "ai" | "ml";
   product_files?: (string | null) | ProductFile;
   images?:
     | {
@@ -214,17 +213,17 @@ export interface Bounty {
     | null;
   tags?:
     | (
-        | 'ui/ux'
-        | 'frontend'
-        | 'backend'
-        | 'fullstack'
-        | 'design'
-        | 'testing'
-        | 'prompt'
-        | 'assets'
-        | 'bug'
-        | 'chatbot'
-        | 'finetuning'
+        | "ui/ux"
+        | "frontend"
+        | "backend"
+        | "fullstack"
+        | "design"
+        | "testing"
+        | "prompt"
+        | "assets"
+        | "bug"
+        | "chatbot"
+        | "finetuning"
       )[]
     | null;
   createBy?: string | null;
@@ -232,213 +231,35 @@ export interface Bounty {
   updatedAt: string;
   createdAt: string;
 }
-export interface Temp {
-  id: string;
-  modelType: 'text' | 'music' | 'video' | 'image' | '3d';
-  model?: (string | null) | Model;
-  textSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-      )[]
-    | null;
-  imageSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-        | {
-            prompt: 'dp' | 'xyz' | 'abc';
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'sampler';
-          }
-      )[]
-    | null;
-  musicSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-      )[]
-    | null;
-  videoSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-      )[]
-    | null;
-  threeDSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-      )[]
-    | null;
-  title: string;
-  description: string;
-  price: number;
-  image: string | Media;
-  updatedAt: string;
-  createdAt: string;
-}
 export interface Model {
   id: string;
   name: string;
-  type: 'text' | 'music' | 'video' | 'image' | '3d';
+  type: "text" | "music" | "video" | "image" | "3d";
   url: string;
+  provider: {
+    text: string;
+    image: string;
+  };
+  keys: {
+    textgroq?: {
+      testname: string;
+      testapikey: string;
+      prodname: string;
+      prodapikey: string;
+    };
+    textreplicate?: {
+      testname: `${string}/${string}` | `${string}/${string}:${string}`;
+      testapikey: string;
+      prodname: string;
+      prodapikey: string;
+    };
+    imagereplicate?: {
+      testname: `${string}/${string}` | `${string}/${string}:${string}`;
+      testapikey: string;
+      prodname: string;
+      prodapikey: string;
+    };
+  };
   organisation: string;
   iframe: string;
   updatedAt: string;
@@ -447,7 +268,7 @@ export interface Model {
 export interface ModelLab {
   id: string;
   title: string;
-  model_type: '3D' | 'gpt' | 'image' | 'music' | 'video';
+  model_type: "3D" | "gpt" | "image" | "music" | "video";
   model_url: string;
   updatedAt: string;
   createdAt: string;
@@ -457,7 +278,7 @@ export interface Blog {
   title: string;
   content: string;
   dateOnly?: string | null;
-  status?: ('pending' | 'approved' | 'denied') | null;
+  status?: ("pending" | "approved" | "denied") | null;
   product_files?: (string | null) | ProductFile;
   time: string;
   images?:
@@ -467,7 +288,7 @@ export interface Blog {
       }[]
     | null;
   user: string | User;
-  tags: ('research' | 'casestudy' | 'learning' | 'development')[];
+  tags: ("research" | "casestudy" | "learning" | "development")[];
   createBy?: string | null;
   updatedBy?: string | null;
   blog?:
@@ -478,215 +299,64 @@ export interface Blog {
   updatedAt: string;
   createdAt: string;
 }
+enum ASRTIO {
+  "1:1",
+  "16:9",
+  "21:9",
+  "2:3",
+  "3:2",
+  "4:5",
+  "5:4",
+  "9:16",
+  "9:21",
+}
+enum OPFRMT {
+  "webp",
+  "jpg",
+  "png",
+}
 export interface Rapp {
   id: string;
   name: string;
+  prompt: string;
   description: string;
   price: number;
   images: {
     image: string | Media;
     id?: string | null;
   }[];
-  modelType: 'text' | 'music' | 'video' | 'image' | '3d';
-  model?: (string | null) | Model;
-  textSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-      )[]
-    | null;
-  imageSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-        | {
-            prompt: 'dp' | 'xyz' | 'abc';
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'sampler';
-          }
-      )[]
-    | null;
-  musicSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-      )[]
-    | null;
-  videoSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-      )[]
-    | null;
-  threeDSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-      )[]
-    | null;
+  systemprompt?: string;
+  negativeprompt?: string;
+  modelType: "text" | "music" | "video" | "image" | "3d";
+  model: Model;
+  textreplicatesettings?: {
+    temperature?: number;
+    mintokens?: number;
+    maxtokens?: number;
+    seed?: number;
+    stopSequences?: string[];
+    top_k?: number;
+    top_p?: number;
+    length_penalty?: number;
+    presense_penalty?: number;
+    streaming?: boolean;
+  };
+  imagereplicatesettings?: {
+    output_quality: number;
+    seed: number;
+    cfg?: number;
+    steps: number;
+    prompt_strength: number;
+    aspect_ratio?: ASRTIO;
+    output_format: OPFRMT;
+  };
   updatedAt: string;
   createdAt: string;
-  _status?: ('draft' | 'published') | null;
+  _status?: ("draft" | "published") | null;
 }
 export interface Purchase {
   id: string;
-  purchaseType?: ('bounty' | 'assets' | 'hire' | 'rapp') | null;
+  purchaseType?: ("bounty" | "assets" | "hire" | "rapp") | null;
   products?:
     | {
         product: string | Product;
@@ -722,7 +392,7 @@ export interface Price {
 export interface PayloadPreference {
   id: string;
   user: {
-    relationTo: 'users';
+    relationTo: "users";
     value: string | User;
   };
   key?: string | null;
@@ -746,7 +416,6 @@ export interface PayloadMigration {
   createdAt: string;
 }
 
-
-declare module 'payload' {
+declare module "payload" {
   export interface GeneratedTypes extends Config {}
 }

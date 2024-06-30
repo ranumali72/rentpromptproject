@@ -1,8 +1,5 @@
 import { PayloadHandler } from "payload/config";
-import {
-  constructTemplate,
-  fillTemplate,
-} from "../utilities/constructTemplate";
+import { fillTemplate } from "../utilities/constructTemplate";
 import groqChatClient from "../utilities/groqChatClient";
 import replicateChatClient from "../utilities/replicateChatClient";
 import replicateImageClient from "../utilities/replicateImageClient";
@@ -26,8 +23,7 @@ export const handler: PayloadHandler = async (req, res, next) => {
   // });
   console.log(rapp);
 
-  const template: string = constructTemplate(rapp);
-  const filledString = fillTemplate(template, obj);
+  const filledString = fillTemplate(rapp.prompt, obj);
 
   let modelOutput;
   if (rapp.modelType === "text") {
@@ -41,14 +37,13 @@ export const handler: PayloadHandler = async (req, res, next) => {
           apiKey: rapp.model.keys.textgroq?.testapikey ?? "",
           model: rapp.model.keys.textgroq?.testname ?? "",
 
-          maxTokens: rapp.textSettings?.maxtokens,
-          stopSequences: rapp.textSettings?.stopSequences,
-          streaming: rapp.textSettings?.streaming,
-          temperature: rapp.textSettings?.temperature,
+          maxTokens: rapp.textreplicatesettings?.maxtokens,
+          stopSequences: rapp.textreplicatesettings?.stopSequences,
+          streaming: rapp.textreplicatesettings?.streaming,
+          temperature: rapp.textreplicatesettings?.temperature,
         },
       });
-    }
-    if (rapp.model.provider.text === "replicate") {
+    } else if (rapp.model.provider.text === "replicate") {
       // call replicate client
       modelOutput = await replicateChatClient({
         userPrompt: filledString,
@@ -58,43 +53,40 @@ export const handler: PayloadHandler = async (req, res, next) => {
           apiKey: rapp.model.keys.textreplicate?.testapikey ?? "",
           model: rapp.model.keys.textreplicate?.testname ?? "/",
 
-          length_penalty: rapp.textSettings?.length_penalty,
-          maxTokens: rapp.textSettings?.maxtokens,
-          minTokens: rapp.textSettings?.mintokens,
-          seed: rapp.textSettings?.seed,
-          presense_penalty: rapp.textSettings?.presense_penalty,
-          stopSequences: rapp.textSettings?.stopSequences,
-          temperature: rapp.textSettings?.temperature,
-          top_k: rapp.textSettings?.top_k,
-          top_p: rapp.textSettings?.top_p,
+          length_penalty: rapp.textreplicatesettings?.length_penalty,
+          maxTokens: rapp.textreplicatesettings?.maxtokens,
+          minTokens: rapp.textreplicatesettings?.mintokens,
+          seed: rapp.textreplicatesettings?.seed,
+          presense_penalty: rapp.textreplicatesettings?.presense_penalty,
+          stopSequences: rapp.textreplicatesettings?.stopSequences,
+          temperature: rapp.textreplicatesettings?.temperature,
+          top_k: rapp.textreplicatesettings?.top_k,
+          top_p: rapp.textreplicatesettings?.top_p,
         },
       });
     }
-  }
-
-  if (rapp.modelType === "image") {
+  } else if (rapp.modelType === "image") {
     if (rapp.model.provider.image === "replicate") {
       // call replicate image client
       modelOutput = await replicateImageClient({
         userPrompt: filledString,
-        negativePrompt: "",
+        negativePrompt: rapp.negativeprompt,
         settings: {
           // need to add prod logic also
           apiKey: rapp.model.keys.imagereplicate?.testapikey ?? "",
           model: rapp.model.keys.imagereplicate?.testname ?? "/",
 
-          aspect_ratio: rapp.imageSettings?.aspect_ratio,
-          cfg: rapp.imageSettings?.cfg,
-          output_format: rapp.imageSettings?.output_format,
-          output_quality: rapp.imageSettings?.output_quality,
-          prompt_strength: rapp.imageSettings?.prompt_strength,
-          seed: rapp.imageSettings?.seed,
-          steps: rapp.imageSettings?.steps,
+          aspect_ratio: rapp.imagereplicatesettings?.aspect_ratio,
+          cfg: rapp.imagereplicatesettings?.cfg,
+          output_format: rapp.imagereplicatesettings?.output_format,
+          output_quality: rapp.imagereplicatesettings?.output_quality,
+          prompt_strength: rapp.imagereplicatesettings?.prompt_strength,
+          seed: rapp.imagereplicatesettings?.seed,
+          steps: rapp.imagereplicatesettings?.steps,
         },
       });
     }
   }
-  // const modelOutput = await localModelCall(filledString);
-  // const modelOutput = await openaiModelCall(filledString);
+  console.log("modelOutput", modelOutput);
   res.send(modelOutput);
 };

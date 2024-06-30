@@ -33,6 +33,7 @@ interface args {
 }
 
 export default async function one(arg: args) {
+  console.log("replicateImage", arg);
   const { userPrompt, negativePrompt, settings } = arg;
 
   const replicate = new Replicate({ auth: settings.apiKey });

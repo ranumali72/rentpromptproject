@@ -3,7 +3,7 @@ import { ChatPromptTemplate } from "@langchain/core/prompts";
 
 interface args {
   userPrompt: string;
-  systemPrompt: string;
+  systemPrompt?: string;
   settings: {
     apiKey: string;
     model: string;
@@ -15,12 +15,13 @@ interface args {
 }
 
 export default async function invokeModel(arg: args) {
+  console.log("groq", arg);
   const { userPrompt, systemPrompt, settings } = arg;
 
   const model = new ChatGroq(settings);
 
   const prompt = ChatPromptTemplate.fromMessages([
-    ["system", systemPrompt],
+    ["system", `${systemPrompt}`],
     ["human", "{input}"],
   ]);
 

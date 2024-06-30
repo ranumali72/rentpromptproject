@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import axios from "axios";
-
 import { extractVariablesInBrackets } from "../../app/utils/extractVariables";
 import Description from "../Description";
 import Images from "../Images";
@@ -42,12 +41,11 @@ interface Rapp {
   image: Object;
   modelType: string;
   model: Model;
-  textSettings: {
-    positivePrompt: string;
+  prompt: string;
+  textSettings: Object;
+  imageSettings: {
     negativePrompt: string;
-    promptInstructions: string;
   };
-  imageSettings: Object;
   videoSettings: Object;
   musicSettings: Object;
   threeDSettings: Object;
@@ -80,74 +78,81 @@ const serializeRapp = (children: Rapp, id: string): React.ReactNode[] => {
     </div>
   );
 
-  const positiveVariables = extractVariablesInBrackets(
-    children.textSettings.positivePrompt
-  ).map((variable) => {
+  const prompt = extractVariablesInBrackets(children.prompt).map((variable) => {
     return (
       <div className={classes.field}>
         <label className={classes.formlabel}>{variable} : </label>
-        <input type="text" name={variable} className={classes.textInput} />
-      </div>
-    );
-  });
-  const negativeVariables = extractVariablesInBrackets(
-    children.textSettings.negativePrompt
-  ).map((variable) => {
-    return (
-      <div className={classes.field}>
-        <label className={classes.formlabel}>{variable} : </label>
-        <input type="text" name={variable} className={classes.textInput} />
-      </div>
-    );
-  });
-  const instructVariables = extractVariablesInBrackets(
-    children.textSettings.promptInstructions
-  ).map((variable) => {
-    return (
-      <div className={classes.field}>
-        <label className={classes.formlabel}>{variable} : </label>
-        <input type="text" name={variable} className={classes.textInput} />
+        <input
+          type="text"
+          name={variable}
+          className={classes.textInput}
+          required={true}
+        />
       </div>
     );
   });
 
+  // const negativePrompt = extractVariablesInBrackets(
+  //   children.imageSettings?.negativePrompt ?? ""
+  // ).map((variable) => {
+  //   return (
+  //     <div className={classes.field}>
+  //       <label className={classes.formlabel}>{variable} : </label>
+  //       <input
+  //         type="text"
+  //         name={variable}
+  //         className={classes.textInput}
+  //         required={true}
+  //       />
+  //     </div>
+  //   );
+  // });
+
+  const handleSubmit = async (e: any) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const formObject = Object.fromEntries(formData.entries());
+    try {
+      console.log("backend call");
+      console.log(formObject);
+      const res = await axios.post(
+        `http://localhost:3000/api/run/${id}`,
+        formObject
+      );
+      console.log("backend response");
+      console.log(res.data);
+      setOutput(res.data);
+    } catch (e: any) {
+      console.log(e);
+    }
+  };
+
   result.push(
     <div id="input" className={classes.formcontainer}>
-      <form
-        className={classes.formgroup}
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const formData = new FormData(e.target);
-          const formObject = Object.fromEntries(formData.entries());
-          try {
-            console.log("backend call");
-            console.log(formObject);
-            const res = await axios.post(
-              `http://localhost:3000/api/somepath/${id}`,
-              formObject
-            );
-            console.log("backend response");
-            console.log(res.data);
-            setOutput(res.data);
-          } catch (e: any) {
-            console.log(e);
-          }
-        }}
-      >
-        {positiveVariables}
-        {negativeVariables}
-        {instructVariables}
+      <form className={classes.formgroup} onSubmit={handleSubmit}>
+        {prompt}
+        {/* {children.modelType === "image" ? negativePrompt : null} */}
         <button type="submit" className={classes.button}>
           Submit
         </button>
       </form>
     </div>
   );
-  result.push(
-    <div id="output" className={classes.output}>
-      Output Section{output}
-    </div>
-  );
+
+  if (children.modelType === "text") {
+    result.push(
+      <div id="output" className={classes.output}>
+        Output Section{output}
+      </div>
+    );
+  }
+  if (children.modelType === "image") {
+    result.push(
+      <div>
+        <img src={output} alt="Generated Image" />
+      </div>
+    );
+  }
   return result;
 };
 export default serializeRapp;

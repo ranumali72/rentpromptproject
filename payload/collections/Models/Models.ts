@@ -1,11 +1,12 @@
 import { CollectionConfig } from "payload/types";
 import { textProviders } from "./modelProviders/text";
 import { imageProviders } from "./modelProviders/image";
-import { textSettings } from "./modelSettings/text";
-import { imageSettings } from "./modelSettings/image";
+import { replicateTextSettings } from "./modelSettings/replicatetext";
+import { replicateImageSettings } from "./modelSettings/replicateimage";
 import { groqTextKeys } from "./modelKeys/textGroq";
 import { replicateTextKeys } from "./modelKeys/textReplicate";
 import { replicateImageKeys } from "./modelKeys/imageReplicate";
+import { groqTextSettings } from "./modelSettings/groqtext";
 
 export const Models: CollectionConfig = {
   slug: "models",
@@ -88,7 +89,7 @@ export const Models: CollectionConfig = {
       name: "settings",
       admin: { description: "Select the settings that apply to your model" },
       label: "Model Settings",
-      fields: [textSettings, imageSettings], //, video, music, threed],
+      fields: [groqTextSettings, replicateTextSettings, replicateImageSettings], //, video, music, threed],
     },
     // model examples
     {

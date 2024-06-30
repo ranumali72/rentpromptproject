@@ -1,21 +1,19 @@
 import { Field } from "payload/types";
 
-export const textSettings: Field = {
+export const groqTextSettings: Field = {
   type: "select",
-  name: "text",
+  name: "groqtextsettings",
   label: "Select Text Model Settings",
   options: [
-    // prompt will be default
-    { label: "System Prompt", value: "systemprompt" },
     { label: "Max tokens", value: "maxtokens" },
-    { label: "Min Tokens", value: "mintokens" },
     { label: "Temperature", value: "temperature" },
-    { label: "Seed", value: "seed" },
+    { label: "Stop Sequences", value: "stopsequences" },
+    { label: "Streaming", value: "streaming" },
   ],
-  // required: true,
   hasMany: true,
   admin: {
-    condition: (data) => data.type === "text",
+    condition: (data) =>
+      data.type === "text" && data.provider.text === "groq",
     description: "Add settings to your text model",
   },
 };
