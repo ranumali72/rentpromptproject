@@ -71,6 +71,7 @@
     "react-element-to-jsx-string": "^15.0.0",
     "react-email": "^2.0.0",
     "react-hook-form": "^7.48.2",
+    "replicate": "^0.29.4",
     "resend": "^3.1.0",
     "sha256": "^0.2.0",
     "sharp": "^0.33.4",

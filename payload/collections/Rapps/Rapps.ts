@@ -42,7 +42,7 @@ export const Rapps: CollectionConfig = {
       type: "relationship",
       relationTo: "models",
       name: "model",
-      label: "Prompt Model type",
+      label: "Generation Model",
       admin: {
         allowCreate: false,
         description: "Select the AI model",
