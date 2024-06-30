@@ -4,7 +4,7 @@ import React from 'react';
 import { TQueryValidator } from '@/lib/validators/query-validator';
 import { trpc } from '@/trpc/client';
 import Link from 'next/link';
-import RentListing from './ui/rentcard';
+import RentListing from './ui/rentListing';
 import { Rapp } from '@/server/payload-types';
 
 interface RentReelProps {
