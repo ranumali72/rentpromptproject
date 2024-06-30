@@ -90,7 +90,14 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
         {output && (
           <div className="bg-indigo-800 mt-4 h-fit border-2 border-indigo-600 text-white px-6 py-4 rounded-lg shadow-lg">
             <h2 className="text-lg mb-2">Output Section:</h2>{" "}
-            <div className="bg-indigo-500 px-4 py-3 rounded-lg">{output}</div>
+            {children.modelType === "text" ? (
+              <div className="bg-indigo-500 px-4 py-3 rounded-lg">{output}</div>
+            ) : null}
+            {children.modelType === "image" ? (
+              <div className="bg-indigo-500 px-4 py-3 rounded-lg">
+                <img src={output} alt="" />
+              </div>
+            ) : null}
           </div>
         )}
       </div>
