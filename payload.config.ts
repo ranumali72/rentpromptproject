@@ -28,6 +28,7 @@ import localModelCall from "./payload/utilities/localModel";
 import openaiModelCall from "./payload/utilities/openaiModel";
 import Dashboard from "./payload/components/views/Dashboard";
 import { Logo } from "./payload/components/graphics/Logo";
+import { phonepeStatus } from "./payload/endpoints/phonepe-status";
 import { Icon } from "./payload/components/graphics/Icon";
 
 dotenv.config({

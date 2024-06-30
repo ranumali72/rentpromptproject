@@ -1,10 +1,16 @@
+
 // page.tsx
 import Image from "next/image";
 import { BadgeCheck, Star, Info, History } from "lucide-react";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+
+import { extractVariablesInBrackets } from "@/app/utils/extractVariables";
+import { Label } from "@/components/ui/label";
+import RentForm from "../../../../components/rent/RentForm";
+import image from "next/image";
+import { any } from "zod";
 
 interface PageProps {
   params: {
@@ -33,18 +39,61 @@ const Page = async ({ params }: PageProps) => {
     },
   });
 
-  const [rapp] = rapps;
+  const [rapp]: any = rapps;
 
   if (!rapp) return notFound();
 
-  const validUrls = rapp?.images
-    .map(({ image }) => (typeof image === "string" ? image : image.url))
+  const validUrls = rapp.images
+  .map(({ image } :any) => (typeof image === "string" ? image : image.url))
+
     .filter(Boolean) as string[];
 
   const type = rapp.modelType;
 
   const modelName =
     typeof rapp.model !== "string" ? rapp.model?.name : "Unknown ID";
+
+  const positiveVariables = extractVariablesInBrackets(
+    rapp.textSettings?.positivePrompt
+  ).map((variable, i) => (
+    <div key={i} className="mb-4">
+      <Label className="block text-md font-medium ml-1">{variable}:</Label>
+      <Input
+        type="text"
+        name={variable}
+        className="w-full p-2 bg-indigo-600 rounded-lg"
+        placeholder="Enter keyword"
+      />
+    </div>
+  ));
+
+  const negativeVariables = extractVariablesInBrackets(
+    rapp.textSettings?.negativePrompt
+  ).map((variable, i) => (
+    <div key={i} className="mb-4">
+      <Label className="block text-md font-medium ml-1">{variable}:</Label>
+      <Input
+        type="text"
+        name={variable}
+        className="w-full p-2 bg-indigo-600 rounded-lg"
+        placeholder="Enter keyword"
+      />
+    </div>
+  ));
+
+  const instructVariables = extractVariablesInBrackets(
+    rapp.textSettings?.promptInstructions
+  ).map((variable, i) => (
+    <div key={i} className="mb-4">
+      <Label className="block text-md font-medium ml-1">{variable}:</Label>
+      <Input
+        type="text"
+        name={variable}
+        className="w-full p-2 bg-indigo-600 rounded-lg"
+        placeholder="Enter keyword"
+      />
+    </div>
+  ));
 
   return (
     <div className="flex flex-col md:flex-row justify-center gap-10 text-white p-6">
@@ -129,7 +178,7 @@ const Page = async ({ params }: PageProps) => {
       </div>
 
       <div>
-        <div className="bg-indigo-800 border-2 border-indigo-600 text-white px-6 py-4 rounded-lg shadow-lg md:max-w-md lg:max-w-none mx-auto">
+        <div className="bg-indigo-800 border-2 border-indigo-600 text-white px-6 py-4 rounded-lg shadow-lg w-full md:w-96 lg:w-[500px] md:max-w-md lg:max-w-none mx-auto">
           <div className="flex justify-between items-center mb-2">
             <h2 className="text-lg font-bold">Try this Prompt</h2>
             <div className="flex space-x-2">
@@ -137,32 +186,8 @@ const Page = async ({ params }: PageProps) => {
               <Info className="text-white" />
             </div>
           </div>
-          <p className="mb-2">Choose a theme related to vision</p>
-          <Input
-            type="text"
-            id="promptInput"
-            className="w-full p-2 bg-indigo-600 rounded-lg"
-            placeholder="Enter keyword"
-          />
-          <div>
-            <div className="flex justify-center items-center mt-4">
-              <Image
-                width="500"
-                height="500"
-                src="/img/prompt9.png"
-                alt="coins"
-              />
-            </div>
-          </div>
+          <RentForm rapp={rapp} />
           <div className="flex justify-center items-center">
-            <Button
-              className="bg-gradient-to-br from-indigo-600 to-indigo-700 text-white p-3  rounded mt-4 flex items-center focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
-              variant="secondary"
-            >
-              {/* <Image width="500"
-                  height="500" src="/img/prompt8.png" alt="play" /> */}
-              Run Now for ₹ {rapp.price}
-            </Button>
           </div>
         </div>
       </div>

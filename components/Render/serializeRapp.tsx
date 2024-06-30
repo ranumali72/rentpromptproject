@@ -28,7 +28,7 @@ interface Rapp {
   };
 }
 
-const serializeRapp = (children: Rapp, id: string): React.ReactNode => {
+const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
   const [output, setOutput] = useState<string | undefined>();
 
   if (!children) {
@@ -94,7 +94,7 @@ const serializeRapp = (children: Rapp, id: string): React.ReactNode => {
       <div className="bg-indigo-800 h-fit min-h-96 border-2 border-indigo-600 text-white px-6 py-4 rounded-lg shadow-lg">
         <form
           className="flex flex-col"
-          onSubmit={async (e) => {
+          onSubmit={async (e : any) => {
             e.preventDefault();
             const formData = new FormData(e.target);
             const formObject = Object.fromEntries(formData.entries());
@@ -128,5 +128,5 @@ const serializeRapp = (children: Rapp, id: string): React.ReactNode => {
   );
 };
 
-export default serializeRapp;
+export default SerializeRapp;
 
