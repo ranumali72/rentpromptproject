@@ -134,15 +134,6 @@ const Page = () => {
         return;
       }
 
-      const updatedCoinBalance = userCoinBalance - estimatedPrice;
-      await fetch(`http://localhost:3000/api/users/${userId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ coinBalance: updatedCoinBalance }),
-      });
-
 
       const formDataToSend = new FormData();
       formDataToSend.append('title', formData.title);
@@ -168,6 +159,7 @@ const Page = () => {
         formDataToSend.append('tags', tag);
       });
 
+      // Creating the new bounty
       const req = await fetch('http://localhost:3000/api/bounties', {
         method: "POST",
         credentials: "include",
@@ -177,28 +169,29 @@ const Page = () => {
       const data = await req.json();
       console.log("daaaaata:", data)
 
+      
       if (data) {
-        // Update user's bounties field with the new bounty ID
 
-        console.log("user bounties:", user.bounties)
-        console.log("new bounty:", data.doc.id)
-
-        const updatedBounties = user.bounties.map((bounty: string) => bounty.id);
-
-        console.log("updated", updatedBounties)
-
-        await fetch(`http://localhost:3000/api/users/${userId}`, {
-          method: 'PATCH',
+        // updating the purchases collection
+        const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchases/purchaseBounty`, {
+          method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ bounties: [...updatedBounties, data.doc.id] }),
+          body: JSON.stringify({
+            bountyId: data.doc.id,
+          }),
         });
 
-        setIsModalOpen(false);
-        toast.success('Bounty Created Successfully');
-        reset();
-        setRupees("");
+        // console.log("bounty purchase response:", response)
+
+        if(response.ok){
+          setIsModalOpen(false);
+          toast.success('Bounty Created Successfully');
+          reset();
+          setRupees("");
+        }
+        
       } else {
         throw new Error('Bounty creation failed');
       }
@@ -209,6 +202,8 @@ const Page = () => {
     }
   };
 
+
+  // edit the existing bounty
   const handleEditSubmit: SubmitHandler<FormData> = async (formData, event) => {
     formData.user = userId;
     console.log("images:", formData.images);

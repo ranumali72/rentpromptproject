@@ -18,11 +18,11 @@ import { Prices } from "./payload/collections/Prices";
 import { Orders } from "./payload/collections/Orders";
 import { PaymentDetails } from "./payload/collections/PaymentDetails";
 import { verifyRazorPay } from "./payload/endpoints/verify-razorpay";
-import {
-  constructTemplate,
-  fillTemplate,
-} from "./payload/utilities/constructTemplate";
-import groqModelCall from "./payload/utilities/groqModel";
+// import {
+//   constructTemplate,
+//   fillTemplate,
+// } from "./payload/utilities/constructTemplate";
+// import groqModelCall from "./payload/utilities/groqModel";
 import localModelCall from "./payload/utilities/localModel";
 import openaiModelCall from "./payload/utilities/openaiModel";
 import { handler } from "./payload/endpoints/runModel";
@@ -30,6 +30,8 @@ import Dashboard from "./payload/components/views/Dashboard";
 import { Logo } from "./payload/components/graphics/Logo";
 import { phonepeStatus } from "./payload/endpoints/phonepe-status";
 import { Icon } from "./payload/components/graphics/Icon";
+
+const mockModulePath = path.resolve(__dirname, './emptyModuleMock.js')
 
 dotenv.config({
   path: path.resolve(__dirname, "../.env"),
@@ -98,6 +100,25 @@ export default buildConfig({
         Logo,
         Icon,
       },
+    },
+    webpack: config => {
+      return {
+        ...config,
+        resolve: {
+          ...config.resolve,
+          alias: {
+            ...config.resolve?.alias,
+            dotenv: path.resolve(__dirname, './dotenv'),
+            //dotenv: path.resolve(__dirname, './emptyModuleMock.js'),
+            [path.resolve(__dirname, './payload/endpoints/phonepe-pay')]: mockModulePath,
+            [path.resolve(__dirname, './payload/endpoints/phonepe-status')]: mockModulePath,
+            [path.resolve(__dirname, './payload/endpoints/purchaseBounty')]: mockModulePath,
+            [path.resolve(__dirname, './payload/endpoints/purchaseProduct')]: mockModulePath,
+            [path.resolve(__dirname, './payload/endpoints/likes')]: mockModulePath,
+          },
+       },
+     }
+
     },
   },
   rateLimit: {

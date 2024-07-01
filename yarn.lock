@@ -1181,9 +1181,9 @@
   integrity sha512-dfLbk+PwWvFzSxwk3n5ySL0hfBog779o8h68wK/7/APo/7cgyWp5jcXockbxdk5kFRkbeXWm4Fbi9FrdN381sA==
 
 "@langchain/community@^0.2.13":
-  version "0.2.14"
-  resolved "https://registry.npmjs.org/@langchain/community/-/community-0.2.14.tgz"
-  integrity sha512-AhSgqCo3/HFGPTqPmJd9+KWY07SL+joj0kXFdB5VZ/0VGv6r+83yIj+IwQusF2G+wza6Nb+nqpto/HLWSwGd8g==
+  version "0.2.13"
+  resolved "https://registry.npmjs.org/@langchain/community/-/community-0.2.13.tgz"
+  integrity sha512-f0GZCGM5XP0r+H643GpUU4YelKHsUdhUY1Kb8rKpCoy8zgs1nUkiYDVylAf0ezwUOT4NYCEuwpw0jj8hQSLn1Q==
   dependencies:
     "@langchain/core" "~0.2.9"
     "@langchain/openai" "~0.1.0"
@@ -1198,9 +1198,9 @@
     zod-to-json-schema "^3.22.5"
 
 "@langchain/core@*", "@langchain/core@>=0.2.5 <0.3.0", "@langchain/core@>=0.2.8 <0.3.0", "@langchain/core@>=0.2.9 <0.3.0", "@langchain/core@>0.1.56 <0.3.0", "@langchain/core@>0.2.0 <0.3.0", "@langchain/core@~0.2.0", "@langchain/core@~0.2.9":
-  version "0.2.10"
-  resolved "https://registry.npmjs.org/@langchain/core/-/core-0.2.10.tgz"
-  integrity sha512-M0WIaz7cdC5ilyfjAmxuJl88QP2i1EIPozjstkVNuOvA4gb16sfkhitQ2sGRDQwPsAL3+O1nLjAWYyrR9r1AIg==
+  version "0.2.9"
+  resolved "https://registry.npmjs.org/@langchain/core/-/core-0.2.9.tgz"
+  integrity sha512-pJshopBZqMNF020q0OrrO+vfApWTZUlZecRYMM7TWA5M8/zvEyU/mgA9DlzeRjjDmG6pwF6dIKVjpl6fIGVXlQ==
   dependencies:
     ansi-styles "^5.0.0"
     camelcase "6"
@@ -5998,9 +5998,9 @@ fraction.js@^4.2.0, fraction.js@^4.3.6:
   integrity sha512-ZsDfxO51wGAXREY55a7la9LScWpwv9RxIrYABrlvOFBlH/ShPnrtsXeuUIfXKKOVicNxQ+o8JTbJvjS4M89yew==
 
 framer-motion@^11.0.24:
-  version "11.2.11"
-  resolved "https://registry.npmjs.org/framer-motion/-/framer-motion-11.2.11.tgz"
-  integrity sha512-n+ozoEzgJu/2h9NoQMokF+CwNqIRVyuRC4RwMPwklfrrTjbVV32k9uBIgqYAwn7Jfpt5LuDVCtT57MWz1FbaLw==
+  version "11.2.6"
+  resolved "https://registry.npmjs.org/framer-motion/-/framer-motion-11.2.6.tgz"
+  integrity sha512-XUrjjBt57e5YoHQtjwc3eNchFBuHvIgN/cS8SC4oIaAn2J/0+bLanUxXizidJKZVeHJam/JrmMnPRjYMglVn5g==
   dependencies:
     tslib "^2.4.0"
 

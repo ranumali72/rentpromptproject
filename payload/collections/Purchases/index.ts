@@ -1,89 +1,75 @@
-import type { CollectionConfig } from "payload/types";
-// import { admins } from "../../access/admins";
+
+
+import { purchaseBounty } from '../../endpoints/purchaseBounty';
+import { purchaseProduct } from '../../endpoints/purchaseProduct';
+import type { CollectionConfig } from 'payload/types';
 
 export const Purchases: CollectionConfig = {
-  slug: "purchases",
+  slug: 'purchases',
   admin: {
-    useAsTitle: "title",
+    useAsTitle: 'title',
   },
   access: {
     read: () => true,
   },
+  endpoints: [
+    {
+      path: '/purchaseProduct',
+      method: 'post',
+      handler: purchaseProduct,
+    },
+    {
+      path: '/purchaseBounty',
+      method: 'post',
+      handler: purchaseBounty,
+    }
+  ],
   fields: [
     {
-      name: "purchaseType",
-      label: "Purchase Type",
-      type: "select",
+      name: 'purchaseType',
+      label: 'Purchase Type',
+      type: 'radio',
+      required: true,
       admin: {
-        position: "sidebar",
+        position: 'sidebar',
       },
       options: [
         {
-          label: "Bounty Purchase",
-          value: "bounty",
+          label: 'Bounty Purchase',
+          value: 'bounty',
         },
         {
-          label: "Assets Purchase",
-          value: "assets",
-        },
-        {
-            label: "Gig Hire",
-            value: "hire",
-        },
-        {
-            label: "App on Rent",
-            value: "rapp",
+          label: 'Assets Purchase',
+          value: 'assets',
         },
       ],
     },
     {
-        name: 'products',
-        label: 'Products Purchased',
-        type: 'array',
-        fields: [
-          {
-            name: 'product',
-            type: 'relationship',
-            relationTo: 'products',
-            required: true,
-          },
-          {
-            name: 'quantity',
-            type: 'number',
-            min: 1,
-            max: 1
-          },
-          {
-            name: 'coinsUsed',
-            type: 'number',
-            min: 1,
-          },
-        ],
+      name: 'product',
+      label: 'Product Purchased',
+      type: 'relationship',
+      relationTo: 'products',
+      // required: true,
+      admin: {
+        condition: (data) => data.purchaseType === 'assets',
+      },
     },
     {
-        name: 'bountiesPurchased',
-        label: 'Bounties Purchased',
-        type: 'array',
-        fields: [
-          {
-            name: 'bounty',
-            type: 'relationship',
-            relationTo: 'bounties',
-            required: true,
-          },
-          {
-            name: 'quantity',
-            type: 'number',
-            min: 1,
-            max: 1
-          },
-          {
-            name: 'coinsUsed',
-            type: 'number',
-            min: 1,
-            max: 1
-          },
-        ],
+      name: 'bounty',
+      label: 'Bounty Purchased',
+      type: 'relationship',
+      relationTo: 'bounties',
+      // required: true,
+      admin: {
+        condition: (data) => data.purchaseType === 'bounty',
+      },
+    },
+    {
+      name: 'user',
+      label: 'UserName',
+      type: 'relationship',
+      relationTo: 'users',
+      required: true,
     },
   ],
 };

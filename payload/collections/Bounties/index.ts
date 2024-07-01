@@ -68,7 +68,8 @@ export const Bounties: CollectionConfig = {
     {
       name: "estimatedPrice",
       label: "Enter your estimated price",
-      type: "text",
+      type: "number",
+      required: true,
     },
     {
       name: "bountyType",
