@@ -74,6 +74,9 @@ const setDefaultBirthdate: FieldHook = ({ value, data, originalDoc }) => {
 export const Users: CollectionConfig = {
   slug: "users",
   auth: true,
+  admin: {
+    useAsTitle: "email",
+  },
   access: {
     read: adminsAndUser,
     create: () => true,
@@ -113,11 +116,8 @@ export const Users: CollectionConfig = {
       name: "purchases",
       label: "Purchases",
       type: "relationship",
-      relationTo: "orders",
+      relationTo: "purchases",
       hasMany: true,
-      admin: {
-        condition: () => false,
-      },
     },
     {
       name: 'bounties',
@@ -134,6 +134,7 @@ export const Users: CollectionConfig = {
       name: "coinBalance",
       type: "number",
       label: "Coins Balance",
+      required: true,
       defaultValue: 0,
       // access: {
       //   read: true,

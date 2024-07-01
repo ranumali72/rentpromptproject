@@ -233,7 +233,7 @@ const Pricing: React.FC = () => {
       <Tabs defaultValue="account" className="w-full ">
         <TabsList className="grid w-[50%] mx-auto grid-cols-2 bg-indigo-500 text-white">
           <TabsTrigger value="account" className="font-bold">Plans</TabsTrigger>
-          <TabsTrigger value="password">Top-ups</TabsTrigger>
+          <TabsTrigger value="password">Top-ups (Rupees)</TabsTrigger>
         </TabsList>
 
         {/* // ---------------------- plan details ----------------- */}
@@ -257,7 +257,7 @@ const Pricing: React.FC = () => {
             {topUp.map((topUp, index) => (
               <div className="flex flex-col p-3 gap-2 px-4 rounded-lg bg-white text-black" key={index}>
                 <div className="flex justify-between items-center">
-                  <p><span className="text-4xl font-extrabold ">₹{topUp.numberOfCoins}</span> $0.12</p>
+                  <p><span className="text-4xl font-extrabold ">₹{topUp.numberOfCoins}</span></p>
                   <p>Get <span className="font-bold">{topUp.numberOfCoins} coins</span></p>
                 </div>
                 <div className="flex gap-2">
@@ -388,7 +388,7 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
             <p className="text-2xl font-bold mb-4">{plan.packageName}</p>
             <div className="flex justify-between items-center">
               <h2 className="text-gray-700">
-                <span className="text-5xl font-extrabold text-black">₹{plan.numberOfCoins}</span> ${plan.numberOfCoins}
+                <span className="text-5xl font-extrabold text-black">₹{plan.numberOfCoins}</span> ${plan.priceInDollars}
               </h2>
               {plan.discount === 0 ? ( <div></div> ) : (
                 <div className="bg-indigo-500 text-white p-2 rounded-full text-center text-sm">

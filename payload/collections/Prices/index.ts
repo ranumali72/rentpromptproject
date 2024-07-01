@@ -28,6 +28,12 @@ export const Prices: CollectionConfig = {
         required: true,
     },
     {
+      name: 'priceInDollars',
+      type: 'number',
+      label: 'Price in Dollars',
+      // required: true,
+    },
+    {
       name: 'isTopUp',
       type: 'checkbox',
       label: 'Is Top Up',

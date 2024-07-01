@@ -39,9 +39,9 @@ export interface User {
   user_name?: string | null;
   products?: (string | Product)[] | null;
   product_files?: (string | ProductFile)[] | null;
-  purchases?: (string | Order)[] | null;
+  purchases?: (string | Purchase)[] | null;
   bounties?: (string | Bounty)[] | null;
-  coinBalance?: number | null;
+  coinBalance: number ;
   createBy?: string | null;
   updatedBy?: string | null;
   cart?: {
@@ -96,6 +96,7 @@ export interface Product {
     image: string | Media;
     id?: string | null;
   }[];
+  likes: (string | User)[] ;
   updatedAt: string;
   createdAt: string;
 }
@@ -194,9 +195,9 @@ export interface Bounty {
   title: string;
   content: string;
   completionDate: string;
-  status?: ("pending" | "approved" | "denied") | null;
-  estimatedPrice?: string | null;
-  bountyType: "web" | "mobile" | "blockchain" | "ai" | "ml";
+  status?: ('pending' | 'approved' | 'denied') | null;
+  estimatedPrice: number ;
+  bountyType: 'web' | 'mobile' | 'blockchain' | 'ai' | 'ml';
   product_files?: (string | null) | ProductFile;
   images?:
     | {
@@ -363,23 +364,10 @@ export interface Rapp {
 }
 export interface Purchase {
   id: string;
-  purchaseType?: ("bounty" | "assets" | "hire" | "rapp") | null;
-  products?:
-    | {
-        product: string | Product;
-        quantity?: number | null;
-        coinsUsed?: number | null;
-        id?: string | null;
-      }[]
-    | null;
-  bountiesPurchased?:
-    | {
-        bounty: string | Bounty;
-        quantity?: number | null;
-        coinsUsed?: number | null;
-        id?: string | null;
-      }[]
-    | null;
+  purchaseType: ('bounty' | 'assets' | 'hire' | 'rapp');
+  product?: string | Product;
+  bounty?: string | Bounty;
+  user: string | User;
   updatedAt: string;
   createdAt: string;
 }
@@ -387,6 +375,7 @@ export interface Price {
   id: string;
   packageName: string;
   numberOfCoins: number;
+  priceInDollars: number;
   isTopUp: boolean;
   rate: number;
   tax: number;

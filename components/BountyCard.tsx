@@ -115,7 +115,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
     }
   }
 
-  const deleteBounty = async (bountyId:string) => {
+  const deleteBounty = async (bountyId:string, bountyPrice:number) => {
     try {
       const req = await fetch(`http://localhost:3000/api/bounties/${bountyId}`, {
         method: "DELETE",
@@ -186,7 +186,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
                 </button> */}
                 <div className="flex gap-2 items-center">
                   <Pencil onClick={() => onEdit(bounty)} size={32} className="p-[6px] bg-indigo-900 text-white rounded-full hover:bg-indigo-800 cursor-pointer"/>
-                  <Trash2 size={32} onClick={() => deleteBounty(bounty.id)}
+                  <Trash2 size={32} onClick={() => deleteBounty(bounty.id, bounty.estimatedPrice)}
                   className="p-[6px] bg-indigo-900 text-white rounded-full hover:bg-indigo-800 cursor-pointer"/>
                 </div>
               </div>

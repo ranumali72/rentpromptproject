@@ -6,6 +6,7 @@ import {
   import { Access, CollectionConfig } from 'payload/types'
   import { Product, User } from '../../../server/payload-types'
   import { stripe } from '../../../lib/stripe'
+import { likes } from '../../endpoints/likes'
   
   const addUser: BeforeChangeHook<Product> = async ({
     req,
@@ -88,6 +89,13 @@ import {
       update: isAdminOrHasAccess(),
       delete: isAdminOrHasAccess(),
     },
+    endpoints: [
+      {
+        path: '/likes',
+        method: 'post',
+        handler: likes,
+      },
+    ],
     hooks: {
       afterChange: [syncUser],
       beforeChange: [
@@ -256,6 +264,15 @@ import {
             required: true,
           },
         ],
+      },
+
+      {
+        name: "likes",
+        label: "Liked Users",
+        type: "relationship",
+        relationTo: "users",
+        hasMany: true,
+
       },
     ],
   }
