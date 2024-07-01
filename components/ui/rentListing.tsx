@@ -1,14 +1,10 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerTitle,
-  DrawerDescription,
-} from "@/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import Link from "next/link";
 import { Skeleton } from "./skeleton";
 import { Rapp } from "@/server/payload-types";
@@ -22,15 +18,15 @@ interface RentListingProps {
 
 const RentListing = ({ rentproduct, index, className }: RentListingProps) => {
   const [isVisible, setIsVisible] = useState<boolean>(false);
-  const [isSuccess, setIsSuccess] = useState<boolean>(false);
+  const [isSuccess, setIsSuccess] = useState<boolean>(false)
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      setIsSuccess(false);
-    }, 2000);
+      setIsSuccess(false)
+    }, 2000)
 
-    return () => clearTimeout(timeout);
-  }, [isSuccess]);
+    return () => clearTimeout(timeout)
+  }, [isSuccess])
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -52,8 +48,9 @@ const RentListing = ({ rentproduct, index, className }: RentListingProps) => {
 
   if (!rentproduct || !isVisible) return <ProductPlaceholder />;
 
-  const toggleDescription = () =>
-    setIsDescriptionExpanded(!isDescriptionExpanded);
+  const toggleDescription = () => setIsDescriptionExpanded(!isDescriptionExpanded);
+
+  
 
   return (
     <>
@@ -86,63 +83,53 @@ const RentListing = ({ rentproduct, index, className }: RentListingProps) => {
         </div>
       </div>
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-        <DrawerContent className="max-h-[calc(100vh-6rem)] py-4 justify-between">
-          <div className="flex flex-col md:flex md:flex-row mx-6 md:mx-20 gap-10">
-            <div className="flex flex-col md:flex-row gap-4 md:w-1/2">
-              <Image
-                src={validUrls[0]}
-                className="h-60 w-60 object-cover object-center rounded-lg"
-                height="400"
-                width="400"
-                alt="thumbnail"
-              />
-              <div className="grid grid-cols-4 md:grid-cols-2 gap-2 mt-2">
-                {validUrls.slice(1).map((imageSrc, index) => (
-                  <div key={index} onClick={() => handleImageClick(imageSrc)}>
-                    <Image
-                      src={imageSrc}
-                      className={`w-auto object-cover object-center rounded-lg ${
-                        activeImage === imageSrc
-                          ? "border-2 border-indigo-500"
-                          : ""
-                      }`}
-                      height="100"
-                      width="100"
-                      alt="thumbnail"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="mt-4 md:w-1/2 flex-grow">
-              <DrawerTitle className="mb-3">{rentproduct.name}</DrawerTitle>
-              <DrawerTitle className="mb-3">@username</DrawerTitle>
-              <DrawerDescription className="mb-3">
-                {isDescriptionExpanded
-                  ? rentproduct.description
-                  : `${rentproduct.description.substring(0, 100)}...`}
-                <span
-                  className="text-indigo-500 cursor-pointer"
-                  onClick={toggleDescription}
-                >
-                  {isDescriptionExpanded ? " Show less" : " Show more"}
-                </span>
-              </DrawerDescription>
-              <p className="text-xl font-bold mb-3">{rentproduct.price}</p>
-              <div className="flex gap-2">
-                <button className="bg-white w-full text-indigo-600 rounded-md h-10 font-medium">
-                  Add to Cart
-                </button>
-                <button className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium">
-                  <Link href={`/rent/${rentproduct.id}`}>Try Now</Link>
-                </button>
-              </div>
-            </div>
+  <DrawerContent className="max-h-[calc(100vh-6rem)] py-4 justify-between">
+    <div className="flex flex-col md:flex md:flex-row mx-6 md:mx-20 gap-10">
+    <div className="flex flex-col md:flex-row gap-4 md:w-1/2">
+      <Image
+        src={validUrls[0]}
+        className="h-60 w-60 object-cover object-center rounded-lg"
+        height="400"
+        width="400"
+        alt="thumbnail"
+      />
+      <div className="grid grid-cols-4 md:grid-cols-2 gap-2 mt-2">
+        {validUrls.slice(1).map((imageSrc, index) => (
+          <div key={index} onClick={() => handleImageClick(imageSrc)}>
+            <Image
+              src={imageSrc}
+              className={`w-auto object-cover object-center rounded-lg ${activeImage === imageSrc ? "border-2 border-indigo-500" : ""}`}
+              height="100"
+              width="100"
+              alt="thumbnail"
+            />
           </div>
-
-        </DrawerContent>
-      </Drawer>
-
+        ))}
+      </div>
+    </div>
+    <div className="mt-4 md:w-1/2 flex-grow">
+      <DrawerTitle className="mb-3">{rentproduct.name}</DrawerTitle>
+      <DrawerTitle className="mb-3">@username</DrawerTitle>
+      <DrawerDescription className="mb-3">
+        {isDescriptionExpanded ? rentproduct.description : `${rentproduct.description?.substring(0, 100)}...`}
+        <span className="text-indigo-500 cursor-pointer" onClick={toggleDescription}>
+          {isDescriptionExpanded ? " Show less" : " Show more"}
+        </span>
+      </DrawerDescription>
+      <p className="text-xl font-bold mb-3">{rentproduct.price}</p>
+      <div className="flex gap-2">
+      <button
+      className="bg-white w-full text-indigo-600 rounded-md h-10 font-medium">
+      Add to Cart
+    </button>
+        <button className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium">
+          <Link href={`/rent/${rentproduct.id}`}>Try Now</Link>
+        </button>
+      </div>
+    </div>
+    </div>
+  </DrawerContent>
+</Drawer>
     </>
   );
 };
@@ -158,3 +145,4 @@ const ProductPlaceholder = () => {
     </div>
   );
 };
+
