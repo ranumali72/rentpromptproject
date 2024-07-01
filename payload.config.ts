@@ -5,11 +5,10 @@ import { slateEditor } from "@payloadcms/richtext-slate";
 import path from "path";
 import dotenv from "dotenv";
 import { Products } from "./payload/collections/Products/Products";
-import { Models } from "./payload/collections/Models";
+import { Models } from "./payload/collections/Models/Models";
 import { ModelSpaces } from "./payload/collections/Rent/ModelSpaces";
 import { Media } from "./payload/collections/Media";
 import { ProductFiles } from "./payload/collections/ProductFile";
-import { Temp } from "./payload/collections/Temp";
 import { Rapps } from "./payload/collections/Rapps/Rapps";
 import { Bounties } from "./payload/collections/Bounties";
 import { Users } from "./payload/collections/Users";
@@ -19,7 +18,6 @@ import { Prices } from "./payload/collections/Prices";
 import { Orders } from "./payload/collections/Orders";
 import { PaymentDetails } from "./payload/collections/PaymentDetails";
 import { verifyRazorPay } from "./payload/endpoints/verify-razorpay";
-import { phonepeStatus } from "./payload/endpoints/phonepe-status";
 import {
   constructTemplate,
   fillTemplate,
@@ -27,8 +25,10 @@ import {
 import groqModelCall from "./payload/utilities/groqModel";
 import localModelCall from "./payload/utilities/localModel";
 import openaiModelCall from "./payload/utilities/openaiModel";
+import { handler } from "./payload/endpoints/runModel";
 import Dashboard from "./payload/components/views/Dashboard";
 import { Logo } from "./payload/components/graphics/Logo";
+import { phonepeStatus } from "./payload/endpoints/phonepe-status";
 import { Icon } from "./payload/components/graphics/Icon";
 
 dotenv.config({
@@ -42,7 +42,6 @@ export default buildConfig({
     Users,
     Products,
     Media,
-    Temp,
     ProductFiles,
     Orders,
     Models,
@@ -59,24 +58,15 @@ export default buildConfig({
   },
   endpoints: [
     {
-      path: "/somepath/:id",
-      handler: async (req, res, next) => {
-        const obj = req.body;
-
-        const payload = req.payload;
-        const result = await payload.findByID({
-          collection: "rapps",
-          id: req.params.id,
-        });
-
-        const template: string = constructTemplate(result);
-        const filledString = fillTemplate(template, obj);
-
-        // const modelOutput = await localModelCall(filledString);
-        // const modelOutput = await openaiModelCall(filledString);
-        const modelOutput = await groqModelCall(filledString);
-        res.send(modelOutput);
+      path: "/hello",
+      handler: (req, res) => {
+        res.send({ ex: "hi buddy" });
       },
+      method: "get",
+    },
+    {
+      path: "/run/:id",
+      handler: handler,
       method: "post",
     },
     {
@@ -85,18 +75,18 @@ export default buildConfig({
       handler: verifyRazorPay,
     },
     {
-      path: '/phonepe-status/:txnId',
-      method: 'get',
+      path: "/phonepe-status/:txnId",
+      method: "get",
       handler: phonepeStatus,
     },
   ],
   admin: {
     user: "users",
-    css: path.resolve(__dirname,'./payload/style.css'), 
+    css: path.resolve(__dirname, "./payload/style.css"),
     bundler: webpackBundler(),
     meta: {
       titleSuffix: "- RentPrompt",
-      favicon: "/",
+      favicon: "/next.svg",
       ogImage: "/next.svg",
     },
     components: {
@@ -109,7 +99,7 @@ export default buildConfig({
         Icon,
       },
     },
-  },  
+  },
   rateLimit: {
     max: 2000,
   },
