@@ -19,6 +19,7 @@ import { Prices } from "./payload/collections/Prices";
 import { Orders } from "./payload/collections/Orders";
 import { PaymentDetails } from "./payload/collections/PaymentDetails";
 import { verifyRazorPay } from "./payload/endpoints/verify-razorpay";
+import { phonepeStatus } from "./payload/endpoints/phonepe-status";
 import {
   constructTemplate,
   fillTemplate,
@@ -95,7 +96,7 @@ export default buildConfig({
     bundler: webpackBundler(),
     meta: {
       titleSuffix: "- RentPrompt",
-      favicon: "/next.svg",
+      favicon: "/",
       ogImage: "/next.svg",
     },
     components: {
