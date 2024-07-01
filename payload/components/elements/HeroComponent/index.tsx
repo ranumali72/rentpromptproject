@@ -43,7 +43,7 @@ const HeroComponent: React.FC = () => {
                   <h2>RentPrompts.AI</h2>
               </div>
           </div><p className="heroP">The world's best platform, <br />
-              powered by EclipxOS + React.</p><div className="mountains">
+              For building Fast AI Application</p><div className="mountains">
               <div></div>
               <div></div>
               <div></div>
@@ -52,10 +52,10 @@ const HeroComponent: React.FC = () => {
                   <div></div>
                   <div></div>
               </div>
-              <p className="subt">Revolutionary by design</p>
+              <p className="subt">Revolution by design</p>
               <h3 className="title">Harness. Empower.<br />
                   Unmatched Versatility.</h3>
-              <p className="subp">At the core lies our revolutionary framework, <br />ensuring adaptability across all application architectures.</p>
+              <p className="subp">At the core lies our revolutionary framework, <br />ensuring adaptability across all AI application architectures.</p>
           </div>
     </>
   );

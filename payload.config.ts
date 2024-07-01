@@ -18,6 +18,13 @@ import { Prices } from "./payload/collections/Prices";
 import { Orders } from "./payload/collections/Orders";
 import { PaymentDetails } from "./payload/collections/PaymentDetails";
 import { verifyRazorPay } from "./payload/endpoints/verify-razorpay";
+import {
+  constructTemplate,
+  fillTemplate,
+} from "./payload/utilities/constructTemplate";
+import groqModelCall from "./payload/utilities/groqModel";
+import localModelCall from "./payload/utilities/localModel";
+import openaiModelCall from "./payload/utilities/openaiModel";
 import { handler } from "./payload/endpoints/runModel";
 import Dashboard from "./payload/components/views/Dashboard";
 import { Logo } from "./payload/components/graphics/Logo";
