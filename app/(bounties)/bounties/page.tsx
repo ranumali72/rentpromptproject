@@ -17,6 +17,7 @@ import BountyCard from "@/components/BountyCard";
 import SearchBar from "@/components/ui/searchbar";
 import { toast } from 'sonner';
 
+
 interface Bounty {
   id: string
   estimatedPrice: string;
@@ -190,6 +191,7 @@ const Page = () => {
           toast.success('Bounty Created Successfully');
           reset();
           setRupees("");
+          window.location.reload(); // Reload the page after a successful operation
         }
         
       } else {
@@ -204,7 +206,7 @@ const Page = () => {
 
 
   // edit the existing bounty
-  const handleEditSubmit: SubmitHandler<FormData> = async (formData, event) => {
+  const handleEditSubmit: SubmitHandler<FormData> = async (formData, e) => {
     formData.user = userId;
     console.log("images:", formData.images);
     console.log("formData:", formData);
@@ -214,7 +216,7 @@ const Page = () => {
       formDataToSend.append('title', formData.title);
       formDataToSend.append('content', formData.content);
       formDataToSend.append('completionDate', formData.completionDate);
-      formDataToSend.append('estimatedPrice', formData.estimatedPrice);
+      // formDataToSend.append('estimatedPrice', formData.estimatedPrice);
       formDataToSend.append('bountyType', formData.bountyType);
       formDataToSend.append('user', formData.user);
 
@@ -245,6 +247,7 @@ const Page = () => {
         toast.success('Bounty Updated Successfully');
         reset();
         setRupees("");
+        window.location.reload(); // Reload the page after a successful operation
       } else {
         throw new Error('Bounty update failed');
       }
@@ -256,9 +259,11 @@ const Page = () => {
   };
 
   // ------------------------------------- Delete a Bounty ---------------------------------------------------
-  const handleDelete = async (id: string) => {
-    const updateUserBounties = user.bounties.filter((bounty: string) => bounty.id !== id)
-    const updatedBounties = updateUserBounties.map(bounty => bounty.id);
+  const handleDelete = async (Bounty: Bounty) => {
+    const updateUserBounties = user?.bounties.filter((bounty: string) => bounty.id !== Bounty.id)
+    const updatedBounties = updateUserBounties?.map(bounty => bounty.id);
+    const updatedCoinBalance = user?.coinBalance + Bounty.estimatedPrice;
+    console.log(updatedCoinBalance);
     console.log("updateUserBounties", updateUserBounties);
     try {
       const response = await fetch(`http://localhost:3000/api/users/${userId}`, {
@@ -266,14 +271,15 @@ const Page = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ bounties: updatedBounties }),
+        body: JSON.stringify({ bounties: updatedBounties, coinBalance: updatedCoinBalance}),
       });
 
       if (!response.ok) {
         throw new Error('Failed to update user bounties');
       }
+      window.location.reload(); // Reload the page after a successful operation
 
-      setBounties(bounties.filter(bounty => bounty.id !== id));
+      setBounties(bounties.filter(bounty => bounty.id !== Bounty.id));
 
     } catch (err) {
       console.log(err)
@@ -458,11 +464,13 @@ const Page = () => {
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 placeholder="Bounty amount in Coins"
                 type="number"
+                min={0}
                 required
                 {...register("estimatedPrice")}
                 onChange={handleInputChange}
+                disabled={isEditMode}
               />
-              <p className="text-sm text-green-400">Estimated price in INR : {rupees}</p>
+              <p className="text-sm text-green-400">Estimated price in INR : {isEditMode ? (currentBounty?.estimatedPrice) : rupees} </p>
             </div>
 
             <div className="py-2 col-span-12 lg:col-span-10">
@@ -473,6 +481,7 @@ const Page = () => {
                   setValue("bountyType", value)
                   // console.log("Selected model Type:", value);
                 }}
+                required
               >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select Bounty Type" />
@@ -515,6 +524,7 @@ const Page = () => {
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 {...register("tags")} // Register the field
                 multiple // Enable multiple selection
+                required
               >
                 {/* Map through tagOptions to generate option elements */}
                 {tagOptions.map((option, index) => (

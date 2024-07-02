@@ -13,6 +13,7 @@ import { Pencil } from 'lucide-react';
 import { Trash2 } from 'lucide-react';
 
 
+
 const people = [
   {
     id: 1,
@@ -57,7 +58,7 @@ interface BountyCardProps {
   index: number;
   user: User | null;
   bountyStatus: string;
-  onDelete: (id: string) => void; // Callback function for deleting bounty
+  onDelete: (bounty:any) => void; // Callback function for deleting bounty
   onEdit: any; // Callback function for edit bounty
 }
 type User = {
@@ -67,6 +68,7 @@ type User = {
 
 const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStatus, onDelete, onEdit }) => {
   const [isApplied, setIsApplied] = useState<boolean>(false);
+  
   
 
   useEffect(() => {
@@ -107,6 +109,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
       });
       if (req.ok) {
         setIsApplied(true);
+        window.location.reload(); // Reload the page after a successful operation
       } else {
         console.error(await req.json());
       }
@@ -115,9 +118,9 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
     }
   }
 
-  const deleteBounty = async (bountyId:string, bountyPrice:number) => {
+  const deleteBounty = async (bounty:any) => {
     try {
-      const req = await fetch(`http://localhost:3000/api/bounties/${bountyId}`, {
+      const req = await fetch(`http://localhost:3000/api/bounties/${bounty.id}`, {
         method: "DELETE",
         credentials: "include",
         headers: {
@@ -127,7 +130,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
 
       if (req.ok) {
         toast.success("Bounty deleted successfully");
-        onDelete(bountyId); // Call the onDelete callback to update the state in the parent component
+        onDelete(bounty); // Call the onDelete callback to update the state in the parent component
       } else {
         console.error(await req.json());
       }
@@ -185,8 +188,19 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
                   }
                 </button> */}
                 <div className="flex gap-2 items-center">
-                  <Pencil onClick={() => onEdit(bounty)} size={32} className="p-[6px] bg-indigo-900 text-white rounded-full hover:bg-indigo-800 cursor-pointer"/>
-                  <Trash2 size={32} onClick={() => deleteBounty(bounty.id, bounty.estimatedPrice)}
+                  <Pencil onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onEdit(bounty);
+                  }}  
+                    size={32} className="p-[6px] bg-indigo-900 text-white rounded-full hover:bg-indigo-800 cursor-pointer"
+                  />
+                  <Trash2 size={32} 
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    deleteBounty(bounty);
+                  }}
                   className="p-[6px] bg-indigo-900 text-white rounded-full hover:bg-indigo-800 cursor-pointer"/>
                 </div>
               </div>

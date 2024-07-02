@@ -69,36 +69,41 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
   
 
-  console.log("product", product);
+  // console.log("product", product);
   const isLike = product?.likes?.some((like) => like.id === user?.id) || false;
 
-  console.log("isLike :", isLike)
+  // console.log("isLike :", isLike)
 
 // handle the like and unlike logic
-  const handleLikeClick = async (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleLikeClick = async () => {
 
-    const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/likes`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ productId: product.id }),
-    });
+    try{
+      const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/likes`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ productId: product.id }),
+      });
 
-    const data = await response.json();
-    console.log("like response:", data)
-    if (response.ok) {
-     
-      setLikes(data.likes);
-    } else {
-      if(data.error === "User not authenticated") {
-        toast.error("please login to like a product")
+      const data = await response.json();
+      // console.log("like response:", data)
+
+      if (response.ok) {
+        setLikes(data.likes);
+      } else {
+        if(data.error === "User not authenticated") {
+          toast.error("please login to like a product")
+        }
       }
+      }
+    catch(error){
+      console.log("error while liking the product", error)
     }
+    
 };
 
-console.log("likes :", product.likes?.length)
+// console.log("likes :", product.likes?.length)
 
   return (
     <>
@@ -117,7 +122,12 @@ console.log("likes :", product.likes?.length)
 
           <div className="flex flex-col-2 items-start gap-4 md:gap-8 justify-between mt-4">
             {/* Heart Icono */}
-            <Heart className={`cursor-pointer ${isLike ? 'text-red-500 fill-red-500' : ''}`} onClick={handleLikeClick}/>
+            <Heart className={`cursor-pointer ${isLike ? 'text-red-500 fill-red-500' : ''}`} 
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              handleLikeClick
+            }}/>
             <p className=" px-2 mb-1 z-5 text-sm rounded bg-pink-500 text-white">
                 {label}
             </p>
@@ -184,7 +194,7 @@ console.log("likes :", product.likes?.length)
               <DrawerDescription className="mb-3">
                 {isDescriptionExpanded
                   ? product.description
-                  : `${product.description.substring(0, 150)}...`}
+                  : `${product?.description?.substring(0, 150)}...`}
                 <span
                   className="cursor-pointer text-gray-300"
                   onClick={toggleDescription}

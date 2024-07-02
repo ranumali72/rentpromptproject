@@ -33,7 +33,7 @@ useEffect(() => {
       if (!data) {
         throw new Error("Invalid User Data")
       } else {
-        console.log(data)
+        // console.log(data)
         setUser(data?.user)
       }
     });
