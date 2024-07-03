@@ -37,7 +37,7 @@ export const Hamburger: React.FC<{
                 </React.Fragment>
               )}
               {closeIcon === 'collapse' && (
-                <Chevron className={`${baseClass}__collapse-chevron`} direction="left" />
+                 <Chevron className={`${baseClass}__collapse-chevron`} direction="left" />
               )}
             </div>
           )}

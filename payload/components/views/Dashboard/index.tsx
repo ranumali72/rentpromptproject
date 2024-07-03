@@ -11,6 +11,9 @@ import { Gutter } from '../../elements/Gutter'
 import './index.scss'
 import ExampleComponent from '../../elements/ExampleComponent'
 import HeroComponent from '../../elements/HeroComponent'
+import { BackgroundColor } from '../../elements/BackgroundColor'
+import Tooltip from '../../elements/Tooltip'
+import { ShimmerEffect } from '../../elements/ShimmerEffect'
 
 const baseClass = 'dashboard'
 
@@ -24,6 +27,11 @@ const Dashboard: React.FC = () => {
       <Gutter className={`${baseClass}__wrap`}>
         {/* <h1>Welcome to RentPrompts</h1> */}
         <HeroComponent/>
+        <Tooltip children={undefined} />
+        <ShimmerEffect />
+     
+      
+        
         {/* Main Content */}
         {/* <div className="main-body">
      

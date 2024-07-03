@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 
 import type { Props } from './types'
 
-import Chevron from '../../icons/Chevron'
-import DragHandle from '../../icons/Drag'
+//import Chevron from '../../icons/Chevron'
+//import DragHandle from '../../icons/Drag'
 import './index.scss'
 import { CollapsibleProvider, useCollapsible } from './provider'
 
@@ -60,7 +60,7 @@ export const Collapsible: React.FC<Props> = ({
               {...dragHandleProps.attributes}
               {...dragHandleProps.listeners}
             >
-              <DragHandle />
+              {/* <DragHandle /> */}
             </div>
           )}
           <button
@@ -90,7 +90,7 @@ export const Collapsible: React.FC<Props> = ({
           <div className={`${baseClass}__actions-wrap`}>
             {actions && <div className={`${baseClass}__actions`}>{actions}</div>}
             <div className={`${baseClass}__indicator`}>
-              <Chevron direction={!collapsed ? 'up' : undefined} />
+              {/* <Chevron direction={!collapsed ? 'up' : undefined} /> */}
             </div>
           </div>
         </div>
