@@ -78,8 +78,8 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
     }
   },[])
   
-
-  const registerUser = async() => {
+  const registerUser = async(event:any) => {
+    event.preventDefault();
 
     if (!user || !user.id) {
       toast.error("Please login to apply in bounty.");
@@ -270,7 +270,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
                    } 
                   </li>
                 </ul>
-                
+
                 <button onClick={registerUser}
                 className=" bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
                   {

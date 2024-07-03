@@ -58,24 +58,26 @@ const serialize = (children: Children): React.ReactNode[] =>
     }
 
     switch (node.type) {
+      case 'upload':
+        return <img key={i} src={node.value?.url} className='p-6' />
       case 'h1':
-        return <h1 key={i}>{serialize(node.children)}</h1>
+        return <h1 className='text-4xl' key={i}>{serialize(node.children)}</h1>
       case 'h2':
-        return <h2 key={i}>{serialize(node.children)}</h2>
+        return <h2 className='text-2xl' key={i}>{serialize(node.children)}</h2>
       case 'h3':
-        return <h3 key={i}>{serialize(node.children)}</h3>
+        return <h3 className='text-xl' key={i}>{serialize(node.children)}</h3>
       case 'h4':
-        return <h4 key={i}>{serialize(node.children)}</h4>
+        return <h4 className='text-lg' key={i}>{serialize(node.children)}</h4>
       case 'h5':
-        return <h5 key={i}>{serialize(node.children)}</h5>
+        return <h5 className='text-md' key={i}>{serialize(node.children)}</h5>
       case 'h6':
-        return <h6 key={i}>{serialize(node.children)}</h6>
+        return <h6 className='text-sm' key={i}>{serialize(node.children)}</h6>
       case 'blockquote':
         return <blockquote key={i}>{serialize(node.children)}</blockquote>
       case 'ul':
-        return <ul key={i}>{serialize(node.children)}</ul>
+        return <ul key={i} className='list-disc list-inside' >{serialize(node.children)}</ul>
       case 'ol':
-        return <ol key={i}>{serialize(node.children)}</ol>
+        return <ol key={i} className='list-decimal list-inside' >{serialize(node.children)}</ol>
       case 'li':
         return <li key={i}>{serialize(node.children)}</li>
       case 'link':
@@ -84,7 +86,8 @@ const serialize = (children: Children): React.ReactNode[] =>
             {serialize(node.children)}
           </a>
         )
-      
+      case '':
+        return <br key={i} />;
 
       default:
         return <p key={i}>{serialize(node.children)}</p>
