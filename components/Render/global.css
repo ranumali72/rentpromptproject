@@ -1,0 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Gilroy:wght@400;700&display=swap');
+
+body {
+  font-family: 'Gilroy', sans-serif;
+  background-color: #3730A3;
+  color: white;
+  margin: 0;
+  padding: 0;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}

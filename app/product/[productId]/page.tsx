@@ -14,6 +14,8 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import ImageSliderRent from "@/components/ImageSliderRent";
 import Image from "next/image";
 import userIcon from "@/media/6c4457344663501.647c92db82cef-1.jpg";
+import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
+
 
 interface PageProps {
   params: {
@@ -85,6 +87,8 @@ const Page = async ({ params }: PageProps) => {
   const userName = user && typeof user !== 'string' ? user.email.split('@')[0] : 'Unknown User'; // Example of extracting username from email
   const userId = user && typeof user !== 'string' ? user.id : undefined;
 
+  const affiliate = "https://chatgpt.com/g/g-vQ0i3q0VN-old-payloadcms-buddy"
+
   return (
     <MaxWidthWrapper>
       <div className="bg-background pt-4 mb-24">
@@ -123,10 +127,14 @@ const Page = async ({ params }: PageProps) => {
             {/* Product Details */}
             <div className="border-x border-b border-muted">
               <div className="lg:px-4 px-2 pt-1">
-                <div className="mt-4">
+                <div className="mt-4 flex justify-between items-start gap-4">
                   <h1 className="text-3xl font-bold tracking-tight sm:text-4xl text-gray-50">
                     {product.name}
                   </h1>
+                  <div className="flex gap-2 rounded-xl items-center bg-white/30 px-2 py-1">
+                    <Heart className="text-red-600 fill-red-600" />
+                    <p className="font-bold">15</p>
+                  </div>
                 </div>
 
                 <div className="flex mt-4 justify-between">
@@ -158,22 +166,23 @@ const Page = async ({ params }: PageProps) => {
                     </p>
                   </div>
                 </section>
+                <div className="mt-6">
+                  <p>Affiliated to : <a href={affiliate} className="text-green-500 underline" target="_blank">{affiliate.substring(0, 30) + "..."}</a></p>
+                </div>
               </div>
               <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-8 h-[1px] w-full" />
               {/* add to cart part */}
               <div className="px-4 pb-8">
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center pb-4">
                   <p className="font-medium text-white text-lg">
-                    {formatPrice(product.price)}
+                    {(product.price)} Coins
                   </p>
 
                   <div className="ml-4 text-white border-gray-300 pl-4 text-lg">
                     {label}
                   </div>
                 </div>
-                <div className="mt-8">
-                  <AddToCartButton product={product} />
-                </div>
+                <BuyNowProductWrapper product={product} />
               </div>
             </div>
           </div>
@@ -196,7 +205,9 @@ const Page = async ({ params }: PageProps) => {
             </div>
             <ScrollBar orientation="vertical" />
           </ScrollArea>
+          
         </div>
+        
       </div>
 
       <ProductReel

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import userImage from "@/media/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import creatorImage1 from "@/media/9c45a21219389871.6230b1b939ae4.jpg";
 import creatorImage2 from "@/media/1677372678536_w_1000x1000.webp";
@@ -6,7 +7,12 @@ import creatorImage3 from "@/media/1701021878894k_w_800x800.webp";
 import creatorImage4 from "@/media/1679767480761_w_1000x1000-400x300.webp";
 import creatorImage5 from "@/media/1701021840923q_w_800x800.webp";
 import { AnimatedTooltip } from "./ui/animated-tooltip";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from 'sonner'
+import { Pencil } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
+
+
 
 const people = [
   {
@@ -50,29 +56,87 @@ const people = [
 interface BountyCardProps {
   bounty: any;
   index: number;
-  user: string;
+  user: User | null;
+  bountyStatus: string;
+  onDelete: (bounty:any) => void; // Callback function for deleting bounty
+  onEdit: any; // Callback function for edit bounty
 }
+type User = {
+  id: string;
+  // Add other properties of the user if necessary
+};
 
-const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user }) => {
+const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStatus, onDelete, onEdit }) => {
   const [isApplied, setIsApplied] = useState<boolean>(false);
+  
+  
 
-  const registerUser = () => {
-    setIsApplied(true)
-    // try {
-    //   const req = await fetch('https://3000-idx-rent-prompts-app-mohit-1717785869881.cluster-qpa6grkipzc64wfjrbr3hsdma2.cloudworkstations.dev/api/bounties/bounty.id', {
-    //     method: "PATCH", 
-    //     credentials: "include",
-    //     headers: {
-    //       "Content-Type": "application/json",
-    //     },
-    //     body: JSON.stringify({
-    //       user: user,
-    //     }),
-    //   })
-    //   const data = await req.json()
-    // } catch (err) {
-    //   console.log(err)
-    // }
+  useEffect(() => {
+    if (bounty.applicants.some((applicant: any) => applicant.userId === user?.id)) {
+      setIsApplied(true);
+      return;
+    }
+  },[])
+  
+  const registerUser = async(event:any) => {
+    event.preventDefault();
+
+    if (!user || !user.id) {
+      toast.error("Please login to apply in bounty.");
+      return;
+    }
+
+    if (bounty.applicants.some((applicant: any) => applicant.userId === user.id)) {
+      toast.error("Already Applied")
+      return;
+    }
+
+    try {
+      const payload = {
+        completionDate: bounty.completionDate || null,
+        bountyType: bounty.bountyType,
+        tags: bounty.tags,
+        applicants: [...bounty.applicants, { userId: user.id }],
+      };
+
+      const req = await fetch(`http://localhost:3000/api/bounties/${bounty.id}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+      if (req.ok) {
+        setIsApplied(true);
+        window.location.reload(); // Reload the page after a successful operation
+      } else {
+        console.error(await req.json());
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  }
+
+  const deleteBounty = async (bounty:any) => {
+    try {
+      const req = await fetch(`http://localhost:3000/api/bounties/${bounty.id}`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (req.ok) {
+        toast.success("Bounty deleted successfully");
+        onDelete(bounty); // Call the onDelete callback to update the state in the parent component
+      } else {
+        console.error(await req.json());
+      }
+    } catch (err) {
+      console.log(err);
+    }
   }
 
 
@@ -80,79 +144,174 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user }) => {
     <div>
 
       {/* ----------------------- First Variation ------------------------ */}
-
-      <div
-        className=" rounded-xl group hover:shadow-xl transition duration-200 shadow-input bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent hover:scale-[1.05] group p-4 md:px-6 gap-4 md:gap-6"
-        key={index}
-      >
-        
-        <div className="flex flex-col gap-3">
-          <div className="flex justify-between items-center">
-            <div className="flex gap-2 items-baseline">
-              <span className="text-5xl font-extrabold">
-                {bounty.estimatedPrice}
-              </span>
-              {/* <span className="text-gray-300">{bounty.rupees_price}</span> */}
-            </div>
-            <div className="flex flex-col-reverse md:flex-row justify-between items-end md:items-center md:gap-2">
-              {/* <p className="text-sm text-gray-300">{bounty.due_date}</p> */}
-              <ul>
-                <li className="text-gray-300 text-sm list-disc">
-                 {
-                  (() => {
-                    const createdAtDate = new Date(bounty.createdAt);
-                    const currentDate = new Date();
-                    const timeDifference = currentDate.getTime() - createdAtDate.getTime();
-                    const daysDifference = Math.floor(timeDifference / (1000 * 3600 * 24));
-                    if (daysDifference >= 7) {
-                      const weeksDifference = Math.floor(daysDifference / 7);
-                      return `${weeksDifference} week${weeksDifference > 1 ? 's' : ''} ago`;
-                    } else {
-                      return `${daysDifference} day${daysDifference > 1 ? 's' : ''} ago`;
-                    }
-                  })()
-                 } 
-                </li>
-              </ul>
-              
-              <button onClick={registerUser}
-              className=" bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
-                {
-                  isApplied ? "Applied" : "Apply"
-                }
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-2xl md:text-3xl font-medium">
-              {`${
-                bounty.title.length > 50
-                ? bounty.title.substring(0, 50) + "..."
-                : bounty.title
-              }`}</h3>
-          </div>
-
-          <div className="flex justify-between sm:items-center flex-col sm:flex-row gap-3 -mt-1 md:-mt-2 lg:-mt-3">
-            <p className="text-sm text-gray-300">
-              {`${
-                bounty.content.length > 100
-                  ? bounty.content.substring(0, 120) + "..."
-                  : bounty.content
-              }`}
-            </p>
-            <div className="font-bold">
-              <div className="flex flex-row items-center justify-end w-full pr-4">
-                <AnimatedTooltip items={people} component={'bountypage'} />
+      {
+        bountyStatus === 'myBounty'
+        ? (<div
+          className=" rounded-xl group hover:shadow-xl transition duration-200 shadow-input bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent hover:scale-[1.05] group p-4 md:px-6 gap-4 md:gap-6"
+          key={index}
+        >
+          
+          <div className="flex flex-col gap-3">
+          <Link href={`/bounties/slug?id=${bounty.id}`}> 
+            <div className="flex justify-between items-center">
+              <div className="flex gap-2 items-baseline">
+                <span className="text-5xl font-extrabold">
+                ₹{bounty.estimatedPrice}
+                </span>
+                {/* <span className="text-gray-300">{bounty.rupees_price}</span> */}
               </div>
-              
+              <div className="flex flex-col-reverse md:flex-row justify-between items-end md:items-center md:gap-2">
+                {/* <p className="text-sm text-gray-300">{bounty.due_date}</p> */}
+                <ul>
+                  <li className="text-gray-300 text-sm list-disc">
+                  {
+                    (() => {
+                      const createdAtDate = new Date(bounty.createdAt);
+                      const currentDate = new Date();
+                      const timeDifference = currentDate.getTime() - createdAtDate.getTime();
+                      const daysDifference = Math.floor(timeDifference / (1000 * 3600 * 24));
+                      if (daysDifference >= 7) {
+                        const weeksDifference = Math.floor(daysDifference / 7);
+                        return `${weeksDifference} week${weeksDifference > 1 ? 's' : ''} ago`;
+                      } else {
+                        return `${daysDifference} day${daysDifference > 1 ? 's' : ''} ago`;
+                      }
+                    })()
+                  } 
+                  </li>
+                </ul>
+                
+                {/* <button onClick={registerUser}
+                className=" bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
+                  {
+                    isApplied ? "Applied" : "Apply"
+                  }
+                </button> */}
+                <div className="flex gap-2 items-center">
+                  <Pencil onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onEdit(bounty);
+                  }}  
+                    size={32} className="p-[6px] bg-indigo-900 text-white rounded-full hover:bg-indigo-800 cursor-pointer"
+                  />
+                  <Trash2 size={32} 
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    deleteBounty(bounty);
+                  }}
+                  className="p-[6px] bg-indigo-900 text-white rounded-full hover:bg-indigo-800 cursor-pointer"/>
+                </div>
+              </div>
             </div>
-          </div>
 
+            <div>
+              <h3 className="text-2xl md:text-3xl font-medium">
+                {`${
+                  bounty.title.length > 50
+                  ? bounty.title.substring(0, 50) + "..."
+                  : bounty.title
+                }`}</h3>
+            </div>
+
+            <div className="flex justify-between sm:items-center flex-col sm:flex-row gap-3 -mt-1 md:-mt-2 lg:-mt-3">
+              <p className="text-sm text-gray-300">
+                {`${
+                  bounty.content.length > 100
+                    ? bounty.content.substring(0, 120) + "..."
+                    : bounty.content
+                }`}
+              </p>
+              <div className="font-bold">
+                <div className="flex flex-row items-center justify-end w-full pr-4">
+                  <AnimatedTooltip items={people} component={'bountypage'} />
+                </div>
+          
+              </div>
+          
+            </div>
+            </Link>
+          </div>
         </div>
-      </div>
+        )
+
+        : (<div
+          className=" rounded-xl group hover:shadow-xl transition duration-200 shadow-input bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent hover:scale-[1.05] group p-4 md:px-6 gap-4 md:gap-6"
+          key={index}
+        >
+          
+          <div className="flex flex-col gap-3">
+          <Link href={`/bounties/slug?id=${bounty.id}`}> 
+            <div className="flex justify-between items-center">
+              <div className="flex gap-2 items-baseline">
+                <span className="text-5xl font-extrabold">
+                ₹{bounty.estimatedPrice}
+                </span>
+                {/* <span className="text-gray-300">{bounty.rupees_price}</span> */}
+              </div>
+              <div className="flex flex-col-reverse md:flex-row justify-between items-end md:items-center md:gap-2">
+                {/* <p className="text-sm text-gray-300">{bounty.due_date}</p> */}
+                <ul>
+                  <li className="text-gray-300 text-sm list-disc">
+                   {
+                    (() => {
+                      const createdAtDate = new Date(bounty.createdAt);
+                      const currentDate = new Date();
+                      const timeDifference = currentDate.getTime() - createdAtDate.getTime();
+                      const daysDifference = Math.floor(timeDifference / (1000 * 3600 * 24));
+                      if (daysDifference >= 7) {
+                        const weeksDifference = Math.floor(daysDifference / 7);
+                        return `${weeksDifference} week${weeksDifference > 1 ? 's' : ''} ago`;
+                      } else {
+                        return `${daysDifference} day${daysDifference > 1 ? 's' : ''} ago`;
+                      }
+                    })()
+                   } 
+                  </li>
+                </ul>
+
+                <button onClick={registerUser}
+                className=" bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
+                  {
+                    isApplied ? "Applied" : "Apply"
+                  }
+                </button>
+              </div>
+            </div>
+  
+            <div>
+              <h3 className="text-2xl md:text-3xl font-medium">
+                {`${
+                  bounty.title.length > 50
+                  ? bounty.title.substring(0, 50) + "..."
+                  : bounty.title
+                }`}</h3>
+            </div>
+  
+            <div className="flex justify-between sm:items-center flex-col sm:flex-row gap-3 -mt-1 md:-mt-2 lg:-mt-3">
+              <p className="text-sm text-gray-300">
+                {`${
+                  bounty.content.length > 100
+                    ? bounty.content.substring(0, 120) + "..."
+                    : bounty.content
+                }`}
+              </p>
+              <div className="font-bold">
+                <div className="flex flex-row items-center justify-end w-full pr-4">
+                  <AnimatedTooltip items={people} component={'bountypage'} />
+                </div>
+              </div>
+          </div>
+          </Link>
+          </div>
+        </div>)
+      }
+      
+
     </div>
   );
 };
 
 export default BountyCard;
+

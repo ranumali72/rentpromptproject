@@ -10,8 +10,33 @@ import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
 import CommunityEvents from "@/components/CommunityEvents";
 import CommunityDiscussion from "@/components/CommunityDiscussion";
 import Link from "next/link";
+import { getPayloadClient } from "@/server/get-payload";
+import { notFound } from "next/navigation";
 
-const page = () => {
+const page = async () => {
+  
+  const payload = await getPayloadClient();
+
+  const { docs: users } = await payload.find({
+    collection: "users",
+    where: {
+      products: {
+        not_equals: null,
+      },
+    },
+    // fields: ["id", "user_name", "email", "generalInformation.profession", "role"],
+  });
+
+  if (!users || users.length === 0) return notFound();
+
+  const filteredUsers = users.filter(user => user.products && user.products.length > 0);
+
+  // Sort users by the number of products in descending order
+  const sortedUsers = filteredUsers.sort((a, b) => {
+    const aProducts = a.products ? a.products.length : 0;
+    const bProducts = b.products ? b.products.length : 0;
+    return bProducts - aProducts;
+  }).slice(0, 6);;
   return (
     <>
       {/* ---------------------- Hero Section --------------------*/}
@@ -24,7 +49,7 @@ const page = () => {
       <CommunityFeatures />
 
       {/* ----------------------  CommunityMembers --------------------*/}
-      <CommunityMembers />
+      <CommunityMembers sortedUsers={sortedUsers} />
 
       {/* ---------------------- Connect with people --------------------*/}
       <ConnectWithPeople />
@@ -49,6 +74,11 @@ const page = () => {
         <div className="text-3xl md:text-4xl text-white font-semibold text-center">
           Join Rentprompts Engineer's Community
         </div>
+        {/* {sortedUsers.map((user) => {
+          return(
+            <div>{JSON.stringify(user?.profileImage?.url)}</div>
+          );
+        })} */}
         <div className="m-4 flex justify-center text-center">
           <HoverBorderGradient
             containerClassName="rounded-xl"

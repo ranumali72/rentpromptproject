@@ -6,6 +6,7 @@ import { trpc } from '@/trpc/client'
 import Link from 'next/link'
 import ProductListing from './ProductListing'
 import { BackgroundGradient } from './ui/background-gradient'
+import { useEffect, useState } from 'react'
 
 interface ProductReelProps {
   title: string
@@ -14,10 +15,29 @@ interface ProductReelProps {
   query: TQueryValidator
 }
 
+
+
 const FALLBACK_LIMIT = 4
 
 const ProductReel = (props: ProductReelProps) => {
-  const { title, subtitle, href, query } = props
+  const { title, subtitle, href, query } = props;
+  const [user, setUser] = useState("");
+
+  //----------------- Fetching Logged in User -----------------
+useEffect(() => {
+  fetch(
+    "http://localhost:3000/api/users/me"
+  )
+    .then((res) => res.json())
+    .then((data) => {
+      if (!data) {
+        throw new Error("Invalid User Data")
+      } else {
+        // console.log(data)
+        setUser(data?.user)
+      }
+    });
+}, []);
 
   const { data: queryResults, isLoading } =
     trpc.getInfiniteProducts.useInfiniteQuery(
@@ -78,6 +98,7 @@ const ProductReel = (props: ProductReelProps) => {
                 key={`product-${i}`}
                 product={product}
                 index={i}
+                user={user}
               />
             ))}
           </div>

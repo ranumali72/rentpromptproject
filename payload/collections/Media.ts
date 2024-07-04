@@ -37,6 +37,7 @@ export const Media: CollectionConfig = {
     },
     delete: isAdminOrHasAccessToImages(),
     update: isAdminOrHasAccessToImages(),
+    create: () => true,
   },
   admin: {
     hidden: ({ user }) => user.role !== 'admin',

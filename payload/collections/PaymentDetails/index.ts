@@ -1,0 +1,97 @@
+import { CollectionConfig } from "payload/types";
+// import { admins } from "../../access/admins";
+// import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
+// import { addAuditLogs } from "../../hooks/auditlog";
+
+export const PaymentDetails: CollectionConfig = {
+  slug: "paymentdetails",
+  admin: {
+    useAsTitle: "Your Orders",
+    description: "A summary of all your orders on RentPrompts.",
+  },
+  access: {
+    read: () => true,
+    update: () => true,
+    create: () => true,
+    delete:() => true,
+  },
+//   hooks: {
+//     beforeChange: [addAuditLogs],
+//   },
+  fields: [
+    {
+      name: "paymentMethod",
+      type: "text",
+      label: "Payment Method",
+      required: true,
+    },
+    {
+      name: "providerTxId",
+      type: "text",
+      label: "Payment Provider Tx Id",
+      required: false,
+    },
+    {
+      name: "totalAmountPaid",
+      type: "number",
+      label: "Total Amount Paid",
+      required: true,
+    },
+    {
+      name: "tax",
+      type: "number",
+      label: "Total Tax Paid",
+      min: 0,
+      required: false,
+    },
+    {
+      name: "status",
+      type: "select",
+      label: "Payment Status",
+      defaultValue: ["init"],
+      options: [
+        {
+          label: "Initiated",
+          value: "init",
+        },
+        {
+          label: "Paid",
+          value: "paid",
+        },
+        {
+          label: "Pending",
+          value: "pending",
+        },
+        {
+          label: "Rejected",
+          value: "rejected",
+        },
+      ],
+      required: true,
+    },
+    {
+      name: "payload",
+      label: "Last Response Payload",
+      type: "json"
+    },
+    {
+      name: "createBy",
+      label: "Created By",
+      type: "text",
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
+    {
+      name: "updatedBy",
+      label: "Updated By",
+      type: "text",
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
+  ],
+  timestamps: true,
+};

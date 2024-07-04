@@ -10,8 +10,6 @@ import {
   GlowingStarsBackground,
   Illustration,
 } from "@/components/ui/glowing-stars";
-
-import { useState } from "react";
 import { ParallaxScroll } from "@/components/ui/parallax-scroll";
 import CarouselCard from "@/components/ui/carouselcard";
 import { LayoutGrid } from "@/components/ui/layoutgrid";
@@ -24,6 +22,8 @@ import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import { CustomTools } from "@/components/ui/custTool";
 import JoinOurCommunity from "@/components/ui/ourcommunity";
 import { Metadata } from "next";
+
+
 
 export const metadata: Metadata = {
   // title: "Services",
@@ -92,7 +92,9 @@ const products = [
   },
 ];
 
-export default async function Home() {
+const Home  = async() => {
+
+
   return (
     <Container>
       <div className="space-y-10 pb-4">
@@ -178,3 +180,5 @@ export default async function Home() {
     </Container>
   );
 }
+
+export default Home;

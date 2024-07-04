@@ -1,19 +1,46 @@
 import { Access, CollectionConfig, FieldAccess, FieldHook } from "payload/types";
 
 // Access control for admin and user
-const adminsAndUser: Access = ({ req: { user } }) => {
-  if (user.role === "admin") return true;
+// const adminsAndUser: Access = ({ req: { user } }) => {
+//   if (user.role === "admin") return true;
 
-  return {
-    id: {
-      equals: user.id,
-    },
-  };
+//   return {
+//     id: {
+//       equals: user.id,
+//     },
+//   };
+// };
+
+const adminsAndUser: Access = ({ req: { user } }) => {
+  if (user && user.role === "admin") return true;
+
+  if (user) {
+    return {
+      id: {
+        equals: user.id,
+      },
+    };
+  }
+
+  return false; // or handle the case when user is not authenticated
 };
+
+
+// const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
+//   if (user.role === "admin") return true;
+//   return user.id === id;
+// };
+
 const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
-  if (user.role === "admin") return true;
-  return user.id === id;
+  if (user && user.role === "admin") return true;
+  
+  if (user) {
+    return user.id === id;
+  }
+
+  return false; // or handle the case when user is not authenticated
 };
+
 
 // Hook to set default birthdate to 18 years ago
 const setDefaultBirthdate: FieldHook = ({ value, data, originalDoc }) => {
@@ -47,6 +74,9 @@ const setDefaultBirthdate: FieldHook = ({ value, data, originalDoc }) => {
 export const Users: CollectionConfig = {
   slug: "users",
   auth: true,
+  admin: {
+    useAsTitle: "email",
+  },
   access: {
     read: adminsAndUser,
     create: () => true,
@@ -86,11 +116,8 @@ export const Users: CollectionConfig = {
       name: "purchases",
       label: "Purchases",
       type: "relationship",
-      relationTo: "orders",
+      relationTo: "purchases",
       hasMany: true,
-      admin: {
-        condition: () => false,
-      },
     },
     {
       name: 'bounties',
@@ -107,6 +134,7 @@ export const Users: CollectionConfig = {
       name: "coinBalance",
       type: "number",
       label: "Coins Balance",
+      required: true,
       defaultValue: 0,
       // access: {
       //   read: true,

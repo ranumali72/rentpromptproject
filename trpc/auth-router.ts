@@ -30,6 +30,9 @@ export const authRouter = router({
           email,
           password,
           role: 'user',
+          followers: [],
+          following: [],
+          coinBalance: 0,
         },
       })
 

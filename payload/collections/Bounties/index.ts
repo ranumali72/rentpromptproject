@@ -68,7 +68,8 @@ export const Bounties: CollectionConfig = {
     {
       name: "estimatedPrice",
       label: "Enter your estimated price",
-      type: "text",
+      type: "number",
+      required: true,
     },
     {
       name: "bountyType",
@@ -86,31 +87,59 @@ export const Bounties: CollectionConfig = {
       relationTo: "product_files",
       hasMany: false,
     },
+    // {
+    //   name: "images",
+    //   type: "array",
+    //   label: "Related images",
+    //   minRows: 1,
+    //   maxRows: 4,
+    //   required: false,
+    //   labels: {
+    //     singular: "Image",
+    //     plural: "Images",
+    //   },
+    //   fields: [
+    //     {
+    //       name: "image",
+    //       type: "upload",
+    //       relationTo: "media",
+    //       required: true,
+    //     },
+    //   ],
+    // },
+    
     {
-      name: "images",
-      type: "array",
-      label: "Related images",
-      minRows: 1,
-      maxRows: 4,
-      required: false,
-      labels: {
-        singular: "Image",
-        plural: "Images",
-      },
+      name: 'images',
+      type: 'array',
+      label: 'Related images',
       fields: [
         {
-          name: "image",
-          type: "upload",
-          relationTo: "media",
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
           required: true,
         },
       ],
     },
+    
     {
       name: "user",
       type: "relationship",
       relationTo: "users",
       required: true
+    },
+    {
+      name: "applicants",
+      label: "Applied Users",
+      type: "array",
+      required: false,
+      fields: [
+        {
+          name: "userId",
+          label: "User IDs",
+          type: "text"
+        },
+      ],
     },
     {
       name: "tags",

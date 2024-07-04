@@ -8,7 +8,6 @@ import update from "payload/dist/collections/operations/update";
 import { slateEditor } from '@payloadcms/richtext-slate';
 import type { Access } from "payload/types";
 
-
 export const anyone: Access = () => true
 
 export const Blogs: CollectionConfig = {
@@ -16,6 +15,11 @@ export const Blogs: CollectionConfig = {
   admin: {
     useAsTitle: "title",
     defaultColumns: ["title", "status"],
+    livePreview: {
+      url: ({ data, documentInfo }) => {
+        return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/livepreview/${documentInfo.slug}?id=${data.id}`;
+      },
+    },
   },
  auth:false,  //either make custom endpoints or use payload fetch method 
 
@@ -37,12 +41,11 @@ export const Blogs: CollectionConfig = {
       required: true,
     },
     {
-      name: "content", // required
-      type: "textarea", // required
+      name: "content",
+      type: "textarea", 
       label: "Write your blog content",
       required: true,
     },
-     //field for date
     {
       name: 'dateOnly',
       type: 'date',
@@ -86,7 +89,6 @@ export const Blogs: CollectionConfig = {
        relationTo: "product_files",
        hasMany: false,
     },
-    //filed for reading time 
     {
       name: "time",
       label: "Mention time required to read",
@@ -146,23 +148,13 @@ export const Blogs: CollectionConfig = {
         readOnly: true,
       },
     },
-    //new field (editor)
     {
-      name:"blog",
+      name:"richText",
       type: 'richText',
-      // Pass the Slate editor here and configure it accordingly
       editor: slateEditor({
-        // admin: {
-        //   elements: [
-        //     // customize elements allowed in Slate editor here
-        //   ],
-        //   leaves: [
-        //     // customize leaves allowed in Slate editor here
-        //   ]
-        // }
       })
     },
-  ],
+   ],
   timestamps: true,
 };
 

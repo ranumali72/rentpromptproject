@@ -1,27 +1,22 @@
 import { CollectionConfig } from "payload/types";
 import { modelType } from "../../fields/modelType";
 import { listing } from "../../fields/list";
-import { imageSettings } from "../../fields/settings/imageSettings";
-import { textSettings } from "../../fields/settings/textSettings";
-import { musicSettings } from "../../fields/settings/musicSettings";
-import { threeDSettings } from "../../fields/settings/threeDSettings";
-import { videoSettings } from "../../fields/settings/videoSettings";
+import { textGroqSettings } from "../../fields/settings/textGroqSettings";
+import { textReplicateSettings } from "../../fields/settings/textReplicateSettings";
+import { imageReplicateSettings } from "../../fields/settings/imageReplicateSettings";
 
 export const Rapps: CollectionConfig = {
   slug: "rapps",
   versions: {
-    drafts: true,
+    drafts: {
+      autosave: true,
+    },
   },
   admin: {
     useAsTitle: "name",
-    components: {
-      // edit: {
-      //   SaveButton: CustomSaveButton,
-      // }
-    },
     livePreview: {
       url: ({ data, documentInfo }) => {
-        return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/${documentInfo.slug}?id=${data.id}`;
+        return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/livepreview/${documentInfo.slug}?id=${data.id}`;
       },
     },
     defaultColumns: ["name", "description"],
@@ -32,23 +27,19 @@ export const Rapps: CollectionConfig = {
     update: () => true,
     delete: () => true,
   },
-  // versions: {
-  //   drafts: true,
-  // },
   fields: [
     ...listing,
     modelType,
+    // model
     {
       type: "relationship",
       relationTo: "models",
       name: "model",
-      label: "Prompt Model type",
+      label: "Generation Model",
       admin: {
         allowCreate: false,
         description: "Select the AI model",
       },
-      access: { create: () => true, read: () => true, update: () => true },
-      maxDepth: 4,
       filterOptions: ({ data }) => {
         return {
           type: {
@@ -57,15 +48,44 @@ export const Rapps: CollectionConfig = {
         };
       },
     },
+    // systemprompt
     {
-      type: "row",
-      fields: [
-        textSettings,
-        imageSettings,
-        musicSettings,
-        videoSettings,
-        threeDSettings,
-      ],
+      name: "systemprompt",
+      type: "textarea",
+      label: "System Prompt",
+      admin: {
+        placeholder: "give instructions to the model",
+        description: "Set context for the model",
+        condition: (data) => data.modelType === "text",
+      },
+      required: true,
     },
+    // prompt
+    {
+      type: "textarea",
+      name: "prompt",
+      label: "User Prompt",
+      required: true,
+      admin: {
+        placeholder:
+          "a cute minimalistic simple [hedgehog] side profile Clipart",
+        description: "Put any variables in [square brackets]",
+      },
+    },
+    // negativeprompt
+    {
+      type: "textarea",
+      name: "negativeprompt",
+      label: "Negative Prompt",
+      required: true,
+      admin: {
+        placeholder: "give negative prompt",
+        description: "Add something to neglect",
+        condition: (data) => data.modelType === "image",
+      },
+    },
+    // textGroqSettings,
+    textReplicateSettings,
+    imageReplicateSettings,
   ],
 };
