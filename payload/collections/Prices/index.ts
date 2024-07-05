@@ -1,5 +1,8 @@
 
 
+import { anyone } from "../../access/anyone";
+import { admins } from "../../access/admins";
+import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import type { CollectionConfig } from "payload/types";
 // import { admins } from "../../access/admins";
 
@@ -10,9 +13,10 @@ export const Prices: CollectionConfig = {
     defaultColumns: ['packageName'],
   },
   access: {
-    read: () => true,
-    create: () => true,
-    update: () => true
+    read: anyone,
+    create: admins,
+    update: admins,
+    delete: admins,
   },
   fields: [
     {

@@ -1,9 +1,42 @@
-import { CollectionConfig } from "payload/types";
+import { CollectionConfig , Access} from "payload/types";
 import { truncate } from "fs";
 import { BOUNTY_TAGS, Bounty_Type } from "../../../constants";
-// import type { Access } from 'payload/config'
+import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
+import { admins } from "../../access/admins";
+import { adminsOrLoggedUser } from "../../access/adminsOrLoggedUser";
+import { User } from '../../../server/payload-types'
+import { anyone } from "../../access/anyone";
+import beforeDeleteHook from "./hooks/beforeDelete";
+import afterDeleteHook from "./hooks/afterDelete";
 
-// export const anyone: Access = () => true
+
+const isAdminOrHasAccess =
+    (): Access =>
+    ({ req: { user: _user } }) => {
+      const user = _user as User | undefined
+  
+      if (!user) return false
+      if (user.role === 'admin') return true
+  
+      const userBountyIDs = (user.bounties || []).reduce<
+        Array<string>
+      >((acc, bounty) => {
+        if (!bounty) return acc
+        if (typeof bounty === 'string') {
+          acc.push(bounty)
+        } else {
+          acc.push(bounty.id)
+        }
+  
+        return acc
+      }, [])
+  
+      return {
+        id: {
+          in: userBountyIDs,
+        },
+      }
+    }
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
@@ -12,14 +45,15 @@ export const Bounties: CollectionConfig = {
     defaultColumns: ["title", "status"],
   },
   access: {
-    read: () => true,
-    create: () => true,
-    update: () => true,
-    delete: () => true,
+    read: anyone,
+    create: adminsOrLoggedIn,
+    update: isAdminOrHasAccess(),
+    delete: isAdminOrHasAccess(),
   },
-  // hooks: {
-  //   beforeChange: [addAuditLogs],
-  // },
+  hooks: {
+    beforeDelete: [beforeDeleteHook],
+    afterDelete: [afterDeleteHook]
+  },
 
   fields: [
     {
@@ -46,9 +80,9 @@ export const Bounties: CollectionConfig = {
       type: "select",
       defaultValue: "pending",
       access: {
-        create: () => true,
+        create: admins,
         read: () => true,
-        update: () => true,
+        update: admins,
       },
       options: [
         {
@@ -70,6 +104,11 @@ export const Bounties: CollectionConfig = {
       label: "Enter your estimated price",
       type: "number",
       required: true,
+      access: {
+        create: adminsOrLoggedUser,
+        read: () => true,
+        update: admins,
+      },
     },
     {
       name: "bountyType",
@@ -126,7 +165,10 @@ export const Bounties: CollectionConfig = {
       name: "user",
       type: "relationship",
       relationTo: "users",
-      required: true
+      required: true,
+      access: {
+        update: admins,
+      },
     },
     {
       name: "applicants",

@@ -15,7 +15,7 @@ export const likes = async (req: PayloadRequest, res: any) => {
   if (!user) {
     return res.status(401).json({ error: 'User not authenticated' });
   }
-console.log("authentication check kr liya");
+
   try {
     const payload = await getPayloadClient();
 
@@ -24,47 +24,41 @@ console.log("authentication check kr liya");
       id: productId,
     });
 
-    // console.log("product dund liya:", product);
-console.log("current User:", user)
-
     
-    const allLikes = product.likes ? product.likes.map((like: any) => like.id) : [];
+    const allLikes = Array.isArray(product.likes) ? product.likes.map((like: any) => like.id) : [];
     const hasLiked = allLikes?.includes(user.id);
-
-
-    // console.log("like list:", allLikes);
-    // console.log("check kiya like h ya nhi:", hasLiked);
 
     const updatedLikeIds = hasLiked
   ? allLikes.filter((id: string) => id !== user.id)
   : [...allLikes, user.id];
 
- 
-  
-  console.log("old like list:", updatedLikeIds);
 
-  // Map the updated like IDs back to their full object representation
-// const updatedLikes = updatedLikeIds.map((id) => {
-//   // Find the full object for each ID
-//   return product?.likes?.find((like:any) => like?.id === id);
-// });
+  try {
+    if (!product) {
+        throw new Error("Product is undefined");
+    }
 
-  console.log("updated likes list:", updatedLikeIds);
+    if (!product.id) {
+        throw new Error("Product does not have an ID");
+    }
 
-  try{
     const updatedProduct = await payload.update({
-      collection: 'products',
-      id: product.id,
-      data: { likes: updatedLikeIds},
+        collection: 'products',
+        id: product.id,
+        data: { likes: updatedLikeIds },
     });
-  }catch(error){
-    console.log("what happening here: ", error)
+
+    // console.log("Product updated successfully:", updatedProduct);
+    return res.status(200).json({ 
+      likeCount: Array.isArray(updatedProduct?.likes) 
+          ? updatedProduct?.likes?.length 
+          : 0 
+  });
+
+  } catch (error:any) {
+      console.error("An error occurred:", error.message);
+      console.error("Stack trace:", error.stack);
   }
-    
-
-    console.log("upadate kr diya");
-
-    // return res.status(200).json({ likes: updatedProduct?.likes?.length });
     
   } catch (error) {
     return res.status(500).json({ message : "ye fat rha hai" });

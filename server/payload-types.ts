@@ -97,6 +97,7 @@ export interface Product {
     id?: string | null;
   }[];
   likes: (string | User)[] ;
+  affiliated_with?: string | null;
   updatedAt: string;
   createdAt: string;
 }
