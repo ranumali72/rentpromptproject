@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 import { toast } from 'sonner'
 import { Pencil } from 'lucide-react';
 import { Trash2 } from 'lucide-react';
+import coinImage from '../public/img/coin-png.png';
+import { Bounty } from "@/server/payload-types";
 
 
 
@@ -66,7 +68,7 @@ type User = {
   // Add other properties of the user if necessary
 };
 
-const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStatus, onDelete, onEdit }) => {
+const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStatus, onEdit }) => {
   const [isApplied, setIsApplied] = useState<boolean>(false);
   
   
@@ -99,7 +101,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
         applicants: [...bounty.applicants, { userId: user.id }],
       };
 
-      const req = await fetch(`http://localhost:3000/api/bounties/${bounty.id}`, {
+      const req = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`, {
         method: "PATCH",
         credentials: "include",
         headers: {
@@ -109,7 +111,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
       });
       if (req.ok) {
         setIsApplied(true);
-        window.location.reload(); // Reload the page after a successful operation
+        window.location.reload(); 
       } else {
         console.error(await req.json());
       }
@@ -118,22 +120,27 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
     }
   }
 
-  const deleteBounty = async (bounty:any) => {
+  const deleteBounty = async (bounty:Bounty) => {
     try {
-      const req = await fetch(`http://localhost:3000/api/bounties/${bounty.id}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`, {
         method: "DELETE",
         credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
       });
+      const data = await res.json();
+      console.log('bounty deleted response:', data)
 
-      if (req.ok) {
+      if (res.ok) {
         toast.success("Bounty deleted successfully");
-        onDelete(bounty); // Call the onDelete callback to update the state in the parent component
+        window.location.reload(); 
+        // onDelete(bounty); // Call the onDelete callback to update the state in the parent component
       } else {
-        console.error(await req.json());
-      }
+        // console.error("error:",await res.json());
+        toast.error(data.errors[0].message);
+        }
+      
     } catch (err) {
       console.log(err);
     }
@@ -155,8 +162,8 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
           <Link href={`/bounties/slug?id=${bounty.id}`}> 
             <div className="flex justify-between items-center">
               <div className="flex gap-2 items-baseline">
-                <span className="text-5xl font-extrabold">
-                ₹{bounty.estimatedPrice}
+                <span className="text-5xl font-extrabold flex gap-[2px] items-center">
+                <img src={coinImage.src} alt="Coin" style={{ width: '50px', height: '55px'}} /> {bounty.estimatedPrice}
                 </span>
                 {/* <span className="text-gray-300">{bounty.rupees_price}</span> */}
               </div>
@@ -245,8 +252,8 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
           <Link href={`/bounties/slug?id=${bounty.id}`}> 
             <div className="flex justify-between items-center">
               <div className="flex gap-2 items-baseline">
-                <span className="text-5xl font-extrabold">
-                ₹{bounty.estimatedPrice}
+                <span className="text-5xl font-extrabold flex items-center gap-[2px]">
+                <img src={coinImage.src} alt="Coin" style={{ width: '50px', height: '55px'}} />{bounty.estimatedPrice}
                 </span>
                 {/* <span className="text-gray-300">{bounty.rupees_price}</span> */}
               </div>

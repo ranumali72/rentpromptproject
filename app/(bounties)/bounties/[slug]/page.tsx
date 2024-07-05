@@ -19,6 +19,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Apply from '@/components/ApplyBounty';
 import ApplyBounty from '@/components/ApplyBounty';
+import coinImage from '../../../../public/img/coin-png.png';
+
 
 interface PageProps {
   searchParams: {
@@ -72,9 +74,9 @@ const BountyDetails = async ({ searchParams: { id } }: PageProps) => {
         </Link>
 
         <div className='pt-12'> 
-          <span className="text-5xl font-extrabold px-4 mt-8">
-            Earn  ₹{bounty.estimatedPrice}
-          </span>
+        <span className="text-5xl font-extrabold px-4 mt-8 flex items-center">
+               Earn {bounty.estimatedPrice} <img src={coinImage.src} alt="Coin" style={{ width: '45px', height: '50px'}} />
+        </span>
           <h1 className='text-4xl px-4'>{bounty.title}</h1>
         </div>
 

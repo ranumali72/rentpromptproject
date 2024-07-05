@@ -15,18 +15,22 @@ import ImageSliderRent from "@/components/ImageSliderRent";
 import Image from "next/image";
 import userIcon from "@/media/6c4457344663501.647c92db82cef-1.jpg";
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
+import coinImage from '../../../public/img/coin-png.png';
+import { Product, User } from "@/server/payload-types";
 
 
 interface PageProps {
   params: {
     productId: string;
   };
+ 
 }
 
 const BREADCRUMBS = [
   { id: 1, name: "Home", href: "/" },
   { id: 2, name: "Products", href: "/products" },
 ];
+
 
 const productRatings = [
   {
@@ -51,11 +55,13 @@ const productRatings = [
   },
 ];
 
-const Page = async ({ params }: PageProps) => {
+
+
+export const Page = async ({ params }: PageProps ) => {
   const { productId } = params;
 
   const payload = await getPayloadClient();
-
+  
   const { docs: products } = await payload.find({
     collection: "products",
     limit: 1,
@@ -69,15 +75,16 @@ const Page = async ({ params }: PageProps) => {
     },
   });
 
-  const [product] = products;
+  const [product] = products as Product[]; // Typecasting the product to Product
 
   if (!product) return notFound();
+
 
   const label = PRODUCT_CATEGORIES.find(
     ({ value }) => value === product.category
   )?.label;
 
-  const validUrls = product.images
+  const validUrls = product?.images
     .map(({ image }) => (typeof image === "string" ? image : image.url))
     .filter(Boolean) as string[];
 
@@ -87,7 +94,10 @@ const Page = async ({ params }: PageProps) => {
   const userName = user && typeof user !== 'string' ? user.email.split('@')[0] : 'Unknown User'; // Example of extracting username from email
   const userId = user && typeof user !== 'string' ? user.id : undefined;
 
-  const affiliate = "https://chatgpt.com/g/g-vQ0i3q0VN-old-payloadcms-buddy"
+  // const isLiked = product.likes.includes(userID);
+  const likes = (product.likes as string[]).length;
+
+
 
   return (
     <MaxWidthWrapper>
@@ -128,12 +138,12 @@ const Page = async ({ params }: PageProps) => {
             <div className="border-x border-b border-muted">
               <div className="lg:px-4 px-2 pt-1">
                 <div className="mt-4 flex justify-between items-start gap-4">
-                  <h1 className="text-3xl font-bold tracking-tight sm:text-4xl text-gray-50">
-                    {product.name}
+                  <h1 className="text-3xl font-bold tracking-tight sm:text-4xl text-gray-50 w-[80%] md:w-[85%]">
+                    {product?.name}
                   </h1>
-                  <div className="flex gap-2 rounded-xl items-center bg-white/30 px-2 py-1">
-                    <Heart className="text-red-600 fill-red-600" />
-                    <p className="font-bold">15</p>
+                  <div className="flex flex-col rounded-xl items-center bg-white/30 px-2 py-1 w-[20%] md:w-[15%]">
+                    <Heart className='fill-red-600' />
+                    <p className="font-bold">{`${likes} Likes`}</p>
                   </div>
                 </div>
 
@@ -161,24 +171,26 @@ const Page = async ({ params }: PageProps) => {
 
                 <section className="mt-4">
                   <div className="mt-4 space-y-6">
-                    <p className="text-base text-white">
+                    <div className="text-base text-white">
                       {product.description}
-                    </p>
+                    </div>
                   </div>
                 </section>
                 <div className="mt-6">
-                  <p>Affiliated to : <a href={affiliate} className="text-green-500 underline" target="_blank">{affiliate.substring(0, 30) + "..."}</a></p>
+                <div>{product.affiliated_with ? (<div>Affiliated With : <a href={product.affiliated_with} className="text-green-500 underline" target="_blank">{product.affiliated_with.substring(0, 30) + "..."}</a>
+                </div>) : "" }</div>
                 </div>
               </div>
               <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-8 h-[1px] w-full" />
               {/* add to cart part */}
               <div className="px-4 pb-8">
                 <div className="flex justify-between items-center pb-4">
-                  <p className="font-medium text-white text-lg">
-                    {(product.price)} Coins
-                  </p>
+                  <div className="font-medium text-white text-2xl flex gap-1 items-center">
+                    {product.price}
+                    <img src={coinImage.src} alt="Coin" style={{ width: '25px', height: '26px' }} />
+                  </div>
 
-                  <div className="ml-4 text-white border-gray-300 pl-4 text-lg">
+                  <div className="ml-4 rounded bg-pink-500 text-white px-3 text-lg">
                     {label}
                   </div>
                 </div>
@@ -385,3 +397,4 @@ const Page = async ({ params }: PageProps) => {
 };
 
 export default Page;
+

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from 'sonner';
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
+import coinImage from '../public/img/coin-png.png';
 
 
 interface BuyNowProductsProps {
@@ -73,7 +74,7 @@ const BuyNowProducts = ({ product }: BuyNowProductsProps) => {
     <>
       <button
         onClick={handleBuyNow}
-        className="bg-white w-full text-indigo-600 rounded-md h-10 font-medium"
+        className="bg-white w-full text-indigo-600 rounded-md h-10 font-semibold"
       >
         Buy Now
       </button>
@@ -88,9 +89,11 @@ const BuyNowProducts = ({ product }: BuyNowProductsProps) => {
           }}
         >
           <div className="space-y-3 py-2 pb-2">
-            <p className="text-2xl font-extrabold">
-              {`The amount of ${product.price} Coins will be deducted from your account for this purchase.`}
-            </p>
+          <p className="text-2xl font-bold">
+            The amount of {product.price} 
+            <img src={coinImage.src} alt="Coin" style={{ width: '25px', height: '27px' , display:"inline", margin: "0px 4px 4px 2px"}} /> 
+             will be deducted from your account for this purchase.
+          </p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
             <div className="pt-6 space-x-2 flex items-center justify-end">
               <Button variant="outline" onClick={() => setIsModalOpen(false)}>

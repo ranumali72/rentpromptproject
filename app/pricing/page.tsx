@@ -13,7 +13,8 @@ import Script from 'next/script';
 import { toast } from 'sonner'
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
-import image1 from '../../public/img/partypopper.gif'
+import coinImage from '../../public/img/coin-png.png';
+
 
 import {
   Tabs,
@@ -30,6 +31,7 @@ interface Plan {
   numberOfCoins: number;
   discount: number;
   benefits: string;
+  priceInDollars: number;
 }
 
 interface TopUp {
@@ -51,11 +53,11 @@ const Pricing: React.FC = () => {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [topUp, setTopUp] = useState<TopUp[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [response, setResponse] = useState<Response>("");
+  const [response, setResponse] = useState<Response>();
 
   // ------------------- Fetching the plans and top-up details --------------
   useEffect(() => {
-    fetch("http://localhost:3000/api/prices")
+    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/prices`)
       .then((res) => res.json())
       .then((data) => {
         if (!data) {
@@ -75,7 +77,7 @@ const Pricing: React.FC = () => {
 
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
-    fetch("http://localhost:3000/api/users/me")
+    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
       .then((res) => res.json())
       .then((data) => {
         if (!data) {
@@ -91,7 +93,7 @@ const Pricing: React.FC = () => {
   // -------------------------- Razorpay Handler ----------------------------------
   const displayRazorpay = async ({ totalCoins, pricePackageId }: { totalCoins: number; pricePackageId: string }) => {
     try {
-      const result = await fetch("http://localhost:3000/api/orders/buy-coins", {
+      const result = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`, {
         method: "POST",
         headers: {
           'Content-Type': 'application/json',
@@ -123,7 +125,7 @@ const Pricing: React.FC = () => {
           description: "Test Transaction",
           image: "",
           order_id: id ? id : body.data.id,
-          handler: async function (response) {
+          handler: async function (response:any) {
             const data = {
               orderCreationId: receipt,
               razorpayPaymentId: response.razorpay_payment_id,
@@ -133,7 +135,7 @@ const Pricing: React.FC = () => {
             console.log('data sent to razor pay ::', JSON.stringify(data));
             toast.loading("Verifying Your Payment...");
 
-            const result = await fetch("http://localhost:3000/api/verify-razorpay", {
+            const result = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/verify-razorpay`, {
               method: "POST",
               headers: {
                 'Content-Type': 'application/json',
@@ -195,7 +197,7 @@ const Pricing: React.FC = () => {
 
   // -------------------------- PhonePe Handler ----------------------------------
   const handlePhonePe = async ({ totalCoins, pricePackageId }: { totalCoins: number; pricePackageId: string }) => {
-    const result = await fetch("http://localhost:3000/api/orders/buy-coins", {
+    const result = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`, {
       method: "POST",
       headers: {
         'Content-Type': 'application/json',
@@ -258,7 +260,7 @@ const Pricing: React.FC = () => {
               <div className="flex flex-col p-3 gap-2 px-4 rounded-lg bg-white text-black" key={index}>
                 <div className="flex justify-between items-center">
                   <p><span className="text-4xl font-extrabold ">₹{topUp.numberOfCoins}</span></p>
-                  <p>Get <span className="font-bold">{topUp.numberOfCoins} coins</span></p>
+                  <p className="flex gap-1">Get <span className="font-bold flex gap-[2px] items-center"> {topUp.numberOfCoins} <img src={coinImage.src} alt="Coin" style={{ width: '20px', height: '20px' }} /></span></p>
                 </div>
                 <div className="flex gap-2">
                   <button
@@ -299,12 +301,12 @@ const Pricing: React.FC = () => {
         onClose={() => setIsModalOpen(false)}
       >
         <div className="space-y-3 py-2 pb-2">
-          <p>Payment of ₹{response.PurchasedCoins} to Rent Prompts Successful</p>
-          <p>Order Id : {response.OrderId}</p>
-          <p>Payment Status : {response.status}</p>
-          <p>Payment Method : {response.paymentMethod}</p>
+          <p>Payment of ₹{response?.PurchasedCoins} to Rent Prompts Successful</p>
+          <p>Order Id : {response?.OrderId}</p>
+          <p>Payment Status : {response?.status}</p>
+          <p>Payment Method : {response?.paymentMethod}</p>
           <div className="pt-6 space-x-2 flex items-center justify-between">
-            <p>COIN BALANCE : {response.coinBalance} 
+            <p>COIN BALANCE : {response?.coinBalance} 
             </p>
               <Button
                 variant="outline"
