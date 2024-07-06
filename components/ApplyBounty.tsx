@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { any } from "zod";
 import { SubmitHandler } from "react-hook-form";
 import { SpaceModal } from "@/components/SpaceModal";
+import { Send } from "lucide-react";
 
 interface PageProps {
   bounty: any;
@@ -156,6 +157,18 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, onEdit }) => {
 
   //----------------------------------------------editing a bounty------------------------------------------------------------    
      
+  //---------------------------for copying the url ------------------------
+  const [copied, setCopied] = useState(false);
+
+  const copyURLToClipboard = () => {
+    const url = window.location.href;
+    navigator.clipboard.writeText(url).then(() => {
+      setCopied(true);
+      setTimeout(() => {
+        setCopied(false);
+      }, 500); // Display message for 2 seconds
+    })
+  };
 
   return (
     <>
@@ -209,8 +222,18 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, onEdit }) => {
 
        </div>
       ) : (
-        <Dialog>
-          {/* <DialogTrigger asChild> */}
+
+    <Dialog>
+      <button 
+      onClick={copyURLToClipboard}
+      className="bg-indigo-700 text-white px-2 py-2 rounded"> 
+      <Send size={20} /></button>
+      {copied && 
+      (
+        toast.error("URL copied")
+      )
+      }   
+      {/* <DialogTrigger asChild> */}
             <Button
               // onClick={registerUser}
               variant="outline"

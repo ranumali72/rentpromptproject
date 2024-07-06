@@ -110,11 +110,10 @@ const BountyDetails = async ({ searchParams: { id } }: PageProps) => {
               <Users size={20} /> 
             </Link>
           </button>
-          <button className="bg-indigo-700 text-white px-2 py-2 rounded"> <Send size={20} /></button>
-          {/* <ApplyBounty bounty={bounty}  />  */}
-          <ApplyBounty bounty={bounty} index={0} user={null} bountyStatus={''} onDelete={function (id: string): void {
+          <ApplyBounty bounty={bounty}  />  
+          {/* <ApplyBounty bounty={bounty} index={0} user={null} bountyStatus={''} onDelete={function (id: string): void {
               throw new Error('Function not implemented.');
-            } } onEdit={undefined}  /> 
+            } } onEdit={undefined}  />  */}
           </div>
         </div>
         <div className="p-4">
