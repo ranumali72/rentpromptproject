@@ -14,7 +14,7 @@ import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
 
 const page = async () => {
-  
+
   const payload = await getPayloadClient();
 
   const { docs: users } = await payload.find({
@@ -37,8 +37,10 @@ const page = async () => {
     const bProducts = b.products ? b.products.length : 0;
     return bProducts - aProducts;
   }).slice(0, 6);;
+  
   return (
     <>
+
       {/* ---------------------- Hero Section --------------------*/}
       <CommunityHeroSec />
 

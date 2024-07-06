@@ -15,7 +15,6 @@ import coinImage from '../public/img/coin-png.png';
 import { Bounty } from "@/server/payload-types";
 
 
-
 const people = [
   {
     id: 1,
@@ -70,8 +69,6 @@ type User = {
 
 const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStatus, onEdit }) => {
   const [isApplied, setIsApplied] = useState<boolean>(false);
-  
-  
 
   useEffect(() => {
     if (bounty.applicants.some((applicant: any) => applicant.userId === user?.id)) {

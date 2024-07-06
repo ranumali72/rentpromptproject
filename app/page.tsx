@@ -23,7 +23,7 @@ import { CustomTools } from "@/components/ui/custTool";
 import JoinOurCommunity from "@/components/ui/ourcommunity";
 import { Metadata } from "next";
 
-
+import Loader from "@/components/Loader";
 
 export const metadata: Metadata = {
   // title: "Services",
@@ -94,9 +94,11 @@ const products = [
 
 const Home  = async() => {
 
-
   return (
     <Container>
+      
+      <Loader />
+
       <div className="space-y-10 pb-4">
         <div className="relative isolate px-6 lg:px-2">
           <GlowingStarsBackground className="absolute -z-10 inset-x-0 top-[calc(100%-42rem)] lg-top-[calc(100%-32rem)]" />
@@ -175,7 +177,6 @@ const Home  = async() => {
         </div>
       </div>
       <WhoWeAre />
-
       <JoinOurCommunity />
     </Container>
   );

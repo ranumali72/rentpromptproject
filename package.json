@@ -73,6 +73,8 @@
     "react-element-to-jsx-string": "^15.0.0",
     "react-email": "^2.0.0",
     "react-hook-form": "^7.48.2",
+    "react-loader-spinner": "^6.1.6",
+    "react-spinners": "^0.14.1",
     "replicate": "^0.29.4",
     "resend": "^3.1.0",
     "sha256": "^0.2.0",
