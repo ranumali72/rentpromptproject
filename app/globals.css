@@ -65,6 +65,24 @@
     --destructive-foreground: 225.9 100% 96.7%;
 }
 
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.loader {
+  width: 30px;
+  height: 30px;
+  border: 8px solid #3490dc;
+  border-top-color: #e4e8ea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
 .dark {
     --border: 243.7 54.5% 41.4%;
     --input:  225.9 100% 96.7%;
