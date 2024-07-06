@@ -15,8 +15,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button";
 import { any } from "zod";
-import { SubmitHandler } from "react-hook-form";
-import { SpaceModal } from "@/components/SpaceModal";
+//import { SpaceModal } from "@/components/SpaceModal";
 import { Send } from "lucide-react";
 
 interface PageProps {
@@ -25,7 +24,8 @@ interface PageProps {
   user: User | null;
   bountyStatus: string;
   onDelete: (id: string) => void; 
-  onEdit: any; 
+  //onEdit: any; 
+  onEdit: (bounty: Bounty) => void;
 }
 
 type User = {
@@ -35,7 +35,7 @@ type User = {
   coinBalance: number;
 };
 
-const ApplyBounty: React.FC<PageProps> = ({ bounty, onEdit }) => {
+const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, onEdit }) => {
 
   //------------------------------------------getting logged in user-----------------------------------------
   const [loading, setLoading] = useState<boolean>(true);
@@ -106,57 +106,33 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, onEdit }) => {
     }
   }
 
-  //----------------------------------------deleting a bounty-------------------------------------------------------
-  const deleteBounty = async (bounty:any) => {
+  //--------------------------------------------------deleting bounty--------------------------------------------------------- 
+  const deleteBounty = async (bounty:Bounty) => {
     try {
-      const req = await fetch(`http://localhost:3000/api/bounties/${bounty.id}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`, {
         method: "DELETE",
         credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
       });
-      console.log( "boounty is : ", bounty.id)
+      const data = await res.json();
+      console.log('bounty deleted response:', data)
 
-      if (req.ok) {
+      if (res.ok) {
         toast.success("Bounty deleted successfully");
-        handleDelete(); // Call the onDelete callback to update the state in the parent component
+        window.location.reload(); 
+        // onDelete(bounty); // Call the onDelete callback to update the state in the parent component
       } else {
-        console.error(await req.json());
-      }
+        // console.error("error:",await res.json());
+        toast.error(data.errors[0].message);
+        }
+      
     } catch (err) {
       console.log(err);
     }
   }
 
-  const handleDelete = async () => {
-    const updateUserBounties = user?.bounties.filter((bounty: any) => bounty.id !== Bounty.id)
-    const updatedBounties = updateUserBounties?.map(bounty => bounty.id);
-    const updatedCoinBalance = user?.coinBalance + bounty.estimatedPrice;
-    console.log(updatedCoinBalance);
-    console.log("updateUserBounties", updateUserBounties);
-    try {
-      const response = await fetch(`http://localhost:3000/api/users/${userId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ bounties: updatedBounties, coinBalance: updatedCoinBalance}),
-      });
-      if (!response.ok) {
-        throw new Error('Failed to update user bounties');
-      }
-      window.location.reload(); // Reload the page after a successful operation
-      //setBounties(bounties.filter(bounty => bounty.id !== Bounty.id));
-      setMyBounties(myBounties.filter((bounty: Bounty) => bounty.id !== bounty.id));
-    } catch (err) {
-      console.log(err)
-    }
-  };
-
-
-  //----------------------------------------------editing a bounty------------------------------------------------------------    
-     
   //---------------------------for copying the url ------------------------
   const [copied, setCopied] = useState(false);
 
@@ -164,6 +140,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, onEdit }) => {
     const url = window.location.href;
     navigator.clipboard.writeText(url).then(() => {
       setCopied(true);
+      toast.error("URL copied")
       setTimeout(() => {
         setCopied(false);
       }, 500); // Display message for 2 seconds
@@ -172,22 +149,28 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, onEdit }) => {
 
   return (
     <>
-      {user && user.id === bounty.user.id ? (
+      {user && user.id === bounty?.user.id ? (
       <div className="gap-4">
         {/*                                     Edit button                         */}
-      <Dialog>
-       <DialogTrigger asChild>
+      <Dialog>     
+       {/* <DialogTrigger asChild> */}
        <Button
           variant="outline"
           className="bg-indigo-700 px-2 hover:bg-indigo-800"
+          onClick={() => {
+            console.log("onedit apply Button");
+            console.log("onedit type is", onEdit);
+            console.log(bounty);
+            onEdit(bounty.id);
+          }}  
         >
         Edit
         </Button>
-       </DialogTrigger>
+       {/* </DialogTrigger>
         <DialogContent>
          
          
-        </DialogContent>
+        </DialogContent> */}
       </Dialog>
 
         {/*                                    delete button                        */}
@@ -195,7 +178,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, onEdit }) => {
        <DialogTrigger asChild>
        <Button
           variant="outline"
-          className="bg-indigo-700 px-2 mx-2 py-1 hover:bg-indigo-800"
+          className="bg-indigo-700 px-2 mx-2 hover:bg-indigo-800"
         >
         Delete
         </Button>
@@ -227,12 +210,9 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, onEdit }) => {
       <button 
       onClick={copyURLToClipboard}
       className="bg-indigo-700 text-white px-2 py-2 rounded"> 
-      <Send size={20} /></button>
-      {copied && 
-      (
-        toast.error("URL copied")
-      )
-      }   
+      <Send size={20} />
+      </button>
+
       {/* <DialogTrigger asChild> */}
             <Button
               // onClick={registerUser}
@@ -283,4 +263,3 @@ export default ApplyBounty;
 function setIsModalOpen(arg0: boolean) {
   throw new Error("Function not implemented.");
 }
-

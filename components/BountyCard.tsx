@@ -14,7 +14,6 @@ import { Trash2 } from 'lucide-react';
 import coinImage from '../public/img/coin-png.png';
 import { Bounty } from "@/server/payload-types";
 
-
 const people = [
   {
     id: 1,
@@ -143,6 +142,8 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
     }
   }
 
+//test
+console.log("on edit on bounty card page" , onEdit);
 
   return (
     <div>
