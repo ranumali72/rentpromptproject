@@ -26,9 +26,10 @@ interface PageProps {
   searchParams: {
     id: string,
   };
+  onEdit:any;
 }
 
-const BountyDetails = async ({ searchParams: { id } }: PageProps) => {
+const BountyDetails = async ({ searchParams: { id } }: PageProps , onEdit:any) => {
   const payload = await getPayloadClient();
   const bounty = await payload.findByID({
     collection: 'bounties',
@@ -59,6 +60,9 @@ const BountyDetails = async ({ searchParams: { id } }: PageProps) => {
   const userName = user && typeof user !== 'string' ? user.email.split('@')[0] : 'Unknown User';
 
   const applicant = bounty.applicants as string;
+
+  //test
+console.log("on edit on slug  page" , onEdit);
 
   return (
     <>
@@ -110,7 +114,7 @@ const BountyDetails = async ({ searchParams: { id } }: PageProps) => {
               <Users size={20} /> 
             </Link>
           </button>
-          <ApplyBounty bounty={bounty}  />  
+          <ApplyBounty bounty={bounty}  onEdit={onEdit} />  
           {/* <ApplyBounty bounty={bounty} index={0} user={null} bountyStatus={''} onDelete={function (id: string): void {
               throw new Error('Function not implemented.');
             } } onEdit={undefined}  />  */}

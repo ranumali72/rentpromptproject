@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import BountyCard from "@/components/BountyCard";
 import SearchBar from "@/components/ui/searchbar";
 import { toast } from 'sonner';
+import ApplyBounty from "@/components/ApplyBounty";
 
 
 interface Bounty {
@@ -147,7 +148,7 @@ const Page = () => {
         return;
       }
 
-      console.log("image in formdata:", formData.images);
+      //console.log("image in formdata:", formData.images);
 
       const formDataToSend = new FormData();
       formDataToSend.append('title', formData.title);
@@ -302,7 +303,9 @@ const Page = () => {
   //   }
   // };
 
+  
   const handleEdit = (bounty: Bounty) => {
+    console.log("handleedit func");
     setCurrentBounty(bounty);
     setIsEditMode(true);
     setIsModalOpen(true);
@@ -634,6 +637,7 @@ const Page = () => {
             <p className="text-white text-center">No bounties present</p>
           ) : (
             filteredBounties.slice(0, bountiesToShow).map((bounty, index) => (
+            <>
               <BountyCard
                 key={index}
                 bounty={bounty}
@@ -643,6 +647,7 @@ const Page = () => {
                 // onDelete={handleDelete}
                 onEdit={handleEdit}
               />
+            </>
             ))
           )}
         </div>
