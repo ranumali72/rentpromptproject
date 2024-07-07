@@ -7,8 +7,13 @@ import { CollectionConfig } from "payload/types";
 import update from "payload/dist/collections/operations/update";
 import { slateEditor } from '@payloadcms/richtext-slate';
 import type { Access } from "payload/types";
+import { admins } from "../../access/admins";
+import { User } from '../../../server/payload-types'
+import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
+import isAdminOrHasAccess from "./access/isAdminOrHasAccess";
 
-export const anyone: Access = () => true
+export const anyone: Access = () => true;
+
 
 export const Blogs: CollectionConfig = {
   slug: "blogs",
@@ -24,10 +29,10 @@ export const Blogs: CollectionConfig = {
  auth:false,  //either make custom endpoints or use payload fetch method 
 
   access: {
-    read: () => true,
-    create: () => true, //admin only
-    update: () => true, //admin only 
-    delete: () => true, //admin only 
+    read: isAdminOrHasAccess,
+    create: admins, 
+    update: admins, 
+    delete: admins, 
   },
 
  hooks: {
@@ -61,11 +66,11 @@ export const Blogs: CollectionConfig = {
       label: "Blog Status",
       type: "select",
       defaultValue: "pending",
-    //   access: {
-    //     create: admins,
-    //     read: admins,
-    //     update: admins,
-    //   },
+    access: {
+      create: admins,
+      read: () => true,
+      update: admins,
+    },
       options: [
         {
           label: "Pending verification",
