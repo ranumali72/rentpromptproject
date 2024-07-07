@@ -1,50 +1,34 @@
 
 
-import { PayloadRequest } from 'payload/types';
+import { Access, CollectionAfterChangeHook, PayloadRequest } from 'payload/types';
 import { getPayloadClient } from '../../server/get-payload';
-import { Purchase, User } from '@/server/payload-types';
+import { Bounty, Purchase, User } from '@/server/payload-types';
+import CustomError from '../access/customError';
 
-export const purchaseBounty = async (req: PayloadRequest, res: any) => {
+export const purchaseBounty: any = async({ req, doc , res, operation}: { req: PayloadRequest , doc:Bounty, res:any,  operation:string}) : Promise<any> => {
 
   const { payload, user } = req;
     const userId = user?.id;
 
+    const bounty = doc as Bounty;
 
-  if (req.method === 'POST') {
-    const { bountyId } = req.body;
+  if (req.method === 'POST' && operation  === 'create') {
 
     try {
       const payload = await getPayloadClient();
 
-      // Get the user
-      const user = await payload.findByID({
-        collection: 'users',
-        id: userId,
-      });
-
-      // Get the Bounty
-      const bounty = await payload.findByID({
-        collection: 'bounties',
-        id: bountyId,
-      });
-
       if (!user) {
-        return res.status(404).json({ message: 'User not found' });
+        throw new CustomError('You must be logged in to create a bounty.', 403);
       }
 
       const updatedCoinBalance = user.coinBalance - bounty.estimatedPrice;
-
-      // Check if user has enough balance
-    //   if ( user.coinBalance < bounty.estimatedPrice ) {
-    //     return res.status(400).json({ message: 'Insufficient balance, Please recharge' });
-    //   }
-
+      
       // Create a purchase record
       const purchase = await payload.create({
         collection: 'purchases',
         data: {
           user: userId,
-          bounty: bountyId,
+          bounty: bounty.id,
           purchaseType: 'bounty',
         },
       });
@@ -52,30 +36,45 @@ export const purchaseBounty = async (req: PayloadRequest, res: any) => {
       // Deduct the balance and update the user's purchases
       const purchaseIds = user.purchases ? user.purchases.map((purchase: any) => purchase.id) : [];
       const OldBounties = user.bounties ? user.bounties.map((bounty: any) => bounty.id) : [];
-      // console.log("purchases", purchaseIds);
+
       try{
         const updatedUser = await payload.update({
           collection: 'users',
           id: userId,
           data: {
             coinBalance: updatedCoinBalance,
-            bounties: user.bounties ? [...OldBounties, bountyId] : [bountyId],
+            bounties: user.bounties ? [...OldBounties, bounty.id] : [bounty.id],
             purchases: user.purchases ? [...purchaseIds, purchase.id] : [purchase.id]
           },
         });
-      }catch(error){
-        console.log("ye update wala fat gya")
-      }
-        
-      
 
-      return res.status(200).json({ message: 'Purchase successful', purchase });
+        // console.log("updated user", updatedUser)
+        return res;
+      }catch(error){
+        // delete the existing bounty from the user account
+        await payload.delete(
+        {
+          collection: 'bounties',
+          id: bounty.id,
+        }
+        )
+        throw new CustomError('Bounty Creation Failed, while updating the user account', 403);
+      }
+
     } catch (error) {
-    //   console.error('Purchase error:', error);
-      return res.status(500).json({ message: 'Internal server error' });
+      console.error('Purchase error:', error);
+      
+      // delete the existing bounty from the user account
+      await payload.delete(
+        {
+          collection: 'bounties',
+          id: bounty.id,
+        }
+      )
     }
   } else {
-    res.setHeader('Allow', ['POST']);
-    res.status(405).end(`Method ${req.method} Not Allowed`);
+    // res.setHeader('Allow', ['POST']);
+    // res.status(405).end(`Method ${req.method} Not Allowed`);
+    throw new CustomError('Bounty Creation Failed', 403);
   }
 };
