@@ -109,15 +109,21 @@ console.log("on edit on slug  page" , onEdit);
             </li>
           </ul>
         <div className="flex gap-2">
-          <button className=" bg-indigo-700 text-white px-2 py-2 rounded">
+          <button className=" bg-indigo-700 text-white px-2 py-2 hover:bg-white hover:text-indigo-900 rounded">
             <Link href={"https://discordapp.com/channels/1179720072370065428/1179724278736896050"}>
               <Users size={20} /> 
             </Link>
           </button>
-          <ApplyBounty bounty={bounty}  onEdit={onEdit} />  
-          {/* <ApplyBounty bounty={bounty} index={0} user={null} bountyStatus={''} onDelete={function (id: string): void {
+          <ApplyBounty 
+            bounty={bounty} 
+            index={0} 
+            user={null} 
+            bountyStatus={''} 
+            onDelete={function (id: string): void {
               throw new Error('Function not implemented.');
-            } } onEdit={undefined}  />  */}
+            } } 
+            handleEdit={undefined}           
+          />  
           </div>
         </div>
         <div className="p-4">
