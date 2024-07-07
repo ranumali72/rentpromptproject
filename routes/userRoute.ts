@@ -55,7 +55,7 @@ const signIn = async (req: Request, res: Response) => {
 };
 
 const verifyEmail = async (req: Request, res: Response) => {
-  const { token } = req.cookies;
+  const { token } = req.body;
 
   const payload = await getPayloadClient();
 
@@ -71,6 +71,6 @@ const verifyEmail = async (req: Request, res: Response) => {
 
 router.post("/create", create);
 router.post("/signin", signIn);
-router.get("/verifyEmail", verifyEmail);
+router.post("/verifyEmail", verifyEmail);
 
 export default router;

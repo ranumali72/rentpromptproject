@@ -1,4 +1,3 @@
-import payload from "payload";
 import { getPayloadClient } from "../server/get-payload";
 import express, { Request, Response } from "express";
 

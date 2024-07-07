@@ -1,11 +1,11 @@
-'use client'
+"use client";
 
-import React from 'react';
-import { TQueryValidator } from '@/lib/validators/query-validator';
-import { trpc } from '@/trpc/client';
-import Link from 'next/link';
-import RentListing from './ui/rentListing';
-import { Rapp } from '@/server/payload-types';
+import React, { useEffect, useState } from "react";
+import { TQueryValidator } from "@/lib/validators/query-validator";
+import Link from "next/link";
+import RentListing from "./ui/rentListing";
+import { Rapp } from "@/server/payload-types";
+import axios from "axios";
 
 interface RentReelProps {
   href?: string;
@@ -16,18 +16,36 @@ interface RentReelProps {
 
 const FALLBACK_LIMIT = 4;
 
-const RentReel: React.FC<RentReelProps> = ({ href, query, filters, className }) => {
-  const { data: queryResults, isLoading } = trpc.getInfiniteRapps.useInfiniteQuery(
-    {
-      limit: query.limit ?? FALLBACK_LIMIT,
-      query: { ...query, filters },
-    },
-    {
-      getNextPageParam: (lastPage) => lastPage.nextPage,
-    }
-  );
+const RentReel: React.FC<RentReelProps> = ({
+  href,
+  query,
+  filters,
+  className,
+}) => {
+  const [isLoading, setIsLoading] = useState(true);
+  const [data, setData] = useState();
+  // const { data: queryResults, isLoading } = trpc.getInfiniteRapps.useInfiniteQuery(
+  //   {
+  //     limit: query.limit ?? FALLBACK_LIMIT,
+  //     query: { ...query, filters },
+  //   },
+  //   {
+  //     getNextPageParam: (lastPage) => lastPage.nextPage,
+  //   }
+  // );
+  useEffect(() => {
+    setIsLoading(true);
+    const fetchRapps = async () => {
+      const { data } = await axios.get(
+        `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/rapps`
+      );
+      setData(data);
+      setIsLoading(false);
+    };
+    fetchRapps();
+  }, []);
   const classes = className;
-  const rentProducts = queryResults?.pages.flatMap((page) => page.items) || [];
+  const rentProducts = data?.pages.flatMap((page) => page.items) || [];
 
   let map: (Rapp | null)[] = [];
   if (rentProducts.length) {
@@ -38,9 +56,14 @@ const RentReel: React.FC<RentReelProps> = ({ href, query, filters, className }) 
 
   return (
     <>
-    {map.map((rentproduct, i) => (
-              <RentListing key={`product-${i}`} rentproduct={rentproduct} index={i} className={classes}/>
-            ))}
+      {map.map((rentproduct, i) => (
+        <RentListing
+          key={`product-${i}`}
+          rentproduct={rentproduct}
+          index={i}
+          className={classes}
+        />
+      ))}
     </>
   );
 };

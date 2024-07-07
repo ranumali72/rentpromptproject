@@ -75,7 +75,7 @@ const createSession = async (req: Request, res: Response) => {
 };
 
 const orderStatus = async (req: Request, res: Response) => {
-  const { orderId } = req.params;
+  const { orderId } = req.body;
 
   const payload = await getPayloadClient();
 
@@ -98,5 +98,5 @@ const orderStatus = async (req: Request, res: Response) => {
 };
 
 paymentRouter.post("/createSession", createSession);
-paymentRouter.get("/orderStatus", orderStatus);
+paymentRouter.post("/orderStatus", orderStatus);
 export default paymentRouter;
