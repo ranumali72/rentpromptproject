@@ -1,4 +1,3 @@
-
 "use client"
 import React, { useEffect, useState } from "react";
 import { BackgroundBeams } from "@/components/ui/background-beams";
@@ -16,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import BountyCard from "@/components/BountyCard";
 import SearchBar from "@/components/ui/searchbar";
 import { toast } from 'sonner';
+import ApplyBounty from "@/components/ApplyBounty";
 
 
 interface Bounty {
@@ -43,6 +43,7 @@ interface FormData {
   bountyType: string;
   user: string;
   images: FileList;
+  product_files: FileList;
   tags: string[];
 }
 
@@ -69,50 +70,59 @@ const Page = () => {
   const [rupees, setRupees] = useState("");
   const [myBounties, setMyBounties] = useState<Bounty[]>([]);
   const [filteredBounties, setFilteredBounties] = useState<Bounty[]>([]);
-  const [bountiesToShow, setBountiesToShow] = useState(6); // State to track the number of bounties to display
+  const [bountiesToShow, setBountiesToShow] = useState(6); 
   const [currentBounty, setCurrentBounty] = useState<Bounty | null>(null);
 
   const handleShowMore = () => {
     setBountiesToShow(prev => prev + 6);
   };
 
-  const { register, handleSubmit, setValue, reset, formState } = useForm();
+  const { register, handleSubmit, setValue, reset, formState, watch} = useForm<FormData>();
 
-  // ------------------ Fetching the bounty data --------------------------
   useEffect(() => {
-    fetch(
-      "http://localhost:3000/api/bounties?limit=100"
-    )
-      .then((res) => res.json())
-      .then((data) => {
-        if (!data) {
-          setLoading(false);
-        } else {
-          console.log("bounties:", data)
-          setBounties(data)
-          const approvedCards = data.docs.filter(
-            (card: any) => card.status === "approved"
-          );
-          setData(approvedCards);
-          setLoading(false);
-        }
-      });
-  }, []);
+    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`)
+        .then((res) => res.json())
+        .then((data) => {
+            if (!data || !data.docs) {
+                console.error("No data or docs found");
+                setLoading(false);
+            } else {
+                // console.log("bounties:", data)
+                setBounties(data);
+                console.log("bounties", data)
+                const approvedCards = data.docs.filter((card: any) => {
+                    if (!card.status) {
+                        console.warn("Card without status found", card);
+                        return false;
+                    }
+                    return card.status === "approved";
+                });
+                console.log("approved cards:", approvedCards);
+                setData(approvedCards);
+                setLoading(false);
+            }
+        })
+        .catch((error) => {
+            console.error("Error fetching data:", error);
+            setLoading(false);
+        });
+}, []);
 
 
+// console.log("Bounties aa rhi hai", data)
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
     fetch(
-      "http://localhost:3000/api/users/me"
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
     )
       .then((res) => res.json())
       .then((data) => {
         if (!data) {
           setLoading(false);
         } else {
-          console.log(data)
+          // console.log(data)
           setUser(data?.user)
-          console.log("USER DATA;", data.user)
+          // console.log("USER DATA;", data.user)
           setUserId(data?.user?.id);
           setMyBounties(data?.user?.bounties || []);
         }
@@ -122,11 +132,14 @@ const Page = () => {
 
   const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
     formData.user = userId;
-    console.log("images:", formData.images);
+
+    const images = watch("images");
+    console.log("images:", images);
+    console.log("images:", formData.images.length);
     console.log("formData:", formData);
 
     try {
-      const userCoinBalance = user.coinBalance;
+      const userCoinBalance = user?.coinBalance ?? 0;
       const estimatedPrice = parseFloat(formData.estimatedPrice);
 
       if (userCoinBalance < estimatedPrice) {
@@ -135,6 +148,7 @@ const Page = () => {
         return;
       }
 
+      //console.log("image in formdata:", formData.images);
 
       const formDataToSend = new FormData();
       formDataToSend.append('title', formData.title);
@@ -144,24 +158,24 @@ const Page = () => {
       formDataToSend.append('bountyType', formData.bountyType);
       formDataToSend.append('user', formData.user);
 
-      if (formData.images && formData.images.length > 0) {
-        // Log the formData.images to debug
-        console.log('Images:', formData.images);
+      // if (formData.images && formData.images.length > 0) {
+      //   // Log the formData.images to debug
+      //   console.log('Images:', formData.images);
 
-        // Append each image to formDataToSend
-        for (let i = 0; i < formData.images.length; i++) {
-          formDataToSend.append('images', formData.images[i]);
-        }
-      } else {
-        console.log('No images found in formData');
-      }
+      //   // Append each image to formDataToSend
+      //   for (let i = 0; i < formData.images.length; i++) {
+      //     formDataToSend.append('images', formData.images[i]);
+      //   }
+      // } else {
+      //   console.log('No images found in formData');
+      // }
 
       formData.tags.forEach((tag: string) => {
         formDataToSend.append('tags', tag);
       });
 
       // Creating the new bounty
-      const req = await fetch('http://localhost:3000/api/bounties', {
+      const req = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`, {
         method: "POST",
         credentials: "include",
         body: formDataToSend,
@@ -186,7 +200,10 @@ const Page = () => {
 
         // console.log("bounty purchase response:", response)
 
-        if(response.ok){
+        if(!response.ok) {
+          toast.loading("Creating...");
+        }
+        else{
           setIsModalOpen(false);
           toast.success('Bounty Created Successfully');
           reset();
@@ -233,7 +250,7 @@ const Page = () => {
         formDataToSend.append('tags', tag);
       });
 
-      const req = await fetch(`http://localhost:3000/api/bounties/${currentBounty?.id}`, {
+      const req = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${currentBounty?.id}`, {
         method: "PATCH",
         credentials: "include",
         body: formDataToSend,
@@ -259,34 +276,36 @@ const Page = () => {
   };
 
   // ------------------------------------- Delete a Bounty ---------------------------------------------------
-  const handleDelete = async (Bounty: Bounty) => {
-    const updateUserBounties = user?.bounties.filter((bounty: string) => bounty.id !== Bounty.id)
-    const updatedBounties = updateUserBounties?.map(bounty => bounty.id);
-    const updatedCoinBalance = user?.coinBalance + Bounty.estimatedPrice;
-    console.log(updatedCoinBalance);
-    console.log("updateUserBounties", updateUserBounties);
-    try {
-      const response = await fetch(`http://localhost:3000/api/users/${userId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ bounties: updatedBounties, coinBalance: updatedCoinBalance}),
-      });
+  // const handleDelete = async (Bounty: Bounty) => {
+  //   const updateUserBounties = user?.bounties.filter((bounty: string) => bounty.id !== Bounty.id)
+  //   const updatedBounties = updateUserBounties?.map(bounty => bounty.id);
+  //   const updatedCoinBalance = user?.coinBalance + Bounty.estimatedPrice;
+  //   console.log(updatedCoinBalance);
+  //   console.log("updateUserBounties", updateUserBounties);
+  //   try {
+  //     const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${userId}`, {
+  //       method: 'PATCH',
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //       },
+  //       body: JSON.stringify({ bounties: updatedBounties, coinBalance: updatedCoinBalance}),
+  //     });
 
-      if (!response.ok) {
-        throw new Error('Failed to update user bounties');
-      }
-      window.location.reload(); // Reload the page after a successful operation
+  //     if (!response.ok) {
+  //       throw new Error('Failed to update user bounties');
+  //     }
+  //     window.location.reload(); // Reload the page after a successful operation
 
-      setBounties(bounties.filter(bounty => bounty.id !== Bounty.id));
+  //     setBounties(bounties.filter(bounty => bounty.id !== Bounty.id));
 
-    } catch (err) {
-      console.log(err)
-    }
-  };
+  //   } catch (err) {
+  //     console.log(err)
+  //   }
+  // };
 
+  
   const handleEdit = (bounty: Bounty) => {
+    console.log("handleedit func");
     setCurrentBounty(bounty);
     setIsEditMode(true);
     setIsModalOpen(true);
@@ -426,6 +445,7 @@ const Page = () => {
         <div className="space-y-4 py-2 pb-4">
           <form
             onSubmit={handleSubmit(isEditMode ? handleEditSubmit : onSubmit)}
+            encType="multipart/form-data"
             className="space-y-1 h-[400px] overflow-auto no-scrollbar"
           >
             <div className="py-2 col-span-12 lg:col-span-10">
@@ -617,15 +637,17 @@ const Page = () => {
             <p className="text-white text-center">No bounties present</p>
           ) : (
             filteredBounties.slice(0, bountiesToShow).map((bounty, index) => (
+            <>
               <BountyCard
                 key={index}
                 bounty={bounty}
                 index={index}
                 user={user}
                 bountyStatus={bountyStatus}
-                onDelete={handleDelete}
+                // onDelete={handleDelete}
                 onEdit={handleEdit}
               />
+            </>
             ))
           )}
         </div>
