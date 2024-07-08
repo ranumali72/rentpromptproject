@@ -24,7 +24,7 @@ const afterDeleteHook: CollectionAfterDeleteHook = async ({ req, doc, }) => {
     userId = (bounty.user as User).id; // Assuming `createdBy` holds the ID of the bounty creator
   }
 
-  const userDoc = await req.payload.findByID({
+  const userDoc:any = await req.payload.findByID({
     collection: 'users',
     id: userId,
   });
