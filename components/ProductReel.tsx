@@ -50,7 +50,7 @@ useEffect(() => {
       }
     )
 
-  const products = queryResults?.pages.flatMap(
+  const products:any = queryResults?.pages.flatMap(
     (page) => page.items
   )
 

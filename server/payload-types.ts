@@ -29,8 +29,8 @@ export interface Config {
     purchases: Purchase;
     prices: Price;
     paymentdetails: Paymentdetail;
-    "payload-preferences": PayloadPreference;
-    "payload-migrations": PayloadMigration;
+    'payload-preferences': PayloadPreference;
+    'payload-migrations': PayloadMigration;
   };
   globals: {};
 }
@@ -41,7 +41,7 @@ export interface User {
   product_files?: (string | ProductFile)[] | null;
   purchases?: (string | Purchase)[] | null;
   bounties?: (string | Bounty)[] | null;
-  coinBalance: number ;
+  coinBalance: number;
   createBy?: string | null;
   updatedBy?: string | null;
   cart?: {
@@ -50,12 +50,11 @@ export interface User {
   skipSync?: boolean | null;
   profileImage?: string | Media | null;
   coverImage?: string | Media | null;
-  role?: ("admin" | "user") | null;
+  role?: ('admin' | 'user') | null;
   generalInformation?: {
     education?: string | null;
-    workExperience?: string | null;
     skills?: string | null;
-    gender?: ("male" | "female" | "other") | null;
+    gender?: ('male' | 'female' | 'other') | null;
     age?: string | null;
     profession?: string | null;
   };
@@ -86,17 +85,17 @@ export interface Product {
   name: string;
   description?: string | null;
   price: number;
-  product_type: "3D" | "gpt" | "image" | "music" | "video";
-  category: "all" | "gpt" | "image";
+  product_type: '3D' | 'gpt' | 'image' | 'music' | 'video';
+  category: 'all' | 'gpt' | 'image';
   product_files: string | ProductFile;
-  approvedForSale?: ("pending" | "approved" | "denied") | null;
+  approvedForSale?: ('pending' | 'approved' | 'denied') | null;
   priceId?: string | null;
   stripeId?: string | null;
   images: {
     image: string | Media;
     id?: string | null;
   }[];
-  likes: (string | User)[] ;
+  likes?: (string | User)[] | null;
   affiliated_with?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -151,43 +150,12 @@ export interface Media {
     };
   };
 }
-export interface Order {
+export interface Purchase {
   id: string;
-  totalCoins: number;
-  totalBasePrice: number;
-  total: number;
-  tax?: number | null;
-  products?: (string | Product)[] | null;
-  paymentMethod?: ("RAZORPAY" | "PHONEPE") | null;
-  paymentId?: (string | null) | Paymentdetail;
-  stripePaymentIntentID?: string | null;
-  razorPayOrderId?: string | null;
-  status?: ("init" | "pending" | "completed" | "rejected") | null;
-  _isPaid: boolean;
+  purchaseType: 'bounty' | 'assets';
+  product?: (string | null) | Product;
+  bounty?: (string | null) | Bounty;
   user: string | User;
-  createBy?: string | null;
-  updatedBy?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-export interface Paymentdetail {
-  id: string;
-  paymentMethod: string;
-  providerTxId?: string | null;
-  totalAmountPaid: number;
-  tax?: number | null;
-  status: "init" | "paid" | "pending" | "rejected";
-  payload?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  createBy?: string | null;
-  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -197,7 +165,7 @@ export interface Bounty {
   content: string;
   completionDate: string;
   status?: ('pending' | 'approved' | 'denied') | null;
-  estimatedPrice: number ;
+  estimatedPrice: number;
   bountyType: 'web' | 'mobile' | 'blockchain' | 'ai' | 'ml';
   product_files?: (string | null) | ProductFile;
   images?:
@@ -215,18 +183,58 @@ export interface Bounty {
     | null;
   tags?:
     | (
-        | "ui/ux"
-        | "frontend"
-        | "backend"
-        | "fullstack"
-        | "design"
-        | "testing"
-        | "prompt"
-        | "assets"
-        | "bug"
-        | "chatbot"
-        | "finetuning"
+        | 'ui/ux'
+        | 'frontend'
+        | 'backend'
+        | 'fullstack'
+        | 'design'
+        | 'testing'
+        | 'prompt'
+        | 'assets'
+        | 'bug'
+        | 'chatbot'
+        | 'finetuning'
       )[]
+    | null;
+  createBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface Order {
+  id: string;
+  totalCoins: number;
+  totalBasePrice: number;
+  total: number;
+  tax?: number | null;
+  products?: (string | Product)[] | null;
+  paymentMethod?: ('RAZORPAY' | 'PHONEPE') | null;
+  paymentId?: (string | null) | Paymentdetail;
+  stripePaymentIntentID?: string | null;
+  razorPayOrderId?: string | null;
+  status?: ('init' | 'pending' | 'completed' | 'rejected') | null;
+  _isPaid: boolean;
+  user: string | User;
+  createBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface Paymentdetail {
+  id: string;
+  paymentMethod: string;
+  providerTxId?: string | null;
+  totalAmountPaid: number;
+  tax?: number | null;
+  status: 'init' | 'paid' | 'pending' | 'rejected';
+  payload?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
     | null;
   createBy?: string | null;
   updatedBy?: string | null;
@@ -236,13 +244,38 @@ export interface Bounty {
 export interface Model {
   id: string;
   name: string;
-  type: "text" | "music" | "video" | "image" | "3d";
-  url: string;
-  provider: {
-    text: string;
-    image: string;
+  description: string;
+  type: 'text' | 'image';
+  provider?: {
+    text?: ('groq' | 'replicate') | null;
+    image?: 'replicate' | null;
   };
-  keys: {
+  settings?: {
+    groqtextsettings?: ('maxtokens' | 'temperature' | 'stopsequences' | 'streaming')[] | null;
+    replicatetextsettings?:
+      | (
+          | 'maxtokens'
+          | 'mintokens'
+          | 'temperature'
+          | 'seed'
+          | 'stopsequences'
+          | 'top_k'
+          | 'top_p'
+          | 'length_penalty'
+          | 'presense_penalty'
+        )[]
+      | null;
+    replicateimagesettings?:
+      | ('output_quality' | 'aspect_ratio' | 'seed' | 'cfg' | 'steps' | 'output_format' | 'prompt_strength')[]
+      | null;
+  };
+  examples?:
+    | {
+        example: string;
+        id?: string | null;
+      }[]
+    | null;
+  keys?: {
     textgroq?: {
       testname: string;
       testapikey: string;
@@ -250,39 +283,35 @@ export interface Model {
       prodapikey: string;
     };
     textreplicate?: {
-      testname: `${string}/${string}` | `${string}/${string}:${string}`;
+      testname: string;
       testapikey: string;
       prodname: string;
       prodapikey: string;
     };
     imagereplicate?: {
-      testname: `${string}/${string}` | `${string}/${string}:${string}`;
+      testname: string;
       testapikey: string;
       prodname: string;
       prodapikey: string;
     };
   };
-  organisation: string;
-  iframe: string;
   updatedAt: string;
   createdAt: string;
 }
 export interface ModelLab {
   id: string;
   title: string;
-  model_type: "3D" | "gpt" | "image" | "music" | "video";
+  model_type: '3D' | 'gpt' | 'image' | 'music' | 'video';
   model_url: string;
   updatedAt: string;
   createdAt: string;
 }
 export interface Blog {
-  richText: any;
-  publishDate: string | number | Date;
   id: string;
   title: string;
   content: string;
   dateOnly?: string | null;
-  status?: ("pending" | "approved" | "denied") | null;
+  status?: ('pending' | 'approved' | 'denied') | null;
   product_files?: (string | null) | ProductFile;
   time: string;
   images?:
@@ -292,91 +321,67 @@ export interface Blog {
       }[]
     | null;
   user: string | User;
-  tags: ('research' | 'casestudy' | 'learning' | 'development')[] | string;
+  tags: ('research' | 'casestudy' | 'learning' | 'development')[];
   createBy?: string | null;
   updatedBy?: string | null;
-  test?:
-    | {
-        [k: string]: unknown;
-      }[]
-    | null;
-  blog?:
+  richText?:
     | {
         [k: string]: unknown;
       }[]
     | null;
   updatedAt: string;
   createdAt: string;
-}
-enum ASRTIO {
-  "1:1",
-  "16:9",
-  "21:9",
-  "2:3",
-  "3:2",
-  "4:5",
-  "5:4",
-  "9:16",
-  "9:21",
-}
-enum OPFRMT {
-  "webp",
-  "jpg",
-  "png",
 }
 export interface Rapp {
   id: string;
   name: string;
-  prompt: string;
   description: string;
   price: number;
-  images: {
-    image: string | Media;
-    id?: string | null;
-  }[];
-  systemprompt?: string;
-  negativeprompt?: string;
-  modelType: "text" | "music" | "video" | "image" | "3d";
-  model: Model;
+  images?:
+    | {
+        image: string | Media;
+        id?: string | null;
+      }[]
+    | null;
+  modelType: 'text' | 'image';
+  model?: (string | null) | Model;
+  systemprompt?: string | null;
+  prompt: string;
+  negativeprompt?: string | null;
   textreplicatesettings?: {
-    temperature?: number;
-    mintokens?: number;
-    maxtokens?: number;
-    seed?: number;
-    stopSequences?: string[];
-    top_k?: number;
-    top_p?: number;
-    length_penalty?: number;
-    presense_penalty?: number;
-    streaming?: boolean;
+    temperature?: number | null;
+    mintokens?: number | null;
+    maxtokens?: number | null;
+    seed?: string | null;
+    stopsequences?:
+      | {
+          sequence: string;
+          id?: string | null;
+        }[]
+      | null;
+    top_k?: number | null;
+    top_p?: number | null;
+    length_penalty?: number | null;
+    presense_penalty?: number | null;
   };
   imagereplicatesettings?: {
-    output_quality: number;
-    seed: number;
-    cfg?: number;
-    steps: number;
-    prompt_strength: number;
-    aspect_ratio?: ASRTIO;
-    output_format: OPFRMT;
+    quality?: number | null;
+    seed?: string | null;
+    cfg?: number | null;
+    steps?: number | null;
+    prompt_strength?: number | null;
+    aspect_ratio?: ('1_1' | '16_9' | '21_9' | '2_3' | '3_2' | '4_5' | '5_4' | '9_16' | '9_21') | null;
+    output_format?: ('webp' | 'jpg' | 'png') | null;
   };
   updatedAt: string;
   createdAt: string;
-  _status?: ("draft" | "published") | null;
-}
-export interface Purchase {
-  id: string;
-  purchaseType: ('bounty' | 'assets' | 'hire' | 'rapp');
-  product?: string | Product;
-  bounty?: string | Bounty;
-  user: string | User;
-  updatedAt: string;
-  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 export interface Price {
   id: string;
   packageName: string;
   numberOfCoins: number;
-  priceInDollars: number;
+  priceInDollars?: number | null;
   isTopUp: boolean;
   rate: number;
   tax: number;
@@ -389,7 +394,7 @@ export interface Price {
 export interface PayloadPreference {
   id: string;
   user: {
-    relationTo: "users";
+    relationTo: 'users';
     value: string | User;
   };
   key?: string | null;
@@ -413,6 +418,7 @@ export interface PayloadMigration {
   createdAt: string;
 }
 
-declare module "payload" {
-  export interface GeneratedTypes extends Config {}
+
+declare module 'payload' {
+  export interface GeneratedTypesInterface extends Config {}
 }

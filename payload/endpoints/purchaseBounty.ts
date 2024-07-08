@@ -8,21 +8,35 @@ import CustomError from '../access/customError';
 export const purchaseBounty: any = async({ req, doc , res, operation}: { req: PayloadRequest , doc:Bounty, res:any,  operation:string}) : Promise<any> => {
 
   const { payload, user } = req;
-    const userId = user?.id;
+  const userId = user?.id;
 
-    const bounty = doc as Bounty;
+    const bounty:any = doc as Bounty;
 
   if (req.method === 'POST' && operation  === 'create') {
 
     try {
       const payload = await getPayloadClient();
 
+      // Get the user
+      const user:any = await payload.findByID({
+        collection: 'users',
+        id: userId,
+      });
+
+      // Get the Bounty
+    
+
       if (!user) {
         throw new CustomError('You must be logged in to create a bounty.', 403);
       }
 
       const updatedCoinBalance = user.coinBalance - bounty.estimatedPrice;
-      
+
+      // Check if user has enough balance
+    //   if ( user.coinBalance < bounty.estimatedPrice ) {
+    //     return res.status(400).json({ message: 'Insufficient balance, Please recharge' });
+    //   }
+
       // Create a purchase record
       const purchase = await payload.create({
         collection: 'purchases',
@@ -34,9 +48,9 @@ export const purchaseBounty: any = async({ req, doc , res, operation}: { req: Pa
       });
 
       // Deduct the balance and update the user's purchases
-      const purchaseIds = user.purchases ? user.purchases.map((purchase: any) => purchase.id) : [];
+      const purchaseIds = user.purchases ? user.purchases.map((purchase: Purchase) => purchase.id) : [];
       const OldBounties = user.bounties ? user.bounties.map((bounty: any) => bounty.id) : [];
-
+      // console.log("purchases", purchaseIds);
       try{
         const updatedUser = await payload.update({
           collection: 'users',
@@ -62,15 +76,8 @@ export const purchaseBounty: any = async({ req, doc , res, operation}: { req: Pa
       }
 
     } catch (error) {
-      console.error('Purchase error:', error);
-      
-      // delete the existing bounty from the user account
-      await payload.delete(
-        {
-          collection: 'bounties',
-          id: bounty.id,
-        }
-      )
+    //   console.error('Purchase error:', error);
+      return res.status(500).json({ message: 'Internal server error' });
     }
   } else {
     // res.setHeader('Allow', ['POST']);

@@ -17,13 +17,13 @@ export const purchaseProduct = async (req: PayloadRequest, res: any) => {
       const payload = await getPayloadClient();
 
       // Get the user
-      const user = await payload.findByID({
+      const user:any = await payload.findByID({
         collection: 'users',
         id: userId,
       });
 
       // Get the Product
-      const product = await payload.findByID({
+      const product:any = await payload.findByID({
         collection: 'products',
         id: productId,
       });

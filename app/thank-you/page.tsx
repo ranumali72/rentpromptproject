@@ -41,7 +41,7 @@ const ThankYouPage = async ({
   const orderUserId =
     typeof order.user === 'string'
       ? order.user
-      : order.user.id
+      : order.user
 
   if (orderUserId !== user?.id) {
     return redirect(
@@ -78,20 +78,20 @@ const ThankYouPage = async ({
             {order._isPaid ? (
               <p className='mt-2 text-base text-muted-foreground'>
                 Your order was processed and your assets are
-                available to download below. We&apos;ve sent
+                available to download below. We've sent
                 your receipt and order details to{' '}
                 {typeof order.user !== 'string' ? (
                   <span className='font-medium text-gray-900'>
-                    {order.user.email}
+                    {(order.user as User)?.email}
                   </span>
                 ) : null}
                 .
               </p>
             ) : (
               <p className='mt-2 text-base text-muted-foreground'>
-                We appreciate your order, and we&apos;re
+                We appreciate your order, and we're
                 currently processing it. So hang tight and
-                we&apos;ll send you confirmation very soon!
+                we'll send you confirmation very soon!
               </p>
             )}
 
@@ -186,17 +186,17 @@ const ThankYouPage = async ({
                 </div>
               </div>
 
-              <PaymentStatus
+              {/* <PaymentStatus
                 isPaid={order._isPaid}
-                orderEmail={(order.user as User).email}
+                orderEmail={(order.user as User)?.email}
                 orderId={order.id}
-              />
+              /> */}
 
               <div className='mt-16 border-t border-gray-200 py-6 text-right'>
                 <Link
                   href='/products'
                   className='text-sm font-medium text-blue-600 hover:text-blue-500'>
-                  Continue shopping &rarr;
+                  Continue shopping →
                 </Link>
               </div>
             </div>

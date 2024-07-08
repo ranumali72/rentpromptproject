@@ -32,7 +32,7 @@ export const verifyRazorPay: PayloadHandler = async (
             const verifyRes = await checkStatusRazorPayIntent(body.razorpayPaymentId)
             console.log('Response verify ::', verifyRes)
             if (verifyRes.status === 'captured') {
-                const order = await payload.update({
+                const order:any = await payload.update({
                     collection: "orders",
                     id: body.orderCreationId,
                     data: {
@@ -55,7 +55,7 @@ export const verifyRazorPay: PayloadHandler = async (
                     collection: "users",
                     id: user.id,
                     data: {
-                        coinBalance: user.coinBalance ? user.coinBalance + order.totalCoins : 0 + order.totalCoins,
+                        coinBalance: user.coinBalance ? user.coinBalance + order.totalCoins : 0 + order.totalCoins
                     }
                 })
 

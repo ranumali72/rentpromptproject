@@ -18,6 +18,7 @@ export const Models: CollectionConfig = {
         return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/livepreview/${documentInfo.slug}?id=${data.id}`;
       },
     },
+    hidden: ({ user }) => user.role !== 'admin',
   },
   access: {
     create: () => true,
@@ -25,6 +26,7 @@ export const Models: CollectionConfig = {
     update: () => true,
     delete: () => true,
   },
+
   fields: [
     // model name
     {

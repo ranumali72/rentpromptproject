@@ -49,7 +49,7 @@ export const phonepeStatus: PayloadHandler = async (
         // const url = `http://localhost:3000/order/success`;
         // Send a response indicating redirection
         // update payment status and place order
-        const order = await payload.update({
+        const order:any = await payload.update({
           collection: "orders",
           id: transactionId,
           data: {

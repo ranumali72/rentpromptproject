@@ -4,7 +4,7 @@ import { checkRole } from '../collections/Users/checkRole'
 import type { User } from '../../server/payload-types'
 
 export const adminsOrLoggedIn: Access = ({ req }: AccessArgs<User>) => {
-  if (checkRole(['admin'], req.user)) {
+  if (checkRole(req.user)) {
     return true
   }
 
