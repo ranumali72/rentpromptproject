@@ -49,6 +49,7 @@ const ProductReel = (props: ProductReelProps) => {
   const products = data?.items || [];
 
   let map: (Product | null)[] = [];
+
   if (products && products.length) {
     map = products;
   } else if (isLoading) {

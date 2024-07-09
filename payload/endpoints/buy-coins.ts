@@ -32,7 +32,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
       });
     }
 
-    const pricePackage = await payload.findByID({
+    const pricePackage :any= await payload.findByID({
       collection: "prices",
       id: pricePackageId,
     });

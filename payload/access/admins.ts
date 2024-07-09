@@ -5,6 +5,4 @@ import type { User } from '../../server/payload-types'
 
 type isAdmin = (args: AccessArgs<unknown, User>) => boolean
 
-export const admins: isAdmin = ({ req: { user } }) => {
-  return checkRole(['admin'], user ?? undefined);
-}
+export const admins: isAdmin = ({ req: { user } }) => user ? checkRole(user) : false

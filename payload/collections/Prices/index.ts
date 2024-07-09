@@ -4,13 +4,14 @@ import { anyone } from "../../access/anyone";
 import { admins } from "../../access/admins";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import type { CollectionConfig } from "payload/types";
-// import { admins } from "../../access/admins";
+
 
 export const Prices: CollectionConfig = {
   slug: "prices",
   admin: {
     useAsTitle: "packageName",
     defaultColumns: ['packageName'],
+    hidden: ({ user }) => user.role!== "admin",
   },
   access: {
     read: anyone,

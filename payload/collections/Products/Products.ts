@@ -7,6 +7,7 @@ import {
   import { Product, User } from '../../../server/payload-types'
   import { stripe } from '../../../lib/stripe'
 import { likes } from '../../endpoints/likes'
+import { secureProductData } from './endpoints/secureProductData'
   
   const addUser: BeforeChangeHook<Product> = async ({
     req,
@@ -27,10 +28,10 @@ import { likes } from '../../endpoints/likes'
     })
   
     if (fullUser && typeof fullUser === 'object') {
-      const { products } = fullUser
+      const { products } :any = fullUser
   
       const allIDs = [
-        ...(products?.map((product) =>
+        ...(products?.map((product:any) =>
           typeof product === 'object' ? product.id : product
         ) || []),
       ]
@@ -96,6 +97,10 @@ import { likes } from '../../endpoints/likes'
         path: '/likes',
         method: 'post',
         handler: likes,
+      },{
+        path: '/:productID/secure-data',
+        method: 'get',
+        handler: secureProductData,
       },
     ],
     hooks: {

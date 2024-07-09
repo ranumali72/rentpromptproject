@@ -20,6 +20,7 @@ const ExploreReel = (props: ExploreReelProps) => {
   //   (page) => page.items
   // )
 
+
   // let map: (Product | null)[] = []
   // if (products && products.length) {
   //   map = products
@@ -28,6 +29,7 @@ const ExploreReel = (props: ExploreReelProps) => {
   //     query.limit ?? FALLBACK_LIMIT
   //   ).fill(null)
   // }
+
 
   return (
     <section className="py-8">

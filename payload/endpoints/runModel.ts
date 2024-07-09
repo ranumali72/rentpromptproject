@@ -8,7 +8,7 @@ export const handler: PayloadHandler = async (req, res, next) => {
   const obj = req.body;
 
   const payload = req.payload;
-  const rapp = await payload.findByID({
+  const rapp:any = await payload.findByID({
     collection: "rapps",
     id: req.params.id,
   });
@@ -23,7 +23,7 @@ export const handler: PayloadHandler = async (req, res, next) => {
   // });
   console.log(rapp);
 
-  const filledString = fillTemplate(rapp.prompt, obj);
+  const filledString = fillTemplate(rapp?.prompt, obj);
 
   let modelOutput;
   if (rapp.modelType === "text") {
@@ -51,7 +51,7 @@ export const handler: PayloadHandler = async (req, res, next) => {
         settings: {
           // need to add prod logic also
           apiKey: rapp.model.keys.textreplicate?.testapikey ?? "",
-          model: rapp.model.keys.textreplicate?.testname ?? "/",
+          model: rapp.model.keys.textreplicate?.testname ?? "",
 
           length_penalty: rapp.textreplicatesettings?.length_penalty,
           maxTokens: rapp.textreplicatesettings?.maxtokens,
@@ -74,7 +74,7 @@ export const handler: PayloadHandler = async (req, res, next) => {
         settings: {
           // need to add prod logic also
           apiKey: rapp.model.keys.imagereplicate?.testapikey ?? "",
-          model: rapp.model.keys.imagereplicate?.testname ?? "/",
+          model: rapp.model.keys.imagereplicate?.testname ?? "",
 
           aspect_ratio: rapp.imagereplicatesettings?.aspect_ratio,
           cfg: rapp.imagereplicatesettings?.cfg,

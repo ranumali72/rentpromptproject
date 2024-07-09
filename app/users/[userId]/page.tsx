@@ -92,7 +92,7 @@ const page = async ({ params }: PageProps) => {
             src={userImage}
             alt={""}
           />
-          <div className="absolute sm:top-[122px] top-[116px] sm:-right-2.5 -right-7.5 backdrop-blur-3xl bg-white/30 flex items-center gap-2 px-2 py-1 rounded-xl flex ">
+          <div className="absolute sm:top-[122px] top-[116px] sm:-right-2.5 -right-7.5 backdrop-blur-3xl bg-white/30 items-center gap-2 px-2 py-1 rounded-xl flex ">
             <div className="flex gap-1 border-r border-muted pr-2">
               <Heart className="text-red-600 fill-red-600" />
               <div className="text-muted">875</div>

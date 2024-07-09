@@ -23,14 +23,14 @@ import BuyNowProducts from "./BuyNowProducts";
 import { toast } from "sonner";
 
 interface ProductListingProps {
-  product: Product | null;
+  product: any | null;
   index: number;
   user: User;
 }
 
 const ProductListing = ({ product, index, user }: ProductListingProps) => {
   const validUrls = product?.images
-    .map(({ image }) => (typeof image === "string" ? image : image.url))
+    .map(({ image }:any) => (typeof image === "string" ? image : image.url))
     .filter(Boolean) as string[];
 
   const [isVisible, setIsVisible] = useState<boolean>(false);

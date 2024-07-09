@@ -1,26 +1,8 @@
 import type { User } from '../../../server/payload-types'
 
-// export const checkRole = (allRoles: User['role'] = [], user?: User): boolean => {
-//   if (user) {
-//     if (
-//       allRoles?.some(role => {
-//         return user?.role?.some(individualRole => {
-//           return individualRole === role
-//         })
-//       })
-//     )
-//       return true
-//   }
+export const checkRole = ( user: User): boolean => {
+  if (user && user.role === "admin") return true;
 
-//   return false
-// }
-
-
-
-export const checkRole = (roles: User['role'][], user?: User): boolean => {
-    if (user && user.role) {
-      return roles.includes(user.role);
-    }
-    return false;
-  }
+  return false; // or handle the case when user is not authenticated
+};
 

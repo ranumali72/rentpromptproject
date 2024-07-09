@@ -26,7 +26,7 @@ export default function Services() {
       <ServiceBanner />
       {/* below in counter */}
       <Counter />
-    <OurPortfolio recentProject={true} />
+      <OurPortfolio recentProject={true} />
       <CunsultingServices />
       <WhyrentPromts />
       {/* <ExpandableBox/> */}

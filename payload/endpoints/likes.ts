@@ -17,16 +17,17 @@ export const likes = async (req: PayloadRequest, res: any) => {
   }
 
   try {
-    const payload = await getPayloadClient();
+      const payload = await getPayloadClient();
 
-    const product = await payload.findByID({ 
-      collection: 'products',
-      id: productId,
-    });
+      const product:any = await payload.findByID({ 
+        collection: 'products',
+        id: productId,
+      });
 
-    
-    const allLikes = Array.isArray(product.likes) ? product.likes.map((like: any) => like.id) : [];
-    const hasLiked = allLikes?.includes(user.id);
+      console.log("current User:", user)
+
+      const allLikes = product.likes ? product.likes.map((like: any) => like.id) : [];
+      const hasLiked = allLikes?.includes(user.id);
 
     const updatedLikeIds = hasLiked
   ? allLikes.filter((id: string) => id !== user.id)

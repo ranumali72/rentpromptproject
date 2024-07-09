@@ -59,7 +59,7 @@ const serialize = (children: Children): React.ReactNode[] =>
 
     switch (node.type) {
       case 'upload':
-        return <img key={i} src={node.value?.url} className='p-6' />
+        return <img key={i} src={node.value?.url} className='py-6' />
       case 'h1':
         return <h1 className='text-4xl' key={i}>{serialize(node.children)}</h1>
       case 'h2':

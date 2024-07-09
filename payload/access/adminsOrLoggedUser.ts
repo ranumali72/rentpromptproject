@@ -3,7 +3,7 @@ import { FieldAccess } from 'payload/types'
 
 
 export const adminsOrLoggedUser: FieldAccess = ({ req: { user } }) => {
-  if (checkRole(['admin'], user)) {
+  if (checkRole( user)) {
     return true
   }
 

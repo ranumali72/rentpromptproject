@@ -6,12 +6,12 @@ import path from "path";
 import dotenv from "dotenv";
 import { Products } from "./payload/collections/Products/Products";
 import { Models } from "./payload/collections/Models/Models";
-import { ModelSpaces } from "./payload/collections/Rent/ModelSpaces";
+// import { ModelSpaces } from "./payload/collections/Rent/ModelSpaces";
 import { Media } from "./payload/collections/Media";
 import { ProductFiles } from "./payload/collections/ProductFile";
 import { Rapps } from "./payload/collections/Rapps/Rapps";
 import { Bounties } from "./payload/collections/Bounties";
-import { Users } from "./payload/collections/Users";
+import { Users } from "./payload/collections/Users/Users";
 import { Blogs } from "./payload/collections/Blogs";
 import { Purchases } from "./payload/collections/Purchases";
 import { Prices } from "./payload/collections/Prices";
@@ -47,7 +47,7 @@ export default buildConfig({
     ProductFiles,
     Orders,
     Models,
-    ModelSpaces,
+    // ModelSpaces,
     Bounties,
     Blogs,
     Rapps,
@@ -151,4 +151,5 @@ export default buildConfig({
     "https://checkout.razorpay.com/v1/checkout.js",
     process.env.PAYLOAD_PUBLIC_SERVER_URL || "http://localhost:3000/*",
   ].filter(Boolean),
+  
 });

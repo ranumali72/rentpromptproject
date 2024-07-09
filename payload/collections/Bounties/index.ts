@@ -1,4 +1,4 @@
-import { CollectionConfig , Access} from "payload/types";
+import { CollectionConfig , Access, PayloadRequest} from "payload/types";
 import { truncate } from "fs";
 import { BOUNTY_TAGS, Bounty_Type } from "../../../constants";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
@@ -8,9 +8,13 @@ import { User } from '../../../server/payload-types'
 import { anyone } from "../../access/anyone";
 import beforeDeleteHook from "./hooks/beforeDelete";
 import afterDeleteHook from "./hooks/afterDelete";
+import isAdminOrHasAccess from "./hooks/isAdminOrHasAccess";
+import { purchaseBounty } from "../../endpoints/purchaseBounty";
 
 
-const isAdminOrHasAccess =
+
+
+const isAdminOrUserAccess =
     (): Access =>
     ({ req: { user: _user } }) => {
       const user = _user as User | undefined
@@ -38,6 +42,9 @@ const isAdminOrHasAccess =
       }
     }
 
+
+
+
 export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
@@ -45,12 +52,13 @@ export const Bounties: CollectionConfig = {
     defaultColumns: ["title", "status"],
   },
   access: {
-    read: anyone,
+    read: isAdminOrHasAccess,
     create: adminsOrLoggedIn,
-    update: isAdminOrHasAccess(),
-    delete: isAdminOrHasAccess(),
+    update: isAdminOrUserAccess(),
+    delete: isAdminOrUserAccess(),
   },
   hooks: {
+    afterChange: [purchaseBounty],
     beforeDelete: [beforeDeleteHook],
     afterDelete: [afterDeleteHook]
   },

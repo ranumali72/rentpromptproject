@@ -75,7 +75,7 @@ export const Page = async ({ params }: PageProps ) => {
     },
   });
 
-  const [product] = products as Product[]; // Typecasting the product to Product
+  const [product]:any = products;
 
   if (!product) return notFound();
 
@@ -84,8 +84,8 @@ export const Page = async ({ params }: PageProps ) => {
     ({ value }) => value === product.category
   )?.label;
 
-  const validUrls = product?.images
-    .map(({ image }) => (typeof image === "string" ? image : image.url))
+  const validUrls = product.images
+    .map(({ image }:any) => (typeof image === "string" ? image : image.url))
     .filter(Boolean) as string[];
 
   const type = product.product_type;

@@ -1,5 +1,6 @@
+
 import { CollectionConfig } from "payload/types";
-// import { admins } from "../../access/admins";
+import { admins } from "../../access/admins";
 // import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 // import { addAuditLogs } from "../../hooks/auditlog";
 
@@ -8,9 +9,10 @@ export const PaymentDetails: CollectionConfig = {
   admin: {
     useAsTitle: "Your Orders",
     description: "A summary of all your orders on RentPrompts.",
+    hidden: ({ user }) => user.role !== 'admin',
   },
   access: {
-    read: () => true,
+    read: admins,
     update: () => true,
     create: () => true,
     delete:() => true,
