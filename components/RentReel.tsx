@@ -36,8 +36,10 @@ const RentReel: React.FC<RentReelProps> = ({
   useEffect(() => {
     setIsLoading(true);
     const fetchRapps = async () => {
-      const { data } = await axios.get(
-        `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/rapps`
+      const { data } = await axios.post(
+        // `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/rapps`
+        "http://localhost:3000/api2/products",
+        { limit: query.limit ?? FALLBACK_LIMIT, query: { ...query, filters } }
       );
       setData(data);
       setIsLoading(false);
@@ -45,7 +47,7 @@ const RentReel: React.FC<RentReelProps> = ({
     fetchRapps();
   }, []);
   const classes = className;
-  const rentProducts = data?.pages.flatMap((page) => page.items) || [];
+  const rentProducts = data?.items || [];
 
   let map: (Rapp | null)[] = [];
   if (rentProducts.length) {

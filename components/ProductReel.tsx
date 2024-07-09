@@ -20,7 +20,7 @@ const ProductReel = (props: ProductReelProps) => {
   const { title, subtitle, href, query } = props;
   const [user, setUser] = useState("");
   const [data, setData] = useState();
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
@@ -36,16 +36,17 @@ const ProductReel = (props: ProductReelProps) => {
       });
     setIsLoading(true);
     const fetchProducts = async () => {
-      const { data } = await axios.get(
-        `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/products`
+      const result = await axios.post(
+        // `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/products`,
+        "http://localhost:3000/api2/products",
+        { query, limit: query.limit }
       );
-      setData(data);
+      setData(result.data);
       setIsLoading(false);
     };
     fetchProducts();
   }, []);
-
-  const products = data?.pages.flatMap((page) => page.items);
+  const products = data?.items || [];
 
   let map: (Product | null)[] = [];
   if (products && products.length) {

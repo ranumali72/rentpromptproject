@@ -36,10 +36,18 @@ const Page = () => {
 
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
     try {
+      console.log({ email, password });
       const { data } = await axios.post(
-        `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/create`,
+        // `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/create`,
+        "http://localhost:3000/api2/user/create",
         { email, password }
       );
+      console.log("data", data);
+      if (data?.code === "CONFLICT") {
+        toast.error("This email is already in use. Sign in instead?");
+
+        return;
+      }
       toast.success(`Verification email sent to ${data.sentToEmail}.`);
       router.push("/verify-email?to=" + data.sentToEmail);
     } catch (e) {

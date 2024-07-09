@@ -15,7 +15,7 @@ import {
   TAuthCredentialsValidator,
 } from "@/lib/validators/account-credentials-validator.ts";
 import { toast } from "sonner";
-import { ZodError } from "zod";
+// import { ZodError } from "zod";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   IconBrandGithub,
@@ -30,7 +30,7 @@ const Page = () => {
   const router = useRouter();
   const isSeller = searchParams.get("as") === "seller";
   const origin = searchParams.get("service");
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
   const continueAsSeller = () => {
     router.push("?as=seller");
@@ -52,10 +52,16 @@ const Page = () => {
     setIsLoading(true);
     try {
       const { data } = await axios.post(
-        `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/create`,
+        // `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/user/signin`,
+        "http://localhost:3000/api2/user/signin",
         { email, password }
       );
       setIsLoading(false);
+      if (data?.code === "UNAUTHORIZED") {
+        toast.error("Invalid email or password.");
+
+        return;
+      }
       toast.success("Signed in successfully");
 
       router.refresh();
@@ -73,6 +79,7 @@ const Page = () => {
       router.push("/");
     } catch (e) {
       toast.error("Invalid email or password.");
+      setIsLoading(false);
     }
   };
 
@@ -110,11 +117,13 @@ const Page = () => {
                     })}
                     placeholder="you@example.com"
                   />
-                  {errors?.email && (
-                    <p className="text-sm text-red-500">
-                      {errors.email.message}
-                    </p>
-                  )}
+                  {
+                    // errors?.email && (
+                    //   <p className="text-sm text-red-500">
+                    //     {errors.email.message}
+                    //   </p>
+                    // )
+                  }
                 </div>
 
                 <div className="grid gap-1 py-2">
@@ -127,11 +136,13 @@ const Page = () => {
                     })}
                     placeholder="Password"
                   />
-                  {errors?.password && (
-                    <p className="text-sm text-red-500">
-                      {errors.password.message}
-                    </p>
-                  )}
+                  {
+                    // errors?.password && (
+                    //   <p className="text-sm text-red-500">
+                    //     {errors.password.message}
+                    //   </p>
+                    // )
+                  }
                 </div>
 
                 <Button

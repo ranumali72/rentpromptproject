@@ -75,7 +75,7 @@ const rapps = async (req: Request, res: Response) => {
     collection: "rapps",
     where: {
       // approvedForSale: {
-      //   equals: 'approved',
+      //   equals: "approved",
       // },
       ...parsedQueryOpts,
     },
@@ -90,12 +90,8 @@ const rapps = async (req: Request, res: Response) => {
     nextPage: hasNextPage ? nextPage : null,
   });
 };
-// const productss = async (req: Request, res: Response) => {
-//   const payload = await getPayloadClient();
-//   const { docs } = await payload.find({ collection: "products" });
-//   res.json({ docs });
-// };
-router.get("/products", products);
-router.get("/rapps", rapps);
+
+router.post("/products", products);
+router.post("/rapps", rapps);
 
 export default router;

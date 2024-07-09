@@ -1,6 +1,6 @@
 {
-  "watch": ["server.ts", "collections/**/*.ts"],
-  "exec": "ts-node --project tsconfig.server.json server.ts -- -I",
+  "watch": ["expressServer.ts", "collections/**/*.ts"],
+  "exec": "ts-node --project tsconfig.server.json expressServer.ts -- -I",
   "ext": "js ts",
   "stdin": false
 }

@@ -31,12 +31,12 @@ import { Logo } from "./payload/components/graphics/Logo";
 import { phonepeStatus } from "./payload/endpoints/phonepe-status";
 import { Icon } from "./payload/components/graphics/Icon";
 
-const mockModulePath = path.resolve(__dirname, './emptyModuleMock.js')
+const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
 dotenv.config({
-  path: path.resolve(__dirname, "../.env"),
+  path: path.resolve(__dirname, "../.env.production"),
 });
-
+console.log("config in payload config", dotenv.config());
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || "",
 
@@ -101,24 +101,28 @@ export default buildConfig({
         Icon,
       },
     },
-    webpack: config => {
+    webpack: (config) => {
       return {
         ...config,
         resolve: {
           ...config.resolve,
           alias: {
             ...config.resolve?.alias,
-            dotenv: path.resolve(__dirname, './dotenv'),
+            dotenv: path.resolve(__dirname, "./dotenv"),
             //dotenv: path.resolve(__dirname, './emptyModuleMock.js'),
-            [path.resolve(__dirname, './payload/endpoints/phonepe-pay')]: mockModulePath,
-            [path.resolve(__dirname, './payload/endpoints/phonepe-status')]: mockModulePath,
-            [path.resolve(__dirname, './payload/endpoints/purchaseBounty')]: mockModulePath,
-            [path.resolve(__dirname, './payload/endpoints/purchaseProduct')]: mockModulePath,
-            [path.resolve(__dirname, './payload/endpoints/likes')]: mockModulePath,
+            [path.resolve(__dirname, "./payload/endpoints/phonepe-pay")]:
+              mockModulePath,
+            [path.resolve(__dirname, "./payload/endpoints/phonepe-status")]:
+              mockModulePath,
+            [path.resolve(__dirname, "./payload/endpoints/purchaseBounty")]:
+              mockModulePath,
+            [path.resolve(__dirname, "./payload/endpoints/purchaseProduct")]:
+              mockModulePath,
+            [path.resolve(__dirname, "./payload/endpoints/likes")]:
+              mockModulePath,
           },
-       },
-     }
-
+        },
+      };
     },
   },
   rateLimit: {

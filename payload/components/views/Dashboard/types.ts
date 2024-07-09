@@ -1,10 +1,12 @@
-import type { Permissions, User } from '../../../../auth/types'
-import type { SanitizedCollectionConfig } from '../../../../collections/config/types'
-import type { SanitizedGlobalConfig } from '../../../../globals/config/types'
+import {
+  SanitizedCollectionConfig,
+  SanitizedGlobalConfig,
+} from "payload/types.js";
+import { User } from "../../../../server/payload-types.js";
 
 export type Props = {
-  collections: SanitizedCollectionConfig[]
-  globals: SanitizedGlobalConfig[]
-  permissions: Permissions
-  user: User
-}
+  collections: SanitizedCollectionConfig[];
+  globals: SanitizedGlobalConfig[];
+  permissions: Permissions;
+  user: User;
+};

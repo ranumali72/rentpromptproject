@@ -8,7 +8,13 @@ import getRoutes from "./routes/getRoute";
 import userRouter from "./routes/userRoute";
 import cartRouter from "./cart";
 import paymentRouter from "./routes/paymentRoute";
+import bodyParser from "body-parser";
+import dotenv from "dotenv";
 
+dotenv.config({
+  path: path.resolve(__dirname, "../.env.production"),
+});
+console.log("config in expressServer", dotenv.config());
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -37,6 +43,7 @@ const start = async () => {
 
   // app.use("/cart", payload.authenticate, cartRouter);
   // app.use("/api", paymentRouter);
+  app.use(bodyParser());
   app.use("/api2", webhookRouter);
   app.use("/api2", getRoutes);
   app.use("/api2/user", userRouter);
