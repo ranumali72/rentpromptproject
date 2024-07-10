@@ -29,6 +29,7 @@ export interface Config {
     purchases: Purchase;
     prices: Price;
     paymentdetails: Paymentdetail;
+    catergories: Category;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -113,6 +114,22 @@ export interface ProductFile {
   width?: number | null;
   height?: number | null;
 }
+
+export interface Category {
+  id: string;
+  title: string;
+  media?: string | Media;
+  parent?: string | Category;
+  breadcrumbs?: {
+    doc?: string | Category;
+    url?: string;
+    label?: string;
+    id?: string;
+  }[];
+  updatedAt: string;
+  createdAt: string;
+}
+
 export interface Media {
   id: string;
   user?: (string | null) | User;
