@@ -14,7 +14,7 @@ export const likesDetails: PayloadHandler = async (
       return res.status(404).json({ success: false, message: "You have to loggedIn first" });
     }
 
-    const userPortfolio = await payload.findByID({
+    const userPortfolio:any = await payload.findByID({
       collection: "users",
       id: userId,
       depth: 2,
@@ -30,7 +30,7 @@ export const likesDetails: PayloadHandler = async (
         return {user:id};
       })
 
-      const updatedUserPortfolio = await payload.update({
+      const updatedUserPortfolio:any = await payload.update({
         collection: "users",
         id: userId,
         data: { likes: updatedLikesArray },
@@ -49,7 +49,7 @@ export const likesDetails: PayloadHandler = async (
         return {user:id};
       })
 
-      const updatedUserPortfolio = await payload.update({
+      const updatedUserPortfolio:any = await payload.update({
         collection: "users",
         id: userId,
         data: { likes: updatedLikesArray },

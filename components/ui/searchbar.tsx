@@ -6,7 +6,7 @@ import React from 'react';
 
 interface MenuItemProps {
   mainheader: boolean;
-  onSearch: (query: string) => void;
+  onSearch?: (query: string) => void;
 }
 
 const SearchBar = ({ mainheader, onSearch }: MenuItemProps) => {

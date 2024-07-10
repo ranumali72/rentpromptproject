@@ -57,7 +57,7 @@ const productRatings = [
 
 
 
-export const Page = async ({ params }: PageProps ) => {
+const Page = async ({ params }: PageProps ) => {
   const { productId } = params;
 
   const payload = await getPayloadClient();

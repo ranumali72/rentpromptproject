@@ -1,26 +1,26 @@
-import type { CollectionPermission, GlobalPermission, User } from '../../../auth'
-import type {
-  Fields,
-  SanitizedCollectionConfig,
-  SanitizedGlobalConfig,
-} from '../../../exports/types'
+// import type { CollectionPermission, GlobalPermission, User } from '../../../auth'
+// import type {
+//   Fields,
+//   SanitizedCollectionConfig,
+//   SanitizedGlobalConfig,
+// } from '../../../exports/types'
 
 export type CollectionEditViewProps = BaseEditViewProps & {
-  collection: SanitizedCollectionConfig
+  // collection: SanitizedCollectionConfig
   disableActions?: boolean
   disableLeaveWithoutSaving?: boolean
   hasSavePermission?: boolean
   id: string
-  initialState?: Fields
-  internalState?: Fields
+  // initialState?: Fields
+  // internalState?: Fields
   isEditing?: boolean
-  permissions: CollectionPermission | null
+  // permissions: CollectionPermission | null
 }
 
 export type GlobalEditViewProps = BaseEditViewProps & {
-  global: SanitizedGlobalConfig
-  initialState?: Fields
-  permissions: GlobalPermission | null
+  // global: SanitizedGlobalConfig
+  // initialState?: Fields
+  // permissions: GlobalPermission | null
 }
 
 export type BaseEditViewProps = {
@@ -31,7 +31,7 @@ export type BaseEditViewProps = {
   isLoading: boolean
   onSave: (json: any) => void
   updatedAt: string
-  user: User | null | undefined
+  // user: User | null | undefined
 }
 
 export type EditViewProps = CollectionEditViewProps | GlobalEditViewProps

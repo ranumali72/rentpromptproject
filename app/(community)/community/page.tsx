@@ -14,10 +14,9 @@ import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
 
 const page = async () => {
-
   const payload = await getPayloadClient();
 
-  const { docs: users } = await payload.find({
+  const { docs: users }: any = await payload.find({
     collection: "users",
     where: {
       products: {
@@ -29,18 +28,21 @@ const page = async () => {
 
   if (!users || users.length === 0) return notFound();
 
-  const filteredUsers = users.filter(user => user.products && user.products.length > 0);
+  const filteredUsers = users.filter(
+    (user) => user.products && user.products.length > 0
+  );
 
   // Sort users by the number of products in descending order
-  const sortedUsers = filteredUsers.sort((a, b) => {
-    const aProducts = a.products ? a.products.length : 0;
-    const bProducts = b.products ? b.products.length : 0;
-    return bProducts - aProducts;
-  }).slice(0, 6);;
-  
+  const sortedUsers = filteredUsers
+    .sort((a, b) => {
+      const aProducts = a.products ? a.products.length : 0;
+      const bProducts = b.products ? b.products.length : 0;
+      return bProducts - aProducts;
+    })
+    .slice(0, 6);
+
   return (
     <>
-
       {/* ---------------------- Hero Section --------------------*/}
       <CommunityHeroSec />
 
@@ -74,7 +76,7 @@ const page = async () => {
       {/* --------------------------- Join Commmunity Section--------------------------- */}
       <div className="flex flex-col w-11/12 mx-auto pb-36 py-12 justify-center items-center gap-5">
         <div className="text-3xl md:text-4xl text-white font-semibold text-center">
-          Join Rentprompts Engineer's Community
+          Join Rentprompts Engineer&apos;s Community
         </div>
         {/* {sortedUsers.map((user) => {
           return(
@@ -87,7 +89,12 @@ const page = async () => {
             as="button"
             className="dark:bg-black bg-gradient-to-r from-indigo-400 to-cyan-400 text-xl md:text-3xl text-white dark:text-white flex items-center space-x-2 hover:bg-blue-500 px-6 md:px-10 py-1 md:py-3 hover:text-black"
           >
-            <Link href={"https://discord.com/invite/NeTSFBuGrJ"} target="_blank">Join Us</Link>
+            <Link
+              href={"https://discord.com/invite/NeTSFBuGrJ"}
+              target="_blank"
+            >
+              Join Us
+            </Link>
           </HoverBorderGradient>
         </div>
       </div>

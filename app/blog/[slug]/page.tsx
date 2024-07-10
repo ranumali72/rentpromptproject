@@ -16,7 +16,7 @@ interface PageProps {
 const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
 
   const payload = await getPayloadClient();
-  const blog = await payload.findByID({
+  const blog:any = await payload.findByID({
     collection: 'blogs',
     id: id,
   });

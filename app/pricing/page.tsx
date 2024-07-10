@@ -33,7 +33,11 @@ interface Plan {
   benefits: string;
   priceInDollars: number;
 }
-
+declare global {
+  interface Window {
+    Razorpay: any; // Or a more specific type if available
+  }
+}
 interface TopUp {
   id: string;
   numberOfCoins: number;
@@ -222,7 +226,8 @@ const Pricing: React.FC = () => {
     if(body.success){
       const {OrderId, Url} = body.data;
 
-      return redirect(Url) // redirect to this url
+      // return redirect(Url) // redirect to this url
+      return window.location.assign(Url)
     }
   };
 

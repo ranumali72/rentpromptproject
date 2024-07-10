@@ -8,7 +8,7 @@ interface MenuItemProps {
 const GeneralInfo = ({ user }: MenuItemProps) => {
   const [userData, setUserData] = useState(user);
 
-  const onUpdate = (index: string, newValue: string) => {
+  const onUpdate = (index: number, newValue: string) => {
     // Assuming you want to update the user data directly in this component
     const updatedUserData = { ...userData };
     updatedUserData[index] = newValue; // Assuming index corresponds to a key in user object

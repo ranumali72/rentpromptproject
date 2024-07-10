@@ -81,19 +81,19 @@ export const Users: CollectionConfig = {
   admin:{
     hidden: ({ user }) => user.role !== 'admin',
   },
-  //auth:true,
-  auth: {
-    verify: {
-            generateEmailHTML: ({ token }) => {
-              //return `<h1>hey<h1>`
-              return PrimaryActionEmailHtml({
-                actionLabel: "verify your account",
-                buttonText: "Verify Account",
-                href: `${process.env.NEXT_PUBLIC_SERVER_URL}/verify-email?token=${token}`
-              })
-            },
-    },  
-  },
+  auth:true,
+  // auth: {
+  //   verify: {
+  //           generateEmailHTML: ({ token }) => {
+  //             //return `<h1>hey<h1>`
+  //             return PrimaryActionEmailHtml({
+  //               actionLabel: "verify your account",
+  //               buttonText: "Verify Account",
+  //               href: `${process.env.NEXT_PUBLIC_SERVER_URL}/verify-email?token=${token}`
+  //             })
+  //           },
+  //   },  
+  // },
   access: {
     read: adminsAndUser,
     create: anyone,

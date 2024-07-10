@@ -137,7 +137,7 @@ const UserProfile = ({ user, onUpdateImage }: UserProfileProps) => {
                 <div className="absolute cursor-pointer rounded-[5px] bg-white -bottom-[38px] right-[5px] px-[6px] py-[3px]">
                   <button
                     className="text-[#1e1b4b] text-[12px] "
-                    onClick={handleImageChange}
+                    // onClick={handleImageChange}
                   >
                     Update Image
                   </button>
@@ -267,7 +267,7 @@ const UserProfile = ({ user, onUpdateImage }: UserProfileProps) => {
             </div>
             <div className="flex flex-col items-center justify-center">
               <h4 className="text-2xl font-bold text-navy-700 dark:text-white">
-               {follower}
+                {follower}
               </h4>
               <p className="text-sm font-normal text-slate-400">Followers</p>
             </div>

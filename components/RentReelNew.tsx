@@ -1,55 +1,58 @@
-'use client'
+"use client";
 
-import { TQueryValidator } from '@/lib/validators/query-validator'
+import { TQueryValidator } from "@/lib/validators/query-validator";
 
-import { Product } from '@/server/payload-types'
-import { trpc } from '@/trpc/client'
-import Link from 'next/link'
-import ProductListing from './ProductListing'
-import { BackgroundGradient } from './ui/background-gradient'
-import RentListing from './ui/rentcard'
-import { Rapp } from '@/server/payload-types'
+import { Product } from "@/server/payload-types";
+import Link from "next/link";
+import ProductListing from "./ProductListing";
+import { BackgroundGradient } from "./ui/background-gradient";
+import { Rapp } from "@/server/payload-types";
+import { useEffect, useState } from "react";
+import axios from "axios";
+import RentListing from "./ui/rentListing";
 
 interface rentReelNewProps {
-  href?: string
-  query: TQueryValidator,
+  href?: string;
+  query: TQueryValidator;
   userId: string;
 }
 
-
-const FALLBACK_LIMIT = 4
+const FALLBACK_LIMIT = 4;
 
 const RentReelNew = (props: rentReelNewProps) => {
-  const { href, query, userId } = props
+  const [data, setData] = useState<any>();
+  const [isLoading, setIsLoading] = useState(false);
+  const { href, query, userId } = props;
 
-  const { data: queryResults, isLoading } =
-    trpc.getInfiniteRapps.useInfiniteQuery(
-      {
-        limit: query.limit ?? FALLBACK_LIMIT,
-        query,
-      },
-      {
-        getNextPageParam: (lastPage) => lastPage.nextPage,
-      }
-    )
+  useEffect(() => {
+    setIsLoading(true);
+    const fetchRapps = async () => {
+      const { data } = await axios.post(
+        // `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/rapps`
+        "http://localhost:3000/api2/products",
+        { limit: query.limit ?? FALLBACK_LIMIT, query: { ...query } }
+      );
+      setData(data);
+      setIsLoading(false);
+    };
+    fetchRapps();
+  }, []);
 
-  const rentProducts = queryResults?.pages.flatMap(
-    (page) => page.items
-  )
+  const rentProducts = data?.items || [];
 
-  let map: (Rapp | null)[] = []
-  if (rentProducts && rentProducts.length) {
-    map = rentProducts
-  } else if (isLoading) {
-    map = new Array<null>(
-      query.limit ?? FALLBACK_LIMIT
-    ).fill(null)
-  }
+  // let map: (Rapp | null)[] = [];
+  // if (rentProducts && rentProducts.length) {
+  //   map = rentProducts;
+  // } else if (isLoading) {
+  //   map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
+  // }
 
-  const newMap = map.filter((rentProducts) => {return(rentProducts?.users?.id === userId)});
+  // const newMap = map.filter((rentProducts) => {
+  //   return rentProducts?.users?.id === userId;
+  // });
 
   return (
-    <section className='py-8'>
+    <section className="py-8">
       {/* <div className='md:flex md:items-center md:justify-between mb-4'>
         {href ? (
           <Link
@@ -62,9 +65,9 @@ const RentReelNew = (props: rentReelNewProps) => {
       </div> */}
 
       {/* <div className='relative'> */}
-        {/* <div className='mt-6 flex items-center w-full'> */}
-          {/* <div className='w-full grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-4 md:gap-y-10 lg:gap-x-8'> */}
-          {newMap.map((rentproduct, i) => (
+      {/* <div className='mt-6 flex items-center w-full'> */}
+      {/* <div className='w-full grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-4 md:gap-y-10 lg:gap-x-8'> */}
+      {rentProducts.map((rentproduct, i) => (
         <RentListing
           key={`product-${i}`}
           rentproduct={rentproduct}
@@ -72,16 +75,16 @@ const RentReelNew = (props: rentReelNewProps) => {
           className="inline-block w-72 mx-2"
         />
       ))}
-          {/* </div> */}
-          {/* <div>{map?.map((rent) => {
+      {/* </div> */}
+      {/* <div>{map?.map((rent) => {
             return(
               <div>{JSON.stringify(rent?.users?.id)}</div>
             );
           })}</div> */}
-        {/* </div> */}
+      {/* </div> */}
       {/* </div> */}
     </section>
-  )
-}
+  );
+};
 
-export default RentReelNew
+export default RentReelNew;

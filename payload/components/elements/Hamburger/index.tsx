@@ -1,7 +1,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Chevron } from '../..'
+// import { Chevron } from '../..'
 import './index.scss'
 
 const baseClass = 'hamburger'
@@ -36,9 +36,9 @@ export const Hamburger: React.FC<{
                   <div className={`${baseClass}__line ${baseClass}__x-right`} />
                 </React.Fragment>
               )}
-              {closeIcon === 'collapse' && (
+              {/* {closeIcon === 'collapse' && (
                  <Chevron className={`${baseClass}__collapse-chevron`} direction="left" />
-              )}
+              )} */}
             </div>
           )}
         </div>

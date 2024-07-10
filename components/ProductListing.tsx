@@ -25,7 +25,7 @@ import { toast } from "sonner";
 interface ProductListingProps {
   product: any | null;
   index: number;
-  user: User;
+  user?: User;
 }
 
 const ProductListing = ({ product, index, user }: ProductListingProps) => {

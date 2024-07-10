@@ -19,7 +19,7 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
 
   const [loading, setLoading] = useState(true);
   const [errorState, setError] = useState(false);
-  const [data, setData] = useState();
+  const [data, setData] = useState<any>();
 
   useEffect(() => {
     const fetchData = async () => {

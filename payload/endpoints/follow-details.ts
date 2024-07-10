@@ -12,24 +12,30 @@ export const followDetails: PayloadHandler = async (
     const loggedInUserId = user?.id;
 
     if (!loggedInUserId) {
-      return res.status(404).json({ success: false, message: "You have to loggedIn first" });
+      return res
+        .status(404)
+        .json({ success: false, message: "You have to loggedIn first" });
     }
 
-    const loggedInUser = await payload.findByID({
+    const loggedInUser: any = await payload.findByID({
       collection: "users",
       id: loggedInUserId,
       depth: 2,
     });
 
-    const followingList = loggedInUser?.following?.map((followedUser:any) => followedUser?.user?.id) ?? [];
-    const isFollowing = (followingList?.includes(userId));
+    const followingList =
+      loggedInUser?.following?.map(
+        (followedUser: any) => followedUser?.user?.id
+      ) ?? [];
+    const isFollowing = followingList?.includes(userId);
 
-    if(isFollowing) {
-
-      const updatedFollowing = followingList?.filter((follow:any) => follow !== userId);
+    if (isFollowing) {
+      const updatedFollowing = followingList?.filter(
+        (follow: any) => follow !== userId
+      );
       const updatedFollowingArray = updatedFollowing?.map((id) => {
-        return {user:id};
-      })
+        return { user: id };
+      });
 
       const updatedFollowingUser = await payload.update({
         collection: "users",
@@ -38,19 +44,23 @@ export const followDetails: PayloadHandler = async (
         depth: 2,
       });
 
-      const userPortfolio = await payload.findByID({
+      const userPortfolio: any = await payload.findByID({
         collection: "users",
         id: userId,
         depth: 2,
       });
 
-      const followerList = userPortfolio?.followers?.map((followedUser) => (followedUser?.user as User)?.id);
-      const updatedFollower = followerList?.filter((follow:any) => follow !== loggedInUserId);
+      const followerList = userPortfolio?.followers?.map(
+        (followedUser) => (followedUser?.user as User)?.id
+      );
+      const updatedFollower = followerList?.filter(
+        (follow: any) => follow !== loggedInUserId
+      );
       const updatedFollowerArray = updatedFollower?.map((id) => {
-        return {user:id};
-      })
+        return { user: id };
+      });
 
-      const updatedFollowerUser = await payload.update({
+      const updatedFollowerUser: any = await payload.update({
         collection: "users",
         id: userId,
         data: { followers: updatedFollowerArray },
@@ -60,14 +70,14 @@ export const followDetails: PayloadHandler = async (
       const Followers = updatedFollowerUser?.followers?.length;
       const isFollowingUpdated = false;
 
-      return res.status(201).json({ success: true, Followers, isFollowingUpdated });
-
+      return res
+        .status(201)
+        .json({ success: true, Followers, isFollowingUpdated });
     } else {
-
       const updatedFollowing = [...followingList, userId];
       const updatedFollowingArray = updatedFollowing?.map((id) => {
-        return {user:id};
-      })
+        return { user: id };
+      });
 
       const updatedFollowingUser = await payload.update({
         collection: "users",
@@ -76,19 +86,22 @@ export const followDetails: PayloadHandler = async (
         depth: 2,
       });
 
-      const userPortfolio = await payload.findByID({
+      const userPortfolio: any = await payload.findByID({
         collection: "users",
         id: userId,
         depth: 2,
       });
 
-      const followerList = userPortfolio?.followers?.map((followedUser) => (followedUser?.user as User)?.id) ?? [];
+      const followerList =
+        userPortfolio?.followers?.map(
+          (followedUser) => (followedUser?.user as User)?.id
+        ) ?? [];
       const updatedFollower = [...followerList, loggedInUserId];
       const updatedFollowerArray = updatedFollower?.map((id) => {
-        return {user:id};
-      })
+        return { user: id };
+      });
 
-      const updatedFollowerUser = await payload.update({
+      const updatedFollowerUser: any = await payload.update({
         collection: "users",
         id: userId,
         data: { followers: updatedFollowerArray },
@@ -98,17 +111,16 @@ export const followDetails: PayloadHandler = async (
       const Followers = updatedFollowerUser?.followers?.length;
       const isFollowingUpdated = true;
 
-      return res.status(201).json({ success: true, Followers, isFollowingUpdated });
-
+      return res
+        .status(201)
+        .json({ success: true, Followers, isFollowingUpdated });
     }
   } catch (error) {
     console.error("[BUYCOINS_ERROR]", error);
-    return res
-      .status(500)
-      .json({
-        success: false,
-        error: true,
-        msg: `Error creating order using coins`,
-      });
+    return res.status(500).json({
+      success: false,
+      error: true,
+      msg: `Error creating order using coins`,
+    });
   }
 };

@@ -70,6 +70,7 @@ export interface User {
   productListing?: number | null;
   updatedAt: string;
   createdAt: string;
+  likes:[]
   email: string;
   resetPasswordToken?: string | null;
   resetPasswordExpiration?: string | null;
@@ -309,6 +310,7 @@ export interface ModelLab {
 export interface Blog {
   id: string;
   title: string;
+  publishDate:string;
   content: string;
   dateOnly?: string | null;
   status?: ('pending' | 'approved' | 'denied') | null;

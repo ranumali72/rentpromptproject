@@ -18,8 +18,8 @@ const FALLBACK_LIMIT = 4;
 
 const ProductReel = (props: ProductReelProps) => {
   const { title, subtitle, href, query } = props;
-  const [user, setUser] = useState("");
-  const [data, setData] = useState();
+  const [user, setUser] = useState();
+  const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
 
   //----------------- Fetching Logged in User -----------------
@@ -46,7 +46,7 @@ const ProductReel = (props: ProductReelProps) => {
     };
     fetchProducts();
   }, []);
-  const products = data?.items || [];
+  const products = data ? data?.items : [];
 
   let map: (Product | null)[] = [];
 

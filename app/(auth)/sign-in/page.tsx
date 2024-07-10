@@ -202,7 +202,7 @@ const Page = () => {
 
 export default Page;
 
-export const BottomGradient = () => {
+const BottomGradient = () => {
   return (
     <>
       <span className="group-hover/btn:opacity-100 block transition duration-500 opacity-0 absolute h-px w-full -bottom-px inset-x-0 bg-gradient-to-r from-transparent via-cyan-500 to-transparent" />

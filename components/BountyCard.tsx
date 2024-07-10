@@ -58,7 +58,7 @@ interface BountyCardProps {
   index: number;
   user: User | null;
   bountyStatus: string;
-  onDelete: (bounty:any) => void; // Callback function for deleting bounty
+  onDelete?: (bounty:any) => void; // Callback function for deleting bounty
   onEdit: any; // Callback function for edit bounty
 }
 type User = {

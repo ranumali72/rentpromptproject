@@ -15,7 +15,7 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
-} from "@/components/ui/navigation-menu"
+} from "@/components/ui/navigation-menu";
 import Link from "next/link";
 import { IconSTurnDown } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ import { Description } from "@radix-ui/react-dialog";
 
 const words = ["Better", "Strong", "Advance", "Modern"];
 
-export const Highlight = ({
+const Highlight = ({
   children,
   className,
 }: {
@@ -62,7 +62,7 @@ const components: { title: string }[] = [
   {
     title: "Prompt Eng",
   },
-]
+];
 
 const ListItem = React.forwardRef<
   React.ElementRef<"a">,
@@ -86,33 +86,36 @@ const ListItem = React.forwardRef<
         </a>
       </NavigationMenuLink>
     </li>
-  )
-})
-ListItem.displayName = "ListItem"
+  );
+});
+ListItem.displayName = "ListItem";
 
 const Courses = [
   {
     image: "/img/course3.jpg",
     title: "Basics of Deep Neural Networks",
-    Description: "Learn to create Deep Learning models in Python from two Machine Learning, Data Science experts. Code templates included.",
+    Description:
+      "Learn to create Deep Learning models in Python from two Machine Learning, Data Science experts. Code templates included.",
     status: "Beginner",
     amount: "1,999",
   },
   {
     image: "/img/course2.png",
     title: "Introduction to RAG",
-    Description: "Create your Retrieval Augmented Generation system and use your own data with a Large Language Model",
+    Description:
+      "Create your Retrieval Augmented Generation system and use your own data with a Large Language Model",
     status: "Beginner",
     amount: "2,999",
   },
   {
     image: "/img/course1.png",
     title: "Advanced Generative AI",
-    Description: "Master generative AI courses and learn to launch & deploy 5+ gen AI apps. Upskill in Gen AI, boost your career and stay ahead.",
+    Description:
+      "Master generative AI courses and learn to launch & deploy 5+ gen AI apps. Upskill in Gen AI, boost your career and stay ahead.",
     status: "Advance",
     amount: "3,999",
   },
-]
+];
 
 const CARDS = [
   {
@@ -120,7 +123,7 @@ const CARDS = [
     name: "514+ enrolled",
     designation: "Beginner",
     image: "/img/course1.png",
-    title:"Basics of",
+    title: "Basics of",
     content: (
       <p>
         <Highlight>Prompt Engg</Highlight>
@@ -132,7 +135,7 @@ const CARDS = [
     name: "214+ enrolled",
     designation: "Intermediate",
     image: "/img/course3.jpg",
-    title:"Introduction of",
+    title: "Introduction of",
     content: (
       <p>
         <Highlight> Deep Learning</Highlight>
@@ -144,7 +147,7 @@ const CARDS = [
     name: "121+ enrolled",
     designation: "Advance",
     image: "/img/ml.jpg",
-    title:"Algorithms of",
+    title: "Algorithms of",
     content: (
       <p>
         <Highlight>Machine Learning</Highlight>
@@ -153,13 +156,11 @@ const CARDS = [
   },
 ];
 
-
 const AcademyPage = () => {
   return (
     <>
       <BackgroundGradientAnimation>
         <div className="absolute  inset-0 items-center justify-center font-bold px-4 pointer-events-none text-3xl text-center md:text-4xl lg:text-7xl">
-
           <div className="h-48 pt-60 flex justify-center items-center px-4">
             <div className="sm:text-5xl lg:text-6xl mx-auto font-normal text-white dark:text-neutral-400">
               Become
@@ -180,7 +181,8 @@ const AcademyPage = () => {
                 type="text"
                 className="w-full py-2 pl-10 pr-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="Search..."
-              /></BackgroundGradient>
+              />
+            </BackgroundGradient>
           </div>
         </div>
 
@@ -191,13 +193,15 @@ const AcademyPage = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-16 pt-8">
           {CARDS.map((CARD, index) => (
-           <div key={index} className="flex justify-center">
-             <CardStack items={CARDS} />
-           </div>
-           ))}
+            <div key={index} className="flex justify-center">
+              <CardStack items={CARDS} />
+            </div>
+          ))}
         </div>
 
-        <div className="pt-20">                                   {/*           courses card section             */}
+        <div className="pt-20">
+          {" "}
+          {/*           courses card section             */}
           <div>
             <h1 className="py-4 font-bold text-xl px-4">View all Courses</h1>
           </div>
@@ -211,8 +215,7 @@ const AcademyPage = () => {
                       <ListItem
                         key={component.title}
                         title={component.title}
-                      >
-                      </ListItem>
+                      ></ListItem>
                     ))}
                   </ul>
                 </NavigationMenuContent>
@@ -225,8 +228,7 @@ const AcademyPage = () => {
                       <ListItem
                         key={component.title}
                         title={component.title}
-                      >
-                      </ListItem>
+                      ></ListItem>
                     ))}
                   </ul>
                 </NavigationMenuContent>
@@ -239,8 +241,7 @@ const AcademyPage = () => {
                       <ListItem
                         key={component.title}
                         title={component.title}
-                      >
-                      </ListItem>
+                      ></ListItem>
                     ))}
                   </ul>
                 </NavigationMenuContent>
@@ -253,20 +254,35 @@ const AcademyPage = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-8">
           {Courses.map((Course, index) => (
-            <div className="bg-indigo-900 border border-cyan-400 shadow-md shadow-indigo-600 rounded-2xl overflow-hidden hover:border-violet-500 hover:scale-[1.05] transition-all duration-200"> 
-              <img src={Course.image} alt="Topic" className="w-full h-40 pt-6 px-6 object-cover rounded-lg" />
+            <div
+              key={index}
+              className="bg-indigo-900 border border-cyan-400 shadow-md shadow-indigo-600 rounded-2xl overflow-hidden hover:border-violet-500 hover:scale-[1.05] transition-all duration-200"
+            >
+              <img
+                src={Course.image}
+                alt="Topic"
+                className="w-full h-40 pt-6 px-6 object-cover rounded-lg"
+              />
               <div className="py-2 px-6">
-                <h3 className="text-lg text-center text-cyan-400 font-semibold mb-2 underline">{Course.title}</h3>
-                <p className="text-indigo-200 text-sm mb-2">{Course.Description}</p>
+                <h3 className="text-lg text-center text-cyan-400 font-semibold mb-2 underline">
+                  {Course.title}
+                </h3>
+                <p className="text-indigo-200 text-sm mb-2">
+                  {Course.Description}
+                </p>
 
                 <div className="flex flex-wrap justify-between w-full py-2 pb-4">
                   <div className="flex items-center">
                     <BarChart size={20} />
-                    <p className="text-sm sm:text-base md:text-lg text-indigo-200  font-bold ml-2">{Course.status}</p>
+                    <p className="text-sm sm:text-base md:text-lg text-indigo-200  font-bold ml-2">
+                      {Course.status}
+                    </p>
                   </div>
                   <div className="flex items-center ">
                     <IndianRupee size={16} />
-                    <p className="text-sm sm:text-2xl md:text-lg text-indigo-200 font-bold">{Course.amount}</p>
+                    <p className="text-sm sm:text-2xl md:text-lg text-indigo-200 font-bold">
+                      {Course.amount}
+                    </p>
                   </div>
                 </div>
                 {/*
@@ -280,8 +296,6 @@ const AcademyPage = () => {
             </div>
           ))}
         </div>
-
-
       </div>
     </>
   );

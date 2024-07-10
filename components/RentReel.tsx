@@ -23,7 +23,7 @@ const RentReel: React.FC<RentReelProps> = ({
   className,
 }) => {
   const [isLoading, setIsLoading] = useState(true);
-  const [data, setData] = useState();
+  const [data, setData] = useState<any>();
   // const { data: queryResults, isLoading } = trpc.getInfiniteRapps.useInfiniteQuery(
   //   {
   //     limit: query.limit ?? FALLBACK_LIMIT,

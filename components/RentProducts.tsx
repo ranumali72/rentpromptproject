@@ -18,7 +18,7 @@ interface ProductReelProps {
 const FALLBACK_LIMIT = 4;
 
 const RentProduct = (props: ProductReelProps) => {
-  const [data, setData] = useState();
+  const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(true);
 
   const { title, subtitle, href, query } = props;
