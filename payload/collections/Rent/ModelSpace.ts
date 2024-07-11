@@ -2,9 +2,9 @@ import {
     AfterChangeHook,
     BeforeChangeHook,
   } from 'payload/dist/collections/config/types'
-  import { PRODUCT_CATEGORIES,Product_Type } from '../../constants'
+  import { PRODUCT_CATEGORIES,Product_Type } from '../../../constants'
   import { Access, CollectionConfig } from 'payload/types'
-  import {  Product, User } from '../../server/payload-types'
+  import {  Product, User } from '../../../server/payload-types'
   
   const addUser: BeforeChangeHook<Product> = async ({
     req,
@@ -25,7 +25,7 @@ import {
     })
   
     if (fullUser && typeof fullUser === 'object') {
-      const { products } = fullUser
+      const { products }:any = fullUser
   
       const allIDs = [
         ...(products?.map((product) =>

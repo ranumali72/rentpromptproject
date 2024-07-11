@@ -40,7 +40,7 @@ const Page = async ({ params }: PageProps) => {
     },
   })
 
-  const [product] = products
+  const [product]:any = products
 
   if (!product) return notFound()
 

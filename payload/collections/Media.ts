@@ -43,7 +43,8 @@ export const Media: CollectionConfig = {
     hidden: ({ user }) => user.role !== 'admin',
   },
   upload: {
-    staticURL: '/media',
+    disableLocalStorage: true,
+    staticURL:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev",
     staticDir: 'media',
     imageSizes: [
       {

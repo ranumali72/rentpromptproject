@@ -8,10 +8,11 @@ import {
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog";
   import { SlidersHorizontal } from "lucide-react";
+import { PropsWithChildren } from "react";
   
   export const ProductCollection = (
     props: PropsWithChildren<{
-      storeAndProduct: ProductAndStore[];
+      storeAndProduct: any;
       activeSellers: {
         id: number;
         name: string | null;
@@ -24,12 +25,13 @@ import {
     const selectedSellers = seller ? [...seller?.split("_")] : [];
   
     const Sidebar = (
-      <ProductSidebar
-        uniqueStoresList={props.activeSellers
-          .map((item) => item.name ?? "")
-          .filter((item) => item !== "")}
-        selectedSellers={selectedSellers}
-      />
+      <div>yo</div>
+      // <ProductSidebar
+      //   uniqueStoresList={props.activeSellers
+      //     .map((item) => item.name ?? "")
+      //     .filter((item) => item !== "")}
+      //   selectedSellers={selectedSellers}
+      // />
     );
   
     return (

@@ -30,6 +30,10 @@ import Dashboard from "./payload/components/views/Dashboard";
 import { Logo } from "./payload/components/graphics/Logo";
 import { phonepeStatus } from "./payload/endpoints/phonepe-status";
 import { Icon } from "./payload/components/graphics/Icon";
+import { s3Adapter } from "@payloadcms/plugin-cloud-storage/s3";
+import { cloudStorage } from "@payloadcms/plugin-cloud-storage";
+//import { payloadCloud } from '@payloadcms/plugin-cloud'
+
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
@@ -151,5 +155,45 @@ export default buildConfig({
     "https://checkout.razorpay.com/v1/checkout.js",
     process.env.PAYLOAD_PUBLIC_SERVER_URL || "http://localhost:3000/*",
   ].filter(Boolean),
-  
+  plugins: [
+    // stripePlugin({
+    //   stripeSecretKey: process.env.STRIPE_SECRET_KEY || '',
+    //   isTestKey: Boolean(process.env.PAYLOAD_PUBLIC_STRIPE_IS_TEST_KEY),
+    //   stripeWebhooksEndpointSecret: process.env.STRIPE_WEBHOOKS_SIGNING_SECRET,
+    //   rest: false,
+    //   webhooks: {
+    //     'product.created': productUpdated,
+    //     'product.updated': productUpdated,
+    //     'price.updated': priceUpdated,
+    //   },
+    // }),
+    // redirects({
+    //   collections: ['pages', 'products'],
+    // }),
+    // nestedDocs({
+    //   collections: ['categories'],
+    // }),
+    // seo({
+    //   collections: ['pages', 'products', 'blogs', 'bounties'],
+    //   generateTitle,
+    //   uploadsCollection: 'media',
+    // }),
+    cloudStorage({
+      collections: {
+        'media': {
+          adapter: s3Adapter({
+            config: {
+              credentials: {
+                accessKeyId: "b690c23fb1722dd4612707e7feab701d",
+                secretAccessKey: "08c471c7322f5419d29ffd1d191fc3467f693bef8c553f39bdfd2bbd048f95eb",
+              },
+              region: 'auto',
+              endpoint: "https://6f5872827cafa9e21baa89d28813a330.r2.cloudflarestorage.com",
+            },
+            bucket: "rentprompts-public-assets",
+          }),
+        },
+      }
+    }),    
+  ]
 });
