@@ -21,7 +21,7 @@ const BuyNowProducts = ({ product }: BuyNowProductsProps) => {
   // get the login user
   useEffect(() => {
     fetch(
-      "http://localhost:3000/api/users/me"
+      `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api/users/me`
     )
       .then((res) => res.json())
       .then((data) => {

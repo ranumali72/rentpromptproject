@@ -9,8 +9,8 @@ export const createPhonePePayIntent = async ({total, orderId, user}:any): Promis
     merchantTransactionId: orderId,
     merchantUserId: process.env.MUID,
     amount: total * 100,
-    redirectUrl: `http://localhost:3000/orders/${orderId}`, // configure this, it should be front end success page
-    callbackUrl: `http://localhost:3000/api/phonepe-status/${orderId}`,
+    redirectUrl: `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/orders/${orderId}`, // configure this, it should be front end success page
+    callbackUrl: `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api/phonepe-status/${orderId}`,
     redirectMode: "REDIRECT",
     mobileNumber: 9131233767, // get it from BE, if user doesnt have a number then use a default number
     paymentInstrument: {

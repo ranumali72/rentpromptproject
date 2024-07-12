@@ -96,7 +96,7 @@ export const AnimatedTooltip: React.FC<AnimatedTooltipProps> = ({
               component === "bountypage"
                 ? item.image
                 : item?.profileImage?.url
-                ?? "http://localhost:3000/media/1683886618449_w_800x800-768x1024.webp"
+                ?? "/mailly.png"
               }
             alt={item.id}
             className={`object-cover !m-0 !p-0 object-top rounded-full ${

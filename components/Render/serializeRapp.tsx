@@ -68,7 +68,7 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
               const formObject = Object.fromEntries(formData.entries());
               try {
                 const res = await axios.post(
-                  `http://localhost:3000/api/run/${id}`,
+                  `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api/run/${id}`,
                   formObject
                 );
                 setOutput(res.data);

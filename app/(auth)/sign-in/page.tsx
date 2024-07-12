@@ -25,6 +25,9 @@ import {
 import axios from "axios";
 import { useState } from "react";
 
+console.log('Env in signin server ::', process.env)
+
+
 const Page = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -52,8 +55,7 @@ const Page = () => {
     setIsLoading(true);
     try {
       const { data } = await axios.post(
-        // `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/user/signin`,
-        "http://localhost:3000/api2/user/signin",
+         `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/user/signin`,
         { email, password }
       );
       setIsLoading(false);
