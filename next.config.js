@@ -6,15 +6,16 @@ const nextConfig = {
 			{
 				protocol: "http",
 				hostname: "localhost",
-                pathname:'**',
-                port:'3000'
+		                pathname:'**',
+		                port:'3000'
 			},
-			// {
-			// 	protocol: "https",
-			// 	hostname: "digitalhippo-production.up.railway.app",
-			// },
+			{
+				protocol: "https",
+				hostname: "dev.rentprompts.com",
+			},
 		],
-	},	
-};
+},
+
+}
 
 module.exports = nextConfig
