@@ -92,15 +92,15 @@ const ImageSlider = ({ urls, price, label, onArrowClick }: ImageSliderProps) => 
         className='h-full w-full'>
         {urls.map((url, i) => (
           <SwiperSlide key={i} className='-z-10 relative h-full w-full'>
-            <img className='-z-10 h-full w-full object-cover object-center' src={url} alt='Product image'/>
-{/*             <Image
-              loader={( url) => `https://dev.rentprompts.com/${url}`}
+{/*             <img className='-z-10 h-full w-full object-cover object-center' src={url} alt='Product image'/> */}
+            <Image
+              //loader={( url) => `https://dev.rentprompts.com/${url}`}
               fill
               loading='eager'
               className='-z-10 h-full w-full object-cover object-center'
               src={url}
               alt='Product image'
-            /> */}
+            />
           </SwiperSlide>
         ))}
       </Swiper>
