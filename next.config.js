@@ -7,11 +7,12 @@ const nextConfig = {
 			        protocol: 'https',
 			        hostname: '**',
 			},
-			// {
-			// 	protocol: "https",
-			// 	hostname: "dev.rentprompts.com",
-			// },
+			{
+				protocol: "https",
+				hostname: "dev.rentprompts.com",
+			},
 		],
+		unoptimized: true,
 },
 
 }
