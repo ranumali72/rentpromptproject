@@ -37,10 +37,10 @@ import { cloudStorage } from "@payloadcms/plugin-cloud-storage";
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
-dotenv.config({
-  path: path.resolve(__dirname, "../.env.production"),
-});
-console.log("config in payload config", dotenv.config());
+// dotenv.config({
+//   path: path.resolve(__dirname, "../.env.production"),
+// });
+// console.log("config in payload config", dotenv.config());
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || "",
 
