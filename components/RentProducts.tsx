@@ -26,7 +26,7 @@ const RentProduct = (props: ProductReelProps) => {
   useEffect(() => {
     const fetchProducts = async () => {
       const { data } = await axios.get(
-        `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/products`
+        `/api2/products`
       );
       setData(data);
       setIsLoading(false);

@@ -43,7 +43,7 @@ const App = () => {
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const response = await axios.get( `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api/blogs`);
+        const response = await axios.get( `/api/blogs`);
         setBlogs(response.data.docs);
         setFilteredBlogs(response.data.docs);
         setLoading(false);

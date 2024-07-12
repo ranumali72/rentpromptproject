@@ -18,7 +18,7 @@ const PaymentStatus = ({ orderEmail, orderId, isPaid }: PaymentStatusProps) => {
     const fetchData = async () => {
       try {
         const { data } = await axios.post(
-          `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/orderStatus`,
+          `/api2/orderStatus`,
           orderId
         );
         setpaid(data?.isPaid);

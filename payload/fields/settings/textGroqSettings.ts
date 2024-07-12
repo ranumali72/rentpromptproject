@@ -6,7 +6,7 @@ import { stopSequences } from "./textSettings/stopSequences";
 
 let arr: string[] = [];
 async function name(model: string) {
-  const response = await fetch(`${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api/models/${model}`, {
+  const response = await fetch(`/api/models/${model}`, {
     method: "GET",
   });
   const res = await response.json();

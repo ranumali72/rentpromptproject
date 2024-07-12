@@ -38,7 +38,7 @@ const Page = () => {
     try {
       console.log({ email, password });
       const { data } = await axios.post(
-        `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/create`,
+        `/api2/create`,
         { email, password }
       );
       console.log("data", data);

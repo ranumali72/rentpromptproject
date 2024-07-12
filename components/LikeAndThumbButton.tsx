@@ -22,7 +22,7 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
   useEffect(() => {
     const fetchLoggedInUser = async () => {
       try {
-        const res = await fetch(`${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api/users/me`);
+        const res = await fetch(`/api/users/me`);
         const data = await res.json();
         if (!data) {
           setLoading(false);
@@ -51,7 +51,7 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
     }
 
     const result = await fetch(
-      `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api/users/likes-details/${userPortfolio?.id}`,
+      `/api/users/likes-details/${userPortfolio?.id}`,
       {
         method: "GET",
         headers: {

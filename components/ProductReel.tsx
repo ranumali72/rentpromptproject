@@ -24,7 +24,7 @@ const ProductReel = (props: ProductReelProps) => {
 
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
-    fetch(`${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api/users/me`)
+    fetch(`/api/users/me`)
       .then((res) => res.json())
       .then((data) => {
         if (!data) {
@@ -37,7 +37,7 @@ const ProductReel = (props: ProductReelProps) => {
     setIsLoading(true);
     const fetchProducts = async () => {
       const result = await axios.post(
-        `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/products`,
+        `/api2/products`,
         { query, limit: query.limit }
       );
       setData(result.data);

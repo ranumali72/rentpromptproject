@@ -43,7 +43,7 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, handle
   const [myBounties, setMyBounties] = useState<Bounty[]>([]);
   
   useEffect(() => {
-    fetch(`${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api/users/me`) 
+    fetch(`/api/users/me`) 
     .then((res) => res.json())
     .then((data) => 
       {
@@ -98,7 +98,7 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, handle
         applicants: [...bounty.applicants, { userId: user.id }],
       };
     
-      const req = await fetch(`${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`, {
+      const req = await fetch(`/api/bounties/${bounty.id}`, {
         method: "PATCH",
         credentials: "include",
         headers: {

@@ -26,7 +26,7 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
       setLoading(true);
       try {
         const { data } = await axios.post(
-          `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/verifyEmail`,
+          `/api2/verifyEmail`,
           token
         );
         setData(data);
