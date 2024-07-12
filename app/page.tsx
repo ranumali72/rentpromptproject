@@ -154,17 +154,17 @@ const Home  = async() => {
             <ProductList items={products} /> */}
           <ProductReel
             query={{ sort: "desc", limit: 4 }}
-            href="/products?sort=recent"
+            href="/explore"
             title="Brand new"
           />
           <ProductReel
             query={{ sort: "desc", limit: 4 }}
-            href="/products?sort=recent"
+            href="/explore"
             title="Trending Products"
           />
           <ProductReel
             query={{ sort: "desc", limit: 4 }}
-            href="/products?sort=recent"
+            href="/explore"
             title="Popular Products"
           />
         </div>
