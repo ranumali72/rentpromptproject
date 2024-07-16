@@ -28,7 +28,7 @@ import Loader from "@/components/Loader";
 export const metadata: Metadata = {
   // title: "Services",
   title: {
-    absolute: "Renprompt",
+    absolute: "Rentprompts",
   },
 
   description: "Home page",
@@ -107,7 +107,7 @@ const Home  = async() => {
             <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
               <div>
                 <h1 className="text-4xl font-bold tracking-tight justify text-primary sm:text-6xl">
-                  Create, Explore, Sell <br /> Rent Prompts
+                  Create, Explore, Sell & <br /> Rent Prompts
                 </h1>
                 <p className="mt-6 text-lg leading-8 text-gray-300 dark:text-gray-300">
                   Announcing our next place of renting
