@@ -102,9 +102,9 @@ export default buildConfig({
     css: path.resolve(__dirname, "./payload/style.css"),
     bundler: webpackBundler(),
     meta: {
-      titleSuffix: "- RentPrompt",
-      favicon: "/next.svg",
-      ogImage: "/next.svg",
+      titleSuffix: "- RentPrompts",
+      favicon: "/favicon.ico",
+      ogImage: "/favicon.ico",
     },
     components: {
    //  Nav:Nav, 
