@@ -1,20 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import { ProjectBox } from "./projectbox";
-import { Button } from "../button";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 interface MenuItemProps {
   user: any;
-  
 }
+
 const AllProject = ({ user }: MenuItemProps) => {
-  console.log('====================================');
-  console.log("user data ====>",user);
-  console.log('====================================');
-  const router = useRouter();
   return (
     <>
       <div className="bg-card rounded-xl px-4 py-10 my-4">

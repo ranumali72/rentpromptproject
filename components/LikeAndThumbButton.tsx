@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import { Heart, ThumbsUp } from "lucide-react";
 import { User } from "@/server/payload-types";
+import { toast } from 'sonner'
 
 interface LikeAndThumbButtonProps {
   userPortfolio: User;
@@ -16,7 +17,6 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
   const [loggedInUser, setLoggedInUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [isLike, setIsLike] = useState(false);
-  const [isThumb, setIsThumb] = useState(false);
   const [likesCount, setLikesCount] = useState(likes);
 
   useEffect(() => {
@@ -27,7 +27,6 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
         if (!data) {
           setLoading(false);
         } else {
-          console.log("LoggedInUser>>>>>>>>>", data.user);
           setLoggedInUser(data?.user);
 
           const likeUsers = userPortfolio?.likes?.map(
@@ -46,7 +45,7 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
 
   const handleLike = async () => {
     if (!loggedInUser) {
-      console.log("User is not logged in.");
+      toast.error('You are not logged in.')
       return;
     }
 

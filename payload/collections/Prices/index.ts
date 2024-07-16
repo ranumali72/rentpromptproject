@@ -4,6 +4,7 @@ import { anyone } from "../../access/anyone";
 import { admins } from "../../access/admins";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import type { CollectionConfig } from "payload/types";
+import { Double } from "mongodb";
 
 
 export const Prices: CollectionConfig = {
@@ -34,9 +35,8 @@ export const Prices: CollectionConfig = {
     },
     {
       name: 'priceInDollars',
-      type: 'number',
+      type: 'text',
       label: 'Price in Dollars',
-      // required: true,
     },
     {
       name: 'isTopUp',

@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import RentForm from "../../../../components/rent/RentForm";
 import image from "next/image";
 import { any } from "zod";
+import RentProduct from "@/components/RentProducts";
 
 interface PageProps {
   params: {
@@ -135,7 +136,7 @@ const Page = async ({ params }: PageProps) => {
             className="w-10 h-10 rounded-full mr-2"
           />
           <span className="bg-white text-indigo-600 px-2 py-1 rounded">
-            @ango0410
+            @{rapp?.user?.user_name}
           </span>
           <div className="flex flex-row items-center">
             <p className="ml-4 flex items-center">5.0</p>
@@ -145,7 +146,7 @@ const Page = async ({ params }: PageProps) => {
         </div>
         <p className="text-zinc-400 mb-4">1 hour ago</p>
         <p className="mb-4">Click an example to load it into the app</p>
-        <div className="flex overflow-x-scroll space-x-4 mb-4">
+        <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4">
           {validUrls.map((url, i) => (
             <div key={i}>
               <Image
@@ -153,7 +154,7 @@ const Page = async ({ params }: PageProps) => {
                 height="500"
                 src={url}
                 alt="Example 1"
-                className="w-36 h-36 rounded-lg"
+                className="object-cover min-w-36 h-28"
               />
             </div>
           ))}

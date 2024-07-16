@@ -4,7 +4,7 @@ import { Access, PayloadRequest } from 'payload/types';
 import { User } from '../../../../server/payload-types'
 import payload from 'payload';
 
-const isAdminOrHasAccess: any = async({ req }: { req: PayloadRequest }) => {
+const readAccess: any = async({ req }: { req: PayloadRequest }) => {
   const user = req.user as User | undefined;
   if (!user) {
     // If user is not logged in, only show approved bounties
@@ -71,4 +71,4 @@ const isAdminOrHasAccess: any = async({ req }: { req: PayloadRequest }) => {
   }
 };
 
-export default isAdminOrHasAccess;
+export default readAccess;

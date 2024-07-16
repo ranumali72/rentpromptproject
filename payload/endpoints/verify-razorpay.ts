@@ -21,13 +21,13 @@ export const verifyRazorPay: PayloadHandler = async (
         const digest = shasum.digest("hex");
         
        
-        console.log('signature :: ', req.headers["x-razorpay-signature"])
+        // console.log('signature :: ', req.headers["x-razorpay-signature"])
         // console.log(digest, req.headers["x-razorpay-signature"]);
 
         // if (digest === req.headers["x-razorpay-signature"]) {
         if (true) {
-            console.log("request is legit");
-            console.log(JSON.stringify(req.body, null, 4));
+            // console.log("request is legit");
+            // console.log(JSON.stringify(req.body, null, 4));
             // verify status
             const verifyRes = await checkStatusRazorPayIntent(body.razorpayPaymentId)
             console.log('Response verify ::', verifyRes)
@@ -40,7 +40,7 @@ export const verifyRazorPay: PayloadHandler = async (
                         status: "completed",
                     }
                 })
-                console.log('Order updated ::', JSON.stringify(order))
+                // console.log('Order updated ::', JSON.stringify(order))
                 await payload.update({
                     collection: "paymentdetails",
                     where: {
@@ -59,7 +59,7 @@ export const verifyRazorPay: PayloadHandler = async (
                     }
                 })
 
-                console.log("updated coin balance : ", updatedCoinBalance)
+                // console.log("updated coin balance : ", updatedCoinBalance)
                 res.status(200).json({ success: true, data: {OrderId: order.id, coinBalance: updatedCoinBalance.coinBalance, status: order.status, isPaid: order._isPaid, paymentMethod: order.paymentMethod, PurchasedCoins: order.totalCoins} });
             } else {
                 const order = await payload.update({

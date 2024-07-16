@@ -17,14 +17,15 @@ import { Button } from "@/components/ui/button";
 import { any } from "zod";
 import { Send } from "lucide-react";
 import Edit_bounty from "./Edit_bounty";
+import axios from "axios";
+import { Bounties } from "@/payload/collections/Bounties";
 
 interface PageProps {
   bounty: any;
   index: number;
   user: User | null;
   bountyStatus: string;
-  onDelete: (id: string) => void; 
-  handleEdit:any;
+  
 }
 
 type User = {
@@ -34,7 +35,7 @@ type User = {
   coinBalance: number;
 };
 
-const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, handleEdit }) => {
+const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
 
   //------------------------------------------getting logged in user-----------------------------------------
   const [loading, setLoading] = useState<boolean>(true);
@@ -131,7 +132,7 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, handle
 
       if (res.ok) {
         toast.success("Bounty deleted successfully");
-        window.location.reload(); 
+        window.location.href = '/bounties'; // Navigate to /bounties after successful deletion
         // onDelete(bounty); // Call the onDelete callback to update the state in the parent component
       } else {
         // console.error("error:",await res.json());
@@ -157,6 +158,82 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, handle
     })
   };
 
+  //--------------------------------------update code here ---------------------------------------------------
+  const [phone, setNumber] = useState('');
+  const [linkedin, setLinkedInId] = useState('');
+
+  // const handleSubmit = async (e:any) => {
+  //      e.preventDefault();
+  //   if (!user || !user.id) {
+  //     toast.error("Please login to apply in bounty.");
+  //     return;
+  //   }
+  //   if (isApplied) {
+  //     toast.error("Already Applied")
+  //     return;
+  //   }
+  //   try {
+  //     const payload = {
+  //       completionDate: bounty.completionDate || null,
+  //       bountyType: bounty.bountyType,
+  //       tags: bounty.tags,
+  //       // applicants: [...bounty.applicants, { userId: user.id }  , phone , linkedin],
+  //       applicants: [...bounty.applicants , phone , linkedin],
+  //     };
+  //     const req = await fetch(`http://localhost:3000/api/bounties/${bounty.id}`, {
+  //       method: "PATCH",
+  //       credentials: "include",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       body: JSON.stringify(payload),
+  //     });
+  //     if (req.ok) {
+  //       setIsApplied(true);
+  //     } else {
+  //       console.error(await req.json());
+  //     }
+  //   } catch (err) {
+  //     console.log(err);
+  //   }
+  // }
+
+  const handleSubmit = async (e:any) => {
+    e.preventDefault();
+
+  const applicantData = {
+    phone,
+    linkedin
+  };
+
+  try {
+    const response = await axios.patch(`http://localhost:3000/api/bounties/${bounty.id}`, {
+      applicant: applicantData
+    },
+    {
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Content-Type': 'application/json'
+      }
+    }
+  );
+
+    if (response.status === 200) {
+      alert('Applicant updated successfully!');
+      console.log("updated");
+    } else {
+      alert('Failed to update applicant.');
+    }
+  } 
+  catch (error) {
+    console.error('Error updating applicant:', error);
+    alert('An error occurred. Please try again.');
+  }
+};
+
+
+    
+
   return (
     <>
       {user && user.id === bounty?.user.id ? (
@@ -168,27 +245,29 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, handle
       <Edit_bounty  
         bounty={bounty}
         handleEdit={bounty} 
-        index={0} 
         user={null} 
-        bountyStatus={""} 
-        onDelete={function (id: string): void {                      
-          throw new Error("Function not implemented.");              
-        } }     
+        bountyStatus={""}    
+        // index={0} 
+        // user={null} 
+        // bountyStatus={""} 
+        // onDelete={function (id: string): void {                      
+        //   throw new Error("Function not implemented.");              
+        // } }     
        />
 
       <Dialog>
-       <DialogTrigger asChild>
+      <DialogTrigger asChild>
       <Button
           variant="outline"
           className="bg-indigo-900 px-2 hover:bg-white hover:text-indigo-900 "
-        >
+      >
         Delete
       </Button>
 
        </DialogTrigger>
         <DialogContent>
           <div>
-            <h1 className="text-center text-bold py-2">  Are you sure you want to Delete the bounty? </h1>
+            <h1 className="text-center text-bold py-2 text-lg md:text-2xl">  Are you sure want to delete bounty? </h1>
               <div className="flex justify-center">
                 <Button
                   onClick={(e) => {
@@ -224,31 +303,55 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, handle
         </DialogTrigger>
       } 
       </Button>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[425px] text-center font-bold shadow-md">
         <DialogHeader>
           <DialogTitle>Enter LinkedIn details to apply</DialogTitle>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-2 items-center gap-4">
-            <Label htmlFor="name" className="text-right">
-              Your LinkedIn account
-            </Label>
-            <Input
-              id="name"
-              defaultValue=""
-              className="col-span-3"
-              placeholder="LinkedIn account"
-            />
-          </div>
-        </div>
-      <DialogFooter>
-        <Button
+      {/*  -----------------------------------------form -------------------------------------------- */}
+      <form onSubmit={handleSubmit} className="max-w-md mx-auto p-4 rounded-lg">
+      <div className="mb-4 flex flex-wrap">
+        <label htmlFor="number" className="flex block text-white text-sm font-bold mb-2">
+          Phone Number
+        </label>
+        <input
+          type="text"
+          id="number"
+          value={phone}
+          onChange={(e) => setNumber(e.target.value)}
+          className="flex  shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+        />
+      </div>
+      <div className="mb-4 flex flex-wrap">
+        <label htmlFor="linkedInId" className=" flex block text-white text-sm font-bold mb-2">
+          LinkedIn ID
+        </label>
+        <input
+          type="text"
+          id="linkedInId"
+          value={linkedin}
+          onChange={(e) => setLinkedInId(e.target.value)}
+          className="flex shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+        />
+      </div>
+      <div className=" items-center justify-between">
+        <button
+          type="submit"
+          className="bg-indigo-500 rounded-l hover:bg-indigo-900 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+        >
+        Apply
+        </button>
+      </div>
+    </form>
+
+      {/* <DialogFooter>
+        <Button type="submit"
           onClick={registerUser}
           className=" text-bold px-2 py-1 text-sm bg-indigo-600 text-white"
         >
         {isApplied ? "Applied" : "Apply"}
         </Button>
-      </DialogFooter>
+      </DialogFooter> */}
+
     </DialogContent>
   </Dialog>
 )}

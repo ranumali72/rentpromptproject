@@ -72,19 +72,18 @@ const Page = async (args) => {
 
   const applicant = bounty.applicants as string;
 
-  //test
-  console.log("on edit on slug  page", onEdit);
-
   return (
     <>
-      <div className="container w-3/4 mx-auto justify-center">
-        <Link href="/bounties">
-          <button className="text-indigo-200 px-2 bg-indigo-700 py-2 my-4 rounded-lg shadow shadow-indigo-900">
-            <div className="flex items-center text-md font-bold">
-              <ArrowLeft />
-              <p className="">Back to All Bounties</p>
-            </div>
-          </button>
+      <div className='container border-white w-11/12 md:w-3/4 mx-auto justify-center'>
+      <Link href="/bounties">
+        <button className='text-indigo-200 px-2 bg-indigo-700 py-2 my-4 rounded-lg shadow shadow-indigo-900'>
+          <div className='flex items-center text-md font-bold'>
+            <ArrowLeft />
+            <p className=''>
+             Back to All Bounties
+            </p>
+          </div>
+        </button>
         </Link>
 
         <div className="pt-12">
@@ -99,10 +98,10 @@ const Page = async (args) => {
           <h1 className="text-4xl px-4">{bounty.title as string}</h1>
         </div>
 
-        <div className="flex justify-between items-center p-4 ">
-          <div className="flex gap-1">
-            <UserCircleIcon className="" size={30} />
-            <p className="text-xl text-gray-300 font-bold"> {userName} </p>
+        <div className="flex flex-col md:flex-row md:justify-between md:items-center p-4 space-y-6 md:space-y-0 md:space-x-4">
+        <div className='flex gap-1'>
+        <UserCircleIcon className='' size={30}/> 
+          <p className="text-xl text-gray-300 font-bold"> {userName} </p>
           </div>
           <ul>
             <li className="text-gray-300 text-lg font-bold list-disc">
@@ -127,26 +126,22 @@ const Page = async (args) => {
               })()}
             </li>
           </ul>
-          <div className="flex gap-2">
-            <button className=" bg-indigo-700 text-white px-2 py-2 hover:bg-white hover:text-indigo-900 rounded">
-              <Link
-                href={
-                  "https://discordapp.com/channels/1179720072370065428/1179724278736896050"
-                }
-              >
-                <Users size={20} />
-              </Link>
-            </button>
-            <ApplyBounty
-              bounty={bounty}
-              index={0}
-              user={null}
-              bountyStatus={""}
-              onDelete={function (id: string): void {
-                throw new Error("Function not implemented.");
-              }}
-              handleEdit={undefined}
-            />
+        <div className="flex gap-2">
+          <button className=" bg-indigo-700 text-white px-2 py-2 hover:bg-white hover:text-indigo-900 rounded">
+            <Link href={"https://discordapp.com/channels/1179720072370065428/1179724278736896050"}>
+              <Users size={20} /> 
+            </Link>
+          </button>
+          <ApplyBounty 
+            bounty={bounty} 
+            index={0} 
+            user={null} 
+            bountyStatus={''} 
+            // onDelete={function (id: string): void {
+            //   throw new Error('Function not implemented.');
+            // } } 
+            //handleEdit={undefined}           
+          />  
           </div>
         </div>
         <div className="p-4">

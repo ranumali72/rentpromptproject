@@ -18,10 +18,16 @@ const isAdminOrHasAccess: any = async({ req }: { req: PayloadRequest }) => {
   const isAdmin = user?.role?.includes('admin');
   const isDashboard = url.includes('/sell/collections/blogs');
 
-
   // Means user is in dashboard
   if(isDashboard){
     if (isAdmin) {return true}
+    else {
+      return {
+        status: {
+          equals: 'approved',
+        },
+      };
+    }
   }
   else {
     return {

@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { User } from "@/server/payload-types";
+import { toast } from 'sonner'
 
 interface FollowButtonProps {
   userId: string;
@@ -43,7 +44,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({ userId, followers, followin
 
   const handleFollow = async () => {
     if (!loggedInUser) {
-      console.log("User is not logged in.");
+      toast.error('You are not logged in.')
       return;
     }
 

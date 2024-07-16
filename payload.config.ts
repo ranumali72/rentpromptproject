@@ -18,6 +18,7 @@ import { Prices } from "./payload/collections/Prices";
 import { Orders } from "./payload/collections/Orders";
 import { PaymentDetails } from "./payload/collections/PaymentDetails";
 import { verifyRazorPay } from "./payload/endpoints/verify-razorpay";
+import  Courses  from "./payload/collections/Courses";
 // import {
 //   constructTemplate,
 //   fillTemplate,
@@ -33,6 +34,9 @@ import { Icon } from "./payload/components/graphics/Icon";
 import { s3Adapter } from "@payloadcms/plugin-cloud-storage/s3";
 import { cloudStorage } from "@payloadcms/plugin-cloud-storage";
 //import { payloadCloud } from '@payloadcms/plugin-cloud'
+import { ContactInfo } from "./payload/collections/ContactInfo";
+
+//import  Nav  from "./payload/components/Nav";
 
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
@@ -58,6 +62,8 @@ export default buildConfig({
     Purchases,
     Prices,
     PaymentDetails,
+    ContactInfo,
+    Courses,
   ],
   routes: {
     admin: "/sell",
@@ -82,9 +88,14 @@ export default buildConfig({
     },
     {
       path: "/phonepe-status/:txnId",
-      method: "get",
+      method: "post",
       handler: phonepeStatus,
     },
+    // {
+    //   path: "/verify-phonepe",
+    //   method: "post",
+    //   // handler: ,
+    // },
   ],
   admin: {
     user: "users",
@@ -96,6 +107,7 @@ export default buildConfig({
       ogImage: "/next.svg",
     },
     components: {
+   //  Nav:Nav, 
       views: {
         // Login: CustomLogin,
         Dashboard: Dashboard,
@@ -114,16 +126,46 @@ export default buildConfig({
             ...config.resolve?.alias,
             dotenv: path.resolve(__dirname, "./dotenv"),
             //dotenv: path.resolve(__dirname, './emptyModuleMock.js'),
-            [path.resolve(__dirname, "./payload/endpoints/phonepe-pay")]:
-              mockModulePath,
-            [path.resolve(__dirname, "./payload/endpoints/phonepe-status")]:
-              mockModulePath,
-            [path.resolve(__dirname, "./payload/endpoints/purchaseBounty")]:
-              mockModulePath,
-            [path.resolve(__dirname, "./payload/endpoints/purchaseProduct")]:
-              mockModulePath,
-            [path.resolve(__dirname, "./payload/endpoints/likes")]:
-              mockModulePath,
+            [path.resolve(__dirname, './payload/endpoints/phonepe-pay')]: mockModulePath,
+            [path.resolve(__dirname, './payload/endpoints/phonepe-status')]: mockModulePath,
+            [path.resolve(__dirname, './payload/endpoints/purchaseBounty')]: mockModulePath,
+            [path.resolve(__dirname, './payload/endpoints/purchaseProduct')]: mockModulePath,
+            [path.resolve(__dirname, './payload/endpoints/likes')]: mockModulePath,
+            [path.resolve(__dirname, './payload/endpoints/buy-coins')]: mockModulePath,
+            [path.resolve(__dirname, './payload/endpoints/follow-details')]: mockModulePath,
+            [path.resolve(__dirname, './payload/endpoints/likes-details')]: mockModulePath,
+            [path.resolve(__dirname, './payload/endpoints/runModel')]: mockModulePath,
+            [path.resolve(__dirname, './payload/endpoints/verify-phonepe')]: mockModulePath,
+            [path.resolve(__dirname, './payload/endpoints/verify-razorpay')]: mockModulePath,
+            [path.resolve(__dirname, './payload/hooks/auditlog')]: mockModulePath,
+            [path.resolve(__dirname, './payload/lib/phonepe')]: mockModulePath,
+            [path.resolve(__dirname, './payload/lib/razorpay')]: mockModulePath,
+            [path.resolve(__dirname, './payload/utilities/calculateOrderFins')]: mockModulePath,
+            [path.resolve(__dirname, './payload/utilities/generateChecksum')]: mockModulePath,
+            [path.resolve(__dirname, './payload/access/admins')]: mockModulePath,
+            [path.resolve(__dirname, './payload/access/adminsOrLoggedIn')]: mockModulePath,
+            [path.resolve(__dirname, './payload/access/adminsOrLoggedUser')]: mockModulePath,
+            [path.resolve(__dirname, './payload/access/anyone')]: mockModulePath,
+            [path.resolve(__dirname, './payload/access/customError')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Blogs/access/isAdminOrHasAccess')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Blogs/hooks/auditlog')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Bounties/hooks/afterDelete')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Bounties/hooks/beforeDelete')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Bounties/hooks/readAccess')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Orders/access/readAccess')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/PaymentDetails/access/readAccess')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/PaymentDetails/access/createAccess')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Prices/endpoints/securePriceData')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Products/endpoints/secureProductData')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Purchases/access/createAccess')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Purchases/access/readAccess')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Users/access/adminAndUser')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Users/endpoints/customer')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Users/endpoints/publicProfile')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Users/hooks/ensureFirstUserIsAdmin')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Users/hooks/loginAfterCreate')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Users/hooks/resolveDuplicatePurchases')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Users/checkRole')]: mockModulePath,
           },
         },
       };

@@ -24,7 +24,7 @@ export const likes = async (req: PayloadRequest, res: any) => {
         id: productId,
       });
 
-      console.log("current User:", user)
+      // console.log("current User:", user)
 
       const allLikes = product.likes ? product.likes.map((like: any) => like.id) : [];
       const hasLiked = allLikes?.includes(user.id);

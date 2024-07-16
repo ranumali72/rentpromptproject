@@ -1,4 +1,3 @@
-
 import { Bounty, User } from '@/server/payload-types';
 import { CollectionAfterDeleteHook } from 'payload/types';
 
@@ -21,7 +20,7 @@ const afterDeleteHook: CollectionAfterDeleteHook = async ({ req, doc, }) => {
     if (!bounty.user) {
       throw new Error('Bounty creator not found.');
     }
-    userId = (bounty.user as User).id; // Assuming `createdBy` holds the ID of the bounty creator
+    userId = (bounty.user as User).id; // Assuming createdBy holds the ID of the bounty creator
   }
 
   const userDoc:any = await req.payload.findByID({
@@ -29,21 +28,23 @@ const afterDeleteHook: CollectionAfterDeleteHook = async ({ req, doc, }) => {
     id: userId,
   });
 
-  console.log("userDoc:", userDoc)
+  // console.log("userDoc:", userDoc)
 
   if (!userDoc) {
     throw new Error('User not found.');
   }
 
   // Remove the bounty from the user's bounties field
-  const updateUserBounties = userDoc?.bounties?.filter((singleBounty:any) => singleBounty.id !== bounty.id);
+  const updateUserBounties = userDoc?.bounties && Array.isArray(userDoc.bounties)
+  ? userDoc.bounties.filter((singleBounty: any) => singleBounty.id !== bounty.id)
+  : [];
 
   const updatedBounties = updateUserBounties?.map((bounty:any) => bounty.id);
 
   // Add bounty's estimated coin value to the user's coinBalance
   const updatedCoinBalance = (userDoc.coinBalance || 0) + bounty.estimatedPrice;
 
-  console.log("updatedCoinBalance:", updatedCoinBalance)
+  // console.log("updatedCoinBalance:", updatedCoinBalance)
 
   // Update the user document
   await req.payload.update({
@@ -55,7 +56,7 @@ const afterDeleteHook: CollectionAfterDeleteHook = async ({ req, doc, }) => {
     },
   });
 
-  console.log(`Bounty deleted and ${bounty.estimatedPrice} added to user ${userId}'s coin balance.`);
+  //console.log(Bounty deleted and ${bounty.estimatedPrice} added to user ${userId}'s coin balance.);
 };
 
 export default afterDeleteHook;

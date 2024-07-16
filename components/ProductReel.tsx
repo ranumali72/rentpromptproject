@@ -8,10 +8,11 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 
 interface ProductReelProps {
-  title: string;
-  subtitle?: string;
-  href?: string;
-  query: TQueryValidator;
+  title: string
+  subtitle?: string
+  href?: string
+  filters?: { [key: string]: string[] };
+  query: TQueryValidator
 }
 
 const FALLBACK_LIMIT = 4;

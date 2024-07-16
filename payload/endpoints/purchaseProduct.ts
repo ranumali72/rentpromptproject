@@ -2,11 +2,11 @@
 
 import { PayloadRequest } from 'payload/types';
 import { getPayloadClient } from '../../server/get-payload';
-import { Purchase, User } from '@/server/payload-types';
+import { Purchase, User} from '../../server/payload-types';
 
 export const purchaseProduct = async (req: PayloadRequest, res: any) => {
 
-  const { payload, user } = req;
+  const {  user}: {user: User} = req;
     const userId = user?.id;
 
 
@@ -75,3 +75,9 @@ export const purchaseProduct = async (req: PayloadRequest, res: any) => {
     res.status(405).end(`Method ${req.method} Not Allowed`);
   }
 };
+
+
+
+
+
+

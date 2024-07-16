@@ -23,11 +23,8 @@ export const followDetails: PayloadHandler = async (
       depth: 2,
     });
 
-    const followingList =
-      loggedInUser?.following?.map(
-        (followedUser: any) => followedUser?.user?.id
-      ) ?? [];
-    const isFollowing = followingList?.includes(userId);
+    const followingList = (loggedInUser?.following as { user: { id: string } }[])?.map((followedUser:any) => (followedUser?.user as User)?.id) ?? [];
+    const isFollowing = (followingList?.includes(userId));
 
     if (isFollowing) {
       const updatedFollowing = followingList?.filter(
@@ -50,12 +47,8 @@ export const followDetails: PayloadHandler = async (
         depth: 2,
       });
 
-      const followerList = userPortfolio?.followers?.map(
-        (followedUser) => (followedUser?.user as User)?.id
-      );
-      const updatedFollower = followerList?.filter(
-        (follow: any) => follow !== loggedInUserId
-      );
+      const followerList = (userPortfolio?.followers as { user: { id: string } }[])?.map((followedUser) => (followedUser?.user as User)?.id) ?? [];
+      const updatedFollower = followerList?.filter((follow:any) => follow !== loggedInUserId);
       const updatedFollowerArray = updatedFollower?.map((id) => {
         return { user: id };
       });
@@ -67,7 +60,7 @@ export const followDetails: PayloadHandler = async (
         depth: 2,
       });
 
-      const Followers = updatedFollowerUser?.followers?.length;
+      const Followers = (updatedFollowerUser?.followers as string[])?.length;
       const isFollowingUpdated = false;
 
       return res
@@ -92,10 +85,7 @@ export const followDetails: PayloadHandler = async (
         depth: 2,
       });
 
-      const followerList =
-        userPortfolio?.followers?.map(
-          (followedUser) => (followedUser?.user as User)?.id
-        ) ?? [];
+      const followerList = (userPortfolio?.followers as { user: { id: string } }[])?.map((followedUser) => (followedUser?.user as User)?.id) ?? [];
       const updatedFollower = [...followerList, loggedInUserId];
       const updatedFollowerArray = updatedFollower?.map((id) => {
         return { user: id };
@@ -108,7 +98,7 @@ export const followDetails: PayloadHandler = async (
         depth: 2,
       });
 
-      const Followers = updatedFollowerUser?.followers?.length;
+      const Followers = (updatedFollowerUser?.followers as string[])?.length;
       const isFollowingUpdated = true;
 
       return res
@@ -116,11 +106,13 @@ export const followDetails: PayloadHandler = async (
         .json({ success: true, Followers, isFollowingUpdated });
     }
   } catch (error) {
-    console.error("[BUYCOINS_ERROR]", error);
-    return res.status(500).json({
-      success: false,
-      error: true,
-      msg: `Error creating order using coins`,
-    });
+    console.error("[InvalidAction]", error);
+    return res
+      .status(500)
+      .json({
+        success: false,
+        error: true,
+        msg: `Error following user`,
+      });
   }
 };

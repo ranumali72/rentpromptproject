@@ -1,7 +1,5 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { BackgroundBeams } from "@/components/ui/background-beams";
-import { Plus, ChevronDown, Pencil } from "lucide-react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { SpaceModal } from "@/components/SpaceModal";
 import {
@@ -12,10 +10,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import BountyCard from "@/components/BountyCard";
-import SearchBar from "@/components/ui/searchbar";
 import { toast } from 'sonner';
-import ApplyBounty from "@/components/ApplyBounty";
+
 
 interface Bounty {
   id: string;
@@ -56,91 +52,23 @@ type User = {
 
 interface PageProps {
   bounty: any;
-  index: number;
   user: User | null;
   bountyStatus: string;
-  onDelete: (id: string) => void; 
+  // onDelete: (id: string) => void; 
   handleEdit:any;
 }
 
-const Page: React.FC<PageProps> = ({ index,  bounty }) => {
+const Page: React.FC<PageProps> = ({ bounty }) => {
 
-  const [data, setData] = useState<Bounty[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [sortBy, setSortBy] = useState("");
-  const [bounties, setBounties] = useState<Bounty[]>([]);
-  const [bountyStatus, setBountyStatus] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
-  const [userId, setUserId] = useState("");
-  const [rupees, setRupees] = useState("");
-  const [myBounties, setMyBounties] = useState<Bounty[]>([]);
-  const [filteredBounties, setFilteredBounties] = useState<Bounty[]>([]);
-  const [bountiesToShow, setBountiesToShow] = useState(6); 
   const [currentBounty, setCurrentBounty] = useState<Bounty | null>(null);
 
   const { register, handleSubmit, setValue, reset, formState, watch } = useForm<FormData>();
 
-  const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
-    formData.user = userId;
-
-    const images = watch("images");
-    console.log("images:", images);
-    console.log("images:", formData.images.length);
-    console.log("formData:", formData);
-
-    try {
-      const userCoinBalance = user?.coinBalance ?? 0;
-      const estimatedPrice = parseFloat(formData.estimatedPrice);
-
-      if (userCoinBalance < estimatedPrice) {
-        // Show popup for recharge
-        toast.error('Insufficient balance. Please recharge your account.');
-        return;
-      }
-
-      const formDataToSend = new FormData();
-      formDataToSend.append('title', formData.title);
-      formDataToSend.append('content', formData.content);
-      formDataToSend.append('completionDate', formData.completionDate);
-      formDataToSend.append('estimatedPrice', formData.estimatedPrice);
-      formDataToSend.append('bountyType', formData.bountyType);
-      formDataToSend.append('user', formData.user);
-
-      formData.tags.forEach((tag: string) => {
-        formDataToSend.append('tags', tag);
-      });
-
-      const req = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`, {
-        method: "POST",
-        credentials: "include",
-        body: formDataToSend,
-      });
-
-      const data = await req.json();
-      console.log("data:", data);
-
-      if (data) {
-        setIsModalOpen(false);
-        toast.success('Bounty Created Successfully');
-        reset();
-        setRupees("");
-        window.location.reload(); // Reload the page after a successful operation
-      } else {
-        throw new Error('Bounty creation failed');
-      }
-    } catch (err) {
-      console.log(err);
-      toast.error('Bounty Creation Failed, Please try again');
-    }
-  };
-
   // Edit the existing bounty
   const handleEditSubmit: SubmitHandler<FormData> = async (formData, e) => {
-    formData.user = userId;
     console.log("images:", formData.images);
     console.log("formData:", formData);
 
@@ -150,7 +78,7 @@ const Page: React.FC<PageProps> = ({ index,  bounty }) => {
       formDataToSend.append('content', formData.content);
       formDataToSend.append('completionDate', formData.completionDate);
       formDataToSend.append('bountyType', formData.bountyType);
-      formDataToSend.append('user', formData.user);
+     
 
       if (formData.images && formData.images.length > 0) {
         console.log('Images:', formData.images);
@@ -174,11 +102,10 @@ const Page: React.FC<PageProps> = ({ index,  bounty }) => {
       const data = await req.json();
       console.log("daaaaata:", data);
 
-      if (data) {
+      if (data.doc === true) {
         setIsModalOpen(false);
         toast.success('Bounty Updated Successfully');
         reset();
-        setRupees("");
         window.location.reload(); // Reload the page after a successful operation
       } else {
         throw new Error('Bounty update failed');
@@ -202,15 +129,6 @@ const Page: React.FC<PageProps> = ({ index,  bounty }) => {
     setValue('tags', bounty.tags);
   };
 
-  const handleValueChange = (value: string) => {
-    setBountyStatus(value);
-    if (value === 'myBounty') {
-      setFilteredBounties(myBounties);
-      console.log("my bounties:", myBounties);
-    } else {
-      setFilteredBounties(data);
-    }
-  };
 
   const tagOptions = [
     { value: "ui/ux", label: "UI/UX" },
@@ -226,22 +144,13 @@ const Page: React.FC<PageProps> = ({ index,  bounty }) => {
     { value: "finetuning", label: "Finetuning" },
   ];
 
-  const handleInputChange = (event: any) => {
-    const value = event.target.value;
-    setRupees(value);
-  };
-
-  console.log("edit bounty page run");
-  console.log("bounty ", bounty);
-  console.log("bounty id", bounty.id);
-
   return (
   <>
       <Button
       variant="outline"
       className=" flex bg-indigo-700 px-2  hover:bg-white hover:text-indigo-900 "
       onClick={() => {
-        handleEdit(bounty.id);
+        handleEdit(bounty);
       }}  
       >Edit
       </Button>
@@ -255,7 +164,7 @@ const Page: React.FC<PageProps> = ({ index,  bounty }) => {
        >
          <div className="space-y-4 py-2 pb-4">
            <form
-            onSubmit={handleSubmit(isEditMode ? handleEditSubmit : onSubmit)}
+            onSubmit={handleSubmit(handleEditSubmit)}
             encType="multipart/form-data"
             className="space-y-1 h-[400px] overflow-auto no-scrollbar"
           >
@@ -293,15 +202,14 @@ const Page: React.FC<PageProps> = ({ index,  bounty }) => {
               <label>Bounty Estimate Coins : <sup className="text-red-500 font-bold">*</sup></label>
               <input
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
-                placeholder="Bounty amount in Coins"
+                placeholder="Can't edit the price of bounty"
                 type="number"
                 min={0}
                 required
                 {...register("estimatedPrice")}
-                onChange={handleInputChange}
                 disabled={isEditMode}
               />
-              <p className="text-sm text-green-400">Estimated price in INR : {isEditMode ? (currentBounty?.estimatedPrice) : rupees} </p>
+              <p className="text-sm text-gray-400">Can't change the bounty price </p>
             </div>
 
              <div className="py-2 col-span-12 lg:col-span-10">

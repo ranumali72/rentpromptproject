@@ -26,7 +26,7 @@ export const publicProfile: PayloadHandler = async (req: PayloadRequest, res) =>
       socialMediaLinks: user.socialMediaLinks,
       followers: user.followers,
       following: user.following,
-      generalInformation: user.generalInformation,
+      //generalInformation: user.generalInformation,
     };
 
     res.status(200).json(userDetails);

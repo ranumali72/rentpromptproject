@@ -82,6 +82,12 @@ export const purchaseBounty: any = async({ req, doc , res, operation}: { req: Pa
   } else {
     // res.setHeader('Allow', ['POST']);
     // res.status(405).end(`Method ${req.method} Not Allowed`);
-    throw new CustomError('Bounty Creation Failed', 403);
+    if(req.method === 'PATCH' && operation  === 'update'){
+      return true
+    }
+    else{
+      throw new CustomError('Bounty Creation Failed', 403);
+    }
+    
   }
 };

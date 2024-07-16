@@ -20,7 +20,7 @@ export const likesDetails: PayloadHandler = async (
       depth: 2,
     });
 
-    const likesList = userPortfolio?.likes?.map((likedUser:any) => likedUser?.user?.id) ?? [];
+    const likesList = (userPortfolio?.likes as { user: { id: string } }[])?.map((likedUser:any) => likedUser?.user?.id) ?? [];
     const isLike = (likesList?.includes(loggedInUserId));
 
     if(isLike) {
@@ -37,7 +37,7 @@ export const likesDetails: PayloadHandler = async (
         depth: 2,
       });
 
-      const likes = updatedUserPortfolio?.likes?.length;
+      const likes = (updatedUserPortfolio?.likes as string[])?.length;
       const isLikeUpdated = false;
 
       return res.status(201).json({ success: true, likes, isLikeUpdated });
@@ -56,20 +56,20 @@ export const likesDetails: PayloadHandler = async (
         depth: 2,
       }); 
 
-      const likes = updatedUserPortfolio?.likes?.length;
+      const likes = (updatedUserPortfolio?.likes as string[])?.length;
       const isLikeUpdated = true;
 
       return res.status(201).json({ success: true, likes, isLikeUpdated });
 
     }
   } catch (error) {
-    console.error("[BUYCOINS_ERROR]", error);
+    console.error("[INVALID_ERROR]", error);
     return res
       .status(500)
       .json({
         success: false,
         error: true,
-        msg: `Error creating order using coins`,
+        msg: `Error liking user`,
       });
   }
 };

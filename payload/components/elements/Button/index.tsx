@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 
 import type { Props } from "./types";
 
+import { ChevronDown , Edit , LinkIcon , PlusIcon , X  } from 'lucide-react'
+
 // import chevron from '../../icons/Chevron'
 // import edit from '../../icons/Edit'
 // import linkIcon from '../../icons/Link'
@@ -10,7 +12,8 @@ import type { Props } from "./types";
 // import swap from '../../icons/Swap'
 // import x from '../../icons/X'
 // import Tooltip from '../Tooltip'
-import "./index.scss";
+
+import './index.scss'
 
 // const icons = {
 //   chevron,

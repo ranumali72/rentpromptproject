@@ -9,6 +9,8 @@ import Link from "next/link";
 import { Skeleton } from "./skeleton";
 import { Rapp } from "@/server/payload-types";
 import RentProduct from "../RentProducts";
+import coinImage from '../../public/img/coin-png.png';
+
 
 interface RentListingProps {
   rentproduct: Rapp | null;
@@ -116,15 +118,19 @@ const RentListing = ({ rentproduct, index, className }: RentListingProps) => {
           {isDescriptionExpanded ? " Show less" : " Show more"}
         </span>
       </DrawerDescription>
-      <p className="text-xl font-bold mb-3">{rentproduct.price}</p>
+      <div className="flex flex-row rounded bg-white/30 w-fit mb-3 px-2">
+      <p className="text-xl font-bold">{rentproduct.price}</p>
+      <img src={coinImage.src} alt="Coin" style={{ width: '23px', height: '23px' }} />
+      </div>
       <div className="flex gap-2">
-      <button
+      {/* <button
       className="bg-white w-full text-indigo-600 rounded-md h-10 font-medium">
       Add to Cart
-    </button>
-        <button className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium">
-          <Link href={`/rent/${rentproduct.id}`}>Try Now</Link>
-        </button>
+    </button> */}
+          <Link
+          className="w-full"
+           href={`/rent/${rentproduct.id}`}><button className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle">
+            Try Now</button></Link>
       </div>
     </div>
     </div>

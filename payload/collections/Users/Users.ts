@@ -8,7 +8,9 @@ import { addAuditLogs } from "../../hooks/auditlog";
 import { loginAfterCreate } from "./hooks/loginAfterCreate";
 import { PrimaryActionEmailHtml } from '../../../components/emails/PrimaryActionEmail'
 import { publicProfile } from "./endpoints/publicProfile";
-// import { PrimaryActionEmailHtml } from "../../"
+import { followDetails } from "../../endpoints/follow-details";
+import { likesDetails } from "../../endpoints/likes-details";
+// import { PrimaryActionEmailHtml } from "../../" 
 
 // Access control for admin and user
 // const adminsAndUser: Access = ({ req: { user } }) => {
@@ -107,6 +109,16 @@ export const Users: CollectionConfig = {
   // },
   endpoints: [
     {
+      path: '/follow-details/:userId',
+      method: 'get',
+      handler: followDetails,
+    },
+    {
+      path: '/likes-details/:userId',
+      method: 'get',
+      handler: likesDetails,
+    },
+    {
       path: '/:teamID/customer',
       method: 'get',
       handler: customerProxy,
@@ -174,7 +186,13 @@ export const Users: CollectionConfig = {
       relationTo: 'bounties',
       hasMany: true,
     },
-
+    {
+      name: 'rapps',
+      label: 'Spaces',
+      type: 'relationship',
+      relationTo: 'rapps',
+      hasMany: true,
+    },
     {
       name: "coinBalance",
       type: "number",
@@ -300,49 +318,66 @@ export const Users: CollectionConfig = {
         },
         {
           name: "gender",
-          type: "select",
+          type: "text",
           label: "Gender",
-          options: [
-            { label: "Male", value: "male" },
-            { label: "Female", value: "female" },
-            { label: "Other", value: "other" },
-          ],
+          // options: [
+          //   { label: "Male", value: "male" },
+          //   { label: "Female", value: "female" },
+          //   { label: "Other", value: "other" },
+          // ],
         },
         {
           name: "age",
-          type: "date",
+          type: "text",
           label: "Birthdate",
-          hooks: {
-            beforeChange: [setDefaultBirthdate],
-          },
+          // hooks: {
+          //   beforeChange: [setDefaultBirthdate],
+          // },
         },
         {
           name: "profession",
           type: "text",
           label: "Profession",
         },
+        {
+          name: "workExperience",
+          type: "text",
+          label: "Work Experience",
+        },
+      ],
+    },
+    {
+      name: 'likes',
+      type: 'array',
+      fields: [
+        {
+          name: 'user',
+          type: 'relationship',
+          relationTo: 'users',
+        },
+      ],
+    },
+    {
+      name: 'following',
+      type: 'array',
+      fields: [
+        {
+          name: 'user',
+          type: 'relationship',
+          relationTo: 'users',
+        },
       ],
     },
     {
       name: "followers",
-      type: "relationship",
-      relationTo: "users",
-      hasMany: true,
-      label: "Followers",
-      admin: {
-        condition: () => false,
-      },
-      
-    },
-    {
-      name: "following",
-      type: "relationship",
-      relationTo: "users",
-      hasMany: true,
-      label: "Following",
-      admin: {
-        condition: () => false,
-      },      
+      type: "array",
+      fields: [
+        {
+          name: "user",
+          type: "relationship",
+          relationTo: "users",
+        },
+      ],
     },
     {
       name: "socialMediaLinks",
@@ -350,9 +385,9 @@ export const Users: CollectionConfig = {
       type: "group",
       fields: [
         {
-          name: "website",
+          name: "facebook",
           type: "text",
-          label: "Website",
+          label: "Facebook",
         },
         {
           name: "instagram",

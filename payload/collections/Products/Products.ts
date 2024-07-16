@@ -27,29 +27,30 @@ import { secureProductData } from './endpoints/secureProductData'
       id: req.user.id,
     })
   
-    if (fullUser && typeof fullUser === 'object') {
-      const { products } :any = fullUser
+    // if (fullUser && typeof fullUser === 'object') {
+    //   const { products } = fullUser
   
-      const allIDs = [
-        ...(products?.map((product:any) =>
-          typeof product === 'object' ? product.id : product
-        ) || []),
-      ]
+    //   const allIDs = [
+    //     ...(products?.map((product:any) =>
+        
+    //       typeof product === 'object' ? product.id : product
+    //     ) || []),
+    //   ]
   
-      const createdProductIDs = allIDs.filter(
-        (id, index) => allIDs.indexOf(id) === index
-      )
+    //   const createdProductIDs = allIDs.filter(
+    //     (id, index) => allIDs.indexOf(id) === index
+    //   )
   
-      const dataToUpdate = [...createdProductIDs, doc.id]
+    //   const dataToUpdate = [...createdProductIDs, doc.id]
   
-      await req.payload.update({
-        collection: 'users',
-        id: fullUser.id,
-        data: {
-          products: dataToUpdate,
-        },
-      })
-    }
+    //   await req.payload.update({
+    //     collection: 'users',
+    //     id: fullUser.id,
+    //     data: {
+    //       products: dataToUpdate,
+    //     },
+    //   })
+    // }
   }
   
   const isAdminOrHasAccess =
@@ -84,8 +85,8 @@ import { secureProductData } from './endpoints/secureProductData'
     slug: 'products',
     admin: {
       useAsTitle: 'name',
+      group:"Listing"
     },
-    auth: false,
     access: {
       create: () => true,
       read: isAdminOrHasAccess(),

@@ -159,17 +159,17 @@ const Page = () => {
       formDataToSend.append('bountyType', formData.bountyType);
       formDataToSend.append('user', formData.user);
 
-      // if (formData.images && formData.images.length > 0) {
-      //   // Log the formData.images to debug
-      //   console.log('Images:', formData.images);
+      if (formData.images && formData.images.length > 0) {
+        // Log the formData.images to debug
+        console.log('Images:', formData.images);
 
-      //   // Append each image to formDataToSend
-      //   for (let i = 0; i < formData.images.length; i++) {
-      //     formDataToSend.append('images', formData.images[i]);
-      //   }
-      // } else {
-      //   console.log('No images found in formData');
-      // }
+        // Append each image to formDataToSend
+        for (let i = 0; i < formData.images.length; i++) {
+          formDataToSend.append('images', formData.images[i]);
+        }
+      } else {
+        console.log('No images found in formData');
+      }
 
       formData.tags.forEach((tag: string) => {
         formDataToSend.append('tags', tag);
@@ -179,16 +179,22 @@ const Page = () => {
       const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`, {
         method: "POST",
         credentials: "include",
-        body: formDataToSend,
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+        body: JSON.stringify(formDataToSend),
+        // body: formDataToSend,
       });
 
       const data = await res.json();
       console.log("daaaaata:", data)
 
       if (res.ok) {
+        setIsModalOpen(false);
         toast.success("Bounty Created successfully");
-        window.location.reload(); 
-        // onDelete(bounty); // Call the onDelete callback to update the state in the parent component
+        reset();
+        setRupees("");
+        window.location.reload(); // Reload the page after a successful operation
       } else {
         console.error("error:",await res.json());
         toast.error(data.errors[0].message);

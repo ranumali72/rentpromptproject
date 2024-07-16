@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
 import coinImage from '../public/img/coin-png.png';
+import { useRouter } from "next/navigation";
 
 
 interface BuyNowProductsProps {
@@ -13,10 +14,17 @@ interface Product {
     id:string;
 }
 
+interface User {
+  coinBalance: number;
+  // Add other properties if needed
+}
+
 const BuyNowProducts = ({ product }: BuyNowProductsProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [user, setUser] = useState('');
+  const [user, setUser] = useState<User | null>();
+
+  const router = useRouter();
 
   // get the login user
   useEffect(() => {
@@ -36,16 +44,18 @@ const BuyNowProducts = ({ product }: BuyNowProductsProps) => {
 
   const handleBuyNow = () => {
     if (user) {
-      setIsModalOpen(true);
+      if (user.coinBalance >= product.price) {
+        setIsModalOpen(true);
+      } else {
+        toast.error("Insufficient coin balance to buy the product");
+      }
     } else {
       toast.error("Please login to Buy Product");
     }
   };
 
 
-
   const handleConfirmPurchase = async () => {
-
     try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchases/purchaseProduct`, {
           method: 'POST',
@@ -58,10 +68,21 @@ const BuyNowProducts = ({ product }: BuyNowProductsProps) => {
         });
   
         const result = await response.json();
+        
   
         if (response.ok) {
           setIsModalOpen(false);
           toast.success('Product Purchase successful!');
+          if(!router.push){
+            toast.loading('Loading...!');
+          }
+          else{
+            toast.dismiss();
+            router.push(`${process.env.NEXT_PUBLIC_SERVER_URL}/thank-you?purchaseId=${result.purchase.id}`)
+          }
+          
+          
+          
         } else {
           throw new Error(result.message);
         }

@@ -44,7 +44,8 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
   useEffect(() => {
     if (product?.likes && user?.id) {
-      setIsLike(product.likes.some((like) => like.id === user.id));
+      
+      setIsLike(product.likes.some((like:any) => like.id === user.id));
     }
 
     if (product?.likes) {
@@ -139,7 +140,11 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
           <div className="flex flex-col-2 items-start gap-4 md:gap-6 justify-between mt-1 w-full">
             <div className="w-[78%]">
-              <h3 className="font-medium text-sm md:text-lg">{product.name}</h3>
+              <h3 className="font-medium text-sm md:text-lg">
+                { product.name.length > 40 
+                  ? product.name.substring(0, 40) + "..."
+                  : product.name}
+              </h3>
             </div>
 
             <div className="w-[22%]">

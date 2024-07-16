@@ -14,44 +14,44 @@ import { Trash2 } from 'lucide-react';
 import coinImage from '../public/img/coin-png.png';
 import { Bounty } from "@/server/payload-types";
 
-const people = [
-  {
-    id: 1,
-    name: "John Doe",
-    designation: "Software Engineer",
-    image: creatorImage5,
-  },
-  {
-    id: 2,
-    name: "Robert Johnson",
-    designation: "Product Manager",
-    image: creatorImage1,
-  },
-  {
-    id: 3,
-    name: "Jane Smith",
-    designation: "Data Scientist",
-    image: creatorImage2,
-  },
-  {
-    id: 4,
-    name: "Emily Davis",
-    designation: "UX Designer",
-    image: creatorImage3,
-  },
-  {
-    id: 5,
-    name: "Tyler Durden",
-    designation: "Soap Developer",
-    image: creatorImage4,
-  },
-  {
-    id: 6,
-    name: "Dora",
-    designation: "The Explorer",
-    image: userImage,
-  },
-];
+// const people = [
+//   {
+//     id: 1,
+//     name: "John Doe",
+//     designation: "Software Engineer",
+//     image: creatorImage5,
+//   },
+//   {
+//     id: 2,
+//     name: "Robert Johnson",
+//     designation: "Product Manager",
+//     image: creatorImage1,
+//   },
+//   {
+//     id: 3,
+//     name: "Jane Smith",
+//     designation: "Data Scientist",
+//     image: creatorImage2,
+//   },
+//   {
+//     id: 4,
+//     name: "Emily Davis",
+//     designation: "UX Designer",
+//     image: creatorImage3,
+//   },
+//   {
+//     id: 5,
+//     name: "Tyler Durden",
+//     designation: "Soap Developer",
+//     image: creatorImage4,
+//   },
+//   {
+//     id: 6,
+//     name: "Dora",
+//     designation: "The Explorer",
+//     image: userImage,
+//   },
+// ];
 
 interface BountyCardProps {
   bounty: any;
@@ -143,7 +143,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
   }
 
 //test
-console.log("on edit on bounty card page" , onEdit);
+// console.log("on edit on bounty card page" , onEdit);
 
   return (
     <div>
@@ -192,8 +192,8 @@ console.log("on edit on bounty card page" , onEdit);
                     isApplied ? "Applied" : "Apply"
                   }
                 </button> */}
-                <div className="flex gap-2 items-center">
-                  <Pencil onClick={(e) => {
+                <div className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
+                  {/* <Pencil onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
                     onEdit(bounty);
@@ -206,7 +206,10 @@ console.log("on edit on bounty card page" , onEdit);
                     e.stopPropagation();
                     deleteBounty(bounty);
                   }}
-                  className="p-[6px] bg-indigo-900 text-white rounded-full hover:bg-indigo-800 cursor-pointer"/>
+                  className="p-[6px] bg-indigo-900 text-white rounded-full hover:bg-indigo-800 cursor-pointer"/> */}
+                  {
+                    bounty.status
+                  }
                 </div>
               </div>
             </div>
@@ -220,7 +223,7 @@ console.log("on edit on bounty card page" , onEdit);
                 }`}</h3>
             </div>
 
-            <div className="flex justify-between sm:items-center flex-col sm:flex-row gap-3 -mt-1 md:-mt-2 lg:-mt-3">
+            <div className="flex justify-between sm:items-center flex-col sm:flex-row gap-3 -mt-1 md:mt-2">
               <p className="text-sm text-gray-300">
                 {`${
                   bounty.content.length > 100
@@ -229,8 +232,13 @@ console.log("on edit on bounty card page" , onEdit);
                 }`}
               </p>
               <div className="font-bold">
-                <div className="flex flex-row items-center justify-end w-full pr-4">
-                  <AnimatedTooltip items={people} component={'bountypage'} />
+                <div className="flex flex-row items-center justify-end ml-4-4">
+                  {/* <AnimatedTooltip items={people} component={'bountypage'} /> */}
+                  {
+                    bounty.applicants.length > 0 
+                    ? (<div>{bounty.applicants.length} applicants</div>)
+                    : (<div> No applicants</div>)
+                  }
                 </div>
           
               </div>
@@ -279,7 +287,7 @@ console.log("on edit on bounty card page" , onEdit);
                 <button onClick={registerUser}
                 className=" bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
                   {
-                    isApplied ? "Applied" : "Apply"
+                    bounty.status
                   }
                 </button>
               </div>
@@ -294,7 +302,7 @@ console.log("on edit on bounty card page" , onEdit);
                 }`}</h3>
             </div>
   
-            <div className="flex justify-between sm:items-center flex-col sm:flex-row gap-3 -mt-1 md:-mt-2 lg:-mt-3">
+            <div className="flex justify-between sm:items-center flex-col sm:flex-row gap-3 -mt-1 md:mt-2">
               <p className="text-sm text-gray-300">
                 {`${
                   bounty.content.length > 100
@@ -303,8 +311,13 @@ console.log("on edit on bounty card page" , onEdit);
                 }`}
               </p>
               <div className="font-bold">
-                <div className="flex flex-row items-center justify-end w-full pr-4">
-                  <AnimatedTooltip items={people} component={'bountypage'} />
+                <div className="flex flex-row items-center justify-end  ml-4">
+                  {/* <AnimatedTooltip items={people} component={'bountypage'} /> */}
+                  {
+                    bounty.applicants.length > 0 
+                    ? (<div>{bounty.applicants.length} applicants</div>)
+                    : (<div>No applicants</div>)
+                  }
                 </div>
               </div>
           </div>
@@ -319,4 +332,5 @@ console.log("on edit on bounty card page" , onEdit);
 };
 
 export default BountyCard;
+
 

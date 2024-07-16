@@ -19,6 +19,7 @@ export const Blogs: CollectionConfig = {
   slug: "blogs",
   admin: {
     useAsTitle: "title",
+    group:"Community",
     defaultColumns: ["title", "status"],
     livePreview: {
       url: ({ data, documentInfo }) => {

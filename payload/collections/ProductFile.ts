@@ -37,19 +37,19 @@ const yourOwnAndPurchased: Access = async ({ req }) => {
     },
   })
 
-  const purchasedProductFileIds:any = orders
-    .map((order:any) => {
-      return order.products?.map((product: any) => {
-        if (typeof product === 'string')
-          return req.payload.logger.error(
-            'Search depth not sufficient to find purchased file IDs'
-          )
+  const purchasedProductFileIds = orders
+    // .map((order) => {
+    //   return order.products?.map((product) => {
+    //     if (typeof product === 'string')
+    //       return req.payload.logger.error(
+    //         'Search depth not sufficient to find purchased file IDs'
+    //       )
 
-        return typeof product.product_files === 'string'
-          ? product.product_files
-          : product.product_files.id
-      })
-    })
+    //     return typeof product.product_files === 'string'
+    //       ? product.product_files
+    //       : product.product_files.id
+    //   })
+    // })
     .filter(Boolean)
     .flat()
 

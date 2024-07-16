@@ -8,11 +8,8 @@ import { User } from '../../../server/payload-types'
 import { anyone } from "../../access/anyone";
 import beforeDeleteHook from "./hooks/beforeDelete";
 import afterDeleteHook from "./hooks/afterDelete";
-import isAdminOrHasAccess from "./hooks/isAdminOrHasAccess";
+import readAccess from "./hooks/readAccess";
 import { purchaseBounty } from "../../endpoints/purchaseBounty";
-
-
-
 
 const isAdminOrUserAccess =
     (): Access =>
@@ -49,10 +46,11 @@ export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
     useAsTitle: "title",
+    group:"Community",
     defaultColumns: ["title", "status"],
   },
   access: {
-    read: isAdminOrHasAccess,
+    read: readAccess,
     create: adminsOrLoggedIn,
     update: isAdminOrUserAccess(),
     delete: isAdminOrUserAccess(),
@@ -187,7 +185,18 @@ export const Bounties: CollectionConfig = {
         {
           name: "userId",
           label: "User IDs",
-          type: "text"
+          type: "relationship",
+          relationTo: 'users'
+        },
+        {
+          name: "linkedin",
+          label: "Linkedin ID",
+          type: "text",
+        },
+          {
+            name: "phone",
+            label: "Phone Number",
+            type: "number",
         },
       ],
     },

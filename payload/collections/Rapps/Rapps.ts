@@ -14,6 +14,7 @@ export const Rapps: CollectionConfig = {
   },
   admin: {
     useAsTitle: "name",
+    group:"Listing",
     livePreview: {
       url: ({ data, documentInfo }) => {
         return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/livepreview/${documentInfo.slug}?id=${data.id}`;
@@ -87,5 +88,11 @@ export const Rapps: CollectionConfig = {
     // textGroqSettings,
     textReplicateSettings,
     imageReplicateSettings,
+    {
+      name: "users",
+      type: "relationship",
+      relationTo: "users",
+      required: true
+    },
   ],
 };

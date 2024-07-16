@@ -1,39 +1,25 @@
 import { CollectionConfig } from 'payload/types'
-// import { admins } from '../../access/admins'
-// import { adminsOrLoggedIn } from '../../access/adminsOrLoggedIn'
-// import { adminsOrOrderedBy } from './access/adminsOrOrderedBy'
-// import { clearUserCart } from './hooks/clearUserCart'
-// import { populateOrderedBy } from './hooks/populateOrderedBy'
-// import { updateUserPurchases } from './hooks/updateUserPurchases'
-// import { LinkToPaymentIntent } from './ui/LinkToPaymentIntent'
-// import { addAuditLogs } from '../../hooks/auditlog'
-// import { checkout } from '../../endpoints/checkout'
 import { buyCoins } from '../../endpoints/buy-coins'
-// import { LinkToRazorPayIntent } from './ui/LinkToRazorPayIntent'
+import { admins } from '../../access/admins'
+import readAccess from './access/readAccess'
+
 
 export const Orders: CollectionConfig = {
   slug: 'orders',
   admin: {
     useAsTitle: 'Your Orders',
+    group:"User",
     description:
       'A summary of all your orders on RentPrompts.',
   },
   access: {
-    read: () => true,
-    update: () => true,
-    create: () => true,
-    delete: () => true,
+    read: readAccess,
+    update: admins,
+    create: admins,
+    delete: admins,
   },
-//   hooks: {
-//     beforeChange: [addAuditLogs],
-//     afterChange: [updateUserPurchases, clearUserCart],
-//   },
+
   endpoints: [
-    // {
-    //   path: '/checkout',
-    //   method: 'get',
-    //   handler: checkout,
-    // },
     {
       path: '/buy-coins',
       method: 'post',
@@ -153,8 +139,8 @@ export const Orders: CollectionConfig = {
       access: {
         // read: admins,
         read: () => true,
-        create: () => false,
-        update: () => false,
+        create: admins,
+        update: admins,
       },
       admin: {
         hidden: true,

@@ -13,7 +13,7 @@ import Script from 'next/script';
 import { toast } from 'sonner'
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
-import coinImage from '../../public/img/coin-png.png';
+import coinImage from '../../public/img/coin-png.png'
 
 
 import {
@@ -23,6 +23,7 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 import { redirect } from "next/dist/server/api-utils";
+import { useRouter } from "next/navigation";
 
 // Define TypeScript interfaces for Plan and TopUp
 interface Plan {
@@ -58,6 +59,7 @@ const Pricing: React.FC = () => {
   const [topUp, setTopUp] = useState<TopUp[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [response, setResponse] = useState<Response>();
+  const router = useRouter();
 
   // ------------------- Fetching the plans and top-up details --------------
   useEffect(() => {
@@ -122,7 +124,7 @@ const Pricing: React.FC = () => {
       if (body.success) {
         const { id, receipt, amount, currency, status } = body.data;
         const options = {
-          key: process.env.RAZORPAY_KEY || 'rzp_test_1RMP8s6Ky24n7i', // Enter the Key ID generated from the Dashboard
+          key: process.env.RAZORPAY_KEY || 'rzp_test_1RMP8s6Ky24n7i', // need to remove hardcoded keys
           amount: new String(amount),
           currency: currency ? currency : "INR",
           name: "CREX RentPrompts Pvt. Ltd.",
@@ -158,12 +160,11 @@ const Pricing: React.FC = () => {
             const body = await result.json();
             console.log("final response: ",body);
 
-            toast.dismiss();
+            
             
             if (body.data.status === "completed" && body.data.isPaid === true) {
-              
-              setResponse(body.data);
-              setIsModalOpen(true);
+              toast.dismiss();
+              return router.push(`${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`)
 
             }
             if(body.data.status === "pending"){
@@ -226,8 +227,7 @@ const Pricing: React.FC = () => {
     if(body.success){
       const {OrderId, Url} = body.data;
 
-      // return redirect(Url) // redirect to this url
-      return window.location.assign(Url)
+      return router.push(Url);// redirect to phonepe modal
     }
   };
 
@@ -237,8 +237,8 @@ const Pricing: React.FC = () => {
         <h2 className="text-5xl font-bold text-center my-12">Pricing</h2>
       </div>
 
-      <Tabs defaultValue="account" className="w-full ">
-        <TabsList className="grid w-[50%] mx-auto grid-cols-2 bg-indigo-500 text-white">
+      <Tabs defaultValue="account" className="w-11/12 mx-auto md:w-full">
+        <TabsList className="grid w-full md:w-[50%] mx-auto grid-cols-2 bg-indigo-500 text-white">
           <TabsTrigger value="account" className="font-bold">Plans</TabsTrigger>
           <TabsTrigger value="password">Top-ups (Rupees)</TabsTrigger>
         </TabsList>
@@ -260,7 +260,7 @@ const Pricing: React.FC = () => {
 
         {/* // ---------------------- Top-up details ----------------- */}
         <TabsContent value="password">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-[80%] mx-auto my-12 border-white">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-11/12 md:w-[80%] mx-auto my-12 border-white">
             {topUp.map((topUp, index) => (
               <div className="flex flex-col p-3 gap-2 px-4 rounded-lg bg-white text-black" key={index}>
                 <div className="flex justify-between items-center">
@@ -295,33 +295,6 @@ const Pricing: React.FC = () => {
           </div>
         </TabsContent>
       </Tabs>
-
-
-      {/* --------------------- Modal After payment is Successfull ----------------------- */}
-
-      <SpaceModal
-        title="Payment is Successful"
-        description="Thank You"
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-      >
-        <div className="space-y-3 py-2 pb-2">
-          <p>Payment of ₹{response?.PurchasedCoins} to Rent Prompts Successful</p>
-          <p>Order Id : {response?.OrderId}</p>
-          <p>Payment Status : {response?.status}</p>
-          <p>Payment Method : {response?.paymentMethod}</p>
-          <div className="pt-6 space-x-2 flex items-center justify-between">
-            <p>COIN BALANCE : {response?.coinBalance} 
-            </p>
-              <Button
-                variant="outline"
-                onClick={() => setIsModalOpen(false)}
-              >
-                Close
-              </Button>
-            </div>
-        </div>
-      </SpaceModal>
     </>
   );
 };
@@ -377,7 +350,7 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
           transformStyle: "preserve-3d",
           transform,
         }}
-        className="relative h-[470px] w-96 rounded-xl bg-gradient-to-br from-indigo-300 to-violet-300"
+        className="relative h-[520px] md:h-[490px] w-80 md:w-96 rounded-xl bg-gradient-to-br from-indigo-300 to-violet-300"
       >
         <div
           style={{
@@ -392,7 +365,7 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
             }}
             className="relative"
           >
-            <p className="text-2xl font-bold mb-4">{plan.packageName}</p>
+            <p className="text-2xl font-bold mb-3">{plan.packageName}</p>
             <div className="flex justify-between items-center">
               <h2 className="text-gray-700">
                 <span className="text-5xl font-extrabold text-black">₹{plan.numberOfCoins}</span> ${plan.priceInDollars}
@@ -403,7 +376,11 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
                 </div>
               )}
             </div>
-            <div className="mt-10">
+            <div className="flex gap-1 items-center">
+              <p>Get {Math.round(plan.numberOfCoins + (plan.numberOfCoins * plan.discount)/100)}</p>
+              <img src={coinImage.src} alt="Coin" style={{ width: '20px', height: '20px' }} />
+            </div>
+            <div className="mt-4 md:mt-8">
               <div className="flex flex-col gap-1">
                 {plan.benefits
                   .split('",')
@@ -418,7 +395,7 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
             <button
               onClick={() => 
                 {
-                  user ? (displayRazorpay({ totalCoins: plan.numberOfCoins, pricePackageId: plan.id }))
+                  user ? (displayRazorpay({ pricePackageId: plan.id }))
                   : toast.error("Please login to make a payment")
                 }
               }
@@ -429,7 +406,7 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
             <button
               onClick={() => 
                 {
-                  user ? (handlePhonePe({ totalCoins: plan.numberOfCoins, pricePackageId: plan.id }))
+                  user ? (handlePhonePe({ pricePackageId: plan.id }))
                   : toast.error("Please login to make a payment")
                 }
               }

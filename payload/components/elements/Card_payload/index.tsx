@@ -2,12 +2,12 @@ import React from 'react'
 
 import type { Props } from './types'
 
-import Button from '../Button'
+//import Button from '../Button'
 import './index.scss'
 
 const baseClass = 'card'
 
-const Card: React.FC<Props> = (props) => {
+const Card_payload: React.FC<Props> = (props) => {
   const { id, actions, buttonAriaLabel, onClick, title, titleAs } = props
 
   const classes = [baseClass, id, onClick && `${baseClass}--has-onclick`].filter(Boolean).join(' ')
@@ -19,9 +19,9 @@ const Card: React.FC<Props> = (props) => {
       <Tag className={`${baseClass}__title`}>{title}</Tag>
       {actions && <div className={`${baseClass}__actions`}>{actions}</div>}
       {onClick && (
-        <Button
-          aria-label={buttonAriaLabel}
-          buttonStyle="none"
+        <button
+          // aria-label={buttonAriaLabel}
+          // buttonStyle="none"
           className={`${baseClass}__click`}
           onClick={onClick}
         />
@@ -30,4 +30,4 @@ const Card: React.FC<Props> = (props) => {
   )
 }
 
-export default Card
+export default Card_payload

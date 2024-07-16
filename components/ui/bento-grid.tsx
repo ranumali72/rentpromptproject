@@ -27,8 +27,8 @@ export const BentoGridItem = ({
   icon,
 }: {
   className?: string;
-  title?: string | React.ReactNode;
-  description?: string | React.ReactNode;
+  title?: string;
+  description?: String;
   header?: React.ReactNode;
   icon?: React.ReactNode;
 }) => {
@@ -44,10 +44,10 @@ export const BentoGridItem = ({
       <div className="text-white group-hover/bento:translate-x-2 transition duration-200">
         {icon}
         <div className="font-sans font-bold mb-2 mt-2">
-          {title}
+        {title?.substring(0, 30) + "..."}
         </div>
         <div className="font-sans font-normal text-xs ">
-          {description}
+        {description?.substring(0, 100) + "..."} 
         </div>
 
       </div>

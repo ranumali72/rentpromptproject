@@ -1,82 +1,240 @@
-"use client";
-import React from "react";
-import { Label } from "../ui/label";
 
-import { GithubIcon } from "lucide-react";
+"use client";
+import React, { useState } from "react";
+import { Label } from "../ui/label";
 import { cn } from "@/lib/utils";
 import { Input } from "./servicesinput";
+import { toast } from "sonner";
 
-export function GetInTouch() {
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    console.log("Form submitted");
-  };
-  return (
-    <div className="w-full mx-auto rounded-none md:rounded-2xl p-4 md:p-8">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-3xl text-center">
-        Write to us
-      </h1>
-      <form className="my-8" onSubmit={handleSubmit}>
-        <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2 mb-4">
-          <LabelInputContainer>
-            <Label htmlFor="firstname">User Name</Label>
-            <Input
-              id="firstname"
-              className="bg-transparent placeholder:text-slate-400 focus:text-slate-400"
-              placeholder="Enter you name"
-              type="text"
-            />
-          </LabelInputContainer>
-          <LabelInputContainer>
-            <Label htmlFor="phone-number">Phone</Label>
-            <Input
-              id="phone-number"
-              className="bg-transparent placeholder:text-slate-400 focus:text-slate-400"
-              placeholder="Enter your number"
-              type="text"
-            />
-          </LabelInputContainer>
-        </div>
-        <LabelInputContainer className="mb-4">
-          <Label htmlFor="email">Email Address</Label>
-          <Input
-            id="email"
-            className="bg-transparent placeholder:text-slate-400 focus:text-slate-400"
-            placeholder="Enter your Email"
-            type="email"
-          />
-        </LabelInputContainer>
-        <LabelInputContainer className="mb-4">
-          <Label htmlFor="org-name">Organization Name</Label>
-          <Input
-            id="org-name"
-            className="bg-transparent placeholder:text-slate-400 focus:text-slate-400"
-            placeholder="Organization name"
-            type="text"
-          />
-        </LabelInputContainer>
-        <LabelInputContainer className="mb-4">
-          <Label htmlFor="org-name">Your Queries</Label>
-          <textarea
-            name="comment"
-            placeholder="Enter your comment here"
-            className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background text-slate-400 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400e focus:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-          ></textarea>
-        </LabelInputContainer>
-
-        <button
-          className="bg-background relative group/btn from-black dark:from-zinc-900 dark:to-zinc-900 to-neutral-600 block dark:bg-zinc-800 w-full text-white rounded-md h-10 font-medium shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_var(--zinc-800)_inset,0px_-1px_0px_0px_var(--zinc-800)_inset]"
-          type="submit"
-        >
-          Send &rarr;
-          <BottomGradient />
-        </button>
-      </form>
-    </div>
-  );
+interface FormData {
+  username: string;
+  phoneNumber: string;
+  email: string;
+  organizationName: string;
+  query: string;
 }
 
-const BottomGradient = () => {
+export function GetInTouch() {
+  const [formData, setFormData] = useState<FormData>({
+    username: "",
+    phoneNumber: "",
+    email: "",
+    organizationName: "",
+    query: "",
+  });
+  const [formSubmitted, setFormSubmitted] = useState(false);
+  const [errors, setErrors] = useState<Partial<FormData>>({});
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prevData) => ({
+      ...prevData,
+      [name]: value,
+    }));
+
+    // Clear error when the user starts typing
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      [name]: "",
+    }));
+  };
+
+  const validateForm = () => {
+    const newErrors: Partial<FormData> = {};
+
+    if (!formData.username) newErrors.username = "Username is required";
+    if (!formData.phoneNumber) {
+      newErrors.phoneNumber = "Phone number is required";
+    } else if (!/^\d+$/.test(formData.phoneNumber)) {
+      newErrors.phoneNumber = "Please enter a valid phone number";
+    }
+    if (!formData.email) newErrors.email = "Email is required";
+    if (!formData.organizationName)
+      newErrors.organizationName = "Organization name is required";
+    if (!formData.query) newErrors.query = "Query is required";
+
+    setErrors(newErrors);
+
+    // Return true if no errors
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!validateForm()) {
+      return;
+    }
+    const formDataToSend = {
+      userName: formData.username,
+      phoneNumber: formData.phoneNumber,
+      email: formData.email,
+      organizationName: formData.organizationName,
+      query: formData.query,
+    };
+    console.log("Sending data:", formDataToSend);
+    setIsLoading(true);
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/contactInfo`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json", // Ensure this matches the format of your body
+          },
+          body: JSON.stringify(formDataToSend), // Send the form data as a JSON string
+        }
+      );
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        const errorText = data.errors?.[0]?.message || "Unknown error";
+        console.error("Error response text:", errorText);
+        toast.error(errorText);
+        setErrors((prevErrors) => ({
+          ...prevErrors,
+          email: data.errors?.find((error: any) => error.field === "email")
+            ? "Email must be unique"
+            : prevErrors.email,
+        }));
+        throw new Error(`HTTP error! status: ${res.status}`);
+      } else {
+        toast.success("Form submitted successfully");
+        setFormSubmitted(true);
+      }
+
+      console.log("Response data:", data);
+      console.log("Form submitted", formData);
+    } catch (error) {
+      console.error("There was a problem with the fetch operation:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <>
+      {formSubmitted ? (
+        <p className="flex justify-center items-center h-full">
+          Thank you for contacting us, Our team will get back to you soon.
+        </p>
+      ) : (
+        <>
+          <div className="w-full mx-auto rounded-none md:rounded-2xl p-4 md:p-8">
+            <h1 className="text-3xl font-bold tracking-tight sm:text-3xl text-center">
+              Write to us
+            </h1>
+            <form className="my-8" onSubmit={handleSubmit}>
+              <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2 mb-4">
+                <LabelInputContainer>
+                  <Label htmlFor="username">User Name</Label>
+                  <Input
+                    id="username"
+                    name="username"
+                    className="bg-transparent placeholder:text-slate-400 focus:text-slate-400"
+                    placeholder="Enter your name"
+                    type="text"
+                    value={formData.username}
+                    onChange={handleChange}
+                  />
+                  {errors.username && (
+                    <p className="text-red-600 text-sm">{errors.username}</p>
+                  )}
+                </LabelInputContainer>
+                <LabelInputContainer>
+                  <Label htmlFor="phoneNumber">Phone</Label>
+                  <Input
+                    id="phoneNumber"
+                    name="phoneNumber"
+                    className="bg-transparent placeholder:text-slate-400 focus:text-slate-400"
+                    placeholder="Enter your number"
+                    type="text"
+                    value={formData.phoneNumber}
+                    onChange={handleChange}
+                  />
+                  {errors.phoneNumber && (
+                    <p className="text-red-600 text-sm">{errors.phoneNumber}</p>
+                  )}
+                </LabelInputContainer>
+              </div>
+              <LabelInputContainer className="mb-4">
+                <Label htmlFor="email">Email Address</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  className="bg-transparent placeholder:text-slate-400 focus:text-slate-400"
+                  placeholder="Enter your Email"
+                  type="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                />
+                {errors.email && (
+                  <p className="text-red-600 text-sm">{errors.email}</p>
+                )}
+              </LabelInputContainer>
+              <LabelInputContainer className="mb-4">
+                <Label htmlFor="organizationName">Organization Name</Label>
+                <Input
+                  id="organizationName"
+                  name="organizationName"
+                  className="bg-transparent placeholder:text-slate-400 focus:text-slate-400"
+                  placeholder="Organization name"
+                  type="text"
+                  value={formData.organizationName}
+                  onChange={handleChange}
+                />
+                {errors.organizationName && (
+                  <p className="text-red-600 text-sm">
+                    {errors.organizationName}
+                  </p>
+                )}
+              </LabelInputContainer>
+              <LabelInputContainer className="mb-4">
+                <Label htmlFor="queries">Your Queries</Label>
+                <textarea
+                  id="query"
+                  name="query"
+                  placeholder="Enter your comment here"
+                  className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background text-slate-400 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  value={formData.query}
+                  onChange={handleChange}
+                ></textarea>
+                {errors.query && (
+                  <p className="text-red-600 text-sm">{errors.query}</p>
+                )}
+              </LabelInputContainer>
+
+              <button
+                className="bg-background relative group/btn from-black dark:from-zinc-900 dark:to-zinc-900 to-neutral-600 block dark:bg-zinc-800 w-full text-white rounded-md h-10 font-medium shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_var(--zinc-800)_inset,0px_-1px_0px_0px_var(--zinc-800)_inset]"
+                type="submit"
+              >
+                {isLoading ? (
+                  <Loader />
+                ) : (
+                  <>
+                    Send &rarr;
+                    <BottomGradient />
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+const Loader: React.FC = () => {
+  return (
+    <div className="flex justify-center">
+      <div className="loader">Loading</div>
+    </div>
+  );
+};
+const BottomGradient: React.FC = () => {
   return (
     <>
       <span className="group-hover/btn:opacity-100 block transition duration-500 opacity-0 absolute h-px w-full -bottom-px inset-x-0 bg-gradient-to-r from-transparent via-cyan-500 to-transparent" />
@@ -85,13 +243,10 @@ const BottomGradient = () => {
   );
 };
 
-const LabelInputContainer = ({
-  children,
-  className,
-}: {
+const LabelInputContainer: React.FC<{
   children: React.ReactNode;
   className?: string;
-}) => {
+}> = ({ children, className }) => {
   return (
     <div className={cn("flex flex-col space-y-2 w-full", className)}>
       {children}

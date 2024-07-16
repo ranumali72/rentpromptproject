@@ -11,46 +11,6 @@ interface CommunityMembersProps {
   sortedUsers: User[];
 }
 
-
-// const people = [
-//   {
-//     id: 1,
-//     name: "John Doe",
-//     designation: "Software Engineer",
-//     image: "/img/1.png",
-//   },
-//   {
-//     id: 2,
-//     name: "Robert Johnson",
-//     designation: "Product Manager",
-//     image: "/img/2.png",
-//   },
-//   {
-//     id: 3,
-//     name: "Jane Smith",
-//     designation: "Data Scientist",
-//     image: "/img/3.png",
-//   },
-//   {
-//     id: 4,
-//     name: "Emily Davis",
-//     designation: "UX Designer",
-//     image: "/img/4.png",
-//   },
-//   {
-//     id: 5,
-//     name: "Tyler Durden",
-//     designation: "Soap Developer",
-//     image: "/img/5.png",
-//   },
-//   {
-//     id: 6,
-//     name: "Dora",
-//     designation: "The Explorer",
-//     image: "/img/1.png",
-//   },
-// ];
-
 const CommunityMembers = ({sortedUsers} : CommunityMembersProps) => {
   return (
     <div className="relative">

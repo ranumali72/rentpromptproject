@@ -94,10 +94,9 @@ const Footer = () => {
             Legal
           </p>
           <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary items-center justify-center">
-            <Link className="hover:text-indigo-500 text-center" href="#"> Privacy Policy </Link>
-            <Link className="hover:text-indigo-500 text-center" href="#"> Terms &amp; Conditions </Link>
-            {/* <Link className="hover:text-indigo-500 text-center" href="#"> Returns Policy </Link> */}
-            <Link className="hover:text-indigo-500 text-center" href="#"> Accessibility </Link>
+            <Link className="hover:text-indigo-500 text-center" href="/termsandconditions"> Terms &amp; Conditions </Link>
+            <Link className="hover:text-indigo-500 text-center" href="/privacypolicy"> Privacy Policy </Link>
+            <Link className="hover:text-indigo-500 text-center" href="refundpolicy"> Refund Policy </Link>
           </nav>
         </div>
       </div>

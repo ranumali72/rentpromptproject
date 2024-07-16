@@ -30,7 +30,7 @@ const WriteToUs = () => {
                     <PhoneCallIcon className="text-base" />
                     <div className="flex flex-col">
                       <h2>
-                        <span className="inline-flex mb-0 font-semibold bg-clip-text text-transparent text-white mb-2">
+                        <span className="inline-flex font-semibold bg-clip-text text-transparent text-white mb-2">
                           Phone
                         </span>
                       </h2>
@@ -48,7 +48,7 @@ const WriteToUs = () => {
                     <MailOpenIcon className="text-medium" />
                     <div className="flex flex-col">
                       <h2>
-                        <span className="inline-flex mb-0 font-semibold bg-clip-text text-transparent text-white mb-2">
+                        <span className="inline-flex  font-semibold bg-clip-text text-transparent text-white mb-2">
                           Mail
                         </span>
                       </h2>
@@ -56,7 +56,7 @@ const WriteToUs = () => {
                         href="mailto:example@gmail.com"
                         className="text-sm text-slate-500"
                       >
-                        example@gmail.com
+                        business@rentprompts.com
                       </a>
                     </div>
                   </div>
@@ -66,7 +66,7 @@ const WriteToUs = () => {
                     <Home className="text-medium" />
                     <div className="flex flex-col">
                       <h2>
-                        <span className="inline-flex mb-0 font-semibold bg-clip-text text-transparent text-white mb-2">
+                        <span className="inline-flex  font-semibold bg-clip-text text-transparent text-white mb-2">
                           Address
                         </span>
                       </h2>

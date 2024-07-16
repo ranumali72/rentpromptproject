@@ -1,6 +1,11 @@
 
 import { CollectionConfig } from "payload/types";
-import { admins } from "../../access/admins";
+import { admins } from "../../../payload/access/admins";
+import { adminsOrLoggedIn } from "../../../payload/access/adminsOrLoggedIn";
+import createAccess from "./access/createAccess";
+import readAccess from "./access/readAccess";
+// import { admins } from "../../access/admins";
+
 // import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 // import { addAuditLogs } from "../../hooks/auditlog";
 
@@ -12,10 +17,10 @@ export const PaymentDetails: CollectionConfig = {
     hidden: ({ user }) => user.role !== 'admin',
   },
   access: {
-    read: admins,
-    update: () => true,
-    create: () => true,
-    delete:() => true,
+    read: readAccess,
+    update: admins,
+    create: createAccess,
+    delete: admins,
   },
 //   hooks: {
 //     beforeChange: [addAuditLogs],

@@ -6,6 +6,8 @@
  * and re-run `payload generate:types` to regenerate this file.
  */
 
+import { RelationshipField } from "payload/types";
+
 export type CartItems =
   | {
       product?: (string | null) | Product;
@@ -22,7 +24,6 @@ export interface Config {
     product_files: ProductFile;
     orders: Order;
     models: Model;
-    modelLab: ModelLab;
     bounties: Bounty;
     blogs: Blog;
     rapps: Rapp;
@@ -30,6 +31,7 @@ export interface Config {
     prices: Price;
     paymentdetails: Paymentdetail;
     catergories: Category;
+    contactInfo: ContactInfo;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -45,10 +47,10 @@ export interface User {
   coinBalance: number;
   createBy?: string | null;
   updatedBy?: string | null;
+  skipSync?: boolean | null;
   cart?: {
     items?: CartItems;
   };
-  skipSync?: boolean | null;
   profileImage?: string | Media | null;
   coverImage?: string | Media | null;
   role?: ('admin' | 'user') | null;
@@ -62,7 +64,7 @@ export interface User {
   followers?: (string | User)[] | null;
   following?: (string | User)[] | null;
   socialMediaLinks?: {
-    facebook?: string | null;
+    website?: string | null;
     instagram?: string | null;
     twitter?: string | null;
     github?: string | null;
@@ -77,6 +79,8 @@ export interface User {
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  _verified?: boolean | null;
+  _verificationToken?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   password: string | null;
@@ -97,10 +101,11 @@ export interface Product {
     image: string | Media;
     id?: string | null;
   }[];
-  likes?: (string | User)[] | null;
   affiliated_with?: string | null;
+  likes?: (string | User)[] | null;
   updatedAt: string;
   createdAt: string;
+  generalInformation:string;
 }
 export interface ProductFile {
   id: string;
@@ -196,8 +201,11 @@ export interface Bounty {
   applicants?:
     | {
         userId?: string | null;
-        id?: string | null;
+        //id?: string | null;
+        phone?: number | null;
+        linked?: string | null;
       }[]
+
     | null;
   tags?:
     | (
@@ -316,14 +324,6 @@ export interface Model {
   updatedAt: string;
   createdAt: string;
 }
-export interface ModelLab {
-  id: string;
-  title: string;
-  model_type: '3D' | 'gpt' | 'image' | 'music' | 'video';
-  model_url: string;
-  updatedAt: string;
-  createdAt: string;
-}
 export interface Blog {
   id: string;
   title: string;
@@ -429,6 +429,18 @@ export interface PayloadPreference {
   updatedAt: string;
   createdAt: string;
 }
+export interface Course {
+  id: string;
+  title:string;
+  description:string;
+  cost:number;
+  level?: ('beginer' | 'intermediate' | 'advance') | null;
+  attachment?: (string | null) ;
+  pdf: (string | null);
+  time:string;
+  updatedAt: string;
+  createdAt: string;
+}
 export interface PayloadMigration {
   id: string;
   name?: string | null;
@@ -437,6 +449,15 @@ export interface PayloadMigration {
   createdAt: string;
 }
 
-// declare module "payload" {
+export interface ContactInfo{
+  id: string;
+  userName: string;
+  email: string;
+  phoneNumber: number;
+  organizationName: string;
+  query: string;
+}
+
+// declare module 'payload' {
 //   export interface GeneratedTypes extends Config {}
 // }
