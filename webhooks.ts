@@ -7,6 +7,9 @@ import { getPayloadClient } from "./server/get-payload";
 import { Product } from "./server/payload-types";
 import { Resend } from "resend";
 import { ReceiptEmailHtml } from "./components/emails/ReceiptEmail";
+import dotenv from 'dotenv'
+
+dotenv.config()
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const router = express.Router();

@@ -209,7 +209,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
                 {...register("estimatedPrice")}
                 disabled={isEditMode}
               />
-              <p className="text-sm text-gray-400">Can't change the bounty price </p>
+              <p className="text-sm text-gray-400">Can&apos;t change the bounty price </p>
             </div>
 
              <div className="py-2 col-span-12 lg:col-span-10">

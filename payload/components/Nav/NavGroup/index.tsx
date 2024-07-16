@@ -7,7 +7,7 @@ import AnimateHeight from 'react-animate-height'
 
 //import { usePreferences} from '../../utilities/EditDepth/Preferences'
 import { usePreferences } from 'payload/dist/admin/components/utilities/Preferences'
-import { useNav } from '../context'
+// import { useNav } from '../context'
 import { ChevronDown } from 'lucide-react'
 import './index.scss'
 
@@ -22,7 +22,7 @@ const NavGroup: React.FC<Props> = ({ children, label }) => {
   const [collapsed, setCollapsed] = useState(true)
   const [animate, setAnimate] = useState(false)
   const { getPreference, setPreference } = usePreferences()
-  const { navOpen } = useNav()
+  // const { navOpen } = useNav()
 
   const preferencesKey = `collapsed-${label}-groups`
 
@@ -64,7 +64,7 @@ const NavGroup: React.FC<Props> = ({ children, label }) => {
             .filter(Boolean)
             .join(' ')}
           onClick={toggleCollapsed}
-          tabIndex={!navOpen ? -1 : 0}
+          // tabIndex={!navOpen ? -1 : 0}
           type="button"
         >
           <div className={`${baseClass}__label`}>{label}</div>
