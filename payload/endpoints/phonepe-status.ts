@@ -41,8 +41,6 @@ export const phonepeStatus: PayloadHandler = async (
 
     const order = orders[0];
 
-    console.log("orderDetails:", order);
-
     // payload.logger.info(`Transaction ID: ${transactionId}`);
     const merchantId = process.env.PHONEPE_MERCHANT_ID;
     const phonepeHost = process.env.PHONEPE_HOST;

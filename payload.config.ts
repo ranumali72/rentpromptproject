@@ -42,7 +42,7 @@ import { ContactInfo } from "./payload/collections/ContactInfo";
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
 // dotenv.config({
-//   path: path.resolve(__dirname, "../.env.production"),
+//   path: path.resolve(__dirname, "../.env"),
 // });
 // console.log("config in payload config", dotenv.config());
 export default buildConfig({
@@ -235,7 +235,21 @@ export default buildConfig({
             bucket: "rentprompts-public-assets",
           }),
         },
+        'product_files': {
+          adapter: s3Adapter({
+            config: {
+              credentials: {
+                accessKeyId: "053f25be15a2b1c8935992d9649587d3",
+                secretAccessKey: "d4e5bb6781642f2bc1a6ab19d65fa8f7f9495b011a7b365b464d0c65f6ae0836",
+              },
+              region: 'auto',
+              endpoint: "https://6f5872827cafa9e21baa89d28813a330.r2.cloudflarestorage.com",
+            },
+            bucket: "rentprompts-community-assets",
+          }),
+        },
       }
     }),    
   ]
 });
+

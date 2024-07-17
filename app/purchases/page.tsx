@@ -1,4 +1,3 @@
-
 import { getServerSideUser } from '@/lib/payload-utils'
 import Image from 'next/image'
 import { cookies } from 'next/headers'
@@ -50,8 +49,9 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
           {purchases.map((purchase: any) => (
             <div key={purchase.id} className='bg-indigo-700 p-6 rounded-lg shadow-lg mb-6'>
               <div className='space-y-4'>
-                <p>Purchase ID: <span className='text-white'>{purchase.id}</span></p>
-                <div className='mt-6'>
+                <p>Purchase ID: <span className='text-gray-300'>{purchase.id}</span></p>
+                <p>Product Name: <span className='text-gray-300'>{purchase.product.name}</span></p>
+                {/* <div className='mt-6'>
                   <h2 className='text-lg font-bold text-gray-200'>Purchased Assets:</h2>
                   <ul className='mt-4 flex flex-wrap gap-4'>
                   {purchase.product.images && purchase.product.images.length > 0 ? (
@@ -74,9 +74,9 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
                     <li>No images available</li>
                   )}
                   </ul>
-                </div>
+                </div> */}
 
-                <DownloadButton images={purchase.product.images} product={purchase.product.name} />
+                <DownloadButton  productFiles={purchase.product.product_files} />
               </div>
             </div>
           ))}

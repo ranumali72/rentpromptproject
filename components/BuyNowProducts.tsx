@@ -29,7 +29,7 @@ const BuyNowProducts = ({ product }: BuyNowProductsProps) => {
   // get the login user
   useEffect(() => {
     fetch(
-      `/api/users/me`
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
     )
       .then((res) => res.json())
       .then((data) => {

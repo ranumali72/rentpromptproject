@@ -76,13 +76,14 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
         <div className='mt-12 text-xl font-medium'>
           <div className='bg-indigo-700 p-6 rounded-lg shadow-lg'>
             <div className='space-y-4'>
-              <p>Purchase ID: <span className='text-white'>{purchase.id}</span></p>
+              <p>Purchase ID: <span className='text-gray-300'>{purchase.id}</span></p>
+              <p>Product Name: <span className='text-gray-300'>{purchase.product.name}</span></p>
               <p className='flex items-center gap-1'>
-                Remaining Coin Balance: <span className='text-white'>{purchase.user.coinBalance}</span> 
+                Remaining Coin Balance: <span className='text-gray-300'>{purchase.user.coinBalance}</span> 
                 <Image src={coinImage} alt="Coin" width={23} height={23} />
               </p>
 
-              <div className='mt-6'>
+              {/* <div className='mt-6'>
                 <h2 className='text-lg font-bold text-gray-200'>Purchased Assets:</h2>
                 <ul className='mt-4 flex flex-wrap gap-4'>
                   {product.images.map((image: any, index: number) => {
@@ -101,9 +102,9 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
                     )
                   })}
                 </ul>
-              </div>
+              </div> */}
 
-              <DownloadButton images={product.images} product={product.name} />
+              <DownloadButton productFiles={product.product_files} />
 
               <div className='mt-12 text-right'>
                 <Link href='/' className='text-sm font-medium text-blue-400 hover:text-blue-500 transition'>
@@ -119,5 +120,3 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
 }
 
 export default ThankYouPage
-
-

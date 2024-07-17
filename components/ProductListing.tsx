@@ -167,115 +167,112 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
       </GlowingStarsBackgroundCard>
 
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-        <DrawerContent className="max-h-auto py-4 justify-between">
-          <div className="flex flex-col md:flex md:flex-row mx-6 md:mx-20 gap-10">
-            <div className="flex flex-col md:flex-row gap-4 md:w-1/2">
+  <DrawerContent className="w-full h-1/2-screen py-4 justify-between overflow-y-auto">
+    <div className="flex flex-col md:flex-row mx-6 md:mx-10 lg:mx-20 gap-5 sm:gap-10">
+      <div className="flex flex-col md:flex-row gap-4 md:w-1/2">
+        <Image
+          src={validUrls[0]}
+          className="h-40 w-40 sm:h-60 sm:w-60 object-cover object-center rounded-lg hidden sm:block"
+          height="400"
+          width="400"
+          alt="thumbnail"
+        />
+        <div className="grid-cols-2 sm:grid-cols-4 gap-2 hidden sm:grid">
+          {validUrls.slice(1).map((imageSrc, index) => (
+            <div key={index} onClick={() => handleImageClick(imageSrc)}>
               <Image
-                src={validUrls[0]}
-                className="h-60 w-60 object-cover object-center rounded-lg"
-                height="400"
-                width="400"
+                src={imageSrc}
+                className={`h-20 w-20 sm:h-40 sm:w-40 object-cover object-center rounded-lg${
+                  activeImage === imageSrc ? " border-2 border-indigo-500" : ""
+                }`}
+                height="100"
+                width="100"
                 alt="thumbnail"
               />
-              <div className="grid grid-cols-4 md:grid-cols-2 gap-2">
-                {validUrls.slice(1).map((imageSrc, index) => (
-                  <div key={index} onClick={() => handleImageClick(imageSrc)}>
-                    <Image
-                      src={imageSrc}
-                      className={`w-auto object-cover object-center rounded-lg ${
-                        activeImage === imageSrc
-                          ? "border-2 border-indigo-500"
-                          : ""
-                      }`}
-                      height="100"
-                      width="100"
-                      alt="thumbnail"
-                    />
-                  </div>
-                ))}
-              </div>
             </div>
-            <div className="mt-4 md:w-1/2 flex-grow relative">
-              <div className="flex justify-between items-center mb-3">
-                <DrawerTitle className="text-2xl">{product.name}</DrawerTitle>
-                <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
-                  <Heart
-                    className={`cursor-pointer ${
-                      isLike ? "text-red-500 fill-red-500" : ""
-                    }`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      handleLikeClick(product.id);
-                    }}
-                  />
-                  <p className="font-bold">{likes}</p>
-                </div>
-              </div>
-
-              <DrawerDescription className="mb-3">
-                {isDescriptionExpanded
-                  ? product.description
-                  : `${product?.description?.substring(0, 150)}...`}
-                <span
-                  className="cursor-pointer text-gray-300"
-                  onClick={toggleDescription}
-                >
-                  {isDescriptionExpanded ? " Show less" : " Show more"}
-                </span>
-              </DrawerDescription>
-              <DrawerTitle className="mb-3">
-                @ {product?.user?.user_name}
-              </DrawerTitle>
-              <div className="flex justify-between items-center mb-3">
-                <p className="text-xl font-bold flex gap-1 items-center rounded px-3 bg-white/30 justify-center">
-                  <span className="mb-[2px]">{product.price}</span>
-                  <img
-                    src={coinImage.src}
-                    alt="Coin"
-                    style={{ width: "23px", height: "23px" }}
-                  />
-                </p>
-                <p className="flex items-center gap-1">
-                  ( 1{" "}
-                  <img
-                    src={coinImage.src}
-                    alt="Coin"
-                    style={{ width: "20px", height: "20px" }}
-                  />{" "}
-                  = 1 <span className="font-medium">₹</span> )
-                </p>
-              </div>
-
-              <p className="pb-20">
-                {product.affiliated_with ? (
-                  <div>
-                    Affiliated With :{" "}
-                    <a
-                      href={product.affiliated_with}
-                      className="text-green-500 underline"
-                      target="_blank"
-                    >
-                      {product.affiliated_with.substring(0, 30) + "..."}
-                    </a>
-                  </div>
-                ) : (
-                  ""
-                )}
-              </p>
-              <div className="flex gap-2 absolute bottom-2 w-full">
-                <BuyNowProducts product={product} />
-                <Link
-                  href={`/product/${product.id}`}
-                  className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium flex items-center justify-center"
-                >
-                  View Detail
-                </Link>
-              </div>
-            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-4 md:w-1/2 flex-grow relative">
+        <div className="flex justify-between items-center mb-3">
+          <DrawerTitle className="text-2xl">{product.name}</DrawerTitle>
+          <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
+            <Heart
+              className={`cursor-pointer ${
+                isLike ? "text-red-500 fill-red-500" : ""
+              }`}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleLikeClick(product.id);
+              }}
+            />
+            <p className="font-bold">{likes}</p>
           </div>
-        </DrawerContent>
-      </Drawer>
+        </div>
+        <DrawerDescription className="mb-3">
+          {isDescriptionExpanded
+            ? product.description
+            : `${product?.description?.substring(0, 150)}...`}
+          <span
+            className="cursor-pointer text-gray-300"
+            onClick={toggleDescription}
+          >
+            {isDescriptionExpanded ? " Show less" : " Show more"}
+          </span>
+        </DrawerDescription>
+        <DrawerTitle className="mb-3">
+          @ {product?.user?.user_name}
+        </DrawerTitle>
+        <div className="flex justify-between items-center mb-3">
+          <p className="text-xl font-bold flex gap-1 items-center rounded px-3 bg-white/30 justify-center">
+            <span className="mb-[2px]">{product.price}</span>
+            <img
+              src={coinImage.src}
+              alt="Coin"
+              style={{ width: "23px", height: "23px" }}
+            />
+          </p>
+          <p className="flex items-center gap-1">
+            ( 1{" "}
+            <img
+              src={coinImage.src}
+              alt="Coin"
+              style={{ width: "20px", height: "20px" }}
+            />{" "}
+            = 1 <span className="font-medium">₹</span> )
+          </p>
+        </div>
+        <p className="pb-20">
+          {product.affiliated_with ? (
+            <div>
+              Affiliated With :{" "}
+              <a
+                href={product.affiliated_with}
+                className="text-green-500 underline"
+                target="_blank"
+              >
+                {product.affiliated_with.substring(0, 30) + "..."}
+              </a>
+            </div>
+          ) : (
+            ""
+          )}
+        </p>
+        <div className="flex gap-2 absolute bottom-2 w-full">
+          <BuyNowProducts product={product} />
+          <Link
+            href={`/product/${product.id}`}
+            className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium flex items-center justify-center"
+          >
+            View Detail
+          </Link>
+        </div>
+      </div>
+    </div>
+  </DrawerContent>
+</Drawer>
+
     </>
   );
 };
