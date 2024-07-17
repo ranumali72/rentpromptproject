@@ -24,6 +24,7 @@ export const useAuth = () => {
       router.push('/sign-in')
       router.refresh()
     } catch (err) {
+      console.log(err)
       toast.error("Couldn't sign out, please try again.")
     }
   }

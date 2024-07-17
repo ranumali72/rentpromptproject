@@ -9,15 +9,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
-
 import {
   AuthCredentialsValidator,
   TAuthCredentialsValidator,
 } from "@/lib/validators/account-credentials-validator.ts";
 import { toast } from "sonner";
-import { ZodError } from "zod";
 import { useRouter } from "next/navigation";
-import { Console } from "console";
 import axios from "axios";
 
 const Page = () => {
@@ -31,25 +28,20 @@ const Page = () => {
 
   const router = useRouter();
 
-  // const {data} = trpc.anyApiRoute.useQuery()
-  // console.log(data)
-
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
     try {
-      console.log({ email, password });
-      const { data } = await axios.post(
-        `/api2/create`,
-        { email, password }
-      );
-      console.log("data", data);
+      const { data } = await axios.post(`/api2/user/create`, {
+        email,
+        password,
+      });
       if (data?.code === "CONFLICT") {
-        toast.error("This email is already in use. Sign in instead?");
-
+        toast.error("This email is already in use.");
         return;
       }
       toast.success(`Verification email sent to ${data.sentToEmail}.`);
       router.push("/verify-email?to=" + data.sentToEmail);
     } catch (e) {
+      console.log("Error:", e);
       toast.error("Something went wrong. Please try again.");
     }
   };
