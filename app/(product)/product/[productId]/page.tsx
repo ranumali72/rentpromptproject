@@ -100,12 +100,12 @@ const Page = async ({ params }: PageProps) => {
             <div className="border-x border-b border-muted">
               <div className="lg:px-4 px-2 pt-1">
                 <div className="mt-4 flex justify-between items-start gap-4">
-                  <h1 className="text-3xl font-bold tracking-tight sm:text-4xl text-gray-50 w-[80%] md:w-[85%]">
+                  <h1 className="text-3xl font-bold tracking-tight text-gray-50 w-[80%] md:w-[85%]">
                     {product?.name}
                   </h1>
-                  <div className="flex flex-col rounded-xl items-center bg-white/30 px-2 py-1 w-[20%] md:w-[15%]">
+                  <div className="flex gap-2 rounded-xl items-center bg-white/30 px-2 py-1">
                     <Heart className="fill-red-600" />
-                    <p className="font-bold">{`${likes} Likes`}</p>
+                    <p className="text-xl font-bold">{likes}</p>
                   </div>
                 </div>
 
