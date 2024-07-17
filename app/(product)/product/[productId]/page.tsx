@@ -1,290 +1,216 @@
-"use client";
-
-import { Product, User } from "@/server/payload-types";
-import { useEffect, useState } from "react";
-import { Skeleton } from "./ui/skeleton";
-import Link from "next/link";
-import { cn } from "@/lib/utils";
+import ImageSlider from "@/components/ImageSlider";
+import MaxWidthWrapper from "@/components/MaxWidthWrapper";
+import ProductReel from "@/components/ProductReel";
 import { PRODUCT_CATEGORIES } from "@/constants";
-import ImageSlider from "./ImageSlider";
+import { getPayloadClient } from "@/server/get-payload";
+import { Check, Star, Play, Heart, Eye } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import Image from "next/image";
-import { Heart } from "lucide-react";
-import coinImage from "../public/img/coin-png.png";
+import userIcon from "@/media/6c4457344663501.647c92db82cef-1.jpg";
+import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
+import coinImage from "../../../../public/img/coin-png.png";
+import { Product, User } from "@/server/payload-types";
 
-import {
-  Drawer,
-  DrawerContent,
-  DrawerTitle,
-  DrawerDescription,
-} from "@/components/ui/drawer";
-
-import { GlowingStarsBackgroundCard } from "./ui/glowing-stars";
-import BuyNowProducts from "./BuyNowProducts";
-import { toast } from "sonner";
-
-interface ProductListingProps {
-  product: any | null;
-  index: number;
-  user: User;
+interface PageProps {
+  params: {
+    productId: string;
+  };
 }
 
-const ProductListing = ({ product, index, user }: ProductListingProps) => {
-  const validUrls = product?.images
-    .map(({ image }: any) => (typeof image === "string" ? image : image.url))
-    .filter(Boolean) as string[];
+const BREADCRUMBS = [
+  { id: 1, name: "Home", href: "/" },
+  { id: 2, name: "Products", href: "/products" },
+];
 
-  const [isVisible, setIsVisible] = useState<boolean>(false);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [activeImage, setActiveImage] = useState(validUrls ? validUrls[0] : "");
-  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
-  const [likes, setLikes] = useState(product?.likes?.length ?? 0);
-  const [isLike, setIsLike] = useState(false);
+const Page = async ({ params }: PageProps) => {
+  const { productId } = params;
+  const payload = await getPayloadClient();
 
-  // console.log("product: ", product)
+  const { docs: products } = await payload.find({
+    collection: "products",
+    limit: 1,
+    where: {
+      id: {
+        equals: productId,
+      },
+      approvedForSale: {
+        equals: "approved",
+      },
+    },
+  });
 
-  useEffect(() => {
-    if (product?.likes && user?.id) {
-      setIsLike(product.likes.some((like: any) => like.id === user.id));
-    }
+  const [product]: any = products;
 
-    if (product?.likes) {
-      setLikes(product.likes.length);
-    }
-  }, [product, user]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsVisible(true);
-    }, index * 75);
-
-    return () => clearTimeout(timer);
-  }, [index]);
-
-  if (!product || !isVisible) return <ProductPlaceholder />;
+  if (!product) return notFound();
 
   const label = PRODUCT_CATEGORIES.find(
     ({ value }) => value === product.category
   )?.label;
 
-  const handleImageClick = (imageSrc: string) => setActiveImage(imageSrc);
+  const validUrls = product.images
+    .map(({ image }: any) => (typeof image === "string" ? image : image.url))
+    .filter(Boolean) as string[];
 
-  const toggleDescription = () =>
-    setIsDescriptionExpanded(!isDescriptionExpanded);
-
-  // New function to handle arrow clicks
-  const handleArrowClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-  };
-
-  const handleLikeClick = async (productId: string) => {
-    console.log("handleLikeClick>>>>>>>>>>>>", productId);
-    const result = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/likes/${productId}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
-        },
-        credentials: "include",
-      }
-    );
-
-    if (!result.ok) {
-      console.log("Server error. Are you online?");
-      return;
-    }
-
-    const body = await result.json();
-    setLikes(body.likeCount);
-    setIsLike(body.isLikeUpdated);
-
-    console.log("API Response>>>>>>>>>>>", body);
-  };
+  const userName = (product?.user as User)?.user_name;
+  const userEmailName = (product?.user as User)?.email?.split("@")[0];
+  const userId = (product?.user as User)?.id;
+  const userImage = (product?.user as any)?.profileImage?.url;
+  const likes = (product.likes as string[]).length;
 
   return (
-    <>
-      <GlowingStarsBackgroundCard>
-        <Link
-          className={cn(
-            "invisible h-full w-full cursor-pointer rounded-t-lg group/main",
-            {
-              "visible animate-in fade-in-5": isVisible,
-            }
-          )}
-          href={""}
-          onClick={() => setIsDrawerOpen(true)}
-        >
-          <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
-
-          <div className="flex items-start gap-4 md:gap-8 justify-between mt-4">
-            <Heart
-              className={`cursor-pointer ${
-                isLike ? "text-red-500 fill-red-500" : ""
-              }`}
-              onClick={(e) => {
-                // e.preventDefault();
-                // e.stopPropagation();
-                handleLikeClick(product.id);
-              }}
-            />
-            <p className="px-2 pb-1 text-sm rounded bg-pink-500 text-white">
-              {label}
-            </p>
-          </div>
-
-          <div className="flex flex-col-2 items-start gap-4 md:gap-6 justify-between mt-1 w-full">
-            <div className="w-[78%]">
-              <h3 className="font-medium text-sm md:text-lg">
-                {product.name.length > 40
-                  ? product.name.substring(0, 40) + "..."
-                  : product.name}
-              </h3>
-            </div>
-
-            <div className="w-[22%]">
-              <p className="rounded bg-white/30 text-white flex items-center justify-center font-bold">
-                <span className="mb-[1px] text-md pr-[2px]">
-                  {product.price}
-                </span>
-                <img
-                  src={coinImage.src}
-                  alt="Coin"
-                  style={{ width: "20px", height: "20px" }}
-                />
-              </p>
-            </div>
-          </div>
-          <h3 className="mt-1 font-medium truncate text-xs md:text-sm">
-            {product.description}
-          </h3>
-        </Link>
-      </GlowingStarsBackgroundCard>
-
-      <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-        <DrawerContent className="max-h-auto pb-4 lg:pb-4 justify-between">
-          <div className="flex flex-col lg:flex-row mx-6 lg:mx-20 gap-3 lg:gap-10">
-            <div className="flex lg:flex-row gap-1 sm:gap-2 sm:gap-4 lg:w-1/2">
-              <Image
-                src={validUrls[0]}
-                className="h-32 w-32 sm:h-60 sm:w-60 object-cover object-center rounded-lg"
-                height="400"
-                width="400"
-                alt="thumbnail"
-              />
-              <div className="grid grid-cols-3 lg:grid-cols-2 gap-1 sm:gap-2 lg:h-0">
-                {validUrls.slice(1).map((imageSrc, index) => (
-                  <div key={index} onClick={() => handleImageClick(imageSrc)}>
-                    <Image
-                      src={imageSrc}
-                      className={`w-auto lg:w-auto object-cover object-center rounded-lg ${
-                        activeImage === imageSrc
-                          ? "border-2 border-indigo-500"
-                          : ""
-                      }`}
-                      height="100"
-                      width="100"
-                      alt="thumbnail"
-                    />
-                  </div>
-                ))}
+    <MaxWidthWrapper>
+      <div className="bg-background pt-4 mb-24">
+        <ol className="flex items-center space-x-2">
+          {BREADCRUMBS.map((breadcrumb, i) => (
+            <li key={breadcrumb.href}>
+              <div className="flex items-center text-sm">
+                <Link
+                  href={breadcrumb.href}
+                  className="font-medium text-sm text-gray-400 hover:text-gray-900"
+                >
+                  {breadcrumb.name}
+                </Link>
+                {i !== BREADCRUMBS.length - 1 ? (
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    aria-hidden="true"
+                    className="ml-2 h-5 w-5 flex-shrink-0 text-gray-300"
+                  >
+                    <path d="M5.555 17.776l8-16 .894.448-8 16-.894-.448z" />
+                  </svg>
+                ) : null}
               </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="lg:p-14 p-4 md:flex gap-3 lg:gap-7 lg:mx-40 shadow-input rounded-xl mt-8 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
+          <div className="w-[404px] sm:w-[552px] md:w-[440px] lg:w-[550px]">
+            {/* Product images */}
+            <div className="rounded-lg">
+              <ImageSlider urls={validUrls} label={label} />
             </div>
-            <div className="mt-2 sm:mt-4 lg:w-1/2 flex-grow relative">
-              <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
-                <DrawerTitle className="text-2xl">{product.name}</DrawerTitle>
-                <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
-                  <Heart
-                    className={`cursor-pointer ${
-                      isLike ? "text-red-500 fill-red-500" : ""
-                    }`}
-                    onClick={(e) => {
-                      // e.preventDefault();
-                      // e.stopPropagation();
-                      handleLikeClick(product.id);
-                    }}
-                  />
-                  <p className="font-bold">{likes}</p>
+
+            {/* Product Details */}
+            <div className="border-x border-b border-muted">
+              <div className="lg:px-4 px-2 pt-1">
+                <div className="mt-4 flex justify-between items-start gap-4">
+                  <h1 className="text-3xl font-bold tracking-tight sm:text-4xl text-gray-50 w-[80%] md:w-[85%]">
+                    {product?.name}
+                  </h1>
+                  <div className="flex flex-col rounded-xl items-center bg-white/30 px-2 py-1 w-[20%] md:w-[15%]">
+                    <Heart className="fill-red-600" />
+                    <p className="font-bold">{`${likes} Likes`}</p>
+                  </div>
+                </div>
+
+                <div className="flex mt-4 justify-between">
+                  <div className="flex items-center">
+                    <div className="rounded-full w-12 h-12">
+                      <Image
+                        className="h-auto w-12 rounded-full"
+                        src={userImage ?? userIcon}
+                        alt=""
+                        width={100}
+                        height={100}
+                      />
+                    </div>
+                    <Link
+                      className="text-white ml-2 text-xl"
+                      href={`/users/${userId}`}
+                    >
+                      {userName ?? userEmailName}
+                    </Link>
+                  </div>
+                  <div className="flex items-center">
+                    <Check
+                      aria-hidden="true"
+                      className="h-7 w-7 flex-shrink-0 text-green-500"
+                    />
+                    <p className="ml-2 text-xl text-white">Verified</p>
+                  </div>
+                </div>
+
+                <section className="mt-4">
+                  <div className="mt-4 space-y-6">
+                    <div className="text-base text-white">
+                      {product.description}
+                    </div>
+                  </div>
+                </section>
+                <div className="mt-6">
+                  <div>
+                    {product.affiliated_with ? (
+                      <div>
+                        Affiliated With :{" "}
+                        <a
+                          href={product.affiliated_with}
+                          className="text-green-500 underline"
+                          target="_blank"
+                        >
+                          {product.affiliated_with.substring(0, 30) + "..."}
+                        </a>
+                      </div>
+                    ) : (
+                      ""
+                    )}
+                  </div>
                 </div>
               </div>
-
-              <DrawerDescription className="hidden sm:block sm:mb-2 md:mb-3">
-                {isDescriptionExpanded
-                  ? product.description
-                  : `${product?.description?.substring(0, 150)}...`}
-                <span
-                  className="cursor-pointer text-gray-300"
-                  onClick={toggleDescription}
-                >
-                  {isDescriptionExpanded ? " Show less" : " Show more"}
-                </span>
-              </DrawerDescription>
-              <DrawerTitle className="mb-3 sm:mb-3 md:mb-3">
-                @ {product?.user?.user_name}
-              </DrawerTitle>
-              <div className="flex justify-between items-center mb-2 lg:mb-3">
-                <p className="text-xl font-bold flex gap-1 items-center rounded px-3 bg-white/30 justify-center">
-                  <span className="mb-[2px]">{product.price}</span>
-                  <img
-                    src={coinImage.src}
-                    alt="Coin"
-                    style={{ width: "23px", height: "23px" }}
-                  />
-                </p>
-                <p className="flex items-center gap-1">
-                  ( 1{" "}
-                  <img
-                    src={coinImage.src}
-                    alt="Coin"
-                    style={{ width: "20px", height: "20px" }}
-                  />{" "}
-                  = 1 <span className="font-medium">₹</span> )
-                </p>
-              </div>
-
-              <p className="pb-12 sm:pb-14 lg:pb-20">
-                {product.affiliated_with ? (
-                  <div>
-                    Affiliated With :{" "}
-                    <a
-                      href={product.affiliated_with}
-                      className="text-green-500 underline"
-                      target="_blank"
-                    >
-                      {product.affiliated_with.substring(0, 30) + "..."}
-                    </a>
+              <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-8 h-[1px] w-full" />
+              {/* add to cart part */}
+              <div className="px-4 pb-8">
+                <div className="flex justify-between items-center pb-4">
+                  <div className="font-medium text-white text-2xl flex gap-1 items-center">
+                    {product.price}
+                    <img
+                      src={coinImage.src}
+                      alt="Coin"
+                      style={{ width: "25px", height: "26px" }}
+                    />
                   </div>
-                ) : (
-                  ""
-                )}
-              </p>
-              <div className="flex gap-2 absolute bottom-2 w-full">
-                <BuyNowProducts product={product} />
-                <Link
-                  href={`/product/${product.id}`}
-                  className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-8 sm:h-10 font-medium flex items-center justify-center"
-                >
-                  View Detail
-                </Link>
+
+                  <div className="ml-4 rounded bg-pink-500 text-white px-3 text-lg">
+                    {label}
+                  </div>
+                </div>
+                <BuyNowProductWrapper product={product} />
               </div>
             </div>
           </div>
-        </DrawerContent>
-      </Drawer>
-    </>
-  );
-};
 
-const ProductPlaceholder = () => {
-  return (
-    <div className="flex flex-col w-full">
-      <div className="relative bg-zinc-100 aspect-square w-full overflow-hidden rounded-xl">
-        <Skeleton className="h-full w-full" />
+          <ScrollArea className="h-[528px] md:h-[828px] mt-6 md:mt-0">
+            <div className="flex flex-col w-auto gap-4">
+              {validUrls.map((url, i) => {
+                return (
+                  <div key={i} className="rounded-lg">
+                    <Image
+                      className="rounded-lg aspect-square"
+                      src={url}
+                      alt="Product image"
+                      width={410}
+                      height={410}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+            <ScrollBar orientation="vertical" />
+          </ScrollArea>
+        </div>
       </div>
-      <Skeleton className="mt-4 w-2/3 h-4 rounded-lg" />
-      <Skeleton className="mt-2 w-full h-8 rounded-lg" />
-    </div>
+
+      <ProductReel
+        href="/products"
+        query={{ category: product.category, limit: 4 }}
+        title={`Similar products`}
+        subtitle={`Browse similar products just like '${product.name}'`}
+      />
+    </MaxWidthWrapper>
   );
 };
 
-export default ProductListing;
+export default Page;
