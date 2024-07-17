@@ -6,87 +6,81 @@
  * and re-run `payload generate:types` to regenerate this file.
  */
 
+import { RelationshipField } from "payload/types";
+
+export type CartItems =
+  | {
+      product?: (string | null) | Product;
+      quantity?: number | null;
+      id?: string | null;
+    }[]
+  | null;
+
 export interface Config {
   collections: {
     users: User;
     products: Product;
     media: Media;
-    temp: Temp;
     product_files: ProductFile;
     orders: Order;
     models: Model;
-    modelLab: ModelLab;
     bounties: Bounty;
     blogs: Blog;
     rapps: Rapp;
     purchases: Purchase;
     prices: Price;
+    paymentdetails: Paymentdetail;
+    catergories: Category;
+    contactInfo: ContactInfo;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
   globals: {};
 }
-// export interface User {
-//   id: string;
-//   products?: (string | Product)[] | null;
-//   product_files?: (string | ProductFile)[] | null;
-//   role: 'admin' | 'user';
-//   updatedAt: string;
-//   createdAt: string;
-//   email: string;
-//   resetPasswordToken?: string | null;
-//   resetPasswordExpiration?: string | null;
-//   salt?: string | null;
-//   hash?: string | null;
-//   loginAttempts?: number | null;
-//   lockUntil?: string | null;
-//   password: string | null;
-// }
 export interface User {
   id: string;
   user_name?: string | null;
   products?: (string | Product)[] | null;
   product_files?: (string | ProductFile)[] | null;
-  purchases?: (string | Order)[] | null;
-  cart?: {
-    items: {
-      product: string | Product;
-      quantity: number;
-    }[];
-  } | null;
-  skipSync?: boolean | null;
-  profileImage?: string | Media | null;
-  coverImage?: string | Media | null;
-  role: 'admin' | 'user';
+  purchases?: (string | Purchase)[] | null;
   bounties?: (string | Bounty)[] | null;
-  coinBalance?: number | null;
+  coinBalance: number;
   createBy?: string | null;
   updatedBy?: string | null;
+  skipSync?: boolean | null;
+  cart?: {
+    items?: CartItems;
+  };
+  profileImage?: string | Media | null;
+  coverImage?: string | Media | null;
+  role?: ('admin' | 'user') | null;
   generalInformation?: {
     education?: string | null;
-    workExperience?: string | null;
     skills?: string | null;
-    gender?: 'male' | 'female' | 'other' | null;
-    age?: string | null; // assuming date is stored as ISO string
-    profession?: string | null; // New field for profession
-  } | null;
-  followers?: (string | User)[] | null; // New field for followers
-  following?: (string | User)[] | null; // New field for following
-  socialMediaLinks?: { // New field for social media links
-    facebook?: string | null;
+    gender?: ('male' | 'female' | 'other') | null;
+    age?: string | null;
+    profession?: string | null;
+  };
+  followers?: (string | User)[] | null;
+  following?: (string | User)[] | null;
+  socialMediaLinks?: {
+    website?: string | null;
     instagram?: string | null;
     twitter?: string | null;
     github?: string | null;
     discord?: string | null;
-  } | null;
-  productListing?: number | null; // New field for product listing
+  };
+  productListing?: number | null;
   updatedAt: string;
   createdAt: string;
+  likes:[]
   email: string;
   resetPasswordToken?: string | null;
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  _verified?: boolean | null;
+  _verificationToken?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   password: string | null;
@@ -107,8 +101,11 @@ export interface Product {
     image: string | Media;
     id?: string | null;
   }[];
+  affiliated_with?: string | null;
+  likes?: (string | User)[] | null;
   updatedAt: string;
   createdAt: string;
+  generalInformation:string;
 }
 export interface ProductFile {
   id: string;
@@ -122,6 +119,22 @@ export interface ProductFile {
   width?: number | null;
   height?: number | null;
 }
+
+export interface Category {
+  id: string;
+  title: string;
+  media?: string | Media;
+  parent?: string | Category;
+  breadcrumbs?: {
+    doc?: string | Category;
+    url?: string;
+    label?: string;
+    id?: string;
+  }[];
+  updatedAt: string;
+  createdAt: string;
+}
+
 export interface Media {
   id: string;
   user?: (string | null) | User;
@@ -160,13 +173,22 @@ export interface Media {
     };
   };
 }
+export interface Purchase {
+  id: string;
+  purchaseType: 'bounty' | 'assets';
+  product?: (string | null) | Product;
+  bounty?: (string | null) | Bounty;
+  user: string | User;
+  updatedAt: string;
+  createdAt: string;
+}
 export interface Bounty {
   id: string;
   title: string;
   content: string;
   completionDate: string;
   status?: ('pending' | 'approved' | 'denied') | null;
-  estimatedPrice?: string | null;
+  estimatedPrice: number;
   bountyType: 'web' | 'mobile' | 'blockchain' | 'ai' | 'ml';
   product_files?: (string | null) | ProductFile;
   images?:
@@ -176,6 +198,15 @@ export interface Bounty {
       }[]
     | null;
   user: string | User;
+  applicants?:
+    | {
+        userId?: string | null;
+        //id?: string | null;
+        phone?: number | null;
+        linked?: string | null;
+      }[]
+
+    | null;
   tags?:
     | (
         | 'ui/ux'
@@ -196,238 +227,107 @@ export interface Bounty {
   updatedAt: string;
   createdAt: string;
 }
-export interface Temp {
+export interface Order {
   id: string;
-  modelType: 'text' | 'music' | 'video' | 'image' | '3d';
-  model?: (string | null) | Model;
-  textSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-      )[]
+  totalCoins: number;
+  totalBasePrice: number;
+  total: number;
+  tax?: number | null;
+  products?: (string | Product)[] | null;
+  paymentMethod?: ('RAZORPAY' | 'PHONEPE') | null;
+  paymentId?: (string | null) | Paymentdetail;
+  stripePaymentIntentID?: string | null;
+  razorPayOrderId?: string | null;
+  status?: ('init' | 'pending' | 'completed' | 'rejected') | null;
+  _isPaid: boolean;
+  user: string | User;
+  createBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface Paymentdetail {
+  id: string;
+  paymentMethod: string;
+  providerTxId?: string | null;
+  totalAmountPaid: number;
+  tax?: number | null;
+  status: 'init' | 'paid' | 'pending' | 'rejected';
+  payload?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
     | null;
-  imageSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-        | {
-            prompt: 'dp' | 'xyz' | 'abc';
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'sampler';
-          }
-      )[]
-    | null;
-  musicSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-      )[]
-    | null;
-  videoSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-      )[]
-    | null;
-  threeDSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-      )[]
-    | null;
-  title: string;
-  description: string;
-  price: number;
-  image: string | Media;
+  createBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 export interface Model {
   id: string;
   name: string;
-  type: 'text' | 'music' | 'video' | 'image' | '3d';
-  url: string;
-  organisation: string;
-  iframe: string;
-  updatedAt: string;
-  createdAt: string;
-}
-export interface Order {
-  id: string;
-  _isPaid: boolean;
-  user: string | User;
-  products: (string | Product)[];
-  updatedAt: string;
-  createdAt: string;
-}
-export interface ModelLab {
-  id: string;
-  title: string;
-  model_type: '3D' | 'gpt' | 'image' | 'music' | 'video';
-  model_url: string;
+  description: string;
+  type: 'text' | 'image';
+  provider?: {
+    text?: ('groq' | 'replicate') | null;
+    image?: 'replicate' | null;
+  };
+  settings?: {
+    groqtextsettings?: ('maxtokens' | 'temperature' | 'stopsequences' | 'streaming')[] | null;
+    replicatetextsettings?:
+      | (
+          | 'maxtokens'
+          | 'mintokens'
+          | 'temperature'
+          | 'seed'
+          | 'stopsequences'
+          | 'top_k'
+          | 'top_p'
+          | 'length_penalty'
+          | 'presense_penalty'
+        )[]
+      | null;
+    replicateimagesettings?:
+      | ('output_quality' | 'aspect_ratio' | 'seed' | 'cfg' | 'steps' | 'output_format' | 'prompt_strength')[]
+      | null;
+  };
+  examples?:
+    | {
+        example: string;
+        id?: string | null;
+      }[]
+    | null;
+  keys?: {
+    textgroq?: {
+      testname: string;
+      testapikey: string;
+      prodname: string;
+      prodapikey: string;
+    };
+    textreplicate?: {
+      testname: string;
+      testapikey: string;
+      prodname: string;
+      prodapikey: string;
+    };
+    imagereplicate?: {
+      testname: string;
+      testapikey: string;
+      prodname: string;
+      prodapikey: string;
+    };
+  };
   updatedAt: string;
   createdAt: string;
 }
 export interface Blog {
-  publishDate: string | number | Date;
   id: string;
   title: string;
+  publishDate:string;
   content: string;
   dateOnly?: string | null;
   status?: ('pending' | 'approved' | 'denied') | null;
@@ -440,10 +340,10 @@ export interface Blog {
       }[]
     | null;
   user: string | User;
-  tags: ('research' | 'casestudy' | 'learning' | 'career' | string)[];
+  tags: ('research' | 'casestudy' | 'learning' | 'development')[];
   createBy?: string | null;
   updatedBy?: string | null;
-  blog?:
+  richText?:
     | {
         [k: string]: unknown;
       }[]
@@ -456,238 +356,57 @@ export interface Rapp {
   name: string;
   description: string;
   price: number;
-  images: {
-    image: string | Media;
-    id?: string | null;
-  }[];
-  modelType: 'text' | 'music' | 'video' | 'image' | '3d';
+  images?:
+    | {
+        image: string | Media;
+        id?: string | null;
+      }[]
+    | null;
+  modelType: 'text' | 'image';
   model?: (string | null) | Model;
-  textSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-      )[]
-    | null;
-  imageSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-        | {
-            prompt: 'dp' | 'xyz' | 'abc';
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'sampler';
-          }
-      )[]
-    | null;
-  musicSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-      )[]
-    | null;
-  videoSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-      )[]
-    | null;
-  threeDSettings?:
-    | (
-        | {
-            PromptType: (
-              | {
-                  fixedPrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'fixedPrompt';
-                }
-              | {
-                  variablePrompt: string;
-                  id?: string | null;
-                  blockName?: string | null;
-                  blockType: 'variablePrompt';
-                }
-            )[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'positiveprompt';
-          }
-        | {
-            negative: {
-              [k: string]: unknown;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'negativeprompt';
-          }
-        | {
-            promptinstructions: string;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'promptinstructions';
-          }
-      )[]
-    | null;
+  systemprompt?: string | null;
+  prompt: string;
+  negativeprompt?: string | null;
+  textreplicatesettings?: {
+    temperature?: number | null;
+    mintokens?: number | null;
+    maxtokens?: number | null;
+    seed?: string | null;
+    stopsequences?:
+      | {
+          sequence: string;
+          id?: string | null;
+        }[]
+      | null;
+    top_k?: number | null;
+    top_p?: number | null;
+    length_penalty?: number | null;
+    presense_penalty?: number | null;
+  };
+  imagereplicatesettings?: {
+    quality?: number | null;
+    seed?: string | null;
+    cfg?: number | null;
+    steps?: number | null;
+    prompt_strength?: number | null;
+    aspect_ratio?: ('1_1' | '16_9' | '21_9' | '2_3' | '3_2' | '4_5' | '5_4' | '9_16' | '9_21') | null;
+    output_format?: ('webp' | 'jpg' | 'png') | null;
+  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
-}
-export interface Purchase {
-  id: string;
-  purchaseType?: ('bounty' | 'assets' | 'hire' | 'rapp') | null;
-  products?:
-    | {
-        product: string | Product;
-        quantity?: number | null;
-        coinsUsed?: number | null;
-        id?: string | null;
-      }[]
-    | null;
-  bountiesPurchased?:
-    | {
-        bounty: string | Bounty;
-        quantity?: number | null;
-        coinsUsed?: number | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
 }
 export interface Price {
   id: string;
   packageName: string;
   numberOfCoins: number;
+  priceInDollars?: number | null;
   isTopUp: boolean;
   rate: number;
   tax: number;
   discount: number;
   active: boolean;
+  benefits?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -710,6 +429,18 @@ export interface PayloadPreference {
   updatedAt: string;
   createdAt: string;
 }
+export interface Course {
+  id: string;
+  title:string;
+  description:string;
+  cost:number;
+  level?: ('beginer' | 'intermediate' | 'advance') | null;
+  attachment?: (string | null) ;
+  pdf: (string | null);
+  time:string;
+  updatedAt: string;
+  createdAt: string;
+}
 export interface PayloadMigration {
   id: string;
   name?: string | null;
@@ -718,7 +449,15 @@ export interface PayloadMigration {
   createdAt: string;
 }
 
-
-declare module 'payload' {
-  export interface GeneratedTypes extends Config {}
+export interface ContactInfo{
+  id: string;
+  userName: string;
+  email: string;
+  phoneNumber: number;
+  organizationName: string;
+  query: string;
 }
+
+// declare module 'payload' {
+//   export interface GeneratedTypes extends Config {}
+// }

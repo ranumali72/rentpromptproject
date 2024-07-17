@@ -1,64 +1,43 @@
-'use client'
+"use client";
 
-import { TQueryValidator } from '@/lib/validators/query-validator'
-// import { Product } from '@/server/payload-types'
-import { trpc } from '@/trpc/client'
-import Link from 'next/link'
-import BlogsListing from './blogslistring'
-import Blog from './Blog.json'
-
-
-  
+import { TQueryValidator } from "@/lib/validators/query-validator";
+import BlogsListing from "./blogslistring";
+import Blog from "./Blog.json";
 
 interface BlogsReelProps {
-  title: string
-  subtitle?: string
-  href?: string
-  query: TQueryValidator
+  title: string;
+  subtitle?: string;
+  href?: string;
+  query: TQueryValidator;
 }
 
-const FALLBACK_LIMIT = 4
+const FALLBACK_LIMIT = 4;
 
 const BlogsReel = (props: BlogsReelProps) => {
-  const { title, subtitle, href, query } = props
+  const { title, subtitle, href, query } = props;
 
-  const { data: queryResults, isLoading } =
-    trpc.getInfiniteProducts.useInfiniteQuery(
-      {
-        limit: query.limit ?? FALLBACK_LIMIT,
-        query,
-      },
-      {
-        getNextPageParam: (lastPage) => lastPage.nextPage,
-      }
-    )
+  // const products = queryResults?.pages.flatMap((page) => page.items);
 
-  const products = queryResults?.pages.flatMap(
-    (page) => page.items
-  )
-
-//   let map: ( | null)[] = []
-//   if (blogs.blogs && blogs.blogs.length) {
-//     map = blogs.blogs
-//   } else if (isLoading) {
-//     map = new Array<null>(
-//       query.limit ?? FALLBACK_LIMIT
-//     ).fill(null)
-//   }
-const map = Blog.blogs
+  //   let map: ( | null)[] = []
+  //   if (blogs.blogs && blogs.blogs.length) {
+  //     map = blogs.blogs
+  //   } else if (isLoading) {
+  //     map = new Array<null>(
+  //       query.limit ?? FALLBACK_LIMIT
+  //     ).fill(null)
+  //   }
+  const map = Blog.blogs;
   return (
-    <section className='py-8'>
-      <div className='md:flex md:items-center md:justify-between mb-4'>
-        <div className='max-w-2xl lg:max-w-4xl lg:px-0'>
+    <section className="py-8">
+      <div className="md:flex md:items-center md:justify-between mb-4">
+        <div className="max-w-2xl lg:max-w-4xl lg:px-0">
           {/* {title ? (
             <h1 className='text-2xl font-bold sm:text-3xl'>
               {title}
             </h1>
           ) : null} */}
           {subtitle ? (
-            <p className='mt-2 text-sm text-muted-foreground'>
-              {subtitle}
-            </p>
+            <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
           ) : null}
         </div>
 
@@ -72,21 +51,17 @@ const map = Blog.blogs
         ) : null} */}
       </div>
 
-      <div className='relative'>
-        <div className='mt-6 flex items-center w-full'>
-          <div className='w-full grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-4 md:gap-y-10 lg:gap-x-8'>
+      <div className="relative">
+        <div className="mt-6 flex items-center w-full">
+          <div className="w-full grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-4 md:gap-y-10 lg:gap-x-8">
             {map.map((product, i) => (
-              <BlogsListing
-                key={`product-${i}`}
-                Blogs={product}
-                index={i}
-              />
+              <BlogsListing key={`product-${i}`} Blogs={product} index={i} />
             ))}
           </div>
         </div>
       </div>
     </section>
-  )
-}
+  );
+};
 
-export default BlogsReel
+export default BlogsReel;

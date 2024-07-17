@@ -1,0 +1,8 @@
+import type { AccessArgs } from 'payload/config'
+
+import { checkRole } from '../collections/Users/checkRole'
+import type { User } from '../../server/payload-types'
+
+type isAdmin = (args: AccessArgs<unknown, User>) => boolean
+
+export const admins: isAdmin = ({ req: { user } }) => user ? checkRole(user) : false

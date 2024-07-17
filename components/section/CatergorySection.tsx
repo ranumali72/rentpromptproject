@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import React from 'react'
 
 
@@ -10,11 +11,11 @@ const CatergorySection = () => {
             <div className="rounded-[10px] bg-white/5 p-4 !pt-20 sm:p-6">
                 <time dateTime="2022-10-10" className="block text-xs text-gray-500"> 10th Oct 2022 </time>
 
-                <a href="#">
+                <Link href="#">
                     <h3 className="mt-0.5 text-lg font-medium text-gray-900">
                         How to center an element using JavaScript and jQuery
                     </h3>
-                </a>
+                </Link>
 
             </div>
         </article>

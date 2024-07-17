@@ -7,23 +7,33 @@ import { CollectionConfig } from "payload/types";
 import update from "payload/dist/collections/operations/update";
 import { slateEditor } from '@payloadcms/richtext-slate';
 import type { Access } from "payload/types";
+import { admins } from "../../access/admins";
+import { User } from '../../../server/payload-types'
+import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
+import isAdminOrHasAccess from "./access/isAdminOrHasAccess";
 
+export const anyone: Access = () => true;
 
-export const anyone: Access = () => true
 
 export const Blogs: CollectionConfig = {
   slug: "blogs",
   admin: {
     useAsTitle: "title",
+    group:"Community",
     defaultColumns: ["title", "status"],
+    livePreview: {
+      url: ({ data, documentInfo }) => {
+        return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/livepreview/${documentInfo.slug}?id=${data.id}`;
+      },
+    },
   },
  auth:false,  //either make custom endpoints or use payload fetch method 
 
   access: {
-    read: () => true,
-    create: () => true, //admin only
-    update: () => true, //admin only 
-    delete: () => true, //admin only 
+    read: isAdminOrHasAccess,
+    create: admins, 
+    update: admins, 
+    delete: admins, 
   },
 
  hooks: {
@@ -37,12 +47,11 @@ export const Blogs: CollectionConfig = {
       required: true,
     },
     {
-      name: "content", // required
-      type: "textarea", // required
+      name: "content",
+      type: "textarea", 
       label: "Write your blog content",
       required: true,
     },
-     //field for date
     {
       name: 'dateOnly',
       type: 'date',
@@ -58,11 +67,11 @@ export const Blogs: CollectionConfig = {
       label: "Blog Status",
       type: "select",
       defaultValue: "pending",
-    //   access: {
-    //     create: admins,
-    //     read: admins,
-    //     update: admins,
-    //   },
+    access: {
+      create: admins,
+      read: () => true,
+      update: admins,
+    },
       options: [
         {
           label: "Pending verification",
@@ -86,7 +95,6 @@ export const Blogs: CollectionConfig = {
        relationTo: "product_files",
        hasMany: false,
     },
-    //filed for reading time 
     {
       name: "time",
       label: "Mention time required to read",
@@ -146,23 +154,13 @@ export const Blogs: CollectionConfig = {
         readOnly: true,
       },
     },
-    //new field (editor)
     {
-      name:"blog",
+      name:"richText",
       type: 'richText',
-      // Pass the Slate editor here and configure it accordingly
       editor: slateEditor({
-        // admin: {
-        //   elements: [
-        //     // customize elements allowed in Slate editor here
-        //   ],
-        //   leaves: [
-        //     // customize leaves allowed in Slate editor here
-        //   ]
-        // }
       })
     },
-  ],
+   ],
   timestamps: true,
 };
 

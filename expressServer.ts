@@ -1,0 +1,63 @@
+import express from "express";
+import { getPayloadClient } from "./server/get-payload";
+import { nextApp, nextHandler } from "./server/next-utils";
+import webhookRouter from "./webhooks";
+import nextBuild from "next/dist/build";
+import path from "path";
+import getRoutes from "./routes/getRoute";
+import userRouter from "./routes/userRoute";
+import cartRouter from "./cart";
+import paymentRouter from "./routes/paymentRoute";
+import bodyParser from "body-parser";
+import dotenv from "dotenv";
+
+// dotenv.config({
+//   path: path.resolve(__dirname, "../.env.production"),
+// });
+// console.log("config in expressServer", dotenv.config());
+const app = express();
+const PORT = Number(process.env.PORT) || 3000;
+
+const start = async () => {
+  const payload = await getPayloadClient({
+    initOptions: {
+      express: app,
+      onInit: async (cms) => {
+        cms.logger.info(`Admin URL: ${cms.getAdminURL()}`);
+      },
+    },
+  });
+
+  if (process.env.NEXT_BUILD) {
+    app.listen(PORT, async () => {
+      payload.logger.info("Next.js is building for production");
+
+      // @ts-expect-error
+      await nextBuild(path.join(__dirname, "../"));
+
+      process.exit();
+    });
+
+    return;
+  }
+
+  // app.use("/cart", payload.authenticate, cartRouter);
+  // app.use("/api", paymentRouter);
+  app.use(bodyParser());
+  app.use("/api2", webhookRouter);
+  app.use("/api2", getRoutes);
+  app.use("/api2/user", userRouter);
+
+  app.use((req, res) => nextHandler(req, res));
+  nextApp.prepare().then(() => {
+    payload.logger.info("Next.js started");
+
+    app.listen(PORT, async () => {
+      payload.logger.info(
+        `Next.js App URL: ${process.env.NEXT_PUBLIC_SERVER_URL}`
+      );
+    });
+  });
+};
+
+start();

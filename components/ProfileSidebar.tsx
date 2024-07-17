@@ -1,23 +1,22 @@
 "use client";
 import { cn } from "@/lib/utils";
-
 import { ScrollArea } from "@/components/ui/scroll-area";
-
 import { Spacelist } from "@/app/(profile)/data/spacelists";
 import { useState } from "react";
 import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Button } from "./ui/button";
+import Link from "next/link";
+import { useAuth } from "@/app/hooks/use-auth";
 
 interface SidebarProps extends React.HTMLAttributes<HTMLDivElement> {
   playlists: Spacelist[];
 }
 
 export default function ProfileSidebar({ className, playlists }: SidebarProps) {
+  const { signOut } = useAuth();
   const [showButtons, setShowButtons] = useState(false);
   const pathname = usePathname();
-
-  
 
   const toggleButtons = () => {
     setShowButtons(!showButtons);
@@ -40,14 +39,6 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
           Profile
         </h1>
 
-        {/* <Button
-          variant="ghost"
-          className="w-full justify-start primary absolute right-0 z-50 lg:hidden block"
-        >
-       e 
-          <Menu className="h-6 w-6 text-white" onClick={toggleButtons} />
-        </Button> */}
-
         <div
           className={`space-y-4 lg:block ${
             pathname === "profile" ? "block bg-card " : " "
@@ -55,7 +46,8 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
         >
           <div className="px-3 md:py-2">
             <div className="space-y-1">
-              <Button variant="dark" className="w-full justify-start">
+            <Link href={"/profile"}>
+              <Button variant="ghost" className="w-full justify-start hover:bg-popover">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
@@ -69,9 +61,11 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
                   <circle cx="12" cy="12" r="10" />
                   <polygon points="10 8 16 12 10 16 10 8" />
                 </svg>
-                Products
+                Profile
               </Button>
-              <Button variant="ghost" className="w-full justify-start">
+              </Link>
+              <Link href="/sell">
+              <Button variant="ghost" className="w-full justify-start hover:bg-popover">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
@@ -87,9 +81,10 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
                   <rect width="7" height="7" x="14" y="14" rx="1" />
                   <rect width="7" height="7" x="3" y="14" rx="1" />
                 </svg>
-                Spaces
+                Dashboard
               </Button>
-              <Button variant="ghost" className="w-full justify-start">
+              </Link>
+              <Button variant="ghost" className="w-full justify-start hover:bg-popover" onClick={signOut}>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
@@ -106,7 +101,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
                   <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" />
                   <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19" />
                 </svg>
-                Payouts
+                Log out
               </Button>
             </div>
           </div>

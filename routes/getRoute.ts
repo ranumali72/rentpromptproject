@@ -1,0 +1,97 @@
+import { getPayloadClient } from "../server/get-payload";
+import express, { Request, Response } from "express";
+
+const router = express.Router();
+
+const products = async (req: Request, res: Response) => {
+  const { query, cursor } = req.body;
+  const { sort, limit, ...queryOpts } = query;
+
+  const payload = await getPayloadClient();
+
+  const parsedQueryOpts: Record<string, any> = {};
+
+  Object.entries(queryOpts).forEach(([key, value]) => {
+    parsedQueryOpts[key] = {
+      equals: value,
+    };
+  });
+
+  const page = cursor || 1;
+
+  const {
+    docs: items,
+    hasNextPage,
+    nextPage,
+  } = await payload.find({
+    collection: "products",
+    where: {
+      approvedForSale: {
+        equals: "approved",
+      },
+      ...parsedQueryOpts,
+    },
+    sort,
+    depth: 1,
+    limit,
+    page,
+  });
+
+  return res.json({
+    items,
+    nextPage: hasNextPage ? nextPage : null,
+  });
+};
+
+const rapps = async (req: Request, res: Response) => {
+  const { query, cursor } = req.body;
+  const { sort, limit, filters, ...queryOpts } = query;
+
+  const payload = await getPayloadClient();
+
+  const parsedQueryOpts: Record<string, any> = {};
+
+  Object.entries(queryOpts).forEach(([key, value]) => {
+    parsedQueryOpts[key] = {
+      equals: value,
+    };
+  });
+
+  if (filters) {
+    Object.entries(filters).forEach(([key, values]) => {
+      parsedQueryOpts[key] = {
+        in: values,
+      };
+    });
+  }
+
+  const page = cursor || 1;
+
+  const {
+    docs: items,
+    hasNextPage,
+    nextPage,
+  } = await payload.find({
+    collection: "rapps",
+    where: {
+      // approvedForSale: {
+      //   equals: "approved",
+      // },
+      ...parsedQueryOpts,
+    },
+    sort,
+    depth: 2,
+    limit,
+    page,
+  });
+
+  return res.json({
+    items,
+    nextPage: hasNextPage ? nextPage : null,
+  });
+};
+
+router.post("/products", products);
+router.post("/rapps", rapps);
+
+export default router;

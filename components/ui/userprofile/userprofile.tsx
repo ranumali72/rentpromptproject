@@ -1,95 +1,161 @@
 import Image from "next/image";
-// import { getServerSideUser } from "@/lib/payload-utils";
-import { cookies } from "next/headers";
-import { User } from "@/server/payload-types";
-import {
-  Facebook,
-  FacebookIcon,
-  LucideFacebook,
-  PencilIcon,
-} from "lucide-react";
+import { PencilIcon } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 
 interface UserProfileProps {
   user: any;
-  onUpdateImage: (type: "coverImage" | "profileImage", file: File) => void;
 }
-const UserProfile = ({ user, onUpdateImage }: UserProfileProps) => {
-  // const nextCookies = cookies();
-  // const { user } = await getServerSideUser(nextCookies);
-  const username = user?.user_name ? user?.user_name : " NOt Available";
+
+const UserProfile = ({ user }: UserProfileProps) => {
+  const username = user?.user_name;
+  const email = user?.email.split("@")[0];
 
   const productListing = user?.products ? user.products.length : 0;
   const follower = user?.followers ? user.followers.length : 0;
   const following = user?.following ? user.following.length : 0;
+  const coinBalance = user?.coinBalance ?? 0;
 
-  const socialLink = user?.socialMediaLinks ? user?.socialMediaLinks : "";
-  const [images, setImages] = useState({
-    coverImage: user?.coverImage?.url || "/img/noImage.jpg",
-    profileImage: user?.profileImage?.url || "/img/noImage.jpg",
-  });
-  const [imageType, setImageType] = useState<string | null>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const coverImage = user?.coverImage?.url ?? "/img/noImage.jpg";
+  const profileImage = user?.profileImage?.url ?? "/img/noImage.jpg";
+  // const profileImage = user?.profileImage?.url ?? `https://api.dicebear.com/9.x/initials/svg?seed=${email}`;
+
+  const facebookLink = user?.socialMediaLinks?.facebook
+  ? user.socialMediaLinks.facebook.startsWith('http')
+    ? user.socialMediaLinks.facebook
+    : `https://${user.socialMediaLinks.facebook}`
+  : "#";
+
+  const instagramLink = user?.socialMediaLinks?.instagram
+  ? user.socialMediaLinks.instagram.startsWith('http')
+    ? user.socialMediaLinks.instagram
+    : `https://${user.socialMediaLinks.instagram}`
+  : "#";
+
+  const twitterLink = user?.socialMediaLinks?.twitter
+  ? user.socialMediaLinks.twitter.startsWith('http')
+    ? user.socialMediaLinks.twitter
+    : `https://${user.socialMediaLinks.twitter}`
+  : "#";
+
+  const githubLink = user?.socialMediaLinks?.github
+  ? user.socialMediaLinks.github.startsWith('http')
+    ? user.socialMediaLinks.github
+    : `https://${user.socialMediaLinks.github}`
+  : "#";
+
+  const discordLink = user?.socialMediaLinks?.discord
+  ? user.socialMediaLinks.discord.startsWith('http')
+    ? user.socialMediaLinks.discord
+    : `https://${user.socialMediaLinks.discord}`
+  : "#";
+
+  const [imageType, setImageType] = useState<File>();
+  const [file, setFile] = useState<string | null>(null);
+  // const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+  const handleUpdateImage = async (type: any, file: any) => {
+    // e.preventDefault();
+    const formData = new FormData();
+    console.log("formData>>>>>>>>>>>>>>>", type, file);
+    formData.append("image>>>>>>>>>>>>>>>>>>>>", file);
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`,
+        {
+          method: "POST",
+          headers: {
+            "Access-Control-Allow-Origin": "*",
+          },
+          credentials: "include",
+          body: formData,
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to upload image");
+      }
+
+      const data = await response.json();
+      // setUser((prevUser) => ({
+      //   ...prevUser,
+      //   [type]: data[type], // Assuming the API returns the updated user data with the new image URL
+      // }));
+    } catch (error) {
+      console.error("Error uploading image:", error);
+    }
+  };
 
   const handleImageChange =
     (type: "coverImage" | "profileImage") =>
     (e: React.ChangeEvent<HTMLInputElement>) => {
       e.preventDefault();
-      const file = e.target.files[0];
+      // const file = e.target.files[0];
       if (file) {
-        const imageUrl = URL.createObjectURL(file);
+        // const imageUrl = URL.createObjectURL(file);
         // setImages({ ...images, [type]: imageUrl });
-        setImages((prevImages) => ({ ...prevImages, [type]: imageUrl }));
-        setImageType(type);
-        onUpdateImage(type, file);
+        // setImages((prevImages) => ({ ...prevImages, [type]: imageUrl }));
+        // setImageType(type);
+        // onUpdateImage(type, file);
       }
     };
 
-  //   const handleUpdateImage = async () => {
-  //     if (selectedFile && imageType) {
-  //       const formData = new FormData();
-  //       formData.append('file', selectedFile);
-  //       formData.append('type', imageType);
-  // console.log('====================================');
-  // console.log("selectedFile",selectedFile);
-  // console.log('====================================');
-  // console.log("selectedFile",imageType);
-  // console.log('====================================');
+    // const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    //   e.preventDefault();
+    //   if(!file) return
 
-  //       try {
-  //         const response = await fetch('/api/upload/me', {
-  //           method: 'POST',
-  //           body: formData,
-  //         });
-  //         const data = await response.json();
+    //   try{
+    //     const data = new FormData();
+    //     data.set("file", file);
 
-  //         if (response.ok) {
-  //           setImages(prevImages => ({ ...prevImages, [imageType]: data.url }));
-  //           onUpdateImage(imageType, selectedFile);
-  //         } else {
-  //           console.error('Failed to upload image:', data.message);
-  //         }
-  //       } catch (error) {
-  //         console.error('An error occurred while uploading the image:', error);
-  //       }
-  //     }
-  //   };
+    //     const res = await fetch(
+    //       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/upload`,
+    //       {
+    //         method: "POST",
+    //         // headers: {
+    //         //   "Content-Type": "multipart/form-data",
+    //         //   "Access-Control-Allow-Origin": "*",
+    //         // },
+    //         // credentials: "include",
+    //         body: data,
+    //       });
 
-  console.log("====================================");
-  // console.log("coverImageUrl", coverImageUrl);
-  console.log("====================================");
+    //       if (!res.ok) throw new Error("Failed to upload image");
+    //   } catch (e:any) {
+    //     console.error("Error uploading image:", e);
+    //   }
+    // }
+
+    const userInfo = [
+      {
+        value: productListing,
+        label: "ProductListing",
+      },
+      {
+        value: follower,
+        label: "Followers",
+      },
+      {
+        value: following,
+        label: "Following",
+      },
+      {
+        value: coinBalance,
+        label: "Coin Balance",
+      },
+    ];
+
   return (
     <>
-      <form>
+      
         <div className="bg-card rounded-xl pb-3 mb-4">
-          <div className="bg-card rounded-xl pb-3 mb-4">
+          <div className="rounded-xl pb-3 mb-4">
+          {/* <form onSubmit={onSubmit}> */}
             <div
               className="relative mt-1 flex h-40 w-full justify-center rounded-t-lg bg-cover pb-6"
               style={{
-                backgroundImage: images.coverImage
-                  ? `url(${images.coverImage})`
-                  : "none",
+                backgroundImage: coverImage ? `url(${coverImage})` : "none",
                 backgroundSize: "cover",
                 backgroundPosition: "center",
               }}
@@ -100,12 +166,12 @@ const UserProfile = ({ user, onUpdateImage }: UserProfileProps) => {
                 className="hidden"
                 id="coverImageInput"
                 onChange={handleImageChange("coverImage")}
-              />
+             />
               <label
                 htmlFor="coverImageInput"
                 className="absolute right-[8px] top-[5px] cursor-pointer"
               >
-                <PencilIcon className="w-4" />
+                <Link href={"/sell/account"}><PencilIcon fill="black" className="w-4" /></Link>
               </label>
 
               <div className="absolute -bottom-12 flex h-[87px] w-[87px] items-center justify-center rounded-full border-[4px] border-white bg-pink-400 dark:!border-navy-700">
@@ -121,44 +187,41 @@ const UserProfile = ({ user, onUpdateImage }: UserProfileProps) => {
                     htmlFor="profileImageInput"
                     className="absolute right-[-3px] bottom-[6px] text-[#1e1b4b] bg-white rounded-[5px] text-[12px] px-[5px] cursor-pointer"
                   >
-                    <PencilIcon className="w-[0.7em] h-[1.3rem]" />
+                    <Link href={"/sell/account"}><PencilIcon className="w-[0.7rem] h-[1.3rem]" /></Link>
                   </label>
 
                   <Image
                     width="87"
                     height="87"
                     className="h-full w-full rounded-full object-cover"
-                    src={images.profileImage}
+                    src={profileImage}
                     alt="Profile Image"
                   />
                 </div>
               </div>
-              {(imageType === "profileImage" || imageType === "coverImage") && (
+              {/* {(imageType === "profileImage" || imageType === "coverImage") && (
                 <div className="absolute cursor-pointer rounded-[5px] bg-white -bottom-[38px] right-[5px] px-[6px] py-[3px]">
                   <button
                     className="text-[#1e1b4b] text-[12px] "
-                    onClick={handleImageChange}
+                    // onClick={handleImageChange}
                   >
                     Update Image
                   </button>
                 </div>
-              )}
+              )} */}
             </div>
+            {/* </form> */}
           </div>
+
           {/* Name and position */}
           <div className="mt-14 flex flex-col items-center">
             <h4 className="text-xl font-bold text-navy-700 dark:text-white capitalize">
-              {username}
-              {/* {user && user.id } */}
+              {username ?? email}
             </h4>
-            {/* <h5 className="text-base font-normal text-slate-400">
-             
-              <link href=""><Facebook/></link>
-            </h5> */}
             <div className="flex mt-8 lg:mt-4 items-center lg:items-start lg:justify-start justify-center space-x-6 text-primary">
               <Link
                 className="hover:text-indigo-500"
-                href={socialLink?.facebook ?? ""}
+                href={facebookLink}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -178,7 +241,7 @@ const UserProfile = ({ user, onUpdateImage }: UserProfileProps) => {
               </Link>
               <Link
                 className="hover:text-indigo-500"
-                href={socialLink?.instagram ?? ""}
+                href={instagramLink}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -198,7 +261,7 @@ const UserProfile = ({ user, onUpdateImage }: UserProfileProps) => {
               </Link>
               <Link
                 className="hover:text-indigo-500"
-                href={socialLink?.twitter ?? ""}
+                href={twitterLink}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -214,7 +277,7 @@ const UserProfile = ({ user, onUpdateImage }: UserProfileProps) => {
               </Link>
               <Link
                 className="hover:text-indigo-500"
-                href={socialLink?.github ?? ""}
+                href={githubLink}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -234,7 +297,7 @@ const UserProfile = ({ user, onUpdateImage }: UserProfileProps) => {
               </Link>
               <Link
                 className="hover:text-indigo-500"
-                href={socialLink?.discord ?? ""}
+                href={discordLink}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -257,29 +320,24 @@ const UserProfile = ({ user, onUpdateImage }: UserProfileProps) => {
 
           {/* Post followers */}
           <div className="my-4 flex gap-4 md:!gap-14 justify-center text-white">
-            <div className="flex flex-col items-center justify-center">
-              <h4 className="text-2xl font-bold text-navy-700 dark:text-white">
-                {productListing}
-              </h4>
-              <p className="text-sm font-normal text-slate-400">
-                Product listing
-              </p>
-            </div>
-            <div className="flex flex-col items-center justify-center">
-              <h4 className="text-2xl font-bold text-navy-700 dark:text-white">
-               {follower}
-              </h4>
-              <p className="text-sm font-normal text-slate-400">Followers</p>
-            </div>
-            <div className="flex flex-col items-center justify-center">
-              <h4 className="text-2xl font-bold text-navy-700 dark:text-white">
-                {following}
-              </h4>
-              <p className="text-sm font-normal text-slate-400">Following</p>
-            </div>
+            {userInfo.map((info, index) => {
+              return (
+                <div
+                  key={index}
+                  className="flex flex-col items-center justify-center"
+                >
+                  <h4 className="text-2xl font-bold text-navy-700 dark:text-white">
+                    {info.value}
+                  </h4>
+                  <p className="text-sm font-normal text-slate-400">
+                    {info.label}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </div>
-      </form>
+    
     </>
   );
 };

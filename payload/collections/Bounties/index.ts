@@ -1,22 +1,66 @@
-import { CollectionConfig } from "payload/types";
+import { CollectionConfig , Access, PayloadRequest} from "payload/types";
 import { truncate } from "fs";
 import { BOUNTY_TAGS, Bounty_Type } from "../../../constants";
+import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
+import { admins } from "../../access/admins";
+import { adminsOrLoggedUser } from "../../access/adminsOrLoggedUser";
+import { User } from '../../../server/payload-types'
+import { anyone } from "../../access/anyone";
+import beforeDeleteHook from "./hooks/beforeDelete";
+import afterDeleteHook from "./hooks/afterDelete";
+import readAccess from "./hooks/readAccess";
+import { purchaseBounty } from "../../endpoints/purchaseBounty";
+
+const isAdminOrUserAccess =
+    (): Access =>
+    ({ req: { user: _user } }) => {
+      const user = _user as User | undefined
+  
+      if (!user) return false
+      if (user.role === 'admin') return true
+  
+      const userBountyIDs = (user.bounties || []).reduce<
+        Array<string>
+      >((acc, bounty) => {
+        if (!bounty) return acc
+        if (typeof bounty === 'string') {
+          acc.push(bounty)
+        } else {
+          acc.push(bounty.id)
+        }
+  
+        return acc
+      }, [])
+  
+      return {
+        id: {
+          in: userBountyIDs,
+        },
+      }
+    }
+
+
+
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
     useAsTitle: "title",
+    group:"Community",
     defaultColumns: ["title", "status"],
   },
   access: {
-    read: () => true,
-    create: () => true,
-    update: () => true,
-    delete: () => true,
+    read: readAccess,
+    create: adminsOrLoggedIn,
+    update: isAdminOrUserAccess(),
+    delete: isAdminOrUserAccess(),
   },
-  // hooks: {
-  //   beforeChange: [addAuditLogs],
-  // },
+  hooks: {
+    afterChange: [purchaseBounty],
+    beforeDelete: [beforeDeleteHook],
+    afterDelete: [afterDeleteHook]
+  },
+
   fields: [
     {
       name: "title",
@@ -42,9 +86,9 @@ export const Bounties: CollectionConfig = {
       type: "select",
       defaultValue: "pending",
       access: {
-        create: () => true,
+        create: admins,
         read: () => true,
-        update: () => true,
+        update: admins,
       },
       options: [
         {
@@ -64,7 +108,13 @@ export const Bounties: CollectionConfig = {
     {
       name: "estimatedPrice",
       label: "Enter your estimated price",
-      type: "text",
+      type: "number",
+      required: true,
+      access: {
+        create: adminsOrLoggedUser,
+        read: () => true,
+        update: admins,
+      },
     },
     {
       name: "bountyType",
@@ -82,31 +132,73 @@ export const Bounties: CollectionConfig = {
       relationTo: "product_files",
       hasMany: false,
     },
+    // {
+    //   name: "images",
+    //   type: "array",
+    //   label: "Related images",
+    //   minRows: 1,
+    //   maxRows: 4,
+    //   required: false,
+    //   labels: {
+    //     singular: "Image",
+    //     plural: "Images",
+    //   },
+    //   fields: [
+    //     {
+    //       name: "image",
+    //       type: "upload",
+    //       relationTo: "media",
+    //       required: true,
+    //     },
+    //   ],
+    // },
+    
     {
-      name: "images",
-      type: "array",
-      label: "Related images",
-      minRows: 1,
-      maxRows: 4,
-      required: false,
-      labels: {
-        singular: "Image",
-        plural: "Images",
-      },
+      name: 'images',
+      type: 'array',
+      label: 'Related images',
       fields: [
         {
-          name: "image",
-          type: "upload",
-          relationTo: "media",
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
           required: true,
         },
       ],
     },
+    
     {
       name: "user",
       type: "relationship",
       relationTo: "users",
-      required: true
+      required: true,
+      access: {
+        update: admins,
+      },
+    },
+    {
+      name: "applicants",
+      label: "Applied Users",
+      type: "array",
+      required: false,
+      fields: [
+        {
+          name: "userId",
+          label: "User IDs",
+          type: "relationship",
+          relationTo: 'users'
+        },
+        {
+          name: "linkedin",
+          label: "Linkedin ID",
+          type: "text",
+        },
+          {
+            name: "phone",
+            label: "Phone Number",
+            type: "number",
+        },
+      ],
     },
     {
       name: "tags",
@@ -138,3 +230,5 @@ export const Bounties: CollectionConfig = {
   ],
   timestamps: true,
 };
+
+

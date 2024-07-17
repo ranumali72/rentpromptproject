@@ -11,7 +11,40 @@ import MainMenu from "./MainMenu";
 import ProfileSidebar from "./ProfileSidebar";
 import BlogSidebar from "./BlogSidebar";
 import { spacelists } from "@/app/(profile)/data/spacelists";
+import SearchWrapper from "./SearchWrapper";
 
+const arr = [
+  { name: "bounties", path: "/bounties" },
+  { name: "events", path: "/events" },
+  { name: "community", path: "/community" },
+  { name: "promptthons", path: "/community" },
+  { name: "explore", path: "/explore" },
+  { name: "generate", path: "/generate" },
+  { name: "3d", path: "/expore?type=threed" },
+  { name: "threed", path: "/expore?type=threed" },
+  { name: "code", path: "/expore?type=text" },
+  { name: "llms", path: "/expore?type=text" },
+  { name: "text", path: "/expore?type=text" },
+  { name: "images", path: "/expore?type=image" },
+  { name: "music", path: "/expore?type=music" },
+  { name: "videos", path: "/expore?type=video" },
+  { name: "profile", path: "/profile" },
+  { name: "dashboard", path: "/sell" },
+  { name: "recentprojects", path: "/rent" },
+  { name: "rent", path: "/rent" },
+  { name: "rentspace", path: "/rent" },
+  { name: "spaces", path: "/generate" },
+  { name: "academy", path: "/academy" },
+  { name: "blogs", path: "/blog" },
+  { name: "pricing", path: "/pricing" },
+  { name: "services", path: "/services" },
+  { name: "home", path: "/" },
+  { name: "contact", path: "/services" },
+  { name: "privacy policy", path: "/" },
+  { name: "refund policy", path: "/" },
+  { name: "image generation", path: "/generate/imgen" },
+  { name: "discussion", path: "/community" },
+];
 const Header = () => {
   return (
     <header
@@ -33,10 +66,14 @@ const Header = () => {
                   </h1>
                 </Link>
                 {/* searcbar with button */}
-                <SearchBar mainheader={false} />
+                {/* <SearchBar mainheader={false}} /> */}
+                <div className="mt-4">
+                  {/* <SearchBar mainheader onSearch={handleSearch} /> */}
+                  <SearchWrapper suggestions={arr} />
+                </div>
                 {/* searcbar with button */}
                 <nav className="mt-4 mb-2">
-                <Link
+                  <Link
                     href="/community/"
                     className="font-bold block rounded-md px-2 text-base py-2"
                   >
@@ -60,6 +97,12 @@ const Header = () => {
                   >
                     Rent
                   </Link>
+                  <Link
+                    href="/pricing"
+                    className="font-bold block hover:bg-secondary/80 rounded-md px-2 text-base py-2"
+                  >
+                    Pricing
+                  </Link>
                 </nav>
                 <div>
                   <h1 className="text-xl mt-4 mb-2 font-semibold ">
@@ -73,25 +116,28 @@ const Header = () => {
                       playlists={spacelists}
                       className="bg-card "
                     />
-                    <BlogSidebar className="bg-card "/>
+                    <BlogSidebar className="bg-card " />
                   </div>
                 </div>
               </SheetContent>
             </Sheet>
+
+            
             <Link href="/" className="flex ml-4 lg:ml-0">
               <Icons.logo className="h-8 w-auto fill-primary" />
               <h1 className="text-xl ml-2 italic font-semibold  hidden lg:block">
                 RENTPROMPTS
               </h1>
             </Link>
-          </div> 
+          </div>
 
-          <div>
-            <SearchBar mainheader />
+          <div className="hidden md:block mx-6">
+            {/* <SearchBar mainheader onSearch={handleSearch} /> */}
+            <SearchWrapper suggestions={arr} />
           </div>
           <div className="flex items-center">
-            <nav className=" items-center gap-1 lg:gap-1 hidden lg:flex">
-            <Button variant="ghost">
+            <nav className=" items-center gap-1 lg:gap-1 hidden lg:flex pr-2">
+              <Button variant="ghost">
                 <Link
                   href="/community/"
                   className="text-base focus:text-muted-foreground font-medium transition-colors"
@@ -121,6 +167,14 @@ const Header = () => {
                   className="text-base focus:text-muted-foreground font-medium transition-colors"
                 >
                   Rent
+                </Link>
+              </Button>
+              <Button variant="ghost">
+                <Link
+                  href="/pricing"
+                  className="text-base focus:text-muted-foreground font-medium transition-colors"
+                >
+                  Pricing
                 </Link>
               </Button>
             </nav>

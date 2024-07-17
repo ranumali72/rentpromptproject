@@ -1,5 +1,5 @@
 import Image from "next/image";
-import userImage from "@/media/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+import dummyImage from "../../../media/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Carousel,
@@ -10,78 +10,108 @@ import {
 } from "@/components/ui/corousel";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
-import { Heart, MessageSquarePlus } from "lucide-react";
-import { Rocket } from "lucide-react";
-import { ThumbsUp } from "lucide-react";
-
+import { MessageSquarePlus, Rocket } from "lucide-react";
+import FollowButton from "@/components/FollowButton";
+import LikeAndThumbButton from "@/components/LikeAndThumbButton";
+import RentReelNew from "@/components/RentReelNew";
+import Link from "next/link";
 interface PageProps {
   params: {
     userId: string;
   };
 }
+//   {
+//     likes: "141",
+//     bg: "gradient-to-r from-blue-400 to-emerald-400",
+//   },
+//   {
+//     likes: "234",
+//     bg: "gradient-to-r from-violet-500 to-orange-300",
+//   },
+//   {
+//     likes: "432",
+//     bg: "gradient-to-r from-violet-200 to-pink-200",
+//   },
+//   {
+//     likes: "345",
+//     bg: "gradient-to-r from-indigo-300 to-purple-400",
+//   },
+// ];
 
-const spaces = [
-  {
-    likes: "141",
-    bg: "gradient-to-r from-blue-400 to-emerald-400",
-  },
-  {
-    likes: "234",
-    bg: "gradient-to-r from-violet-500 to-orange-300",
-  },
-  {
-    likes: "432",
-    bg: "gradient-to-r from-violet-200 to-pink-200",
-  },
-  {
-    likes: "345",
-    bg: "gradient-to-r from-indigo-300 to-purple-400",
-  },
-];
-
-const highlights = [
-  {
-    likes: "141",
-    bg: "gradient-to-r from-yellow-200 to-pink-400",
-  },
-  {
-    likes: "234",
-    bg: "gradient-to-r from-violet-200 to-pink-200",
-  },
-  {
-    likes: "432",
-    bg: "gradient-to-r from-violet-500 to-orange-300",
-  },
-  {
-    likes: "345",
-    bg: "gradient-to-r from-blue-400 to-emerald-400",
-  },
-];
+// const highlights = [
+//   {
+//     likes: "141",
+//     bg: "gradient-to-r from-yellow-200 to-pink-400",
+//   },
+//   {
+//     likes: "234",
+//     bg: "gradient-to-r from-violet-200 to-pink-200",
+//   },
+//   {
+//     likes: "432",
+//     bg: "gradient-to-r from-violet-500 to-orange-300",
+//   },
+//   {
+//     likes: "345",
+//     bg: "gradient-to-r from-blue-400 to-emerald-400",
+//   },
+// ];
 
 const page = async ({ params }: PageProps) => {
   const { userId } = params;
 
   const payload = await getPayloadClient();
 
-  const { docs: users } = await payload.find({
+  const { docs: users }:any = await payload.find({
     collection: "users",
     limit: 1,
     where: {
       id: {
         equals: userId,
       },
-    //   approvedForSale: {
-    //     equals: "approved",
-    //   },
     },
-    // depth: 1,
   });
 
   const [user] = users;
 
   if (!user) return notFound();
 
-  const id = user.id;
+  const userImage = user?.profileImage?.url;
+  const userName = user?.user_name;
+  const userEmail = user?.email?.split("@")[0];
+  const followers = (user?.followers as string[])?.length ?? 0;
+  const following = (user?.following as string[])?.length ?? 0;
+  const likes = (user?.likes as string[])?.length ?? 0;
+
+  const facebookLink = user?.socialMediaLinks?.facebook
+  ? user.socialMediaLinks.facebook.startsWith('http')
+    ? user.socialMediaLinks.facebook
+    : `https://${user.socialMediaLinks.facebook}`
+  : "#";
+
+  const instagramLink = user?.socialMediaLinks?.instagram
+  ? user.socialMediaLinks.instagram.startsWith('http')
+    ? user.socialMediaLinks.instagram
+    : `https://${user.socialMediaLinks.instagram}`
+  : "#";
+
+  const twitterLink = user?.socialMediaLinks?.twitter
+  ? user.socialMediaLinks.twitter.startsWith('http')
+    ? user.socialMediaLinks.twitter
+    : `https://${user.socialMediaLinks.twitter}`
+  : "#";
+
+  const githubLink = user?.socialMediaLinks?.github
+  ? user.socialMediaLinks.github.startsWith('http')
+    ? user.socialMediaLinks.github
+    : `https://${user.socialMediaLinks.github}`
+  : "#";
+
+  const discordLink = user?.socialMediaLinks?.discord
+  ? user.socialMediaLinks.discord.startsWith('http')
+    ? user.socialMediaLinks.discord
+    : `https://${user.socialMediaLinks.discord}`
+  : "#";
 
   return (
     <>
@@ -89,39 +119,23 @@ const page = async ({ params }: PageProps) => {
         <div className="relative">
           <Image
             className="h-auto w-28 sm:w-40 sm:h-40 rounded-full"
-            src={userImage}
+            src={userImage ?? dummyImage}
             alt={""}
+            width={100}
+            height={100}
           />
-          <div className="absolute sm:top-[122px] top-[116px] sm:-right-2.5 -right-7.5 backdrop-blur-3xl bg-white/30 flex items-center gap-2 px-2 py-1 rounded-xl flex ">
-            <div className="flex gap-1 border-r border-muted pr-2">
-              <Heart className="text-red-600 fill-red-600" />
-              <div className="text-muted">875</div>
-            </div>
-            <div className="flex gap-1">
-              <ThumbsUp className="text-yellow-500 fill-yellow-500" />
-              <div className="text-muted">762</div>
-            </div>
-          </div>
+          <LikeAndThumbButton userPortfolio={user} likes={likes} />
         </div>
 
         <div className="flex flex-col gap-4">
           <div className="text-white text-xl sm:text-4xl font-medium">
-            {id}
+            {userName ?? userEmail}
           </div>
-          <div className="flex gap-4 sm:gap-10 items-center">
-            <div className="w-max bg-muted-foreground cursor-pointer px-2 py-px sm:px-4 sm:py-1 rounded-lg text-muted sm:text-lg text-base sm:font-medium font-normal">
-              Follow
-            </div>
-            <div className="flex gap-2">
-              <div className="text-muted-foreground">1173 followers</div>
-              <div className="text-muted-foreground">.</div>
-              <div className="text-muted-foreground">143 following</div>
-            </div>
-          </div>
+          <FollowButton userId={userId} followers={followers} following={following} />
           <ul className="flex gap-6 md:gap-8">
             <li>
-              <a
-                href="#"
+              <Link
+                href={facebookLink}
                 rel="noreferrer"
                 target="_blank"
                 className="text-primary transition hover:text-gray-700/75"
@@ -139,12 +153,12 @@ const page = async ({ params }: PageProps) => {
                     clipRule="evenodd"
                   />
                 </svg>
-              </a>
+              </Link>
             </li>
 
             <li>
-              <a
-                href="#"
+              <Link
+                href={instagramLink}
                 rel="noreferrer"
                 target="_blank"
                 className="text-primary transition hover:text-gray-700/75"
@@ -162,12 +176,12 @@ const page = async ({ params }: PageProps) => {
                     clipRule="evenodd"
                   />
                 </svg>
-              </a>
+              </Link>
             </li>
 
             <li>
-              <a
-                href="#"
+              <Link
+                href={twitterLink}
                 rel="noreferrer"
                 target="_blank"
                 className="text-primary transition hover:text-gray-700/75"
@@ -181,12 +195,12 @@ const page = async ({ params }: PageProps) => {
                 >
                   <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" />
                 </svg>
-              </a>
+              </Link>
             </li>
 
             <li>
-              <a
-                href="#"
+              <Link
+                href={githubLink}
                 rel="noreferrer"
                 target="_blank"
                 className="text-primary transition hover:text-gray-700/75"
@@ -204,12 +218,12 @@ const page = async ({ params }: PageProps) => {
                     clipRule="evenodd"
                   />
                 </svg>
-              </a>
+              </Link>
             </li>
 
             <li>
-              <a
-                href="#"
+              <Link
+                href={discordLink}
                 rel="noreferrer"
                 target="_blank"
                 className="text-primary transition hover:text-gray-700/75"
@@ -227,7 +241,7 @@ const page = async ({ params }: PageProps) => {
                     clipRule="evenodd"
                   />
                 </svg>
-              </a>
+              </Link>
             </li>
           </ul>
         </div>
@@ -256,7 +270,13 @@ const page = async ({ params }: PageProps) => {
               <Rocket className="w-5 h-5 sm:w-7 sm:h-7" />
               <div className="sm:text-4xl text-2xl font-medium">Spaces</div>
             </div>
-            <Carousel className="lg:w-auto sm:w-72 md:w-[26rem] w-[410px] lg:mx-12 sm:ml-11 md:ml-10 ml-7">
+            <RentReelNew 
+              href=""
+              query={{ sort: "desc", limit: 4 }}
+              userId={userId}
+            />
+
+            {/* <Carousel className="lg:w-auto sm:w-72 md:w-[26rem] w-[410px] lg:mx-12 sm:ml-11 md:ml-10 ml-7">
               <CarouselContent className="-ml-1">
                 {spaces.map((item, index) => (
                   <CarouselItem key={index} className="pl-1 lg:basis-1/2">
@@ -278,74 +298,7 @@ const page = async ({ params }: PageProps) => {
               </CarouselContent>
               <CarouselPrevious />
               <CarouselNext />
-            </Carousel>
-            {/* <ScrollArea className="w-[990px]">
-              <div className="flex gap-5">
-                {spaces.map((item, index) => {
-                  return (
-                    <div key={index} className="relative">
-                      <div className={`w-[485px] h-[200px] bg-${item.bg} p-6 rounded-xl cursor-pointer`}></div>
-                      <div className="absolute top-5 right-6 flex gap-2">
-                        <Heart />
-                        <div>{item.likes}</div>
-                      </div>
-                      <div className="absolute top-[74px] right-28 text-3xl font-bold">
-                        AnimateDiff-Lightning
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <ScrollBar orientation="horizontal" />
-            </ScrollArea> */}
-          </div>
-          <div className="flex flex-col gap-6">
-            <div className="flex gap-2 items-center">
-              <Rocket className="w-5 h-5 sm:w-7 sm:h-7" />
-              <div className="sm:text-4xl text-2xl font-medium">Highlights</div>
-            </div>
-            <Carousel className="lg:w-auto sm:w-[18rem] md:w-[26rem] w-[410px] lg:mx-12 sm:ml-11 md:ml-10 ml-7">
-              <CarouselContent className="-ml-1">
-                {highlights.map((item, index) => (
-                  <CarouselItem key={index} className="pl-1 lg:basis-1/2">
-                    <div className="p-1">
-                      <CardContent
-                        className={`relative flex lg:aspect-[16/7] items-center justify-center rounded-xl lg:p-6 sm:p-11 md:p-16 p-14 bg-${item.bg}`}
-                      >
-                        <span className="md:text-2xl text-xl font-semibold">
-                          SDXL-Lightning
-                        </span>
-                        <div className="absolute md:top-5 top-2 md:right-6 right-3 flex lg:gap-2 gap-1 items-center">
-                          <Heart className="w-5 h-5" />
-                          <div className="text-base">{item.likes}</div>
-                        </div>
-                      </CardContent>
-                    </div>
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-              <CarouselPrevious />
-              <CarouselNext />
-            </Carousel>
-            {/* <ScrollArea className="w-[990px]">
-              <div className="flex gap-5">
-                {spaces.map((item, index) => {
-                  return (
-                    <div key={index} className="relative">
-                      <div className={`w-[485px] h-[200px] bg-${item.bg} p-6 rounded-xl cursor-pointer`}></div>
-                      <div className="absolute top-5 right-6 flex gap-2">
-                        <Heart />
-                        <div>{item.likes}</div>
-                      </div>
-                      <div className="absolute top-[74px] right-28 text-3xl font-bold">
-                        AnimateDiff-Lightning
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <ScrollBar orientation="horizontal" />
-            </ScrollArea> */}
+            </Carousel> */}
           </div>
         </div>
       </div>
@@ -354,4 +307,3 @@ const page = async ({ params }: PageProps) => {
 };
 
 export default page;
-

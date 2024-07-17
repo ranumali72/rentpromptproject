@@ -4,17 +4,20 @@ const nextConfig = {
 	images: {
 		remotePatterns: [
 			{
-				protocol: "http",
-				hostname: "localhost",
-                pathname:'**',
-                port:'3000'
+			        protocol: 'https',
+			        hostname: '**',
 			},
-			// {
-			// 	protocol: "https",
-			// 	hostname: "digitalhippo-production.up.railway.app",
-			// },
+			{
+				protocol: "https",
+				hostname: "dev.rentprompts.com",
+			},
 		],
-	},	
+		unoptimized: true,
+		// domains: ['api.dicebear.com'],
+		// dangerouslyAllowSVG: true,
+    	// contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+	},
+	
 };
 
 module.exports = nextConfig

@@ -22,7 +22,7 @@ const NavIteams =async () => {
               </Link>
             )}
 
-            {user ? null : (
+            
               <Link
                 href='/sell'
                 className={buttonVariants({
@@ -30,16 +30,23 @@ const NavIteams =async () => {
                 })}>
                 <p className="text-base">Sell</p>
               </Link>
-            )} 
-            {user ? (<UserAccountNav user={user} />): (
-             null )}    
+            
+
+            {/* {user ? <Cart/>: null}  */}
+
+            <div className="pl-2">
+              {user ? (<UserAccountNav user={user} />): (
+              null )}  
+            </div>
+              
+             
             {/* <Link href="/profile">
               <Avatar>
                 <AvatarImage src="https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain" />
                 <AvatarFallback>CN</AvatarFallback>
               </Avatar>
             </Link> */}
-            {user ? <Cart/>: null}  
+             
             
           </div>
     )

@@ -1,16 +1,24 @@
+
+
+import { anyone } from "../../access/anyone";
+import { admins } from "../../access/admins";
+import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import type { CollectionConfig } from "payload/types";
-// import { admins } from "../../access/admins";
+import { Double } from "mongodb";
+
 
 export const Prices: CollectionConfig = {
   slug: "prices",
   admin: {
     useAsTitle: "packageName",
     defaultColumns: ['packageName'],
+    hidden: ({ user }) => user.role!== "admin",
   },
   access: {
-    read: () => true,
-    create: () => true,
-    update: () => true
+    read: anyone,
+    create: admins,
+    update: admins,
+    delete: admins,
   },
   fields: [
     {
@@ -24,6 +32,11 @@ export const Prices: CollectionConfig = {
         type: 'number',
         label: 'Number of Coins',
         required: true,
+    },
+    {
+      name: 'priceInDollars',
+      type: 'text',
+      label: 'Price in Dollars',
     },
     {
       name: 'isTopUp',
@@ -58,6 +71,12 @@ export const Prices: CollectionConfig = {
         label: 'Activate',
         defaultValue: false,
         required: true
+    },
+    {
+      name: 'benefits',
+      type: 'textarea',
+      label: 'Benefits',
+      required: false,
     }
   ],
   timestamps: true

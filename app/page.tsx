@@ -10,8 +10,6 @@ import {
   GlowingStarsBackground,
   Illustration,
 } from "@/components/ui/glowing-stars";
-
-import { useState } from "react";
 import { ParallaxScroll } from "@/components/ui/parallax-scroll";
 import CarouselCard from "@/components/ui/carouselcard";
 import { LayoutGrid } from "@/components/ui/layoutgrid";
@@ -25,10 +23,12 @@ import { CustomTools } from "@/components/ui/custTool";
 import JoinOurCommunity from "@/components/ui/ourcommunity";
 import { Metadata } from "next";
 
+import Loader from "@/components/Loader";
+
 export const metadata: Metadata = {
   // title: "Services",
   title: {
-    absolute: "Renprompt",
+    absolute: "Rentprompts",
   },
 
   description: "Home page",
@@ -92,9 +92,12 @@ const products = [
   },
 ];
 
-export default async function Home() {
+const Home  = async() => {
+
   return (
     <Container>
+      
+      {/* <Loader /> */}
       <div className="space-y-10 pb-4">
         <div className="relative isolate px-6 lg:px-2">
           <GlowingStarsBackground className="absolute -z-10 inset-x-0 top-[calc(100%-42rem)] lg-top-[calc(100%-32rem)]" />
@@ -104,7 +107,7 @@ export default async function Home() {
             <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
               <div>
                 <h1 className="text-4xl font-bold tracking-tight justify text-primary sm:text-6xl">
-                  Create, Explore, Sell <br /> Rent Prompts
+                  Create, Explore, Sell & <br /> Rent Prompts
                 </h1>
                 <p className="mt-6 text-lg leading-8 text-gray-300 dark:text-gray-300">
                   Announcing our next place of renting
@@ -151,17 +154,17 @@ export default async function Home() {
             <ProductList items={products} /> */}
           <ProductReel
             query={{ sort: "desc", limit: 4 }}
-            href="/products?sort=recent"
+            href="/explore"
             title="Brand new"
           />
           <ProductReel
             query={{ sort: "desc", limit: 4 }}
-            href="/products?sort=recent"
+            href="/explore"
             title="Trending Products"
           />
           <ProductReel
             query={{ sort: "desc", limit: 4 }}
-            href="/products?sort=recent"
+            href="/explore"
             title="Popular Products"
           />
         </div>
@@ -173,8 +176,9 @@ export default async function Home() {
         </div>
       </div>
       <WhoWeAre />
-
       <JoinOurCommunity />
     </Container>
   );
 }
+
+export default Home;

@@ -1,0 +1,94 @@
+"use client";
+import { useState, useEffect } from "react";
+import axios from "axios";
+import { User } from "@/server/payload-types";
+import { toast } from 'sonner'
+
+interface FollowButtonProps {
+  userId: string;
+  followers: number;
+  following: number;
+}
+
+const FollowButton: React.FC<FollowButtonProps> = ({ userId, followers, following }) => {
+  const [loggedInUser, setLoggedInUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [followersCount, setFollowersCount] = useState(followers);
+  const [followingCount, setFollowingCount] = useState(following);
+
+  useEffect(() => {
+    const fetchLoggedInUser = async () => {
+      try {
+        const res = await fetch(`/api/users/me`);
+        const data = await res.json();
+        if (!data) {
+          setLoading(false);
+        } else {
+          console.log("LoggedInUser>>>>>>>>>", data.user);
+          setLoggedInUser(data.user);
+
+          const following = data.user.following?.map(
+            (followedUser: any) => followedUser?.user
+          );
+          setIsFollowing(following?.includes(userId));
+        }
+      } catch (error) {
+        console.error("Error fetching logged-in user", error);
+        setLoading(false);
+      }
+    };
+
+    fetchLoggedInUser();
+  }, [userId]);
+
+  const handleFollow = async () => {
+    if (!loggedInUser) {
+      toast.error('You are not logged in.')
+      return;
+    }
+
+    const result = await fetch(
+      `/api/users/follow-details/${userId}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+        },
+        credentials: "include",
+      }
+    );
+
+    if (!result.ok) {
+      console.log("Server error. Are you online?");
+      return;
+    }
+
+    const body = await result.json();
+    setIsFollowing(body.isFollowingUpdated);
+    setFollowersCount(body.Followers);
+
+    console.log("API Response>>>>>>>>>>>", body);
+  };
+
+  return (
+    <>
+      <div className="flex gap-4 sm:gap-10 items-center">
+        <button
+          onClick={handleFollow}
+          className="w-max bg-muted-foreground cursor-pointer px-2 py-px sm:px-4 sm:py-1 rounded-lg text-muted sm:text-lg text-base sm:font-medium font-normal"
+        >
+          {isFollowing ? "Unfollow" : "Follow"}
+        </button>
+        <div className="flex gap-2">
+          <div className="text-muted-foreground">{followersCount} followers</div>
+          <div className="text-muted-foreground"> . </div>
+          <div className="text-muted-foreground">{followingCount} following</div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default FollowButton;

@@ -3,9 +3,11 @@ import {
     BeforeChangeHook,
   } from 'payload/dist/collections/config/types'
   import { PRODUCT_CATEGORIES,Product_Type } from '../../../constants'
-  import { Access, CollectionConfig } from 'payload/types'
+  import { Access, CollectionConfig, PayloadRequest } from 'payload/types'
   import { Product, User } from '../../../server/payload-types'
   import { stripe } from '../../../lib/stripe'
+import { likes } from '../../endpoints/likes'
+import { secureProductData } from './endpoints/secureProductData'
   
   const addUser: BeforeChangeHook<Product> = async ({
     req,
@@ -25,29 +27,30 @@ import {
       id: req.user.id,
     })
   
-    if (fullUser && typeof fullUser === 'object') {
-      const { products } = fullUser
+    // if (fullUser && typeof fullUser === 'object') {
+    //   const { products } = fullUser
   
-      const allIDs = [
-        ...(products?.map((product) =>
-          typeof product === 'object' ? product.id : product
-        ) || []),
-      ]
+    //   const allIDs = [
+    //     ...(products?.map((product:any) =>
+        
+    //       typeof product === 'object' ? product.id : product
+    //     ) || []),
+    //   ]
   
-      const createdProductIDs = allIDs.filter(
-        (id, index) => allIDs.indexOf(id) === index
-      )
+    //   const createdProductIDs = allIDs.filter(
+    //     (id, index) => allIDs.indexOf(id) === index
+    //   )
   
-      const dataToUpdate = [...createdProductIDs, doc.id]
+    //   const dataToUpdate = [...createdProductIDs, doc.id]
   
-      await req.payload.update({
-        collection: 'users',
-        id: fullUser.id,
-        data: {
-          products: dataToUpdate,
-        },
-      })
-    }
+    //   await req.payload.update({
+    //     collection: 'users',
+    //     id: fullUser.id,
+    //     data: {
+    //       products: dataToUpdate,
+    //     },
+    //   })
+    // }
   }
   
   const isAdminOrHasAccess =
@@ -82,56 +85,71 @@ import {
     slug: 'products',
     admin: {
       useAsTitle: 'name',
+      group:"Listing"
     },
     access: {
+      create: () => true,
       read: isAdminOrHasAccess(),
       update: isAdminOrHasAccess(),
       delete: isAdminOrHasAccess(),
     },
+    endpoints: [
+      {
+        path: '/likes',
+        method: 'post',
+        handler: likes,
+      },{
+        path: '/:productID/secure-data',
+        method: 'get',
+        handler: secureProductData,
+      },
+    ],
     hooks: {
-      afterChange: [syncUser],
-      beforeChange: [
-        addUser,
-        async (args) => {
-          if (args.operation === 'create') {
-            const data = args.data as Product
+      // afterChange: [syncUser],
+      // beforeChange: [
+      //   addUser,
+      //   async (args) => {
+      //     if (args.operation === 'create') {
+      //       const data = args.data as Product
   
-            const createdProduct =
-              await stripe.products.create({
-                name: data.name,
-                default_price_data: {
-                  currency: 'USD',
-                  unit_amount: Math.round(data.price * 100),
-                },
-              })
+      //       const createdProduct =
+      //         await stripe.products.create({
+      //           name: data.name,
+      //           default_price_data: {
+      //             currency: 'USD',
+      //             unit_amount: Math.round(data.price * 100),
+      //           },
+      //         })
   
-            const updated: Product = {
-              ...data,
-              stripeId: createdProduct.id,
-              priceId: createdProduct.default_price as string,
-            }
+      //       const updated: Product = {
+      //         ...data,
+      //         stripeId: createdProduct.id,
+      //         priceId: createdProduct.default_price as string,
+      //       }
   
-            return updated  ||  null
-          } else if (args.operation === 'update') {
-            const data = args.data as Product
+      //       return updated  ||  null
+      //     } else if (args.operation === 'update') {
+      //       const data = args.data as Product
   
-            const updatedProduct =
-              await stripe.products.update(data.stripeId!, {
-                name: data.name,
-                default_price: data.priceId!,
-              })
+      //       const updatedProduct =
+      //         await stripe.products.update(data.stripeId!, {
+      //           name: data.name,
+      //           default_price: data.priceId!,
+      //         })
   
-            const updated: Product = {
-              ...data,
-              stripeId: updatedProduct.id,
-              priceId: updatedProduct.default_price as string,
-            }
+      //       const updated: Product = {
+      //         ...data,
+      //         stripeId: updatedProduct.id,
+      //         priceId: updatedProduct.default_price as string,
+      //       }
   
-            return updated  ||  null
-          }
-        },
-      ],
+      //       return updated  ||  null
+      //     }
+      //   },
+      // ],
     },
+
+
     fields: [
       {
         name: 'user',
@@ -256,6 +274,20 @@ import {
             required: true,
           },
         ],
+      },
+      {
+        name: "affiliated_with",
+        label: "Affiliated With",
+        type: "text",
+        required: false,
+      },
+
+      {
+        name: "likes",
+        label: "Liked Users",
+        type: "relationship",
+        relationTo: "users",
+        hasMany: true,
       },
     ],
   }

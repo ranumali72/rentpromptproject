@@ -17,7 +17,7 @@ import Blog from "./Blog.json";
 const Data = Blog.blogs;
 
 interface BlogsListingProps {
-  Blogs: Data | null;
+  Blogs: any;
   index: number;
 }
 
