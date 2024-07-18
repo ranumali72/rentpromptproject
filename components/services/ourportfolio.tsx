@@ -81,7 +81,7 @@ export function OurPortfolio({ recentProject }: MenuItemProps) {
           </h1>
         </div>
         <BentoGrid
-          className={`mx-auto grid-cols-2 ${
+          className={`mx-auto grid-cols-1 md:grid-cols-2 ${
             recentProject ? "md:grid-cols-3" : "md:grid-cols-4"
           }`}
         >

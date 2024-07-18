@@ -126,8 +126,8 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 isLike ? "text-red-500 fill-red-500" : ""
               }`}
               onClick={(e) => {
-                // e.preventDefault();
-                // e.stopPropagation();
+                e.preventDefault();
+                e.stopPropagation();
                 handleLikeClick(product?.id);
               }}
             />
@@ -167,7 +167,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
         <DrawerContent className="max-h-auto pb-4 lg:pb-4 justify-between">
           <div className="flex flex-col lg:flex-row mx-6 lg:mx-20 gap-3 lg:gap-10">
-            <div className="flex lg:flex-row gap-1 sm:gap-2 sm:gap-4 lg:w-1/2">
+            <div className="flex lg:flex-row gap-1 sm:gap-4 lg:w-1/2">
               <Image
                 src={validUrls[0]}
                 className="h-32 w-32 sm:h-60 sm:w-60 object-cover object-center rounded-lg"
@@ -175,7 +175,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 width="400"
                 alt="thumbnail"
               />
-              <div className="grid grid-cols-3 lg:grid-cols-2 gap-1 sm:gap-2 lg:h-0">
+              <div className=" grid grid-cols-3 gap-1 sm:gap-2 lg:h-0">
                 {validUrls.slice(1).map((imageSrc, index) => (
                   <div key={index} onClick={() => handleImageClick(imageSrc)}>
                     <Image
@@ -211,7 +211,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </div>
               </div>
 
-              <DrawerDescription className="hidden sm:block sm:mb-2 md:mb-3">
+              <DrawerDescription className=" sm:mb-2 md:mb-3">
                 {isDescriptionExpanded
                   ? product.description
                   : `${product?.description?.substring(0, 150)}...`}
@@ -265,7 +265,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 <BuyNowProducts product={product} />
                 <Link
                   href={`/product/${product.id}`}
-                  className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-8 sm:h-10 font-medium flex items-center justify-center"
+                  className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md font-medium flex items-center justify-center"
                 >
                   View Detail
                 </Link>

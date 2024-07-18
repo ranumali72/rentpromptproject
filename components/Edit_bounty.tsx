@@ -66,6 +66,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
   const [currentBounty, setCurrentBounty] = useState<Bounty | null>(null);
 
   const { register, handleSubmit, setValue, reset, formState, watch } = useForm<FormData>();
+  const today = new Date().toISOString().split('T')[0];
 
   // Edit the existing bounty
   const handleEditSubmit: SubmitHandler<FormData> = async (formData, e) => {
@@ -195,6 +196,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
                 placeholder="Bounty completion date"
                 type="date"
                 required
+                min={today}
                 {...register("completionDate")}
               />
             </div>
