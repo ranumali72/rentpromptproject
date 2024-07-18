@@ -44,10 +44,10 @@ const RentPage = () => {
           </Vortex>
         </div>
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl px-24 py-4">
+          <h1 className="text-3xl font-bold sm:text-3xl px-6 md:px-8 py-4">
             Top Featured
           </h1>
-          <div className="px-8">
+          <div className="px-6 md:px-8">
             <div className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-indigo-600 py-6">
               <RentReel
                 href=""
@@ -58,10 +58,10 @@ const RentPage = () => {
           </div>
         </div>
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl px-24 py-4">
+          <h1 className="text-3xl font-bold sm:text-3xl px-6 py-4 md:px-8">
             Newest App
           </h1>
-          <div className="px-8">
+          <div className="px-6 md:px-8">
             <div className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-indigo-600 py-6">
               <RentReel
                 href=""

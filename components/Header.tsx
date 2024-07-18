@@ -75,31 +75,31 @@ const Header = () => {
                 <nav className="mt-4 mb-2">
                   <Link
                     href="/community/"
-                    className="font-bold block rounded-md px-2 text-base py-2"
+                    className="font-bold block rounded-md text-base py-2"
                   >
                     Community
                   </Link>
                   <Link
                     href="/explore"
-                    className="font-bold block  rounded-md px-2 text-base py-2"
+                    className="font-bold block  rounded-md text-base py-2"
                   >
                     Explore
                   </Link>
                   <Link
                     href="/generate"
-                    className="font-bold block hover:bg-secondary/80 rounded-md px-2 text-base py-2"
+                    className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2"
                   >
                     Generate
                   </Link>
                   <Link
                     href="/rent"
-                    className="font-bold block hover:bg-secondary/80 rounded-md px-2 text-base py-2"
+                    className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2"
                   >
                     Rent
                   </Link>
                   <Link
                     href="/pricing"
-                    className="font-bold block hover:bg-secondary/80 rounded-md px-2 text-base py-2"
+                    className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2"
                   >
                     Pricing
                   </Link>
