@@ -19,6 +19,7 @@ import { Send } from "lucide-react";
 import Edit_bounty from "./Edit_bounty";
 import axios from "axios";
 import { Bounties } from "@/payload/collections/Bounties";
+import Link from "next/link";
 
 interface PageProps {
   bounty: any;
@@ -61,6 +62,47 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
       });
     }, []);
 
+  //--------------------------------------------------deleting bounty--------------------------------------------------------- 
+  const deleteBounty = async (bounty:Bounty) => {
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      const data = await res.json();
+      console.log('bounty deleted response:', data)
+
+      if (res.ok) {
+        toast.success("Bounty deleted successfully");
+        window.location.href = '/bounties'; // 
+      } else {
+        // console.error("error:",await res.json());
+        toast.error(data.errors[0].message);
+        }
+      
+    } catch (err) {
+      console.log(err);
+    }
+  }
+
+  //---------------------------for copying the url ------------------------
+  const [copied, setCopied] = useState(false);
+
+  const copyURLToClipboard = () => {
+    const url = window.location.href;
+    navigator.clipboard.writeText(url).then(() => {
+      setCopied(true);
+      toast.message("URL copied")
+      setTimeout(() => {
+        setCopied(false);
+      }, 500); 
+    })
+  };
+
+  //--------------------------------------update code here ---------------------------------------------------
   const [isApplied, setIsApplied] = useState<boolean>(false);
   
   useEffect(() => {
@@ -82,147 +124,29 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
     }
   }
 
-  const registerUser = async() => {
-    if (!user || !user.id) {
-      toast.error("Please login to apply in bounty.");
-      return;
-    }
-    if (isApplied) {
-      toast.error("Already Applied")
-      return;
-    }
-    try {
-      const payload = {
-        completionDate: bounty.completionDate || null,
-        bountyType: bounty.bountyType,
-        tags: bounty.tags,
-        applicants: [...bounty.applicants, { userId: user.id }],
-      };
-    
-      const req = await fetch(`/api/bounties/${bounty.id}`, {
-        method: "PATCH",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-      if (req.ok) {
-        setIsApplied(true);
-      } else {
-        console.error(await req.json());
-      }
-    } catch (err) {
-      console.log(err);
-    }
-  }
-
-  //--------------------------------------------------deleting bounty--------------------------------------------------------- 
-  const deleteBounty = async (bounty:Bounty) => {
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`, {
-        method: "DELETE",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      const data = await res.json();
-      console.log('bounty deleted response:', data)
-
-      if (res.ok) {
-        toast.success("Bounty deleted successfully");
-        window.location.href = '/bounties'; // Navigate to /bounties after successful deletion
-        // onDelete(bounty); // Call the onDelete callback to update the state in the parent component
-      } else {
-        // console.error("error:",await res.json());
-        toast.error(data.errors[0].message);
-        }
-      
-    } catch (err) {
-      console.log(err);
-    }
-  }
-
-  //---------------------------for copying the url ------------------------
-  const [copied, setCopied] = useState(false);
-
-  const copyURLToClipboard = () => {
-    const url = window.location.href;
-    navigator.clipboard.writeText(url).then(() => {
-      setCopied(true);
-      toast.error("URL copied")
-      setTimeout(() => {
-        setCopied(false);
-      }, 500); 
-    })
-  };
-
-  //--------------------------------------update code here ---------------------------------------------------
   const [phone, setNumber] = useState('');
   const [linkedin, setLinkedInId] = useState('');
+  const [approach , setapproach] = useState('');
 
-  // const handleSubmit = async (e:any) => {
-  //      e.preventDefault();
-  //   if (!user || !user.id) {
-  //     toast.error("Please login to apply in bounty.");
-  //     return;
-  //   }
-  //   if (isApplied) {
-  //     toast.error("Already Applied")
-  //     return;
-  //   }
-  //   try {
-  //     const payload = {
-  //       completionDate: bounty.completionDate || null,
-  //       bountyType: bounty.bountyType,
-  //       tags: bounty.tags,
-  //       // applicants: [...bounty.applicants, { userId: user.id }  , phone , linkedin],
-  //       applicants: [...bounty.applicants , phone , linkedin],
-  //     };
-  //     const req = await fetch(`http://localhost:3000/api/bounties/${bounty.id}`, {
-  //       method: "PATCH",
-  //       credentials: "include",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //       },
-  //       body: JSON.stringify(payload),
-  //     });
-  //     if (req.ok) {
-  //       setIsApplied(true);
-  //     } else {
-  //       console.error(await req.json());
-  //     }
-  //   } catch (err) {
-  //     console.log(err);
-  //   }
-  // }
-
-  const handleSubmit = async (e:any) => {
-    e.preventDefault();
-
+  const handleSubmit = async () => {
   const applicantData = {
+    //userId: user.id ,
     phone,
-    linkedin
+    linkedin,
+    approach
   };
 
   try {
-    const response = await axios.patch(`http://localhost:3000/api/bounties/${bounty.id}`, {
-      applicant: applicantData
-    },
+    const response = await axios.patch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`, 
     {
-      headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
-        'Content-Type': 'application/json'
-      }
-    }
+      applicants: applicantData
+    },
   );
-
     if (response.status === 200) {
-      alert('Applicant updated successfully!');
-      console.log("updated");
+      alert('Applied successfully!');
+      //console.log("updated");
     } else {
-      alert('Failed to update applicant.');
+      alert('Failed to apply.');
     }
   } 
   catch (error) {
@@ -230,9 +154,6 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
     alert('An error occurred. Please try again.');
   }
 };
-
-
-    
 
   return (
     <>
@@ -293,20 +214,21 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
       </button>
 
       <Button
-        onClick={message}
+        //onClick={message}
         variant="outline"
         className="bg-indigo-900 text-white px-2 py-1 hover:bg-indigo-800"
       > 
-      {isApplied ? "Applied"  : 
+       {isApplied ? "Applied"  : 
         <DialogTrigger asChild>
-          <p>Apply</p> 
+           <p> {"Apply"} </p>
         </DialogTrigger>
-      } 
+      }  
       </Button>
-      <DialogContent className="sm:max-w-[425px] text-center font-bold shadow-md">
+      <DialogContent className="sm:max-w-[425px] text-center justify-between font-bold shadow-md">
         <DialogHeader>
-          <DialogTitle>Enter LinkedIn details to apply</DialogTitle>
+          <DialogTitle>Enter details to apply</DialogTitle>
         </DialogHeader>
+
       {/*  -----------------------------------------form -------------------------------------------- */}
       <form onSubmit={handleSubmit} className="max-w-md mx-auto p-4 rounded-lg">
       <div className="mb-4 flex flex-wrap">
@@ -317,7 +239,8 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
           type="text"
           id="number"
           value={phone}
-          onChange={(e) => setNumber(e.target.value)}
+          onChange={(e) => setNumber(e.target.value)} 
+          required
           className="flex  shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
         />
       </div>
@@ -333,25 +256,43 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
           className="flex shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
         />
       </div>
-      <div className=" items-center justify-between">
+      <div className="mb-4 flex flex-wrap">
+        <label htmlFor="linkedInId" className=" flex block text-white text-sm font-bold mb-2">
+          Approach for the solution 
+        </label>
+        <input
+          type="text"
+          id="approach"
+          value={approach}
+          onChange={(e) => setapproach(e.target.value)}
+          required
+          className="flex shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+        />
+      </div>
+      <div className="flex justify-end py-2">
+        <label htmlFor="termsAccepted">
+          <input
+            type="checkbox"
+            id="termsAccepted"
+            name="termsAccepted"
+           // checked={formData.termsAccepted}
+            //onChange={handleChange}
+            required
+          />
+          <Link href={"/legal/bountytandc"}>
+          Accept Terms and Conditions
+          </Link>
+        </label>
+      </div>
+      <div className="items-center justify-between py-6">
         <button
           type="submit"
-          className="bg-indigo-500 rounded-l hover:bg-indigo-900 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+          className="bg-white text-indigo-900 font-bold rounded-l hover:bg-indigo-500 hover:text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
         >
-        Apply
+        APPLY
         </button>
       </div>
     </form>
-
-      {/* <DialogFooter>
-        <Button type="submit"
-          onClick={registerUser}
-          className=" text-bold px-2 py-1 text-sm bg-indigo-600 text-white"
-        >
-        {isApplied ? "Applied" : "Apply"}
-        </Button>
-      </DialogFooter> */}
-
     </DialogContent>
   </Dialog>
 )}
@@ -362,3 +303,50 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
 };
 
 export default ApplyBounty;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ // const registerUser = async() => {
+  //   if (!user || !user.id) {
+  //     toast.error("Please login to apply in bounty.");
+  //     return;
+  //   }
+  //   if (isApplied) {
+  //     toast.error("Already Applied")
+  //     return;
+  //   }
+  //   try {
+  //     const payload = {
+  //       completionDate: bounty.completionDate || null,
+  //       bountyType: bounty.bountyType,
+  //       tags: bounty.tags,
+  //       applicants: [...bounty.applicants, { userId: user.id }],
+  //     };
+  //     const req = await fetch(`/api/bounties/${bounty.id}`, {
+  //       method: "PATCH",
+  //       credentials: "include",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       body: JSON.stringify(payload),
+  //     });
+  //     if (req.ok) {
+  //       setIsApplied(true);
+  //     } else {
+  //       console.error(await req.json());
+  //     }
+  //   } catch (err) {
+  //     console.log(err);
+  //   }
+  // }
