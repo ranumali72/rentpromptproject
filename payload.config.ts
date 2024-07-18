@@ -35,6 +35,7 @@ import { s3Adapter } from "@payloadcms/plugin-cloud-storage/s3";
 import { cloudStorage } from "@payloadcms/plugin-cloud-storage";
 //import { payloadCloud } from '@payloadcms/plugin-cloud'
 import { ContactInfo } from "./payload/collections/ContactInfo";
+import ForceProvider from "./payload/provider/ForceProvider";
 
 //import  Nav  from "./payload/components/Nav";
 
@@ -107,6 +108,7 @@ export default buildConfig({
       ogImage: "/favicon.ico",
     },
     components: {
+      providers:[ForceProvider],
    //  Nav:Nav, 
       views: {
         // Login: CustomLogin,
