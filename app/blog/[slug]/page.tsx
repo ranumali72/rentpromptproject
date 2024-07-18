@@ -27,9 +27,9 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
 
   return (
     <>
-      <div className="container w-3/4 mx-auto p-4 pt-8 shadow-lg shadow-cyan-500">
+      <div className="container w-11/12 md:w-3/4 mx-auto p-4 pt-8 shadow-lg shadow-cyan-500">
         <TracingBeam className="">
-          <div className='flex justify-between items-center flex-wrap text-cyan-400'>
+          <div className='md:flex md:flex-wrap justify-between items-center text-cyan-400'> 
             <button className='text-indigo-200 px-2 bg-indigo-700 py-2 my-4 rounded-lg shadow shadow-indigo-900'>
               <div className='flex items-center text-md font-bold'>
                 <ArrowLeft />
@@ -38,7 +38,7 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
                 </p>
               </div>
             </button>
-            <div className='underline'>
+            <div className='md:flex underline'>
               <p>Posted On: {new Date(blog.publishDate).toLocaleDateString()} </p>
             </div>
             </div>

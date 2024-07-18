@@ -16,6 +16,7 @@ import BountyCard from "@/components/BountyCard";
 import SearchBar from "@/components/ui/searchbar";
 import { toast } from 'sonner';
 import ApplyBounty from "@/components/ApplyBounty";
+import Link from "next/link";
 
 
 interface Bounty {
@@ -631,6 +632,22 @@ const Page = () => {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div className="flex justify-end py-2">
+              <label htmlFor="termsAccepted">
+               <input
+                 type="checkbox"
+                 id="termsAccepted"
+                 name="termsAccepted"
+                 // checked={formData.termsAccepted}
+                 //onChange={handleChange}
+                 required
+                />
+                <Link href={"/legal/bountytandc"}>
+                Accept Terms and Conditions
+                </Link>
+              </label>
             </div>
 
             <div className="pt-6 space-x-2 flex items-center justify-end">
