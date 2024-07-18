@@ -1,5 +1,9 @@
 import Container from "@/components/ui/container";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import ProductList from "@/components/ProductList";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import Header from "@/components/Header";
 import ProductReel from "@/components/ProductReel";
 import Link from "next/link";
 import {
@@ -7,28 +11,99 @@ import {
   Illustration,
 } from "@/components/ui/glowing-stars";
 import { ParallaxScroll } from "@/components/ui/parallax-scroll";
+import CarouselCard from "@/components/ui/carouselcard";
+import { LayoutGrid } from "@/components/ui/layoutgrid";
 import { LayoutGridDemo } from "@/components/ui/layoutgridelem";
 import { homeImages } from "@/constants";
+
+
 import WhoWeAre from "../components/ui/whoweare";
+import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import { CustomTools } from "@/components/ui/custTool";
 import JoinOurCommunity from "@/components/ui/ourcommunity";
 import { Metadata } from "next";
 import GetStarted from "@/components/GetStarted";
 
+import Loader from "@/components/Loader";
+
 export const metadata: Metadata = {
+  // title: "Services",
   title: {
     absolute: "Rentprompts",
   },
+
   description: "Home page",
 };
+const products = [
+  {
+    id: "1",
+    category: "prompts",
+    name: "3d",
+    price: "$3.00",
+    images: ["/img/1.png"],
+  },
+  {
+    id: "2",
+    category: "prompts",
+    name: "2-d",
+    price: "$3.00",
+    images: ["/img/2.png"],
+  },
+  {
+    id: "3",
+    category: "prompts",
+    name: "audio",
+    price: "$1.00",
+    images: ["/img/3.png"],
+  },
+  {
+    id: "4",
+    category: "material",
+    name: "A7 IV",
+    price: "$2.00",
+    images: ["/img/4.png"],
+  },
+  {
+    id: "5",
+    category: "prompts",
+    name: "chatbot",
+    price: "$2.00",
+    images: ["/img/5.png"],
+  },
+  {
+    id: "6",
+    category: "prompts",
+    name: "AImovie",
+    price: "$3.00",
+    images: ["/img/6.png"],
+  },
+  {
+    id: "7",
+    category: "prompts",
+    name: "movie",
+    price: "$1.00",
+    images: ["/img/1.png"],
+  },
+  {
+    id: "8",
+    category: "prompts",
+    name: "unbound",
+    price: "$6.00",
+    images: ["/img/2.png"],
+  },
+];
 
-const Home = async () => {
+const Home  = async() => {
+
   return (
     <Container>
+      
+      {/* <Loader /> */}
       <div className="space-y-10 pb-4">
         <div className="relative isolate px-6 lg:px-2">
           <GlowingStarsBackground className="absolute -z-10 inset-x-0 top-[calc(100%-42rem)] lg-top-[calc(100%-32rem)]" />
-          <div className="mx-14 sm:max-w-2xl md:max-w-full lg:max-w-full my-32 sm:my-0 gap-10 ">
+
+          <div className="mx-auto sm:max-w-2xl md:max-w-full lg:max-w-full mt-32 sm:my-0 gap-10 ">
             <div className="hidden sm:mb-8 sm:flex sm:justify-center"></div>
             <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
               <div>
@@ -40,18 +115,21 @@ const Home = async () => {
                 </p>
                 <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
                   <GetStarted />
-                  <Button
-                    size="lg"
-                    className=" py-7 text-sm lg:text-xl font-extrabold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
-                  >
-                    <Link href="/sell">Learn more →</Link>
-                  </Button>
+                    <Button
+                      size="lg"
+                      className=" py-7 text-sm lg:text-xl font-extrabold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+                    >
+                      <Link href="/sell">Learn more →</Link>
+                    </Button>
+                  
                 </div>
               </div>
               <LayoutGridDemo />
             </div>
           </div>
+          <div className="absolute top-10 md:top-32 w-full" >
           <Illustration mouseEnter={false} />
+          </div>
           <div
             className="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]"
             aria-hidden="true"
@@ -65,10 +143,12 @@ const Home = async () => {
             <div className="relative left-[0] aspect-[1155/678] w-[40px] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[0] sm:w-[100.1875rem]"></div>
           </div>
         </div>
-        <div className="relative top-[-160px]">
+        <div className="relative ">
           <CustomTools />
         </div>
-        <div className="flex flex-col gap-y-6 px-4 sm:px-6 lg:px-8">
+        <div className="flex relative flex-col gap-y-6 px-4 sm:px-6 lg:px-8">
+          {/* <h1 className="text-2xl">Popular Products</h1>
+            <ProductList items={products} /> */}
           <ProductReel
             query={{ sort: "desc", limit: 4 }}
             href="/explore"
@@ -96,6 +176,6 @@ const Home = async () => {
       <JoinOurCommunity />
     </Container>
   );
-};
+}
 
 export default Home;
