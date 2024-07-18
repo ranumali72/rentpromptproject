@@ -45,7 +45,7 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
   const [myBounties, setMyBounties] = useState<Bounty[]>([]);
   
   useEffect(() => {
-    fetch(`/api/users/me`) 
+    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`) 
     .then((res) => res.json())
     .then((data) => 
       {
@@ -232,8 +232,8 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
       {/*  -----------------------------------------form -------------------------------------------- */}
       <form onSubmit={handleSubmit} className="max-w-md mx-auto p-4 rounded-lg">
       <div className="mb-4 flex flex-wrap">
-        <label htmlFor="number" className="flex block text-white text-sm font-bold mb-2">
-          Phone Number
+        <label htmlFor="number" className="block text-white font-normal mb-1">
+          Phone Number : <sup className="text-red-500 font-bold">*</sup>
         </label>
         <input
           type="text"
@@ -245,8 +245,8 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
         />
       </div>
       <div className="mb-4 flex flex-wrap">
-        <label htmlFor="linkedInId" className=" flex block text-white text-sm font-bold mb-2">
-          LinkedIn ID
+        <label htmlFor="linkedInId" className=" block text-white font-normal mb-1">
+          LinkedIn ID :
         </label>
         <input
           type="text"
@@ -257,11 +257,11 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
         />
       </div>
       <div className="mb-4 flex flex-wrap">
-        <label htmlFor="linkedInId" className=" flex block text-white text-sm font-bold mb-2">
-          Approach for the solution 
+        <label htmlFor="linkedInId" className=" block text-white font-normal mb-1">
+          Approach for the solution : <sup className="text-red-500 font-bold">*</sup>
         </label>
-        <input
-          type="text"
+        <textarea
+          
           id="approach"
           value={approach}
           onChange={(e) => setapproach(e.target.value)}
@@ -269,8 +269,8 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
           className="flex shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
         />
       </div>
-      <div className="flex justify-end py-2">
-        <label htmlFor="termsAccepted">
+      <div className="flex py-2">
+        <label htmlFor="termsAccepted" className="flex items-center gap-1 font-normal">
           <input
             type="checkbox"
             id="termsAccepted"
@@ -278,16 +278,17 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
            // checked={formData.termsAccepted}
             //onChange={handleChange}
             required
+            className="h-4 w-4"
           />
-          <Link href={"/legal/bountytandc"}>
+          <Link href={"/legal/bountytandc"} className=" hover:text-blue-500" target="_blank">
           Accept Terms and Conditions
           </Link>
         </label>
       </div>
-      <div className="items-center justify-between py-6">
+      <div className="items-center justify-between py-4">
         <button
           type="submit"
-          className="bg-white text-indigo-900 font-bold rounded-l hover:bg-indigo-500 hover:text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+          className="bg-white text-indigo-900 rounded-l hover:bg-indigo-500 hover:text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition-all duration-200"
         >
         APPLY
         </button>
@@ -316,37 +317,3 @@ export default ApplyBounty;
 
 
 
-
- // const registerUser = async() => {
-  //   if (!user || !user.id) {
-  //     toast.error("Please login to apply in bounty.");
-  //     return;
-  //   }
-  //   if (isApplied) {
-  //     toast.error("Already Applied")
-  //     return;
-  //   }
-  //   try {
-  //     const payload = {
-  //       completionDate: bounty.completionDate || null,
-  //       bountyType: bounty.bountyType,
-  //       tags: bounty.tags,
-  //       applicants: [...bounty.applicants, { userId: user.id }],
-  //     };
-  //     const req = await fetch(`/api/bounties/${bounty.id}`, {
-  //       method: "PATCH",
-  //       credentials: "include",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //       },
-  //       body: JSON.stringify(payload),
-  //     });
-  //     if (req.ok) {
-  //       setIsApplied(true);
-  //     } else {
-  //       console.error(await req.json());
-  //     }
-  //   } catch (err) {
-  //     console.log(err);
-  //   }
-  // }

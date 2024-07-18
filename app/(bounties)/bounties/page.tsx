@@ -634,8 +634,8 @@ const Page = () => {
               </select>
             </div>
 
-            <div className="flex justify-end py-2">
-              <label htmlFor="termsAccepted">
+            <div className=" py-2">
+              <label htmlFor="termsAccepted" className="flex items-center gap-1 font-normal">
                <input
                  type="checkbox"
                  id="termsAccepted"
@@ -643,8 +643,9 @@ const Page = () => {
                  // checked={formData.termsAccepted}
                  //onChange={handleChange}
                  required
+                 className="h-4 w-4"
                 />
-                <Link href={"/legal/bountytandc"}>
+                <Link href={"/legal/bountytandc"} className=" hover:text-blue-500" target="_blank">
                 Accept Terms and Conditions
                 </Link>
               </label>
