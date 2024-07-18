@@ -1,17 +1,16 @@
 import { useEffect, useState } from "react";
-import { toast } from 'sonner';
+import { toast } from "sonner";
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
-import coinImage from '../public/img/coin-png.png';
+import coinImage from "../public/img/coin-png.png";
 import { useRouter } from "next/navigation";
-
 
 interface BuyNowProductsProps {
   product: Product;
 }
 interface Product {
-    price: number;
-    id:string;
+  price: number;
+  id: string;
 }
 
 interface User {
@@ -22,25 +21,26 @@ interface User {
 const BuyNowProducts = ({ product }: BuyNowProductsProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [user, setUser] = useState<User | null>();
+  const [user, setUser] = useState<User | null>(null);
 
   const router = useRouter();
 
   // get the login user
   useEffect(() => {
-    fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
-    )
-      .then((res) => res.json())
-      .then((data) => {
-        if (!data) {
-          throw new Error("Invalid User Data")
-        } else {
-          // console.log(data)
-          setUser(data?.user)
-        }
-      });
+    fetchUser();
   }, []);
+  const fetchUser = async () => {
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
+      );
+      const data = await res.json();
+      setUser(data?.user);
+    } catch (e) {
+      console.log(e);
+      toast.error("Unexpected Error");
+    }
+  };
 
   const handleBuyNow = () => {
     if (user) {
@@ -54,41 +54,40 @@ const BuyNowProducts = ({ product }: BuyNowProductsProps) => {
     }
   };
 
-
   const handleConfirmPurchase = async () => {
     try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchases/purchaseProduct`, {
-          method: 'POST',
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchases/purchaseProduct`,
+        {
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
             productId: product.id,
           }),
-        });
-  
-        const result = await response.json();
-        
-  
-        if (response.ok) {
-          setIsModalOpen(false);
-          toast.success('Product Purchase successful!');
-          if(!router.push){
-            toast.loading('Loading...!');
-          }
-          else{
-            toast.dismiss();
-            router.push(`${process.env.NEXT_PUBLIC_SERVER_URL}/thank-you?purchaseId=${result.purchase.id}`)
-          }
-          
-          
-          
-        } else {
-          throw new Error(result.message);
         }
-      } catch (error) {
-        toast.error(`An error occurred while purchasing the product`);
+      );
+
+      const result = await response.json();
+
+      if (response.ok) {
+        setIsModalOpen(false);
+        toast.success("Product Purchase successful!");
+        if (!router.push) {
+          toast.loading("Loading...!");
+        } else {
+          toast.dismiss();
+          router.push(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/thank-you?purchaseId=${result.purchase.id}`
+          );
+        }
+      } else {
+        throw new Error(result.message);
       }
+    } catch (error) {
+      toast.error(`An error occurred while purchasing the product`);
+    }
   };
 
   return (
@@ -110,11 +109,20 @@ const BuyNowProducts = ({ product }: BuyNowProductsProps) => {
           }}
         >
           <div className="space-y-3 py-2 pb-2">
-          <p className="text-2xl font-bold">
-            The amount of {product.price} 
-            <img src={coinImage.src} alt="Coin" style={{ width: '25px', height: '27px' , display:"inline", margin: "0px 4px 4px 2px"}} /> 
-             will be deducted from your account for this purchase.
-          </p>
+            <p className="text-2xl font-bold">
+              The amount of {product.price}
+              <img
+                src={coinImage.src}
+                alt="Coin"
+                style={{
+                  width: "25px",
+                  height: "27px",
+                  display: "inline",
+                  margin: "0px 4px 4px 2px",
+                }}
+              />
+              will be deducted from your account for this purchase.
+            </p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
             <div className="pt-6 space-x-2 flex items-center justify-end">
               <Button variant="outline" onClick={() => setIsModalOpen(false)}>
