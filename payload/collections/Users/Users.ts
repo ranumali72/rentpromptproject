@@ -318,18 +318,20 @@ export const Users: CollectionConfig = {
         },
         {
           name: "gender",
-          type: "text",
-          label: "Gender",
-          // options: [
-          //   { label: "Male", value: "male" },
-          //   { label: "Female", value: "female" },
-          //   { label: "Other", value: "other" },
-          // ],
+          type: "select",
+          label: "Gender", 
+          options: [
+            { label: "Male", value: "Male" },
+            { label: "Female", value: "Female" },
+            { label: "Other", value: "Other" },
+          ],
         },
         {
           name: "age",
-          type: "text",
+          type: "number",
           label: "Birthdate",
+          min: 1,
+          max: 100,
           // hooks: {
           //   beforeChange: [setDefaultBirthdate],
           // },

@@ -104,7 +104,7 @@ export const Illustration = ({ mouseEnter }: { mouseEnter: boolean }) => {
  
   return (
     <div
-      className="h-48 p-1 w-full"
+      className="h-28 md:h-44 p-1 w-full"
       style={{
         display: "grid",
         gridTemplateColumns: `repeat(${columns}, 1fr)`,

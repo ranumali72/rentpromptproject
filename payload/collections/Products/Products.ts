@@ -7,7 +7,7 @@ import {
   import { Product, User } from '../../../server/payload-types'
   import { stripe } from '../../../lib/stripe'
 import { likes } from '../../endpoints/likes'
-import { secureProductData } from './endpoints/secureProductData'
+import { secureProductData } from './endpoints/secureProductData' 
   
   const addUser: BeforeChangeHook<Product> = async ({
     req,
