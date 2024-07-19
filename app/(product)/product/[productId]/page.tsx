@@ -1,5 +1,3 @@
-
-
 // import ImageSlider from "@/components/ImageSlider";
 // import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 // import ProductReel from "@/components/ProductReel";
@@ -196,13 +194,6 @@
 
 // export default Page;
 
-
-
-
-
-
-
-
 import ImageSlider from "@/components/ImageSlider";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import ProductReel from "@/components/ProductReel";
@@ -253,7 +244,7 @@ const Page = async ({ params }: PageProps) => {
   const label = PRODUCT_CATEGORIES.find(
     ({ value }) => value === product.category
   )?.label;
-
+  
   const validUrls = product.images
     .map(({ image }: any) => (typeof image === "string" ? image : image.url))
     .filter(Boolean) as string[];
@@ -333,6 +324,7 @@ const Page = async ({ params }: PageProps) => {
                   <div className="flex items-center">
                     <Check
                       aria-hidden="true"
+
                       className="h-5 w-5 md:h-7 md:w-7 flex-shrink-0 text-green-500"
                     />
                     <p className="ml-2 text-base md:text-xl text-white">Verified</p>
@@ -383,7 +375,6 @@ const Page = async ({ params }: PageProps) => {
               </div>
             </div>
           </div>
-
           <ScrollArea className="hidden md:block md:w-[40%] h-[528px] md:h-[828px]">
             <div className="flex flex-col gap-4">
               {validUrls.map((url, i) => (

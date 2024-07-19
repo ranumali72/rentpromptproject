@@ -6,37 +6,54 @@ const create = async (req: Request, res: Response) => {
   const { email, password } = req.body;
   const payload = await getPayloadClient();
 
-  // check if user already exists
-  const { docs: users } = await payload.find({
-    collection: "users",
-    where: {
-      email: {
-        equals: email,
+  if (!email || !password) {
+    return res.send({
+      success: false,
+      error: "email or password not received",
+    });
+  }
+
+  try {
+    // check if user already exists
+    const { docs: users } = await payload.find({
+      collection: "users",
+      where: {
+        email: {
+          equals: email,
+        },
       },
-    },
-  });
+    });
 
-  if (users.length !== 0) return res.json({ code: "CONFLICT" });
+    if (users.length !== 0) return res.json({ code: "CONFLICT" });
 
-  await payload.create({
-    collection: "users",
-    data: {
-      email,
-      password,
-      role: "user",
-      followers: [],
-      following: [],
-      coinBalance: 0,
-    },
-  });
+    await payload.create({
+      collection: "users",
+      data: {
+        email,
+        password,
+        role: "user",
+        followers: [],
+        following: [],
+        coinBalance: 0,
+      },
+    });
 
-  return res.json({ success: true, sentToEmail: email });
+    return res.json({ success: true, sentToEmail: email });
+  } catch (e) {
+    return res.json({ success: false, error: e.message });
+  }
 };
 
 const signIn = async (req: Request, res: Response) => {
   const { email, password } = req.body;
-
   const payload = await getPayloadClient();
+
+  if (!email || !password) {
+    return res.send({
+      success: false,
+      error: "email or password not received",
+    });
+  }
 
   try {
     await payload.login({
@@ -50,7 +67,7 @@ const signIn = async (req: Request, res: Response) => {
 
     return res.json({ success: true });
   } catch (err) {
-    return res.json({ code: "UNAUTHORIZED" });
+    return res.json({ code: "UNAUTHORIZED", error: err.message });
   }
 };
 
