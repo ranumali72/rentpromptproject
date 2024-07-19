@@ -118,7 +118,8 @@ const App = () => {
             duration: 0.5,
             ease: [0.4, 0.0, 0.2, 1],
           }}
-          className="text-2xl px-4 md:text-4xl lg:text-5xl font-bold text-white dark:text-white max-w-4xl leading-relaxed lg:leading-snug text-center "
+          className="text-2xl px-4 md:text-4xl lg:text-5xl font-bold text-white dark:text-white max-w-4xl 
+          leading-relaxed lg:leading-snug text-center "
         >
           <div>The #1 source for Updates</div>{" "}
           <Highlight className="text-indigo-800 dark:text-white">
