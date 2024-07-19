@@ -28,7 +28,7 @@ const RentReelNew = (props: rentReelNewProps) => {
     setIsLoading(true);
     const fetchRapps = async () => {
       const { data } = await axios.post(
-        `/api2/rapps`,
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/rapps`,
         //"http://localhost:3000/api2/products",
         { limit: query.limit ?? FALLBACK_LIMIT, query: { ...query } }
       );

@@ -146,7 +146,7 @@ const Home  = async() => {
         <div className="relative ">
           <CustomTools />
         </div>
-        <div className="flex relative flex-col gap-y-6 px-4 sm:px-6 lg:px-8">
+        <div className="flex relative flex-col gap-y-6  sm:px-6 lg:px-8">
           {/* <h1 className="text-2xl">Popular Products</h1>
             <ProductList items={products} /> */}
           <ProductReel
@@ -166,7 +166,7 @@ const Home  = async() => {
           />
         </div>
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl px-8 py-8">
+          <h1 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
             Top Generations
           </h1>
           <ParallaxScroll images={homeImages} />

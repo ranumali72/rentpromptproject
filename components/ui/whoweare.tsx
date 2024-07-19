@@ -6,8 +6,8 @@ import MaxWidthWrapper from "../MaxWidthWrapper";
 const WhoWeAre = () => {
   return (
     <>
-      <MaxWidthWrapper className="md:px-10 rounded md:rounded-lg">
-        <div className="bg-gradient-to-br from-indigo-600 to-indigo-700 mt-24 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all relative h-auto md:h-[350px]">
+      <MaxWidthWrapper className="px-0 md:px-10 rounded md:rounded-lg">
+        <div className="bg-gradient-to-br from-indigo-600 to-indigo-700 mt-24 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-4 md:px-6 dark:focus:ring-offset-gray-800 transition-all relative h-auto md:h-[350px]">
           <div className="absolute inset-0">
             <Image
               height={400}
@@ -17,10 +17,10 @@ const WhoWeAre = () => {
               className="object-cover w-full h-full"
             />
           </div>
-          <div className="mx-auto max-w-2xl pt-[50px] pb-8 px-4 sm:px-6 sm:pb-5 md:grid md:max-w-7xl md:grid-cols-2 md:gap-x-8 md:px-8">
+          <div className="mx-auto max-w-2xl lg:pt-[50px]  sm:px-6 py-5 md:py-0 md:grid md:max-w-7xl md:grid-cols-2 md:gap-x-8 md:px-8 place-items-center">
             {/* Product images */}
-            <div className="md:self-center z-10 h-full flex justify-center ">
-              <div className="aspect-square rounded-lg">
+            <div className="md:self-center z-10 h-full flex justify-center items-center">
+              <div className="aspect-square rounded-lg flex items-center justify-center">
                 <Icons.logo className="h-[200px] fill-transparent w-60 stroke-4 dark:stroke-white stroke-white" />
               </div>
             </div>

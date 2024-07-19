@@ -167,13 +167,7 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
         bounty={bounty}
         handleEdit={bounty} 
         user={null} 
-        bountyStatus={""}    
-        // index={0} 
-        // user={null} 
-        // bountyStatus={""} 
-        // onDelete={function (id: string): void {                      
-        //   throw new Error("Function not implemented.");              
-        // } }     
+        bountyStatus={""}       
        />
 
       <Dialog>
@@ -280,7 +274,7 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
             required
             className="h-4 w-4"
           />
-          <Link href={"/legal/bountytandc"} className=" hover:text-blue-500" target="_blank">
+          <Link href={"/bountytandc"} className=" hover:text-blue-500" target="_blank">
           Accept Terms and Conditions
           </Link>
         </label>

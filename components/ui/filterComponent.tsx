@@ -24,9 +24,9 @@ const FilterComponent: React.FC<FilterComponentProps> = ({ sections, onClearFilt
   };
 
   return (
-    <div className=" text-white p-4 w-64">
+    <div className=" text-white p-4">
       <button 
-        className="bg-transparent border border-white text-white py-2 px-4 rounded mb-4" 
+        className="bg-transparent border border-white text-white py-[5px] px-1 rounded mb-4 w-28" 
         onClick={onClearFilters}
       >
         Clear Filters ✖

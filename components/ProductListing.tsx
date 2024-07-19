@@ -213,7 +213,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </div>
               </div>
 
-              <DrawerDescription className=" sm:mb-2 md:mb-3">
+              <DrawerDescription className="mb-3">
                 {isDescriptionExpanded
                   ? product.description
                   : `${product?.description?.substring(0, 150)}...`}
@@ -224,7 +224,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                   {isDescriptionExpanded ? " Show less" : " Show more"}
                 </span>
               </DrawerDescription>
-              <DrawerTitle className="mb-3 sm:mb-3 md:mb-3">
+              <DrawerTitle className="mb-3">
                 @ {product?.user?.user_name}
               </DrawerTitle>
               <div className="flex justify-between items-center mb-2 lg:mb-3">
@@ -247,13 +247,13 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </p>
               </div>
 
-              <p className="pb-12 sm:pb-14 lg:pb-20">
+              <p className="pb-16 lg:pb-20">
                 {product.affiliated_with ? (
                   <div>
                     Affiliated With :{" "}
                     <a
                       href={product.affiliated_with}
-                      className="text-green-500 underline"
+                      className="text-green-500 underline "
                       target="_blank"
                     >
                       {product.affiliated_with.substring(0, 30) + "..."}

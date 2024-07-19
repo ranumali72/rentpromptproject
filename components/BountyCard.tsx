@@ -59,14 +59,13 @@ interface BountyCardProps {
   user: User | null;
   bountyStatus: string;
   onDelete?: (bounty:any) => void; // Callback function for deleting bounty
-  onEdit: any; // Callback function for edit bounty
 }
 type User = {
   id: string;
   // Add other properties of the user if necessary
 };
 
-const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStatus, onEdit }) => {
+const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStatus }) => {
   const [isApplied, setIsApplied] = useState<boolean>(false);
 
   useEffect(() => {
@@ -116,35 +115,6 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
     }
   }
 
-  const deleteBounty = async (bounty:Bounty) => {
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`, {
-        method: "DELETE",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      const data = await res.json();
-      console.log('bounty deleted response:', data)
-
-      if (res.ok) {
-        toast.success("Bounty deleted successfully");
-        window.location.reload(); 
-        // onDelete(bounty); // Call the onDelete callback to update the state in the parent component
-      } else {
-        // console.error("error:",await res.json());
-        toast.error(data.errors[0].message);
-        }
-      
-    } catch (err) {
-      console.log(err);
-    }
-  }
-
-//test
-// console.log("on edit on bounty card page" , onEdit);
-
   return (
     <div>
 
@@ -185,28 +155,8 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
                   } 
                   </li>
                 </ul>
-                
-                {/* <button onClick={registerUser}
-                className=" bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
-                  {
-                    isApplied ? "Applied" : "Apply"
-                  }
-                </button> */}
+
                 <div className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
-                  {/* <Pencil onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    onEdit(bounty);
-                  }}  
-                    size={32} className="p-[6px] bg-indigo-900 text-white rounded-full hover:bg-indigo-800 cursor-pointer"
-                  />
-                  <Trash2 size={32} 
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    deleteBounty(bounty);
-                  }}
-                  className="p-[6px] bg-indigo-900 text-white rounded-full hover:bg-indigo-800 cursor-pointer"/> */}
                   {
                     bounty.status
                   }
