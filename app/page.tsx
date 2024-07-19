@@ -104,7 +104,7 @@ const Home  = async() => {
           <GlowingStarsBackground className="absolute -z-10 inset-x-0 top-[calc(100%-42rem)] lg-top-[calc(100%-32rem)]" />
 
           <div className="mx-auto sm:max-w-2xl md:max-w-full lg:max-w-full mt-32 sm:my-0 gap-10 ">
-            <div className="hidden sm:mb-8 sm:flex sm:justify-center"></div>
+            <div className="hidden sm:mb-16 sm:flex sm:justify-center"></div>
             <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
               <div>
                 <h1 className="text-4xl font-bold tracking-tight justify text-primary sm:text-6xl">

@@ -17,9 +17,10 @@ interface RentListingProps {
   rentproduct: Rapp | null;
   index: number;
   className?: string;
+  component?: string;
 }
 
-const RentListing = ({ rentproduct, index, className }: RentListingProps) => {
+const RentListing = ({ rentproduct, index, className, component }: RentListingProps) => {
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isSuccess, setIsSuccess] = useState<boolean>(false)
 
@@ -59,7 +60,7 @@ const RentListing = ({ rentproduct, index, className }: RentListingProps) => {
     <>
       <div
         className={cn(
-          "w-auto max-w-96 bg-transparent rounded-lg overflow-hidden relative cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out",
+          `w-auto ${component === 'userPortfolio' ? '' : 'max-w-96' } bg-transparent rounded-lg overflow-hidden relative cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out`,
           className
         )}
         onClick={() => setIsDrawerOpen(true)}

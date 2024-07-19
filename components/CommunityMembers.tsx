@@ -15,7 +15,7 @@ const CommunityMembers = ({sortedUsers} : CommunityMembersProps) => {
   return (
     <div className="relative">
       <GlowingStarsBackground className="absolute -z-10 inset-x-0 -top-[140px] lg-top-[calc(100%-32rem)]" />
-      <div className="flex flex-col w-11/12 mx-auto mt-28 mb-10">
+      <div className="flex flex-col w-11/12 mx-auto mt-28">
         <div className="text-3xl md:text-4xl text-white font-medium">
           Top Builder Profiles
         </div>
