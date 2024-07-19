@@ -31,20 +31,16 @@ const Dashboard: React.FC = () => {
         {/* <h1>Welcome to RentPrompts</h1> */}
         <HeroComponent/>
          {/* <ShimmerEffect /> */}
-          <Slider /> 
+          {/* <Slider />  */}
          {/* <Card_payload  title={"ACTIVITY"}  /> */}
-         <ModalCard />
+         {/* <ModalCard /> */}
          {/* <Accordion /> */}
          {/* <div className="auth-fields account__auth">
                    hello
           </div> */}
           {/* <ExampleComponent /> */}
-          <OpenModal />
+          {/* <OpenModal /> */}
 
-      
-
-
-          
 
       </Gutter>
     </div>

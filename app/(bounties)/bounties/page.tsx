@@ -16,6 +16,7 @@ import BountyCard from "@/components/BountyCard";
 import SearchBar from "@/components/ui/searchbar";
 import { toast } from 'sonner';
 import ApplyBounty from "@/components/ApplyBounty";
+import Link from "next/link";
 
 
 interface Bounty {
@@ -78,6 +79,7 @@ const Page = () => {
   };
 
   const { register, handleSubmit, setValue, reset, formState, watch} = useForm<FormData>();
+  const today = new Date().toISOString().split('T')[0];
 
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`)
@@ -131,26 +133,126 @@ const Page = () => {
   }, []);
 
 
+  // const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
+  //   formData.user = userId;
+
+  //   // const images = watch("images");
+  //   // console.log("images:", images);
+  //   // console.log("images:", formData.images.length);
+  //   // console.log("formData:", formData);
+
+  //   try {
+  //     const userCoinBalance = user?.coinBalance ?? 0;
+  //     const estimatedPrice = parseFloat(formData.estimatedPrice);
+
+  //     if (userCoinBalance < estimatedPrice) {
+  //       // Show popup for recharge
+  //       toast.error('Insufficient balance. Please recharge your account.');
+  //       return;
+  //     }
+
+  //     //console.log("image in formdata:", formData.images);
+
+  //     const formDataToSend = new FormData();
+  //     formDataToSend.append('title', formData.title);
+  //     formDataToSend.append('content', formData.content);
+  //     formDataToSend.append('completionDate', formData.completionDate);
+  //     formDataToSend.append('estimatedPrice', formData.estimatedPrice);
+  //     formDataToSend.append('bountyType', formData.bountyType);
+  //     formDataToSend.append('user', formData.user);
+
+  //     if (formData.images && formData.images.length > 0) {
+  //       // Log the formData.images to debug
+  //       console.log('Images:', formData.images);
+
+  //       // Append each image to formDataToSend
+  //       for (let i = 0; i < formData.images.length; i++) {
+  //         formDataToSend.append('images', formData.images[i]);
+  //       }
+  //     } else {
+  //       console.log('No images found in formData');
+  //     }
+
+  //     formData.tags.forEach((tag: string) => {
+  //       formDataToSend.append('tags', tag);
+  //     });
+
+  //     console.log("formData to send:", formDataToSend);
+
+  //     // Creating the new bounty
+  //     const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`, {
+  //       method: "POST",
+  //       credentials: "include",
+  //       headers: {
+  //         'Content-Type': 'multipart/form-data',
+  //       },
+  //       body: JSON.stringify(formDataToSend),
+  //       // body: formDataToSend,
+  //     });
+
+  //     console.log("response:", res)
+  //     const data = await res.json();
+  //     console.log("daaaaata:", data)
+
+  //     if (res.ok) {
+  //       setIsModalOpen(false);
+  //       toast.success("Bounty Created successfully");
+  //       reset();
+  //       setRupees("");
+  //       window.location.reload(); // Reload the page after a successful operation
+  //     } else {
+  //       console.error("error:",await res.json());
+  //       toast.error(data.errors[0].message);
+  //       }
+  //     // if (data) {
+
+  //     //   // updating the purchases collection
+  //     //   const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchases/purchaseBounty`, {
+  //     //     method: 'POST',
+  //     //     headers: {
+  //     //       'Content-Type': 'application/json',
+  //     //     },
+  //     //     body: JSON.stringify({
+  //     //       bountyId: data.doc.id,
+  //     //     }),
+  //     //   });
+
+  //     //   // console.log("bounty purchase response:", response)
+
+  //     //   if(!response.ok) {
+  //     //     toast.loading("Creating...");
+  //     //   }
+  //     //   else{
+  //     //     setIsModalOpen(false);
+  //     //     toast.success('Bounty Created Successfully');
+  //     //     reset();
+  //     //     setRupees("");
+  //     //     window.location.reload(); // Reload the page after a successful operation
+  //     //   }
+        
+  //     // } else {
+  //     //   throw new Error('Bounty creation failed');
+  //     // }
+
+  //   } catch (err) {
+  //     console.log(err);
+  //     toast.error('Bounty Creation Failed, Please try again');
+  //   }
+  // };
+
+
   const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
     formData.user = userId;
-
-    const images = watch("images");
-    console.log("images:", images);
-    console.log("images:", formData.images.length);
-    console.log("formData:", formData);
-
+  
     try {
       const userCoinBalance = user?.coinBalance ?? 0;
       const estimatedPrice = parseFloat(formData.estimatedPrice);
-
+  
       if (userCoinBalance < estimatedPrice) {
-        // Show popup for recharge
         toast.error('Insufficient balance. Please recharge your account.');
         return;
       }
-
-      //console.log("image in formdata:", formData.images);
-
+  
       const formDataToSend = new FormData();
       formDataToSend.append('title', formData.title);
       formDataToSend.append('content', formData.content);
@@ -158,11 +260,8 @@ const Page = () => {
       formDataToSend.append('estimatedPrice', formData.estimatedPrice);
       formDataToSend.append('bountyType', formData.bountyType);
       formDataToSend.append('user', formData.user);
-
+  
       if (formData.images && formData.images.length > 0) {
-        // Log the formData.images to debug
-        console.log('Images:', formData.images);
-
         // Append each image to formDataToSend
         for (let i = 0; i < formData.images.length; i++) {
           formDataToSend.append('images', formData.images[i]);
@@ -170,70 +269,36 @@ const Page = () => {
       } else {
         console.log('No images found in formData');
       }
-
-      formData.tags.forEach((tag: string) => {
+  
+      formData.tags.forEach((tag) => {
         formDataToSend.append('tags', tag);
       });
-
+  
       // Creating the new bounty
       const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`, {
         method: "POST",
         credentials: "include",
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-        body: JSON.stringify(formDataToSend),
-        // body: formDataToSend,
+        body: formDataToSend,
       });
-
+  
       const data = await res.json();
-      console.log("daaaaata:", data)
-
+  
       if (res.ok) {
         setIsModalOpen(false);
         toast.success("Bounty Created successfully");
         reset();
         setRupees("");
-        window.location.reload(); // Reload the page after a successful operation
+        window.location.reload();
       } else {
-        console.error("error:",await res.json());
+        console.error("Error:", data);
         toast.error(data.errors[0].message);
-        }
-      // if (data) {
-
-      //   // updating the purchases collection
-      //   const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchases/purchaseBounty`, {
-      //     method: 'POST',
-      //     headers: {
-      //       'Content-Type': 'application/json',
-      //     },
-      //     body: JSON.stringify({
-      //       bountyId: data.doc.id,
-      //     }),
-      //   });
-
-      //   // console.log("bounty purchase response:", response)
-
-      //   if(!response.ok) {
-      //     toast.loading("Creating...");
-      //   }
-      //   else{
-      //     setIsModalOpen(false);
-      //     toast.success('Bounty Created Successfully');
-      //     reset();
-      //     setRupees("");
-      //     window.location.reload(); // Reload the page after a successful operation
-      //   }
-        
-      // } else {
-      //   throw new Error('Bounty creation failed');
-      // }
-
+      }
     } catch (err) {
       console.log(err);
       toast.error('Bounty Creation Failed, Please try again');
     }
   };
+  
 
 
   // edit the existing bounty
@@ -365,15 +430,18 @@ const Page = () => {
       })
       .sort((a, b) => {
         if (sortBy === "reward") {
-          return (
-            parseFloat(b.estimatedPrice.replace("$", "")) -
-            parseFloat(a.estimatedPrice.replace("$", ""))
-          );
+          const priceA = typeof a.estimatedPrice === 'string'
+            ? parseFloat(a.estimatedPrice.replace("$", ""))
+            : a.estimatedPrice;
+          const priceB = typeof b.estimatedPrice === 'string'
+            ? parseFloat(b.estimatedPrice.replace("$", ""))
+            : b.estimatedPrice;
+          return priceB - priceA;
         }
         if (sortBy === "posting_date") {
           const dateA = new Date(a.createdAt);
           const dateB = new Date(b.createdAt);
-          return dateA.getTime() - dateB.getTime();
+          return dateB.getTime() - dateA.getTime();
         }
         return 0;
       });
@@ -412,14 +480,10 @@ const Page = () => {
       <div className="w-11/12 mx-auto py-10 md:py-20 md:pt-28 rounded-md overflow-hidden flex flex-col items-center justify-center">
         <BackgroundBeams className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
         <h2 className="text-white text-4xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
-          Explore, Solve & Get Rewarded <br /> The Ultimate Bounty
+        Connect with Top Generative AI Engineers and Solve Complex Challenges
         </h2>
         <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center ">
-          Want to turn your Generative AI idea into a reality but lack the
-          development resources? With Rentprompts Bounties, you can create a
-          bounty and receive proposals from our community of expert developers.
-          Choose the best talent for your project and get it done efficiently
-          and cost-effectively.
+        Welcome to our Generative AI Bounty Program, where clients with challenging AI problems meet skilled engineers ready to provide innovative solutions. Submit your AI problem statements and tap into our talented community for groundbreaking results. For engineers, this is your chance to tackle real-world AI issues, showcase your expertise, and earn rewards. Join us to transform challenges into opportunities and drive the future of generative AI.
         </p>
         <div className="flex flex-row  items-center gap-4 mt-8">
           <Button
@@ -489,6 +553,7 @@ const Page = () => {
                 placeholder="Bounty completion date"
                 type="date"
                 required
+                min={today}
                 {...register("completionDate")}
               />
             </div>
@@ -567,6 +632,23 @@ const Page = () => {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div className=" py-2">
+              <label htmlFor="termsAccepted" className="flex items-center gap-1 font-normal">
+               <input
+                 type="checkbox"
+                 id="termsAccepted"
+                 name="termsAccepted"
+                 // checked={formData.termsAccepted}
+                 //onChange={handleChange}
+                 required
+                 className="h-4 w-4"
+                />
+                <Link href={"/legal/bountytandc"} className=" hover:text-blue-500" target="_blank">
+                Accept Terms and Conditions
+                </Link>
+              </label>
             </div>
 
             <div className="pt-6 space-x-2 flex items-center justify-end">

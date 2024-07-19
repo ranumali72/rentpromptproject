@@ -77,12 +77,17 @@ export const ProductFiles: CollectionConfig = {
     delete: ({ req }) => req.user.role === 'admin',
   },
   upload: {
+    disableLocalStorage: true,
     staticURL: '/product_files',
     staticDir: 'product_files',
     mimeTypes: [
       'image/*',
       'font/*',
       'application/postscript',
+      'text/*',
+      'audio/*',
+      'video/*',
+      'application/*'
     ],
   },
   fields: [

@@ -95,8 +95,8 @@ import { secureProductData } from './endpoints/secureProductData'
     },
     endpoints: [
       {
-        path: '/likes',
-        method: 'post',
+        path: '/likes/:productId',
+        method: 'get',
         handler: likes,
       },{
         path: '/:productID/secure-data',
@@ -283,11 +283,15 @@ import { secureProductData } from './endpoints/secureProductData'
       },
 
       {
-        name: "likes",
-        label: "Liked Users",
-        type: "relationship",
-        relationTo: "users",
-        hasMany: true,
+        name: 'likes',
+        type: 'array',
+        fields: [
+          {
+            name: 'user',
+            type: 'relationship',
+            relationTo: 'users',
+          },
+        ],
       },
     ],
   }

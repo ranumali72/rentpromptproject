@@ -20,17 +20,21 @@ const FollowButton: React.FC<FollowButtonProps> = ({ userId, followers, followin
   useEffect(() => {
     const fetchLoggedInUser = async () => {
       try {
-        const res = await fetch(`/api/users/me`);
+        const res = await fetch("http://localhost:3000/api/users/me");
         const data = await res.json();
         if (!data) {
           setLoading(false);
+          setIsFollowing(false);
         } else {
           console.log("LoggedInUser>>>>>>>>>", data.user);
           setLoggedInUser(data.user);
 
           const following = data.user.following?.map(
-            (followedUser: any) => followedUser?.user
+            (followedUser: any) => followedUser?.user?.id
           );
+
+          console.log("following>>>>>>>>>", following);
+
           setIsFollowing(following?.includes(userId));
         }
       } catch (error) {
@@ -49,7 +53,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({ userId, followers, followin
     }
 
     const result = await fetch(
-      `/api/users/follow-details/${userId}`,
+      `http://localhost:3000/api/users/follow-details/${userId}`,
       {
         method: "GET",
         headers: {

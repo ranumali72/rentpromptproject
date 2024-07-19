@@ -1,39 +1,41 @@
+
+
 'use client'
+// components/DownloadButton.jsx
+import React from 'react';
 
-import JSZip from 'jszip'
-import { saveAs } from 'file-saver'
-import { FC } from 'react'
-import { Download } from 'lucide-react';
-
-interface DownloadButtonProps {
-  images: { image: { url: string } }[],
-  product:any
-}
-
-const DownloadButton: FC<DownloadButtonProps> = ({ images, product }) => {
-  const downloadImages = async () => {
-    const zip = new JSZip()
-    const imagePromises = images.map(async (image, index) => {
-      const response = await fetch(image.image.url)
-      const blob = await response.blob()
-      zip.file(`${product} ${index + 1}.jpg`, blob)
-    })
-
-    await Promise.all(imagePromises)
-
-    const content = await zip.generateAsync({ type: 'blob' })
-    saveAs(content, `${product}.zip`)
-  }
+const DownloadButton = ({ productFiles }) => {
+  const downloadFile = (url, filename) => {
+    fetch(url)
+      .then(response => response.blob())
+      .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+      })
+      .catch(() => alert('Failed to download file'));
+  };
 
   return (
-    <button
-      onClick={downloadImages}
-      className='mt-6 bg-blue-600 hover:bg-indigo-800 text-white px-4 py-2 text-bold text-lg transition-all duration-200 rounded-md flex gap-1 items-center'>
-       <Download /> Download Assets
-    </button>
-  )
-}
+    <div>
+      <h2 className="text-lg font-bold text-gray-200">Download Files:</h2>
+      <div className="mt-4 flex flex-wrap gap-4">
+        {productFiles && (
+          <button
+            className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+            onClick={() => downloadFile(productFiles.url, productFiles.filename)}
+          >
+            Download File
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
 
-export default DownloadButton
-
-
+export default DownloadButton;

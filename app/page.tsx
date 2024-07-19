@@ -22,6 +22,7 @@ import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import { CustomTools } from "@/components/ui/custTool";
 import JoinOurCommunity from "@/components/ui/ourcommunity";
 import { Metadata } from "next";
+import GetStarted from "@/components/GetStarted";
 
 import Loader from "@/components/Loader";
 
@@ -102,7 +103,7 @@ const Home  = async() => {
         <div className="relative isolate px-6 lg:px-2">
           <GlowingStarsBackground className="absolute -z-10 inset-x-0 top-[calc(100%-42rem)] lg-top-[calc(100%-32rem)]" />
 
-          <div className="mx-14 sm:max-w-2xl md:max-w-full lg:max-w-full my-32 sm:my-0 gap-10 ">
+          <div className="mx-auto sm:max-w-2xl md:max-w-full lg:max-w-full mt-32 sm:my-0 gap-10 ">
             <div className="hidden sm:mb-8 sm:flex sm:justify-center"></div>
             <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
               <div>
@@ -113,13 +114,7 @@ const Home  = async() => {
                   Announcing our next place of renting
                 </p>
                 <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
-                  <Button
-                    size="lg"
-                    className=" py-7 text-sm lg:text-xl lg:mr-6 font-extrabold text-primary-muted bg-white text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
-                  >
-                    <Link href="/sign-in">Get started</Link>
-                  </Button>
-                
+                  <GetStarted />
                     <Button
                       size="lg"
                       className=" py-7 text-sm lg:text-xl font-extrabold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
@@ -132,7 +127,9 @@ const Home  = async() => {
               <LayoutGridDemo />
             </div>
           </div>
+          <div className="absolute top-10 md:top-32 w-full" >
           <Illustration mouseEnter={false} />
+          </div>
           <div
             className="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]"
             aria-hidden="true"
@@ -146,10 +143,10 @@ const Home  = async() => {
             <div className="relative left-[0] aspect-[1155/678] w-[40px] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[0] sm:w-[100.1875rem]"></div>
           </div>
         </div>
-        <div className="relative top-[-160px]">
+        <div className="relative ">
           <CustomTools />
         </div>
-        <div className="flex flex-col gap-y-6 px-4 sm:px-6 lg:px-8">
+        <div className="flex relative flex-col gap-y-6 px-4 sm:px-6 lg:px-8">
           {/* <h1 className="text-2xl">Popular Products</h1>
             <ProductList items={products} /> */}
           <ProductReel

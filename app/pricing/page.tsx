@@ -245,7 +245,7 @@ const Pricing: React.FC = () => {
 
         {/* // ---------------------- plan details ----------------- */}
         <TabsContent value="account">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-11/12 mx-auto place-items-center bg-gradient-to-br px-4 py-12 text-slate-900">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full md:w-11/12 mx-auto place-items-center bg-gradient-to-br px-0 md:px-4 py-12 text-slate-900">
             {plans.map((plan) => (
               <TiltCard
                 key={plan.id}
@@ -260,7 +260,7 @@ const Pricing: React.FC = () => {
 
         {/* // ---------------------- Top-up details ----------------- */}
         <TabsContent value="password">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-11/12 md:w-[80%] mx-auto my-12 border-white">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full md:w-[80%] mx-auto my-12 border-white">
             {topUp.map((topUp, index) => (
               <div className="flex flex-col p-3 gap-2 px-4 rounded-lg bg-white text-black" key={index}>
                 <div className="flex justify-between items-center">
@@ -276,7 +276,7 @@ const Pricing: React.FC = () => {
                       }
                       
                     }
-                    className="border bg-indigo-500 text-uration-200 hover:bg-indigo-700 py-1 px-3 rounded-md text-white font-bold">
+                    className="border bg-indigo-500 text-uration-200 hover:bg-indigo-700 py-1 px-3 rounded-md text-white font-bold w-full md:w-auto">
                     Pay with Razorpay
                   </button>
                   <button
@@ -286,7 +286,7 @@ const Pricing: React.FC = () => {
                         : toast.error("Please login to make a payment")
                       }
                     }
-                    className="border bg-indigo-500 text-uration-200 hover:bg-indigo-700 py-1 px-3 rounded-md text-white font-bold">
+                    className="border bg-indigo-500 text-uration-200 hover:bg-indigo-700 py-1 px-3 rounded-md text-white font-bold w-full md:w-auto">
                     Pay with PhonePe
                   </button>
                 </div>
@@ -350,7 +350,7 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
           transformStyle: "preserve-3d",
           transform,
         }}
-        className="relative h-[520px] md:h-[490px] w-80 md:w-96 rounded-xl bg-gradient-to-br from-indigo-300 to-violet-300"
+        className="relative h-[520px] md:h-[490px] w-full md:w-96 rounded-xl bg-gradient-to-br from-indigo-300 to-violet-300"
       >
         <div
           style={{
