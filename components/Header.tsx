@@ -3,7 +3,7 @@ import { Icons } from "@/components/Icons";
 import { useTheme } from "next-themes";
 import Container from "@/components/ui/container";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, Moon, ShoppingCart, Sun, Search } from "lucide-react";
 import NavIteams from "./NavItems";
 import SearchBar from "./ui/searchbar";
@@ -52,19 +52,21 @@ const Header = () => {
      "
     >
       <Container>
-        <div className=" px-4 sm:px-6 lg:px-8 flex h-16 z-50 items-center justify-between w-full fixed top-0 left-0 right-0 bg-black/[0.4] p-2 backdrop-blur-md">
+        <div className="px-4 sm:px-6 lg:px-8 flex h-16 z-50 items-center justify-between w-full fixed top-0 left-0 right-0 bg-black/[0.4] p-2 backdrop-blur-md">
           <div className="flex items-center">
             <Sheet>
               <SheetTrigger>
                 <Menu className="h-6 lg:hidden w-6" />
               </SheetTrigger>
               <SheetContent side="left" className="w-[300px] sm:w-[400px]">
+                <SheetClose asChild>
                 <Link href="/" className="flex">
                   <Icons.logo className="h-8 w-auto fill-primary" />
                   <h1 className="text-xl ml-2 italic font-semibold ">
                     RENTPROMPTS
                   </h1>
                 </Link>
+                </SheetClose>
                 {/* searcbar with button */}
                 {/* <SearchBar mainheader={false}} /> */}
                 <div className="mt-4">
@@ -73,37 +75,47 @@ const Header = () => {
                 </div>
                 {/* searcbar with button */}
                 <nav className="mt-4 mb-2">
+                  <SheetClose asChild>
                   <Link
                     href="/community/"
                     className="font-bold block rounded-md text-base py-2"
                   >
                     Community
                   </Link>
+                  </SheetClose>
+                  <SheetClose asChild>
                   <Link
                     href="/explore"
                     className="font-bold block  rounded-md text-base py-2"
                   >
                     Explore
                   </Link>
+                  </SheetClose>
+                  <SheetClose asChild>
                   <Link
                     href="/generate"
                     className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2"
                   >
                     Generate
                   </Link>
+                  </SheetClose>
+                  <SheetClose asChild>
                   <Link
                     href="/rent"
                     className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2"
                   >
                     Rent
                   </Link>
+                  </SheetClose>
+                  <SheetClose asChild>
                   <Link
                     href="/pricing"
                     className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2"
                   >
                     Pricing
                   </Link>
-                </nav>
+                  </SheetClose>
+                  </nav>
                 <div>
                   <h1 className="text-xl mt-4 mb-2 font-semibold ">
                     Product Type

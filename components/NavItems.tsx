@@ -11,7 +11,7 @@ const NavIteams =async () => {
     const { user } = await getServerSideUser(nextCookies)  
     
     return (
-        <div className="flex space-x-2 items-center">
+        <div className="flex space-x-2 items-center mr-2 md:mr-0">
             {user ? null : (
               <Link
                 href='/sign-in'
