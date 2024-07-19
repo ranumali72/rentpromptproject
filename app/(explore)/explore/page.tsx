@@ -140,7 +140,7 @@ const RentPlace: React.FC = () => {
               onOptionChange={handleOptionChange}
             />
             <Button type="button" onClick={handleChange}>
-              {display ? "Products" : "Rapps"}
+              {!display ? "Products" : "Rapps"}
             </Button>
           </aside>
 

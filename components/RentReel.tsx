@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { TQueryValidator } from "@/lib/validators/query-validator";
-import Link from "next/link";
 import RentListing from "./ui/rentListing";
 import { Rapp } from "@/server/payload-types";
 import axios from "axios";
@@ -24,28 +23,21 @@ const RentReel: React.FC<RentReelProps> = ({
 }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [data, setData] = useState<any>();
-  // const { data: queryResults, isLoading } = trpc.getInfiniteRapps.useInfiniteQuery(
-  //   {
-  //     limit: query.limit ?? FALLBACK_LIMIT,
-  //     query: { ...query, filters },
-  //   },
-  //   {
-  //     getNextPageParam: (lastPage) => lastPage.nextPage,
-  //   }
-  // );
+
   useEffect(() => {
     setIsLoading(true);
     const fetchRapps = async () => {
-      const { data } = await axios.post(
-        `/api2/rapps`,
-        //"http://localhost:3000/api2/products",
-        { limit: query.limit ?? FALLBACK_LIMIT, query: { ...query, filters } }
-      );
+      console.log("query", query, "filters", filters);
+      const { data } = await axios.post(`/api2/rapps`, {
+        limit: query.limit ?? FALLBACK_LIMIT,
+        query: { ...query, filters },
+      });
       setData(data);
       setIsLoading(false);
     };
     fetchRapps();
-  }, []);
+  }, [query, filters]);
+
   const classes = className;
   const rentProducts = data?.items || [];
 
@@ -58,14 +50,14 @@ const RentReel: React.FC<RentReelProps> = ({
 
   return (
     <>
-            {map.map((rentproduct, i) => (
-              <RentListing
-                key={`product-${i}`}
-                rentproduct={rentproduct}
-                index={i}
-                className={classes}
-              />
-            ))}
+      {map.map((rentproduct, i) => (
+        <RentListing
+          key={`product-${i}`}
+          rentproduct={rentproduct}
+          index={i}
+          className={classes}
+        />
+      ))}
     </>
   );
 };
