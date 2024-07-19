@@ -7,23 +7,20 @@ import Link from "next/link";
 
 const words = [
   {
-    text: "Join",
+    text: "Join the",
   },
   {
-    text: "our",
+    text: "Leading",
   },
   {
-    text: "Community",
+    text: "Generative AI",
     className: "text-muted-foreground dark:text-muted-foreground",
   },
   {
-    text: "to",
+    text: "Engineering",
   },
   {
-    text: "drive",
-  },
-  {
-    text: "innovation.",
+    text: "Community",
   },
 ];
 
@@ -40,12 +37,8 @@ const CommunityHeroSec = () => {
             <h1 className="text-7xl font-bold text-center bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
               <TypewriterEffectSmooth words={words} />
             </h1>
-            <div className="text-xl text-center mt-4">
-              At Rentprompts, we believe that a strong, supportive community is
-              essential for driving innovation and adoption. We provide a
-              platform for our users to connect, share knowledge, and
-              collaborate on projects. Our community is dedicated to creating a
-              safe and inclusive space for users to learn, grow, and thrive.
+            <div className="textmdl text-center mt-4">
+            Welcome to the premier community for generative AI engineers and enthusiasts! Explore a dynamic hub where innovation, collaboration, and cutting-edge AI technology converge. Our community is dedicated to pushing the boundaries of generative AI, offering a space for knowledge sharing, skill development, and groundbreaking AI projects. Whether you’re an experienced engineer or new to the field, join us to learn, grow, and contribute to the future of generative AI.
             </div>
             <div className="mx-4 mb-4 mt-10 flex justify-center text-center">
               <HoverBorderGradient
