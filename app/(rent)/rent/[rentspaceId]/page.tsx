@@ -1,24 +1,14 @@
-
-// page.tsx
 import Image from "next/image";
-import { BadgeCheck, Star, Info, History } from "lucide-react";
+import { Star, Info, History } from "lucide-react";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
-import { Input } from "@/components/ui/input";
-
-import { extractVariablesInBrackets } from "@/app/utils/extractVariables";
-import { Label } from "@/components/ui/label";
 import RentForm from "../../../../components/rent/RentForm";
-import image from "next/image";
-import { any } from "zod";
-import RentProduct from "@/components/RentProducts";
 
 interface PageProps {
   params: {
     rentspaceId: string;
   };
 }
-
 const BREADCRUMBS = [
   { id: 1, name: "Home", href: "/" },
   { id: 2, name: "Rent", href: "/rent" },
@@ -45,7 +35,7 @@ const Page = async ({ params }: PageProps) => {
   if (!rapp) return notFound();
 
   const validUrls = rapp.images
-  .map(({ image } :any) => (typeof image === "string" ? image : image.url))
+    .map(({ image }: any) => (typeof image === "string" ? image : image.url))
 
     .filter(Boolean) as string[];
 
@@ -53,48 +43,6 @@ const Page = async ({ params }: PageProps) => {
 
   const modelName =
     typeof rapp.model !== "string" ? rapp.model?.name : "Unknown ID";
-
-  const positiveVariables = extractVariablesInBrackets(
-    rapp.textSettings?.positivePrompt
-  ).map((variable, i) => (
-    <div key={i} className="mb-4">
-      <Label className="block text-md font-medium ml-1">{variable}:</Label>
-      <Input
-        type="text"
-        name={variable}
-        className="w-full p-2 bg-indigo-600 rounded-lg"
-        placeholder="Enter keyword"
-      />
-    </div>
-  ));
-
-  const negativeVariables = extractVariablesInBrackets(
-    rapp.textSettings?.negativePrompt
-  ).map((variable, i) => (
-    <div key={i} className="mb-4">
-      <Label className="block text-md font-medium ml-1">{variable}:</Label>
-      <Input
-        type="text"
-        name={variable}
-        className="w-full p-2 bg-indigo-600 rounded-lg"
-        placeholder="Enter keyword"
-      />
-    </div>
-  ));
-
-  const instructVariables = extractVariablesInBrackets(
-    rapp.textSettings?.promptInstructions
-  ).map((variable, i) => (
-    <div key={i} className="mb-4">
-      <Label className="block text-md font-medium ml-1">{variable}:</Label>
-      <Input
-        type="text"
-        name={variable}
-        className="w-full p-2 bg-indigo-600 rounded-lg"
-        placeholder="Enter keyword"
-      />
-    </div>
-  ));
 
   return (
     <div className="flex flex-col md:flex-row justify-center gap-10 text-white p-6">
@@ -110,13 +58,6 @@ const Page = async ({ params }: PageProps) => {
           <div>
             <h1 className="text-3xl font-bold">{rapp.name}</h1>
             <p className="text-zinc-400 mb-4">{rapp.description}</p>
-            {/* <div className="flex flex-row items-center">
-               <BadgeCheck
-                      aria-hidden="true"
-                      className="w-5 mr-1 flex-shrink-0 text-white"
-                    /> 
-              <p className="text-white">{rapp.modelType}</p>
-            </div> */}
           </div>
         </div>
         <div className="flex flex-row gap-2">
@@ -177,7 +118,6 @@ const Page = async ({ params }: PageProps) => {
           </div>
         </div>
       </div>
-
       <div>
         <div className="bg-indigo-800 border-2 border-indigo-600 text-white px-6 py-4 rounded-lg shadow-lg w-full md:w-96 lg:w-[500px] md:max-w-md lg:max-w-none mx-auto">
           <div className="flex justify-between items-center mb-2">
@@ -188,8 +128,7 @@ const Page = async ({ params }: PageProps) => {
             </div>
           </div>
           <RentForm rapp={rapp} />
-          <div className="flex justify-center items-center">
-          </div>
+          <div className="flex justify-center items-center"></div>
         </div>
       </div>
     </div>
