@@ -21,6 +21,7 @@ import {
 import { GlowingStarsBackgroundCard } from "./ui/glowing-stars";
 import BuyNowProducts from "./BuyNowProducts";
 import { toast } from "sonner";
+import Container from "./ui/container";
 
 interface ProductListingProps {
   product: any | null;
@@ -166,21 +167,22 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
         <DrawerContent className="max-h-auto pb-4 lg:pb-4 justify-between">
-          <div className="flex flex-col lg:flex-row mx-6 lg:mx-20 gap-3 lg:gap-10">
-            <div className="flex lg:flex-row gap-1 sm:gap-2 sm:gap-4 lg:w-1/2">
+          <Container>
+          <div className="flex flex-col md:flex md:flex-row mx-6  gap-10">
+            <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2 h-fit">
               <Image
                 src={validUrls[0]}
-                className="h-32 w-32 sm:h-60 sm:w-60 object-cover object-center rounded-lg"
+                className="h-60 md:h-60 lg:h-60 object-cover object-center rounded-lg"
                 height="400"
                 width="400"
                 alt="thumbnail"
               />
-              <div className="grid grid-cols-3 lg:grid-cols-2 gap-1 sm:gap-2 lg:h-0">
+              <div className="md:grid flex  md:grid-cols-2 overflow-x-scroll whitespace-nowrap gap-2 md:w-fit ">
                 {validUrls.slice(1).map((imageSrc, index) => (
                   <div key={index} onClick={() => handleImageClick(imageSrc)}>
                     <Image
                       src={imageSrc}
-                      className={`w-auto lg:w-auto object-cover object-center rounded-lg ${
+                      className={`w-28 h-28 object-cover object-center rounded-lg ${
                         activeImage === imageSrc
                           ? "border-2 border-indigo-500"
                           : ""
@@ -193,7 +195,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 ))}
               </div>
             </div>
-            <div className="mt-2 sm:mt-4 lg:w-1/2 flex-grow relative">
+            <div className="md:w-1/2 flex-grow relative">
               <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
                 <DrawerTitle className="text-2xl">{product.name}</DrawerTitle>
                 <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
@@ -272,6 +274,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               </div>
             </div>
           </div>
+          </Container>
         </DrawerContent>
       </Drawer>
     </>

@@ -54,48 +54,6 @@ const Page = async ({ params }: PageProps) => {
   const modelName =
     typeof rapp.model !== "string" ? rapp.model?.name : "Unknown ID";
 
-  const positiveVariables = extractVariablesInBrackets(
-    rapp.textSettings?.positivePrompt
-  ).map((variable, i) => (
-    <div key={i} className="mb-4">
-      <Label className="block text-md font-medium ml-1">{variable}:</Label>
-      <Input
-        type="text"
-        name={variable}
-        className="w-full p-2 bg-indigo-600 rounded-lg"
-        placeholder="Enter keyword"
-      />
-    </div>
-  ));
-
-  const negativeVariables = extractVariablesInBrackets(
-    rapp.textSettings?.negativePrompt
-  ).map((variable, i) => (
-    <div key={i} className="mb-4">
-      <Label className="block text-md font-medium ml-1">{variable}:</Label>
-      <Input
-        type="text"
-        name={variable}
-        className="w-full p-2 bg-indigo-600 rounded-lg"
-        placeholder="Enter keyword"
-      />
-    </div>
-  ));
-
-  const instructVariables = extractVariablesInBrackets(
-    rapp.textSettings?.promptInstructions
-  ).map((variable, i) => (
-    <div key={i} className="mb-4">
-      <Label className="block text-md font-medium ml-1">{variable}:</Label>
-      <Input
-        type="text"
-        name={variable}
-        className="w-full p-2 bg-indigo-600 rounded-lg"
-        placeholder="Enter keyword"
-      />
-    </div>
-  ));
-
   return (
     <div className="flex flex-col md:flex-row justify-center gap-10 text-white p-6">
       <div className="w-full md:w-1/2 bg-indigo-800 h-fit border-2 border-indigo-600 text-white px-6 py-4 max-w-xl mx-auto md:mx-0 rounded-lg shadow-lg">
