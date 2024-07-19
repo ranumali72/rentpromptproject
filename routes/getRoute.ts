@@ -59,9 +59,11 @@ const rapps = async (req: Request, res: Response) => {
 
   if (filters) {
     Object.entries(filters).forEach(([key, values]) => {
-      parsedQueryOpts[key] = {
-        in: values,
-      };
+      if (key === "modeltype") {
+        parsedQueryOpts["modelType"] = {
+          in: values,
+        };
+      }
     });
   }
 

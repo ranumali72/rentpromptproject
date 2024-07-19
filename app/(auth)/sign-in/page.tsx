@@ -9,22 +9,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
-
 import {
   AuthCredentialsValidator,
   TAuthCredentialsValidator,
 } from "@/lib/validators/account-credentials-validator.ts";
 import { toast } from "sonner";
-// import { ZodError } from "zod";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  IconBrandGithub,
-  IconBrandGoogle,
-  IconBrandOnlyfans,
-} from "@tabler/icons-react";
 import axios from "axios";
 import { useState } from "react";
-
 
 const Page = () => {
   const searchParams = useSearchParams();
@@ -32,14 +24,6 @@ const Page = () => {
   const isSeller = searchParams.get("as") === "seller";
   const origin = searchParams.get("service");
   const [isLoading, setIsLoading] = useState(false);
-
-  const continueAsSeller = () => {
-    router.push("?as=seller");
-  };
-
-  const continueAsBuyer = () => {
-    router.replace("/sign-in", undefined);
-  };
 
   const {
     register,
@@ -52,35 +36,40 @@ const Page = () => {
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
     setIsLoading(true);
     try {
-      const { data } = await axios.post(
-         `/api2/user/signin`,
-        { email, password }
-      );
+      const { data } = await axios.post(`/api2/user/signin`, {
+        email,
+        password,
+      });
       setIsLoading(false);
       if (data?.code === "UNAUTHORIZED") {
         toast.error("Invalid email or password.");
-
         return;
       }
       toast.success("Signed in successfully");
-
       router.refresh();
 
       if (origin) {
         router.push(`/${origin}`);
         return;
       }
-
       if (isSeller) {
         router.push("/sell");
         return;
       }
-
       router.push("/");
     } catch (e) {
-      toast.error("Invalid email or password.");
       setIsLoading(false);
+      console.log(e.message);
+      toast.error("Something went wrong. Please try again.");
     }
+  };
+  const BottomGradient = () => {
+    return (
+      <>
+        <span className="group-hover/btn:opacity-100 block transition duration-500 opacity-0 absolute h-px w-full -bottom-px inset-x-0 bg-gradient-to-r from-transparent via-cyan-500 to-transparent" />
+        <span className="group-hover/btn:opacity-100 blur-sm block transition duration-500 opacity-0 absolute h-px w-1/2 mx-auto -bottom-px inset-x-10 bg-gradient-to-r from-transparent via-indigo-500 to-transparent" />
+      </>
+    );
   };
 
   return (
@@ -117,13 +106,11 @@ const Page = () => {
                     })}
                     placeholder="you@example.com"
                   />
-                  {
-                    // errors?.email && (
-                    //   <p className="text-sm text-red-500">
-                    //     {errors.email.message}
-                    //   </p>
-                    // )
-                  }
+                  {errors?.email && (
+                    <p className="text-sm text-red-500">
+                      {errors.email.message}
+                    </p>
+                  )}
                 </div>
 
                 <div className="grid gap-1 py-2">
@@ -136,13 +123,11 @@ const Page = () => {
                     })}
                     placeholder="Password"
                   />
-                  {
-                    // errors?.password && (
-                    //   <p className="text-sm text-red-500">
-                    //     {errors.password.message}
-                    //   </p>
-                    // )
-                  }
+                  {errors?.password && (
+                    <p className="text-sm text-red-500">
+                      {errors.password.message}
+                    </p>
+                  )}
                 </div>
 
                 <Button
@@ -175,7 +160,9 @@ const Page = () => {
             {isSeller ? (
               <Button
                 className="bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 block w-full text-white rounded-md h-10 font-medium"
-                onClick={continueAsBuyer}
+                onClick={() => {
+                  router.replace("/sign-in", undefined);
+                }}
                 variant="secondary"
                 disabled={isLoading}
               >
@@ -185,7 +172,9 @@ const Page = () => {
             ) : (
               <Button
                 className="bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 block w-full text-white rounded-md h-10 font-medium"
-                onClick={continueAsSeller}
+                onClick={() => {
+                  router.push("?as=seller");
+                }}
                 variant="secondary"
                 disabled={isLoading}
               >
@@ -201,26 +190,3 @@ const Page = () => {
 };
 
 export default Page;
-
-const BottomGradient = () => {
-  return (
-    <>
-      <span className="group-hover/btn:opacity-100 block transition duration-500 opacity-0 absolute h-px w-full -bottom-px inset-x-0 bg-gradient-to-r from-transparent via-cyan-500 to-transparent" />
-      <span className="group-hover/btn:opacity-100 blur-sm block transition duration-500 opacity-0 absolute h-px w-1/2 mx-auto -bottom-px inset-x-10 bg-gradient-to-r from-transparent via-indigo-500 to-transparent" />
-    </>
-  );
-};
-
-const LabelInputContainer = ({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) => {
-  return (
-    <div className={cn("flex flex-col space-y-2 w-full", className)}>
-      {children}
-    </div>
-  );
-};

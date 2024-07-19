@@ -39,9 +39,6 @@ const isAdminOrUserAccess =
       }
     }
 
-
-
-
 export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
@@ -52,7 +49,8 @@ export const Bounties: CollectionConfig = {
   access: {
     read: readAccess,
     create: adminsOrLoggedIn,
-    update: isAdminOrUserAccess(),
+    //update: isAdminOrUserAccess(),
+    update :() => true,
     delete: isAdminOrUserAccess(),
   },
   hooks: {
@@ -181,6 +179,9 @@ export const Bounties: CollectionConfig = {
       label: "Applied Users",
       type: "array",
       required: false,
+      access:{
+         update:() => true,
+      },
       fields: [
         {
           name: "userId",
@@ -193,10 +194,15 @@ export const Bounties: CollectionConfig = {
           label: "Linkedin ID",
           type: "text",
         },
-          {
+        {
             name: "phone",
             label: "Phone Number",
             type: "number",
+        },
+        {
+          name: "approach",
+          label: "Approach",
+          type: "text",
         },
       ],
     },

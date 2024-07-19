@@ -204,6 +204,7 @@ export interface Bounty {
         //id?: string | null;
         phone?: number | null;
         linked?: string | null;
+        approach?: string;
       }[]
 
     | null;

@@ -11,7 +11,7 @@ const MaxWidthWrapper = ({
   return (
     <div
       className={cn(
-        'mx-auto w-full px-8 lg:px-12',
+        'mx-auto w-full px-5 lg:px-12',
         className
       )}>
       {children}

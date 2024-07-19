@@ -140,7 +140,6 @@ const App = () => {
             {filteredBlogs.map((blog, index) => (
               <CardContainer key={blog.id} className="inter-var">
                 <CardBody>
-                  <Link href={`/blog/slug?id=${blog.id}`}>
                     <article
                       className={`flex flex-col justify-between border border-white hover:border-violet-500 rounded-2xl md:max-w-xl sm:w-sm ${
                         bgColors[index % bgColors.length]
@@ -170,10 +169,17 @@ const App = () => {
                         </div>
                       </CardItem>
                       <CardItem>
-                        <div className="px-6 mt-4">
-                          <Button className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline hover:text-black">
+                        <div className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 text-center underline mt-4">
+                          {/* <Button className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline 
+                          hover:text-black"> */}
+                          <Link href={`/blog/slug?id=${blog.id}`}>
                             {blog.title}
-                          </Button>
+                          </Link>
+                        </div>
+                      </CardItem>
+                      <CardItem>
+                        <div className="font-semibold px-6 text-indigo-400 py-2">
+                          {/* </Button> */}
                           <h2 className="font-normal text-sm text-indigo-600">{`${blog.content.substring(
                             0,
                             240
@@ -188,7 +194,6 @@ const App = () => {
                         </div>
                       </CardItem>
                     </article>
-                  </Link>
                 </CardBody>
               </CardContainer>
             ))}

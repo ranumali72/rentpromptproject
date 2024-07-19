@@ -127,8 +127,8 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 isLike ? "text-red-500 fill-red-500" : ""
               }`}
               onClick={(e) => {
-                // e.preventDefault();
-                // e.stopPropagation();
+                e.preventDefault();
+                e.stopPropagation();
                 handleLikeClick(product?.id);
               }}
             />
@@ -213,7 +213,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </div>
               </div>
 
-              <DrawerDescription className="hidden sm:block sm:mb-2 md:mb-3">
+              <DrawerDescription className=" sm:mb-2 md:mb-3">
                 {isDescriptionExpanded
                   ? product.description
                   : `${product?.description?.substring(0, 150)}...`}
@@ -267,7 +267,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 <BuyNowProducts product={product} />
                 <Link
                   href={`/product/${product.id}`}
-                  className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-8 sm:h-10 font-medium flex items-center justify-center"
+                  className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md font-medium flex items-center justify-center"
                 >
                   View Detail
                 </Link>

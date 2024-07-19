@@ -106,13 +106,10 @@ const RentPlace: React.FC = () => {
       <div className="w-11/12 mx-auto py-10 md:py-20 md:pt-28 rounded-md overflow-hidden flex flex-col items-center justify-center">
         <BackgroundBeams className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
         <h2 className="text-white text-4xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
-          Explore, AI & Ideas <br /> Rent Applications For You
+        Explore AI-Generated Digital Assets, Prompts, and Applications (Rapps) Marketplace
         </h2>
         <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center ">
-          Lorem ipsum dolor sit amet, consectetur adipisicing elit. Molestias,
-          ad eos ipsam quibusdam sint culpa libero impedit voluptatibus nobis
-          mollitia quis! Officiis quas delectus corrupti est cumque nisi nihil
-          minima.
+        Search, buy, and utilize AI-generated digital assets, creative prompts, and innovative applications (Rapps) in our marketplace. Discover top-tier AI resources to enhance your projects effortlessly. Unlock the full potential of AI-driven solutions today!
         </p>
         {/* <div className="flex flex-row  items-center gap-4 mt-8">
           <Button
@@ -134,8 +131,8 @@ const RentPlace: React.FC = () => {
         </div> */}
       </div>
 
-      <Container>
-        <div className="flex min-h-screen">
+      
+        <div className="w-11/12 mx-auto flex min-h-screen">
           <aside className="sticky top-16 hidden md:flex flex-col px-16 w-60 overflow-y-auto ">
             <FilterComponent
               sections={filters}
@@ -143,7 +140,7 @@ const RentPlace: React.FC = () => {
               onOptionChange={handleOptionChange}
             />
             <Button type="button" onClick={handleChange}>
-              {display ? "Products" : "Rapps"}
+              {!display ? "Products" : "Rapps"}
             </Button>
           </aside>
 
@@ -156,19 +153,19 @@ const RentPlace: React.FC = () => {
             {display ? (
               <ProductReel query={{}} title="" />
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 border-t-2 border-indigo-600 px-6 py-6 items-center justify-between">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 border-t-2 border-indigo-600  py-6 items-center justify-between">
                 <RentReel
                 href=""
                 query={{}}
                 filters={filterCriteria}
-                className="h-60 md:h-52 lg:h-56"
+                className="h-60 md:h-52 lg:h-56 max-w-full"
               />
               </div>
             )}
             {/* </div> */}
           </main>
         </div>
-      </Container>
+      
     </div>
   );
 };
