@@ -1,9 +1,9 @@
 const page = () => {
     return (
-      <div className="p-8">
-        <div className="max-w-4xl mx-auto p-6">
-        <h1 className="text-2xl font-bold mb-4">Refund Policy for Phonepe and Razor pay</h1>
-          <h2 className="text-xl font-semibold mb-2">Policy Overview:</h2>
+      <div className="py-8 px-4">
+        <div className="max-w-4xl mx-auto py-6">
+        <h1 className="text-3xl font-bold mb-4">Refund Policy for Phonepe and Razor pay</h1>
+          <h2 className="text-2xl font-semibold mb-2">Policy Overview:</h2>
           <p className="pl-4 mb-4">
           This Money Refund Policy outlines the terms and conditions under which refunds will be processed for users of our AI product. Our goal is to ensure transparency and clarity regarding our refund practices.
           </p>
@@ -45,14 +45,14 @@ const page = () => {
           <p className="pl-4 mb-4">
           If the payment is stuck due to a technical glitch and the money is credited to our bank account, no refund will be issued.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-4 mb-6">
           If the payment is stuck due to a technical glitch and the money is not credited to our bank account, users should contact our support team for assistance.
           </p>
-          <h2 className="text-xl font-semibold mb-2">Contact Information:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-2xl font-semibold mb-2">Contact Information:</h2>
+          <p className="pl-4 mb-6">
           For questions or concerns regarding this policy, or to request a refund of coins, please contact our support team at [contact@crexrentprompts.com].
           </p>
-          <h2 className="text-xl font-semibold mb-2">
+          <h2 className="text-2xl font-semibold mb-2">
             Effective Date:
           </h2>
           <p className="pl-4 mb-4">
