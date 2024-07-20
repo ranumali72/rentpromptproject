@@ -77,8 +77,8 @@ const CommunityBlog = () => {
             </button>
           </Link>
         </div>
-        <div className="grid gap-4 md:gap-0 md:max-w-4xl md:gap-6 sm:max-w-xl h-11/12 grid-cols-1 lg:max-w-none lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">
-        {filteredBlogs.slice(0,3).map((blog, index) => ( 
+        <div className="grid gap-4 md:gap-0 md:max-w-4xl md:gap-6 sm:max-w-xl h-11/12 grid-cols-1 lg:max-w-none lg:grid-cols-4 md:grid-cols-2 sm:grid-cols-1">
+        {filteredBlogs.slice(0,4).map((blog, index) => ( 
               <CardContainer key={blog.id} className="inter-var">
                 <CardBody>
                     <article
@@ -87,7 +87,7 @@ const CommunityBlog = () => {
                       }`}
                     >
                       <CardItem>
-                        <div className="flex flex-wrap px-6 pt-4 justify-between md:space-x-2 sm:justify-between">
+                        <div className="flex flex-wrap px-6 py-4 justify-between md:space-x-2 sm:justify-between">
                           <h1 className="text-sm text-indigo-800 font-bold">
                             {" "}
                             {new Date(
@@ -100,10 +100,8 @@ const CommunityBlog = () => {
                         </div>
                       </CardItem>
                       <CardItem>
-                        <div
-                          className="justify-center aspect-h-10 overflow-hidden xl:aspect-h-10 relative rounded-lg w-full h-44
-                        p-4 px-6 sm:justify-center"
-                        >
+                        <div className="relative w-full h-44 rounded-lg aspect-h-10 overflow-hidden flex flex-col justify-center
+                          sm:justify-between px-6 xl:aspect-h-10">
                           {blog.images &&
                             blog.images.length > 0 &&
                             renderImage(blog.images[0].image)}
