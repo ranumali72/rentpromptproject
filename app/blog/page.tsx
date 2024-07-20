@@ -147,23 +147,21 @@ const App = () => {
                       }`}
                     >
                       <CardItem>
-                        <div className="flex flex-wrap px-6 pt-4 justify-between md:space-x-2 sm:justify-between">
+                        <div className="flex flex-wrap px-6 py-4 justify-between md:space-x-2 sm:justify-between">
                           <h1 className="text-sm text-indigo-800 font-bold">
                             {" "}
                             {new Date(
                               blog.publishDate
                             ).toLocaleDateString()}{" "}
                           </h1>
-                          <Badge className="bg-indigo-300 rounded-lg">
+                          <Badge className=" bg-indigo-300 rounded-lg">
                             {blog.tags}{" "}
                           </Badge>
                         </div>
                       </CardItem>
                       <CardItem>
-                        <div
-                          className="justify-center aspect-h-10 overflow-hidden xl:aspect-h-10 relative rounded-lg w-full h-44
-                        p-4 px-6 sm:justify-center"
-                        >
+                        <div className="relative w-full h-44 rounded-lg aspect-h-10 overflow-hidden flex flex-col justify-center
+                          sm:justify-between px-6 xl:aspect-h-10">
                           {blog.images &&
                             blog.images.length > 0 &&
                             renderImage(blog.images[0].image)}
