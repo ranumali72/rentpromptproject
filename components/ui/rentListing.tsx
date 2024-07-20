@@ -121,7 +121,7 @@ const RentListing = ({ rentproduct, index, className, component }: RentListingPr
           {isDescriptionExpanded ? " Show less" : " Show more"}
         </span>
       </DrawerDescription>
-      <div className="flex flex-row rounded bg-white/30 w-fit mb-3 px-2">
+      <div className="flex flex-row rounded bg-white/30 w-fit mb-3 px-2 items-center">
       <p className="text-xl font-bold">{rentproduct.price}</p>
       <img src={coinImage.src} alt="Coin" style={{ width: '23px', height: '23px' }} />
       </div>
