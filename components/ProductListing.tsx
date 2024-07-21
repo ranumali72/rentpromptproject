@@ -132,22 +132,12 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 handleLikeClick(product?.id);
               }}
             />
+            <div className="flex gap-1 ">
             <p className="px-2 pb-1 text-sm rounded bg-pink-500 text-white">
               {label}
             </p>
-          </div>
-
-          <div className="flex flex-col-2 items-start gap-4 md:gap-6 justify-between mt-1 w-full">
-            <div className="w-[78%]">
-              <h3 className="font-medium text-sm md:text-lg">
-                {product.name.length > 40
-                  ? product.name.substring(0, 40) + "..."
-                  : product.name}
-              </h3>
-            </div>
-
-            <div className="w-[22%]">
-              <p className="rounded bg-white/30 text-white flex items-center justify-center font-bold">
+            <div className=" w-auto">
+              <p className="rounded px-1 bg-white/30 text-white flex items-center justify-center font-bold">
                 <span className="mb-[1px] text-md pr-[2px]">
                   {product.price}
                 </span>
@@ -158,8 +148,22 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 />
               </p>
             </div>
+            </div>
           </div>
-          <h3 className="mt-1 font-medium truncate text-xs md:text-sm">
+
+          <div className="flex flex-col-2 items-start gap-4 md:gap-6 justify-between mt-1 w-full">
+            <div className="w-[78%]">
+              <h3 className="font-medium truncate text-lg md:text-md">
+                {/* {product.name.length > 40
+                  ? product.name.substring(0, 40) + "..."
+                  : product.name} */}
+                  {product.name}
+              </h3>
+            </div>
+
+            
+          </div>
+          <h3 className="mt-1 font-medium truncate text-md md:text-sm">
             {product.description}
           </h3>
         </Link>

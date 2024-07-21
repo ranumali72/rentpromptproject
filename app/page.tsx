@@ -25,6 +25,7 @@ import { Metadata } from "next";
 import GetStarted from "@/components/GetStarted";
 
 import Loader from "@/components/Loader";
+import { ContainerScroll } from "@/components/ui/container-scroll-animation";
 
 export const metadata: Metadata = {
   // title: "Services",
@@ -34,64 +35,6 @@ export const metadata: Metadata = {
 
   description: "Home page",
 };
-const products = [
-  {
-    id: "1",
-    category: "prompts",
-    name: "3d",
-    price: "$3.00",
-    images: ["/img/1.png"],
-  },
-  {
-    id: "2",
-    category: "prompts",
-    name: "2-d",
-    price: "$3.00",
-    images: ["/img/2.png"],
-  },
-  {
-    id: "3",
-    category: "prompts",
-    name: "audio",
-    price: "$1.00",
-    images: ["/img/3.png"],
-  },
-  {
-    id: "4",
-    category: "material",
-    name: "A7 IV",
-    price: "$2.00",
-    images: ["/img/4.png"],
-  },
-  {
-    id: "5",
-    category: "prompts",
-    name: "chatbot",
-    price: "$2.00",
-    images: ["/img/5.png"],
-  },
-  {
-    id: "6",
-    category: "prompts",
-    name: "AImovie",
-    price: "$3.00",
-    images: ["/img/6.png"],
-  },
-  {
-    id: "7",
-    category: "prompts",
-    name: "movie",
-    price: "$1.00",
-    images: ["/img/1.png"],
-  },
-  {
-    id: "8",
-    category: "prompts",
-    name: "unbound",
-    price: "$6.00",
-    images: ["/img/2.png"],
-  },
-];
 
 const Home  = async() => {
 
@@ -101,9 +44,7 @@ const Home  = async() => {
       {/* <Loader /> */}
       <div className="space-y-10 pb-4 px-4">
         <div className="relative isolate px-6 lg:px-2">
-          <GlowingStarsBackground className="absolute -z-10 inset-x-0 top-[calc(100%-42rem)] lg-top-[calc(100%-32rem)]" />
-
-          <div className="mx-auto sm:max-w-2xl md:max-w-full lg:max-w-full mt-32 sm:my-0 gap-10 ">
+          {/* <div className="mx-auto sm:max-w-2xl md:max-w-full lg:max-w-full mt-32 sm:my-0 gap-10 ">
             <div className="hidden sm:mb-16 sm:flex sm:justify-center"></div>
             <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
               <div>
@@ -125,10 +66,42 @@ const Home  = async() => {
                 </div>
               </div>
               <LayoutGridDemo />
+             
             </div>
-          </div>
+          </div> */}
+          <ContainerScroll
+                titleComponent={
+                  <div>
+                        <h1 className="text-4xl font-bold tracking-tight justify text-primary sm:text-6xl">
+                          Create, Explore, Sell & <br /> Rent Prompts
+                        </h1>
+                        <p className="mt-6 text-lg leading-8 text-gray-300 dark:text-gray-300">
+                          Announcing our next place of renting
+                        </p>
+                        <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
+                          <GetStarted />
+                            <Button
+                              size="lg"
+                              className=" py-7 text-sm lg:text-xl font-extrabold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+                            >
+                              <Link href="/sell">Learn more →</Link>
+                            </Button>
+                          
+                        </div>
+                      </div>
+                }
+              >
+                <Image
+                  src={`/linear.webp`}
+                  alt="hero"
+                  height={720}
+                  width={1400}
+                  className="mx-auto rounded-2xl object-cover h-full object-left-top"
+                  draggable={false}
+                />
+          </ContainerScroll>
           <div className="absolute top-10 -z-10 left-0 right-0 md:top-32 w-full" >
-          <Illustration mouseEnter={false} />
+            <Illustration mouseEnter={false} />
           </div>
           <div
             className="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]"
@@ -147,8 +120,7 @@ const Home  = async() => {
           <CustomTools />
         </div>
         <div className="flex relative flex-col gap-y-6  sm:px-6 lg:px-8">
-          {/* <h1 className="text-2xl">Popular Products</h1>
-            <ProductList items={products} /> */}
+          
           <ProductReel
             query={{ sort: "desc", limit: 4 }}
             href="/explore"
