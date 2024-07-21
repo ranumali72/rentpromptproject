@@ -127,7 +127,7 @@ const Home  = async() => {
               <LayoutGridDemo />
             </div>
           </div>
-          <div className="absolute top-10 md:top-32 w-full" >
+          <div className="absolute top-10 -z-10 left-0 right-0 md:top-32 w-full" >
           <Illustration mouseEnter={false} />
           </div>
           <div

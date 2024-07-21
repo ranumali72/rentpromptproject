@@ -87,9 +87,9 @@ const RentListing = ({ rentproduct, index, className, component }: RentListingPr
         </div>
       </div>
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-  <DrawerContent className="max-h-[calc(100vh-6rem)] py-4 justify-between">
+  <DrawerContent className="max-h-screen py-4 justify-between">
     <Container>
-      <div className="flex flex-col md:flex md:flex-row mx-6  gap-10">
+      <div className="flex flex-col md:flex md:flex-row mx-2 gap-2">
     <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2">
       <Image
         src={validUrls[0]}
@@ -98,7 +98,7 @@ const RentListing = ({ rentproduct, index, className, component }: RentListingPr
         width="400"
         alt="thumbnail"
       />
-      <div className="md:grid flex  md:grid-cols-2 overflow-x-scroll whitespace-nowrap gap-2 md:w-fit ">
+      <div className="md:grid flex  md:grid-cols-2 overflow-x-scroll whitespace-nowrap gap-2 md:w-fit no-scrollbar">
         {validUrls.slice(1).map((imageSrc, index) => (
           <div key={index} onClick={() => handleImageClick(imageSrc)}>
             <Image
@@ -113,9 +113,9 @@ const RentListing = ({ rentproduct, index, className, component }: RentListingPr
       </div>
     </div>
     <div className=" md:w-1/2 flex-grow">
-      <DrawerTitle className="text-4xl mb-3">{rentproduct.name}</DrawerTitle>
-      <DrawerTitle className="mb-3">@username</DrawerTitle>
-      <DrawerDescription className="mb-3">
+      <DrawerTitle className="text-xl mb-1">{rentproduct.name}</DrawerTitle>
+      <DrawerTitle className="mb-1">@username</DrawerTitle>
+      <DrawerDescription className="mb-1">
         {isDescriptionExpanded ? rentproduct.description : `${rentproduct.description?.substring(0, 100)}...`}
         <span className="text-indigo-500 cursor-pointer" onClick={toggleDescription}>
           {isDescriptionExpanded ? " Show less" : " Show more"}
