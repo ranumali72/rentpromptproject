@@ -74,10 +74,10 @@ const RentForm = ({ rapp }: RentFormProps) => {
         </button>
       </form>
       {output && (
-        <div className="bg-indigo-800 mt-4 h-fit  text-white  rounded-lg shadow-lg">
-          <h2 className="text-lg mb-2">Output Section:</h2>
+        <div className="">
+          <h2 className="text-lg mt-4 mb-2">Output Section:</h2>
           {rapp.modelType === "text" ? (
-            <div className="bg-indigo-500 px-4 py-3 rounded-lg">{output}</div>
+            <div className="bg-indigo-500 px-4 py-3 text-sm rounded-lg">{output}</div>
           ) : null}
           {rapp.modelType === "image" ? (
             <div className="bg-indigo-500 rounded-lg">

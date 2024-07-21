@@ -166,9 +166,9 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
       </GlowingStarsBackgroundCard>
 
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-        <DrawerContent className="max-h-auto pb-4 lg:pb-4 justify-between">
+        <DrawerContent className="max-h-screen pb-4 lg:pb-4 justify-between">
           <Container>
-          <div className="flex flex-col md:flex md:flex-row mx-6  gap-10">
+          <div className="flex flex-col md:flex md:flex-row mx-6  gap-4">
             <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2 h-fit">
               <Image
                 src={validUrls[0]}
@@ -177,7 +177,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 width="400"
                 alt="thumbnail"
               />
-              <div className="md:grid flex  md:grid-cols-2 overflow-x-scroll whitespace-nowrap gap-2 md:w-fit ">
+              <div className="md:grid flex  md:grid-cols-2 overflow-x-scroll whitespace-nowrap gap-2 md:w-fit no-scrollbar">
                 {validUrls.slice(1).map((imageSrc, index) => (
                   <div key={index} onClick={() => handleImageClick(imageSrc)}>
                     <Image
@@ -197,7 +197,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
             </div>
             <div className="md:w-1/2 flex-grow relative">
               <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
-                <DrawerTitle className="text-2xl">{product.name}</DrawerTitle>
+                <DrawerTitle className="text-xl">{product.name}</DrawerTitle>
                 <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
                   <Heart
                     className={`cursor-pointer ${
@@ -216,7 +216,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               <DrawerDescription className="mb-3">
                 {isDescriptionExpanded
                   ? product.description
-                  : `${product?.description?.substring(0, 150)}...`}
+                  : `${product?.description?.substring(0, 50)}...`}
                 <span
                   className="cursor-pointer text-gray-300"
                   onClick={toggleDescription}

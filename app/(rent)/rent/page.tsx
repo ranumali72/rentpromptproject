@@ -51,7 +51,7 @@ const RentPage = () => {
             <div className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-indigo-600 py-6">
               <RentReel
                 href=""
-                query={{ sort: "desc", limit: 4 }}
+                query={{ sort: "desc", limit: 10 }}
                 className="inline-block w-full lg:w-72 m-2 h-48"
               />
             </div>
@@ -65,7 +65,7 @@ const RentPage = () => {
             <div className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-indigo-600 py-6">
               <RentReel
                 href=""
-                query={{ sort: "desc", limit: 4 }}
+                query={{ limit: 10 }}
                 className="inline-block w-full lg:w-72 m-2 h-48"
               />
             </div>

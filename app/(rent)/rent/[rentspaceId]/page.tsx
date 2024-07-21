@@ -87,7 +87,7 @@ const Page = async ({ params }: PageProps) => {
         </div>
         <p className="text-zinc-400 mb-4">1 hour ago</p>
         <p className="mb-4">Click an example to load it into the app</p>
-        <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4">
+        <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4 no-scrollbar">
           {validUrls.map((url, i) => (
             <div key={i}>
               <Image
