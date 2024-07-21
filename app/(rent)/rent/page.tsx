@@ -52,7 +52,7 @@ const RentPage = () => {
               <RentReel
                 href=""
                 query={{ sort: "desc", limit: 10 }}
-                className="inline-block w-full lg:w-72 m-2 h-48"
+                className="inline-block mr-2 w-full lg:w-72 h-48"
               />
             </div>
           </div>
@@ -66,7 +66,7 @@ const RentPage = () => {
               <RentReel
                 href=""
                 query={{ limit: 10 }}
-                className="inline-block w-full lg:w-72 m-2 h-48"
+                className="inline-block mr-2 w-full lg:w-72 h-48"
               />
             </div>
           </div>
