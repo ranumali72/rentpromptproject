@@ -20,12 +20,12 @@ const categories = [
 
 const RentPage = () => {
   return (
-    
+    <Container>
       <div>
         <div className="w-[calc(100%)] mx-auto rounded-md  h-[20rem] overflow-hidden">
           <Vortex
             backgroundColor="black"
-            className="flex items-center flex-col justify-center px-4 md:px-10 w-full h-full"
+            className="flex items-center flex-col justify-center px-4 md:px-10 h-full"
           >
             <h2 className="text-white text-4xl md:text-6xl font-bold text-center">
               Rent your Generative Spaces
@@ -43,7 +43,7 @@ const RentPage = () => {
             </div>
           </Vortex>
         </div>
-        <div className="md:w-10/12 mx-auto">
+        <div className="mx-auto">
           <h1 className="text-3xl font-bold sm:text-3xl px-4 md:px-8 py-4">
             Top Featured
           </h1>
@@ -57,7 +57,7 @@ const RentPage = () => {
             </div>
           </div>
         </div>
-        <div className="md:w-10/12 mx-auto">
+        <div className="mx-auto">
           <h1 className="text-3xl font-bold sm:text-3xl px-4 py-4 md:px-8">
             Newest App
           </h1>
@@ -72,7 +72,7 @@ const RentPage = () => {
           </div>
         </div>
       </div>
-    
+    </Container>
   );
 };
 

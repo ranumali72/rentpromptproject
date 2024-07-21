@@ -3,6 +3,7 @@ import { Star, Info, History } from "lucide-react";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
 import RentForm from "../../../../components/rent/RentForm";
+import Container from "@/components/ui/container";
 
 interface PageProps {
   params: {
@@ -45,7 +46,8 @@ const Page = async ({ params }: PageProps) => {
     typeof rapp.model !== "string" ? rapp.model?.name : "Unknown ID";
 
   return (
-    <div className="flex flex-col md:flex-row justify-center gap-10 text-white py-6 px-4">
+    <Container>
+      <div className="flex flex-col md:flex-row justify-center gap-10 text-white py-6 px-4">
       <div className="w-full md:w-1/2 bg-indigo-800 h-fit md:border-2 border-indigo-600 text-white md:px-6 md:py-4 pt-4 md:mx-0 rounded-lg shadow-lg">
         <div className="flex flex-col mb-4 w-full">
           <Image
@@ -119,7 +121,7 @@ const Page = async ({ params }: PageProps) => {
         </div>
       </div>
       <div>
-        <div className="bg-indigo-800 md:border-2 border-indigo-600 text-white md:px-4 md:py-4 rounded-lg shadow-lg w-full md:w-96 lg:w-[500px] md:max-w-md lg:max-w-none mx-auto">
+        <div className="bg-indigo-800 border-2 border-indigo-600 text-white px-4 py-4 rounded-lg shadow-lg w-full md:w-96 lg:w-[500px] md:max-w-md lg:max-w-none mx-auto">
           <div className="flex justify-between items-center mb-2">
             <h2 className="text-xl font-bold">Try this Prompt</h2>
             {/* <div className="flex space-x-2">
@@ -132,6 +134,7 @@ const Page = async ({ params }: PageProps) => {
         </div>
       </div>
     </div>
+    </Container>
   );
 };
 
