@@ -70,6 +70,10 @@ const Page = async (args) => {
     user && typeof user !== "string"
       ? user.email.split("@")[0]
       : "Unknown User";
+    
+  const Expired = (date) => {
+    return currentDate > completionDate;
+  };
 
   const applicant = bounty.applicants as string;
 
