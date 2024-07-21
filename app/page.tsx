@@ -44,7 +44,7 @@ const Home  = async() => {
       {/* <Loader /> */}
       <div className="space-y-10 pb-4 px-4">
         <div className="relative isolate px-6 lg:px-2">
-          {/* <div className="mx-auto sm:max-w-2xl md:max-w-full lg:max-w-full mt-32 sm:my-0 gap-10 ">
+          <div className="mx-auto sm:max-w-2xl md:max-w-full lg:max-w-full mt-32 sm:my-0 gap-10 ">
             <div className="hidden sm:mb-16 sm:flex sm:justify-center"></div>
             <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
               <div>
@@ -68,8 +68,8 @@ const Home  = async() => {
               <LayoutGridDemo />
              
             </div>
-          </div> */}
-          <ContainerScroll
+          </div>
+          {/* <ContainerScroll
                 titleComponent={
                   <div>
                         <h1 className="text-4xl font-bold tracking-tight justify text-primary sm:text-6xl">
@@ -99,7 +99,7 @@ const Home  = async() => {
                   className="mx-auto rounded-2xl object-cover h-full object-left-top"
                   draggable={false}
                 />
-          </ContainerScroll>
+          </ContainerScroll> */}
           <div className="absolute top-10 -z-10 left-0 right-0 md:top-32 w-full" >
             <Illustration mouseEnter={false} />
           </div>
