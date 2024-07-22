@@ -92,7 +92,7 @@ export const AiTools = ({
       >
         {items.map((item, idx) => (
           <li
-            className={`relative transition ease-in-out  rounded-xl delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-90 duration-300 flex-shrink-0 ${
+            className={`relative transition ease-in-out  rounded-xl delay-150 py-4 md:py-0 hover:border-slate-400 hover:-translate-y-1 hover:scale-90 duration-300 flex-shrink-0 ${
               infobox
                 ? "px-2 py-1"
                 : "px-5 md:py-3 bg-[#FFFFFF0F] h-fit md:h-[120px] min-w-[180px] md:min-w-[220px] border border-transparent shadow"
