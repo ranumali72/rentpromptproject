@@ -89,7 +89,7 @@ const RentListing = ({ rentproduct, index, className, component }: RentListingPr
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
   <DrawerContent className="max-h-screen py-4 justify-between">
     <Container>
-      <div className="flex flex-col md:flex md:flex-row mx-2 gap-2">
+      <div className="flex flex-col md:flex md:flex-row mx-4 gap-2">
     <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2">
       <Image
         src={validUrls[0]}

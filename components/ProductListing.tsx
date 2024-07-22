@@ -172,7 +172,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
         <DrawerContent className="max-h-screen pb-4 lg:pb-4 justify-between">
           <Container>
-          <div className="flex flex-col md:flex md:flex-row mx-6  gap-4">
+          <div className="flex flex-col md:flex md:flex-row mx-4 gap-2">
             <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2 h-fit">
               <Image
                 src={validUrls[0]}
