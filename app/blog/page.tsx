@@ -58,19 +58,30 @@ const App = () => {
   useEffect(() => {
     if (selectedTags === "All Blogs" || selectedTags === "") {
       setFilteredBlogs(blogs);
-    } else {
+    } 
+    else {
       setFilteredBlogs(
         blogs.filter((blog) => blog.tags.includes(selectedTags))
       );
     }
   }, [selectedTags, blogs]);
 
+  useEffect(() => {
+    if (searchQuery) {
+      setFilteredBlogs(
+        filteredBlogs.filter((blog) =>
+          blog.title.toLowerCase().includes(searchQuery)
+        )
+      );
+    }
+  }, [searchQuery, filteredBlogs]);
+
   const handleFilter = (Tags: Tags) => {
     setSelectedTags(Tags);
   };
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <div className="text-center py-24 ">Loading...</div>;
   }
 
   if (error) {
@@ -90,7 +101,7 @@ const App = () => {
   const handleSearch = (query: string) => {
     setSearchQuery(query.toLowerCase());
   };
-
+  
   return (
     <>
       {/*--------------------------------------------Hero section------------------------------------------*/}
