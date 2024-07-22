@@ -27,7 +27,6 @@ const RentReel: React.FC<RentReelProps> = ({
   useEffect(() => {
     setIsLoading(true);
     const fetchRapps = async () => {
-      console.log("query", query, "filters", filters);
       const { data } = await axios.post(`/api2/rapps`, {
         limit: query.limit ?? FALLBACK_LIMIT,
         query: { ...query, filters },

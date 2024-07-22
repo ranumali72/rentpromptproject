@@ -58,9 +58,17 @@ const rapps = async (req: Request, res: Response) => {
   });
 
   if (filters) {
-    Object.entries(filters).forEach(([key, values]) => {
-      if (key === "modeltype") {
+    Object.entries(filters).forEach(([key, values]: [string, any]) => {
+      if (key === "name") {
+        parsedQueryOpts[key] = {
+          contains: values[0],
+        };
+      } else if (key === "modeltype") {
         parsedQueryOpts["modelType"] = {
+          in: values,
+        };
+      } else {
+        parsedQueryOpts[key] = {
           in: values,
         };
       }
