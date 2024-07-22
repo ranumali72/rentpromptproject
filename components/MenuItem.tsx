@@ -35,7 +35,7 @@ const MenuItem = ({
       aria-haspopup="true"
     >
       <Button
-        className={`gap-1.5 font-semibold ps-3 ${sidebarnav ? "w-full justify-start ps-0" : " "} `}
+        className={`gap-1.5 font-semibold ps-3 ${sidebarnav ? "w-full justify-start ps-2" : " "} `}
         onClick={handleOpen}
         variant={isOpen ? "secondary" : "ghost"}
       >

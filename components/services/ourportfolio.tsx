@@ -43,39 +43,39 @@ const items = [
     title: "AI Assets Listing and Lead Generation",
     description:
       "List AI assets for portfolio building or sale, generating leads and connections for brands with engineers.",
-    imageUrl: "/img/noImage.jpg",
+    imageUrl: "/img/bg-services3.jpg",
   },
   {
     title: "AI Lab",
     description:
       "Our AI Lab offers a playground for learners and builders, featuring an intuitive no-code app builder for creating.",
-    imageUrl: "/img/noImage.jpg",
+    imageUrl: "/img/bg-services3.jpg",
   },
   {
     title: "Community of Generative AI Engineers",
     description:
       "Join a thriving community of generative AI engineers to collaborate, learn, innovate, and stay ahead in AI advancements.",
-    imageUrl: "/img/noImage.jpg",
+    imageUrl: "/img/bg-services3.jpg",
   },
   {
     title: "Academy and Learnings",
     description:
       "Gain insights and skills through our dedicated learning resources and training programs to expand your AI knowledge.",
-    imageUrl: "/img/noImage.jpg",
+    imageUrl: "/img/bg-services3.jpg",
   },
   {
     title: "Bounties and Gigs",
     description:
       "Participate in bounties and gigs to showcase your expertise, solve real-world problems, and earn rewards in AI.",
-    imageUrl: "/img/noImage.jpg",
+    imageUrl: "/img/bg-services3.jpg",
   },
 ];
 
 export function OurPortfolio({ recentProject }: MenuItemProps) {
   return (
     <MaxWidthWrapper>
-      <div className="mt-[100px]">
-        <div className="mt-2 md:mt-4 mb-12 text-center">
+      <div className="my-[100px]">
+        <div className="mb-10 text-center">
           <h1 className="text-3xl font-bold tracking-tight sm:text-3xl">
             Core Platform Services
           </h1>
@@ -90,11 +90,7 @@ export function OurPortfolio({ recentProject }: MenuItemProps) {
               key={i}
               title={item.title}
               description={item.description}
-              header={
-                <Skeleton
-                  url={item.imageUrl }
-                />
-              }
+              header={<Skeleton url={item.imageUrl} />}
               className={`rounded-lg ${
                 recentProject
                   ? `${

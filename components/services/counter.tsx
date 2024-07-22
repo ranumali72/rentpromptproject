@@ -60,7 +60,7 @@ const Counter = () => {
                   {listItems.map((item) => (
                     <article
                       key={item.number}
-                      className="text-white w-full text-center m-auto bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-lg border-2 border-muted-foreground hover:border-gray-300 p-3 rounded-md p-4"
+                      className="text-white w-full text-center m-auto bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-lg border-2 border-muted-foreground hover:border-gray-300 p-3 rounded-md p-4 min-h-[176px] md:min-h-auto"
                     >
                       <div>
                         <div
