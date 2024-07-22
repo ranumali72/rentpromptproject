@@ -88,6 +88,6 @@ const verifyEmail = async (req: Request, res: Response) => {
 
 router.post("/create", create);
 router.post("/signin", signIn);
-router.post("/verifyEmail", verifyEmail);
+//router.post("/verifyEmail", verifyEmail);
 
 export default router;

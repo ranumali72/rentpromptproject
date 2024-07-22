@@ -10,7 +10,7 @@ import { PrimaryActionEmailHtml } from '../../../components/emails/PrimaryAction
 import { publicProfile } from "./endpoints/publicProfile";
 import { followDetails } from "../../endpoints/follow-details";
 import { likesDetails } from "../../endpoints/likes-details";
-// import { PrimaryActionEmailHtml } from "../../" 
+
 
 // Access control for admin and user
 // const adminsAndUser: Access = ({ req: { user } }) => {

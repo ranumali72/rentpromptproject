@@ -40,6 +40,7 @@ const Page = () => {
       }
       toast.success(`Verification email sent to ${data.sentToEmail}.`);
       router.push("/verify-email?to=" + data.sentToEmail);
+      router.push("/sign-in");
     } catch (e) {
       console.log("Error:", e);
       toast.error("Something went wrong. Please try again.");
