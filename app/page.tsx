@@ -44,7 +44,7 @@ const Home  = async() => {
   return (
     <Container>
       
-      {/* <Loader /> */}
+      <Loader />
       <div className="space-y-10 pb-4 px-4">
         <div className="relative isolate px-6 lg:px-2">
           <div className="mx-auto sm:max-w-2xl md:max-w-full lg:max-w-full mt-32 sm:my-0 gap-10 ">

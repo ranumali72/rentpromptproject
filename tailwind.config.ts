@@ -121,6 +121,17 @@ module.exports = {
             transform: "translate(calc(-50% - 0.5rem))",
           },
         },
+        pulse: {
+          "0%":{
+            opacity: 1
+          },
+          "100%":{
+            opacity: 1
+          },
+          "50%":{
+            opacity: .5
+          },
+        },
       },
       },
       animation: {
@@ -130,6 +141,7 @@ module.exports = {
         shimmer: "shimmer 2s linear infinite",
         scroll:
           "scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite",
+        pulse: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite "
       },
   },
   plugins: [require("tailwindcss-animate"), addVariablesForColors,
