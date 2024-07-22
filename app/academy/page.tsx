@@ -234,24 +234,12 @@ const AcademyPage = () => {
         <div className="text-center justify-center items-center pb-8 md:pb-16">
           <h1 className="text-4xl py-6 text-cyan-300 md:w-10/12 mx-auto">
             Generative AI Courses Under affordable rates: Learn and Teach with
-            Ease.{" "}
+            Ease.
           </h1>
-          <h3 className="text-xl py-2 font-bold">
+          {/* <h3 className="text-xl py-2 font-bold">
             Welcome to our Generative AI Academy, where top-quality education is
             affordable for everyone.
-          </h3>
-          <p className="text-justify md:px-20 font-indigo-300">
-            Dive into a wide array of courses, all priced under $5 or ₹500,
-            designed to make learning generative AI both accessible and
-            understandable. Whether you’re looking to enhance your skills or
-            share your expertise, our platform is perfect for you. List your
-            courses to reach eager learners, or enroll in our budget-friendly
-            workshops to advance your career.
-          </p>
-          <h1 className="py-4 text-xl font-bold">
-            Join us and make generative AI education affordable and attainable
-            for all.
-          </h1>
+          </h3> */}
           {/* <div className="relative w-1/2">
            <div className="absolute inset-y-0 left-0 flex pl-3 pointer-events-none">
               <Search className="h-5 w-5" />
@@ -380,7 +368,7 @@ const AcademyPage = () => {
               <th className="py-2 px-2 border">Participants</th>
               <th className="py-2 px-4 border">Time</th>
               <th className="py-2 px-4 border">Level</th>
-              <th className="py-2 px-4 border">Action</th>
+              {/* <th className="py-2 px-4 border">Action</th> */}
             </tr>
           </thead>
           <tbody>
@@ -396,16 +384,24 @@ const AcademyPage = () => {
                 <td className="py-2 px-4 border"> 32 </td>
                 <td className="py-2 px-4 border"> {course.time} </td>
                 <td className="py-2 px-4 border"> {course.level}</td>
-                <td className="py-2 px-4 border">
+                {/* <td className="py-2 px-4 border">
                   <button className="bg-indigo-500 text-white py-1 px-2 rounded-lg">
                     Start
                   </button>
-                </td>
+                </td> */}
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
+        </div>
+
+        <h3 className=" text-center text-xl mt-24 py-2 font-bold">
+            Learn and teach generative AI affordably with courses designed to enhance skills and share expertise. 
+          </h3>
+        <h1 className="text-center py-4 text-xl font-bold">
+            Join now to make AI education accessible to all!
+        </h1>
+      
     </>
   );
 };

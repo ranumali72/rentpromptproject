@@ -22,6 +22,7 @@ import { Bounties } from "@/payload/collections/Bounties";
 import Link from "next/link";
 import { sync } from "framer-motion";
 import { redirect } from "next/dist/server/api-utils";
+import BountyShareButton from "./BountyShareButton";
 
 interface PageProps {
   bounty: any;
@@ -175,12 +176,9 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
 
   return (
     <>
-      {user && user.id === bounty?.user.id ? (
       <div className="flex flex-wrap gap-2">
-      <Button className="bg-indigo-700 text-white hover:bg-white hover:text-indigo-900 px-2" onClick={copyURLToClipboard}>
-        <Send />
-      </Button>
-
+      {user && user.id === bounty?.user.id ? (
+    <div>
       <Edit_bounty  
         bounty={bounty}
         handleEdit={bounty} 
@@ -219,12 +217,6 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
 
       ) : (
     <Dialog>
-      <button 
-      onClick={copyURLToClipboard}
-      className="bg-indigo-700 text-white px-2 py-2 hover:bg-white hover:text-indigo-900 rounded"> 
-      <Send size={20} />
-      </button>
-    
     <DialogTrigger asChild>
       <Button
         onClick={message}
@@ -309,7 +301,8 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
     </Dialog>
   </Dialog>
 )}
-    
+
+</div>
     
 </>
   );

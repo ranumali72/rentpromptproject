@@ -22,6 +22,7 @@ import ApplyBounty from "@/components/ApplyBounty";
 import coinImage from "../../../../public/img/coin-png.png";
 import { toast } from "sonner";
 import axios from "axios";
+import BountyShareButton from "@/components/BountyShareButton";
 
 interface PageProps {
   searchParams: {
@@ -137,16 +138,23 @@ const Page = async (args) => {
               <Users size={20} /> 
             </Link>
           </button>
-          <ApplyBounty 
-            bounty={bounty} 
-            index={0} 
-            user={null} 
-            bountyStatus={''} 
-            // onDelete={function (id: string): void {
-            //   throw new Error('Function not implemented.');
-            // } } 
-            //handleEdit={undefined}           
-          />  
+          
+          <BountyShareButton /> 
+         <p className="text-lg text-indigo-200">
+            {isExpired ? " " : ``}
+            </p>
+            {!isExpired && (
+                    <ApplyBounty 
+                    bounty={bounty} 
+                    index={0} 
+                    user={null} 
+                    bountyStatus={''} 
+                    // onDelete={function (id: string): void {
+                    //   throw new Error('Function not implemented.');
+                    // } } 
+                    //handleEdit={undefined}           
+                  />  
+                  )} 
           </div>
         </div>
         <div className="py-4">
