@@ -6,7 +6,7 @@ import { AiTools } from "../ui/aitoollist";
 export function Domainservices() {
   return (
     <>
-      <div className="rounded-md flex flex-col antialiased dark:bg-black dark:bg-grid-white/[0.05] items-center justify-center relative overflow-hidden">
+      <div className="rounded-md flex my-3 md:my-0 flex-col antialiased dark:bg-black dark:bg-grid-white/[0.05] items-center justify-center relative overflow-hidden w-full max-full">
         <AiTools
           items={testimonials}
           direction="right"

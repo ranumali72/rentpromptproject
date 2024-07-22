@@ -18,9 +18,9 @@ const ServiceBanner = () => {
   return (
     <>
         <div className="flex bg-white justify-center" style={{ height: "387px" }}>
-        <div className="flex items-center text-center lg:text-left px-8 md:px-12 lg:w-1/2">
+        <div className="flex items-center text-center lg:text-left md:px-12 lg:w-1/2">
           <div>
-            <h2 className="text-3xl font-semibold text-gray-800 md:text-4xl flex items-center">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-gray-800 md:text-4xl flex items-center">
               <span>
                 {" "}
                 <Icons.logo className="h-8 w-auto me-2" />

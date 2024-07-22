@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     absolute: "Services",
   },
 
-  description: "All Service",
+  description: "This is our service",
 };
 
 export default function Services() {
@@ -25,12 +25,13 @@ export default function Services() {
       <Domainservices />
       <ServiceBanner />
       {/* below in counter */}
-      <Counter />
-      <OurPortfolio recentProject={true} />
       <CunsultingServices />
+      <OurPortfolio recentProject={true} />
       <WhyrentPromts />
       {/* <ExpandableBox/> */}
+
       <OurStrengths />
+      <Counter />
       {/* <HowWeDid /> */}
       <WriteToUs />
     </>
