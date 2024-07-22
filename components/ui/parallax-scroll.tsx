@@ -37,8 +37,8 @@ const thirdPart = images.slice(2 * third, 3 * third);
 const fourthPart = images.slice(3 * third); // Slice the array for the fourth part
 
 return (
-  <div className={cn('h-[50rem] items-start overflow-y-auto w-full', className)} ref={gridRef}>
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 items-start  max-w-full mx-auto gap-10 pt-5 pb-40 px-10">
+  <div className={cn('h-[50rem] items-start overflow-y-auto w-full no-scrollbar', className)} ref={gridRef}>
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 items-start  max-w-full mx-auto gap-10 pt-5 pb-40 md:px-10">
       <div className="grid gap-10">
         {firstPart.map((el, idx) => (
           <motion.div style={{ y: translateFirst }} key={'grid-1' + idx} className="relative">

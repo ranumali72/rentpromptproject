@@ -85,14 +85,15 @@ export const Rapps: CollectionConfig = {
         condition: (data) => data.modelType === "image",
       },
     },
-    // textGroqSettings,
-    textReplicateSettings,
-    imageReplicateSettings,
     {
       name: "users",
       type: "relationship",
       relationTo: "users",
       required: true
     },
+    // textGroqSettings,
+    textReplicateSettings,
+    imageReplicateSettings,
+   
   ],
 };

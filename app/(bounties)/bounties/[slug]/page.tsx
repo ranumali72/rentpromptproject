@@ -21,13 +21,14 @@ import Apply from "@/components/ApplyBounty";
 import ApplyBounty from "@/components/ApplyBounty";
 import coinImage from "../../../../public/img/coin-png.png";
 import { toast } from "sonner";
+import axios from "axios";
 
-// interface PageProps {
-//   searchParams: {
-//     id: string;
-//   };
-//   onEdit: any;
-// }
+interface PageProps {
+  searchParams: {
+    id: string;
+  };
+  onEdit: any;
+}
 
 const Page = async (args) => {
   const {
@@ -69,6 +70,10 @@ const Page = async (args) => {
     user && typeof user !== "string"
       ? user.email.split("@")[0]
       : "Unknown User";
+    
+  const Expired = (date) => {
+    return currentDate > completionDate;
+  };
 
   const applicant = bounty.applicants as string;
 

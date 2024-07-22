@@ -130,7 +130,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
     const userInfo = [
       {
         value: productListing,
-        label: "ProductListing",
+        label: "Products",
       },
       {
         value: follower,

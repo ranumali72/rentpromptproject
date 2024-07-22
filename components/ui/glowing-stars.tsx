@@ -17,7 +17,7 @@ export const GlowingStarsBackgroundCard = ({
     <div
       
       className={cn(
-        "bg-gradient-to-br from-indigo-600 to-indigo-700 p-4 max-w-md h-full w-full rounded-lg border-2 border-muted-foreground hover:border-gray-300 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none",
+        `bg-gradient-to-br from-indigo-600 to-indigo-700 p-4 max-w-full h-full w-full rounded-lg border-2 border-muted-foreground hover:border-gray-300 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none`,
         className
       )}
     >
@@ -104,7 +104,7 @@ export const Illustration = ({ mouseEnter }: { mouseEnter: boolean }) => {
  
   return (
     <div
-      className="h-48 p-1 w-full"
+      className="h-28 z-0 md:h-44 p-1 w-full"
       style={{
         display: "grid",
         gridTemplateColumns: `repeat(${columns}, 1fr)`,

@@ -1,9 +1,9 @@
 const page = () => {
   return (
-    <div className="px-8">
-      <div className="max-w-4xl mx-auto p-6">
+    <div className="px-4 py-8">
+      <div className="max-w-4xl mx-auto py-6">
       <h1 className="text-4xl font-bold mb-4">Data Privacy Policy</h1>
-        <p className="mb-4">
+        <p className="mb-4 pl-4">
           This Data Privacy Policy governs the manner in which RentPrompts collects, uses, maintains, and discloses information collected from users (each, a &quot;User&quot;) of the [Website URL] website (&quot;Site&quot;). This privacy policy applies to the Site and all products and services offered by RentPrompts.
         </p>
         <h2 className="text-2xl font-semibold mb-2">1. Personal Identification Information:</h2>
@@ -56,23 +56,23 @@ const page = () => {
           <li>RentPrompts</li>
           <li>contact email</li>
         </ul>
-        <p className="pl-4 mb-4">
+        <p className="pl-4 mb-6">
         This Privacy Policy was last updated on [Insert Date].
         </p>
-        <h2 className="text-2xl font-semibold mb-2">Cyber Security Policy</h2>
-        <h2 className="text-2xl font-semibold mb-2">1. Purpose:</h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-3xl font-semibold mb-2">Cyber Security Policy</h2>
+        <h2 className="text-2xl font-semibold mb-2 pl-4">1. Purpose:</h2>
+        <p className="pl-8 mb-4">
           1.1. The purpose of this Cyber Security Policy is to outline the principles and guidelines for safeguarding CREX RentPrompts Pvt. Ltd. information systems, data, and assets from cyber threats and ensuring the confidentiality, integrity, and availability of information.
         </p>
-        <h2 className="text-2xl font-semibold mb-2">2. Scope:</h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4">2. Scope:</h2>
+        <p className="pl-8 mb-4">
           2.1. This policy applies to all employees, contractors, consultants, temporary workers, and other personnel affiliated with RentPrompts who have access to CREX RentPrompts Pvt. Ltd. information systems and data.
         </p>
-        <h2 className="text-2xl font-semibold mb-2">3. Information Security Responsibilities:</h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4">3. Information Security Responsibilities:</h2>
+        <p className="pl-8 mb-4">
         3.1. Management Responsibilities:
         </p>
-        <ul className="list-disc pl-5 mb-4">
+        <ul className="list-disc pl-10 mb-4">
           <li>Establishing and maintaining an effective Cyber Security Program.</li>
           <li>Allocating appropriate resources for implementing and maintaining cyber security measures.</li>
           <li>Reviewing and approving the Cyber Security Policy and related procedures.
@@ -80,10 +80,10 @@ const page = () => {
           <li>Promoting cyber security awareness and training programs for all personnel.
           </li>
         </ul>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         3.2. Employee Responsibilities:
         </p>
-        <ul className="list-disc pl-5 mb-4">
+        <ul className="list-disc pl-10 mb-4">
           <li>Complying with this Cyber Security Policy and related procedures.</li>
           <li>Reporting any suspected security incidents promptly to the designated personnel.</li>
           <li>Protecting company assets, including information systems and data, from unauthorized access, disclosure, modification, or destruction.
@@ -91,73 +91,73 @@ const page = () => {
           <li>Participating in cyber security awareness and training programs as required.
           </li>
         </ul>
-        <h2 className="text-2xl font-semibold mb-2">4. Information Security Controls:</h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4">4. Information Security Controls:</h2>
+        <p className="pl-8 mb-4">
         4.1. Access Control:
         </p>
-        <ul className="list-disc pl-5 mb-4">
+        <ul className="list-disc pl-10 mb-4">
           <li>Implementing access controls to ensure that only authorized individuals have access to information systems and data.</li>
           <li>Regularly reviewing and updating access permissions based on the principle of least privilege.</li>
         </ul>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         4.2. Data Protection:
         </p>
-        <ul className="list-disc pl-5 mb-4">
+        <ul className="list-disc pl-10 mb-4">
           <li>Encrypting sensitive data in transit and at rest.</li>
           <li>Implementing data loss prevention measures to prevent unauthorized disclosure of sensitive information.</li>
           <li>Establishing data retention and disposal procedures in accordance with legal and regulatory requirements.</li>
         </ul>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         4.3. Network Security:
         </p>
-        <ul className="list-disc pl-5 mb-4">
+        <ul className="list-disc pl-10 mb-4">
           <li>Implementing firewalls, intrusion detection systems, and other technical controls to protect the network from unauthorized access and cyber-attacks.</li>
           <li>Monitoring network traffic for suspicious activities and anomalies.</li>
         </ul>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         4.4. Endpoint Security:
         </p>
-        <ul className="list-disc pl-5 mb-4">
+        <ul className="list-disc pl-10 mb-4">
           <li>Deploying endpoint protection software (e.g., antivirus, antimalware) on all devices connected to RentPrompts network.
           </li>
           <li>Enforcing secure configurations and regular updates for all endpoint devices.</li>
         </ul>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         4.5. Incident Response and Management:
         </p>
-        <ul className="list-disc pl-5 mb-4">
+        <ul className="list-disc pl-10 mb-4">
           <li>Establishing an incident response plan to promptly detect, respond to, and recover from security incidents.
           </li>
           <li>Designating a team and defining roles and responsibilities for incident response and management.</li>
         </ul>
-        <h2 className="text-2xl font-semibold mb-2">5. Compliance and Monitoring:</h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4">5. Compliance and Monitoring:</h2>
+        <p className="pl-8 mb-4">
         5.1. Conducting regular audits and assessments of CREX RentPrompts Pvt. Ltd. cyber security controls to ensure compliance with this policy and relevant legal and regulatory requirements.
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         5.2. Reviewing and updating the Cyber Security Policy and related procedures as necessary to address emerging threats and vulnerabilities.
         </p>
-        <h2 className="text-2xl font-semibold mb-2">6. Training and Awareness:</h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4">6. Training and Awareness:</h2>
+        <p className="pl-8 mb-4">
         6.1. Providing regular cyber security awareness and training programs to educate employees about cyber threats, best practices, and their responsibilities in safeguarding company information.
         </p>
-        <h2 className="text-2xl font-semibold mb-2">7. Legal and Regulatory Compliance:</h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4">7. Legal and Regulatory Compliance:</h2>
+        <p className="pl-8 mb-4">
         7.1. Adhering to all applicable laws, regulations, and industry standards related to cyber security and data protection, including but not limited to the Information Technology Act, 2000 and the Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011.
         </p>
-        <h2 className="text-2xl font-semibold mb-2">8. Reporting and Communication:</h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4">8. Reporting and Communication:</h2>
+        <p className="pl-8 mb-4">
         8.1. Reporting cyber security incidents, breaches, or violations of this policy to designated personnel promptly for investigation and remediation.
         </p>
-        <h2 className="text-2xl font-semibold mb-2">9. Review and Revision:</h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4">9. Review and Revision:</h2>
+        <p className="pl-8 mb-4">
         9.1. Regularly reviewing and updating this Cyber Security Policy and related procedures to address changes in technology, business operations, and cyber threats.
         </p>
-        <h2 className="text-2xl font-semibold mb-2">10. Contact Information:</h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4">10. Contact Information:</h2>
+        <p className="pl-8 mb-4">
         10.1. For questions or concerns regarding this Cyber Security Policy, please contact:
         </p>
-        <ul className="list-disc pl-5 mb-4">
+        <ul className="list-disc pl-10 mb-4">
           <li>CREX RentPrompts Pvt Ltd</li>
           <li>RentPrompts</li>
           <li>contact email</li>
@@ -165,7 +165,7 @@ const page = () => {
         <p className="pl-4 mb-4">
         This Cyber Security Policy was last updated on [Insert Date].
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-4 mb-6">
         In addition to the Privacy Policy and Cyber Security Policy, several other policies are essential for an Indian AI website to ensure legal compliance, protect user rights, and manage operational risks effectively. Here are some key policies that should be considered:
         </p>
         <h2 className="text-2xl font-semibold mb-2">1.  Terms of Service (TOS): </h2>
@@ -247,110 +247,110 @@ const page = () => {
         <p className="pl-4 mb-4">
         - Internal policies governing employee conduct related to IT usage, confidentiality, and handling of sensitive information.
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-4 mb-6">
         - These policies ensure that employees understand their responsibilities and help mitigate internal risks to data security and confidentiality.
         </p>
-        <h1 className="text-4xl font-bold mb-4">AI world Asset Policies:</h1>
-        <h2 className="text-2xl font-semibold mb-2">1. Purpose</h2>
-        <p className="pl-4 mb-4">
+        <h1 className="text-3xl font-bold mb-4">AI world Asset Policies:</h1>
+        <h2 className="text-2xl font-semibold mb-2 pl-4">1. Purpose</h2>
+        <p className="pl-8 mb-4">
         1.1. The purpose of this AI World Asset Policy is to establish guidelines for the management, use, and protection of assets related to artificial intelligence (AI) within RentPrompts.
         </p>
-        <h2 className="text-2xl font-semibold mb-2"> 2. Scope </h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4"> 2. Scope </h2>
+        <p className="pl-8 mb-4">
         2.1. This policy applies to all AI-related assets owned, developed, used, or accessed by employees, contractors, consultants, and third parties working on behalf of RentPrompts.
         </p>
-        <h2 className="text-2xl font-semibold mb-2"> 3. Definitions </h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4"> 3. Definitions </h2>
+        <p className="pl-8 mb-4">
         3.1.  AI Assets: Include but are not limited to data sets, algorithms, machine learning models, software applications, hardware infrastructure, and any related intellectual property.
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         3.2.  Data: Refers to any information, whether structured or unstructured, used as input or output for AI development, training, or deployment.
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         3.3.  Model: Refers to the trained algorithm or set of algorithms used for making predictions, classifications, or decisions based on input data.
         </p>
-        <h2 className="text-2xl font-semibold mb-2"> 4. Asset Management </h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4"> 4. Asset Management </h2>
+        <p className="pl-8 mb-4">
         4.1.  Ownership: All AI assets developed or acquired by [Company Name] are the property of User and must be used solely for authorized business purposes.
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         4.2.  Inventory: Maintain an inventory of all AI assets, including descriptions, versions, locations, and responsible parties.
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         4.3.  Documentation: Ensure that documentation for each AI asset includes information on its purpose, functionality, usage guidelines, and any dependencies.
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         4.4.  Lifecycle Management: Implement processes for the lifecycle management of AI assets, including development, testing, deployment, maintenance, and retirement.
         </p>
-        <h2 className="text-2xl font-semibold mb-2"> 5. Data Management 
+        <h2 className="text-2xl font-semibold mb-2 pl-4"> 5. Data Management 
         </h2>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         5.1.  Data Governance: Adhere to data governance principles to ensure the quality, integrity, and security of data used for AI purposes.
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         5.2.  Data Privacy: Comply with applicable data privacy laws and regulations when collecting, storing, processing, and using personal data in AI applications.
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         5.3.  Data Security: Implement measures to protect data confidentiality, integrity, and availability throughout its lifecycle, including encryption, access controls, and secure data storage.
         </p>
-        <h2 className="text-2xl font-semibold mb-2"> 6. Intellectual Property  </h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4"> 6. Intellectual Property  </h2>
+        <p className="pl-8 mb-4">
         6.1.  Ownership Rights: Clarify ownership rights for AI assets, including data, algorithms, models, and software developed by employees or contractors during the course of their employment or engagement.
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         6.2.  Protection: Protect AI-related intellectual property through patents, copyrights, trademarks, or other appropriate legal mechanisms.
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         6.3.  Use of Open Source: Manage the use of open-source software and ensure compliance with relevant licenses and restrictions.
         </p>
-        <h2 className="text-2xl font-semibold mb-2"> 7. Security and Compliance </h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4"> 7. Security and Compliance </h2>
+        <p className="pl-8 mb-4">
         7.1.  Security Measures: Implement security controls to protect AI assets from unauthorized access, modification, or disclosure.
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         7.2.  Compliance: Ensure that the development, deployment, and use of AI assets comply with applicable laws, regulations, industry standards, and organizational policies.
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         7.3.  Audit and Monitoring: Conduct regular audits and monitoring of AI assets to detect and mitigate security risks and compliance violations.
         </p>
-        <h2 className="text-2xl font-semibold mb-2"> 8. Ethical Considerations </h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4"> 8. Ethical Considerations </h2>
+        <p className="pl-8 mb-4">
         8.1.  Fairness: Ensure that AI algorithms and models are designed and implemented in a fair and unbiased manner, avoiding discrimination based on protected characteristics.
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         8.2.  Transparency: Strive for transparency in AI decision-making processes, providing explanations when AI systems are used to make significant decisions affecting individuals.
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         8.3.  Accountability: Hold individuals and teams accountable for the ethical use of AI assets, including addressing any unintended consequences or ethical dilemmas that arise.
         </p>
-        <h2 className="text-2xl font-semibold mb-2"> 9. Training and Awareness  </h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4"> 9. Training and Awareness  </h2>
+        <p className="pl-8 mb-4">
         9.1.  Education: Provide training and awareness programs for employees involved in AI development, deployment, or use, covering ethical considerations, data privacy, security best practices, and compliance requirements.
         </p>
-        <h2 className="text-2xl font-semibold mb-2"> 10. Roles and Responsibilities </h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4"> 10. Roles and Responsibilities </h2>
+        <p className="pl-8 mb-4">
         10.1.  Executive Sponsorship: Designate an executive sponsor responsible for overseeing the implementation and adherence to this AI World Asset Policy.
         </p>
-        <p className="pl-4 mb-4">
+        <p className="pl-8 mb-4">
         10.2.  Roles: Define roles and responsibilities for individuals involved in managing, using, or overseeing AI assets, including data stewards, AI developers, data scientists, and legal and compliance personnel.
         </p>
-        <h2 className="text-2xl font-semibold mb-2"> 11. Policy Review and Updates </h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4"> 11. Policy Review and Updates </h2>
+        <p className="pl-8 mb-4">
         11.1.  Review: Regularly review and update this AI World Asset Policy to reflect changes in technology, business operations, legal and regulatory requirements, and emerging best practices.
         </p>
-        <h2 className="text-2xl font-semibold mb-2"> 12. Contact Information </h2>
-        <p className="pl-4 mb-4">
+        <h2 className="text-2xl font-semibold mb-2 pl-4"> 12. Contact Information </h2>
+        <p className="pl-8 mb-4">
         12.1. For questions or concerns regarding this AI World Asset Policy, please contact:
         </p>
-        <ul className="list-disc pl-5 mb-4">
+        <ul className="list-disc pl-10 mb-4">
           <li>CREX RentPrompts Pvt Ltd</li>
           <li>RentPrompts</li>
           <li>contact email</li>
         </ul>
-        <p className="pl-4 mb-4">
+        <p className="pl-4 mb-6">
         This AI World Asset Policy was last updated on [Insert Date]. 
         </p>
-        <h2 className="text-2xl font-semibold mb-2"> Disclaimer </h2>
+        <h2 className="text-3xl font-semibold mb-2"> Disclaimer </h2>
         <p className="pl-4 mb-4">
         The information provided by CREX RentPrompts Pvt. Ltd. (&quot;the Company&quot;) on this website is for general informational purposes only. All information on the website is provided in good faith; however, we make no representation or warranty of any kind, express or implied, regarding the accuracy, adequacy, validity, reliability, availability, or completeness of any information on the website.
         </p> 

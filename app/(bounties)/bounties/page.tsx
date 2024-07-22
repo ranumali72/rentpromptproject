@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import BountyCard from "@/components/BountyCard";
 import SearchBar from "@/components/ui/searchbar";
 import { toast } from 'sonner';
-import ApplyBounty from "@/components/ApplyBounty";
 import Link from "next/link";
 
 
@@ -53,7 +52,6 @@ type User = {
   user: User | null;
   bounties: string[];
   coinBalance: number;
-  // Add other properties of the user if necessary
 };
 
 const Page = () => {
@@ -61,7 +59,6 @@ const Page = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState("");
-  // const [bounties, setBounties] = useState<Bounty[]>([]);
   const [bountyStatus, setBountyStatus] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -89,8 +86,6 @@ const Page = () => {
                 console.error("No data or docs found");
                 setLoading(false);
             } else {
-                // console.log("bounties:", data)
-                // setBounties(data);
                 console.log("bounties", getdata)
                 const approvedCards = getdata.docs.filter((card: any) => {
                     if (!card.status) {
@@ -113,7 +108,6 @@ const Page = () => {
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
     fetch(
-    // read: isAdminOrHasAccess,
       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
     )
       .then((res) => res.json())
@@ -132,113 +126,6 @@ const Page = () => {
       });
   }, []);
 
-
-  // const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
-  //   formData.user = userId;
-
-  //   // const images = watch("images");
-  //   // console.log("images:", images);
-  //   // console.log("images:", formData.images.length);
-  //   // console.log("formData:", formData);
-
-  //   try {
-  //     const userCoinBalance = user?.coinBalance ?? 0;
-  //     const estimatedPrice = parseFloat(formData.estimatedPrice);
-
-  //     if (userCoinBalance < estimatedPrice) {
-  //       // Show popup for recharge
-  //       toast.error('Insufficient balance. Please recharge your account.');
-  //       return;
-  //     }
-
-  //     //console.log("image in formdata:", formData.images);
-
-  //     const formDataToSend = new FormData();
-  //     formDataToSend.append('title', formData.title);
-  //     formDataToSend.append('content', formData.content);
-  //     formDataToSend.append('completionDate', formData.completionDate);
-  //     formDataToSend.append('estimatedPrice', formData.estimatedPrice);
-  //     formDataToSend.append('bountyType', formData.bountyType);
-  //     formDataToSend.append('user', formData.user);
-
-  //     if (formData.images && formData.images.length > 0) {
-  //       // Log the formData.images to debug
-  //       console.log('Images:', formData.images);
-
-  //       // Append each image to formDataToSend
-  //       for (let i = 0; i < formData.images.length; i++) {
-  //         formDataToSend.append('images', formData.images[i]);
-  //       }
-  //     } else {
-  //       console.log('No images found in formData');
-  //     }
-
-  //     formData.tags.forEach((tag: string) => {
-  //       formDataToSend.append('tags', tag);
-  //     });
-
-  //     console.log("formData to send:", formDataToSend);
-
-  //     // Creating the new bounty
-  //     const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`, {
-  //       method: "POST",
-  //       credentials: "include",
-  //       headers: {
-  //         'Content-Type': 'multipart/form-data',
-  //       },
-  //       body: JSON.stringify(formDataToSend),
-  //       // body: formDataToSend,
-  //     });
-
-  //     console.log("response:", res)
-  //     const data = await res.json();
-  //     console.log("daaaaata:", data)
-
-  //     if (res.ok) {
-  //       setIsModalOpen(false);
-  //       toast.success("Bounty Created successfully");
-  //       reset();
-  //       setRupees("");
-  //       window.location.reload(); // Reload the page after a successful operation
-  //     } else {
-  //       console.error("error:",await res.json());
-  //       toast.error(data.errors[0].message);
-  //       }
-  //     // if (data) {
-
-  //     //   // updating the purchases collection
-  //     //   const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchases/purchaseBounty`, {
-  //     //     method: 'POST',
-  //     //     headers: {
-  //     //       'Content-Type': 'application/json',
-  //     //     },
-  //     //     body: JSON.stringify({
-  //     //       bountyId: data.doc.id,
-  //     //     }),
-  //     //   });
-
-  //     //   // console.log("bounty purchase response:", response)
-
-  //     //   if(!response.ok) {
-  //     //     toast.loading("Creating...");
-  //     //   }
-  //     //   else{
-  //     //     setIsModalOpen(false);
-  //     //     toast.success('Bounty Created Successfully');
-  //     //     reset();
-  //     //     setRupees("");
-  //     //     window.location.reload(); // Reload the page after a successful operation
-  //     //   }
-        
-  //     // } else {
-  //     //   throw new Error('Bounty creation failed');
-  //     // }
-
-  //   } catch (err) {
-  //     console.log(err);
-  //     toast.error('Bounty Creation Failed, Please try again');
-  //   }
-  // };
 
 
   const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
@@ -298,104 +185,7 @@ const Page = () => {
       toast.error('Bounty Creation Failed, Please try again');
     }
   };
-  
 
-
-  // edit the existing bounty
-  const handleEditSubmit: SubmitHandler<FormData> = async (formData, e) => {
-    formData.user = userId;
-    console.log("images:", formData.images);
-    console.log("formData:", formData);
-
-    try {
-      const formDataToSend = new FormData();
-      formDataToSend.append('title', formData.title);
-      formDataToSend.append('content', formData.content);
-      formDataToSend.append('completionDate', formData.completionDate);
-      // formDataToSend.append('estimatedPrice', formData.estimatedPrice);
-      formDataToSend.append('bountyType', formData.bountyType);
-      formDataToSend.append('user', formData.user);
-
-      if (formData.images && formData.images.length > 0) {
-        console.log('Images:', formData.images);
-        for (let i = 0; i < formData.images.length; i++) {
-          formDataToSend.append('images', formData.images[i]);
-        }
-      } else {
-        console.log('No images found in formData');
-      }
-
-      formData.tags.forEach((tag: string) => {
-        formDataToSend.append('tags', tag);
-      });
-
-      const req = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${currentBounty?.id}`, {
-        method: "PATCH",
-        credentials: "include",
-        body: formDataToSend,
-      });
-
-      const data = await req.json();
-      console.log("daaaaata:", data)
-
-      if (data) {
-        setIsModalOpen(false);
-        toast.success('Bounty Updated Successfully');
-        reset();
-        setRupees("");
-        window.location.reload(); // Reload the page after a successful operation
-      } else {
-        throw new Error('Bounty update failed');
-      }
-
-    } catch (err) {
-      console.log(err);
-      toast.error('Bounty Update Failed, Please try again');
-    }
-  };
-
-  // ------------------------------------- Delete a Bounty ---------------------------------------------------
-  // const handleDelete = async (Bounty: Bounty) => {
-  //   const updateUserBounties = user?.bounties.filter((bounty: string) => bounty.id !== Bounty.id)
-  //   const updatedBounties = updateUserBounties?.map(bounty => bounty.id);
-  //   const updatedCoinBalance = user?.coinBalance + Bounty.estimatedPrice;
-  //   console.log(updatedCoinBalance);
-  //   console.log("updateUserBounties", updateUserBounties);
-  //   try {
-  //     const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${userId}`, {
-  //       method: 'PATCH',
-  //       headers: {
-  //         'Content-Type': 'application/json',
-  //       },
-  //       body: JSON.stringify({ bounties: updatedBounties, coinBalance: updatedCoinBalance}),
-  //     });
-
-  //     if (!response.ok) {
-  //       throw new Error('Failed to update user bounties');
-  //     }
-  //     window.location.reload(); // Reload the page after a successful operation
-
-  //     setBounties(bounties.filter(bounty => bounty.id !== Bounty.id));
-
-  //   } catch (err) {
-  //     console.log(err)
-  //   }
-  // };
-
-  
-  const handleEdit = (bounty: Bounty) => {
-    console.log("handleedit func");
-    setCurrentBounty(bounty);
-    setIsEditMode(true);
-    setIsModalOpen(true);
-    setValue('title', bounty.title);
-    setValue('content', bounty.content);
-    setValue('completionDate', bounty.completionDate);
-    setValue('estimatedPrice', bounty.estimatedPrice);
-    setValue('bountyType', bounty.bountyType);
-    // Assuming bounty.tags is an array
-    setValue('tags', bounty.tags);
-  };
 
   const handleValueChange = (value: string) => {
     setBountyStatus(value)
@@ -522,7 +312,7 @@ const Page = () => {
       >
         <div className="space-y-4 py-2 pb-4">
           <form
-            onSubmit={handleSubmit(isEditMode ? handleEditSubmit : onSubmit)}
+            onSubmit={handleSubmit(onSubmit)}
             encType="multipart/form-data"
             className="space-y-1 h-[400px] overflow-auto no-scrollbar"
           >
@@ -645,7 +435,7 @@ const Page = () => {
                  required
                  className="h-4 w-4"
                 />
-                <Link href={"/legal/bountytandc"} className=" hover:text-blue-500" target="_blank">
+                <Link href={"/bountytandc"} className=" hover:text-blue-500" target="_blank">
                 Accept Terms and Conditions
                 </Link>
               </label>
@@ -741,7 +531,6 @@ const Page = () => {
                 user={user}
                 bountyStatus={bountyStatus}
                 // onDelete={handleDelete}
-                onEdit={handleEdit}
               />
             </>
             ))

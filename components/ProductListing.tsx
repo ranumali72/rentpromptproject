@@ -21,6 +21,7 @@ import {
 import { GlowingStarsBackgroundCard } from "./ui/glowing-stars";
 import BuyNowProducts from "./BuyNowProducts";
 import { toast } from "sonner";
+import Container from "./ui/container";
 
 interface ProductListingProps {
   product: any | null;
@@ -131,22 +132,12 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 handleLikeClick(product?.id);
               }}
             />
+            <div className="flex gap-1 ">
             <p className="px-2 pb-1 text-sm rounded bg-pink-500 text-white">
               {label}
             </p>
-          </div>
-
-          <div className="flex flex-col-2 items-start gap-4 md:gap-6 justify-between mt-1 w-full">
-            <div className="w-[78%]">
-              <h3 className="font-medium text-sm md:text-lg">
-                {product.name.length > 40
-                  ? product.name.substring(0, 40) + "..."
-                  : product.name}
-              </h3>
-            </div>
-
-            <div className="w-[22%]">
-              <p className="rounded bg-white/30 text-white flex items-center justify-center font-bold">
+            <div className=" w-auto">
+              <p className="rounded px-1 bg-white/30 text-white flex items-center justify-center font-bold">
                 <span className="mb-[1px] text-md pr-[2px]">
                   {product.price}
                 </span>
@@ -157,30 +148,45 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 />
               </p>
             </div>
+            </div>
           </div>
-          <h3 className="mt-1 font-medium truncate text-xs md:text-sm">
+
+          <div className="flex flex-col-2 items-start gap-4 md:gap-6 justify-between mt-1 w-full">
+            <div className="w-[78%]">
+              <h3 className="font-medium truncate text-lg md:text-md">
+                {/* {product.name.length > 40
+                  ? product.name.substring(0, 40) + "..."
+                  : product.name} */}
+                  {product.name}
+              </h3>
+            </div>
+
+            
+          </div>
+          <h3 className="mt-1 font-medium truncate text-md md:text-sm">
             {product.description}
           </h3>
         </Link>
       </GlowingStarsBackgroundCard>
 
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-        <DrawerContent className="max-h-auto pb-4 lg:pb-4 justify-between">
-          <div className="flex flex-col lg:flex-row mx-6 lg:mx-20 gap-3 lg:gap-10">
-            <div className="flex lg:flex-row gap-1 sm:gap-4 lg:w-1/2">
+        <DrawerContent className="max-h-screen pb-4 lg:pb-4 justify-between">
+          <Container>
+          <div className="flex flex-col md:flex md:flex-row mx-6  gap-4">
+            <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2 h-fit">
               <Image
                 src={validUrls[0]}
-                className="h-32 w-32 sm:h-60 sm:w-60 object-cover object-center rounded-lg"
+                className="h-60 md:h-60 lg:h-60 object-cover object-center rounded-lg"
                 height="400"
                 width="400"
                 alt="thumbnail"
               />
-              <div className=" grid grid-cols-3 gap-1 sm:gap-2 lg:h-0">
+              <div className="md:grid flex  md:grid-cols-2 overflow-x-scroll whitespace-nowrap gap-2 md:w-fit no-scrollbar">
                 {validUrls.slice(1).map((imageSrc, index) => (
                   <div key={index} onClick={() => handleImageClick(imageSrc)}>
                     <Image
                       src={imageSrc}
-                      className={`w-auto lg:w-auto object-cover object-center rounded-lg ${
+                      className={`w-28 h-28 object-cover object-center rounded-lg ${
                         activeImage === imageSrc
                           ? "border-2 border-indigo-500"
                           : ""
@@ -193,9 +199,9 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 ))}
               </div>
             </div>
-            <div className="mt-2 sm:mt-4 lg:w-1/2 flex-grow relative">
+            <div className="md:w-1/2 flex-grow relative">
               <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
-                <DrawerTitle className="text-2xl">{product.name}</DrawerTitle>
+                <DrawerTitle className="text-xl">{product.name}</DrawerTitle>
                 <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
                   <Heart
                     className={`cursor-pointer ${
@@ -211,10 +217,10 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </div>
               </div>
 
-              <DrawerDescription className=" sm:mb-2 md:mb-3">
+              <DrawerDescription className="mb-3">
                 {isDescriptionExpanded
                   ? product.description
-                  : `${product?.description?.substring(0, 150)}...`}
+                  : `${product?.description?.substring(0, 50)}...`}
                 <span
                   className="cursor-pointer text-gray-300"
                   onClick={toggleDescription}
@@ -222,7 +228,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                   {isDescriptionExpanded ? " Show less" : " Show more"}
                 </span>
               </DrawerDescription>
-              <DrawerTitle className="mb-3 sm:mb-3 md:mb-3">
+              <DrawerTitle className="mb-3">
                 @ {product?.user?.user_name}
               </DrawerTitle>
               <div className="flex justify-between items-center mb-2 lg:mb-3">
@@ -245,13 +251,13 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </p>
               </div>
 
-              <p className="pb-12 sm:pb-14 lg:pb-20">
+              <p className="pb-16 lg:pb-20">
                 {product.affiliated_with ? (
                   <div>
                     Affiliated With :{" "}
                     <a
                       href={product.affiliated_with}
-                      className="text-green-500 underline"
+                      className="text-green-500 underline "
                       target="_blank"
                     >
                       {product.affiliated_with.substring(0, 30) + "..."}
@@ -272,6 +278,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               </div>
             </div>
           </div>
+          </Container>
         </DrawerContent>
       </Drawer>
     </>

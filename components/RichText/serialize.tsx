@@ -1,6 +1,7 @@
 import React, { Fragment } from 'react'
 import escapeHTML from 'escape-html'
 import { Text } from 'slate'
+import Link from 'next/link'
 
 // eslint-disable-next-line no-use-before-define
 type Children = Leaf[]
@@ -82,9 +83,9 @@ const serialize = (children: Children): React.ReactNode[] =>
         return <li key={i}>{serialize(node.children)}</li>
       case 'link':
         return (
-          <a href={escapeHTML(node.url)} key={i}>
+          <Link href={escapeHTML(node.url)} key={i}>
             {serialize(node.children)}
-          </a>
+          </Link>
         )
       case '':
         return <br key={i} />;

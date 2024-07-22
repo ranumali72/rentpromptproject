@@ -33,7 +33,7 @@ export const secureProductData: PayloadHandler = async (req: PayloadRequest, res
       productFiles: product.product_files,
       images: product.images,
       likes: product.likes,
-      generalInformation: product.generalInformation,
+      // generalInformation: product.generalInformation,
     };
 
     res.status(200).json(productData);

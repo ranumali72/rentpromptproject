@@ -3,6 +3,7 @@ import { Star, Info, History } from "lucide-react";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
 import RentForm from "../../../../components/rent/RentForm";
+import Container from "@/components/ui/container";
 
 interface PageProps {
   params: {
@@ -45,15 +46,16 @@ const Page = async ({ params }: PageProps) => {
     typeof rapp.model !== "string" ? rapp.model?.name : "Unknown ID";
 
   return (
-    <div className="flex flex-col md:flex-row justify-center gap-10 text-white p-6">
-      <div className="w-full md:w-1/2 bg-indigo-800 h-fit border-2 border-indigo-600 text-white px-6 py-4 max-w-xl mx-auto md:mx-0 rounded-lg shadow-lg">
-        <div className="flex flex-col mb-4">
+    <Container>
+      <div className="flex flex-col md:flex-row justify-center gap-10 text-white py-6 px-4">
+      <div className="w-full md:w-1/2 bg-indigo-800 h-fit md:border-2 border-indigo-600 text-white md:px-6 md:py-4 pt-4 md:mx-0 rounded-lg shadow-lg">
+        <div className="flex flex-col mb-4 w-full">
           <Image
             width="500"
             height="500"
             src={validUrls[0]}
             alt="App Icon"
-            className="h-60 object-cover rounded mr-3 mb-3"
+            className="h-60 object-cover rounded mr-3 mb-3 w-full"
           />
           <div>
             <h1 className="text-3xl font-bold">{rapp.name}</h1>
@@ -87,7 +89,7 @@ const Page = async ({ params }: PageProps) => {
         </div>
         <p className="text-zinc-400 mb-4">1 hour ago</p>
         <p className="mb-4">Click an example to load it into the app</p>
-        <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4">
+        <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4 no-scrollbar">
           {validUrls.map((url, i) => (
             <div key={i}>
               <Image
@@ -119,19 +121,20 @@ const Page = async ({ params }: PageProps) => {
         </div>
       </div>
       <div>
-        <div className="bg-indigo-800 border-2 border-indigo-600 text-white px-6 py-4 rounded-lg shadow-lg w-full md:w-96 lg:w-[500px] md:max-w-md lg:max-w-none mx-auto">
+        <div className="bg-indigo-800 border-2 border-indigo-600 text-white px-4 py-4 rounded-lg shadow-lg w-full md:w-96 lg:w-[500px] md:max-w-md lg:max-w-none mx-auto">
           <div className="flex justify-between items-center mb-2">
-            <h2 className="text-lg font-bold">Try this Prompt</h2>
-            <div className="flex space-x-2">
+            <h2 className="text-xl font-bold">Try this Prompt</h2>
+            {/* <div className="flex space-x-2">
               <History className="text-white" />
               <Info className="text-white" />
-            </div>
+            </div> */}
           </div>
           <RentForm rapp={rapp} />
           <div className="flex justify-center items-center"></div>
         </div>
       </div>
     </div>
+    </Container>
   );
 };
 

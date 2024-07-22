@@ -44,12 +44,12 @@ export const CardStack = ({
   };
 
   return (
-    <div className="relative h-60 w-60 md:h-60 md:w-96">
+    <div className="relative h-60 w-full">
       {cards.map((card, index) => {
         return (
           <motion.div
             key={card.id}
-            className="absolute dark:bg-black bg-indigo-900 w-80 rounded-2xl border border-indigo-500 p-2 shadow-xl dark:border-white/[0.1]  shadow-black/[0.1] dark:shadow-white/[0.05] flex flex-col justify-between"
+            className="absolute w-full dark:bg-black bg-indigo-900 rounded-2xl border border-indigo-500 p-2 shadow-xl dark:border-white/[0.1]  shadow-black/[0.1] dark:shadow-white/[0.05] flex flex-col justify-between"
             style={{
               transformOrigin: "top center",
             }}
@@ -60,12 +60,12 @@ export const CardStack = ({
             }}
           >
           <div className="p-4">
-            <img src={card.image} alt="" className="w-72 h-24 rounded-xl px-4 object-cover" />
+            <img src={card.image} alt="" className="w-full h-32 rounded-xl px-4 object-cover" />
 
             <h1 className="pt-2 text-bold text-lg text-center">Basics of</h1>
             <h1 className="font-bold text-center text-white dark:text-neutral-200">{card.content}</h1>
 
-            <div className="flex flex-wrap py-2 mt-2 font-bold text-sm px-4 space-x-12 lg:space-x-20 md:space-x-16">
+            <div className="flex justify-between items-center flex-wrap py-2 mt-2 font-bold text-sm px-4 space-x-12 lg:space-x-20 md:space-x-16">
                 <h1 className="">{card.designation}</h1>
                 <h1 className="">{card.name}</h1>
             </div>

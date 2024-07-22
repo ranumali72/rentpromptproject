@@ -25,7 +25,7 @@ const RentPage = () => {
         <div className="w-[calc(100%)] mx-auto rounded-md  h-[20rem] overflow-hidden">
           <Vortex
             backgroundColor="black"
-            className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"
+            className="flex items-center flex-col justify-center px-4 md:px-10 h-full"
           >
             <h2 className="text-white text-4xl md:text-6xl font-bold text-center">
               Rent your Generative Spaces
@@ -43,30 +43,30 @@ const RentPage = () => {
             </div>
           </Vortex>
         </div>
-        <div>
-          <h1 className="text-3xl font-bold sm:text-3xl px-6 md:px-8 py-4">
+        <div className="mx-auto">
+          <h1 className="text-3xl font-bold sm:text-3xl px-4 md:px-8 py-4">
             Top Featured
           </h1>
-          <div className="px-6 md:px-8">
+          <div className="px-4 md:px-8">
             <div className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-indigo-600 py-6">
               <RentReel
                 href=""
-                query={{ sort: "desc", limit: 4 }}
-                className="inline-block w-72 m-2 h-48"
+                query={{ sort: "desc", limit: 10 }}
+                className="inline-block mr-2 w-full lg:w-72 h-48"
               />
             </div>
           </div>
         </div>
-        <div>
-          <h1 className="text-3xl font-bold sm:text-3xl px-6 py-4 md:px-8">
+        <div className="mx-auto">
+          <h1 className="text-3xl font-bold sm:text-3xl px-4 py-4 md:px-8">
             Newest App
           </h1>
-          <div className="px-6 md:px-8">
+          <div className="px-4 md:px-8">
             <div className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-indigo-600 py-6">
               <RentReel
                 href=""
-                query={{ sort: "desc", limit: 4 }}
-                className="inline-block w-72 m-2 h-48"
+                query={{ limit: 10 }}
+                className="inline-block mr-2 w-full lg:w-72 h-48"
               />
             </div>
           </div>

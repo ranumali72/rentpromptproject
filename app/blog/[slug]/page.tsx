@@ -38,7 +38,7 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
                 </p>
               </div>
             </button>
-            <div className='md:flex underline'>
+            <div className='md:flex text-sm'>
               <p>Posted On: {new Date(blog.publishDate).toLocaleDateString()} </p>
             </div>
             </div>

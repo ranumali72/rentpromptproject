@@ -10,15 +10,17 @@ import { Skeleton } from "./skeleton";
 import { Rapp } from "@/server/payload-types";
 import RentProduct from "../RentProducts";
 import coinImage from '../../public/img/coin-png.png';
+import Container from "./container";
 
 
 interface RentListingProps {
   rentproduct: Rapp | null;
   index: number;
   className?: string;
+  component?: string;
 }
 
-const RentListing = ({ rentproduct, index, className }: RentListingProps) => {
+const RentListing = ({ rentproduct, index, className, component }: RentListingProps) => {
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isSuccess, setIsSuccess] = useState<boolean>(false)
 
@@ -58,7 +60,7 @@ const RentListing = ({ rentproduct, index, className }: RentListingProps) => {
     <>
       <div
         className={cn(
-          "w-auto max-w-96 bg-transparent rounded-lg overflow-hidden relative cursor-pointer",
+          `w-auto ${component === 'userPortfolio' ? '' : 'max-w-96' } bg-transparent rounded-lg overflow-hidden relative cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out`,
           className
         )}
         onClick={() => setIsDrawerOpen(true)}
@@ -85,22 +87,23 @@ const RentListing = ({ rentproduct, index, className }: RentListingProps) => {
         </div>
       </div>
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-  <DrawerContent className="max-h-[calc(100vh-6rem)] py-4 justify-between">
-    <div className="flex flex-col md:flex md:flex-row mx-6 md:mx-20 gap-10">
-    <div className="flex flex-col md:flex-row gap-4 md:w-1/2">
+  <DrawerContent className="max-h-screen py-4 justify-between">
+    <Container>
+      <div className="flex flex-col md:flex md:flex-row mx-2 gap-2">
+    <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2">
       <Image
         src={validUrls[0]}
-        className="h-60 w-60 object-cover object-center rounded-lg"
+        className="h-60 md:h-60 lg:h-60 object-cover object-center rounded-lg"
         height="400"
         width="400"
         alt="thumbnail"
       />
-      <div className="grid grid-cols-4 md:grid-cols-2 gap-2 mt-2">
+      <div className="md:grid flex  md:grid-cols-2 overflow-x-scroll whitespace-nowrap gap-2 md:w-fit no-scrollbar">
         {validUrls.slice(1).map((imageSrc, index) => (
           <div key={index} onClick={() => handleImageClick(imageSrc)}>
             <Image
               src={imageSrc}
-              className={`w-auto object-cover object-center rounded-lg ${activeImage === imageSrc ? "border-2 border-indigo-500" : ""}`}
+              className={`w-28 h-28 object-cover object-center rounded-lg ${activeImage === imageSrc ? "border-2 border-indigo-500" : ""}`}
               height="100"
               width="100"
               alt="thumbnail"
@@ -109,16 +112,16 @@ const RentListing = ({ rentproduct, index, className }: RentListingProps) => {
         ))}
       </div>
     </div>
-    <div className="mt-4 md:w-1/2 flex-grow">
-      <DrawerTitle className="mb-3">{rentproduct.name}</DrawerTitle>
-      <DrawerTitle className="mb-3">@username</DrawerTitle>
-      <DrawerDescription className="mb-3">
+    <div className=" md:w-1/2 flex-grow">
+      <DrawerTitle className="text-xl mb-1">{rentproduct.name}</DrawerTitle>
+      <DrawerTitle className="mb-1">@username</DrawerTitle>
+      <DrawerDescription className="mb-1">
         {isDescriptionExpanded ? rentproduct.description : `${rentproduct.description?.substring(0, 100)}...`}
         <span className="text-indigo-500 cursor-pointer" onClick={toggleDescription}>
           {isDescriptionExpanded ? " Show less" : " Show more"}
         </span>
       </DrawerDescription>
-      <div className="flex flex-row rounded bg-white/30 w-fit mb-3 px-2">
+      <div className="flex flex-row rounded bg-white/30 w-fit mb-3 px-2 items-center">
       <p className="text-xl font-bold">{rentproduct.price}</p>
       <img src={coinImage.src} alt="Coin" style={{ width: '23px', height: '23px' }} />
       </div>
@@ -134,6 +137,7 @@ const RentListing = ({ rentproduct, index, className }: RentListingProps) => {
       </div>
     </div>
     </div>
+    </Container>
   </DrawerContent>
 </Drawer>
     </>

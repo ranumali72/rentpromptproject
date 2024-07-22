@@ -118,7 +118,8 @@ const App = () => {
             duration: 0.5,
             ease: [0.4, 0.0, 0.2, 1],
           }}
-          className="text-2xl px-4 md:text-4xl lg:text-5xl font-bold text-white dark:text-white max-w-4xl leading-relaxed lg:leading-snug text-center "
+          className="text-2xl px-4 md:text-4xl lg:text-5xl font-bold text-white dark:text-white max-w-4xl 
+          leading-relaxed lg:leading-snug text-center "
         >
           <div>The #1 source for Updates</div>{" "}
           <Highlight className="text-indigo-800 dark:text-white">
@@ -138,7 +139,9 @@ const App = () => {
           </div>
           <div className="grid grid-cols-1 gap-8 lg:mx-0 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 ">
             {filteredBlogs.map((blog, index) => (
+              
               <CardContainer key={blog.id} className="inter-var">
+                <Link href={`/blog/slug?id=${blog.id}`}>
                 <CardBody>
                     <article
                       className={`flex flex-col justify-between border border-white hover:border-violet-500 rounded-2xl md:max-w-xl sm:w-sm ${
@@ -146,35 +149,33 @@ const App = () => {
                       }`}
                     >
                       <CardItem>
-                        <div className="flex flex-wrap px-6 pt-4 justify-between md:space-x-2 sm:justify-between">
+                        <div className="flex flex-wrap px-6 py-4 justify-between md:space-x-2 sm:justify-between">
                           <h1 className="text-sm text-indigo-800 font-bold">
                             {" "}
                             {new Date(
                               blog.publishDate
                             ).toLocaleDateString()}{" "}
                           </h1>
-                          <Badge className="bg-indigo-300 rounded-lg">
+                          <Badge className=" bg-indigo-300 rounded-lg">
                             {blog.tags}{" "}
                           </Badge>
                         </div>
                       </CardItem>
                       <CardItem>
-                        <div
-                          className="justify-center aspect-h-10 overflow-hidden xl:aspect-h-10 relative rounded-lg w-full h-44
-                        p-4 px-6 sm:justify-center"
-                        >
+                        <div className="relative w-full h-44 rounded-lg aspect-h-10 overflow-hidden flex flex-col justify-center
+                          sm:justify-between px-6 xl:aspect-h-10">
                           {blog.images &&
                             blog.images.length > 0 &&
                             renderImage(blog.images[0].image)}
                         </div>
                       </CardItem>
                       <CardItem>
-                        <div className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 text-center underline mt-4">
+                        <div className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline mt-4 px-6">
                           {/* <Button className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline 
                           hover:text-black"> */}
-                          <Link href={`/blog/slug?id=${blog.id}`}>
+                          
                             {blog.title}
-                          </Link>
+                          
                         </div>
                       </CardItem>
                       <CardItem>
@@ -195,7 +196,9 @@ const App = () => {
                       </CardItem>
                     </article>
                 </CardBody>
+                </Link>
               </CardContainer>
+              
             ))}
           </div>
         </div>

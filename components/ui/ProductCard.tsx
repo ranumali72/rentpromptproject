@@ -27,8 +27,8 @@ const ProductCard: React.FC<ProductCard> = ({ data }) => {
             <div>
               <p className="font-semibold text-lg">{data.name}</p>
               <p className="text-sm text-primary/80">{data.category}</p>
+              <div className="flex items-center justify-between">{data?.price}</div>
             </div>
-            <div className="flex items-center justify-between">{data?.price}</div>
           </CardFooter>
         </Card>
       </Link>

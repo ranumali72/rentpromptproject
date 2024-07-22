@@ -6,7 +6,7 @@ interface ContainerProps {
     children
   }) => {
     return ( 
-      <div className="mx-auto w-full max-w-[1350px] px-4">
+      <div className="mx-auto w-full max-w-[1350px]">
         {children}
       </div>
      );

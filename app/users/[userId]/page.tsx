@@ -62,7 +62,7 @@ const page = async ({ params }: PageProps) => {
 
   const payload = await getPayloadClient();
 
-  const { docs: users }:any = await payload.find({
+  const { docs: users }: any = await payload.find({
     collection: "users",
     limit: 1,
     where: {
@@ -84,41 +84,41 @@ const page = async ({ params }: PageProps) => {
   const likes = (user?.likes as string[])?.length ?? 0;
 
   const facebookLink = user?.socialMediaLinks?.facebook
-  ? user.socialMediaLinks.facebook.startsWith('http')
-    ? user.socialMediaLinks.facebook
-    : `https://${user.socialMediaLinks.facebook}`
-  : "#";
+    ? user.socialMediaLinks.facebook.startsWith("http")
+      ? user.socialMediaLinks.facebook
+      : `https://${user.socialMediaLinks.facebook}`
+    : "#";
 
   const instagramLink = user?.socialMediaLinks?.instagram
-  ? user.socialMediaLinks.instagram.startsWith('http')
-    ? user.socialMediaLinks.instagram
-    : `https://${user.socialMediaLinks.instagram}`
-  : "#";
+    ? user.socialMediaLinks.instagram.startsWith("http")
+      ? user.socialMediaLinks.instagram
+      : `https://${user.socialMediaLinks.instagram}`
+    : "#";
 
   const twitterLink = user?.socialMediaLinks?.twitter
-  ? user.socialMediaLinks.twitter.startsWith('http')
-    ? user.socialMediaLinks.twitter
-    : `https://${user.socialMediaLinks.twitter}`
-  : "#";
+    ? user.socialMediaLinks.twitter.startsWith("http")
+      ? user.socialMediaLinks.twitter
+      : `https://${user.socialMediaLinks.twitter}`
+    : "#";
 
   const githubLink = user?.socialMediaLinks?.github
-  ? user.socialMediaLinks.github.startsWith('http')
-    ? user.socialMediaLinks.github
-    : `https://${user.socialMediaLinks.github}`
-  : "#";
+    ? user.socialMediaLinks.github.startsWith("http")
+      ? user.socialMediaLinks.github
+      : `https://${user.socialMediaLinks.github}`
+    : "#";
 
   const discordLink = user?.socialMediaLinks?.discord
-  ? user.socialMediaLinks.discord.startsWith('http')
-    ? user.socialMediaLinks.discord
-    : `https://${user.socialMediaLinks.discord}`
-  : "#";
+    ? user.socialMediaLinks.discord.startsWith("http")
+      ? user.socialMediaLinks.discord
+      : `https://${user.socialMediaLinks.discord}`
+    : "#";
 
   return (
     <>
       <div className="relative h-56 bg-indigo-900 mt-10 flex gap-10 items-center lg:px-12 sm:px-6 px-4">
         <div className="relative">
           <Image
-            className="h-auto w-28 sm:w-40 sm:h-40 rounded-full"
+            className="w-40 h-40 rounded-full object-cover"
             src={userImage ?? dummyImage}
             alt={""}
             width={100}
@@ -128,10 +128,14 @@ const page = async ({ params }: PageProps) => {
         </div>
 
         <div className="flex flex-col gap-4">
-          <div className="text-white text-xl sm:text-4xl font-medium">
+          <div className="text-white text-4xl font-medium">
             {userName ?? userEmail}
           </div>
-          <FollowButton userId={userId} followers={followers} following={following} />
+          <FollowButton
+            userId={userId}
+            followers={followers}
+            following={following}
+          />
           <ul className="flex gap-6 md:gap-8">
             <li>
               <Link
@@ -247,7 +251,7 @@ const page = async ({ params }: PageProps) => {
         </div>
       </div>
 
-      <div className="sm:flex sm:gap-5 gap-3 mt-16 lg:px-12 sm:px-6 px-4 mb-96">
+      <div className="sm:flex sm:gap-5 mt-12 md:mt-16 px-4 sm:px-6 lg:px-12 mb-96">
         <div className="flex flex-col gap-14 w-auto">
           <div className="flex flex-col gap-4">
             <div className="flex gap-2 items-center">
@@ -262,21 +266,23 @@ const page = async ({ params }: PageProps) => {
           </div>
         </div>
 
-        <div className="bg-gradient-to-t from-transparent via-neutral-300 dark:via-neutral-700 to-transparent lg:mx-8 sm:mx-2 w-[1px]" />
+        <div className="bg-gradient-to-t from-transparent via-neutral-300 dark:via-neutral-700 to-transparent md:mx-8 sm:mx-2 w-[1px]" />
 
-        <div className="flex flex-col gap-10 mt-10 sm:mt-0">
-          <div className="flex flex-col gap-6">
-            <div className="flex gap-2 items-center">
-              <Rocket className="w-5 h-5 sm:w-7 sm:h-7" />
-              <div className="sm:text-4xl text-2xl font-medium">Spaces</div>
-            </div>
-            <RentReelNew 
+        <div className="flex flex-col gap-6 mt-10 sm:mt-0">
+          <div className="flex gap-2 items-center">
+            <Rocket className="w-5 h-5 sm:w-7 sm:h-7" />
+            <div className="sm:text-4xl text-2xl font-medium">Spaces</div>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <RentReelNew
               href=""
               query={{ sort: "desc", limit: 4 }}
               userId={userId}
+              className="m-2 h-64 sm:h-60 md:h-72 lg:h-56"
             />
+          </div>
 
-            {/* <Carousel className="lg:w-auto sm:w-72 md:w-[26rem] w-[410px] lg:mx-12 sm:ml-11 md:ml-10 ml-7">
+          {/* <Carousel className="lg:w-auto sm:w-72 md:w-[26rem] w-[410px] lg:mx-12 sm:ml-11 md:ml-10 ml-7">
               <CarouselContent className="-ml-1">
                 {spaces.map((item, index) => (
                   <CarouselItem key={index} className="pl-1 lg:basis-1/2">
@@ -299,7 +305,6 @@ const page = async ({ params }: PageProps) => {
               <CarouselPrevious />
               <CarouselNext />
             </Carousel> */}
-          </div>
         </div>
       </div>
     </>

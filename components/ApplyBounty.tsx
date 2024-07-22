@@ -20,13 +20,14 @@ import Edit_bounty from "./Edit_bounty";
 import axios from "axios";
 import { Bounties } from "@/payload/collections/Bounties";
 import Link from "next/link";
+import { sync } from "framer-motion";
+import { redirect } from "next/dist/server/api-utils";
 
 interface PageProps {
   bounty: any;
   index: number;
   user: User | null;
   bountyStatus: string;
-  
 }
 
 type User = {
@@ -104,56 +105,73 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
 
   //--------------------------------------update code here ---------------------------------------------------
   const [isApplied, setIsApplied] = useState<boolean>(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
   
   useEffect(() => {
     if (bounty && Array.isArray(bounty.applicants) && user) {
-      if (bounty.applicants.some((applicant: any) => applicant.userId === user.id)) {
+      if (bounty.applicants.some((applicant: any) => applicant.userId?.id === user.id)) {
         setIsApplied(true);
       }
     }
   }, [bounty, user]);
 
-  const message = async() => {
-    if (!user || !user.id) {
+  const message = async(e:any) => {
+    const currentDate = new Date();
+    const bountyDate = new Date(bounty.completionDate);
+ 
+    if (!user || !user.id) 
+      {
       toast.error("Please login to apply in bounty.");
+      setDialogOpen(false); 
       return;
     }
     if (isApplied) {
       toast.error("Already Applied")
+      setDialogOpen(false); 
       return;
     }
+    if (currentDate > bountyDate)
+    {
+      toast.error("Bounty has expired")
+      setDialogOpen(false); 
+      return;
+    }
+    
+    return
   }
 
   const [phone, setNumber] = useState('');
   const [linkedin, setLinkedInId] = useState('');
   const [approach , setapproach] = useState('');
 
-  const handleSubmit = async () => {
-  const applicantData = {
-    //userId: user.id ,
-    phone,
-    linkedin,
-    approach
-  };
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  try {
-    const response = await axios.patch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`, 
-    {
-      applicants: applicantData
-    },
-  );
-    if (response.status === 200) {
-      alert('Applied successfully!');
-      //console.log("updated");
-    } else {
-      alert('Failed to apply.');
+    const updatedApplicant = {
+      userId: user.id,
+      //status: "applied",
+      phone,
+      linkedin,
+      approach,
+    };
+    console.log("bounty id",bounty.id);
+    try {
+      await axios.patch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`,
+        {
+          applicants:  updatedApplicant, 
+        }
+      );
+      alert('Applicant updated successfully!');
+      setIsApplied(true);
+      window.location.reload();
+      console.log("user",user.id);
+    } 
+    catch (error) {
+      console.error('Error updating applicant:', error);
+      alert('Failed to update applicant.');
     }
-  } 
-  catch (error) {
-    console.error('Error updating applicant:', error);
-    alert('An error occurred. Please try again.');
-  }
-};
+  };
 
   return (
     <>
@@ -167,16 +185,10 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
         bounty={bounty}
         handleEdit={bounty} 
         user={null} 
-        bountyStatus={""}    
-        // index={0} 
-        // user={null} 
-        // bountyStatus={""} 
-        // onDelete={function (id: string): void {                      
-        //   throw new Error("Function not implemented.");              
-        // } }     
+        bountyStatus={""}       
        />
 
-      <Dialog>
+      <Dialog> 
       <DialogTrigger asChild>
       <Button
           variant="outline"
@@ -212,18 +224,18 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
       className="bg-indigo-700 text-white px-2 py-2 hover:bg-white hover:text-indigo-900 rounded"> 
       <Send size={20} />
       </button>
-
+    
+    <DialogTrigger asChild>
       <Button
-        //onClick={message}
+        onClick={message}
         variant="outline"
         className="bg-indigo-900 text-white px-2 py-1 hover:bg-indigo-800"
       > 
-       {isApplied ? "Applied"  : 
-        <DialogTrigger asChild>
-           <p> {"Apply"} </p>
-        </DialogTrigger>
-      }  
+       {isApplied ? "Applied"  : "Apply"}  
       </Button>
+      </DialogTrigger> 
+
+      <Dialog open={dialogOpen}>
       <DialogContent className="sm:max-w-[425px] text-center justify-between font-bold shadow-md">
         <DialogHeader>
           <DialogTitle>Enter details to apply</DialogTitle>
@@ -261,7 +273,6 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
           Approach for the solution : <sup className="text-red-500 font-bold">*</sup>
         </label>
         <textarea
-          
           id="approach"
           value={approach}
           onChange={(e) => setapproach(e.target.value)}
@@ -280,7 +291,7 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
             required
             className="h-4 w-4"
           />
-          <Link href={"/legal/bountytandc"} className=" hover:text-blue-500" target="_blank">
+          <Link href={"/bountytandc"} className=" hover:text-blue-500" target="_blank">
           Accept Terms and Conditions
           </Link>
         </label>
@@ -295,6 +306,7 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
       </div>
     </form>
     </DialogContent>
+    </Dialog>
   </Dialog>
 )}
     
@@ -304,16 +316,3 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
 };
 
 export default ApplyBounty;
-
-
-
-
-
-
-
-
-
-
-
-
-

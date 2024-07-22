@@ -1,19 +1,19 @@
 const page = () => {
     return (
-      <div className="p-8">
-        <div className="max-w-4xl mx-auto p-6">
-          <h1 className="text-2xl font-bold mb-4">RentPrompts Bounty Program</h1>
-          <h2 className="text-xl font-semibold mb-2">Overview:</h2>
-          <p className="pl-4 mb-4">
+      <div className="p-4 md:py-8">
+        <div className="max-w-4xl mx-auto py-6">
+          <h1 className="text-3xl font-bold mb-5">RentPrompts Bounty Program</h1>
+          <h2 className="text-2xl font-semibold mb-2">Overview:</h2>
+          <p className="pl-4 mb-6">
             The RentPrompts Bounty Program is designed to incentivize community members to contribute to the development of AI, ML, Gen AI, and Software Development projects. Both users and RentPrompts can create bounties with specific rewards. Community members are encouraged to apply for these bounties, complete the tasks, and claim their rewards. RentPrompts manages the process, ensuring fair resolution and distribution of rewards.
           </p>
-          <h1 className="text-xl font-semibold mb-2">Bounty Program Structure:</h1>
+          <h1 className="text-2xl font-semibold mb-2 mt-2">Bounty Program Structure:</h1>
 
-          <h2 className="text-xl font-semibold mb-2">1. Bounty Creation:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">1. Bounty Creation:</h2>
+          <p className="pl-8 mb-4">
             - Any registered user or RentPrompts can create a bounty.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - Bounties must include:
           </p>
           <ul className="list-disc pl-8 mb-4">
@@ -23,18 +23,18 @@ const page = () => {
             <li>Expected timeline and deadline.</li>
             <li>Reward amount and any milestones if applicable.</li>
           </ul>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - Bounties are published on the RentPrompts platform and visible to all community members.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - RentPrompts reserves the right to approve or reject any bounty for quality control.
           </p>
 
-          <h2 className="text-xl font-semibold mb-2">2. Applying for a Bounty:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">2. Applying for a Bounty:</h2>
+          <p className="pl-8 mb-4">
             - Only registered community members can apply for bounties.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - Applicants must submit:
           </p>
           <ul className="list-disc pl-8 mb-4">
@@ -42,168 +42,168 @@ const page = () => {
             <li>Any relevant experience or portfolios.</li>
             <li>An estimated timeline for completion.</li>
           </ul>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - RentPrompts or the bounty creator reviews applications and selects a suitable candidate based on merit and feasibility.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - Selected candidates are notified through the RentPrompts platform.
           </p>
 
-          <h2 className="text-xl font-semibold mb-2">3. Bounty Fulfillment:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">3. Bounty Fulfillment:</h2>
+          <p className="pl-8 mb-4">
             - The selected candidate is responsible for completing the task as per the provided specifications and within the agreed timeline.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - Regular progress updates should be submitted to the bounty creator or RentPrompts for transparency.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - Communication tools within the RentPrompts platform must be used for all bounty-related correspondence.
           </p>
 
-          <h2 className="text-xl font-semibold mb-2">4. Delivery and Acceptance:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">4. Delivery and Acceptance:</h2>
+          <p className="pl-8 mb-4">
             - Once the task is completed, the deliverables are submitted through the RentPrompts platform for review.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - The bounty creator or RentPrompts reviews the submission against the initial criteria within a specified period (e.g., 7 days).
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - If the deliverables meet the requirements, acceptance is confirmed. If not, feedback is provided and revisions may be required.
           </p>
 
-          <h2 className="text-xl font-semibold mb-2">5. Rewards and Payouts:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">5. Rewards and Payouts:</h2>
+          <p className="pl-8 mb-4">
             - Upon acceptance of the deliverables, RentPrompts releases the reward to the bounty hunter.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - Payments are processed through the RentPrompts payment system within a scheduled timeframe (e.g., within 7 days of acceptance).
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-6">
             - If the bounty has milestones, partial payments may be released upon completion of each milestone, as defined in the bounty.
           </p>
 
-          <h1 className="text-xl font-semibold mb-2">Terms and Conditions:</h1>
+          <h1 className="text-2xl font-semibold mb-2">Terms and Conditions:</h1>
 
-          <h2 className="text-xl font-semibold mb-2">1. General Terms:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">1. General Terms:</h2>
+          <p className="pl-8 mb-4">
             - The RentPrompts Bounty Program is open to registered community members only.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - Users must provide accurate information during registration and maintain an active profile.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - RentPrompts reserves the right to modify the bounty program terms and conditions at any time, with notice provided to the community.
           </p>
 
-          <h2 className="text-xl font-semibold mb-2">2. Bounty Creation:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">2. Bounty Creation:</h2>
+          <p className="pl-8 mb-4">
             - Bounties must be clearly described with specific, measurable, achievable, relevant, and time-bound (SMART) criteria.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - RentPrompts holds the reward amount in escrow until the bounty is resolved to ensure fairness and security.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - Bounties must not contain any offensive, illegal, or harmful content.
           </p>
 
-          <h2 className="text-xl font-semibold mb-2">3. Application Process:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">3. Application Process:</h2>
+          <p className="pl-8 mb-4">
             - Applicants must submit a proposal through the RentPrompts platform.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - Proposals must be original, detailed, and demonstrate a clear understanding of the task.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - RentPrompts or the bounty creator will select the candidate based on qualifications, approach, and feasibility.
           </p>
 
-          <h2 className="text-xl font-semibold mb-2">4. Conflict Resolution:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">4. Conflict Resolution:</h2>
+          <p className="pl-8 mb-4">
             - In the event of a dispute, RentPrompts will act as the unbiased mediator and resolver.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - Both parties must provide evidence and documentation to support their claims.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - RentPrompts’ decision will be final and binding to ensure timely and fair resolution.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - RentPrompts encourages amicable resolution between parties before escalating to mediation.
           </p>
 
-          <h2 className="text-xl font-semibold mb-2">5. Submission and Review:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">5. Submission and Review:</h2>
+          <p className="pl-8 mb-4">
             - Deliverables must be submitted on or before the specified deadline.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - RentPrompts or the bounty creator will review the submission within a set period (e.g., 7 days).
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - If revisions are required, the bounty hunter must address them within the specified timeframe. Multiple rounds of revisions may be managed to ensure quality.
           </p>
 
-          <h2 className="text-xl font-semibold mb-2">6. Rewards and Payments:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">6. Rewards and Payments:</h2>
+          <p className="pl-8 mb-4">
             - Rewards are released only after the deliverables are accepted by the bounty creator or RentPrompts.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - Payments are processed through the RentPrompts platform and paid out within a specified period (e.g., 7 days after acceptance).
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - RentPrompts holds the right to withhold payments if terms and conditions are breached or if there is evidence of fraudulent activity.
           </p>
 
-          <h2 className="text-xl font-semibold mb-2">7. Termination and Suspension:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">7. Termination and Suspension:</h2>
+          <p className="pl-8 mb-4">
             - RentPrompts reserves the right to terminate or suspend user accounts for breach of terms and conditions, including but not limited to inappropriate behavior, failure to deliver, or fraudulent activities.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-6">
             - Users may terminate their participation in the bounty program by providing written notice to RentPrompts. Outstanding tasks should be completed or transferred.
           </p>
 
-          <h1 className="text-xl font-semibold mb-2">Additional Policies:</h1>
+          <h1 className="text-2xl font-semibold mb-2">Additional Policies:</h1>
 
-          <h2 className="text-xl font-semibold mb-2">1. Communication:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">1. Communication:</h2>
+          <p className="pl-8 mb-4">
             - All communication regarding bounties must be conducted through the RentPrompts platform to ensure transparency and accountability.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - Users are expected to maintain professionalism, courtesy, and respect in their interactions. Harassment, abuse, or discriminatory behavior will not be tolerated.
           </p>
 
-          <h2 className="text-xl font-semibold mb-2">2. Confidentiality:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">2. Confidentiality:</h2>
+          <p className="pl-8 mb-4">
             - Users must respect the confidentiality of the information shared during the bounty process.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - Any breach of confidentiality may result in termination from the program and forfeiture of rewards. Confidential information includes, but is not limited to, proprietary information, secrets, and personal data.
           </p>
 
-          <h2 className="text-xl font-semibold mb-2">3. Intellectual Property:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">3. Intellectual Property:</h2>
+          <p className="pl-8 mb-4">
             - By participating in the bounty program, users agree to transfer any intellectual property created for the bounty to the bounty creator or RentPrompts as applicable.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - Proper attribution will be given to the creators where necessary. Licensing terms must be clearly stated if applicable.
           </p>
 
-          <h2 className="text-xl font-semibold mb-2">4. Liability:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">4. Liability:</h2>
+          <p className="pl-8 mb-4">
             - RentPrompts is not liable for any loss or damage arising from participation in the bounty program.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-4">
             - Users participate at their own risk and are responsible for ensuring their compliance with local laws and regulations.
           </p>
 
-          <h2 className="text-xl font-semibold mb-2">5. Feedback and Reviews:</h2>
-          <p className="pl-4 mb-4">
+          <h2 className="text-xl font-semibold mb-2 pl-4">5. Feedback and Reviews:</h2>
+          <p className="pl-8 mb-4">
             - Both bounty creators and hunters are encouraged to provide feedback and reviews post-completion to help maintain the quality and integrity of the program.
           </p>
-          <p className="pl-4 mb-4">
+          <p className="pl-8 mb-6">
             - Constructive feedback mechanism will help improve the bounty process and user satisfaction.
           </p>
 
-          <h2 className="text-xl font-semibold mb-2">Final Notes:</h2>
+          <h2 className="text-2xl font-semibold mb-2">Final Notes:</h2>
           <p className="pl-4 mb-4">
             - Participation in the RentPrompts Bounty Program is a privilege and not a right.
           </p>
