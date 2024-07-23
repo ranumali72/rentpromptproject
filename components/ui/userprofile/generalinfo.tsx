@@ -42,28 +42,31 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
   });
 
   const onSubmit: SubmitHandler<FormData> = async (formData) => {
-    console.log('Form Data:>>>>>>>>>>>>>>>', formData);
+    console.log("Form Data:>>>>>>>>>>>>>>>", formData);
     try {
-      const req = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`, {
-        method: "PATCH",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          generalInformation: {
-            age: formData.age,
-            education: formData.education,
-            gender: formData.gender,
-            skills: formData.skills,
-            workExperience: formData.workExperience,
-            profession: formData.profession,
+      const req = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
           },
-        }),
-      });
+          body: JSON.stringify({
+            generalInformation: {
+              age: formData.age,
+              education: formData.education,
+              gender: formData.gender,
+              skills: formData.skills,
+              workExperience: formData.workExperience,
+              profession: formData.profession,
+            },
+          }),
+        }
+      );
       const data = await req.json();
       console.log("data>>>>>>>>>>>>>>>>>", data);
-      
+
       toast.success("User Updated Successfully");
     } catch (err) {
       console.log(err);
@@ -111,7 +114,7 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
           {/* Cards */}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 ">
-            <div className="flex justify-between rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
+          <div className="flex justify-between rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
               <div className="flex flex-col items-start justify-center w-full">
                 <label className="text-sm text-navy-700 dark:text-white font-semibold">
                   Age
@@ -119,7 +122,9 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
                 <input
                   className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
                   placeholder="Age"
-                  type="text"
+                  type="number"
+                  min="1"
+                  max="100"
                   readOnly={!isEdit}
                   {...register("age")}
                 />
@@ -132,7 +137,7 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
                   Education
                 </label>
                 <input
-                  className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
+                  className="bg-transparent w-full placeholder:text-base placeholder:font-medium outline-none"
                   placeholder="Education"
                   type="text"
                   readOnly={!isEdit}
@@ -143,16 +148,18 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
 
             <div className="flex justify-between rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
               <div className="flex flex-col items-start justify-center w-full">
-                <label className="text-sm text-navy-700 dark:text-white font-semibold">
+                <label className="text-sm text-navy-700 dark:text-white font-semibold pl-1">
                   Gender
                 </label>
-                <input
+                <select
                   className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
-                  placeholder="Gender"
-                  type="text"
-                  readOnly={!isEdit}
                   {...register("gender")}
-                />
+                  disabled={!isEdit}
+                >
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
               </div>
             </div>
 
@@ -207,10 +214,6 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
   );
 };
 export default GeneralInfo;
-
-
-
-
 
 // const calculateAge = (birthdate: string): number | string => {
 //   const today = new Date();

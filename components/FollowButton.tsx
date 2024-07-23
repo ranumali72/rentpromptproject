@@ -78,17 +78,17 @@ const FollowButton: React.FC<FollowButtonProps> = ({ userId, followers, followin
 
   return (
     <>
-      <div className="flex gap-4 sm:gap-10 items-center">
+      <div className="flex gap-3 sm:gap-10 items-center">
         <button
           onClick={handleFollow}
-          className="w-max bg-muted-foreground cursor-pointer px-2 py-px sm:px-4 sm:py-1 rounded-lg text-muted sm:text-lg text-base sm:font-medium font-normal"
+          className="w-max bg-muted-foreground cursor-pointer px-1 py-px sm:px-4 sm:py-1 rounded-lg text-muted sm:text-lg text-base sm:font-medium font-normal"
         >
           {isFollowing ? "Unfollow" : "Follow"}
         </button>
-        <div className="flex gap-2">
-          <div className="text-muted-foreground">{followersCount} followers</div>
+        <div className="flex gap-1">
+          <div className="text-muted-foreground">{followersCount} Followers</div>
           <div className="text-muted-foreground"> . </div>
-          <div className="text-muted-foreground">{followingCount} following</div>
+          <div className="text-muted-foreground">{followingCount} Following</div>
         </div>
       </div>
     </>
