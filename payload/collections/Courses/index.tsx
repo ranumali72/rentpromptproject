@@ -12,11 +12,11 @@ export const anyone: Access = () => true;
 
 const Courses: CollectionConfig = {
   slug: "courses",
-  // admin: {
-  //   useAsTitle: "title",
-  //   group:"Community",
-  //   defaultColumns: ["title", "status"],
-  // },
+  admin: {
+    useAsTitle: "title",
+    group:"Community",
+    defaultColumns: ["title", "status"],
+  },
  auth:false,  //either make custom endpoints or use payload fetch method 
 
   access: {
@@ -24,6 +24,16 @@ const Courses: CollectionConfig = {
     create: admins, 
     update: admins, 
     delete: admins, 
+  },
+  upload :
+  {
+    disableLocalStorage : true,
+    staticURL : '/courses' ,
+    staticDir : 'courses',
+    mimeTypes : [
+      'application/pdf',
+      'application/*'
+    ],
   },
   fields: [
     {

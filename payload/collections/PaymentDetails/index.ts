@@ -14,6 +14,7 @@ export const PaymentDetails: CollectionConfig = {
   admin: {
     useAsTitle: "Your Orders",
     description: "A summary of all your orders on RentPrompts.",
+    group:"Admin",
     hidden: ({ user }) => user.role !== 'admin',
   },
   access: {

@@ -67,6 +67,7 @@ export const ProductFiles: CollectionConfig = {
   slug: 'product_files',
   admin: {
     hidden: ({ user }) => user.role !== 'admin',
+    group:"Admin",
   },
   hooks: {
     beforeChange: [addUser],

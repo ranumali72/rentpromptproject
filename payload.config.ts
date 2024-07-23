@@ -39,13 +39,13 @@ import ForceProvider from "./payload/provider/ForceProvider";
 
 //import  Nav  from "./payload/components/Nav";
 
-
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
-// dotenv.config({
-//   path: path.resolve(__dirname, "../.env"),
-// });
-// console.log("config in payload config", dotenv.config());
+dotenv.config({
+  path: path.resolve(__dirname, "../.env"),
+});
+console.log("config in payload config", dotenv.config());
+
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || "",
 
@@ -100,7 +100,8 @@ export default buildConfig({
   ],
   admin: {
     user: "users",
-    css: path.resolve(__dirname, "./payload/style.css"),
+     css: path.resolve(__dirname, "./payload/style.css"),
+    //css: path.resolve(__dirname, "./payload/theme.css"),
     bundler: webpackBundler(),
     meta: {
       titleSuffix: "- RentPrompts",

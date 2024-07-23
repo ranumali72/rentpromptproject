@@ -41,6 +41,7 @@ export const Media: CollectionConfig = {
   },
   admin: {
     hidden: ({ user }) => user.role !== 'admin',
+    group:"Admin",
   },
   upload: {
     disableLocalStorage: true,
