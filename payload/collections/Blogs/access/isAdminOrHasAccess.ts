@@ -2,6 +2,7 @@
 
 import { Access, PayloadRequest } from 'payload/types';
 import { User } from '../../../../server/payload-types'
+import payload from 'payload';
 
 const isAdminOrHasAccess: any = async({ req }: { req: PayloadRequest }) => {
   const user = req.user as User | undefined;
@@ -22,9 +23,19 @@ const isAdminOrHasAccess: any = async({ req }: { req: PayloadRequest }) => {
   if(isDashboard){
     if (isAdmin) {return true}
     else {
+      const userBlogs = await payload.find({
+        collection: 'blogs',
+        where: {
+          user: {
+            equals: user.id,
+          },
+        },
+        limit: 0, // Setting limit to 0 will fetch all documents
+      });
+
       return {
-        status: {
-          equals: 'approved',
+        id: {
+          in: userBlogs.docs.map((blog: any) => blog.id),
         },
       };
     }

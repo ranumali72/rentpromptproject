@@ -498,9 +498,11 @@ export interface Course {
   description: string;
   cost: number;
   level?: ('beginner' | 'intermediate' | 'advance') | null;
+  status?: ('pending' | 'approved' | 'denied') | null;
   attachment?: (string | ProductFile)[] | null;
   time?: string | null;
   pdf: string | Media;
+  user: string | User;
   createBy?: string | null;
   updatedBy?: string | null;
   updatedAt: string;

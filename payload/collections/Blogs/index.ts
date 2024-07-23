@@ -27,12 +27,11 @@ export const Blogs: CollectionConfig = {
       },
     },
   },
- auth:false,  //either make custom endpoints or use payload fetch method 
 
   access: {
     read: isAdminOrHasAccess,
-    create: admins, 
-    update: admins, 
+    create: adminsOrLoggedIn, 
+    update: adminsOrLoggedIn, 
     delete: admins, 
   },
 
@@ -125,7 +124,7 @@ export const Blogs: CollectionConfig = {
       name: "user",
       type: "relationship",
       relationTo: "users",
-      required: true
+      required: true,
     },
     {
       name: "tags",
@@ -160,10 +159,12 @@ export const Blogs: CollectionConfig = {
       editor: slateEditor({
       })
     },
+    {
+      name:"publishDate",
+      label: "Publish Date",
+      type: "date"
+    },
    ],
   timestamps: true,
 };
 
-function checkRole(arg0: string[], user: any): boolean | Promise<boolean> {
-  throw new Error("Function not implemented.");
-}

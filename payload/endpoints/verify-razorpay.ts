@@ -12,7 +12,7 @@ export const verifyRazorPay: PayloadHandler = async (
     try {
         // console.log("inside verify razorpay")
         const { user, body, payload } = req;
-        payload.logger.info(`request payment and order :: ${body.razorpayPaymentId}|${body.razorpayOrderId}|${body.orderCreationId}`)
+        // payload.logger.info(`request payment and order :: ${body.razorpayPaymentId}|${body.razorpayOrderId}|${body.orderCreationId}`)
 
         const shasum = crypto.createHmac("sha256", 'rzp_test_1RMP8s6Ky24n7i');
         
@@ -30,7 +30,7 @@ export const verifyRazorPay: PayloadHandler = async (
             // console.log(JSON.stringify(req.body, null, 4));
             // verify status
             const verifyRes = await checkStatusRazorPayIntent(body.razorpayPaymentId)
-            console.log('Response verify ::', verifyRes)
+            // console.log('Response verify ::', verifyRes)
             if (verifyRes.status === 'captured') {
                 const order:any = await payload.update({
                     collection: "orders",

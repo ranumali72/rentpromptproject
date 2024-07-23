@@ -7,8 +7,9 @@ import type { Access } from "payload/types";
 import { admins } from "../../access/admins";
 import { User } from '../../../server/payload-types'
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
+import readAccess from "./access/readAccess";
 
-export const anyone: Access = () => true;
+
 
 const Courses: CollectionConfig = {
   slug: "courses",
@@ -17,12 +18,11 @@ const Courses: CollectionConfig = {
   //   group:"Community",
   //   defaultColumns: ["title", "status"],
   // },
- auth:false,  //either make custom endpoints or use payload fetch method 
 
   access: {
-    read: () => true,
-    create: admins, 
-    update: admins, 
+    read: readAccess,
+    create: adminsOrLoggedIn, 
+    update: adminsOrLoggedIn, 
     delete: admins, 
   },
   fields: [
@@ -49,11 +49,6 @@ const Courses: CollectionConfig = {
       label: "Level of your course",
       type: "select",
       defaultValue: "beginner",
-    access: {
-      create: admins,
-      read: () => true,
-      update: admins,
-    },
       options: [
         {
           label: "Beginner",
@@ -66,6 +61,31 @@ const Courses: CollectionConfig = {
         {
           label: "Advance",
           value: "advance",
+        },
+      ],
+    },
+    {
+      name: "status",
+      label: "Course Status",
+      type: "select",
+      defaultValue: "pending",
+    access: {
+      create: admins,
+      read: () => true,
+      update: admins,
+    },
+      options: [
+        {
+          label: "Pending verification",
+          value: "pending",
+        },
+        {
+          label: "Approved",
+          value: "approved",
+        },
+        {
+          label: "Denied",
+          value: "denied",
         },
       ],
     },
@@ -83,56 +103,24 @@ const Courses: CollectionConfig = {
       type: "text",
       required: false,
     },
-    // {
-    //   name: "images",
-    //   type: "array",
-    //   label: "Related images",
-    //   minRows: 1,
-    //   maxRows: 4,
-    //   required: false,
-    //   labels: {
-    //     singular: "Image",
-    //     plural: "Images",
-    //   },
-    //   fields: [
-    //     {
-    //       name: "image",
-    //       type: "upload",
-    //       relationTo: "media",
-    //       required: true,
-    //     },
-    //   ],
-    // },
-    // {
-    //   name: "user",
-    //   type: "relationship",
-    //   relationTo: "users",
-    //   required: true
-    // },
-    // {
-    //   name: "tags",
-    //   label: "Tags",
-    //   type: "select",
-    //   hasMany: true,
-    //   options: BLOG_TAGS.map(({ label, value }) => ({ label, value })),
-    //   required: true,
-    // },
- //   slugField(),
- {
-    name: 'pdf',
-    label: 'Upload Course File (pdf format)',
-    type: 'upload', // Use the 'upload' field type to handle file uploads
-    relationTo: 'media', // You need a media collection to handle file uploads
-    required: true,
-    admin: {
-      description: 'Upload a PDF file',
+    
+  {
+      name: 'pdf',
+      label: 'Upload Course File (pdf format)',
+      type: 'upload', // Use the 'upload' field type to handle file uploads
+      relationTo: 'product_files', // You need a media collection to handle file uploads
+      required: true,
+      admin: {
+        description: 'Upload a PDF file',
+      },
+
     },
-    // validate: (upload) => {
-    //   if (upload && upload.mimeType !== 'application/pdf') {
-    //     throw new Error('Please upload a valid PDF file');
-    //   }
-    // },
-  },
+    {
+      name: "user",
+      type: "relationship",
+      relationTo: "users",
+      required: true,
+    },
     {
       name: "createBy",
       label: "Created By",
@@ -155,8 +143,5 @@ const Courses: CollectionConfig = {
   timestamps: true,
 };
 
-function checkRole(arg0: string[], user: any): boolean | Promise<boolean> {
-  throw new Error("Function not implemented.");
-}
 
 export default Courses;
