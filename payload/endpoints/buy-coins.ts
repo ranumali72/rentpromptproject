@@ -82,7 +82,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
         case 'RAZORPAY':
             const response = await createRazorPayIntent(total, currency, order.id)
             // update order with order id from razor pay
-            payload.logger.info(`razorpay order :: ${JSON.stringify(response)}`);
+            // payload.logger.info(`razorpay order :: ${JSON.stringify(response)}`);
             await payload.update({
                 collection: "orders",
                 id: order.id,
