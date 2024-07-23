@@ -4,6 +4,7 @@ import { listing } from "../../fields/list";
 import { textGroqSettings } from "../../fields/settings/textGroqSettings";
 import { textReplicateSettings } from "../../fields/settings/textReplicateSettings";
 import { imageReplicateSettings } from "../../fields/settings/imageReplicateSettings";
+import { rappsLikes } from "../../endpoints/rappsLikes";
 
 export const Rapps: CollectionConfig = {
   slug: "rapps",
@@ -28,6 +29,13 @@ export const Rapps: CollectionConfig = {
     update: () => true,
     delete: () => true,
   },
+  endpoints: [
+    {
+      path: "/rappsLikes/:rentproductId",
+      method: "get",
+      handler: rappsLikes,
+    },
+  ],
   fields: [
     ...listing,
     modelType,
@@ -86,10 +94,28 @@ export const Rapps: CollectionConfig = {
       },
     },
     {
-      name: "users",
-      type: "relationship",
-      relationTo: "users",
-      required: true
+      name: 'user',
+      type: 'relationship',
+      relationTo: 'users',
+      required: true,
+      hasMany: false,
+      admin: {
+        condition: () => false,
+      },
+    },
+    {
+      name: 'likes',
+      type: 'array',
+      admin: {
+        hidden: true,
+      },
+      fields: [
+        {
+          name: 'user',
+          type: 'relationship',
+          relationTo: 'users',
+        },
+      ],
     },
     // textGroqSettings,
     textReplicateSettings,

@@ -285,6 +285,9 @@ import { secureProductData } from './endpoints/secureProductData'
       {
         name: 'likes',
         type: 'array',
+        admin: {
+          hidden: true,
+        },
         fields: [
           {
             name: 'user',

@@ -11,6 +11,10 @@ import { Rapp } from "@/server/payload-types";
 import RentProduct from "../RentProducts";
 import coinImage from '../../public/img/coin-png.png';
 import Container from "./container";
+import { Heart } from "lucide-react";
+import { User } from "payload/dist/auth";
+import { toast } from "sonner";
+import { CreateSessionOutputFilterSensitiveLog } from "@aws-sdk/client-s3";
 
 
 interface RentListingProps {
@@ -23,6 +27,33 @@ interface RentListingProps {
 const RentListing = ({ rentproduct, index, className, component }: RentListingProps) => {
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isSuccess, setIsSuccess] = useState<boolean>(false)
+  const [loading, setLoading] = useState<boolean>(true);
+  const [user, setUser] = useState<User>();
+  const [likes, setLikes] = useState(rentproduct?.likes?.length ?? 0);
+  const [isLike, setIsLike] = useState(false);
+
+  useEffect(() => {
+    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data) {
+          setLoading(false);
+        } else {
+          console.log(data);
+          setUser(data?.user);
+        }
+      });
+  }, []);
+
+  useEffect(() => {
+    if (rentproduct?.likes && user?.id) {
+      setIsLike(rentproduct.likes.some((like: any) => like?.user?.id === user.id));
+    }
+
+    if (rentproduct?.likes) {
+      setLikes(rentproduct.likes.length);
+    }
+  }, [rentproduct, user]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -53,6 +84,39 @@ const RentListing = ({ rentproduct, index, className, component }: RentListingPr
   if (!rentproduct || !isVisible) return <ProductPlaceholder />;
 
   const toggleDescription = () => setIsDescriptionExpanded(!isDescriptionExpanded);
+
+  
+
+  const handleLikeClick = async (rentproductId: string) => {
+    
+    if (!user?.id) {
+      toast.error('You are not logged in.')
+      return;
+    }
+
+    const result = await fetch(
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${rentproductId}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+        },
+        credentials: "include",
+      }
+    );
+
+    if (!result.ok) {
+      console.log("Server error. Are you online?");
+      return;
+    }
+
+    const body = await result.json();
+    setLikes(body.likeCount);
+    setIsLike(body.isLikeUpdated);
+    console.log(body.likeCount)
+    console.log(body.isLikeUpdated)
+  };
 
   
 
@@ -113,8 +177,23 @@ const RentListing = ({ rentproduct, index, className, component }: RentListingPr
       </div>
     </div>
     <div className=" md:w-1/2 flex-grow">
+    <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
       <DrawerTitle className="text-xl mb-1">{rentproduct.name}</DrawerTitle>
-      <DrawerTitle className="mb-1">@username</DrawerTitle>
+      <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
+                  <Heart
+                    className={`cursor-pointer ${
+                      isLike ? "text-red-500 fill-red-500" : ""
+                    }`}
+                    onClick={(e) => {
+                      // e.preventDefault();
+                      // e.stopPropagation();
+                      handleLikeClick(rentproduct.id);
+                    }}
+                  />
+                  <p className="font-bold">{likes}</p>
+                </div>
+                </div>
+      <DrawerTitle className="mb-1">{rentproduct?.name}</DrawerTitle>
       <DrawerDescription className="mb-1">
         {isDescriptionExpanded ? rentproduct.description : `${rentproduct.description?.substring(0, 100)}...`}
         <span className="text-indigo-500 cursor-pointer" onClick={toggleDescription}>

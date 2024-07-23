@@ -280,7 +280,13 @@ export interface Rapp {
   systemprompt?: string | null;
   prompt: string;
   negativeprompt?: string | null;
-  users: string | User;
+  user?: (string | null) | User;
+  likes?:
+    | {
+        user?: (string | null) | User;
+        id?: string | null;
+      }[]
+    | null;
   textreplicatesettings?: {
     temperature?: number | null;
     mintokens?: number | null;

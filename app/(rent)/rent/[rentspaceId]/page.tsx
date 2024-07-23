@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Star, Info, History } from "lucide-react";
+import { Star, Info, History, Heart } from "lucide-react";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
 import RentForm from "../../../../components/rent/RentForm";
@@ -45,6 +45,8 @@ const Page = async ({ params }: PageProps) => {
   const modelName =
     typeof rapp.model !== "string" ? rapp.model?.name : "Unknown ID";
 
+    const likes = (rapp.likes as string[]).length;
+
   return (
     <Container>
       <div className="flex flex-col md:flex-row justify-center gap-10 text-white py-6 px-4">
@@ -55,10 +57,16 @@ const Page = async ({ params }: PageProps) => {
             height="500"
             src={validUrls[0]}
             alt="App Icon"
-            className="h-60 object-cover rounded mr-3 mb-3 w-full"
+            className="h-60 lg:h-96 object-cover rounded mr-3 mb-3 w-full"
           />
           <div>
+            <div className="flex justify-between items-center">
             <h1 className="text-3xl font-bold">{rapp.name}</h1>
+            <div className="flex items-center gap-2 rounded-xl bg-white/30 px-2 py-1 w-fit">
+                    <Heart className="fill-red-600 h-6 w-6" />
+                    <p className="text-base md:text-xl font-bold">{likes}</p>
+                  </div>
+            </div>
             <p className="text-zinc-400 mb-4">{rapp.description}</p>
           </div>
         </div>
@@ -79,16 +87,9 @@ const Page = async ({ params }: PageProps) => {
             className="w-10 h-10 rounded-full mr-2"
           />
           <span className="bg-white text-indigo-600 px-2 py-1 rounded">
-            @{rapp?.user?.user_name}
+            @{rapp?.user_name}
           </span>
-          <div className="flex flex-row items-center">
-            <p className="ml-4 flex items-center">5.0</p>
-            <Star className="w-4 ml-1 fill-white" />
-          </div>
-          <span className="ml-4 text-zinc-400">1 rating</span>
         </div>
-        <p className="text-zinc-400 mb-4">1 hour ago</p>
-        <p className="mb-4">Click an example to load it into the app</p>
         <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4 no-scrollbar">
           {validUrls.map((url, i) => (
             <div key={i}>
@@ -102,28 +103,11 @@ const Page = async ({ params }: PageProps) => {
             </div>
           ))}
         </div>
-        <div className="bg-indigo-600 p-4 rounded-lg">
-          <h2 className="text-xl mb-2">Related prompt</h2>
-          <div className="flex items-center">
-            <Image
-              width="500"
-              height="500"
-              src="/img/prompt6.png"
-              alt="Related Prompt Image"
-              className="w-32 h-20 object-cover rounded mr-3"
-            />
-            <div>
-              <h3 className="text-lg">Artists Fashion Collages</h3>
-              <p className="text-zinc-400">{modelName}</p>
-              <p className="text-zinc-400">{rapp.price}</p>
-            </div>
-          </div>
-        </div>
       </div>
       <div>
         <div className="bg-indigo-800 border-2 border-indigo-600 text-white px-4 py-4 rounded-lg shadow-lg w-full md:w-96 lg:w-[500px] md:max-w-md lg:max-w-none mx-auto">
           <div className="flex justify-between items-center mb-2">
-            <h2 className="text-xl font-bold">Try this Prompt</h2>
+            <h2 className="text-xl font-bold">Try this Rapp</h2>
             {/* <div className="flex space-x-2">
               <History className="text-white" />
               <Info className="text-white" />
