@@ -69,12 +69,10 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
     const body = await result.json();
     setIsLike(body.isLikeUpdated);
     setLikesCount(body.likes);
-
-    console.log("API Response>>>>>>>>>>>", body);
   };
 
   return (
-    <div className="absolute top-[116px] -right-0 backdrop-blur-3xl bg-white/30 flex items-center gap-2 px-2 py-1 rounded-xl flex ">
+    <div className="absolute top-24 sm:top-[116px] -right-0 backdrop-blur-3xl bg-white/30 flex items-center gap-2 px-2 py-1 rounded-xl flex ">
       <div className="flex gap-1">
         <Heart
           className={`text-red-600 cursor-pointer ${
