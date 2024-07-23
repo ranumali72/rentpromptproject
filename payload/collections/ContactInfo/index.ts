@@ -8,6 +8,7 @@ export const ContactInfo: CollectionConfig = {
   admin: {
     useAsTitle: "email",
     defaultColumns: ["userName", "email"],
+    group:"Admin",
     hidden: ({ user }) => user.role !== 'admin',
   },
 

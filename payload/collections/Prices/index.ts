@@ -12,6 +12,7 @@ export const Prices: CollectionConfig = {
   admin: {
     useAsTitle: "packageName",
     defaultColumns: ['packageName'],
+    group:"Admin",
     hidden: ({ user }) => user.role!== "admin",
   },
   access: {

@@ -13,6 +13,7 @@ export const Models: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "type", "description"],
+    group:"Admin",
     livePreview: {
       url: ({ data, documentInfo }) => {
         return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/livepreview/${documentInfo.slug}?id=${data.id}`;

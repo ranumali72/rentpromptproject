@@ -82,6 +82,7 @@ export const Users: CollectionConfig = {
   slug: "users",
   admin:{
     hidden: ({ user }) => user.role !== 'admin',
+    group:"Admin",
   },
   auth:true,
   // auth: {

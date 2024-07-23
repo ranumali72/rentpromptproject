@@ -13,17 +13,27 @@ import readAccess from "./access/readAccess";
 
 const Courses: CollectionConfig = {
   slug: "courses",
-  // admin: {
-  //   useAsTitle: "title",
-  //   group:"Community",
-  //   defaultColumns: ["title", "status"],
-  // },
+  admin: {
+    useAsTitle: "title",
+    group:"Community",
+    defaultColumns: ["title", "status"],
+  },
 
   access: {
     read: readAccess,
     create: adminsOrLoggedIn, 
     update: adminsOrLoggedIn, 
     delete: admins, 
+  },
+  upload :
+  {
+    disableLocalStorage : true,
+    staticURL : '/courses' ,
+    staticDir : 'courses',
+    mimeTypes : [
+      'application/pdf',
+      'application/*'
+    ],
   },
   fields: [
     {
