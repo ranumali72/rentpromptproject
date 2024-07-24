@@ -119,7 +119,6 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
   const message = async(e:any) => {
     const currentDate = new Date();
     const bountyDate = new Date(bounty.completionDate);
- 
     if (!user || !user.id) 
       {
       toast.error("Please login to apply in bounty.");
@@ -137,7 +136,10 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
       setDialogOpen(false); 
       return;
     }
-    
+    else
+    {
+    setDialogOpen(true);
+    }
     return
   }
 
@@ -163,14 +165,14 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
           applicants:  updatedApplicant, 
         }
       );
-      alert('Applicant updated successfully!');
+      alert('Applied successfully!');
       setIsApplied(true);
       window.location.reload();
       console.log("user",user.id);
     } 
     catch (error) {
-      console.error('Error updating applicant:', error);
-      alert('Failed to update applicant.');
+      console.error('Error in applying:', error);
+      alert('Failed to apply.');
     }
   };
 
@@ -216,7 +218,7 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
     </div>
 
       ) : (
-    <Dialog>
+    <Dialog open={dialogOpen}>
     <DialogTrigger asChild>
       <Button
         onClick={message}
@@ -225,9 +227,9 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
       > 
        {isApplied ? "Applied"  : "Apply"}  
       </Button>
-      </DialogTrigger> 
+      </DialogTrigger>  
 
-      <Dialog open={dialogOpen}>
+      {/* <Dialog open={dialogOpen}> */}
       <DialogContent className="sm:max-w-[425px] text-center justify-between font-bold shadow-md">
         <DialogHeader>
           <DialogTitle>Enter details to apply</DialogTitle>
@@ -299,7 +301,6 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
     </form>
     </DialogContent>
     </Dialog>
-  </Dialog>
 )}
 
 </div>
