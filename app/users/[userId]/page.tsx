@@ -127,7 +127,7 @@ const page = async ({ params }: PageProps) => {
           <LikeAndThumbButton userPortfolio={user} likes={likes} />
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3 sm:gap-4">
           <div className="text-white text-4xl font-medium">
             {userName ?? userEmail}
           </div>
@@ -136,7 +136,7 @@ const page = async ({ params }: PageProps) => {
             followers={followers}
             following={following}
           />
-          <ul className="flex gap-6 md:gap-8">
+          <ul className="flex gap-4 sm:gap-6 md:gap-8">
             <li>
               <Link
                 href={facebookLink}
