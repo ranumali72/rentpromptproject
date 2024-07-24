@@ -9,6 +9,7 @@ import Name from "../Name";
 import Price from "../Price";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
+import coinImage from "../../public/img/coin-png.png";
 
 interface Rapp {
   id: string;
@@ -49,8 +50,13 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
           <Images />
           <Name name={children.name} />
           <Description description={children.description} />
-          <div className="price">
-            <Price price={children.price} />
+          <div className="flex items-center mb-4">
+            <Price price={children.price} />&nbsp;
+            <img
+              src={coinImage.src}
+              alt="Coin"
+              style={{ width: "20px", height: "20px" }}
+            />
           </div>
         </div>
         <div className="flex items-center mb-4">
@@ -67,10 +73,7 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
               const formData = new FormData(e.target);
               const formObject = Object.fromEntries(formData.entries());
               try {
-                const res = await axios.post(
-                  `/api/run/${id}`,
-                  formObject
-                );
+                const res = await axios.post(`/api/run/${id}`, formObject);
                 setOutput(res.data);
               } catch (e: any) {
                 console.log(e);

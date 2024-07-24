@@ -4,7 +4,8 @@ import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
 import RentForm from "../../../../components/rent/RentForm";
 import Container from "@/components/ui/container";
-
+import Price from "@/components/Price";
+import coinImage from '../../../../public/img/coin-png.png'
 interface PageProps {
   params: {
     rentspaceId: string;
@@ -70,6 +71,14 @@ const Page = async ({ params }: PageProps) => {
             <p className="text-zinc-400 mb-4">{rapp.description}</p>
           </div>
         </div>
+        <div className="flex items-center mb-4">
+            <Price price={rapp.price} />&nbsp;
+            <img
+              src={coinImage.src}
+              alt="Coin"
+              style={{ width: "20px", height: "20px" }}
+            />
+          </div>
         <div className="flex flex-row gap-2">
           <h1 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
             {rapp.modelType}
