@@ -14,7 +14,7 @@
 --nav-width: 275px;
 
   /* Color Shades */
---color-base-0: #ffffff;
+  --color-base-0: #ffffff;
 --color-base-50: #eef1f8;
 --color-base-100: #dce4f1;
 --color-base-150: #cbd6e9;
@@ -28,13 +28,15 @@
 --color-base-550: #1851b3;
 --color-base-600: #03307c;
 --color-base-650: #032c72;
---color-base-700:#7592c5;
-/* --color-base-700: #032867; */
+/* 
+--color-base-700: #032867;
+--color-base-750: #02245d; */
 
---color-base-750:#7592c5;
-/* --color-base-750: #02245d; */
+--color-base-700:  #bac9e2; 
+ --color-base-750:#7592c5; 
+
 --color-base-800: #022053;
- --color-base-850: #021c48; 
+--color-base-850: #021c48;
 --color-base-900: #02183e;
 --color-base-950: #011434;
 --color-success-0: #ffffff;
@@ -166,14 +168,16 @@ border: 1px solid var(--theme-elevation-200);
 
 /* Nav Group Label */
 .nav-group__label {
+  /* color: var(--theme-elevation-700); */
   font-size: 20px;
   color: #ffffff;
 }
 
 /* Nav */
 .nav {
+  /* background-color: var(--theme-elevation-100); */
   background-color: var(--theme-elevation-100);
-  color: var(--theme-elevation-700);
+  color: var(--theme-elevation-700); 
   font-size: 17px;
   padding-left: 10px;
   padding-right: 10px;
@@ -207,7 +211,9 @@ border: 1px solid var(--theme-elevation-200);
 }
 
 /* Pill (empty) */
-.pill {}
+.pill {
+ color: #02183e;
+}
 
 /* Input Field */
 .field-type.text:not(.has-many) input {
@@ -257,14 +263,7 @@ border: 1px solid var(--theme-elevation-200);
 
 /* Table Row Odd */
 .table tbody tr:nth-child(odd) {
-  /* background-color: var(--theme-elevation-50); */
-  background-color: #a8bbdb;
-}
-
-.table tbody input:checked
-{
-  border-color: #a8bbdb;
-  background-color: var(--theme-accent-50);
+  background-color: var(--theme-elevation-50);
 }
 
 /* Search Filter Wrapper (empty) */
