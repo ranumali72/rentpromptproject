@@ -3,6 +3,16 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useState } from "react";
 
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+
 export const HoverEffect = ({
   items,
   className,
@@ -11,6 +21,7 @@ export const HoverEffect = ({
     title: string;
     description: string;
    // link: string;
+    content:string;
   }[];
   className?: string;
 }) => {
@@ -52,10 +63,25 @@ export const HoverEffect = ({
               />
             )}
           </AnimatePresence>
-          <Card>
+          {/* <Card>
             <CardTitle>{item.title}</CardTitle>
             <CardDescription>{item.description}</CardDescription>
-          </Card>
+          </Card> */}
+
+          <Dialog>
+            <DialogTrigger asChild>
+              <button>
+                <Card>
+                <CardTitle>{item.title}</CardTitle>
+                <CardDescription>{item.description}</CardDescription> 
+                </Card>
+              </button>
+            </DialogTrigger>
+            <DialogContent>
+              {/* <DialogTitle>{item.title}</DialogTitle> */}
+               <CardDescription className="text-white" >{item.content}</CardDescription> 
+            </DialogContent>
+          </Dialog>
         </div>
         // </Link> 
       ))}

@@ -37,7 +37,8 @@ const HeroComponent: React.FC = () => {
               </div>
           </div><div className="heroSubP">
               <p>Introducing</p>
-          </div><div className="hero">
+          </div>
+          <div className="hero">
               <div className="heroT">
                   <h2>RentPrompts.AI</h2>
                   <h2>RentPrompts.AI</h2>
