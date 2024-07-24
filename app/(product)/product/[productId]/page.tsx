@@ -184,7 +184,7 @@ const Page = async ({ params }: PageProps) => {
               {validUrls.map((url, i) => (
                 <div key={i} className="rounded-lg overflow-hidden">
                   <Image
-                    className="rounded-lg aspect-square"
+                    className="rounded-lg aspect-square object-cover"
                     src={url}
                     alt="Product image"
                     width={410}

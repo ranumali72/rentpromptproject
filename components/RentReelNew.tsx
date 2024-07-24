@@ -106,6 +106,7 @@ return (
         rentproduct={rentproduct}
         index={i}
         className={classes}
+        component="userPortfolio"
       />
     ))}
   </>

@@ -20,7 +20,7 @@ const words = [
     text: "Engineering",
   },
   {
-    text: "Community",
+    text: "Community.",
   },
 ];
 
