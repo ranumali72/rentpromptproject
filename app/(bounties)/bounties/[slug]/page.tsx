@@ -140,10 +140,10 @@ const Page = async (args) => {
           </button>
           
           <BountyShareButton /> 
-         <p className="text-lg text-indigo-200">
+          <p className="text-lg text-indigo-200">
             {isExpired ? " " : ``}
             </p>
-            {!isExpired && (
+            {!isExpired ? (
                     <ApplyBounty 
                     bounty={bounty} 
                     index={0} 
@@ -154,7 +154,20 @@ const Page = async (args) => {
                     // } } 
                     //handleEdit={undefined}           
                   />  
-                  )} 
+                  ) 
+                  : ``
+            } 
+              {/* <ApplyBounty 
+                    bounty={bounty} 
+                    index={0} 
+                    user={null} 
+                    bountyStatus={''} 
+                    // onDelete={function (id: string): void {
+                    //   throw new Error('Function not implemented.');
+                    // } } 
+                    //handleEdit={undefined}           
+                  />   */}
+
           </div>
         </div>
         <div className="py-4">
