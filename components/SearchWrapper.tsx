@@ -67,6 +67,7 @@ const Autocomplete: React.FC<AutocompleteProps> = ({ suggestions }) => {
       if (currentFocus > -1) {
         setInputValue(filteredSuggestions[currentFocus].name);
         closeAllLists();
+        window.location.href = filteredSuggestions[currentFocus].path;
       }
     }
   };
