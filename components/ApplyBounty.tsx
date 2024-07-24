@@ -178,7 +178,7 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
     <>
       <div className="flex flex-wrap gap-2">
       {user && user.id === bounty?.user.id ? (
-    <div>
+    <div className="flex gap-1">
       <Edit_bounty  
         bounty={bounty}
         handleEdit={bounty} 

@@ -11,9 +11,16 @@ import { admins } from "../../access/admins";
 import { User } from '../../../server/payload-types'
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import isAdminOrHasAccess from "./access/isAdminOrHasAccess";
+import { BeforeChangeHook } from "payload/dist/collections/config/types";
 
 export const anyone: Access = () => true;
 
+const addUser: BeforeChangeHook = ({ req, data, operation}) => {
+  const user = req.user as User | null
+  if (operation === 'create' && req.user) {
+    return { ...data, user: user?.id } 
+}
+}
 
 export const Blogs: CollectionConfig = {
   slug: "blogs",
@@ -36,7 +43,7 @@ export const Blogs: CollectionConfig = {
   },
 
  hooks: {
-   beforeChange: [addAuditLogs]
+   beforeChange: [addAuditLogs, addUser]
  },
   fields: [
     {
@@ -125,6 +132,9 @@ export const Blogs: CollectionConfig = {
       type: "relationship",
       relationTo: "users",
       required: true,
+      admin: {
+        condition: () => false,
+      },
     },
     {
       name: "tags",
@@ -136,7 +146,7 @@ export const Blogs: CollectionConfig = {
     },
  //   slugField(),
     {
-      name: "createBy",
+      name: "createdBy",
       label: "Created By",
       type: "text",
       admin: {

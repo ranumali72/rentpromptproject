@@ -10,6 +10,15 @@ import beforeDeleteHook from "./hooks/beforeDelete";
 import afterDeleteHook from "./hooks/afterDelete";
 import readAccess from "./hooks/readAccess";
 import { purchaseBounty } from "../../endpoints/purchaseBounty";
+import { BeforeChangeHook } from "payload/dist/collections/config/types";
+import { addAuditLogs } from "./hooks/auditlog";
+
+const addUser: BeforeChangeHook = ({ req, data, operation}) => {
+  const user = req.user as User | null
+  if (operation === 'create' && req.user) {
+    return { ...data, user: user?.id } 
+}
+}
 
 const isAdminOrUserAccess =
     (): Access =>
@@ -54,6 +63,7 @@ export const Bounties: CollectionConfig = {
     delete: isAdminOrUserAccess(),
   },
   hooks: {
+    beforeChange: [addAuditLogs, addUser],
     afterChange: [purchaseBounty],
     beforeDelete: [beforeDeleteHook],
     afterDelete: [afterDeleteHook]
@@ -130,26 +140,6 @@ export const Bounties: CollectionConfig = {
       relationTo: "product_files",
       hasMany: false,
     },
-    // {
-    //   name: "images",
-    //   type: "array",
-    //   label: "Related images",
-    //   minRows: 1,
-    //   maxRows: 4,
-    //   required: false,
-    //   labels: {
-    //     singular: "Image",
-    //     plural: "Images",
-    //   },
-    //   fields: [
-    //     {
-    //       name: "image",
-    //       type: "upload",
-    //       relationTo: "media",
-    //       required: true,
-    //     },
-    //   ],
-    // },
     
     {
       name: 'images',
@@ -173,6 +163,9 @@ export const Bounties: CollectionConfig = {
       access: {
         update: admins,
       },
+      admin: {
+        condition: () => false,
+      }
     },
     {
       name: "applicants",
@@ -181,6 +174,9 @@ export const Bounties: CollectionConfig = {
       required: false,
       access:{
          update:() => true,
+      },
+      admin: {
+        readOnly: true,
       },
       fields: [
         {
@@ -216,7 +212,7 @@ export const Bounties: CollectionConfig = {
     },
     // slugField(),
     {
-      name: "createBy",
+      name: "createdBy",
       label: "Created By",
       type: "text",
       admin: {

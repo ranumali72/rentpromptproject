@@ -255,7 +255,7 @@ export interface Bounty {
         | 'finetuning'
       )[]
     | null;
-  createBy?: string | null;
+  createdBy?: string | null;
   updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -446,7 +446,7 @@ export interface Blog {
     | null;
   user: string | User;
   tags: ('research' | 'casestudy' | 'learning' | 'development')[];
-  createBy?: string | null;
+  createdBy?: string | null;
   updatedBy?: string | null;
   richText?:
     | {

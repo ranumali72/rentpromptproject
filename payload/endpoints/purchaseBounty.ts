@@ -30,12 +30,14 @@ export const purchaseBounty: any = async({ req, doc , res, operation}: { req: Pa
         throw new CustomError('You must be logged in to create a bounty.', 403);
       }
 
+      // Check if user has enough balance
+      if ( user.coinBalance < bounty.estimatedPrice ) {
+        return res.status(400).json({ message: 'Insufficient balance, Please recharge' });
+      }
+
       const updatedCoinBalance = user.coinBalance - bounty.estimatedPrice;
 
-      // Check if user has enough balance
-    //   if ( user.coinBalance < bounty.estimatedPrice ) {
-    //     return res.status(400).json({ message: 'Insufficient balance, Please recharge' });
-    //   }
+      
 
       // Create a purchase record
       const purchase = await payload.create({
