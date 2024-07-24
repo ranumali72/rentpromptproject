@@ -7,6 +7,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Copy, Download, Play } from "lucide-react";
+import RunRapp from "./RunRapp";
 
 interface RentFormProps {
   rapp: any;
@@ -149,6 +150,7 @@ const RentForm = ({ rapp }: RentFormProps) => {
           >
             <Play className="fill-white" />
           </button>
+          {/* <RunRapp rentproduct={rapp}/> */}
         </div>
       </form>
 
