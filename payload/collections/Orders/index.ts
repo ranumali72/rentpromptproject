@@ -2,6 +2,16 @@ import { CollectionConfig } from 'payload/types'
 import { buyCoins } from '../../endpoints/buy-coins'
 import { admins } from '../../access/admins'
 import readAccess from './access/readAccess'
+import { addAuditLogs } from '../../access/auditlog'
+import { BeforeChangeHook } from 'payload/dist/collections/config/types'
+import { User } from '@/server/payload-types'
+
+const addUser: BeforeChangeHook = ({ req, data, operation}) => {
+  const user = req.user as User | null
+  if (operation === 'create' && req.user) {
+    return { ...data, user: user?.id } 
+}
+}
 
 
 export const Orders: CollectionConfig = {
@@ -19,6 +29,10 @@ export const Orders: CollectionConfig = {
     delete: admins,
   },
 
+  hooks: {
+    beforeChange: [addAuditLogs, addUser],
+  },
+  
   endpoints: [
     {
       path: '/buy-coins',
@@ -54,13 +68,13 @@ export const Orders: CollectionConfig = {
       min: 0,
       required: false,
     },
-    {
-      name: 'products',
-      type: 'relationship',
-      relationTo: 'products',
-      required: false,
-      hasMany: true,
-    },
+    // {
+    //   name: 'products',
+    //   type: 'relationship',
+    //   relationTo: 'products',
+    //   required: false,
+    //   hasMany: true,
+    // },
     {
       name: "paymentMethod",
       label: "Payment Method used",
@@ -86,17 +100,17 @@ export const Orders: CollectionConfig = {
       relationTo: 'paymentdetails',
       maxDepth: 1
     },
-    {
-      name: 'stripePaymentIntentID',
-      label: 'Stripe Payment Intent ID',
-      type: 'text',
-      admin: {
-        position: 'sidebar',
-        // components: {
-        //   Field: LinkToPaymentIntent,
-        // },
-      },
-    },
+    // {
+    //   name: 'stripePaymentIntentID',
+    //   label: 'Stripe Payment Intent ID',
+    //   type: 'text',
+    //   admin: {
+    //     position: 'sidebar',
+    //     // components: {
+    //     //   Field: LinkToPaymentIntent,
+    //     // },
+    //   },
+    // },
     {
       name: 'razorPayOrderId',
       label: 'Razor Payment Intent ID',
@@ -152,14 +166,17 @@ export const Orders: CollectionConfig = {
       type: 'relationship',
       relationTo: 'users',
       required: true,
-      hooks: {
-        // beforeChange: [populateOrderedBy],
+      admin: {
+        hidden: true,
       },
     },
     {
-      name: 'createBy',
+      name: 'createdBy',
       label: 'Created By',
       type: 'text',
+      access: {
+        read: ({ req: { user } }) => user?.role === 'admin', // Only admins can see
+      },
       admin: {
         position: 'sidebar',
         readOnly: true
@@ -169,6 +186,9 @@ export const Orders: CollectionConfig = {
       name: 'updatedBy',
       label: 'Updated By',
       type: 'text',
+      access: {
+        read: ({ req: { user } }) => user?.role === 'admin', // Only admins can see
+      },
       admin: {
         position: 'sidebar',
         readOnly: true

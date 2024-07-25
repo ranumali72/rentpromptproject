@@ -174,7 +174,7 @@ import { secureProductData } from './endpoints/secureProductData'
       },
       {
         name: 'price',
-        label: 'Price in USD',
+        label: 'Price in Joule (1 rupee = 1 joule)',
         min: 0,
         max: 100,
         type: 'number',
@@ -191,7 +191,7 @@ import { secureProductData } from './endpoints/secureProductData'
       },
       {
         name: 'category',
-        label: 'Category',
+        label: 'Product Category',
         type: 'select',
         options: PRODUCT_CATEGORIES.map(
           ({ label, value }) => ({ label, value })

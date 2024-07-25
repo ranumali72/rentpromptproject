@@ -149,12 +149,12 @@ export const Product_Type = [
 
   export const Bounty_Type = [
     {
-      label: 'Web',
+      label: 'Web Application',
       value: 'web' as const,
       
     },
     {
-      label: 'Mobile',
+      label: 'Mobile Application',
       value: 'mobile' as const,
       
     },
@@ -163,11 +163,11 @@ export const Product_Type = [
       value: 'blockchain' as const,
     },
     {
-      label: 'AI',
+      label: 'Artificial Intelligence (AI)',
       value: 'ai' as const,
     },
     {
-      label: 'ML',
+      label: 'Machine Learning (ML)',
       value: 'ml' as const,
     },
   ]  

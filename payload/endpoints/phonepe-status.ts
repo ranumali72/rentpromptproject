@@ -15,11 +15,6 @@ export const phonepeStatus: PayloadHandler = async (
 ) => {
   // const { user } = req;
   try {
-    // console.log("Inside phonepe status handler");
-
-    
-    // console.log("request:", req)
-    // payload.logger.info(`Request User: ${JSON.stringify(req.user)}`);
 
     const transactionId = req.params.txnId;
     if (!transactionId) {
@@ -40,6 +35,10 @@ export const phonepeStatus: PayloadHandler = async (
     })
 
     const order = orders[0];
+
+    if(order._isPaid && order.status === "completed"){
+      return res.status(201).json({ success: true, status: "completed", data: {OrderId: order.id, status: order.status, isPaid: order._isPaid, paymentMethod: order.paymentMethod, PurchasedCoins: order.totalCoins} });
+    }
 
     // payload.logger.info(`Transaction ID: ${transactionId}`);
     const merchantId = process.env.PHONEPE_MERCHANT_ID;
@@ -72,11 +71,6 @@ export const phonepeStatus: PayloadHandler = async (
         "X-MERCHANT-ID": merchantId,
       },
     };
-
-    // payload.logger.info(`Checksum: ${checksum}`);
-    // payload.logger.info(`Request Options: ${JSON.stringify(options)}`);
-
-    
 
     const response = await axios.request(options);
     // payload.logger.info(`Response: ${JSON.stringify(response.data)}`);

@@ -503,7 +503,7 @@ export interface Course {
   time?: string | null;
   pdf: string | Media;
   user: string | User;
-  createBy?: string | null;
+  createdBy?: string | null;
   updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;

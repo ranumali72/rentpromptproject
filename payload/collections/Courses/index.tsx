@@ -8,15 +8,22 @@ import { admins } from "../../access/admins";
 import { User } from '../../../server/payload-types'
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import readAccess from "./access/readAccess";
+import { BeforeChangeHook } from "payload/dist/collections/config/types";
+import { addAuditLogs } from "./hooks/auditlog";
 
-
+const addUser: BeforeChangeHook = ({ req, data, operation}) => {
+  const user = req.user as User | null
+  if (operation === 'create' && req.user) {
+    return { ...data, user: user?.id } 
+}
+}
 
 const Courses: CollectionConfig = {
   slug: "courses",
   admin: {
     useAsTitle: "title",
     group:"Community",
-    defaultColumns: ["title", "status"],
+    defaultColumns: ["title", "status", "level"],
   },
 
   access: {
@@ -25,16 +32,11 @@ const Courses: CollectionConfig = {
     update: adminsOrLoggedIn, 
     delete: admins, 
   },
-  upload :
-  {
-    disableLocalStorage : true,
-    staticURL : '/courses' ,
-    staticDir : 'courses',
-    mimeTypes : [
-      'application/pdf',
-      'application/*'
-    ],
+
+  hooks: {
+    beforeChange: [addAuditLogs, addUser],
   },
+ 
   fields: [
     {
       name: "title",
@@ -50,7 +52,7 @@ const Courses: CollectionConfig = {
     },
     {
         name: "cost",
-        label: "Cost for the course",
+        label: "Course Price",
         type: "number", 
         required: true,
     },
@@ -101,27 +103,52 @@ const Courses: CollectionConfig = {
     },
     {
        name: "attachment",
-       label: "Upload attachments",
+       label: "Upload Course Thumbnail ",
        type: "relationship",
        required: false,
-       relationTo: "product_files",
+       relationTo: "media",
        hasMany: true,
+       admin: {
+        description: "Select Image which you want to display"
+      }
     },
     {
       name: "time",
       label: "Mention time required to complete your course",
-      type: "text",
-      required: false,
+      type: "select",
+      defaultValue: "1 week",
+      options: [
+        {
+          label: "2 days",
+          value: "2days",
+        },
+        {
+          label: "4 days",
+          value: "4days",
+        },
+        {
+          label: "1 week",
+          value: "1week",
+        },
+        {
+          label: "2 week",
+          value: "2week",
+        },
+        {
+          label: "1 month",
+          value: "1month",
+        },
+      ]
     },
     
   {
       name: 'pdf',
-      label: 'Upload Course File (pdf format)',
+      label: 'Upload Related Doc',
       type: 'upload', // Use the 'upload' field type to handle file uploads
       relationTo: 'product_files', // You need a media collection to handle file uploads
       required: true,
       admin: {
-        description: 'Upload a PDF file',
+        description: 'Upload Course file',
       },
 
     },
@@ -130,9 +157,12 @@ const Courses: CollectionConfig = {
       type: "relationship",
       relationTo: "users",
       required: true,
+      admin: {
+        condition: () => false,
+      }
     },
     {
-      name: "createBy",
+      name: "createdBy",
       label: "Created By",
       type: "text",
       admin: {
