@@ -220,40 +220,20 @@ const AcademyPage = () => {
   return (
     <>
       <BackgroundGradientAnimation>
-        <div className="absolute inset-0 items-center justify-center font-bold px-4 pointer-events-none text-3xl text-center md:text-4xl lg:text-7xl">
-          <div className="h-20 pt-32 flex justify-center items-center ">
-            <div className="sm:text-5xl lg:text-6xl mx-auto font-normal text-white dark:text-neutral-400">
-              Become
+        <div className="absolute mt-32 inset-0 items-center justify-center font-bold px-4 pointer-events-none text-3xl text-center md:text-4xl lg:text-7xl">
+            <div className="sm:text-5xl text-weight lg:text-6xl mx-auto font-normal text-white dark:text-neutral-400">
+               Learn & Become
               <FlipWords words={words} /> <br />
             </div>
-          </div>
+            <h1 className="text-xl md:text-3xl py-4 text-cyan-300 md:w-10/12 mx-auto">
+            Explore the possibilities and start learning today!
+          </h1>
         </div>
       </BackgroundGradientAnimation>
 
       <div className="w-11/12 mx-auto md:max-w-3xl lg:max-w-6xl justify-center">
-        <div className="text-center justify-center items-center pb-8 md:pb-16">
-          <h1 className="text-4xl py-6 text-cyan-300 md:w-10/12 mx-auto">
-            Generative AI Courses Under affordable rates: Learn and Teach with
-            Ease.
-          </h1>
-          {/* <h3 className="text-xl py-2 font-bold">
-            Welcome to our Generative AI Academy, where top-quality education is
-            affordable for everyone.
-          </h3> */}
-          {/* <div className="relative w-1/2">
-           <div className="absolute inset-y-0 left-0 flex pl-3 pointer-events-none">
-              <Search className="h-5 w-5" />
-            </div>
-            <BackgroundGradient>
-              <Input
-                type="text"
-                className="w-full py-2 pl-10 pr-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Search..."
-              /></BackgroundGradient>
-          </div> */}
-        </div>
 
-        <div className="pt-20">
+        <div className="pt-10">
           <h1 className="font-bold text-xl">Courses Available</h1>
           <hr className="border border-white my-2" />
         </div>

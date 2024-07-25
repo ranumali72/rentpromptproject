@@ -16,6 +16,7 @@ import BountyCard from "@/components/BountyCard";
 import SearchBar from "@/components/ui/searchbar";
 import { toast } from 'sonner';
 import Link from "next/link";
+import Image from "next/image"
 
 
 interface Bounty {
@@ -270,12 +271,12 @@ const Page = () => {
       <div className="w-11/12 mx-auto py-10 md:py-20 md:pt-28 rounded-md overflow-hidden flex flex-col items-center justify-center">
         <BackgroundBeams className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
         <h2 className="text-white text-4xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
-        Connect with Top Generative AI Engineers and Solve Complex Challenges
+          Generative AI Bounties: Where Creativity Meets Challenges
         </h2>
         <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center ">
-        Welcome to our Generative AI Bounty Program, where clients with challenging AI problems meet skilled engineers ready to provide innovative solutions. Submit your AI problem statements and tap into our talented community for groundbreaking results. For engineers, this is your chance to tackle real-world AI issues, showcase your expertise, and earn rewards. Join us to transform challenges into opportunities and drive the future of generative AI.
+         Be part of a vibrant Bounty Program where every challenge is a chance for innovation. Let's advance generative AI together!
         </p>
-        <div className="flex flex-row  items-center gap-4 mt-8">
+        <div className="flex flex-row items-center gap-4 mt-8">
           <Button
             size="lg"
             className="text-sm lg:text-xl font-semibold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-2 md:py-3 px-4 md:px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
@@ -551,7 +552,23 @@ const Page = () => {
           }
         </div>
       </div>
-    </div>
+      <div className="relative md:self-center h-full z-10 flex flex-col justify-center items-center bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all ">
+              <div className="absolute inset-0 flex justify-center items-center rounded">
+                <Image
+                  height={400}
+                  width={1100}
+                  src="/img/community3.jpg"
+                  alt=""
+                  className="object-cover w-full h-full rounded"
+                />
+              </div>
+              <div className="mx-3 my-7 md:m-7 flex flex-col py-6 md:px-8 text-center gap-1.5 justify-center px-4 w-10/12 h-[80%] items-center rounded bg-[#FFFFFF1F] backdrop-blur-sm z-10">
+                <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center ">
+                 Welcome to our Generative AI Bounty Program, where clients with challenging AI problems meet skilled engineers ready to provide innovative solutions. Submit your AI problem statements and tap into our talented community for groundbreaking results. For engineers, this is your chance to tackle real-world AI issues, showcase your expertise, and earn rewards. Join us to transform challenges into opportunities and drive the future of generative AI.
+                </p>
+              </div>  
+              </div>     
+      </div>
   );
 };
 
