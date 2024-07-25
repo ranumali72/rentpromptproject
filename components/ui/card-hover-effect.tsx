@@ -21,7 +21,7 @@ export const HoverEffect = ({
     title: string;
     description: string;
    // link: string;
-    content:string;
+   // content:string;
   }[];
   className?: string;
 }) => {
@@ -79,7 +79,7 @@ export const HoverEffect = ({
             </DialogTrigger>
             <DialogContent>
               {/* <DialogTitle>{item.title}</DialogTitle> */}
-               <CardDescription className="text-white" >{item.content}</CardDescription> 
+               {/* <CardDescription className="text-white" >{item.content}</CardDescription>  */}
             </DialogContent>
           </Dialog>
         </div>

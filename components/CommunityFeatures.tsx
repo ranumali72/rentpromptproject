@@ -41,8 +41,7 @@ const CommunityHeroSec = () => {
         Rentprompts members are always first in line
       </div>
       <div className="mx-auto z-10">
-        <HoverEffect items={projects} 
-        />
+        <HoverEffect items={projects} />
       </div>
     </div>
   );
