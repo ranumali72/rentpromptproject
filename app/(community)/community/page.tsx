@@ -83,6 +83,14 @@ const page = async () => {
             <div>{JSON.stringify(user?.profileImage?.url)}</div>
           );
         })} */}
+        Welcome to the premier community for generative AI engineers and
+              enthusiasts! Explore a dynamic hub where innovation,
+              collaboration, and cutting-edge AI technology converge. Our
+              community is dedicated to pushing the boundaries of generative AI,
+              offering a space for knowledge sharing, skill development, and
+              groundbreaking AI projects. Whether you’re an experienced engineer
+              or new to the field, join us to learn, grow, and contribute to the
+              future of generative AI.
         <div className="m-4 flex justify-center text-center">
           <HoverBorderGradient
             containerClassName="rounded-xl"

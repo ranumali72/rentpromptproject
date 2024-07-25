@@ -29,8 +29,7 @@ export const projects = [
   {
     title: "Monitize your ideas",
     description:
-      "Turn your innovative ideas into profitable ventures with our expert guidance and resources.",
-      content:"We provide the strategic insights and tools needed to turn your concepts into revenue-generating opportunities. From market analysis to business planning, we help you navigate the path from idea to income, ensuring your vision becomes a successful and sustainable enterprise."
+      "Launch your original ideas into the market successfully with our expert insights and robust support system.",
     // link: "https://google.com",
   },
 ];
@@ -38,7 +37,7 @@ export const projects = [
 const CommunityHeroSec = () => {
   return (
     <div className="flex flex-col w-11/12 mx-auto">
-      <div className="text-3xl md:text-4xl text-white font-medium">
+      <div className="text-2xl md:text-4xl text-white font-medium">
         Rentprompts members are always first in line
       </div>
       <div className="mx-auto z-10">

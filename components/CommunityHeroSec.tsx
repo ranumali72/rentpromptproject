@@ -7,22 +7,23 @@ import Link from "next/link";
 
 const words = [
   {
-    text: "Join the",
+    text: "Unite",
   },
   {
-    text: "Leading",
+    text: "With The",
   },
   {
-    text: "Generative AI",
+    text: "Community",
     className: "text-muted-foreground dark:text-muted-foreground",
   },
   {
-    text: "Engineering",
+    text: "Of",
   },
   {
-    text: "Community.",
+    text: "AI Enthusiasts",
   },
 ];
+
 
 const CommunityHeroSec = () => {
   return (
@@ -35,16 +36,10 @@ const CommunityHeroSec = () => {
           />
           <div className="gap-2 sm:p-4 max-w-7xl  mx-auto relative z-10  w-full pt-10 md:pt-20 md:pt-0 flex flex-col justify-center items-center">
             <h1 className="text-7xl font-bold text-center bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
-              <TypewriterEffectSmooth words={words} />
+              <TypewriterEffectSmooth  words={words} />
             </h1>
             <div className="text-sm sm:text-base text-center mt-4">
-              Welcome to the premier community for generative AI engineers and
-              enthusiasts! Explore a dynamic hub where innovation,
-              collaboration, and cutting-edge AI technology converge. Our
-              community is dedicated to pushing the boundaries of generative AI,
-              offering a space for knowledge sharing, skill development, and
-              groundbreaking AI projects. Whether you’re an experienced engineer
-              or new to the field, join us to learn, grow, and contribute to the
+              Immerse yourself in a dynamic environment of innovation and collaboration. Our community is focused on advancing generative AI through knowledge sharing, skill building, and pioneering projects. Whether you&apos;re experienced or just starting, join us to shape the future of AI.
               future of generative AI.
             </div>
             <div className="mx-4 mb-4 mt-10 flex justify-center text-center">
