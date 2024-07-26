@@ -167,7 +167,7 @@ export const Orders: CollectionConfig = {
       relationTo: 'users',
       required: true,
       admin: {
-        hidden: true,
+        condition: () => false,
       },
     },
     {

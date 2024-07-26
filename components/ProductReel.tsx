@@ -58,7 +58,7 @@ const ProductReel = (props: ProductReelProps) => {
 
   return (
     <section className="md:py-8">
-      <div className="flex items-end mb-4">
+      <div className="flex mb-4 justify-between items-center">
         <div className="max-w-2xl lg:max-w-4xl lg:px-0">
           {title ? (
             <h1 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h1>
@@ -71,10 +71,10 @@ const ProductReel = (props: ProductReelProps) => {
         {href ? (
           <Link
             href="/explore"
-            className=" text-sm font-medium text-muted-foreground py-1 px-4 hover:text-white"
+            className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-1 px-3 rounded-full flex items-center gap-1"
           >
-            View All {}
-            <span aria-hidden="true">&rarr;</span>
+            View All
+            <span className="mb-[2px]">&rarr;</span>
           </Link>
         ) : null}
       </div>

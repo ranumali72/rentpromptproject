@@ -58,15 +58,21 @@ export const Blogs: CollectionConfig = {
       label: "Write your blog content",
       required: true,
     },
+    // {
+    //   name: 'dateOnly',
+    //   type: 'date',
+    //   admin: {
+    //     date: {
+    //       pickerAppearance: 'dayOnly',
+    //       displayFormat: 'd MMM yyy',
+    //     },
+    //   },
+    // },
     {
-      name: 'dateOnly',
-      type: 'date',
-      admin: {
-        date: {
-          pickerAppearance: 'dayOnly',
-          displayFormat: 'd MMM yyy',
-        },
-      },
+      name:"richText",
+      type: 'richText',
+      editor: slateEditor({
+      })
     },
     {
       name: "status",
@@ -93,14 +99,14 @@ export const Blogs: CollectionConfig = {
         },
       ],
     },
-     {
-       name: "product_files",
-       label: "Upload attachments",
-       type: "relationship",
-       required: false,
-       relationTo: "product_files",
-       hasMany: false,
-    },
+    //  {
+    //    name: "product_files",
+    //    label: "Upload attachments",
+    //    type: "relationship",
+    //    required: false,
+    //    relationTo: "product_files",
+    //    hasMany: false,
+    // },
     {
       name: "time",
       label: "Mention time required to read",
@@ -127,6 +133,16 @@ export const Blogs: CollectionConfig = {
         },
       ],
     },
+    
+    {
+      name: "tags",
+      label: "Tags",
+      type: "select",
+      hasMany: true,
+      options: BLOG_TAGS.map(({ label, value }) => ({ label, value })),
+      required: true,
+    },
+
     {
       name: "user",
       type: "relationship",
@@ -136,19 +152,14 @@ export const Blogs: CollectionConfig = {
         condition: () => false,
       },
     },
-    {
-      name: "tags",
-      label: "Tags",
-      type: "select",
-      hasMany: true,
-      options: BLOG_TAGS.map(({ label, value }) => ({ label, value })),
-      required: true,
-    },
- //   slugField(),
+    
     {
       name: "createdBy",
       label: "Created By",
       type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === 'admin',
+      },
       admin: {
         position: "sidebar",
         readOnly: true,
@@ -158,22 +169,20 @@ export const Blogs: CollectionConfig = {
       name: "updatedBy",
       label: "Updated By",
       type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === 'admin',
+      },
       admin: {
         position: "sidebar",
         readOnly: true,
       },
     },
-    {
-      name:"richText",
-      type: 'richText',
-      editor: slateEditor({
-      })
-    },
-    {
-      name:"publishDate",
-      label: "Publish Date",
-      type: "date"
-    },
+   
+    // {
+    //   name:"publishDate",
+    //   label: "Publish Date",
+    //   type: "date"
+    // },
    ],
   timestamps: true,
 };

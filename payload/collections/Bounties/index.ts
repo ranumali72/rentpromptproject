@@ -58,8 +58,7 @@ export const Bounties: CollectionConfig = {
   access: {
     read: readAccess,
     create: adminsOrLoggedIn,
-    //update: isAdminOrUserAccess(),
-    update :() => true,
+    update: isAdminOrUserAccess(),
     delete: isAdminOrUserAccess(),
   },
   hooks: {
@@ -117,6 +116,7 @@ export const Bounties: CollectionConfig = {
       name: "estimatedPrice",
       label: "Enter your estimated price",
       type: "number",
+      min: 0,
       required: true,
       access: {
         create: adminsOrLoggedUser,
@@ -126,7 +126,7 @@ export const Bounties: CollectionConfig = {
     },
     {
       name: "bountyType",
-      label: "Select type",
+      label: "Bounty Related To",
       type: "select",
       defaultValue: "AI",
       options: Bounty_Type.map(({ label, value }) => ({ label, value })),
@@ -141,18 +141,27 @@ export const Bounties: CollectionConfig = {
       hasMany: false,
     },
     
+    // {
+    //   name: 'images',
+    //   type: 'array',
+    //   label: 'Related images',
+    //   fields: [
+    //     {
+    //       name: 'image',
+    //       type: 'upload',
+    //       relationTo: 'media',
+    //       required: true,
+    //     },
+    //   ],
+    // },
+
     {
-      name: 'images',
-      type: 'array',
-      label: 'Related images',
-      fields: [
-        {
-          name: 'image',
-          type: 'upload',
-          relationTo: 'media',
-          required: true,
-        },
-      ],
+      name: "tags",
+      label: "Tags",
+      type: "select",
+      hasMany: true,
+      options: BOUNTY_TAGS.map(({ label, value }) => ({ label, value })),
+      required: false,
     },
     
     {
@@ -189,11 +198,17 @@ export const Bounties: CollectionConfig = {
           name: "linkedin",
           label: "Linkedin ID",
           type: "text",
+          access: {
+            read: ({ req: { user } }) => user?.role === 'admin',
+          },
         },
         {
             name: "phone",
             label: "Phone Number",
             type: "number",
+            access: {
+              read: ({ req: { user } }) => user?.role === 'admin',
+            },
         },
         {
           name: "approach",
@@ -202,19 +217,15 @@ export const Bounties: CollectionConfig = {
         },
       ],
     },
-    {
-      name: "tags",
-      label: "Tags",
-      type: "select",
-      hasMany: true,
-      options: BOUNTY_TAGS.map(({ label, value }) => ({ label, value })),
-      required: false,
-    },
+    
     // slugField(),
     {
       name: "createdBy",
       label: "Created By",
       type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === 'admin',
+      },
       admin: {
         position: "sidebar",
         readOnly: true,
@@ -224,6 +235,9 @@ export const Bounties: CollectionConfig = {
       name: "updatedBy",
       label: "Updated By",
       type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === 'admin',
+      },
       admin: {
         position: "sidebar",
         readOnly: true,

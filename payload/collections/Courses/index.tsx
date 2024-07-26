@@ -165,6 +165,9 @@ const Courses: CollectionConfig = {
       name: "createdBy",
       label: "Created By",
       type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === 'admin',
+      },
       admin: {
         position: "sidebar",
         readOnly: true,
@@ -174,6 +177,9 @@ const Courses: CollectionConfig = {
       name: "updatedBy",
       label: "Updated By",
       type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === 'admin',
+      },
       admin: {
         position: "sidebar",
         readOnly: true,
