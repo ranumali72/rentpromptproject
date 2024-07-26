@@ -5,10 +5,10 @@ import replicateChatClient from "../utilities/replicateChatClient";
 import replicateImageClient from "../utilities/replicateImageClient";
 
 export const handler: PayloadHandler = async (req, res, next) => {
-  const obj = req.body;
+  const { obj, url } = req.body;
 
   const payload = req.payload;
-  const rapp:any = await payload.findByID({
+  const rapp: any = await payload.findByID({
     collection: "rapps",
     id: req.params.id,
   });
@@ -83,6 +83,7 @@ export const handler: PayloadHandler = async (req, res, next) => {
           prompt_strength: rapp.imagereplicatesettings?.prompt_strength,
           seed: rapp.imagereplicatesettings?.seed,
           steps: rapp.imagereplicatesettings?.steps,
+          image: url ?? "",
         },
       });
     }

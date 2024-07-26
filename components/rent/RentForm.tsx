@@ -43,7 +43,10 @@ const RentForm = ({ rapp }: RentFormProps) => {
     try {
       const res = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
-        formObject
+        {
+          obj: formObject,
+          url: "https://www.shutterstock.com/image-photo/closeup-photo-cute-happy-border-600nw-288970217.jpg",
+        }
       );
       setOutput(res.data);
     } catch (error) {
@@ -69,9 +72,9 @@ const RentForm = ({ rapp }: RentFormProps) => {
     if (output) {
       try {
         const response = await axios.get(output, {
-          responseType: 'blob',
+          responseType: "blob",
         });
-        const blob = new Blob([response.data], { type: 'image/png' });
+        const blob = new Blob([response.data], { type: "image/png" });
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
@@ -85,7 +88,6 @@ const RentForm = ({ rapp }: RentFormProps) => {
       }
     }
   };
-
 
   const prompt = extractVariablesInBrackets(rapp.prompt).map((variable, i) => (
     <div key={i} className="mb-4">
