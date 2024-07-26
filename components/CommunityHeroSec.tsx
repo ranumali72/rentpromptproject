@@ -17,10 +17,10 @@ const words = [
     className: "text-muted-foreground dark:text-muted-foreground",
   },
   {
-    text: "Of",
+    text: "of",
   },
   {
-    text: "AI Enthusiasts",
+    text: "AI Enthusiasts.",
   },
 ];
 

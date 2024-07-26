@@ -1,43 +1,29 @@
 "use client";
 
 import { HoverEffect } from "@/components/ui/card-hover-effect";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
 
 export const projects = [
   {
     title: "Stay ahead of the curve",
-    description:
-      "Discuss the latest trends and breakthroughs in generative AI",
-    content: "Unlock the future with our platform, your ultimate resource for staying ahead in generative AI. Discover cutting-edge trends and breakthroughs  with stunning visuals and automated prompts. Our platform empowers you to boost efficiency, ignite creativity, and lead in innovation. "
-   // link: "https://stripe.com",
+    description: "Discuss the latest trends and breakthroughs in generative AI",
+    link: "#",
   },
   {
     title: "Colloborate & create",
-    description:
-      "Share knowledge and expertise with fellow prompt engineers/builders",
-    content:"Harness the power of collective intelligence on our platform, where creating and collaborating with fellow prompt engineers drives progress. Share your knowledge and expertise, exchange innovative ideas, and work together on cutting-edge generative AI projects. Our community-driven environment fosters creativity, enhances skills, and drives innovation."
-  //  link: "https://netflix.com",
+    description: "Share knowledge and expertise with fellow prompt engineers/builders",
+    link: "#",
   },
   {
     title: "Monitize your ideas",
-    description:
-      "Launch your original ideas into the market successfully with our expert insights and robust support system.",
-    // link: "https://google.com",
+    description: "Launch your original ideas into the market successfully with our expert insights and robust support system.",
+    link: "#",
   },
 ];
 
 const CommunityHeroSec = () => {
   return (
     <div className="flex flex-col w-11/12 mx-auto">
-      <div className="text-2xl md:text-4xl text-white font-medium">
+      <div className="text-xl sm:text-2xl md:text-4xl text-white font-medium">
         Rentprompts members are always first in line
       </div>
       <div className="mx-auto z-10">

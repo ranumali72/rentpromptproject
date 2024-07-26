@@ -106,6 +106,7 @@ const Page = async ({ params }: PageProps) => {
                     <p className="text-base md:text-xl font-bold">{likes}</p>
                   </div>
                 </div>
+                {JSON.stringify(product?.user?.id)}
 
                 <div className="flex mt-4 justify-between items-center">
                   <div className="flex items-center">
@@ -183,12 +184,12 @@ const Page = async ({ params }: PageProps) => {
             <div className="flex flex-col gap-4">
               {validUrls.map((url, i) => (
                 <div key={i} className="rounded-lg overflow-hidden">
-                  <Image
+                  <img
                     className="rounded-lg aspect-square object-cover"
                     src={url}
                     alt="Product image"
-                    width={410}
-                    height={410}
+                    // width={410}
+                    // height={410}
                   />
                 </div>
               ))}

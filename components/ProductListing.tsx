@@ -229,7 +229,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </span>
               </DrawerDescription>
               <DrawerTitle className="mb-3">
-                @ {product?.user?.user_name}
+              <Link href={`/users/${product?.user?.id}`}>@ {product?.user?.user_name}</Link>
               </DrawerTitle>
               <div className="flex justify-between items-center mb-2 lg:mb-3">
                 <p className="text-xl font-bold flex gap-1 items-center rounded px-3 bg-white/30 justify-center">
