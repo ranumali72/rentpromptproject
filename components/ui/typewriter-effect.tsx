@@ -122,7 +122,7 @@ export const TypewriterEffectSmooth = ({
       <div>
         {wordsArray.map((word, idx) => {
           return (
-            <div key={`word-${idx}`} className="inline-block text-2xl">
+            <div key={`word-${idx}`} className="inline-block">
               {word.text.map((char, index) => (
                 <span
                   key={`char-${index}`}
@@ -156,7 +156,7 @@ export const TypewriterEffectSmooth = ({
         }}
       >
         <div
-          className="text-[17px] sm:text-[26px] md:text-[30px] lg:text-4xl lg:text-5xl font-bold"
+          className="text-lg sm:text-[26px] md:text-[30px] lg:text-5xl font-bold"
           style={{
             whiteSpace: "nowrap",
           }}
