@@ -15,7 +15,7 @@ export const Rapps: CollectionConfig = {
   },
   admin: {
     useAsTitle: "name",
-    group:"Listing",
+    group: "Listing",
     livePreview: {
       url: ({ data, documentInfo }) => {
         return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/livepreview/${documentInfo.slug}?id=${data.id}`;
@@ -37,7 +37,6 @@ export const Rapps: CollectionConfig = {
     },
   ],
   fields: [
-    ...listing,
     modelType,
     // model
     {
@@ -94,32 +93,33 @@ export const Rapps: CollectionConfig = {
       },
     },
     {
-      name: 'user',
-      type: 'relationship',
-      relationTo: 'users',
-      required: true,
-      hasMany: false,
+      type: "checkbox",
+      name: "imageinput",
+      label: "Allow user to send image as Input",
       admin: {
-        condition: () => false,
+        description: "User will be able to give image as input to your Rapp",
+        condition: (data) => data.modelType === "image",
       },
+      defaultValue: false,
+      required: true,
     },
     {
-      name: 'likes',
-      type: 'array',
+      name: "likes",
+      type: "array",
       admin: {
         hidden: true,
       },
       fields: [
         {
-          name: 'user',
-          type: 'relationship',
-          relationTo: 'users',
+          name: "user",
+          type: "relationship",
+          relationTo: "users",
         },
       ],
     },
     // textGroqSettings,
     textReplicateSettings,
     imageReplicateSettings,
-   
+    ...listing,
   ],
 };
