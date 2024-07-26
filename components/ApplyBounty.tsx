@@ -10,12 +10,13 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogClose
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button";
 import { any } from "zod";
-import { Send } from "lucide-react";
+import { Send, X } from "lucide-react";
 import Edit_bounty from "./Edit_bounty";
 import axios from "axios";
 import { Bounties } from "@/payload/collections/Bounties";
@@ -165,14 +166,14 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
           applicants:  updatedApplicant, 
         }
       );
-      alert('Applied successfully!');
+      toast.message('Applied successfully!');
       setIsApplied(true);
       window.location.reload();
       console.log("user",user.id);
     } 
     catch (error) {
       console.error('Error in applying:', error);
-      alert('Failed to apply.');
+      toast.error('Failed to apply.');
     }
   };
 
@@ -231,8 +232,12 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
 
       {/* <Dialog open={dialogOpen}> */}
       <DialogContent className="sm:max-w-[425px] text-center justify-between font-bold shadow-md">
+      <button onClick={() => setDialogOpen(false)} 
+        className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100">
+           <X size={15} />
+      </button>
         <DialogHeader>
-          <DialogTitle>Enter details to apply</DialogTitle>
+          <DialogTitle className="text-center">Enter details to apply</DialogTitle>
         </DialogHeader>
 
       {/*  -----------------------------------------form -------------------------------------------- */}
