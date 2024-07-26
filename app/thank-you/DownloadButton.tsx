@@ -3,10 +3,12 @@
 'use client'
 // components/DownloadButton.jsx
 import React from 'react';
+import { toast } from 'sonner';
 
-const DownloadButton = ({ productFiles }) => {
+const DownloadButton = ({ productFiles, product, userId}:any) => {
   const downloadFile = (url, filename) => {
-    fetch(url)
+
+    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${product.id}/${filename}/${userId}`)
       .then(response => response.blob())
       .then(blob => {
         const url = window.URL.createObjectURL(blob);
@@ -18,7 +20,7 @@ const DownloadButton = ({ productFiles }) => {
         a.click();
         window.URL.revokeObjectURL(url);
       })
-      .catch(() => alert('Failed to download file'));
+      .catch(() => toast('Failed to download file'));
   };
 
   return (

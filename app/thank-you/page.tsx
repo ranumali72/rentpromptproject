@@ -22,6 +22,7 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
   const { user }: { user: any } = await getServerSideUser(nextCookies)
   const payload = await getPayloadClient()
 
+
   const { docs: purchases }: any = await payload.find({
     collection: 'purchases',
     depth: 2,
@@ -54,7 +55,7 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
 
   const purchaseUserId = purchase.user.id
 
-  if (!purchaseUserId) {
+  if (!user) {
     return redirect(`/sign-in?origin=thank-you?productId=${product.id}`)
   }
 
@@ -104,7 +105,7 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
                 </ul>
               </div> */}
 
-              <DownloadButton productFiles={product.product_files} />
+              <DownloadButton productFiles={product.product_files} product={product} userId={user.id}/>
 
               <div className='mt-12 text-right'>
                 <Link href='/' className='text-sm font-medium text-blue-400 hover:text-blue-500 transition'>

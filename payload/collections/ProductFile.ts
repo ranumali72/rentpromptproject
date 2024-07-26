@@ -1,67 +1,75 @@
+
+import { Product } from '../../server/payload-types';
 import { User } from '../../server/payload-types'
 import { BeforeChangeHook } from 'payload/dist/collections/config/types'
 import { Access, CollectionConfig } from 'payload/types'
+import { PayloadRequest } from 'payload/types';
+import { downloadFiles } from '../../routes/downloadFiles';
+import { adminsOrLoggedIn } from '../access/adminsOrLoggedIn';
+
 
 const addUser: BeforeChangeHook = ({ req, data }) => {
   const user = req.user as User | null
   return { ...data, user: user?.id }
 }
 
-const yourOwnAndPurchased: Access = async ({ req }) => {
-  const user = req.user as User | null
+// const yourOwnAndPurchased: Access = async({ req, doc }: { req: PayloadRequest, doc:Product }) => {
+//   const user = req.user as User | null;
+  
 
-  if (user?.role === 'admin') return true
-  if (!user) return false
+//   if (user?.role === 'admin') return true;
+//   if (!user) return false;
 
-  const { docs: products } = await req.payload.find({
-    collection: 'products',
-    depth: 0,
-    where: {
-      user: {
-        equals: user.id,
-      },
-    },
-  })
+//   console.log("yaha aaya ky?")
 
-  const ownProductFileIds = products
-    .map((prod) => prod.product_files)
-    .flat()
+//   // Check if user owns the product
+//   const { docs: products } = await req.payload.find({
+//     collection: 'products',
+//     depth: 0,
+//     where: {
+//       user: {
+//         equals: user.id,
+//       },
+//     },
+//   });
 
-  const { docs: orders } = await req.payload.find({
-    collection: 'orders',
-    depth: 2,
-    where: {
-      user: {
-        equals: user.id,
-      },
-    },
-  })
+//   if (products.length > 0) {
+//     const ownProductFileIds = products
+//       .map((prod) => prod.product_files)
+//       .flat();
+      
+//     return {
+//       id: {
+//         in: ownProductFileIds,
+//       },
+//     };
+//   }
 
-  const purchasedProductFileIds = orders
-    // .map((order) => {
-    //   return order.products?.map((product) => {
-    //     if (typeof product === 'string')
-    //       return req.payload.logger.error(
-    //         'Search depth not sufficient to find purchased file IDs'
-    //       )
+//   // Check if user has purchased the product
+//   const { docs: purchases }:any = await req.payload.find({
+//     collection: 'purchases',
+//     depth: 2,
+//     where: {
+//       user: {
+//         equals: user.id,
+//       },
+//     },
+//   });
 
-    //     return typeof product.product_files === 'string'
-    //       ? product.product_files
-    //       : product.product_files.id
-    //   })
-    // })
-    .filter(Boolean)
-    .flat()
+//   const purchasedProductFileIds = purchases
+//     .map((purchase) => purchase.product.id)
+//     .flat();
 
-  return {
-    id: {
-      in: [
-        ...ownProductFileIds,
-        ...purchasedProductFileIds,
-      ],
-    },
-  }
-}
+//   // console.log("products:", purchasedProductFileIds)
+  
+//   if (purchasedProductFileIds.includes('662f2ce95feffec563e12487')) {
+//     return true;
+//   }
+
+//   return false;
+// };
+
+// export default yourOwnAndPurchased;
 
 export const ProductFiles: CollectionConfig = {
   slug: 'product_files',
@@ -73,10 +81,11 @@ export const ProductFiles: CollectionConfig = {
     beforeChange: [addUser],
   },
   access: {
-    read: yourOwnAndPurchased,
+    read: adminsOrLoggedIn,
     update: ({ req }) => req.user.role === 'admin',
     delete: ({ req }) => req.user.role === 'admin',
   },
+ 
   upload: {
     disableLocalStorage: true,
     staticURL: '/product_files',

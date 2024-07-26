@@ -6,10 +6,9 @@ import nextBuild from "next/dist/build";
 import path from "path";
 import getRoutes from "./routes/getRoute";
 import userRouter from "./routes/userRoute";
-import cartRouter from "./cart";
-import paymentRouter from "./routes/paymentRoute";
 import bodyParser from "body-parser";
 import dotenv from "dotenv";
+import { downloadFiles } from "./routes/downloadFiles";
 
 // dotenv.config({
 //   path: path.resolve(__dirname, "../.env.production"),
@@ -41,12 +40,16 @@ const start = async () => {
     return;
   }
 
+
+  // const s3Client = getS3Client();
+
   // app.use("/cart", payload.authenticate, cartRouter);
   // app.use("/api", paymentRouter);
   app.use(bodyParser());
   app.use("/api2", webhookRouter);
   app.use("/api2", getRoutes);
   app.use("/api2/user", userRouter);
+  app.use("/api2/downloadFile/:productId/:fileName/:userId", downloadFiles)
 
   app.use((req, res) => nextHandler(req, res));
   nextApp.prepare().then(() => {

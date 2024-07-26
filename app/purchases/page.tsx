@@ -76,7 +76,7 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
                   </ul>
                 </div> */}
 
-                <DownloadButton  productFiles={purchase.product.product_files} />
+                <DownloadButton  productFiles={purchase.product.product_files} product={purchase.product} userId={user.id}/>
               </div>
             </div>
           ))}
