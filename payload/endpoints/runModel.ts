@@ -6,7 +6,8 @@ import replicateImageClient from "../utilities/replicateImageClient";
 
 export const handler: PayloadHandler = async (req, res, next) => {
   const { obj, url } = req.body;
-
+  console.log("obj ", obj);
+  console.log("url ", url);
   const payload = req.payload;
   const rapp: any = await payload.findByID({
     collection: "rapps",
@@ -75,8 +76,8 @@ export const handler: PayloadHandler = async (req, res, next) => {
           // need to add prod logic also
           apiKey: rapp.model.keys.imagereplicate?.testapikey ?? "",
           model: rapp.model.keys.imagereplicate?.testname ?? "",
-
-          aspect_ratio: rapp.imagereplicatesettings?.aspect_ratio,
+          
+          aspect_ratio: rapp.imagereplicatesettings?.aspect_ratio ?? "1:1",
           cfg: rapp.imagereplicatesettings?.cfg,
           output_format: rapp.imagereplicatesettings?.output_format,
           output_quality: rapp.imagereplicatesettings?.output_quality,

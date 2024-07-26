@@ -17,6 +17,7 @@ const RentForm = ({ rapp }: RentFormProps) => {
   const [output, setOutput] = useState<string | undefined>();
   const [loading, setLoading] = useState<boolean>(true);
   const [user, setUser] = useState<string>("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
@@ -32,28 +33,56 @@ const RentForm = ({ rapp }: RentFormProps) => {
       });
   }, []);
 
-  const handleOnSubmit = async (e: any) => {
+  const handleOnSubmit = (e:any) => {
     e.preventDefault();
+
     if (!user) {
       toast.error("Please login to use this space");
       return;
     }
+
     const formData = new FormData(e.target);
     const formObject = Object.fromEntries(formData.entries());
-    try {
-      const res = await axios.post(
+
+    axios.post(
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+      {
+        file: imageFile,
+      },
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    )
+    .then(mediaResponse => {
+      console.log("media response:", mediaResponse);
+      console.log("Response data:", mediaResponse.data);
+
+      const imageUrl = mediaResponse.data.doc.url;
+
+      console.log("Extracted image URL:", imageUrl);
+
+      if (!imageUrl) {
+        throw new Error("Image URL is undefined");
+      }
+
+      return axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
         {
           obj: formObject,
-          url: "https://www.shutterstock.com/image-photo/closeup-photo-cute-happy-border-600nw-288970217.jpg",
+          url: imageUrl,
         }
       );
-      setOutput(res.data);
-    } catch (error) {
-      console.log(error);
-    }
+    })
+    .then(runResponse => {
+      setOutput(runResponse.data);
+    })
+    .catch(error => {
+      console.error("Error during request:", error);
+      toast.error("An error occurred. Please try again.");
+    });
   };
-
   const handleCopy = () => {
     if (output) {
       navigator.clipboard.writeText(output).then(
@@ -89,6 +118,10 @@ const RentForm = ({ rapp }: RentFormProps) => {
     }
   };
 
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setImageFile(e.target.files?.[0] || null);
+  };
+
   const prompt = extractVariablesInBrackets(rapp.prompt).map((variable, i) => (
     <div key={i} className="mb-4">
       <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>
@@ -108,6 +141,24 @@ const RentForm = ({ rapp }: RentFormProps) => {
       </div>
       <form className="flex flex-col" onSubmit={handleOnSubmit}>
         <div className="bg-indigo-600 px-4">{prompt}</div>
+
+        {rapp.imageinput ? (
+          <div className="mb-4 px-4">
+            <Label className="block text-lg font-medium ml-1 mb-1">
+              {"Image"}:
+            </Label>
+
+            <Input
+              type="file"
+              name={"image"}
+              accept="image/*"
+              onChange={handleImageFileChange}
+              className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+              placeholder="Add image"
+            />
+          </div>
+        ) : null}
+
         <div className="bg-indigo-800 px-4 py-4 min-h-80 h-fit rounded">
           <div className="">
             {output && (
