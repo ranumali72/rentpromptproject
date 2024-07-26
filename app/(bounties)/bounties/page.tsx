@@ -274,7 +274,7 @@ const Page = () => {
           Generative AI Bounties: Where Creativity Meets Challenges
         </h2>
         <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center ">
-         Be part of a vibrant Bounty Program where every challenge is a chance for innovation. Let's advance generative AI together!
+         Be part of a vibrant Bounty Program where every challenge is a chance for innovation. Let&apos;s advance generative AI together!
         </p>
         <div className="flex flex-row items-center gap-4 mt-8">
           <Button
