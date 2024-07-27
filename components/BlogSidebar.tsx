@@ -12,7 +12,7 @@ const menus = [
   { name: "research", id: 2, icon: FolderSearch },
   { name: "casestudy", id: 3, icon: FileSearch },
   { name: "learning", id: 4, icon: BookOpenIcon},
-  { name: "career", id: 4, icon:  ArrowUpRight},
+  // { name: "career", id: 4, icon:  ArrowUpRight},
 ];
 const BlogSidebar = ({ className, onFilterChange, blogs }: any) => {
   const pathname = usePathname();
