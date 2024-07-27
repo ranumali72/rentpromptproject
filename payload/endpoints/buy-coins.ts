@@ -56,7 +56,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
           totalAmountPaid: total,
           tax: totalTax,
           status: "init",
-          createBy: user.id
+          createdBy: user.id
         },
       });
       // payload.logger.info(`initpayment :: ${JSON.stringify(initpayment)}`)
@@ -73,6 +73,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
         total: total, // add user cart total here
         user: user.id,
         paymentId: initpayment.id,
+        createdBy: user.email,
       },
     });
     // payload.logger.info(`draft order :: ${JSON.stringify(order)}`)

@@ -70,8 +70,8 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
 
   // Edit the existing bounty
   const handleEditSubmit: SubmitHandler<FormData> = async (formData, e) => {
-    console.log("images:", formData.images);
-    console.log("formData:", formData);
+    // console.log("images:", formData.images);
+    // console.log("formData:", formData);
 
     try {
       const formDataToSend = new FormData();
@@ -81,14 +81,14 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
       formDataToSend.append('bountyType', formData.bountyType);
      
 
-      if (formData.images && formData.images.length > 0) {
-        console.log('Images:', formData.images);
-        for (let i = 0; i < formData.images.length; i++) {
-          formDataToSend.append('images', formData.images[i]);
-        }
-      } else {
-        console.log('No images found in formData');
-      }
+      // if (formData.images && formData.images.length > 0) {
+      //   console.log('Images:', formData.images);
+      //   for (let i = 0; i < formData.images.length; i++) {
+      //     formDataToSend.append('images', formData.images[i]);
+      //   }
+      // } else {
+      //   console.log('No images found in formData');
+      // }
 
       formData.tags.forEach((tag: string) => {
         formDataToSend.append('tags', tag);
@@ -248,7 +248,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
               />
             </div>
 
-             <div className="py-2 col-span-12 lg:col-span-10">
+             {/* <div className="py-2 col-span-12 lg:col-span-10">
                <label>Related Images :</label>
                <input
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
@@ -257,7 +257,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
                 multiple
                 {...register("images")}
               />
-            </div>
+            </div> */}
 
             <div className="py-2 col-span-12 lg:col-span-10">
               <label>Tags: <sup className="text-red-500 font-bold">*</sup></label>

@@ -85,7 +85,8 @@ import { secureProductData } from './endpoints/secureProductData'
     slug: 'products',
     admin: {
       useAsTitle: 'name',
-      group:"Listing"
+      group:"Listing",
+      defaultColumns: ["name", "approvedForSale", "user"]
     },
     access: {
       create: () => true,

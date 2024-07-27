@@ -395,8 +395,7 @@ export interface Order {
   status?: ('init' | 'pending' | 'completed' | 'rejected') | null;
   _isPaid: boolean;
   user: string | User;
-  createBy?: string | null;
-  updatedBy?: string | null;
+  createdBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -420,8 +419,8 @@ export interface Paymentdetail {
     | number
     | boolean
     | null;
-  createBy?: string | null;
-  updatedBy?: string | null;
+  createdBy?: string | null;
+  // updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }

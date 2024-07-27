@@ -13,12 +13,6 @@ import { purchaseBounty } from "../../endpoints/purchaseBounty";
 import { BeforeChangeHook } from "payload/dist/collections/config/types";
 import { addAuditLogs } from "./hooks/auditlog";
 
-const addUser: BeforeChangeHook = ({ req, data, operation}) => {
-  const user = req.user as User | null
-  if (operation === 'create' && req.user) {
-    return { ...data, user: user?.id } 
-}
-}
 
 const isAdminOrUserAccess =
     (): Access =>
@@ -51,9 +45,9 @@ const isAdminOrUserAccess =
 export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
-    useAsTitle: "title",
+    useAsTitle: 'title',
     group:"Community",
-    defaultColumns: ["title", "status"],
+    defaultColumns: ["title", "status", "estimatedPrice"],
   },
   access: {
     read: readAccess,
@@ -62,7 +56,7 @@ export const Bounties: CollectionConfig = {
     delete: isAdminOrUserAccess(),
   },
   hooks: {
-    beforeChange: [addAuditLogs, addUser],
+    beforeChange: [addAuditLogs],
     afterChange: [purchaseBounty],
     beforeDelete: [beforeDeleteHook],
     afterDelete: [afterDeleteHook]
@@ -169,12 +163,15 @@ export const Bounties: CollectionConfig = {
       type: "relationship",
       relationTo: "users",
       required: true,
-      access: {
-        update: admins,
+      defaultValue: ({ user }) => {
+        if (user) return user.id;
+        return "";
       },
+      hasMany: false,
       admin: {
-        condition: () => false,
-      }
+        allowCreate: false,
+        readOnly: true,
+      },
     },
     {
       name: "applicants",

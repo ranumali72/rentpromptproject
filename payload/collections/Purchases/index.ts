@@ -12,7 +12,8 @@ export const Purchases: CollectionConfig = {
   slug: 'purchases',
   admin: {
     useAsTitle: 'title',
-    group: "User"
+    group: "User",
+    defaultColumns: ["purchaseType", "product", "bounty"]
   },
   access: {
     read: readAccess,

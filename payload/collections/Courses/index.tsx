@@ -11,12 +11,6 @@ import readAccess from "./access/readAccess";
 import { BeforeChangeHook } from "payload/dist/collections/config/types";
 import { addAuditLogs } from "./hooks/auditlog";
 
-const addUser: BeforeChangeHook = ({ req, data, operation}) => {
-  const user = req.user as User | null
-  if (operation === 'create' && req.user) {
-    return { ...data, user: user?.id } 
-}
-}
 
 const Courses: CollectionConfig = {
   slug: "courses",
@@ -34,7 +28,7 @@ const Courses: CollectionConfig = {
   },
 
   hooks: {
-    beforeChange: [addAuditLogs, addUser],
+    beforeChange: [addAuditLogs],
   },
  
   fields: [
@@ -157,9 +151,15 @@ const Courses: CollectionConfig = {
       type: "relationship",
       relationTo: "users",
       required: true,
+      defaultValue: ({ user }) => {
+        if (user) return user.id;
+        return "";
+      },
+      hasMany: false,
       admin: {
-        condition: () => false,
-      }
+        allowCreate: false,
+        readOnly: true,
+      },
     },
     {
       name: "createdBy",

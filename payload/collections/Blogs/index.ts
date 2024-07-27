@@ -15,12 +15,6 @@ import { BeforeChangeHook } from "payload/dist/collections/config/types";
 
 export const anyone: Access = () => true;
 
-const addUser: BeforeChangeHook = ({ req, data, operation}) => {
-  const user = req.user as User | null
-  if (operation === 'create' && req.user) {
-    return { ...data, user: user?.id } 
-}
-}
 
 export const Blogs: CollectionConfig = {
   slug: "blogs",
@@ -43,7 +37,7 @@ export const Blogs: CollectionConfig = {
   },
 
  hooks: {
-   beforeChange: [addAuditLogs, addUser]
+   beforeChange: [addAuditLogs]
  },
   fields: [
     {
@@ -148,8 +142,14 @@ export const Blogs: CollectionConfig = {
       type: "relationship",
       relationTo: "users",
       required: true,
+      defaultValue: ({ user }) => {
+        if (user) return user.id;
+        return "";
+      },
+      hasMany: false,
       admin: {
-        condition: () => false,
+        allowCreate: false,
+        readOnly: true,
       },
     },
     

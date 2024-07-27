@@ -11,7 +11,7 @@ export const Prices: CollectionConfig = {
   slug: "prices",
   admin: {
     useAsTitle: "packageName",
-    defaultColumns: ['packageName'],
+    defaultColumns: ['packageName', 'numberOfCoins', 'isTopUp'],
     group:"Admin",
     hidden: ({ user }) => user.role!== "admin",
   },

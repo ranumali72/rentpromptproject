@@ -2,16 +2,6 @@ import { CollectionConfig } from 'payload/types'
 import { buyCoins } from '../../endpoints/buy-coins'
 import { admins } from '../../access/admins'
 import readAccess from './access/readAccess'
-import { addAuditLogs } from '../../access/auditlog'
-import { BeforeChangeHook } from 'payload/dist/collections/config/types'
-import { User } from '@/server/payload-types'
-
-const addUser: BeforeChangeHook = ({ req, data, operation}) => {
-  const user = req.user as User | null
-  if (operation === 'create' && req.user) {
-    return { ...data, user: user?.id } 
-}
-}
 
 
 export const Orders: CollectionConfig = {
@@ -21,16 +11,13 @@ export const Orders: CollectionConfig = {
     group:"User",
     description:
       'A summary of all your orders on RentPrompts.',
+    defaultColumns: ['totalCoins', 'totalBasePrice', 'total', 'paymentMethod']
   },
   access: {
     read: readAccess,
     update: admins,
     create: admins,
     delete: admins,
-  },
-
-  hooks: {
-    beforeChange: [addAuditLogs, addUser],
   },
   
   endpoints: [
@@ -43,7 +30,7 @@ export const Orders: CollectionConfig = {
   fields: [
     {
       name: "totalCoins",
-      label: "Total Coins Purchased (1 coin worth 1 Rupee)",
+      label: "Total Coins Purchased",
       type: "number",
       min: 1,
       required: true
@@ -57,6 +44,7 @@ export const Orders: CollectionConfig = {
     },
     {
       name: 'total',
+      label: "Total Amount Paid",
       type: 'number',
       required: true,
       min: 0,
@@ -166,32 +154,17 @@ export const Orders: CollectionConfig = {
       type: 'relationship',
       relationTo: 'users',
       required: true,
-      admin: {
-        condition: () => false,
-      },
     },
     {
       name: 'createdBy',
       label: 'Created By',
-      type: 'text',
+      type: "text",
       access: {
         read: ({ req: { user } }) => user?.role === 'admin', // Only admins can see
       },
+      hasMany: false,
       admin: {
         position: 'sidebar',
-        readOnly: true
-      },
-    },
-    {
-      name: 'updatedBy',
-      label: 'Updated By',
-      type: 'text',
-      access: {
-        read: ({ req: { user } }) => user?.role === 'admin', // Only admins can see
-      },
-      admin: {
-        position: 'sidebar',
-        readOnly: true
       },
     },
   ],

@@ -149,14 +149,14 @@ const Page = () => {
       formDataToSend.append('bountyType', formData.bountyType);
       formDataToSend.append('user', formData.user);
   
-      if (formData.images && formData.images.length > 0) {
-        // Append each image to formDataToSend
-        for (let i = 0; i < formData.images.length; i++) {
-          formDataToSend.append('images', formData.images[i]);
-        }
-      } else {
-        console.log('No images found in formData');
-      }
+      // if (formData.images && formData.images.length > 0) {
+      //   // Append each image to formDataToSend
+      //   for (let i = 0; i < formData.images.length; i++) {
+      //     formDataToSend.append('images', formData.images[i]);
+      //   }
+      // } else {
+      //   console.log('No images found in formData');
+      // }
   
       formData.tags.forEach((tag) => {
         formDataToSend.append('tags', tag);
@@ -397,7 +397,7 @@ const Page = () => {
               />
             </div>
 
-            <div className="py-2 col-span-12 lg:col-span-10">
+            {/* <div className="py-2 col-span-12 lg:col-span-10">
               <label>Related Images :</label>
               <input
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
@@ -406,7 +406,7 @@ const Page = () => {
                 multiple
                 {...register("images")}
               />
-            </div>
+            </div> */}
 
             <div className="py-2 col-span-12 lg:col-span-10">
               <label>Tags: <sup className="text-red-500 font-bold">*</sup></label>
