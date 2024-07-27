@@ -1,20 +1,17 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Blog, Media } from "@/server/payload-types";
 import BlogSidebar from "@/components/BlogSidebar";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import { motion } from "framer-motion";
-import { HeroHighlight, Highlight } from "@/components/ui/hero-highlight";
+import { Highlight } from "@/components/ui/hero-highlight";
 import { Badge } from "@/components/ui/badge";
 import axios from "axios";
-import { Blogs } from "@/payload/collections/Blogs";
 import SearchBar from "@/components/ui/searchbar";
-import { Button } from "@/components/ui/button";
-import payload from "payload";
-import RichText from "@/components/RichText";
+import {Icons} from "@/components/Icons"
+
 
 const bgColors = [
   "bg-custom-bg4",
@@ -88,7 +85,9 @@ const App = () => {
   };
 
   if (loading) {
-    return <div className="text-center py-24 ">Loading...</div>;
+    return <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
+    <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
+  </div>;
   }
 
   if (error) {

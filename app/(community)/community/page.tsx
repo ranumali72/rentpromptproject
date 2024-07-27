@@ -78,12 +78,8 @@ const page = async () => {
         <div className="text-3xl md:text-4xl text-white font-semibold text-center">
           Join Rentprompts Engineer&apos;s Community
         </div>
-        {/* {sortedUsers.map((user) => {
-          return(
-            <div>{JSON.stringify(user?.profileImage?.url)}</div>
-          );
-        })} */}
-        Welcome to the premier community for generative AI engineers and
+        <div className="text-center"> 
+              Welcome to the premier community for generative AI engineers and
               enthusiasts! Explore a dynamic hub where innovation,
               collaboration, and cutting-edge AI technology converge. Our
               community is dedicated to pushing the boundaries of generative AI,
@@ -91,6 +87,7 @@ const page = async () => {
               groundbreaking AI projects. Whether you’re an experienced engineer
               or new to the field, join us to learn, grow, and contribute to the
               future of generative AI.
+        </div>
         <div className="m-4 flex justify-center text-center">
           <HoverBorderGradient
             containerClassName="rounded-xl"

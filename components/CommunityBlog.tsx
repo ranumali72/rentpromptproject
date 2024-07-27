@@ -43,7 +43,7 @@ const CommunityBlog = () => {
   }, []);
 
   if (loading) {
-    return <div className="text-center">Loading...</div>;
+    return <div className="text-center"></div>;
   }
 
   if (error) {
