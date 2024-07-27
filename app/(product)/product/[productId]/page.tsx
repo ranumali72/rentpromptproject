@@ -17,6 +17,9 @@ interface PageProps {
   params: {
     productId: string;
   };
+  searchParams: {
+    userID: string;
+  };
 }
 
 const BREADCRUMBS = [
@@ -24,9 +27,28 @@ const BREADCRUMBS = [
   { id: 2, name: "Products", href: "/products" },
 ];
 
-const Page = async ({ params }: PageProps) => {
+const Page = async ({ params , searchParams}: PageProps) => {
   const { productId } = params;
+  const { userID } = searchParams;
   const payload = await getPayloadClient();
+
+  // Fetch user details
+  const { docs: users } = await payload.find({
+    collection: "users",
+    limit: 1,
+    where: {
+      id: {
+        equals: userID,
+      },
+    },
+  });
+
+  const user = users[0];
+
+  if (!user) {
+    console.log("User not found");
+    return notFound();
+  }
 
   const { docs: products } = await payload.find({
     collection: "products",
@@ -106,7 +128,7 @@ const Page = async ({ params }: PageProps) => {
                     <p className="text-base md:text-xl font-bold">{likes}</p>
                   </div>
                 </div>
-                {JSON.stringify(product?.user?.id)}
+                {/* {JSON.stringify(product?.user?.id)} */}
 
                 <div className="flex mt-4 justify-between items-center">
                   <div className="flex items-center">
@@ -176,7 +198,7 @@ const Page = async ({ params }: PageProps) => {
                     {label}
                   </div>
                 </div>
-                <BuyNowProductWrapper product={product} />
+                <BuyNowProductWrapper product={product} user={user}/>
               </div>
             </div>
           </div>

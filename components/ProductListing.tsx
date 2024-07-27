@@ -26,7 +26,7 @@ import Container from "./ui/container";
 interface ProductListingProps {
   product: any | null;
   index: number;
-  user?: User;
+  user?: any;
 }
 
 const ProductListing = ({ product, index, user }: ProductListingProps) => {
@@ -268,9 +268,9 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 )}
               </p>
               <div className="flex gap-2 absolute bottom-2 w-full">
-                <BuyNowProducts product={product} />
+                <BuyNowProducts product={product} user={user}/>
                 <Link
-                  href={`/product/${product.id}`}
+                  href={`/product/${product.id}?userID=${user?.id}`}
                   className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md font-medium flex items-center justify-center"
                 >
                   View Detail

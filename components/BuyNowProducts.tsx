@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 
 interface BuyNowProductsProps {
   product: Product;
+  user: User
 }
 interface Product {
   price: number;
@@ -18,29 +19,12 @@ interface User {
   // Add other properties if needed
 }
 
-const BuyNowProducts = ({ product }: BuyNowProductsProps) => {
+const BuyNowProducts = ({ product , user}: BuyNowProductsProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [user, setUser] = useState<User | null>(null);
 
+console.log("user", user)
   const router = useRouter();
-
-  // get the login user
-  useEffect(() => {
-    fetchUser();
-  }, []);
-  const fetchUser = async () => {
-    try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
-      );
-      const data = await res.json();
-      setUser(data?.user);
-    } catch (e) {
-      console.log(e);
-      toast.error("Unexpected Error");
-    }
-  };
 
   const handleBuyNow = () => {
     if (user) {

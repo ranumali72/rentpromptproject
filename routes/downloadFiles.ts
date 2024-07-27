@@ -25,9 +25,8 @@ export const downloadFiles = async (req: PayloadRequest, res: Response) => {
     id: userId,
   });
 
-  if (user?.role === 'admin') return true;
-  if (!user) return false;
 
+  if (!user) return false;
 
   // Check if user has purchased the product
   const { docs: purchases }:any = await payload.find({
@@ -41,15 +40,14 @@ export const downloadFiles = async (req: PayloadRequest, res: Response) => {
   });
 
 
+
   const purchasedProductFileIds = purchases
     .map((purchase) => purchase.product)
     .flat();
 
-  
   if (!purchasedProductFileIds.includes(productId)) {
     return false;
   }
-
 
   const command = new GetObjectCommand({
     Bucket: 'rentprompts-community-assets',

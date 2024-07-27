@@ -25,7 +25,7 @@ const ProductReel = (props: ProductReelProps) => {
 
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
-    fetch(`/api/users/me`)
+    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
       .then((res) => res.json())
       .then((data) => {
         if (!data) {
@@ -71,7 +71,7 @@ const ProductReel = (props: ProductReelProps) => {
         {href ? (
           <Link
             href="/explore"
-            className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-1 px-3 rounded-full flex items-center gap-1"
+            className="bg-white/20  hover:bg-white/40 text-white font-semibold py-1 px-2 md:px-3 rounded-full flex items-center gap-1"
           >
             View All
             <span className="mb-[2px]">&rarr;</span>
