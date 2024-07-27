@@ -66,15 +66,22 @@ const App = () => {
     }
   }, [selectedTags, blogs]);
 
+  // useEffect(() => {
+  //   if (searchQuery) {
+  //     setFilteredBlogs(
+  //       filteredBlogs.filter((blog) =>
+  //         blog.title.toLowerCase().includes(searchQuery)
+  //       )
+  //     );
+  //   }
+  // }, [searchQuery, filteredBlogs]);
   useEffect(() => {
-    if (searchQuery) {
-      setFilteredBlogs(
-        filteredBlogs.filter((blog) =>
-          blog.title.toLowerCase().includes(searchQuery)
-        )
-      );
-    }
-  }, [searchQuery, filteredBlogs]);
+    const filtered = blogs.filter(blog => 
+      blog.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      blog.content.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+    setFilteredBlogs(filtered);
+  }, [searchQuery, blogs]);
 
   const handleFilter = (Tags: Tags) => {
     setSelectedTags(Tags);
@@ -143,14 +150,15 @@ const App = () => {
         <div className="hidden lg:block">
           <BlogSidebar onFilterChange={handleFilter} />
         </div>
-        <div className="flex flex-col">
-          <div>
+        {/* <div className="flex flex-col"> */}
+          <div className="w-full">
             <SearchBar mainheader={false} onSearch={handleSearch} />
             <hr className="border-2 border-cyan-500 my-4" />
-          </div>
+          {/* </div> */}
+
+          {filteredBlogs.length > 0 ? (
           <div className="grid grid-cols-1 gap-8 lg:mx-0 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 ">
             {filteredBlogs.map((blog, index) => (
-              
               <CardContainer key={blog.id} className="inter-var">
                 <Link href={`/blog/slug?id=${blog.id}`}>
                 <CardBody>
@@ -212,6 +220,9 @@ const App = () => {
               
             ))}
           </div>
+          ) : (
+            <div className="text-center py-24">Blog not found</div>
+          )}
         </div>
       </div>
     </>
