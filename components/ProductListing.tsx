@@ -270,7 +270,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               <div className="flex gap-2 absolute bottom-2 w-full">
                 <BuyNowProducts product={product} user={user}/>
                 <Link
-                  href={`/product/${product.id}?userID=${user?.id}`}
+                  href={`/product/${product.id}`}
                   className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md font-medium flex items-center justify-center"
                 >
                   View Detail

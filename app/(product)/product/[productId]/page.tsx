@@ -12,13 +12,12 @@ import userIcon from "@/media/6c4457344663501.647c92db82cef-1.jpg";
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import coinImage from '../../../../public/img/coin-png.png';
 import { Product, User } from "@/server/payload-types";
+import { cookies } from "next/headers"
+import { getServerSideUser } from "../../../../lib/payload-utils";
 
 interface PageProps {
   params: {
     productId: string;
-  };
-  searchParams: {
-    userID: string;
   };
 }
 
@@ -27,28 +26,14 @@ const BREADCRUMBS = [
   { id: 2, name: "Products", href: "/products" },
 ];
 
-const Page = async ({ params , searchParams}: PageProps) => {
+const Page = async ({ params}: PageProps) => {
   const { productId } = params;
-  const { userID } = searchParams;
+
+  const nextCookies = cookies()
+    const { user } = await getServerSideUser(nextCookies)
+
   const payload = await getPayloadClient();
 
-  // Fetch user details
-  const { docs: users } = await payload.find({
-    collection: "users",
-    limit: 1,
-    where: {
-      id: {
-        equals: userID,
-      },
-    },
-  });
-
-  const user = users[0];
-
-  if (!user) {
-    console.log("User not found");
-    return notFound();
-  }
 
   const { docs: products } = await payload.find({
     collection: "products",

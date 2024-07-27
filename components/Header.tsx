@@ -85,6 +85,14 @@ const Header = () => {
                   </SheetClose>
                   <SheetClose asChild>
                   <Link
+                    href="/services"
+                    className="font-bold block rounded-md text-base py-2"
+                  >
+                    Services
+                  </Link>
+                  </SheetClose>
+                  <SheetClose asChild>
+                  <Link
                     href="/explore"
                     className="font-bold block  rounded-md text-base py-2"
                   >
@@ -155,6 +163,14 @@ const Header = () => {
                   className="text-base focus:text-muted-foreground font-medium transition-colors"
                 >
                   Community
+                </Link>
+              </Button>
+              <Button variant="ghost">
+                <Link
+                  href="/services"
+                  className="text-base focus:text-muted-foreground font-medium transition-colors"
+                >
+                  Services
                 </Link>
               </Button>
               <Button variant="ghost">
