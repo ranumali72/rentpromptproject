@@ -36,6 +36,7 @@ import { cloudStorage } from "@payloadcms/plugin-cloud-storage";
 //import { payloadCloud } from '@payloadcms/plugin-cloud'
 import { ContactInfo } from "./payload/collections/ContactInfo";
 import ForceProvider from "./payload/provider/ForceProvider";
+import ForceThemeProvider from "./payload/ForceThemeProvider"
 
 //import  Nav  from "./payload/components/Nav";
 
@@ -100,7 +101,7 @@ export default buildConfig({
   ],
   admin: {
     user: "users",
-     css: path.resolve(__dirname, "./payload/style.css"),
+    css: path.resolve(__dirname, "./payload/style.css"),
     //css: path.resolve(__dirname, "./payload/theme.css"),
     bundler: webpackBundler(),
     meta: {
@@ -109,7 +110,7 @@ export default buildConfig({
       ogImage: "/favicon.ico",
     },
     components: {
-      providers:[ForceProvider],
+      providers:[ForceThemeProvider],
    //  Nav:Nav, 
       views: {
         // Login: CustomLogin,

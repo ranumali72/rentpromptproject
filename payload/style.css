@@ -3,7 +3,7 @@
   /* Variables */
   --theme-bg: var(--theme-elevation-0);
 --theme-input-bg: var(--theme-elevation-0);
---theme-text: var(--theme-elevation-800);
+--theme-text: var(--theme-elevation-800); 
 --theme-overlay: rgba(5, 5, 5, 0.5);
 --font-body: 'Suisse Intl', system-ui;
 --font-mono: monospace;
@@ -14,12 +14,12 @@
 --nav-width: 275px;
 
   /* Color Shades */
---color-base-0: #ffffff;   
+--color-base-0: #ffffff;  
 --color-base-50: #eef1f8;
 --color-base-100: #dce4f1; 
 --color-base-150: #cbd6e9; 
---color-base-200: #bac9e2;  
---color-base-250: #a8bbdb; 
+--color-base-200: #bac9e2; 
+ --color-base-250: #a8bbdb;          /* #d3584b;  */
 --color-base-300: #032c72;  
 --color-base-350: #3d63a5; 
 --color-base-400:  #032c72; 
@@ -28,10 +28,10 @@
 --color-base-550: #1851b3; 
 --color-base-600: #03307c; 
 --color-base-650: #032c72;    
---color-base-700:#a8bbdb; 
+/* --color-base-700:#a8bbdb;   */  --color-base-700:  #6385be; 
 --color-base-750:#7592c5;    
 --color-base-800: #022053;  
---color-base-850: #021c48;   
+--color-base-850: #021c48;
 --color-base-900: #02183e;  
 --color-base-950: #011434;  
 
@@ -159,7 +159,7 @@ border: 1px solid var(--theme-elevation-200);
 
 /* Nav Group Icon */
 .nav-group__indicator svg .stroke {
-  stroke: var(--theme-elevation-700);
+  stroke: var(--theme-elevation-800); 
 }
 
 /* Nav Group Label */
@@ -212,9 +212,13 @@ border: 1px solid var(--theme-elevation-200);
 }
 
 /* Input Field */
-.field-type.text:not(.has-many) input {
+ .field-type.text:not(.has-many) input {
   border: 1px solid var(--theme-elevation-200);
-}
+} 
+
+/*my added field */
+/* Specific styles for read-only fields */
+
 
 /* Document Header (empty) */
 .doc-header__title {}
@@ -290,4 +294,9 @@ html[data-theme='dark'] {
   --theme-accent-900: var(--color-accent-0);
   --theme-accent-950: var(--color-accent-0);
   --theme-accent-1000: var(--color-accent-0);
+}
+
+div:has(> #field-theme)
+{
+ display: none;
 }
