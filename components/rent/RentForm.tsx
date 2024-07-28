@@ -33,7 +33,7 @@ const RentForm = ({ rapp }: RentFormProps) => {
       });
   }, []);
 
-  const handleOnSubmit = (e:any) => {
+  const handleOnSubmitImage = (e: any) => {
     e.preventDefault();
 
     if (!user) {
@@ -44,44 +44,66 @@ const RentForm = ({ rapp }: RentFormProps) => {
     const formData = new FormData(e.target);
     const formObject = Object.fromEntries(formData.entries());
 
-    axios.post(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
-      {
-        file: imageFile,
-      },
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
+    axios
+      .post(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+        {
+          file: imageFile,
         },
-      }
-    )
-    .then(mediaResponse => {
-      console.log("media response:", mediaResponse);
-      console.log("Response data:", mediaResponse.data);
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      )
+      .then((mediaResponse) => {
+        console.log("media response:", mediaResponse);
+        console.log("Response data:", mediaResponse.data);
 
-      const imageUrl = mediaResponse.data.doc.url;
+        const imageUrl = mediaResponse.data.doc.url;
 
-      console.log("Extracted image URL:", imageUrl);
+        console.log("Extracted image URL:", imageUrl);
 
-      if (!imageUrl) {
-        throw new Error("Image URL is undefined");
-      }
+        if (!imageUrl) {
+          throw new Error("Image URL is undefined");
+        }
 
-      return axios.post(
+        return axios.post(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
+          {
+            obj: formObject,
+            url: imageUrl,
+          }
+        );
+      })
+      .then((runResponse) => {
+        setOutput(runResponse.data);
+      })
+      .catch((error) => {
+        console.error("Error during request:", error);
+        toast.error("An error occurred. Please try again.");
+      });
+  };
+  const handleOnSubmit = async (e: any) => {
+    e.preventDefault();
+    if (!user) {
+      toast.error("Please login to use this space");
+      return;
+    }
+    const formData = new FormData(e.target);
+    const formObject = Object.fromEntries(formData.entries());
+    try {
+      const res = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
         {
           obj: formObject,
-          url: imageUrl,
+          url: "",
         }
       );
-    })
-    .then(runResponse => {
-      setOutput(runResponse.data);
-    })
-    .catch(error => {
-      console.error("Error during request:", error);
-      toast.error("An error occurred. Please try again.");
-    });
+      setOutput(res.data);
+    } catch (error) {
+      console.log(error);
+    }
   };
   const handleCopy = () => {
     if (output) {
@@ -139,7 +161,10 @@ const RentForm = ({ rapp }: RentFormProps) => {
       <div className="flex justify-between items-center mb-2 px-4">
         <h2 className="text-xl font-bold">Try this Rapp</h2>
       </div>
-      <form className="flex flex-col" onSubmit={handleOnSubmit}>
+      <form
+        className="flex flex-col"
+        onSubmit={rapp.imageinput ? handleOnSubmitImage : handleOnSubmit}
+      >
         <div className="bg-indigo-600 px-4">{prompt}</div>
 
         {rapp.imageinput ? (
