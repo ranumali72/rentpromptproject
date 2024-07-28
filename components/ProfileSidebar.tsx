@@ -64,7 +64,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
                 Profile
               </Button>
               </Link>
-              <Link href="/sell">
+              <Link href="/sell" target="_blank">
               <Button variant="ghost" className="w-full justify-start hover:bg-popover">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"

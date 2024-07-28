@@ -1,21 +1,24 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerTitle,
+  DrawerDescription,
+} from "@/components/ui/drawer";
 import Link from "next/link";
 import { Skeleton } from "./skeleton";
 import { Rapp } from "@/server/payload-types";
 import RentProduct from "../RentProducts";
-import coinImage from '../../public/img/coin-png.png';
+import coinImage from "../../public/img/coin-png.png";
 import Container from "./container";
 import { Heart } from "lucide-react";
 import { User } from "payload/dist/auth";
 import { toast } from "sonner";
 import { CreateSessionOutputFilterSensitiveLog } from "@aws-sdk/client-s3";
-
 
 interface RentListingProps {
   rentproduct: Rapp | null;
@@ -24,9 +27,14 @@ interface RentListingProps {
   component?: string;
 }
 
-const RentListing = ({ rentproduct, index, className, component }: RentListingProps) => {
+const RentListing = ({
+  rentproduct,
+  index,
+  className,
+  component,
+}: RentListingProps) => {
   const [isVisible, setIsVisible] = useState<boolean>(false);
-  const [isSuccess, setIsSuccess] = useState<boolean>(false)
+  const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [user, setUser] = useState<User>();
   const [likes, setLikes] = useState(rentproduct?.likes?.length ?? 0);
@@ -47,7 +55,9 @@ const RentListing = ({ rentproduct, index, className, component }: RentListingPr
 
   useEffect(() => {
     if (rentproduct?.likes && user?.id) {
-      setIsLike(rentproduct.likes.some((like: any) => like?.user?.id === user.id));
+      setIsLike(
+        rentproduct.likes.some((like: any) => like?.user?.id === user.id)
+      );
     }
 
     if (rentproduct?.likes) {
@@ -57,11 +67,11 @@ const RentListing = ({ rentproduct, index, className, component }: RentListingPr
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      setIsSuccess(false)
-    }, 2000)
+      setIsSuccess(false);
+    }, 2000);
 
-    return () => clearTimeout(timeout)
-  }, [isSuccess])
+    return () => clearTimeout(timeout);
+  }, [isSuccess]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -83,14 +93,12 @@ const RentListing = ({ rentproduct, index, className, component }: RentListingPr
 
   if (!rentproduct || !isVisible) return <ProductPlaceholder />;
 
-  const toggleDescription = () => setIsDescriptionExpanded(!isDescriptionExpanded);
-
-  
+  const toggleDescription = () =>
+    setIsDescriptionExpanded(!isDescriptionExpanded);
 
   const handleLikeClick = async (rentproductId: string) => {
-    
     if (!user?.id) {
-      toast.error('You are not logged in.')
+      toast.error("You are not logged in.");
       return;
     }
 
@@ -114,17 +122,17 @@ const RentListing = ({ rentproduct, index, className, component }: RentListingPr
     const body = await result.json();
     setLikes(body.likeCount);
     setIsLike(body.isLikeUpdated);
-    console.log(body.likeCount)
-    console.log(body.isLikeUpdated)
+    console.log(body.likeCount);
+    console.log(body.isLikeUpdated);
   };
-
-  
 
   return (
     <>
       <div
         className={cn(
-          `w-auto ${component === 'userPortfolio' ? '' : 'max-w-96' } bg-transparent rounded-lg overflow-hidden relative cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out`,
+          `w-auto ${
+            component === "userPortfolio" ? "" : "max-w-96"
+          } bg-transparent rounded-lg overflow-hidden relative cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out`,
           className
         )}
         onClick={() => setIsDrawerOpen(true)}
@@ -151,74 +159,89 @@ const RentListing = ({ rentproduct, index, className, component }: RentListingPr
         </div>
       </div>
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-  <DrawerContent className="max-h-screen py-4 justify-between">
-    <Container>
-      <div className="flex flex-col md:flex md:flex-row mx-4 gap-2">
-    <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2">
-      <Image
-        src={validUrls[0]}
-        className="h-60 md:h-60 lg:h-60 object-cover object-center rounded-lg"
-        height="400"
-        width="400"
-        alt="thumbnail"
-      />
-      <div className="md:grid flex  md:grid-cols-2 overflow-x-scroll whitespace-nowrap gap-2 md:w-fit no-scrollbar">
-        {validUrls.slice(1).map((imageSrc, index) => (
-          <div key={index} onClick={() => handleImageClick(imageSrc)}>
-            <Image
-              src={imageSrc}
-              className={`w-28 h-28 object-cover object-center rounded-lg ${activeImage === imageSrc ? "border-2 border-indigo-500" : ""}`}
-              height="100"
-              width="100"
-              alt="thumbnail"
-            />
-          </div>
-        ))}
-      </div>
-    </div>
-    <div className=" md:w-1/2 flex-grow">
-    <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
-      <DrawerTitle className="text-xl mb-1">{rentproduct.name}</DrawerTitle>
-      <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
-                  <Heart
-                    className={`cursor-pointer ${
-                      isLike ? "text-red-500 fill-red-500" : ""
-                    }`}
-                    onClick={(e) => {
-                      // e.preventDefault();
-                      // e.stopPropagation();
-                      handleLikeClick(rentproduct.id);
-                    }}
+        <DrawerContent className="max-h-screen py-4 justify-between">
+          <Container>
+            <div className="flex flex-col md:flex md:flex-row mx-4 gap-2">
+              <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2">
+                <Image
+                  src={validUrls[0]}
+                  className="h-60 md:h-60 lg:h-60 object-cover object-center rounded-lg"
+                  height="400"
+                  width="400"
+                  alt="thumbnail"
+                />
+                <div className="md:grid flex  md:grid-cols-2 overflow-x-scroll whitespace-nowrap gap-2 md:w-fit no-scrollbar">
+                  {validUrls.slice(1).map((imageSrc, index) => (
+                    <div key={index} onClick={() => handleImageClick(imageSrc)}>
+                      <Image
+                        src={imageSrc}
+                        className={`w-28 h-28 object-cover object-center rounded-lg ${
+                          activeImage === imageSrc
+                            ? "border-2 border-indigo-500"
+                            : ""
+                        }`}
+                        height="100"
+                        width="100"
+                        alt="thumbnail"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className=" md:w-1/2 flex-grow relative">
+                <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
+                  <DrawerTitle className="text-xl mb-1">
+                    {rentproduct.name}
+                  </DrawerTitle>
+                  <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
+                    <Heart
+                      className={`cursor-pointer ${
+                        isLike ? "text-red-500 fill-red-500" : ""
+                      }`}
+                      onClick={(e) => {
+                        // e.preventDefault();
+                        // e.stopPropagation();
+                        handleLikeClick(rentproduct.id);
+                      }}
+                    />
+                    <p className="font-bold">{likes}</p>
+                  </div>
+                </div>
+                <DrawerTitle className="mb-1">{rentproduct?.name}</DrawerTitle>
+                <DrawerDescription className="mb-1">
+                  {isDescriptionExpanded
+                    ? rentproduct.description
+                    : `${rentproduct.description?.substring(0, 100)}...`}
+                  <span
+                    className="text-indigo-500 cursor-pointer"
+                    onClick={toggleDescription}
+                  >
+                    {isDescriptionExpanded ? " Show less" : " Show more"}
+                  </span>
+                </DrawerDescription>
+                <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-20">
+                  <p className="text-xl font-bold">{rentproduct.price}</p>
+                  <img
+                    src={coinImage.src}
+                    alt="Coin"
+                    style={{ width: "23px", height: "23px" }}
                   />
-                  <p className="font-bold">{likes}</p>
                 </div>
+                <div className="absolute bottom-2 w-full">
+                  <Link
+                    className=""
+                    href={`/rent/${rentproduct.id}`}
+                  >
+                    <button className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle">
+                      Try Now
+                    </button>
+                  </Link>
                 </div>
-      <DrawerTitle className="mb-1">{rentproduct?.name}</DrawerTitle>
-      <DrawerDescription className="mb-1">
-        {isDescriptionExpanded ? rentproduct.description : `${rentproduct.description?.substring(0, 100)}...`}
-        <span className="text-indigo-500 cursor-pointer" onClick={toggleDescription}>
-          {isDescriptionExpanded ? " Show less" : " Show more"}
-        </span>
-      </DrawerDescription>
-      <div className="flex flex-row rounded bg-white/30 w-fit mb-3 px-2 items-center">
-      <p className="text-xl font-bold">{rentproduct.price}</p>
-      <img src={coinImage.src} alt="Coin" style={{ width: '23px', height: '23px' }} />
-      </div>
-      <div className="flex gap-2">
-      {/* <button
-      className="bg-white w-full text-indigo-600 rounded-md h-10 font-medium">
-      Add to Cart
-    </button> */}
-          <Link
-          className="w-full"
-           href={`/rent/${rentproduct.id}`}><button className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle">
-            Try Now</button></Link>
-      </div>
-    </div>
-    </div>
-    </Container>
-  </DrawerContent>
-</Drawer>
+              </div>
+            </div>
+          </Container>
+        </DrawerContent>
+      </Drawer>
     </>
   );
 };
@@ -234,4 +257,3 @@ const ProductPlaceholder = () => {
     </div>
   );
 };
-

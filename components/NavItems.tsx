@@ -25,6 +25,7 @@ const NavIteams =async () => {
             
               <Link
                 href='/sell'
+                target="_blank"
                 className={buttonVariants({
                   variant: 'default',
                 })}>

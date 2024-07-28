@@ -44,6 +44,7 @@ const arr = [
   { name: "refund policy", path: "/" },
   { name: "image generation", path: "/generate/imgen" },
   { name: "discussion", path: "/community" },
+
 ];
 const Header = () => {
   return (
@@ -124,12 +125,12 @@ const Header = () => {
                   </Link>
                   </SheetClose>
                   </nav>
-                <div>
+                {/* <div>
                   <h1 className="text-xl mt-4 mb-2 font-semibold ">
                     Product Type
                   </h1>
                   <MainMenu sidebarnav={true} />
-                </div>
+                </div> */}
                 <div>
                   <div>
                     <ProfileSidebar

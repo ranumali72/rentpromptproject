@@ -23,14 +23,14 @@ interface props {
 }
 const Price = ({ price }: props) => {
   return (
-    <div className='flex flex-row items-center'>
+    <div className='flex flex-row items-center '>
       <h3 className=''>{price}</h3>
       <img
                 src={coinImage.src}
                 alt="Coin"
                 style={{
                   width: "25px",
-                  height: "27px",
+                  height: "25px",
                   display: "inline",
                   margin: "4px 4px 4px 2px",
                 }}

@@ -71,13 +71,13 @@ const Page = async ({ params }: PageProps) => {
             <p className="text-zinc-400 mb-4">{rapp.description}</p>
           </div>
         </div>
-        <div className="flex items-center mb-4">
+        <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded px-1 text-lg font-bold">
             <Price price={rapp.price} />&nbsp;
-            <img
+            {/* <img
               src={coinImage.src}
               alt="Coin"
               style={{ width: "20px", height: "20px" }}
-            />
+            /> */}
           </div>
         <div className="flex flex-row gap-2">
           <h1 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
