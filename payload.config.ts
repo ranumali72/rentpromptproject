@@ -234,9 +234,9 @@ export default buildConfig({
                 secretAccessKey: process.env.CLOUDFLARE_PUBLIC_SECRET_KEY,
               },
               region: 'auto',
-              endpoint: "https://6f5872827cafa9e21baa89d28813a330.r2.cloudflarestorage.com",
+              endpoint: process.env.CLOUDFLARE_ENDPOINT,
             },
-            bucket: "rentprompts-public-prod",
+            bucket: process.env.CLOUDFLARE_PUBLIC_BUCKET_NAME,
           }),
         },
         'product_files': {
@@ -247,9 +247,9 @@ export default buildConfig({
                 secretAccessKey: process.env.CLOUDFLARE_SECRET_KEY,
               },
               region: 'auto',
-              endpoint: "https://6f5872827cafa9e21baa89d28813a330.r2.cloudflarestorage.com",
+              endpoint: process.env.CLOUDFLARE_ENDPOINT,
             },
-            bucket: "rentprompts-community-prod",
+            bucket: process.env.CLOUDFLARE_BUCKET_NAME,
           }),
         },
       }
