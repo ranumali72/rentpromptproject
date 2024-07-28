@@ -105,7 +105,7 @@ const Home  = async() => {
         <div className="relative ">
           <CustomTools />
         </div>
-        <div className="flex relative flex-col gap-y-6  sm:px-6 lg:px-8">
+        <div className="flex relative flex-col gap-y-16 md:gap-y-0   sm:px-6 lg:px-8">
           
           <ProductReel
             query={{ sort: "desc", limit: 4 }}
