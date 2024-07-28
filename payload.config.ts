@@ -236,7 +236,7 @@ export default buildConfig({
               region: 'auto',
               endpoint: "https://6f5872827cafa9e21baa89d28813a330.r2.cloudflarestorage.com",
             },
-            bucket: "rentprompts-public-assets",
+            bucket: "rentprompts-public-prod",
           }),
         },
         'product_files': {
@@ -249,7 +249,7 @@ export default buildConfig({
               region: 'auto',
               endpoint: "https://6f5872827cafa9e21baa89d28813a330.r2.cloudflarestorage.com",
             },
-            bucket: "rentprompts-community-assets",
+            bucket: "rentprompts-community-prod",
           }),
         },
       }
