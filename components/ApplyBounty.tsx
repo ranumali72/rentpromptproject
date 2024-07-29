@@ -56,9 +56,9 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
           { setLoading(false); } 
          else 
           {
-           console.log(data)
+          //  console.log(data)
            setUser(data?.user)
-           console.log("USER DATA;", data.user)
+          //  console.log("USER DATA;", data.user)
            setUserId(data?.user?.id);
            setMyBounties(data?.user?.bounties || []);
           }
@@ -76,7 +76,7 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
         },
       });
       const data = await res.json();
-      console.log('bounty deleted response:', data)
+      // console.log('bounty deleted response:', data)
 
       if (res.ok) {
         toast.success("Bounty deleted successfully");
@@ -169,10 +169,10 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
       toast.message('Applied successfully!');
       setIsApplied(true);
       window.location.reload();
-      console.log("user",user.id);
+      // console.log("user",user.id);
     } 
     catch (error) {
-      console.error('Error in applying:', error);
+      // console.error('Error in applying:', error);
       toast.error('Failed to apply.');
     }
   };

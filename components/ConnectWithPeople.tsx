@@ -29,7 +29,7 @@ const links = [
     icon: <Trophy />,
     description:
       "Join us for virtual and in-person events, hack nights, workshops and more.",
-    href: "/events",
+    href: "https://discord.com/invite/NeTSFBuGrJ",
   },
   {
     name: "Discussion",

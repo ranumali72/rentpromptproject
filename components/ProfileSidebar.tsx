@@ -106,7 +106,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
             </div>
           </div>
 
-          <div className="py-2">
+          {/* <div className="py-2">
             <h2 className="relative px-7 text-lg font-semibold tracking-tight">
               Activity
             </h2>
@@ -139,7 +139,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
                 ))}
               </div>
             </ScrollArea>
-          </div>
+          </div> */}
         </div>
       </div>
     </>

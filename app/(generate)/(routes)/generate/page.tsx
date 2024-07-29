@@ -14,11 +14,14 @@ import Link from "next/link";
 import { tools } from "@/constants";
 import Image from "next/image";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
+import Loader from "@/components/Loader";
 
 export default function GeneratePage() {
   const router = useRouter();
 
   return (
+    <>
+    <Loader />
     <MaxWidthWrapper>
       <div className="mb-8 space-y-4">
         <h2 className="text-2xl md:text-4xl font-bold text-center">
@@ -80,5 +83,6 @@ export default function GeneratePage() {
       </div>
     
     </MaxWidthWrapper>
+    </>
   );
 }

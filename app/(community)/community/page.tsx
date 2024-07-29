@@ -12,6 +12,7 @@ import CommunityDiscussion from "@/components/CommunityDiscussion";
 import Link from "next/link";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
+import Loader from "@/components/Loader";
 
 const page = async () => {
   const payload = await getPayloadClient();
@@ -43,6 +44,7 @@ const page = async () => {
 
   return (
     <>
+    <Loader />
       {/* ---------------------- Hero Section --------------------*/}
       <CommunityHeroSec />
 
