@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Container from "@/components/ui/container";
 import { BackgroundBeams } from "@/components/ui/background-beams";
 import SearchBar from "@/components/ui/searchbar";
@@ -34,11 +34,25 @@ const RentPlace: React.FC = () => {
   const [filters, setFilters] = useState(initialFilters);
   const [displayProducts, setDisplayProducts] = useState(false); // Default to Rapps
   const [filterCriteria, setFilterCriteria] = useState<{ [key: string]: string[] }>({});
+  const [user, setUser] = useState();
 
   const handleClearFilters = () => {
     setFilters(initialFilters);
     setFilterCriteria({});
   };
+
+  useEffect(() => {
+    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data) {
+          throw new Error("Invalid User Data");
+        } else {
+          // console.log(data)
+          setUser(data?.user);
+        }
+      })
+    })
 
   const handleOptionChange = (sectionTitle: string, optionValue: string, checked: boolean) => {
     const updatedFilters = filters.map((section) => {
@@ -123,7 +137,7 @@ const RentPlace: React.FC = () => {
             </div>
             </div>
             {displayProducts ? (
-              <ProductReel query={{}} title="" />
+              <ProductReel query={{}} title="" user={user}/>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 border-t-2 border-indigo-600 py-6 items-center justify-between">
                 <RentReel

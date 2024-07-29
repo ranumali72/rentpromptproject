@@ -230,26 +230,26 @@ export default buildConfig({
           adapter: s3Adapter({
             config: {
               credentials: {
-                accessKeyId: "b690c23fb1722dd4612707e7feab701d",
-                secretAccessKey: "08c471c7322f5419d29ffd1d191fc3467f693bef8c553f39bdfd2bbd048f95eb",
+                accessKeyId: process.env.CLOUDFLARE_PUBLIC_ACCESS_KEY,
+                secretAccessKey: process.env.CLOUDFLARE_PUBLIC_SECRET_KEY,
               },
               region: 'auto',
-              endpoint: "https://6f5872827cafa9e21baa89d28813a330.r2.cloudflarestorage.com",
+              endpoint: process.env.CLOUDFLARE_ENDPOINT,
             },
-            bucket: "rentprompts-public-assets",
+            bucket: process.env.CLOUDFLARE_PUBLIC_BUCKET_NAME,
           }),
         },
         'product_files': {
           adapter: s3Adapter({
             config: {
               credentials: {
-                accessKeyId: "053f25be15a2b1c8935992d9649587d3",
-                secretAccessKey: "d4e5bb6781642f2bc1a6ab19d65fa8f7f9495b011a7b365b464d0c65f6ae0836",
+                accessKeyId: process.env.CLOUDFLARE_ACCESS_KEY,
+                secretAccessKey: process.env.CLOUDFLARE_SECRET_KEY,
               },
               region: 'auto',
-              endpoint: "https://6f5872827cafa9e21baa89d28813a330.r2.cloudflarestorage.com",
+              endpoint: process.env.CLOUDFLARE_ENDPOINT,
             },
-            bucket: "rentprompts-community-assets",
+            bucket: process.env.CLOUDFLARE_BUCKET_NAME,
           }),
         },
       }

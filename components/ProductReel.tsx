@@ -1,40 +1,42 @@
 "use client";
 
 import { TQueryValidator } from "@/lib/validators/query-validator";
-import { Product } from "@/server/payload-types";
+import { Product , User} from "@/server/payload-types";
 import Link from "next/link";
 import ProductListing from "./ProductListing";
 import { useEffect, useState } from "react";
 import axios from "axios";
+
 
 interface ProductReelProps {
   title: string
   subtitle?: string
   href?: string
   filters?: { [key: string]: string[] };
-  query: TQueryValidator
+  query: TQueryValidator;
+  user: User
 }
 
 const FALLBACK_LIMIT = 4;
 
 const ProductReel = (props: ProductReelProps) => {
-  const { title, subtitle, href, query } = props;
-  const [user, setUser] = useState();
+  const { title, subtitle, href, query , user} = props;
+  // const [user, setUser] = useState();
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
 
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (!data) {
-          throw new Error("Invalid User Data");
-        } else {
-          // console.log(data)
-          setUser(data?.user);
-        }
-      });
+    // fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
+    //   .then((res) => res.json())
+    //   .then((data) => {
+    //     if (!data) {
+    //       throw new Error("Invalid User Data");
+    //     } else {
+    //       // console.log(data)
+    //       setUser(data?.user);
+    //     }
+    //   });
     setIsLoading(true);
     const fetchProducts = async () => {
       const result = await axios.post(

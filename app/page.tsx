@@ -26,6 +26,8 @@ import GetStarted from "@/components/GetStarted";
 
 import Loader from "@/components/Loader";
 import { ContainerScroll } from "@/components/ui/container-scroll-animation";
+import { cookies } from "next/headers"
+import { getServerSideUser } from "../lib/payload-utils";
 
 export const metadata: Metadata = {
   // title: "Services",
@@ -38,6 +40,9 @@ export const metadata: Metadata = {
 
 
 const Home  = async() => {
+
+  const nextCookies = cookies()
+    const { user } = await getServerSideUser(nextCookies)
   
   const image = "/png/Dashboard.png";
 
@@ -111,16 +116,19 @@ const Home  = async() => {
             query={{ sort: "desc", limit: 4 }}
             href="/explore"
             title="Brand new"
+            user={user}
           />
           <ProductReel
             query={{ sort: "desc", limit: 4 }}
             href="/explore"
             title="Trending Products"
+            user={user}
           />
           <ProductReel
             query={{ sort: "desc", limit: 4 }}
             href="/explore"
             title="Popular Products"
+            user={user}
           />
         </div>
         <div>

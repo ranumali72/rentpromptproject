@@ -218,6 +218,7 @@ const Page = async ({ params}: PageProps) => {
         query={{ category: product.category, limit: 4 }}
         title={`Similar products`}
         subtitle={`Browse similar products just like '${product.name}'`}
+        user={user}
       />
     </MaxWidthWrapper>
   );
