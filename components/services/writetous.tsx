@@ -71,7 +71,7 @@ const WriteToUs = () => {
                         </span>
                       </h2>
                       <p className="text-sm text-slate-500">
-                        John Doe 123 Main Street Anytown, USA Postal Code: 12345
+                      VF-29, Treasure Town, IDA State, Indore, MP, India - 452012
                       </p>
                     </div>
                   </div>
