@@ -98,7 +98,7 @@ export const Rapps: CollectionConfig = {
       label: "Allow user to send image as Input",
       admin: {
         description: "User will be able to give image as input to your Rapp",
-        condition: (data) => data.modelType === "image",
+        // condition: (data) => data.modelType === "image",
       },
       defaultValue: false,
       required: true,
