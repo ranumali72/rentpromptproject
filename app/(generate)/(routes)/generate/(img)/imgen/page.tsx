@@ -78,7 +78,8 @@ const Imgen = () => {
             />
  
             </div> 
-            </div>     
+    </div>  
+    </>
   )
 }
 
