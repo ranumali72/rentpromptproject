@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
 import { useState } from "react";
+import { Eye, EyeOff } from 'lucide-react'; 
 
 const Page = () => {
   const searchParams = useSearchParams();
@@ -24,6 +25,7 @@ const Page = () => {
   const isSeller = searchParams.get("as") === "seller";
   const origin = searchParams.get("service");
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false); 
 
   const {
     register,
@@ -113,16 +115,27 @@ const Page = () => {
                   )}
                 </div>
 
-                <div className="grid gap-1 py-2">
+                <div className="grid gap-1 py-2 relative">
                   <Label htmlFor="password">Password</Label>
                   <Input
                     {...register("password")}
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     className={cn({
                       "focus-visible:ring-red-500": errors.password,
                     })}
                     placeholder="Password"
                   />
+                  <button
+                     type="button"
+                     className="absolute inset-y-0 right-0 top-5 pr-3 flex items-center text-sm leading-5"
+                     onClick={() => setShowPassword(!showPassword)}
+                   >
+                     {showPassword ? (
+                       <EyeOff className="h-5 w-5 text-indigo-500" />
+                     ) : (
+                       <Eye className="h-5 w-5 text-indigo-500" />
+                     )}
+                   </button>
                   {errors?.password && (
                     <p className="text-sm text-red-500">
                       {errors.password.message}
@@ -190,3 +203,7 @@ const Page = () => {
 };
 
 export default Page;
+
+
+
+
