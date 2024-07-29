@@ -1,4 +1,5 @@
 import React from "react";
+import Container from "@/components/ui/container";
 import { ConnectWithPeople } from "@/components/ConnectWithPeople";
 import { BountySection } from "@/components/Bounty-section";
 import CommunityHeroSec from "@/components/CommunityHeroSec";
@@ -43,7 +44,7 @@ const page = async () => {
     .slice(0, 6);
 
   return (
-    <>
+    <Container>
     <Loader />
       {/* ---------------------- Hero Section --------------------*/}
       <CommunityHeroSec />
@@ -105,7 +106,7 @@ const page = async () => {
           </HoverBorderGradient>
         </div>
       </div>
-    </>
+    </Container>
   );
 };
 

@@ -2,7 +2,6 @@
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import Header from "@/components/Header";
-import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
 import MainMenu from "@/components/MainMenu";
@@ -10,6 +9,38 @@ import Providers from "@/components/Providers";
 const cabin = Cabin({ subsets: ['latin'] })
 import { Toaster } from "sonner";
 import Footer from "@/components/Footer";
+import { usePathname } from "next/navigation";
+import MetadataComponent from '@/components/MetadataComponent';
+
+const generateRandomColor = () => {
+  const letters = '0123456789ABCDEF';
+  let color = '#';
+  for (let i = 0; i < 6; i++) {
+    color += letters[Math.floor(Math.random() * 16)];
+  }
+  return color;
+};
+// export const metadata: Metadata = () =>  { 
+
+//   return {
+//     title: {
+//       default:'RentPrompts',
+//       template: "%s - RentPrompts"
+//     },
+//     description: 'One place for all your generatives',
+//     openGraph: {
+//       images: [
+//         {
+//           url: `data:image/svg+xml;base64,${Buffer.from(generateSVG()).toString('base64')}`,
+//           width: 1200, 
+//           height: 630,
+          
+//         type: 'image/svg+xml'
+//         }
+//       ] 
+//     }
+//   }
+// };
 
 export const metadata: Metadata = {
   title: {
@@ -17,6 +48,7 @@ export const metadata: Metadata = {
     template: "%s - RentPrompts"
   },
   description: 'One place for all your generatives',
+  // We'll let DynamicSVG handle the openGraph images 
  }
 
 export default function RootLayout({
@@ -26,6 +58,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
+      <head>
+           <MetadataComponent /> {/* Include the client component */}
+      </head>
       <body className={cabin.className}>
         <Providers>
             <Header/>

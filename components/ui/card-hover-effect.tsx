@@ -79,14 +79,14 @@ export const HoverEffect = ({
             <CardDescription>{item.description}</CardDescription>
           </Card> */}
 
-  <Dialog>
+          <Dialog>
             <DialogTrigger asChild>
-              <button onClick={openDialog}>
-                <Card>
-                <CardTitle>{item.title}</CardTitle>
-                <CardDescription>{item.description}</CardDescription> 
+            <button onClick={openDialog} className="w-full md:min-h-48 min-h-40 " >
+                <Card className="md:min-h-48 min-h-40">
+                  <CardTitle>{item.title}</CardTitle>
+                  <CardDescription>{item.description}</CardDescription> 
                 </Card>
-              </button>
+              </button>  
             </DialogTrigger>
             
 {isDialogOpen && (
