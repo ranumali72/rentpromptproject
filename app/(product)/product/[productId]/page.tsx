@@ -133,13 +133,18 @@ const Page = async ({ params}: PageProps) => {
                       {userName ?? userEmailName}
                     </Link>
                   </div>
-                  <div className="flex items-center">
+                  <div className="flex items-center flex-col">
+                    
+                    
+                    <div className="flex gap-[2px]">
+                    
                     <Check
                       aria-hidden="true"
-
-                      className="h-5 w-5 md:h-7 md:w-7 flex-shrink-0 text-green-500"
+                      className="h-5 w-5 md:h-7 md:w-5 flex-shrink-0 text-green-500 font-semibold"
+                      style={{ strokeWidth: '5' }}
                     />
-                    <p className="ml-2 text-base md:text-xl text-white">Verified</p>
+                    <p className=" text-sm md:text-lg text-white">Verified</p>
+                    </div>
                   </div>
                 </div>
 
@@ -170,18 +175,20 @@ const Page = async ({ params}: PageProps) => {
               <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-6 h-[1px] w-full" />
               {/* Add to cart part */}
               <div className="px-4 pb-6">
-                <div className="flex justify-between items-center pb-2">
-                  <div className="font-medium text-white text-xl flex items-center gap-1">
+                <div className="flex justify-between items-center pb-4">
+                  <div className="font-bold text-white text-3xl flex items-center gap-1">
                     {product.price}
                     <img
                       src={coinImage.src}
                       alt="Coin"
-                      style={{ width: "20px", height: "20px" }}
+                      style={{ width: "30px", height: "31px" }}
+                      className="mt-[2px]"
                     />
                   </div>
-                  <div className="ml-4 rounded bg-pink-500 text-white px-2 md:px-3 text-base md:text-lg">
-                    {label}
-                  </div>
+                  <div className="ml-4 rounded bg-pink-500 text-white px-2 pb-[3px] md:px-2 text-base md:text-md">
+                      {label}
+                    </div>
+                  
                 </div>
                 <BuyNowProductWrapper product={product} user={user}/>
               </div>

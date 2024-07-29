@@ -7,11 +7,11 @@ import readAccess from './access/readAccess'
 export const Orders: CollectionConfig = {
   slug: 'orders',
   admin: {
-    useAsTitle: 'Your Orders',
+    useAsTitle: 'status',
     group:"User",
     description:
       'A summary of all your orders on RentPrompts.',
-    defaultColumns: ['totalCoins', 'totalBasePrice', 'total', 'paymentMethod']
+    defaultColumns: ['status','totalCoins', 'totalBasePrice', 'total', 'paymentMethod']
   },
   access: {
     read: readAccess,
