@@ -1,11 +1,8 @@
 "use client";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import React, { useEffect, useRef, useState } from "react";
-import { Search, BarChart, IndianRupee, Key, Clock } from "lucide-react";
 import { BackgroundGradientAnimation } from "@/components/ui/background-gradient-animation";
 import { CardStack } from "@/components/ui/card-stack";
-import { BackgroundGradient } from "@/components/ui/background-gradient";
 import { FlipWords } from "@/components/ui/flip-words";
 import {
   NavigationMenu,
@@ -16,16 +13,9 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
-import Link from "next/link";
-import { IconSTurnDown } from "@tabler/icons-react";
-import { Button } from "@/components/ui/button";
-import { title } from "process";
-import { Description } from "@radix-ui/react-dialog";
-//import coinImage from '../../../../public/img/coin-png.png';
-
 import axios from "axios";
 import { Course } from "@/server/payload-types";
-// import Courses from "@/payload/collections/Courses";
+import {Icons} from "@/components/Icons"
 
 const words = ["Better", "Strong", "Advance", "Modern"];
 
@@ -214,8 +204,12 @@ const AcademyPage = () => {
     fetchBlogs();
   }, []);
 
-  //console.log("courses:",setcourse);
-  //console.log("data fetched", Courses.title);
+  if (loading)
+    return (
+      <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
+        <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
+      </div>
+    );
 
   return (
     <>
@@ -377,11 +371,10 @@ const AcademyPage = () => {
 
         <h3 className=" text-center text-xl mt-24 py-2 font-bold">
             Learn and teach generative AI affordably with courses designed to enhance skills and share expertise. 
-          </h3>
+        </h3>
         <h1 className="text-center py-4 text-xl font-bold">
             Join now to make AI education accessible to all!
         </h1>
-      
     </>
   );
 };

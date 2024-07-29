@@ -173,7 +173,7 @@ const Footer = () => {
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
-                  href="/events"
+                  href="https://discord.com/invite/NeTSFBuGrJ" target="_blank"
                 >
                   {" "}
                   Events{" "}

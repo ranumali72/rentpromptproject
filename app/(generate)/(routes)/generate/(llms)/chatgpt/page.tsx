@@ -15,6 +15,7 @@ import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { SpacesHeading } from "@/components/SpacesHeading";
 import { ChatCompletionMessage, ChatCompletionUserMessageParam } from "openai/resources/index.mjs";
+import Loader from "@/components/Loader";
 
 
 const Chatgpt = () => {
@@ -49,7 +50,9 @@ const Chatgpt = () => {
       }
     }
   return (
-    <div className='form'>
+    <>
+    <Loader />
+     <div className='form'>
         <Form {...form}>
             <SpacesHeading
                 title="OpenAI ChatGPT"
@@ -126,6 +129,7 @@ const Chatgpt = () => {
             ))}
           </div> */}
         </div>
+    </>
   )
 }
 

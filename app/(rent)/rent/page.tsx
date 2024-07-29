@@ -10,6 +10,7 @@ import { Rapp } from "@/server/payload-types";
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import RentReel from "@/components/RentReel";
 import Container from "@/components/ui/container";
+import Loader from "@/components/Loader";
 
 const categories = [
   { id: 0, name: "Image Generation", url: "#" },
@@ -21,6 +22,7 @@ const categories = [
 const RentPage = () => {
   return (
     <Container>
+      <Loader />
       <div>
         <div className="w-[calc(100%)] mx-auto rounded-md  h-[20rem] overflow-hidden">
           <Vortex
