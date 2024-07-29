@@ -1,24 +1,17 @@
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
+import { useTheme } from "next-themes";
 import Container from "@/components/ui/container";
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import { Menu, ChevronRight } from "lucide-react";
+import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Menu, Moon, ShoppingCart, Sun, Search } from "lucide-react";
 import NavIteams from "./NavItems";
+import SearchBar from "./ui/searchbar";
 import MainMenu from "./MainMenu";
 import ProfileSidebar from "./ProfileSidebar";
 import BlogSidebar from "./BlogSidebar";
 import { spacelists } from "@/app/(profile)/data/spacelists";
 import SearchWrapper from "./SearchWrapper";
-import coinImage from "../public/img/coin-png.png";
-import { getServerSideUser } from "@/lib/payload-utils";
-import { cookies } from "next/headers";
-import { getPayloadClient } from "@/server/get-payload";
 
 const arr = [
   { name: "bounties", path: "/bounties" },
@@ -53,11 +46,7 @@ const arr = [
   { name: "discussion", path: "/community" },
 
 ];
-const Header = async () => {
-  const nextCookies = cookies();
-  const { user } = await getServerSideUser(nextCookies);
-  const payload = await getPayloadClient();
-
+const Header = () => {
   return (
     <header
       className="sm:flex sm:justify-between pt-1 px-4 z-20 border-b border-b-mut mt-14 
@@ -72,12 +61,12 @@ const Header = async () => {
               </SheetTrigger>
               <SheetContent side="left" className="w-[300px] sm:w-[400px]">
                 <SheetClose asChild>
-                  <Link href="/" className="flex">
-                    <Icons.logo className="h-8 w-auto fill-primary" />
-                    <h1 className="text-xl ml-2 italic font-semibold ">
-                      RENTPROMPTS
-                    </h1>
-                  </Link>
+                <Link href="/" className="flex">
+                  <Icons.logo className="h-8 w-auto fill-primary" />
+                  <h1 className="text-xl ml-2 italic font-semibold ">
+                    RENTPROMPTS
+                  </h1>
+                </Link>
                 </SheetClose>
                 {/* searcbar with button */}
                 {/* <SearchBar mainheader={false}} /> */}
@@ -88,52 +77,60 @@ const Header = async () => {
                 {/* searcbar with button */}
                 <nav className="mt-4 mb-2">
                   <SheetClose asChild>
-                    <Link
-                      href="/community"
-                      className="font-bold block rounded-md text-base py-2"
-                    >
-                      Community
-                    </Link>
+                  <Link
+                    href="/community/"
+                    className="font-bold block rounded-md text-base py-2"
+                  >
+                    Community
+                  </Link>
                   </SheetClose>
                   <SheetClose asChild>
-                    <Link
-                      href="/explore"
-                      className="font-bold block  rounded-md text-base py-2"
-                    >
-                      Explore
-                    </Link>
+                  <Link
+                    href="/services"
+                    className="font-bold block rounded-md text-base py-2"
+                  >
+                    Services
+                  </Link>
                   </SheetClose>
                   <SheetClose asChild>
-                    <Link
-                      href="/generate"
-                      className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2"
-                    >
-                      Generate
-                    </Link>
+                  <Link
+                    href="/explore"
+                    className="font-bold block  rounded-md text-base py-2"
+                  >
+                    Explore
+                  </Link>
                   </SheetClose>
                   <SheetClose asChild>
-                    <Link
-                      href="/rent"
-                      className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2"
-                    >
-                      Rent
-                    </Link>
+                  <Link
+                    href="/generate"
+                    className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2"
+                  >
+                    Generate
+                  </Link>
                   </SheetClose>
                   <SheetClose asChild>
-                    <Link
-                      href="/pricing"
-                      className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2"
-                    >
-                      Pricing
-                    </Link>
+                  <Link
+                    href="/rent"
+                    className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2"
+                  >
+                    Rent
+                  </Link>
                   </SheetClose>
-                </nav>
-                <div>
+                  <SheetClose asChild>
+                  <Link
+                    href="/pricing"
+                    className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2"
+                  >
+                    Pricing
+                  </Link>
+                  </SheetClose>
+                  </nav>
+                {/* <div>
                   <h1 className="text-xl mt-4 mb-2 font-semibold ">
                     Product Type
                   </h1>
                   <MainMenu sidebarnav={true} />
-                </div>
+                </div> */}
                 <div>
                   <div>
                     <ProfileSidebar
@@ -146,6 +143,7 @@ const Header = async () => {
               </SheetContent>
             </Sheet>
 
+            
             <Link href="/" className="flex ml-4 lg:ml-0">
               <Icons.logo className="h-8 w-auto fill-primary" />
               <h1 className="text-xl ml-2 italic font-semibold  hidden lg:block">
@@ -203,10 +201,10 @@ const Header = async () => {
               <Button variant="ghost">
                 <Link
                   href="/pricing"
-                  className="text-base focus:text-muted-foreground font-medium transition-colors flex items-center"
+                  className="text-base focus:text-muted-foreground font-medium transition-colors"
                 >
-                  Pricing 
-                  {/* <div className="flex items-center">
+                  Pricing
+                   {/* <div className="flex items-center">
                   <img
                     src={coinImage.src}
                     alt="Coin"

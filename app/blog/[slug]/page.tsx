@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react';
 import { TracingBeam } from "@/components/ui/tracing-beam";
 import { twMerge } from "tailwind-merge";
 import serialize from '@/components/RichText/serialize';
+import Loader from '@/components/Loader';
 
 interface PageProps {
   searchParams: {
@@ -27,6 +28,7 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
 
   return (
     <>
+    <Loader />
       <div className="container w-11/12 md:w-3/4 mx-auto p-4 pt-8 shadow-lg shadow-cyan-500">
         <TracingBeam className="">
           <div className='md:flex md:flex-wrap justify-between items-center text-cyan-400'> 
