@@ -30,19 +30,11 @@ import { cookies } from "next/headers"
 import { getServerSideUser } from "../lib/payload-utils";
 
 export const metadata: Metadata = {
-  // title: "Services",
   title: {
-    absolute: "Rentprompts",
+    absolute: "One Stop Marketplace for All Gen AI Services",
   },
-
-  description: "Home page",
-  openGraph: {
-    images: [
-      {
-        url: "/png/Chroma_Glass_codetoform00004.png",
-      }
-    ] 
-  }
+  description:
+    "Welcome to Rentprompts, your one-stop solution for finding the best rental services. Explore our extensive listings and find the perfect rental that suits your needs.",
 };
 
 
