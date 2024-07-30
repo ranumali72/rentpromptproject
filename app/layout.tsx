@@ -11,6 +11,7 @@ import { Toaster } from "sonner";
 import Footer from "@/components/Footer";
 import { usePathname } from "next/navigation";
 import MetadataComponent from '@/components/MetadataComponent';
+import SecondaryNav from "@/components/SecondaryNav";
 
 const generateRandomColor = () => {
   const letters = '0123456789ABCDEF';
@@ -64,6 +65,7 @@ export default function RootLayout({
       <body className={cabin.className}>
         <Providers>
             <Header/>
+            <SecondaryNav/>
             {/* <MainMenu sidebarnav={false}/> */}
             {children}
             <Footer/>  

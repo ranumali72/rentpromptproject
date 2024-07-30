@@ -42,4 +42,7 @@ export const Icons = {
 <path d="M640.64 87.1001H630.41V94.8301H639.5V98.3501H630.41V106.42H640.64V109.94H626.1V83.5801H640.64V87.1001Z" fill="white"/>
 </svg>
   ),
+  bgabstract: (props: LucideProps) => (
+    <svg></svg>
+  ),
 }
