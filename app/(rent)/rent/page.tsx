@@ -11,6 +11,7 @@ import { TQueryValidator } from "@/lib/validators/query-validator";
 import RentReel from "@/components/RentReel";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
+import { Metadata } from "next";
 
 const categories = [
   { id: 0, name: "Image Generation", url: "#" },
@@ -19,6 +20,13 @@ const categories = [
   { id: 3, name: "3D Generation", url: "#" },
 ];
 
+export const metadata: Metadata = {
+  title: {
+    absolute: "Discover Top Featured and Newest Rental Apps at RentPrompts",
+  },
+  description:
+    "Discover the best rental apps at RentPrompts, including top featured and newest listings. Whether you're looking for the latest or the most popular rentals, we have it all.",
+};
 const RentPage = () => {
   return (
     <Container>
