@@ -136,13 +136,13 @@ const Footer = () => {
                   {" "}
                   Community{" "}
                 </Link>
-                <Link
+                {/* <Link
                   className="hover:text-indigo-500 text-center"
                   href="/generate"
                 >
                   {" "}
                   Media{" "}
-                </Link>
+                </Link> */}
                 <Link
                   className="hover:text-indigo-500 text-center"
                   href="/rent"
@@ -173,7 +173,7 @@ const Footer = () => {
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
-                  href="https://discord.com/invite/NeTSFBuGrJ" target="_blank"
+                  href="/events" target="_blank"
                 >
                   {" "}
                   Events{" "}
