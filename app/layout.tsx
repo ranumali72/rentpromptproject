@@ -19,6 +19,7 @@ export const metadata: Metadata = () =>  {
       template: "%s - RentPrompts"
     },
     description: 'One Stop Marketplace for all your generatives',
+    Image: "/png/Chroma_Glass_codetoform00004.png",
     openGraph: {
       images: [
         {

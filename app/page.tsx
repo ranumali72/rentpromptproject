@@ -30,10 +30,21 @@ import { ContainerScroll } from "@/components/ui/container-scroll-animation";
 export const metadata: Metadata = {
   // title: "Services",
   title: {
-    absolute: "Rentprompts",
+    absolute: "Home-One Stop for all",
   },
 
-  description: "Home page",
+  description: "A Unique Rentprompts Home",
+  Image: "/png/Chroma_Glass_codetoform00005.png",
+    openGraph: {
+      title: {
+        absolute: "Home Page",
+      },
+      images: [
+        {
+          url: "/png/Chroma_Glass_codetoform00005.png",
+        }
+      ] 
+  }
 };
 
 
