@@ -36,6 +36,13 @@ export const metadata: Metadata = {
   },
 
   description: "Home page",
+  openGraph: {
+    images: [
+      {
+        url: "/png/Chroma_Glass_codetoform00004.png",
+      }
+    ] 
+  }
 };
 
 
