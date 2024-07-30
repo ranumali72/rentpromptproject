@@ -49,7 +49,7 @@ const arr = [
 const Header = () => {
   return (
     <header
-      className="sm:flex sm:justify-between pt-1 px-4 z-20 border-b border-b-mut mt-14 
+      className="sm:flex sm:justify-between pt-1 px-4 z-50 border-b border-b-mut mt-14 
      "
     >
       <Container>
