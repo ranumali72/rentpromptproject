@@ -11,15 +11,13 @@ const cabin = Cabin({ subsets: ['latin'] })
 import { Toaster } from "sonner";
 import Footer from "@/components/Footer";
 
-export const metadata: Metadata = () =>  { 
-
-  return {
+export const metadata: Metadata =  { 
     title: {
       default:'RentPrompts',
       template: "%s - RentPrompts"
     },
     description: 'One Stop Marketplace for all your generatives',
-    Image: "/png/Chroma_Glass_codetoform00004.png",
+    //Image: "/png/Chroma_Glass_codetoform00004.png",
     openGraph: {
       images: [
         {
@@ -27,7 +25,6 @@ export const metadata: Metadata = () =>  {
         }
       ] 
     }
-  }
 };
 
 export default function RootLayout({
