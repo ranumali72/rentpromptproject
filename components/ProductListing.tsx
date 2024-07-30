@@ -22,6 +22,8 @@ import { GlowingStarsBackgroundCard } from "./ui/glowing-stars";
 import BuyNowProducts from "./BuyNowProducts";
 import { toast } from "sonner";
 import Container from "./ui/container";
+import { useRouter } from "next/navigation";
+import { Button } from "./ui/button";
 
 interface ProductListingProps {
   product: any | null;
@@ -40,8 +42,9 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [likes, setLikes] = useState(product?.likes?.length ?? 0);
   const [isLike, setIsLike] = useState(false);
-
-  // console.log("product: ", product)
+  const [loading, setLoading] = useState<boolean>(false);
+  const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
+  const router = useRouter();
 
   useEffect(() => {
     if (product?.likes && user?.id) {
@@ -84,6 +87,8 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
       return;
     }
 
+    setLoading(true);
+
     const result = await fetch(
       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/likes/${productId}`,
       {
@@ -98,12 +103,19 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
     if (!result.ok) {
       console.log("Server error. Are you online?");
+      setLoading(false);
       return;
     }
 
     const body = await result.json();
     setLikes(body.likeCount);
     setIsLike(body.isLikeUpdated);
+    setLoading(false);
+  };
+
+  const handleLinkClick = () => {
+    setbuttonLoading(true);
+    router.push(`/product/${product.id}`);
   };
 
   return (
@@ -122,16 +134,16 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
           <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
 
           <div className="flex items-start gap-4 md:gap-8 justify-between mt-4">
-            <Heart
+          {loading ? <div className="loader" style={{width: '20px', height: '20px'}}></div> : <Heart
               className={`cursor-pointer ${
                 isLike ? "text-red-500 fill-red-500" : ""
               }`}
               onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
+                // e.preventDefault();
+                // e.stopPropagation();
                 handleLikeClick(product?.id);
               }}
-            />
+            />}
             <div className="flex gap-1 ">
             <p className="px-2 pb-1 text-sm rounded bg-pink-500 text-white">
               {label}
@@ -203,7 +215,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
                 <DrawerTitle className="text-xl">{product.name}</DrawerTitle>
                 <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
-                  <Heart
+                {loading ? <div className="loader" style={{width: '20px', height: '20px'}}></div> : <Heart
                     className={`cursor-pointer ${
                       isLike ? "text-red-500 fill-red-500" : ""
                     }`}
@@ -212,7 +224,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                       // e.stopPropagation();
                       handleLikeClick(product.id);
                     }}
-                  />
+                  />}
                   <p className="font-bold">{likes}</p>
                 </div>
               </div>
@@ -269,12 +281,13 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               </p>
               <div className="flex gap-2 absolute bottom-2 w-full">
                 <BuyNowProducts product={product} user={user}/>
-                <Link
-                  href={`/product/${product.id}`}
+                <button
+                  // href={`/product/${product.id}`}
+                  onClick={handleLinkClick}
                   className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md font-medium flex items-center justify-center"
                 >
-                  View Detail
-                </Link>
+                  {buttonLoading ? <div className="loader" style={{width: '20px', height: '20px'}}></div> : 'View Detail'}
+                </button>
               </div>
             </div>
           </div>
