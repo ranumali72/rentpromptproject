@@ -56,6 +56,12 @@ const SecondaryNav: React.FC = () => {
         <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 bg-[#ffffff04] shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out hover:bg-[#ffffff12]" href="/explore">
           Explore
         </Link>
+        <Link
+          href="/services"
+          className="px-3 py-2 inline-flex items-center text-sm text-white-500 bg-[#ffffff04] shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out hover:bg-[#ffffff12]"
+        >
+          Services
+        </Link>
       </nav>
     </motion.div>
   );

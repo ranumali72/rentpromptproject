@@ -158,46 +158,46 @@ const Header = () => {
           </div>
           <div className="flex items-center">
             <nav className=" items-center gap-1 lg:gap-1 hidden lg:flex pr-2">
-              <Button variant="ghost">
+              {/* <Button variant="ghost">
                 <Link
                   href="/community/"
                   className="text-base focus:text-muted-foreground font-medium transition-colors"
                 >
                   Community
                 </Link>
-              </Button>
-              <Button variant="ghost">
+              </Button> */}
+              {/* <Button variant="ghost">
                 <Link
                   href="/services"
                   className="text-base focus:text-muted-foreground font-medium transition-colors"
                 >
                   Services
                 </Link>
-              </Button>
-              <Button variant="ghost">
+              </Button> */}
+              {/* <Button variant="ghost">
                 <Link
                   href="/explore"
                   className="text-base font-medium focus:text-muted-foreground transition-colors"
                 >
                   Explore
                 </Link>
-              </Button>
-              <Button variant="ghost">
+              </Button> */}
+              {/* <Button variant="ghost">
                 <Link
                   href="/generate"
                   className="text-base font-medium focus:text-muted-foreground transition-colors"
                 >
                   Generate
                 </Link>
-              </Button>
-              <Button variant="ghost">
+              </Button> */}
+              {/* <Button variant="ghost">
                 <Link
                   href="/rent"
                   className="text-base focus:text-muted-foreground font-medium transition-colors"
                 >
                   Rent
                 </Link>
-              </Button>
+              </Button> */}
               <Button variant="ghost">
                 <Link
                   href="/pricing"
