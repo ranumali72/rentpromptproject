@@ -40,7 +40,6 @@ export const metadata: Metadata = {
 
 
 const Home  = async() => {
-
   const nextCookies = cookies()
     const { user } = await getServerSideUser(nextCookies)
   
