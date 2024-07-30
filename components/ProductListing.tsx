@@ -134,16 +134,16 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
           <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
 
           <div className="flex items-start gap-4 md:gap-8 justify-between mt-4">
-          {loading ? <div className="loader" style={{width: '20px', height: '20px'}}></div> : <Heart
+           <Heart
               className={`cursor-pointer ${
                 isLike ? "text-red-500 fill-red-500" : ""
-              }`}
+              }${loading ? "animate-pulse text-red-500 fill-red-500" : ""}`}
               onClick={(e) => {
-                // e.preventDefault();
-                // e.stopPropagation();
+                e.preventDefault();
+                e.stopPropagation();
                 handleLikeClick(product?.id);
               }}
-            />}
+            />
             <div className="flex gap-1 ">
             <p className="px-2 pb-1 text-sm rounded bg-pink-500 text-white">
               {label}
@@ -215,16 +215,16 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
                 <DrawerTitle className="text-xl">{product.name}</DrawerTitle>
                 <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
-                {loading ? <div className="loader" style={{width: '20px', height: '20px'}}></div> : <Heart
+                <Heart
                     className={`cursor-pointer ${
                       isLike ? "text-red-500 fill-red-500" : ""
-                    }`}
+                    }${loading ? "animate-pulse text-red-500 fill-red-500" : ""}`}
                     onClick={(e) => {
                       // e.preventDefault();
                       // e.stopPropagation();
                       handleLikeClick(product.id);
                     }}
-                  />}
+                  />
                   <p className="font-bold">{likes}</p>
                 </div>
               </div>
