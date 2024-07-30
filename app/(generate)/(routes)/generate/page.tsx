@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Container } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { Card } from "@/components/ui/card";
@@ -23,15 +23,15 @@ export default function GeneratePage() {
     <>
     <Loader />
     <MaxWidthWrapper>
-      <div className="mb-8 my-4 space-y-4">
-        <h2 className="text-2xl md:text-4xl font-bold text-center">
-          Explore the power of AI
+      <div className="mb-8 my-4 space-y-4 py-20">
+        <h2 className="text-white text-4xl md:text-6xl font-bold text-center pt-7 md:pt-0">
+        Explore the power of AI
         </h2>
-        <p className="text-muted-foreground font-light text-sm md:text-lg text-center">
-          Generate assets with the smartest and latest AI tools
+        <p className="text-white md:text-lg mt-6 text-center ">
+        Generate assets with the smartest and latest AI tools
         </p>
       </div>
-      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 items-center justify-center">
+      <div className="container grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 items-center justify-center">
         {/* {tools.map((tool) => (
           <Card onClick={() => router.push(tool.href)} key={tool.href} className="p-4 border-black/5 flex items-center justify-between hover:shadow-md transition cursor-pointer">
             <div className="flex items-center gap-x-4">
@@ -81,7 +81,6 @@ export default function GeneratePage() {
           </div>
         ))}
       </div>
-    
     </MaxWidthWrapper>
     </>
   );
