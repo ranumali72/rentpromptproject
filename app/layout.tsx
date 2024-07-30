@@ -21,36 +21,27 @@ const generateRandomColor = () => {
   }
   return color;
 };
-// export const metadata: Metadata = () =>  { 
 
-//   return {
-//     title: {
-//       default:'RentPrompts',
-//       template: "%s - RentPrompts"
-//     },
-//     description: 'One place for all your generatives',
-//     openGraph: {
-//       images: [
-//         {
-//           url: `data:image/svg+xml;base64,${Buffer.from(generateSVG()).toString('base64')}`,
-//           width: 1200, 
-//           height: 630,
-          
-//         type: 'image/svg+xml'
-//         }
-//       ] 
-//     }
-//   }
-// };
+export const metadata: Metadata = () =>  { 
 
-export const metadata: Metadata = {
-  title: {
-    default:'RentPrompts',
-    template: "%s - RentPrompts"
-  },
-  description: 'One place for all your generatives',
-  // We'll let DynamicSVG handle the openGraph images 
- }
+  return {
+    title: {
+      default:'RentPrompts',
+      template: "%s - RentPrompts"
+    },
+    description: 'One Stop Marketplace for all your generatives',
+    Images:"/png/Chroma_Glass_codetoform00004.png",
+    openGraph: {
+      images: [
+        {
+          url: "/png/Chroma_Glass_codetoform00004.png",
+        }
+      ] 
+    }
+  }
+};
+
+
 
 export default function RootLayout({
   children,
@@ -59,9 +50,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <head>
-           <MetadataComponent /> {/* Include the client component */}
-      </head>
       <body className={cabin.className}>
         <Providers>
             <Header/>
