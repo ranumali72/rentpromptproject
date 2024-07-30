@@ -12,6 +12,23 @@ import CommunityDiscussion from "@/components/CommunityDiscussion";
 import Link from "next/link";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: "Community",
+  },
+  description: "Unite With The Community of AI Enthusiasts",
+  openGraph: {
+      images: [
+        {
+          url: "/png/Chroma_Glass_codetoform00004.png",
+        }
+      ] 
+    }
+};
+
+
 
 const page = async () => {
   const payload = await getPayloadClient();

@@ -10,6 +10,22 @@ import { Rapp } from "@/server/payload-types";
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import RentReel from "@/components/RentReel";
 import Container from "@/components/ui/container";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  // title: "Services",
+  title: {
+    absolute: "Renting",
+  },
+  description: "Hub of Rented Genarative Application",
+  openGraph: {
+      images: [
+        {
+          url: "/png/Chroma_Glass_codetoform00004.png",
+        }
+      ] 
+    }
+};
 
 const categories = [
   { id: 0, name: "Image Generation", url: "#" },

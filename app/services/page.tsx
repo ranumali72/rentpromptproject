@@ -15,8 +15,14 @@ export const metadata: Metadata = {
   title: {
     absolute: "Services",
   },
-
-  description: "This is our service",
+  description: "All Rentprompts services",
+  openGraph: {
+      images: [
+        {
+          url: "/png/Chroma_Glass_codetoform00005.png",
+        }
+      ] 
+    }
 };
 
 export default function Services() {

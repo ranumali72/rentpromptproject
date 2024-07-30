@@ -15,6 +15,23 @@ import FollowButton from "@/components/FollowButton";
 import LikeAndThumbButton from "@/components/LikeAndThumbButton";
 import RentReelNew from "@/components/RentReelNew";
 import Link from "next/link";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  // title: "Services",
+  title: {
+    absolute: "User Profile",
+  },
+  description: "Our trustedable Rentprompts member",
+  openGraph: {
+      images: [
+        {
+          url: "/png/Chroma_Glass_codetoform00005.png",
+        }
+      ] 
+    }
+};
+
 interface PageProps {
   params: {
     userId: string;
