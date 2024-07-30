@@ -2,30 +2,16 @@
 
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useSpring,
-} from "framer-motion";
+import {motion, useMotionTemplate, useMotionValue, useSpring} from "framer-motion";
 import { Check } from "lucide-react";
 import Script from 'next/script';
 import { toast } from 'sonner'
-import { SpaceModal } from "@/components/SpaceModal";
-import { Button } from "@/components/ui/button";
 import coinImage from '../../public/img/coin-png.png'
-
-
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
+import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs";
 import { redirect } from "next/dist/server/api-utils";
 import { useRouter } from "next/navigation";
+import { Icons } from "@/components/Icons";
 
-// Define TypeScript interfaces for Plan and TopUp
 interface Plan {
   id: string;
   packageName: string;
@@ -43,7 +29,6 @@ interface TopUp {
   id: string;
   numberOfCoins: number;
 }
-
 interface Response {
   OrderId: string;
   paymentMethod:string;
@@ -69,14 +54,15 @@ const Pricing: React.FC = () => {
         if (!data) {
           setLoading(false);
         } else {
-          console.log("prices: ", data);
+          // console.log("prices: ", data);
           const isPlans = data.docs.filter((card: any) => card.isTopUp === false);
           setPlans(isPlans);
-          console.log("plans:", isPlans);
+          // console.log("plans:", isPlans);
 
           const isTopUp = data.docs.filter((card: any) => card.isTopUp === true);
           setTopUp(isTopUp);
-          console.log("topup:", isTopUp);
+          // console.log("topup:", isTopUp);
+          setLoading(false);
         }
       });
   }, []);
@@ -118,8 +104,8 @@ const Pricing: React.FC = () => {
         return;
       }
       const body = await result.json();
-      console.log(body);
-      console.log(process.env.RAZORPAY_KEY);
+      // console.log(body);
+      // console.log(process.env.RAZORPAY_KEY);
 
       if (body.success) {
         const { id, receipt, amount, currency, status } = body.data;
@@ -197,6 +183,7 @@ const Pricing: React.FC = () => {
       console.log(err);
     } finally {
       console.log("inside final");
+      setLoading(false);
     }
   };
 
@@ -222,14 +209,22 @@ const Pricing: React.FC = () => {
     }
     const body = await result.json();
     
-    console.log(body);
+    // console.log(body);
 
     if(body.success){
       const {OrderId, Url} = body.data;
 
       return router.push(Url);// redirect to phonepe modal
     }
+    setLoading(false);
   };
+
+  if (loading)
+    return (
+      <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
+        <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
+      </div>
+    );
 
   return (
     <>

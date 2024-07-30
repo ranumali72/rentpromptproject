@@ -1,5 +1,9 @@
+import Loader from "@/components/Loader"
+
 const page = () => {
     return (
+      <>
+      <Loader />
       <div className="p-4 md:py-8">
         <div className="max-w-4xl mx-auto py-6">
           <h1 className="text-3xl font-bold mb-5">RentPrompts Bounty Program</h1>
@@ -218,6 +222,7 @@ const page = () => {
           </p>
         </div>
       </div>
+      </>
     )
   }
   export default page

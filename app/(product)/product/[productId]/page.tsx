@@ -14,6 +14,7 @@ import coinImage from '../../../../public/img/coin-png.png';
 import { Product, User } from "@/server/payload-types";
 import { cookies } from "next/headers"
 import { getServerSideUser } from "../../../../lib/payload-utils";
+import Loader from "@/components/Loader";
 
 interface PageProps {
   params: {
@@ -67,6 +68,8 @@ const Page = async ({ params}: PageProps) => {
   const likes = (product.likes as string[]).length;
 
   return (
+    <>
+    <Loader />
     <MaxWidthWrapper>
       <div className="bg-background pt-4 mb-24">
         <ol className="flex items-center space-x-2 px-4">
@@ -221,6 +224,7 @@ const Page = async ({ params}: PageProps) => {
         user={user}
       />
     </MaxWidthWrapper>
+    </>
   );
 };
 

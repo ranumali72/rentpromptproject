@@ -8,6 +8,7 @@ import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import DownloadButton from './DownloadButton' // Adjust the import path
 import coinImage from '../../public/img/coin-png.png'
+import Loader from '@/components/Loader'
 
 interface PageProps {
   searchParams: {
@@ -60,6 +61,8 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
   }
 
   return (
+    <>
+    <Loader />
     <main className='relative lg:min-h-full  text-white py-16'>
       <div className='container mx-auto px-6'>
         <div className='text-center'>
@@ -117,6 +120,7 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
         </div>
       </div>
     </main>
+    </>
   )
 }
 

@@ -87,7 +87,7 @@ const Page = () => {
                 console.error("No data or docs found");
                 setLoading(false);
             } else {
-                console.log("bounties", getdata)
+                // console.log("bounties", getdata)
                 const approvedCards = getdata.docs.filter((card: any) => {
                     if (!card.status) {
                         console.warn("Card without status found", card);
@@ -95,7 +95,7 @@ const Page = () => {
                     }
                     return card.status === "approved";
                 });
-                console.log("approved cards:", approvedCards);
+                // console.log("approved cards:", approvedCards);
                 setData(approvedCards);
                 setLoading(false);
             }

@@ -2,6 +2,7 @@
 import { useLivePreview } from "@payloadcms/live-preview-react";
 import { RenderModel, RenderRapp } from "../../../components/Render";
 import { Model, Rapp } from "@/server/payload-types";
+import Loader from "@/components/Loader";
 
 export const RappTemplate: React.FC<{
   page: Rapp | null | undefined;
@@ -15,6 +16,7 @@ export const RappTemplate: React.FC<{
 
   return (
     <main>
+      <Loader />
       <RenderRapp content={data} id={id} />
     </main>
   );
@@ -31,6 +33,7 @@ export const ModelTemplate: React.FC<{ page: Model | null | undefined }> = ({
 
   return (
     <main>
+      <Loader />
       <RenderModel content={data} />
     </main>
   );

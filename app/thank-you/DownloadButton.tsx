@@ -1,11 +1,13 @@
 
 
 'use client'
+import { Icons } from '@/components/Icons';
 // components/DownloadButton.jsx
-import React from 'react';
+import React, { useState } from 'react';
 import { toast } from 'sonner';
 
 const DownloadButton = ({ productFiles, product, userId}:any) => {
+  const [loading, setLoading] = useState<boolean>(true);
   const downloadFile = (url, filename) => {
 
     fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${product.id}/${filename}/${userId}`)
@@ -19,9 +21,17 @@ const DownloadButton = ({ productFiles, product, userId}:any) => {
         document.body.appendChild(a);
         a.click();
         window.URL.revokeObjectURL(url);
+        setLoading(false);
       })
-      .catch(() => toast('Failed to download file'));
+      .catch(() => {toast('Failed to download file'), setLoading(false);});
   };
+
+  if (loading)
+    return (
+      <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
+        <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
+      </div>
+    );
 
   return (
     <div>
