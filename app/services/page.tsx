@@ -9,6 +9,7 @@ import WhyrentPromts from "@/components/services/whyrentpromts";
 // import { SignupFormDemo } from "@/components/services/writetous";
 import WriteToUs from "@/components/services/writetous";
 import { Metadata } from "next";
+import Loader from "@/components/Loader";
 
 export const metadata: Metadata = {
   // title: "Services",
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
 export default function Services() {
   return (
     <>
+    <Loader />
       <Domainservices />
       <ServiceBanner />
       {/* below in counter */}

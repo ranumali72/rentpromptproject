@@ -1,5 +1,9 @@
+import Loader from "@/components/Loader"
+
 const page = () => {
     return (
+      <>
+      <Loader />
       <div className="py-8 px-4">
         <div className="max-w-4xl mx-auto py-6">
         <h1 className="text-3xl font-bold mb-4">Refund Policy for Phonepe and Razor pay</h1>
@@ -60,6 +64,7 @@ const page = () => {
           </p>
         </div>
       </div>
+      </>
     )
   }
   export default page

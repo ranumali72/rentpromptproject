@@ -12,7 +12,7 @@ interface FollowButtonProps {
 
 const FollowButton: React.FC<FollowButtonProps> = ({ userId, followers, following }) => {
   const [loggedInUser, setLoggedInUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
   const [isFollowing, setIsFollowing] = useState(false);
   const [followersCount, setFollowersCount] = useState(followers);
   const [followingCount, setFollowingCount] = useState(following);
@@ -26,15 +26,13 @@ const FollowButton: React.FC<FollowButtonProps> = ({ userId, followers, followin
           setLoading(false);
           setIsFollowing(false);
         } else {
-          console.log("LoggedInUser>>>>>>>>>", data.user);
+          // console.log("LoggedInUser>>>>>>>>>", data.user);
           setLoggedInUser(data.user);
 
           const following = data.user.following?.map(
             (followedUser: any) => followedUser?.user?.id
           );
-
-          console.log("following>>>>>>>>>", following);
-
+          // console.log("following>>>>>>>>>", following);
           setIsFollowing(following?.includes(userId));
         }
       } catch (error) {

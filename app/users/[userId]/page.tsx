@@ -15,47 +15,12 @@ import FollowButton from "@/components/FollowButton";
 import LikeAndThumbButton from "@/components/LikeAndThumbButton";
 import RentReelNew from "@/components/RentReelNew";
 import Link from "next/link";
+import Loader from "@/components/Loader";
 interface PageProps {
   params: {
     userId: string;
   };
 }
-//   {
-//     likes: "141",
-//     bg: "gradient-to-r from-blue-400 to-emerald-400",
-//   },
-//   {
-//     likes: "234",
-//     bg: "gradient-to-r from-violet-500 to-orange-300",
-//   },
-//   {
-//     likes: "432",
-//     bg: "gradient-to-r from-violet-200 to-pink-200",
-//   },
-//   {
-//     likes: "345",
-//     bg: "gradient-to-r from-indigo-300 to-purple-400",
-//   },
-// ];
-
-// const highlights = [
-//   {
-//     likes: "141",
-//     bg: "gradient-to-r from-yellow-200 to-pink-400",
-//   },
-//   {
-//     likes: "234",
-//     bg: "gradient-to-r from-violet-200 to-pink-200",
-//   },
-//   {
-//     likes: "432",
-//     bg: "gradient-to-r from-violet-500 to-orange-300",
-//   },
-//   {
-//     likes: "345",
-//     bg: "gradient-to-r from-blue-400 to-emerald-400",
-//   },
-// ];
 
 const page = async ({ params }: PageProps) => {
   const { userId } = params;
@@ -115,6 +80,7 @@ const page = async ({ params }: PageProps) => {
 
   return (
     <>
+    <Loader />
       <div className="relative h-56 bg-indigo-900 mt-10 flex gap-4 sm:gap-10 items-center lg:px-12 sm:px-6 px-4">
         <div className="relative">
           <Image

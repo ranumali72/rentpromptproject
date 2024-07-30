@@ -20,6 +20,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Button } from "@/components/ui/button";
 import { formSchema } from "./constants";
 import { Input } from "@/components/ui/input";
+import Loader from "@/components/Loader";
 
 const SpacePage =() =>{
     const {isOpen, onClose} = useSpace()
@@ -55,6 +56,7 @@ const SpacePage =() =>{
 
     return(
        <Container>
+         <Loader />
         <SpaceModal 
         title="New Space"
         description="Create Your Magical Space Here"  

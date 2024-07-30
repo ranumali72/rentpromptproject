@@ -23,6 +23,7 @@ import coinImage from "../../../../public/img/coin-png.png";
 import { toast } from "sonner";
 import axios from "axios";
 import BountyShareButton from "@/components/BountyShareButton";
+import Loader from "@/components/Loader";
 
 interface PageProps {
   searchParams: {
@@ -80,6 +81,7 @@ const Page = async (args) => {
 
   return (
     <>
+    <Loader />
       <div className=' border-white w-11/12 md:w-9/12 mx-auto justify-center'>
       <Link href="/bounties">
         <button className='text-indigo-200 px-2 bg-indigo-700 py-2 my-4 rounded-lg shadow shadow-indigo-900'>
