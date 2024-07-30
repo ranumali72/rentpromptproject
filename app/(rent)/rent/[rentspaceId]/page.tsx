@@ -7,6 +7,7 @@ import Container from "@/components/ui/container";
 import Price from "@/components/Price";
 import coinImage from '../../../../public/img/coin-png.png'
 import Loader from "@/components/Loader";
+// import { Metadata } from "next";
 interface PageProps {
   params: {
     rentspaceId: string;
@@ -16,6 +17,16 @@ const BREADCRUMBS = [
   { id: 1, name: "Home", href: "/" },
   { id: 2, name: "Rent", href: "/rent" },
 ];
+
+
+// export const metadata: Metadata = {
+//   title: {
+//     absolute: "Discover Top Featured and Newest Rental Apps at RentPrompts",
+//   },
+//   description:
+//     "Discover the best rental apps at RentPrompts, including top featured and newest listings. Whether you're looking for the latest or the most popular rentals, we have it all.",
+// };
+
 
 const Page = async ({ params }: PageProps) => {
   const { rentspaceId } = params;

@@ -1,7 +1,5 @@
-"use client";
-
 import { ArrowRight, Container } from "lucide-react";
-import { useRouter } from "next/navigation";
+// import { useRouter } from "next/navigation";
 
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -15,9 +13,20 @@ import { tools } from "@/constants";
 import Image from "next/image";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import Loader from "@/components/Loader";
+import { Metadata } from "next";
+
+
+
+export const metadata: Metadata = {
+  title: {
+    absolute: "RentPrompts - AI Generation Services",
+  },
+  description:
+  "Discover AI-powered generation services at RentPrompts. Create text, images, videos, music, and 3D models effortlessly with our advanced generation tools. We’re RARE.",
+};
 
 export default function GeneratePage() {
-  const router = useRouter();
+  // const router = useRouter();
 
   return (
     <>
@@ -47,8 +56,10 @@ export default function GeneratePage() {
           
         ))} */}
         {tools.map((tool) => (
-          <div onClick={() => router.push(tool.href)} key={tool.href}
-           className="max-w-fit">
+          // <div onClick={() => router.push(tool.href)} key={tool.href}
+          //  className="max-w-fit">
+
+          <Link href={tool.href} key={tool.href}  className="max-w-fit">
             <CardContainer className="inter-var px-2">
             <CardBody className="bg-indigo-100 relative group/card border-black/[0.1] rounded-xl p-6 border ">
               <CardItem
@@ -78,7 +89,9 @@ export default function GeneratePage() {
               </div>
             </CardBody>
           </CardContainer>
-          </div>
+          </Link>
+          //</div> 
+
         ))}
       </div>
     </MaxWidthWrapper>

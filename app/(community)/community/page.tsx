@@ -14,6 +14,34 @@ import Link from "next/link";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
 import Loader from "@/components/Loader";
+import { Metadata } from "next";
+
+
+  export const metadata: Metadata = {
+    title: {
+      absolute: "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
+    },
+    description:
+      "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+    openGraph: {
+      title: "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
+      description: "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+      images: [
+        {
+          url: "/path/to/community-image.jpg", // Replace with your actual image path
+          width: 1200,
+          height: 630,
+          alt: "RentPrompts Community",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
+      description: "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+      images: ["/path/to/community-image.jpg"], // Replace with your actual image path
+    },
+  };
 
 const page = async () => {
   const payload = await getPayloadClient();

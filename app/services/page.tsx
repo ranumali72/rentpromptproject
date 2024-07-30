@@ -12,12 +12,9 @@ import { Metadata } from "next";
 import Loader from "@/components/Loader";
 
 export const metadata: Metadata = {
-  // title: "Services",
-  title: {
-    absolute: "Services",
-  },
-
-  description: "This is our service",
+  title: "Services",
+  description:
+    "Discover the innovative Gen AI consulting and core platform services offered by Rentprompts. From 'Prompt as a Service' to 'AI Lab', we provide unique solutions to meet all your rental and AI needs. We are rare.",
 };
 
 export default function Services() {
