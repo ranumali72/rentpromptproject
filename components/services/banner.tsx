@@ -17,7 +17,7 @@ const ServiceBanner = () => {
   // ];
   return (
     <>
-        <div className="flex mt-20 bg-white justify-center rounded-xl" style={{ height: "387px" }}>
+        <div className="flex md:mt-20 bg-white justify-center md:rounded-xl rounded-b-xl h-60 md:h-96">
         <div className="flex items-center text-center lg:text-left md:px-12 lg:w-1/2">
           <div>
             <h2 className="text-2xl sm:text-3xl font-semibold text-gray-800 md:text-4xl flex items-center">
