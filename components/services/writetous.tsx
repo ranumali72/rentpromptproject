@@ -10,7 +10,7 @@ const WriteToUs = () => {
   return (
     <>
       <MaxWidthWrapper className="px-5 md:px-10" >
-        <div id="connect-us" className="text-white flex min-h-screen  flex-col items-center pt-16 sm:justify-center sm:pt-0">
+        <div id="connect-us" className="text-white flex flex-col items-center pt-20 sm:justify-center sm:pt-0">
           <div className="my-4 md:my-8 mb-12 text-center"></div>
           <div className="grid grid-cols-1 md:flex md:flex-row gap-6 w-full">
             {/* First Column: Form (8/12 width on medium screens and above) */}

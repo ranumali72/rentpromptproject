@@ -11,6 +11,7 @@ import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs";
 import { redirect } from "next/dist/server/api-utils";
 import { useRouter } from "next/navigation";
 import { Icons } from "@/components/Icons";
+import Container from "@/components/ui/container";
 
 interface Plan {
   id: string;
@@ -228,8 +229,9 @@ const Pricing: React.FC = () => {
 
   return (
     <>
+      <Container>
       <div>
-        <h2 className="text-5xl font-bold text-center my-12">Pricing</h2>
+        <h2 className="text-5xl font-bold text-center my-12 md:mt-24">Pricing</h2>
       </div>
 
       <Tabs defaultValue="account" className="w-11/12 mx-auto md:w-full">
@@ -290,6 +292,7 @@ const Pricing: React.FC = () => {
           </div>
         </TabsContent>
       </Tabs>
+      </Container>
     </>
   );
 };

@@ -8,6 +8,7 @@ import AllProject from "@/components/ui/userprofile/allproject";
 import SocialMediaIcon from "@/components/ui/userprofile/socialmedia";
 import { User } from "@/server/payload-types";
 import {Icons} from "@/components/Icons"
+import Container from "@/components/ui/container";
 
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
@@ -52,7 +53,8 @@ export default function ProfilePage() {
 
   return (
     <>
-      <div className="block md:block">
+      <Container>
+      <div className="block md:block md:mt-14">
         <div className="border-t">
           <div className="bg-background">
             <div className="grid lg:grid-cols-5 ">
@@ -80,6 +82,7 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
+      </Container>
     </>
   );
 }

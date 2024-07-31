@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import Link from "next/link";
 import Image from "next/image"
 import {Icons} from "@/components/Icons"
+import Container from "@/components/ui/container";
 
 interface Bounty {
   id: string
@@ -315,7 +316,7 @@ useEffect(() => {
   };
 
   return (
-    <div>
+    <Container>
 
       {/* ---------------------- Hero Section ---------------------------- */}
 
@@ -621,7 +622,7 @@ useEffect(() => {
                 </p>
               </div>  
               </div>     
-      </div>
+    </Container>
   );
 };
 

@@ -16,6 +16,7 @@ import {
 import axios from "axios";
 import { Course } from "@/server/payload-types";
 import {Icons} from "@/components/Icons"
+import Container from "@/components/ui/container";
 
 const words = ["Better", "Strong", "Advance", "Modern"];
 
@@ -213,6 +214,7 @@ const AcademyPage = () => {
 
   return (
     <>
+      <Container>
       <BackgroundGradientAnimation>
         <div className="absolute mt-32 inset-0 items-center justify-center font-bold px-4 pointer-events-none text-3xl text-center md:text-4xl lg:text-7xl">
             <div className="sm:text-5xl text-weight lg:text-6xl mx-auto font-normal text-white dark:text-neutral-400">
@@ -333,7 +335,7 @@ const AcademyPage = () => {
       </div>
 
       {/*-------------------------------------------------table------------------------------------------------------*/}
-      <div className=" mx-auto w-11/12 md:w-9/12 py-4 overflow-x-scroll md:overflow-hidden ">
+      <div className=" mx-auto w-11/12  py-4 overflow-x-scroll md:overflow-hidden ">
         <table className="min-w-full bg-gradient-to-r from-violet-600 to-indigo-500 text-white">
           <thead>
             <tr>
@@ -375,6 +377,7 @@ const AcademyPage = () => {
         <h1 className="text-center py-4 text-xl font-bold">
             Join now to make AI education accessible to all!
         </h1>
+      </Container>
     </>
   );
 };

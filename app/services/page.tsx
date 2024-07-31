@@ -10,6 +10,7 @@ import WhyrentPromts from "@/components/services/whyrentpromts";
 import WriteToUs from "@/components/services/writetous";
 import { Metadata } from "next";
 import Loader from "@/components/Loader";
+import Container from "@/components/ui/container";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -21,8 +22,9 @@ export default function Services() {
   return (
     <>
     <Loader />
-      <Domainservices />
+      <Container>
       <ServiceBanner />
+      <Domainservices />
       {/* below in counter */}
       <CunsultingServices />
       <OurPortfolio recentProject={true} />
@@ -33,6 +35,7 @@ export default function Services() {
       <Counter />
       {/* <HowWeDid /> */}
       <WriteToUs />
+      </Container>
     </>
   );
 }
