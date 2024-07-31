@@ -14,6 +14,20 @@ import {
   IconTableColumn,
 } from "@tabler/icons-react";
 import { EventCards, EventCardItems } from "@/components/EventCards";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Event",
+  description:"Discover core Gen AI Event Platform.",
+  openGraph: {
+    images: [
+      {
+        url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg" ,
+      },
+    ],
+  },
+};
+
 
 const ImagesSliderDemo = () => {
   const images = [

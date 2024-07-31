@@ -19,11 +19,16 @@ import { Metadata } from "next";
 
 
 export const metadata: Metadata = {
-  title: {
-    absolute: "RentPrompts - AI Generation Services",
-  },
+  title: "Generate",
   description:
-  "Discover AI-powered generation services at RentPrompts. Create text, images, videos, music, and 3D models effortlessly with our advanced generation tools. We’re RARE.",
+  "Discover AI-powered generation AI labs at RentPrompts. Generate text, images, videos, music, and 3D models effortlessly with our advanced generation tools. We’re RARE.",
+  openGraph: {
+    images: [
+      {
+        url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg" ,
+      },
+    ],
+  },
 };
 
 export default function GeneratePage() {

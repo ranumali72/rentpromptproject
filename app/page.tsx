@@ -32,9 +32,9 @@ import { getServerSideUser } from "../lib/payload-utils";
 export const metadata: Metadata = {
   // title: "Services",
   title: {
-    absolute: "Rentprompts",
+    absolute: "RentPrompts - We’re RARE",
   },
-  description: "Home page",
+  description: "One Stop Marketplace of All Gen AI Servies",
   openGraph: {
     images: [
       {

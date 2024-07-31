@@ -21,11 +21,16 @@ const categories = [
 ];
 
 export const metadata: Metadata = {
-  title: {
-    absolute: "Discover Top Featured and Newest Rental Apps at RentPrompts",
-  },
+  title:"Explore Top Rental Gen AI Apps",
   description:
-    "Discover the best rental apps at RentPrompts, including top featured and newest listings. Whether you're looking for the latest or the most popular rentals, we have it all.",
+    "Explore the best rental apps at RentPrompts, including top latest to featured Selling. we have it all.",
+  openGraph: {
+      images: [
+        {
+          url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg" ,
+        },
+      ],
+    },
 };
 const RentPage = () => {
   return (
