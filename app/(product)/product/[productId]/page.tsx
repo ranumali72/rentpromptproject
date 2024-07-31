@@ -15,6 +15,7 @@ import { Product, User } from "@/server/payload-types";
 import { cookies } from "next/headers"
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Loader from "@/components/Loader";
+import Container from "@/components/ui/container";
 
 interface PageProps {
   params: {
@@ -70,8 +71,9 @@ const Page = async ({ params}: PageProps) => {
   return (
     <>
     <Loader />
-    <MaxWidthWrapper>
-      <div className="bg-background pt-4 mb-24">
+    <Container>
+      <div className="px-4">
+      <div className="bg-background pt-4 md:mt-10 mb-24">
         <ol className="flex items-center space-x-2 px-4">
           {BREADCRUMBS.map((breadcrumb, i) => (
             <li key={breadcrumb.href}>
@@ -97,7 +99,7 @@ const Page = async ({ params}: PageProps) => {
           ))}
         </ol>
 
-        <div className="lg:p-14 p-4 md:flex  gap-3 lg:gap-7 lg:mx-20 shadow-input rounded-xl mt-8 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
+        <div className="lg:p-14 p-4 md:flex  gap-3 lg:gap-7 lg:mx-20 shadow-input rounded-xl mt-8 md:mt-4 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
           <div className="w-full md:w-[60%] mx-auto">
             {/* Product images */}
             <div className="rounded-lg overflow-hidden">
@@ -223,7 +225,8 @@ const Page = async ({ params}: PageProps) => {
         subtitle={`Browse similar products just like '${product.name}'`}
         user={user}
       />
-    </MaxWidthWrapper>
+      </div>
+    </Container>
     </>
   );
 };

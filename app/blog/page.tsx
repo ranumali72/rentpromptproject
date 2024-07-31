@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import axios from "axios";
 import SearchBar from "@/components/ui/searchbar";
 import {Icons} from "@/components/Icons"
+import Container from "@/components/ui/container";
 
 
 const bgColors = [
@@ -111,7 +112,8 @@ const App = () => {
   return (
     <>
       {/*--------------------------------------------Hero section------------------------------------------*/}
-      <AuroraBackground>
+      
+        <AuroraBackground>
         <motion.div
           initial={{ opacity: 0.0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -144,7 +146,7 @@ const App = () => {
           </Highlight>
         </motion.h1>
       </AuroraBackground>
-
+      <Container>
       <div className="container flex lg:space-x-12 sm:space-x-2">
         <div className="hidden lg:block">
           <BlogSidebar onFilterChange={handleFilter} />
@@ -224,6 +226,7 @@ const App = () => {
           )}
         </div>
       </div>
+      </Container>
     </>
   );
 };

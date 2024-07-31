@@ -63,7 +63,7 @@ const Page = async ({ params }: PageProps) => {
   return (
     <Container>
       <Loader />
-      <div className="flex flex-col md:flex-row justify-center md:gap-5 lg:gap-10 text-white py-6 px-4 md:mx-8">
+      <div className="flex flex-col md:flex-row justify-center md:gap-5 lg:gap-10 text-white py-6 px-4 md:mx-8 md:mt-16">
       <div className="w-full md:w-1/2 bg-indigo-800 h-fit md:border-2 border-indigo-600 text-white md:px-6 md:py-4 pt-4 md:mx-0 rounded-lg shadow-lg">
         <div className="flex flex-col mb-4 w-full">
           <Image

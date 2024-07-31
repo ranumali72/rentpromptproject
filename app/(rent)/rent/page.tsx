@@ -32,12 +32,12 @@ const RentPage = () => {
     <Container>
       <Loader />
       <div>
-        <div className="w-[calc(100%)] mx-auto rounded-md  h-[20rem] overflow-hidden">
+        <div className="w-[calc(100%)] mx-auto rounded-md  h-[20rem] md:h-[24rem] overflow-hidden">
           <Vortex
             backgroundColor="black"
             className="flex items-center flex-col justify-center px-4 md:px-10 h-full"
           >
-            <h2 className="text-white text-4xl md:text-6xl font-bold text-center">
+            <h2 className="text-white text-4xl md:text-6xl md:mt-10 font-bold text-center">
               Rent your Generative Spaces
             </h2>
             <p className="text-white text-lg md:text-2xl max-w-xl mt-6 text-center">
