@@ -90,12 +90,12 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
   return (
     <div className="absolute top-[107px] sm:top-[116px] -right-0 backdrop-blur-3xl bg-white/30 flex items-center gap-2 px-2 py-1 rounded-xl flex ">
       <div className="flex gap-1 justify-center items-center">
-      {loading ? <div className="loader" style={{width: '20px', height: '20px'}}></div> : <Heart
+        <Heart
           className={`cursor-pointer ${
             isLike ? "fill-red-600 text-red-600 " : "text-white"
-          }`}
+          }${loading ? "animate-pulse text-red-500 fill-red-500" : ""}`}
           onClick={handleLike}
-        />}
+        />
         <div className="text-muted">{likesCount}</div>
       </div>
     </div>

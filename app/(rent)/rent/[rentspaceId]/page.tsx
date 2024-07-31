@@ -7,6 +7,8 @@ import Container from "@/components/ui/container";
 import Price from "@/components/Price";
 import coinImage from '../../../../public/img/coin-png.png'
 import Loader from "@/components/Loader";
+import { cookies } from "next/headers"
+import { getServerSideUser } from "../../../../lib/payload-utils";
 // import { Metadata } from "next";
 interface PageProps {
   params: {
@@ -30,6 +32,9 @@ const BREADCRUMBS = [
 
 const Page = async ({ params }: PageProps) => {
   const { rentspaceId } = params;
+
+  const nextCookies = cookies()
+    const { user } = await getServerSideUser(nextCookies)
 
   const payload = await getPayloadClient();
 
@@ -128,7 +133,7 @@ const Page = async ({ params }: PageProps) => {
       </div>
       <div>
         <div className="bg-indigo-600 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg w-full md:w-96 lg:w-[500px] md:max-w-md lg:max-w-none mx-auto">
-          <RentForm rapp={rapp} />
+          <RentForm rapp={rapp} user={user}/>
           <div className="flex justify-center items-center"></div>
         </div>
       </div>
