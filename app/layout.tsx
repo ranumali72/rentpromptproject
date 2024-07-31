@@ -13,18 +13,10 @@ import Footer from "@/components/Footer";
 
 export const metadata: Metadata =  { 
     title: {
-      default:'RentPrompts',
-      template: "%s - RentPrompts"
+      default:"RentPrompts-We're Rare",
+      template: "%s | RentPrompts-We're Rare"
     },
     description: 'One Stop Marketplace for all your generatives',
-    //Image: "/png/Chroma_Glass_codetoform00004.png",
-    openGraph: {
-      images: [
-        {
-          url: "/png/Chroma_Glass_codetoform00004.png",
-        }
-      ] 
-    }
 };
 
 export default function RootLayout({
