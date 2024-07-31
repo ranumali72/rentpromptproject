@@ -30,13 +30,13 @@ import { cookies } from "next/headers"
 import { getServerSideUser } from "../lib/payload-utils";
 
 export const metadata: Metadata = {
+  // title: "Services",
   title: {
-    absolute: "One Stop Marketplace for All Gen AI Services",
+    absolute: "Rentprompts",
   },
-  description:
-    "Welcome to Rentprompts, your one-stop solution for finding the best rental services. Explore our extensive listings and find the perfect rental that suits your needs.",
-};
+  description: "Home page",
 
+};
 
 const Home  = async() => {
   const nextCookies = cookies()
