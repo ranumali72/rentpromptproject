@@ -90,7 +90,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({ userId, followers, followin
         </button>
         <div className="flex gap-1 sm:gap-2 mt-2 sm:mt-0">
           <div className="text-muted-foreground">{followersCount} Followers</div>
-          <div className="text-muted-foreground"> . </div>
+          <div className="text-muted-foreground"> | </div>
           <div className="text-muted-foreground">{followingCount} Following</div>
         </div>
       </div>

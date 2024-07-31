@@ -88,7 +88,7 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
   //   );
 
   return (
-    <div className="absolute top-[107px] sm:top-[116px] -right-0 backdrop-blur-3xl bg-white/30 flex items-center gap-2 px-2 py-1 rounded-xl flex ">
+    <div className="absolute top-[107px] sm:top-[116px] -right-0 backdrop-blur-3xl bg-white/30 items-center gap-2 px-2 py-1 rounded-xl flex ">
       <div className="flex gap-1 justify-center items-center">
         <Heart
           className={`cursor-pointer ${

@@ -81,7 +81,7 @@ const page = async ({ params }: PageProps) => {
   return (
     <>
     <Loader />
-      <div className="relative h-56 bg-indigo-900 mt-10 flex gap-4 sm:gap-10 items-center lg:px-12 sm:px-6 px-4 md:mt-20">
+      <div className="relative h-56 bg-indigo-900 mt-10 flex gap-6 sm:gap-10 items-center lg:px-12 sm:px-6 px-4 md:mt-20">
         <div className="relative">
           <Image
             className="w-32 sm:w-40 h-32 sm:h-40 rounded-full object-cover"
