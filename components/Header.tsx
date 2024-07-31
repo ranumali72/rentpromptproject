@@ -74,40 +74,14 @@ const Header = () => {
                   <SearchWrapper suggestions={arr} />
                 </div>
                 <nav className="mt-4 mb-2">
-                  <Collapsible.Root>
-                    <Collapsible.Trigger asChild>
-                      <Button variant="ghost" className="w-full flex justify-between">
-                        <span className="font-bold text-base">Community</span>
-                        <ChevronDown className="h-5 w-5" />
-                      </Button>
-                    </Collapsible.Trigger>
-                    <Collapsible.Content className="pl-4">
-                      <SheetClose asChild>
-                        <Link
-                          href="/bounties"
-                          className="block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
-                        >
-                          Bounty
-                        </Link>
-                      </SheetClose>
-                      <SheetClose asChild>
-                        <Link
-                          href="/blog"
-                          className="block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
-                        >
-                          Blog
-                        </Link>
-                      </SheetClose>
-                      <SheetClose asChild>
-                        <Link
-                          href="/academy"
-                          className="block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
-                        >
-                          Academy
-                        </Link>
-                      </SheetClose>
-                    </Collapsible.Content>
-                  </Collapsible.Root>
+                <SheetClose asChild>
+                    <Link
+                      href="/community"
+                      className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
+                    >
+                      Community
+                    </Link>
+                  </SheetClose>
                   <SheetClose asChild>
                     <Link
                       href="/services"
@@ -146,6 +120,30 @@ const Header = () => {
                       className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
                     >
                       Pricing
+                    </Link>
+                  </SheetClose>
+                  <SheetClose asChild>
+                    <Link
+                      href="/bounties"
+                      className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
+                    >
+                      Bounty
+                    </Link>
+                  </SheetClose>
+                  <SheetClose asChild>
+                    <Link
+                      href="/blog"
+                      className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
+                    >
+                      Blog
+                    </Link>
+                  </SheetClose>
+                  <SheetClose asChild>
+                    <Link
+                      href="/academy"
+                      className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
+                    >
+                      Academy
                     </Link>
                   </SheetClose>
                 </nav>

@@ -30,7 +30,7 @@ const SecondaryNav: React.FC = () => {
 
   return (
     <motion.div
-      className="hidden md:flex justify-center fixed top-16 left-0 right-0 z-40"
+      className="hidden md:flex justify-self-center fixed top-16 left-0 right-0 z-40"
       initial={{ opacity: 1, y: 0 }}
       animate={controls}
     >
