@@ -25,11 +25,15 @@ export async function generateMetadata({
     collection: "blogs",
     id: id,
   });
+
+  // console.log('====================================');
+  // console.log("blog.images?.url",blog.images[0].image.url);
+  // console.log('====================================');
   return {
     title: blog.title,
     openGraph:{
       images:[{
-        url:blog.images?.url
+        url:blog.images[0]?.image?.url
       }]
     }
   };

@@ -16,6 +16,7 @@ import { cookies } from "next/headers"
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Loader from "@/components/Loader";
 import Container from "@/components/ui/container";
+import { Metadata } from "next";
 
 interface PageProps {
   params: {
@@ -27,6 +28,42 @@ const BREADCRUMBS = [
   { id: 1, name: "Home", href: "/" },
   { id: 2, name: "Products", href: "/products" },
 ];
+
+export async function generateMetadata({
+  params: { productId },
+}: PageProps): Promise<Metadata> {
+  const payload = await getPayloadClient();
+  const { docs: products } = await payload.find({
+    collection: "products",
+    limit: 1,
+    where: {
+      id: {
+        equals: productId,
+      },
+      approvedForSale: {
+        equals: "approved",
+      },
+    },
+  });
+
+  const [product]: any = products;
+
+  const validUrls = product.images[0].image?.url
+  // .map(({ image }: any) => (typeof image === "string" ? image : image.url))
+
+  return {
+    title: product?.name,
+    openGraph: {
+      images: [
+        {
+          url: validUrls,
+        },
+      ],
+    },
+  };
+}
+
+
 
 const Page = async ({ params}: PageProps) => {
   const { productId } = params;
