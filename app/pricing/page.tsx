@@ -190,6 +190,10 @@ const Pricing: React.FC = () => {
 
   // -------------------------- PhonePe Handler ----------------------------------
   const handlePhonePe = async ({ totalCoins, pricePackageId }: { totalCoins: number; pricePackageId: string }) => {
+    if (pricePackageId === '6672b7713e006fe4c6411256') {
+      router.push('/services#write-to-us');
+    }
+    else {
     const result = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`, {
       method: "POST",
       headers: {
@@ -218,6 +222,7 @@ const Pricing: React.FC = () => {
       return router.push(Url);// redirect to phonepe modal
     }
     setLoading(false);
+  }
   };
 
   if (loading)
@@ -260,7 +265,7 @@ const Pricing: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full md:w-[80%] mx-auto my-12 border-white">
             {topUp.map((topUp, index) => (
               <div className="flex flex-col p-3 gap-2 px-4 rounded-lg bg-white text-black" key={index}>
-                <div className="flex justify-between items-center">
+                <div className={`flex justify-between items-center`}>
                   <p><span className="text-4xl font-extrabold ">₹{topUp.numberOfCoins}</span></p>
                   <p className="flex gap-1">Get <span className="font-bold flex gap-[2px] items-center"> {topUp.numberOfCoins} <img src={coinImage.src} alt="Coin" style={{ width: '20px', height: '20px' }} /></span></p>
                 </div>
@@ -364,9 +369,9 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
             className="relative"
           >
             <p className="text-2xl font-bold mb-3">{plan.packageName}</p>
-            <div className="flex justify-between items-center">
-              <h2 className="text-gray-700">
-                <span className="text-5xl font-extrabold text-black">₹{plan.numberOfCoins}</span> ${plan.priceInDollars}
+            <div className={`flex justify-between items-center ${plan.packageName === 'Enterprise' ? 'hidden' : ''}`}>
+              <h2 className={`text-gray-700`}>
+                <span className={`text-5xl font-extrabold text-black`}>₹{plan.numberOfCoins}</span> ${plan.priceInDollars}
               </h2>
               {plan.discount === 0 ? ( <div></div> ) : (
                 <div className="bg-indigo-500 text-white p-2 rounded-full text-center text-sm">
@@ -374,11 +379,11 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
                 </div>
               )}
             </div>
-            <div className="flex gap-1 items-center">
+            <div className={`flex gap-1 items-center ${plan.packageName === 'Enterprise' ? 'hidden' : ''}`}>
               <p>Get {Math.round(plan.numberOfCoins + (plan.numberOfCoins * plan.discount)/100)}</p>
               <img src={coinImage.src} alt="Coin" style={{ width: '20px', height: '20px' }} />
             </div>
-            <div className="mt-4 md:mt-8">
+            <div className={`md:mt-8 ${plan.packageName === 'Enterprise' ? 'mt-12' : 'mt-4'}`}>
               <div className="flex flex-col gap-1">
                 {plan.benefits
                   .split('",')
@@ -397,7 +402,7 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
                   : toast.error("Please login to make a payment")
                 }
               }
-              className="border absolute bottom-11 bg-indigo-500 text-uration-200 hover:bg-indigo-700 w-full py-2 rounded-md text-white font-bold"
+              className={`border absolute bottom-11 bg-indigo-500 text-uration-200 hover:bg-indigo-700 w-full py-2 rounded-md text-white font-bold ${plan.packageName === 'Enterprise' ? 'hidden' : ''}`}
             >
               Pay with Razorpay
             </button>
@@ -410,7 +415,7 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
               }
               className="border absolute bottom-0 bg-indigo-500 text-uration-200 hover:bg-indigo-700 w-full py-2 rounded-md text-white font-bold"
             >
-              Pay with PhonePe
+              {plan.packageName === 'Enterprise' ? "Contact sales" : "Pay with PhonePe"}
             </button>
           </div>
         </div>
