@@ -27,6 +27,7 @@ import Loader from "@/components/Loader";
 import { cookies } from "next/headers"
 import { getServerSideUser } from "../../../../lib/payload-utils";
 
+
 interface PageProps {
   searchParams: {
     id: string;
@@ -84,6 +85,7 @@ const Page = async (args) => {
   };
 
   const applicant = bounty.applicants as string;
+
 
   return (
     <>
@@ -152,7 +154,7 @@ const Page = async (args) => {
             {isExpired ? " " : ``}
             </p>
             {!isExpired ? (
-                    <ApplyBounty 
+                  <ApplyBounty 
                     bounty={bounty} 
                     index={0} 
                     user={user} 

@@ -1,7 +1,7 @@
 "use client"
 import React, { useEffect, useState } from "react";
 import { BackgroundBeams } from "@/components/ui/background-beams";
-import { Plus, ChevronDown } from "lucide-react";
+import { Plus, ChevronDown, ChevronUp } from "lucide-react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { SpaceModal } from "@/components/SpaceModal";
 import {
@@ -72,6 +72,8 @@ const Page = () => {
   const [bountiesToShow, setBountiesToShow] = useState(6); 
   const [currentBounty, setCurrentBounty] = useState<Bounty | null>(null);
 
+  const [isSelectOpen, setIsSelectOpen] = useState('');
+
   const handleShowMore = () => {
     setBountiesToShow(prev => prev + 6);
   };
@@ -79,32 +81,81 @@ const Page = () => {
   const { register, handleSubmit, setValue, reset, formState, watch} = useForm<FormData>();
   const today = new Date().toISOString().split('T')[0];
 
-  useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`)
-        .then((res) => res.json())
-        .then((getdata) => {
-            if (!getdata || !getdata.docs) {
-                console.error("No data or docs found");
-                setLoading(false);
-            } else {
-                // console.log("bounties", getdata)
-                const approvedCards = getdata.docs.filter((card: any) => {
-                    if (!card.status) {
-                        console.warn("Card without status found", card);
-                        return false;
-                    }
-                    return card.status === "approved";
-                });
-                // console.log("approved cards:", approvedCards);
-                setData(approvedCards);
-                setLoading(false);
-            }
-        })
-        .catch((error) => {
-            console.error("Error fetching data:", error);
-            setLoading(false);
+  //old code 
+//   useEffect(() => {
+//     fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`)
+//         .then((res) => res.json())
+//         .then((getdata) => {
+//             if (!getdata || !getdata.docs) {
+//                 console.error("No data or docs found");
+//                 setLoading(false);
+//             } else {
+//                 // console.log("bounties", getdata)
+//                 const approvedCards = getdata.docs.filter((card: any) => {
+//                     if (!card.status) 
+//                     {
+//                         console.warn("Card without status found", card);
+//                         return false;
+//                     }
+//                     return card.status === "approved";
+//                 });
+//                 // console.log("approved cards:", approvedCards);
+//                 setData(approvedCards);
+//                 setLoading(false);
+//             }
+//         })
+//         .catch((error) => {
+//             console.error("Error fetching data:", error);
+//             setLoading(false);
+//         });
+// }, []);
+
+useEffect(() => {
+  fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`)
+    .then((res) => res.json())
+    .then((getdata) => {
+      if (!getdata || !getdata.docs) {
+        console.error("No data or docs found");
+        setLoading(false);
+      } else {
+        const approvedCards = getdata.docs.filter((card) => {
+          if (!card.status) {
+            console.warn("Card without status found", card);
+            return false;
+          }
+          return card.status === "approved";
         });
+
+        // Sort the approved cards
+        const sortedApprovedCards = sortBounties(approvedCards);
+
+        setData(sortedApprovedCards);
+        setLoading(false);
+      }
+    })
+    .catch((error) => {
+      console.error("Error fetching data:", error);
+      setLoading(false);
+    });
 }, []);
+
+  // Function if a bounty is expired
+  const isExpired = (completionDate) => {
+    const currentDate = new Date();
+    return new Date(completionDate) < currentDate;
+  };
+
+  // Function to sort the bounties as exxpired / opn 
+  const sortBounties = (bounties) => {
+    return bounties.sort((a, b) => {
+      const aExpired = isExpired(a.completionDate);
+      const bExpired = isExpired(b.completionDate);
+
+      if (!aExpired && bExpired) return -1;
+      if (aExpired && !bExpired) return 1;
+      return 0;
+    });
+  };
 
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
@@ -470,9 +521,9 @@ const Page = () => {
                 <Select
                   onValueChange={(value) => setSelectedCategory(value)}
                 >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Sort By Categories" />
-                  </SelectTrigger>
+                <SelectTrigger className="w-full">
+                 <SelectValue placeholder="Sort By Categories" />   
+                </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All</SelectItem>
                     <SelectItem value="Web">Web</SelectItem>
