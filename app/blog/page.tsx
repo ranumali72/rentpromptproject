@@ -146,6 +146,7 @@ const App = () => {
           </Highlight>
         </motion.h1>
       </AuroraBackground>
+      
       <Container>
       <div className="container flex lg:space-x-12 sm:space-x-2">
         <div className="hidden lg:block">

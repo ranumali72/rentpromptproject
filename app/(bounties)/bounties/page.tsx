@@ -140,24 +140,7 @@ useEffect(() => {
     });
 }, []);
 
-  // Function if a bounty is expired
-  // const isExpired = (completionDate) => {
-  //   const currentDate = new Date();
-  //   return new Date(completionDate) < currentDate;
-  // };
-
-  // // Function to sort the bounties as exxpired / opn 
-  // const sortBounties = (bounties) => {
-  //   return bounties.sort((a, b) => {
-  //     const aExpired = isExpired(a.completionDate);
-  //     const bExpired = isExpired(b.completionDate);
-
-  //     if (!aExpired && bExpired) return -1;
-  //     if (aExpired && !bExpired) return 1;
-  //     return 0;
-  //   });
-  // };
-      // Function to determine if a bounty is expired or open
+  // Function to determine if a bounty is expired or open
   const isExpired = (completionDate) => {
     const currentDate = new Date();
     const completionDateTime = new Date(completionDate).setHours(0, 0, 0, 0);
