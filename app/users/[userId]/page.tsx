@@ -49,8 +49,7 @@ const page = async ({ params }: PageProps) => {
   const following = (user?.following as string[])?.length ?? 0;
   const likes = (user?.likes as string[])?.length ?? 0;
   const rapps = user?.rapps ?? [];
-  // const interests = user?.interests;
-  const interests = user?.interests.split(",") ?? [];
+  const interests = user?.generalInformation?.interests?.split(",") ?? [];
 
   return (
     <>
@@ -67,7 +66,7 @@ const page = async ({ params }: PageProps) => {
           <LikeAndThumbButton userPortfolio={user} likes={likes} />
         </div>
         <FollowButton user={user} followers={followers} following={following} />
-        {/* <div>{JSON.stringify(interests)}</div> */}
+        <div>{JSON.stringify(interests)}</div>
       </div>
 
       <div className="sm:flex sm:gap-5 mt-12 md:mt-16 px-4 sm:px-6 lg:px-12 mb-96">
@@ -80,11 +79,11 @@ const page = async ({ params }: PageProps) => {
               </div>
             </div>
             <div className="text-white sm:text-lg text-base font-thin">
-              {interests === "" ? "None yet." : 
+              {interests.length === 0 ? "None yet." : 
               <div className="flex flex-col gap-2">
                 {interests.map((interest,i) => {
                   return(
-                    <div key={i}>*{" "}{interest}</div>
+                    <div key={i} className="bg-muted-foreground text-center py-1 rounded text-muted">{interest}</div>
                   );
                 })}
               </div>

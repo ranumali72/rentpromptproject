@@ -38,6 +38,7 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
       skills: user?.generalInformation?.skills ?? "",
       workExperience: user?.generalInformation?.workExperience ?? "",
       profession: user?.generalInformation?.profession ?? "",
+      interests: user?.generalInformation?.interests ?? "",
     },
   });
 
@@ -60,6 +61,7 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
               skills: formData.skills,
               workExperience: formData.workExperience,
               profession: formData.profession,
+              interests: formData.interests,
             },
           }),
         }
@@ -205,6 +207,21 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
                   type="text"
                   readOnly={!isEdit}
                   {...register("profession")}
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-between rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
+              <div className="flex flex-col items-start justify-center w-full">
+                <label className="text-sm text-navy-700 dark:text-white font-semibold">
+                  Interests
+                </label>
+                <input
+                  className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
+                  placeholder="Interests"
+                  type="text"
+                  readOnly={!isEdit}
+                  {...register("interests")}
                 />
               </div>
             </div>
