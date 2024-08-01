@@ -8,7 +8,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import Image from "next/image";
-import userIcon from "@/media/6c4457344663501.647c92db82cef-1.jpg";
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import coinImage from '../../../../public/img/coin-png.png';
 import { Product, User } from "@/server/payload-types";
@@ -162,7 +161,7 @@ const Page = async ({ params}: PageProps) => {
                     <div className="rounded-full w-10 h-10 overflow-hidden">
                       <Image
                         className="h-auto w-10 rounded-full"
-                        src={userImage ?? userIcon}
+                        src={userImage ??  "/png/avatar/2.png"}
                         alt=""
                         width={40}
                         height={40}
