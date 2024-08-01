@@ -1,5 +1,4 @@
 import Image from "next/image";
-import dummyImage from "../../../media/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Carousel,
@@ -75,7 +74,7 @@ const page = async ({ params }: PageProps) => {
         <div className="relative">
           <Image
             className="w-40 sm:w-40 h-40 sm:h-40 rounded-full object-cover"
-            src={userImage ?? dummyImage}
+            src={userImage ?? "/png/avatar/2.png"}
             alt={""}
             width={100}
             height={100}
