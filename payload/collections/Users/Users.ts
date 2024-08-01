@@ -350,6 +350,11 @@ export const Users: CollectionConfig = {
           type: "text",
           label: "Work Experience",
         },
+        {
+          name: "interests",
+          type: "text",
+          label: "Interests",
+        },
       ],
     },
     

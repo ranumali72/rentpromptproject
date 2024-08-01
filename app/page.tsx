@@ -52,19 +52,19 @@ const Home  = async() => {
 
   return (
     <Container>
-      
       <Loader />
       <div className="space-y-10 pb-4 px-4">
         <div className="relative isolate px-6 lg:px-2">
           <div className="mx-auto sm:max-w-2xl md:max-w-full lg:max-w-full mt-32 sm:my-0 gap-10 ">
             <div className="hidden sm:mb-16 sm:flex sm:justify-center"></div>
             <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
-              <div className="md:pl-10">
-                <h1 className="text-4xl font-bold tracking-tight justify text-primary sm:text-6xl">
-                  Create, Explore, Sell & <br /> Rent Prompts
+              <div className="md:pl-10 -mt-10 md:mt-10 lg:mt-0 lg:w-1/2 min-w-">
+                <h1 className="md:text-6xl lg:text-5xl font-bold tracking-tight justify text-primary text-[2rem]">
+                One-Stop Affordable Marketplace for All <br/>Gen AI Services
                 </h1>
                 <p className="mt-6 text-lg leading-8 text-gray-300 dark:text-gray-300">
-                  Announcing our next place of renting
+                Create, Explore, Sell &
+                Rent Prompts
                 </p>
                 <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
                   <GetStarted />
@@ -144,7 +144,6 @@ const Home  = async() => {
         <WhoWeAre />
       <JoinOurCommunity />
       </div>
-      
     </Container>
   );
 }
