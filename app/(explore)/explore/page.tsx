@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Container from "@/components/ui/container";
 import { BackgroundBeams } from "@/components/ui/background-beams";
 import SearchBar from "@/components/ui/searchbar";
 import ProductReel from "@/components/ProductReel";
 import RentReel from "@/components/RentReel";
 import FilterComponent from "@/components/ui/filterComponent";
+import Loader from "@/components/Loader";
 
 const initialFilters = [
   {
@@ -33,11 +34,25 @@ const RentPlace: React.FC = () => {
   const [filters, setFilters] = useState(initialFilters);
   const [displayProducts, setDisplayProducts] = useState(false); // Default to Rapps
   const [filterCriteria, setFilterCriteria] = useState<{ [key: string]: string[] }>({});
+  const [user, setUser] = useState();
 
   const handleClearFilters = () => {
     setFilters(initialFilters);
     setFilterCriteria({});
   };
+
+  useEffect(() => {
+    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data) {
+          throw new Error("Invalid User Data");
+        } else {
+          // console.log(data)
+          setUser(data?.user);
+        }
+      })
+    })
 
   const handleOptionChange = (sectionTitle: string, optionValue: string, checked: boolean) => {
     const updatedFilters = filters.map((section) => {
@@ -84,7 +99,8 @@ const RentPlace: React.FC = () => {
 
   return (
     <Container>
-        <div className="w-11/12 mx-auto py-4 md:py-20 md:pt-28 rounded-md overflow-hidden flex flex-col items-center justify-center">
+      <Loader />
+        <div className="w-11/12 mx-auto md:mt-10 py-4 md:py-20 md:pt-28 rounded-md overflow-hidden flex flex-col items-center justify-center">
           <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
           <h2 className="text-white text-3xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
             Explore AI-Generated Digital Assets, Prompts, and Applications (Rapps) Marketplace
@@ -121,7 +137,7 @@ const RentPlace: React.FC = () => {
             </div>
             </div>
             {displayProducts ? (
-              <ProductReel query={{}} title="" />
+              <ProductReel query={{}} title="" user={user}/>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 border-t-2 border-indigo-600 py-6 items-center justify-between">
                 <RentReel

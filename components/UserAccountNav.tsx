@@ -49,7 +49,7 @@ const UserAccountNav = ({ user }: { user: User }) => {
         </DropdownMenuItem>
 
         <DropdownMenuItem asChild>
-          <Link className="hover:bg-black/5" href="/sell">
+          <Link className="hover:bg-black/5" href="/sell" target="_blank">
             Dashboard
           </Link>
         </DropdownMenuItem>

@@ -10,22 +10,8 @@ import { Rapp } from "@/server/payload-types";
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import RentReel from "@/components/RentReel";
 import Container from "@/components/ui/container";
+import Loader from "@/components/Loader";
 import { Metadata } from "next";
-
-export const metadata: Metadata = {
-  // title: "Services",
-  title: {
-    absolute: "Renting",
-  },
-  description: "Hub of Rented Genarative Application",
-  openGraph: {
-      images: [
-        {
-          url: "/png/Chroma_Glass_codetoform00004.png",
-        }
-      ] 
-    }
-};
 
 const categories = [
   { id: 0, name: "Image Generation", url: "#" },
@@ -34,16 +20,29 @@ const categories = [
   { id: 3, name: "3D Generation", url: "#" },
 ];
 
+export const metadata: Metadata = {
+  title:"Explore Top Rental Gen AI Apps",
+  description:
+    "Explore the best rental apps at RentPrompts, including top latest to featured Selling. we have it all.",
+  openGraph: {
+      images: [
+        {
+          url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg" ,
+        },
+      ],
+    },
+};
 const RentPage = () => {
   return (
     <Container>
+      <Loader />
       <div>
-        <div className="w-[calc(100%)] mx-auto rounded-md  h-[20rem] overflow-hidden">
+        <div className="w-[calc(100%)] mx-auto rounded-md  h-[20rem] md:h-[24rem] overflow-hidden">
           <Vortex
             backgroundColor="black"
             className="flex items-center flex-col justify-center px-4 md:px-10 h-full"
           >
-            <h2 className="text-white text-4xl md:text-6xl font-bold text-center">
+            <h2 className="text-white text-4xl md:text-6xl md:mt-10 font-bold text-center">
               Rent your Generative Spaces
             </h2>
             <p className="text-white text-lg md:text-2xl max-w-xl mt-6 text-center">

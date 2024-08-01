@@ -156,12 +156,13 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
                   {...register("gender")}
                   disabled={!isEdit}
                 >
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Other">Other</option>
+                  <option style={{ color: "black" }} value="Male">Male</option>
+                  <option style={{ color: "black" }} value="Female">Female</option>
+                  <option style={{ color: "black" }} value="Other">Other</option>
                 </select>
               </div>
             </div>
+            
 
             <div className="flex justify-between rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
               <div className="flex flex-col items-start justify-center w-full">

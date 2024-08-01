@@ -9,6 +9,7 @@ export const textProviders: Field = {
     { value: "groq", label: "Groq" },
     // { value: "huggingface", label: "Hugging Face" },
     { value: "replicate", label: "Replicate" },
+    { value: "openai", label: "OpenAI" },
   ],
   admin: {
     condition: (data) => data.type === "text",

@@ -32,7 +32,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
         )}
       >
         <h1
-          className={`text-xl mt-4 mb-2 font-semibold ${
+          className={`text-xl mt-4 md:mt-14 mb-2 pl-4 font-semibold ${
             pathname === "/profile" ? "block lg:hidden" : ""
           } `}
         >
@@ -44,7 +44,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
             pathname === "profile" ? "block bg-card " : " "
           }`}
         >
-          <div className="px-3 md:py-2">
+          <div className="px-3 md:py-6">
             <div className="space-y-1">
             <Link href={"/profile"}>
               <Button variant="ghost" className="w-full justify-start hover:bg-popover">
@@ -64,7 +64,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
                 Profile
               </Button>
               </Link>
-              <Link href="/sell">
+              <Link href="/sell" target="_blank">
               <Button variant="ghost" className="w-full justify-start hover:bg-popover">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -106,7 +106,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
             </div>
           </div>
 
-          <div className="py-2">
+          {/* <div className="py-2">
             <h2 className="relative px-7 text-lg font-semibold tracking-tight">
               Activity
             </h2>
@@ -139,7 +139,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
                 ))}
               </div>
             </ScrollArea>
-          </div>
+          </div> */}
         </div>
       </div>
     </>

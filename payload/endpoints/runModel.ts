@@ -3,6 +3,7 @@ import { fillTemplate } from "../utilities/constructTemplate";
 import groqChatClient from "../utilities/groqChatClient";
 import replicateChatClient from "../utilities/replicateChatClient";
 import replicateImageClient from "../utilities/replicateImageClient";
+import openAIModelCall from "../utilities/openaiModel";
 
 export const handler: PayloadHandler = async (req, res, next) => {
   const { obj, url } = req.body;
@@ -65,6 +66,15 @@ export const handler: PayloadHandler = async (req, res, next) => {
           top_p: rapp.textreplicatesettings?.top_p,
         },
       });
+    } else if (rapp.model.provider.text === "openai") {
+      modelOutput = await openAIModelCall({
+        apiKey: rapp.model.keys.textopenai?.testapikey ?? "",
+        image: url,
+        maxTokens: 1024,
+        model: rapp.model.keys.textopenai?.testname ?? "",
+        prompt: filledString,
+      });
+      console.log("here bruh");
     }
   } else if (rapp.modelType === "image") {
     if (rapp.model.provider.image === "replicate") {
@@ -76,7 +86,7 @@ export const handler: PayloadHandler = async (req, res, next) => {
           // need to add prod logic also
           apiKey: rapp.model.keys.imagereplicate?.testapikey ?? "",
           model: rapp.model.keys.imagereplicate?.testname ?? "",
-          
+
           aspect_ratio: rapp.imagereplicatesettings?.aspect_ratio ?? "1:1",
           cfg: rapp.imagereplicatesettings?.cfg,
           output_format: rapp.imagereplicatesettings?.output_format,

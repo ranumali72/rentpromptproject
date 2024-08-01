@@ -259,19 +259,31 @@ p {
 
 .heroT {
     // font-size: 1.2em;
-    position: absolute; left: 0; right: 0; margin: auto;
+    position: absolute; 
+    left: -11%;
+    right: 0; 
+    margin: auto;
     // height: 20em;
     padding-top: 2em;
     translate: 0 -1.6em;
     opacity: 0;
     animation: load 2s ease-in-out 0.6s forwards;
 }
+@media (max-width: 600px) {
+    .heroT {
+        left: -5%;
+    }
+}
+
 @keyframes load {  
     0% { opacity: 0;}    
     100% { opacity: 1;}    
 }
 .heroT > h2 {
-    position: absolute;left: 0; right: 0; margin: auto;
+    position: absolute;
+    left: 0; 
+    right: 0; 
+    margin: auto;
     width: fit-content;
     font-size: 3.5em;
     font-weight: 600;
@@ -293,6 +305,12 @@ p {
     transition:--p 3s linear;
     
     animation: pulse 10s linear 1.2s infinite;
+}
+
+@media (max-width: 600px) {
+    .heroT > h2{
+        font-size: 4.2em;
+    }
 }
 
 .heroT h2:nth-child(2) {
@@ -337,6 +355,13 @@ p {
 }
 @keyframes up {      
     100% { translate: 0; }    
+}
+
+@media (max-width: 600px) {
+    .heroP{
+        font-size: 1.5em;
+        top: 15.6em;
+    }
 }
 
 .heroSubP {

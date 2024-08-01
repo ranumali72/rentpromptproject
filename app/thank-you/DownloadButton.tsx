@@ -1,12 +1,19 @@
 
 
 'use client'
+import { Icons } from '@/components/Icons';
 // components/DownloadButton.jsx
-import React from 'react';
+import React, { useState } from 'react';
 import { toast } from 'sonner';
+import { Download } from 'lucide-react';
 
 const DownloadButton = ({ productFiles, product, userId}:any) => {
+  const [loading, setLoading] = useState<boolean>(false);
+
+  
   const downloadFile = (url, filename) => {
+    if (loading) return; // Prevent multiple downloads at once
+    setLoading(true);
 
     fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${product.id}/${filename}/${userId}`)
       .then(response => response.blob())
@@ -19,9 +26,12 @@ const DownloadButton = ({ productFiles, product, userId}:any) => {
         document.body.appendChild(a);
         a.click();
         window.URL.revokeObjectURL(url);
+        setLoading(false);
       })
-      .catch(() => toast('Failed to download file'));
+      .catch(() => {toast('Failed to download file'), setLoading(false);});
   };
+
+
 
   return (
     <div>
@@ -29,10 +39,12 @@ const DownloadButton = ({ productFiles, product, userId}:any) => {
       <div className="mt-4 flex flex-wrap gap-4">
         {productFiles && (
           <button
-            className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+            className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded flex items-center gap-2"
             onClick={() => downloadFile(productFiles.url, productFiles.filename)}
+            disabled={loading}
           >
-            Download File
+            <Download/>
+            {loading ? 'Downloading...' : 'Download File'}
           </button>
         )}
       </div>

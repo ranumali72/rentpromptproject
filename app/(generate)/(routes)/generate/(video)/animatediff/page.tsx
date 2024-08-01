@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { SpacesHeading } from "@/components/SpacesHeading";
 import Container from "@/components/ui/container";
+import Loader from "@/components/Loader";
 
 const Video = () => {
 
@@ -56,6 +57,8 @@ const Video = () => {
 // }
 
   return (
+    <>
+     <Loader />
     <div className='form'>
         <Form {...form}>
             <SpacesHeading
@@ -104,6 +107,7 @@ const Video = () => {
             </form> */}
         </Form>
       </div>
+    </>
   )
 }
 

@@ -12,7 +12,7 @@ interface FollowButtonProps {
 
 const FollowButton: React.FC<FollowButtonProps> = ({ userId, followers, following }) => {
   const [loggedInUser, setLoggedInUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
   const [isFollowing, setIsFollowing] = useState(false);
   const [followersCount, setFollowersCount] = useState(followers);
   const [followingCount, setFollowingCount] = useState(following);
@@ -26,16 +26,15 @@ const FollowButton: React.FC<FollowButtonProps> = ({ userId, followers, followin
           setLoading(false);
           setIsFollowing(false);
         } else {
-          console.log("LoggedInUser>>>>>>>>>", data.user);
+          // console.log("LoggedInUser>>>>>>>>>", data.user);
           setLoggedInUser(data.user);
 
           const following = data.user.following?.map(
             (followedUser: any) => followedUser?.user?.id
           );
-
-          console.log("following>>>>>>>>>", following);
-
+          // console.log("following>>>>>>>>>", following);
           setIsFollowing(following?.includes(userId));
+          setLoading(false);
         }
       } catch (error) {
         console.error("Error fetching logged-in user", error);
@@ -52,6 +51,8 @@ const FollowButton: React.FC<FollowButtonProps> = ({ userId, followers, followin
       return;
     }
 
+    setLoading(true);
+
     const result = await fetch(
       `http://localhost:3000/api/users/follow-details/${userId}`,
       {
@@ -66,14 +67,16 @@ const FollowButton: React.FC<FollowButtonProps> = ({ userId, followers, followin
 
     if (!result.ok) {
       console.log("Server error. Are you online?");
+      setLoading(false);
       return;
     }
 
     const body = await result.json();
     setIsFollowing(body.isFollowingUpdated);
     setFollowersCount(body.Followers);
+    setLoading(false);
 
-    console.log("API Response>>>>>>>>>>>", body);
+    // console.log("API Response>>>>>>>>>>>", body);
   };
 
   return (
@@ -83,11 +86,11 @@ const FollowButton: React.FC<FollowButtonProps> = ({ userId, followers, followin
           onClick={handleFollow}
           className="w-max bg-muted-foreground cursor-pointer px-1 py-px sm:px-4 sm:py-1 rounded-lg text-muted sm:text-lg text-base sm:font-medium font-normal"
         >
-          {isFollowing ? "Unfollow" : "Follow"}
+          {loading ? <div>{isFollowing ? "Unfollowing..." : "Following..."}</div> : <div>{isFollowing ? "Unfollow" : "Follow"}</div>}
         </button>
         <div className="flex gap-1 sm:gap-2 mt-2 sm:mt-0">
           <div className="text-muted-foreground">{followersCount} Followers</div>
-          <div className="text-muted-foreground"> . </div>
+          <div className="text-muted-foreground"> | </div>
           <div className="text-muted-foreground">{followingCount} Following</div>
         </div>
       </div>

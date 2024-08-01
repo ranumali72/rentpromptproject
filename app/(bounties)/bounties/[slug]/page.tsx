@@ -23,6 +23,10 @@ import coinImage from "../../../../public/img/coin-png.png";
 import { toast } from "sonner";
 import axios from "axios";
 import BountyShareButton from "@/components/BountyShareButton";
+import Loader from "@/components/Loader";
+import { cookies } from "next/headers"
+import { getServerSideUser } from "../../../../lib/payload-utils";
+
 
 interface PageProps {
   searchParams: {
@@ -36,6 +40,10 @@ const Page = async (args) => {
     searchParams: { id },
     onEdit,
   } = args;
+
+  const nextCookies = cookies()
+    const { user } = await getServerSideUser(nextCookies)
+
   const payload = await getPayloadClient();
   const bounty = await payload.findByID({
     collection: "bounties",
@@ -66,10 +74,10 @@ const Page = async (args) => {
   const daysLeft = calculateDaysLeft();
   const isExpired = daysLeft < 0;
 
-  const user = bounty.user as User;
+  const bountyUser = bounty.user as User;
   const userName =
-    user && typeof user !== "string"
-      ? user.email.split("@")[0]
+  bountyUser && typeof bountyUser !== "string"
+      ? bountyUser.email.split("@")[0]
       : "Unknown User";
     
   const Expired = (date) => {
@@ -78,9 +86,11 @@ const Page = async (args) => {
 
   const applicant = bounty.applicants as string;
 
+
   return (
     <>
-      <div className=' border-white w-11/12 md:w-9/12 mx-auto justify-center'>
+    <Loader />
+      <div className=' border-white w-11/12 md:w-9/12 mx-auto justify-center md:mt-20'>
       <Link href="/bounties">
         <button className='text-indigo-200 px-2 bg-indigo-700 py-2 my-4 rounded-lg shadow shadow-indigo-900'>
           <div className='flex items-center text-md font-bold'>
@@ -144,10 +154,10 @@ const Page = async (args) => {
             {isExpired ? " " : ``}
             </p>
             {!isExpired ? (
-                    <ApplyBounty 
+                  <ApplyBounty 
                     bounty={bounty} 
                     index={0} 
-                    user={null} 
+                    user={user} 
                     bountyStatus={''} 
                     // onDelete={function (id: string): void {
                     //   throw new Error('Function not implemented.');

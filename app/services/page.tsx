@@ -9,27 +9,28 @@ import WhyrentPromts from "@/components/services/whyrentpromts";
 // import { SignupFormDemo } from "@/components/services/writetous";
 import WriteToUs from "@/components/services/writetous";
 import { Metadata } from "next";
+import Loader from "@/components/Loader";
+import Container from "@/components/ui/container";
 
 export const metadata: Metadata = {
-  // title: "Services",
-  title: {
-    absolute: "Services",
-  },
-  description: "All Rentprompts services",
+  title: "Services - Prompt as a Service",
+  description:"Discover the innovative Gen AI through Rental services offering 'Prompt as a Service' to Unqic 'AI Labs' Offer by Rentprompts.",
   openGraph: {
-      images: [
-        {
-          url: "/png/Chroma_Glass_codetoform00005.png",
-        }
-      ] 
-    }
+    images: [
+      {
+        url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg" ,
+      },
+    ],
+  },
 };
 
 export default function Services() {
   return (
     <>
-      <Domainservices />
+    <Loader />
+      <Container>
       <ServiceBanner />
+      <Domainservices />
       {/* below in counter */}
       <CunsultingServices />
       <OurPortfolio recentProject={true} />
@@ -39,7 +40,10 @@ export default function Services() {
       <OurStrengths />
       <Counter />
       {/* <HowWeDid /> */}
+      <div id="write-to-us">
       <WriteToUs />
+      </div>
+      </Container>
     </>
   );
 }

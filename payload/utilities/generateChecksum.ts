@@ -14,7 +14,7 @@ export const generateChecksum = (data:any) => {
     // const checksum = _sha256 + "###" + keyIndex;
     const payload = JSON.stringify(data);
     const payloadMain = Buffer.from(payload).toString('base64');
-    const key = `abece734-ba82-4d71-9ee3-0c31fab3789e`;
+    const key = process.env.SALT;
 
     const keyIndex = 1;
     const string = payloadMain + '/pg/v1/pay' + key;

@@ -4,6 +4,7 @@ import axios from "axios";
 import { Heart, ThumbsUp } from "lucide-react";
 import { User } from "@/server/payload-types";
 import { toast } from 'sonner'
+import { Icons } from "./Icons";
 
 interface LikeAndThumbButtonProps {
   userPortfolio: User;
@@ -15,7 +16,7 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
   likes,
 }) => {
   const [loggedInUser, setLoggedInUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
   const [isLike, setIsLike] = useState(false);
   const [likesCount, setLikesCount] = useState(likes);
 
@@ -33,6 +34,8 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
             (likeUser: any) => likeUser?.user?.id
           ) ?? [];
           setIsLike(likeUsers?.includes(data?.user?.id));
+
+          setLoading(false);
         }
       } catch (error) {
         console.error("Error fetching logged-in user", error);
@@ -43,11 +46,16 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
     fetchLoggedInUser();
   }, [userPortfolio?.id]);
 
+  useEffect(() => {
+
+  },[isLike])
+
   const handleLike = async () => {
     if (!loggedInUser) {
       toast.error('You are not logged in.')
       return;
     }
+    setLoading(true);
 
     const result = await fetch(
       `/api/users/likes-details/${userPortfolio?.id}`,
@@ -60,24 +68,32 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
         credentials: "include",
       }
     );
-
     if (!result.ok) {
       console.log("Server error. Are you online?");
+      setLoading(false);
       return;
     }
 
     const body = await result.json();
     setIsLike(body.isLikeUpdated);
     setLikesCount(body.likes);
+    setLoading(false);
   };
 
+  // if (loading)
+  //   return (
+  //     <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
+  //       <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
+  //     </div>
+  //   );
+
   return (
-    <div className="absolute top-[107px] sm:top-[116px] -right-0 backdrop-blur-3xl bg-white/30 flex items-center gap-2 px-2 py-1 rounded-xl flex ">
-      <div className="flex gap-1">
+    <div className="absolute top-[107px] sm:top-[116px] -right-0 backdrop-blur-3xl bg-white/30 items-center gap-2 px-2 py-1 rounded-xl flex ">
+      <div className="flex gap-1 justify-center items-center">
         <Heart
-          className={`text-red-600 cursor-pointer ${
-            isLike ? "fill-red-600" : ""
-          }`}
+          className={`cursor-pointer ${
+            isLike ? "fill-red-600 text-red-600 " : "text-white"
+          }${loading ? "animate-pulse text-red-500 fill-red-500" : ""}`}
           onClick={handleLike}
         />
         <div className="text-muted">{likesCount}</div>

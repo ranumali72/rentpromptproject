@@ -26,28 +26,27 @@ import GetStarted from "@/components/GetStarted";
 
 import Loader from "@/components/Loader";
 import { ContainerScroll } from "@/components/ui/container-scroll-animation";
+import { cookies } from "next/headers"
+import { getServerSideUser } from "../lib/payload-utils";
 
 export const metadata: Metadata = {
   // title: "Services",
   title: {
-    absolute: "Home Page",
+    absolute: "RentPrompts - We’re RARE",
   },
-
-  description: "A Home of all your Generative",
+  description: "One Stop Marketplace of All Gen AI Servies",
   openGraph: {
-      title: {
-        absolute: "Home Page",
+    images: [
+      {
+        url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png" ,
       },
-      images: [
-        {
-          url: "./opengraph-image.png",
-        }
-      ] 
-  }
+    ],
+  },
 };
 
-
 const Home  = async() => {
+  const nextCookies = cookies()
+    const { user } = await getServerSideUser(nextCookies)
   
   const image = "/png/Dashboard.png";
 
@@ -60,7 +59,7 @@ const Home  = async() => {
           <div className="mx-auto sm:max-w-2xl md:max-w-full lg:max-w-full mt-32 sm:my-0 gap-10 ">
             <div className="hidden sm:mb-16 sm:flex sm:justify-center"></div>
             <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
-              <div>
+              <div className="md:pl-10">
                 <h1 className="text-4xl font-bold tracking-tight justify text-primary sm:text-6xl">
                   Create, Explore, Sell & <br /> Rent Prompts
                 </h1>
@@ -115,22 +114,25 @@ const Home  = async() => {
         <div className="relative ">
           <CustomTools />
         </div>
-        <div className="flex relative flex-col gap-y-6  sm:px-6 lg:px-8">
+        <div className="flex relative flex-col gap-y-16 md:gap-y-0   sm:px-6 lg:px-8">
           
           <ProductReel
             query={{ sort: "desc", limit: 4 }}
             href="/explore"
             title="Brand new"
+            user={user}
           />
           <ProductReel
             query={{ sort: "desc", limit: 4 }}
             href="/explore"
             title="Trending Products"
+            user={user}
           />
           <ProductReel
             query={{ sort: "desc", limit: 4 }}
             href="/explore"
             title="Popular Products"
+            user={user}
           />
         </div>
         <div>

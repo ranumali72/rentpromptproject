@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Copy, Download, Play } from "lucide-react";
 import RunRapp from "./RunRapp";
+import { Icons } from "../Icons";
 
 interface RentFormProps {
   rapp: any;
@@ -16,22 +17,44 @@ interface RentFormProps {
 const RentForm = ({ rapp }: RentFormProps) => {
   const [output, setOutput] = useState<string | undefined>();
   const [loading, setLoading] = useState<boolean>(true);
+  const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [user, setUser] = useState<string>("");
   const [imageFile, setImageFile] = useState<File | null>(null);
 
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
-      .then((res) => res.json())
-      .then((data) => {
+    const fetchLoggedInUser = async () => {
+      try {
+        const res = await fetch(`/api/users/me`);
+        const data = await res.json();
         if (!data) {
           setLoading(false);
         } else {
-          console.log(data);
           setUser(data?.user?.id);
+          setSpinLoading(false);
         }
-      });
+      } catch (error) {
+        console.error("Error fetching logged-in user", error);
+        setLoading(false);
+      }
+    };
+
+    fetchLoggedInUser();
   }, []);
+  
+  // useEffect(() => {
+  //   fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
+  //     .then((res) => res.json())
+  //     .then((data) => {
+  //       if (!data) {
+  //         setLoading(false);
+  //       } else {
+  //         // console.log(data);
+  //         setUser(data?.user?.id);
+  //         setSpinLoading(false);
+  //       }
+  //     });
+  // }, []);
 
   const handleOnSubmitImage = (e: any) => {
     e.preventDefault();
@@ -41,6 +64,8 @@ const RentForm = ({ rapp }: RentFormProps) => {
       return;
     }
 
+    setSpinLoading(true);
+    
     const formData = new FormData(e.target);
     const formObject = Object.fromEntries(formData.entries());
 
@@ -57,12 +82,12 @@ const RentForm = ({ rapp }: RentFormProps) => {
         }
       )
       .then((mediaResponse) => {
-        console.log("media response:", mediaResponse);
-        console.log("Response data:", mediaResponse.data);
+        // console.log("media response:", mediaResponse);
+        // console.log("Response data:", mediaResponse.data);
 
         const imageUrl = mediaResponse.data.doc.url;
 
-        console.log("Extracted image URL:", imageUrl);
+        // console.log("Extracted image URL:", imageUrl);
 
         if (!imageUrl) {
           throw new Error("Image URL is undefined");
@@ -78,18 +103,22 @@ const RentForm = ({ rapp }: RentFormProps) => {
       })
       .then((runResponse) => {
         setOutput(runResponse.data);
+        setSpinLoading(false);
       })
       .catch((error) => {
         console.error("Error during request:", error);
         toast.error("An error occurred. Please try again.");
+        setSpinLoading(false);
       });
   };
+
   const handleOnSubmit = async (e: any) => {
     e.preventDefault();
     if (!user) {
       toast.error("Please login to use this space");
       return;
     }
+    setSpinLoading(true);
     const formData = new FormData(e.target);
     const formObject = Object.fromEntries(formData.entries());
     try {
@@ -101,25 +130,32 @@ const RentForm = ({ rapp }: RentFormProps) => {
         }
       );
       setOutput(res.data);
+      setSpinLoading(false);
     } catch (error) {
       console.log(error);
+      setSpinLoading(false);
     }
   };
+
   const handleCopy = () => {
+    setSpinLoading(true);
     if (output) {
       navigator.clipboard.writeText(output).then(
         () => {
           toast.success("Output copied to clipboard");
+          setSpinLoading(false);
         },
         (err) => {
           toast.error("Failed to copy output");
           console.error("Could not copy text: ", err);
+          setSpinLoading(false);
         }
       );
     }
   };
 
   const handleDownload = async () => {
+    setSpinLoading(true);
     if (output) {
       try {
         const response = await axios.get(output, {
@@ -134,8 +170,10 @@ const RentForm = ({ rapp }: RentFormProps) => {
         link.click();
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
+        setSpinLoading(false);
       } catch (error) {
         console.error("Download failed: ", error);
+        setSpinLoading(false);
       }
     }
   };
@@ -155,6 +193,13 @@ const RentForm = ({ rapp }: RentFormProps) => {
       />
     </div>
   ));
+
+  // if (loading)
+  //   return (
+  //     <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
+  //       <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
+  //     </div>
+  //   );
 
   return (
     <div>
@@ -196,7 +241,7 @@ const RentForm = ({ rapp }: RentFormProps) => {
                         className="absolute mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
                         onClick={handleCopy}
                       >
-                        <Copy className="" />
+                        {spinLoading ? <div className="loader"></div> : <Copy className="" />}
                       </div>
                     </div>
                     <div className="pt-12 ">
@@ -212,7 +257,7 @@ const RentForm = ({ rapp }: RentFormProps) => {
                       className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
                       onClick={handleDownload}
                     >
-                      <Download className="" />
+                      {spinLoading ? <div className="loader"></div> : <Download className="" />}
                     </div>
                     <img src={output} alt="" className="rounded-lg" />
                   </div>
@@ -226,7 +271,7 @@ const RentForm = ({ rapp }: RentFormProps) => {
             type="submit"
             className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded w-fit mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
           >
-            <Play className="fill-white" />
+            {spinLoading ? <div className="loader"></div> : <div>Run</div>}
           </button>
           {/* <RunRapp rentproduct={rapp}/> */}
         </div>

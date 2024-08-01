@@ -17,7 +17,7 @@ const ServiceBanner = () => {
   // ];
   return (
     <>
-        <div className="flex bg-white justify-center" style={{ height: "387px" }}>
+        <div className="flex md:mt-20 bg-white justify-center md:rounded-xl rounded-b-xl h-60 md:h-96">
         <div className="flex items-center text-center lg:text-left md:px-12 lg:w-1/2">
           <div>
             <h2 className="text-2xl sm:text-3xl font-semibold text-gray-800 md:text-4xl flex items-center">
@@ -47,19 +47,19 @@ const ServiceBanner = () => {
           </div>
         </div>
         <div
-          className="hidden lg:block lg:w-1/2"
+          className="hidden lg:block lg:w-1/2 rounded-r-xl"
           style={{ clipPath: "polygon(10% 0, 100% 0%, 100% 100%, 0 100%)" }}
         >
-          <div className="rounded-tl rounded-br relative h-full">
+          <div className="rounded-tl rounded-r-xl relative h-full">
             <Image
-              className="rounded-tl rounded-br"
+              className="rounded-tl rounded-r-xl"
               src="/img/bg-services3.jpg"
               alt="Background Image"
               layout="fill"
               objectFit="cover"
               quality={80}
             />
-            <div className="absolute inset-0 bg-black opacity-25"></div>
+            <div className="absolute inset-0 bg-black rounded-r-xl opacity-25"></div>
           </div>
         </div>
       </div>

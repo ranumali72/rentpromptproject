@@ -7,17 +7,17 @@ import { Users, PenLine, HeartHandshake } from "lucide-react";
 const cardsData = [
   {
     icon: <Users size={45} />,
-    number: "2 Lakh+",
+    number: "1500+",
     description: "Active members",
   },
   {
     icon: <PenLine size={45} />,
-    number: "463535",
+    number: "1000",
     description: "Posts",
   },
   {
     icon: <HeartHandshake size={45} />,
-    number: "25",
+    number: "5",
     description: "Partners",
   },
 ];

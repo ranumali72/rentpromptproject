@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 import { X } from "lucide-react";
 
 export const HoverEffect = ({
@@ -21,8 +21,8 @@ export const HoverEffect = ({
   items: {
     title: string;
     description: string;
-   // link: string;
-    content:string;
+    // link: string;
+    content: string;
   }[];
   className?: string;
 }) => {
@@ -53,12 +53,14 @@ export const HoverEffect = ({
         //   onMouseEnter={() => setHoveredIndex(idx)}
         //   onMouseLeave={() => setHoveredIndex(null)}
         // >
-        <div key={idx} className="relative group  block p-2 h-full w-full" 
-        onMouseEnter={() => setHoveredIndex(idx)}
-        onMouseLeave={() => setHoveredIndex(null)}
+        <div
+          key={idx}
+          className="relative group  block p-2 h-full w-full"
+          onMouseEnter={() => setHoveredIndex(idx)}
+          onMouseLeave={() => setHoveredIndex(null)}
         >
-           <AnimatePresence>
-             {hoveredIndex === idx && (
+          <AnimatePresence>
+            {hoveredIndex === idx && (
               <motion.span
                 className="absolute inset-0 h-full w-full bg-neutral-200 dark:bg-slate-800/[0.8] block rounded-3xl"
                 layoutId="hoverBackground"
@@ -79,31 +81,37 @@ export const HoverEffect = ({
             <CardDescription>{item.description}</CardDescription>
           </Card> */}
 
-  <Dialog>
+          <Dialog>
             <DialogTrigger asChild>
-              <button onClick={openDialog}>
-                <Card>
-                <CardTitle>{item.title}</CardTitle>
-                <CardDescription>{item.description}</CardDescription> 
+              <button
+                onClick={openDialog}
+                className="w-full md:min-h-48 min-h-40 "
+              >
+                <Card className="md:min-h-48 min-h-40">
+                  <CardTitle>{item.title}</CardTitle>
+                  <CardDescription>{item.description}</CardDescription>
                 </Card>
               </button>
             </DialogTrigger>
-            
-{isDialogOpen && (
-            <DialogContent>
-              {/* <DialogTitle> </DialogTitle> */}
-             <button 
-                // onClick={() => setDialogOpen(false)} 
-                onClick={closeDialog}
-                className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100">
-                <X size={15} />
-              </button> 
-             <CardDescription className="text-white" >{item.content}</CardDescription> 
-            </DialogContent>
-          )}
+
+            {isDialogOpen && (
+              <DialogContent>
+                {/* <DialogTitle> </DialogTitle> */}
+                <button
+                  // onClick={() => setDialogOpen(false)}
+                  onClick={closeDialog}
+                  className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
+                >
+                  <X size={15} />
+                </button>
+                <CardDescription className="text-white">
+                  {item.content}
+                </CardDescription>
+              </DialogContent>
+            )}
           </Dialog>
         </div>
-        // </Link> 
+        // </Link>
       ))}
     </div>
   );
@@ -137,7 +145,9 @@ export const CardTitle = ({
   children: React.ReactNode;
 }) => {
   return (
-    <h4 className={cn("text-zinc-100 font-bold tracking-wide text-xl", className)}>
+    <h4
+      className={cn("text-zinc-100 font-bold tracking-wide text-xl", className)}
+    >
       {children}
     </h4>
   );

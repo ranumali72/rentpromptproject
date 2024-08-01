@@ -15,6 +15,7 @@ import {
 } from "@tabler/icons-react";
 import { EventCards, EventCardItems } from "@/components/EventCards";
 
+
 const ImagesSliderDemo = () => {
   const images = [
     "/img/event1.jpg",
