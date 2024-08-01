@@ -120,13 +120,13 @@ const FollowButton: React.FC<FollowButtonProps> = ({
 
   return (
     <div className="flex flex-col gap-3 sm:gap-4 justify-center sm:justify-start items-center sm:items-start">
-      <div className="flex gap-8 justify-center items-center">
-        <div className="text-white text-4xl font-medium">
+      <div className="flex gap-6 sm:gap-8 justify-center items-center">
+        <div className="text-white text-3xl font-medium">
           {userName ?? userEmail}
         </div>
         <button
           onClick={handleFollow}
-          className="w-max h-max bg-muted-foreground cursor-pointer px-3 py-[2px] rounded-lg text-muted text-lg font-medium"
+          className="w-max h-max bg-muted-foreground cursor-pointer px-2 py-[1px] rounded-lg text-muted text-lg font-medium"
         >
           {loading ? <div>{isFollowing ? "Unfollowing..." : "Following..."}</div> : <div>{isFollowing ? "Unfollow" : "Follow"}</div>}
         </button>

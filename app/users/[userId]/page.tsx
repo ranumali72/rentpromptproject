@@ -54,7 +54,7 @@ const page = async ({ params }: PageProps) => {
   return (
     <>
       <Loader />
-      <div className="relative h-[21rem] sm:h-56 bg-indigo-900 mt-10 flex flex-col sm:flex-row gap-4 sm:gap-10 justify-center sm:justify-start items-center lg:px-12 sm:px-6 px-4 py-4 sm:py-0">
+      <div className="relative h-[21rem] sm:h-56 bg-indigo-900 mt-10 md:mt-20 flex flex-col sm:flex-row gap-4 sm:gap-10 justify-center sm:justify-start items-center lg:px-12 sm:px-6 px-4 py-4 sm:py-0">
         <div className="relative">
           <Image
             className="w-40 sm:w-40 h-40 sm:h-40 rounded-full object-cover"
@@ -66,15 +66,15 @@ const page = async ({ params }: PageProps) => {
           <LikeAndThumbButton userPortfolio={user} likes={likes} />
         </div>
         <FollowButton user={user} followers={followers} following={following} />
-        <div>{JSON.stringify(interests)}</div>
+        {/* <div>{JSON.stringify(interests)}</div> */}
       </div>
 
       <div className="sm:flex sm:gap-5 mt-12 md:mt-16 px-4 sm:px-6 lg:px-12 mb-96">
         <div className="flex flex-col gap-14 w-auto">
           <div className="flex flex-col gap-6">
             <div className="flex gap-2 items-center">
-              <MessageSquarePlus className="w-5 h-5 sm:w-7 sm:h-7" />
-              <div className="text-white text-2xl sm:text-4xl font-medium">
+              <MessageSquarePlus className="w-5 h-5 sm:w-6 sm:h-6" />
+              <div className="text-white text-2xl sm:text-3xl font-medium">
                 Interests
               </div>
             </div>
@@ -96,11 +96,12 @@ const page = async ({ params }: PageProps) => {
 
         <div className="flex flex-col gap-6 mt-10 sm:mt-0">
           <div className="flex gap-2 items-center">
-            <Rocket className="w-5 h-5 sm:w-7 sm:h-7" />
-            <div className="sm:text-4xl text-2xl font-medium">Spaces</div>
+            <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
+            <div className="sm:text-3xl text-2xl font-medium">Spaces</div>
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {rapps.map((rentproduct, i) => (
+            {rapps.length !== 0 ? 
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {rapps.map((rentproduct, i) => (
               <RentListing
                 key={`product-${i}`}
                 rentproduct={rentproduct}
@@ -109,13 +110,8 @@ const page = async ({ params }: PageProps) => {
                 component="userPortfolio"
               />
             ))}
-            {/* <RentReelNew
-              href=""
-              query={{ sort: "desc", limit: 4 }}
-              userId={userId}
-              className="m-2 h-64 sm:h-60 md:h-72 lg:h-56"
-            /> */}
-          </div>
+            </div> : "No spaces yet."}
+         
 
           {/* <Carousel className="lg:w-auto sm:w-72 md:w-[26rem] w-[410px] lg:mx-12 sm:ml-11 md:ml-10 ml-7">
               <CarouselContent className="-ml-1">
