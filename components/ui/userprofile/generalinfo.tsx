@@ -43,7 +43,7 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
   });
 
   const onSubmit: SubmitHandler<FormData> = async (formData) => {
-    console.log("Form Data:>>>>>>>>>>>>>>>", formData);
+    // console.log("Form Data:>>>>>>>>>>>>>>>", formData);
     try {
       const req = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
@@ -67,7 +67,7 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
         }
       );
       const data = await req.json();
-      console.log("data>>>>>>>>>>>>>>>>>", data);
+      // console.log("data>>>>>>>>>>>>>>>>>", data);
 
       toast.success("User Updated Successfully");
     } catch (err) {
