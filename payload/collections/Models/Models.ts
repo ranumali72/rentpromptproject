@@ -7,19 +7,21 @@ import { groqTextKeys } from "./modelKeys/textGroq";
 import { replicateTextKeys } from "./modelKeys/textReplicate";
 import { replicateImageKeys } from "./modelKeys/imageReplicate";
 import { groqTextSettings } from "./modelSettings/groqtext";
+import { openaiTextSettings } from "./modelSettings/openaiText";
+import { openaiTextKeys } from "./modelKeys/textopenai";
 
 export const Models: CollectionConfig = {
   slug: "models",
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "type", "description"],
-    group:"Admin",
+    group: "Admin",
     livePreview: {
       url: ({ data, documentInfo }) => {
         return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/livepreview/${documentInfo.slug}?id=${data.id}`;
       },
     },
-    hidden: ({ user }) => user.role !== 'admin',
+    hidden: ({ user }) => user.role !== "admin",
   },
   access: {
     create: () => true,
@@ -92,7 +94,12 @@ export const Models: CollectionConfig = {
       name: "settings",
       admin: { description: "Select the settings that apply to your model" },
       label: "Model Settings",
-      fields: [groqTextSettings, replicateTextSettings, replicateImageSettings], //, video, music, threed],
+      fields: [
+        groqTextSettings,
+        openaiTextSettings,
+        replicateTextSettings,
+        replicateImageSettings,
+      ], //, video, music, threed],
     },
     // model examples
     {
@@ -127,6 +134,7 @@ export const Models: CollectionConfig = {
         },
         groqTextKeys,
         replicateTextKeys,
+        openaiTextKeys,
         // huggingfaceTextKeys,
         replicateImageKeys,
         // huggingfaceImageKeys,

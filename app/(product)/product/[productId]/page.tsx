@@ -14,6 +14,9 @@ import coinImage from '../../../../public/img/coin-png.png';
 import { Product, User } from "@/server/payload-types";
 import { cookies } from "next/headers"
 import { getServerSideUser } from "../../../../lib/payload-utils";
+import Loader from "@/components/Loader";
+import Container from "@/components/ui/container";
+import { Metadata } from "next";
 
 interface PageProps {
   params: {
@@ -25,6 +28,42 @@ const BREADCRUMBS = [
   { id: 1, name: "Home", href: "/" },
   { id: 2, name: "Products", href: "/products" },
 ];
+
+export async function generateMetadata({
+  params: { productId },
+}: PageProps): Promise<Metadata> {
+  const payload = await getPayloadClient();
+  const { docs: products } = await payload.find({
+    collection: "products",
+    limit: 1,
+    where: {
+      id: {
+        equals: productId,
+      },
+      approvedForSale: {
+        equals: "approved",
+      },
+    },
+  });
+
+  const [product]: any = products;
+
+  const validUrls = product.images[0].image?.url
+  // .map(({ image }: any) => (typeof image === "string" ? image : image.url))
+
+  return {
+    title: product?.name,
+    openGraph: {
+      images: [
+        {
+          url: validUrls,
+        },
+      ],
+    },
+  };
+}
+
+
 
 const Page = async ({ params}: PageProps) => {
   const { productId } = params;
@@ -67,8 +106,11 @@ const Page = async ({ params}: PageProps) => {
   const likes = (product.likes as string[]).length;
 
   return (
-    <MaxWidthWrapper>
-      <div className="bg-background pt-4 mb-24">
+    <>
+    <Loader />
+    <Container>
+      <div className="px-4">
+      <div className="bg-background pt-4 md:mt-10 mb-24">
         <ol className="flex items-center space-x-2 px-4">
           {BREADCRUMBS.map((breadcrumb, i) => (
             <li key={breadcrumb.href}>
@@ -94,7 +136,7 @@ const Page = async ({ params}: PageProps) => {
           ))}
         </ol>
 
-        <div className="lg:p-14 p-4 md:flex  gap-3 lg:gap-7 lg:mx-20 shadow-input rounded-xl mt-8 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
+        <div className="lg:p-14 p-4 md:flex  gap-3 lg:gap-7 lg:mx-20 shadow-input rounded-xl mt-8 md:mt-4 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
           <div className="w-full md:w-[60%] mx-auto">
             {/* Product images */}
             <div className="rounded-lg overflow-hidden">
@@ -133,13 +175,18 @@ const Page = async ({ params}: PageProps) => {
                       {userName ?? userEmailName}
                     </Link>
                   </div>
-                  <div className="flex items-center">
+                  <div className="flex items-center flex-col">
+                    
+                    
+                    <div className="flex gap-[2px]">
+                    
                     <Check
                       aria-hidden="true"
-
-                      className="h-5 w-5 md:h-7 md:w-7 flex-shrink-0 text-green-500"
+                      className="h-5 w-5 md:h-7 md:w-5 flex-shrink-0 text-green-500 font-semibold"
+                      style={{ strokeWidth: '5' }}
                     />
-                    <p className="ml-2 text-base md:text-xl text-white">Verified</p>
+                    <p className=" text-sm md:text-lg text-white">Verified</p>
+                    </div>
                   </div>
                 </div>
 
@@ -170,18 +217,20 @@ const Page = async ({ params}: PageProps) => {
               <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-6 h-[1px] w-full" />
               {/* Add to cart part */}
               <div className="px-4 pb-6">
-                <div className="flex justify-between items-center pb-2">
-                  <div className="font-medium text-white text-xl flex items-center gap-1">
+                <div className="flex justify-between items-center pb-4">
+                  <div className="font-bold text-white text-3xl flex items-center gap-1">
                     {product.price}
                     <img
                       src={coinImage.src}
                       alt="Coin"
-                      style={{ width: "20px", height: "20px" }}
+                      style={{ width: "30px", height: "31px" }}
+                      className="mt-[2px]"
                     />
                   </div>
-                  <div className="ml-4 rounded bg-pink-500 text-white px-2 md:px-3 text-base md:text-lg">
-                    {label}
-                  </div>
+                  <div className="ml-4 rounded bg-pink-500 text-white px-2 pb-[3px] md:px-2 text-base md:text-md">
+                      {label}
+                    </div>
+                  
                 </div>
                 <BuyNowProductWrapper product={product} user={user}/>
               </div>
@@ -211,8 +260,11 @@ const Page = async ({ params}: PageProps) => {
         query={{ category: product.category, limit: 4 }}
         title={`Similar products`}
         subtitle={`Browse similar products just like '${product.name}'`}
+        user={user}
       />
-    </MaxWidthWrapper>
+      </div>
+    </Container>
+    </>
   );
 };
 

@@ -22,6 +22,7 @@ const JoinOurCommunity = () => {
   const ViewServices = () => {
     router.push("/services");
   };
+
   return (
     <>
       <MaxWidthWrapper className="px-0 md:px-10">
@@ -53,37 +54,59 @@ const JoinOurCommunity = () => {
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all text-center mt-5 md:mt-0  border-slate-800 md:self-end h-full px-4 md:px-8 py-8">
-              <div className="flex flex-col py-6 md:px-8 text-center gap-1.5 justify-center">
+            <div className="bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10
+             focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white 
+             dark:focus:ring-offset-gray-800 transition-all text-center mt-5 md:mt-0  border-slate-800 md:self-end h-full px-4
+              md:px-8 py-8"> 
+            <div className="mx-3 my-7 md:m-7 flex flex-col py-6 md:px-8 text-center gap-1.5 justify-center px-4 w-10/12
+             h-[80%] items-center rounded backdrop-blur-sm z-10">
+                <h3 className="text-4xl font-medium">
+                  {/* Do you have any questions?{" "} */}
+                  Join Our Community
+                </h3>
+                <p className="text-base mt-2">Connect with us on discord</p>
+
+                <Link href={"https://discord.com/invite/NeTSFBuGrJ"}>
+                <Button
+                  size="sm"
+                  className="bg-gradient-to-r from-blue-600 to-violet-600 text-white hover:text-white hover:-translate-y-1 scale-105 py-4 px-5 text-md mt-2 rounded transition-transform duration-300"
+                  onClick={ViewServices}
+                >
+                  Join Us
+                </Button>
+                </Link>
+                {/* <span className="text-base mt-6">
+                  Join our social networks and stay updated with all the latest
+                  news!
+                </span> */}
+              </div>
+            
+            
+              {/* <div className=" py-6 md:px-8 text-center gap-1.5 justify-center">
                 <h2 className="font-bold text-center tracking-tight text-4xl">
                   Join our community
                 </h2>
-                <span className="text-base py-2">
-                  Connect with us on discord
-                  <span className="transition-transform duration-300">
-                    <Link
-                      href="#"
-                      className="text-muted-foreground ms-2 font-semibold border-b border-transparent transition-border border-opacity-0 hover:border-opacity-100 hover:border-muted-foreground hover:-translate-y-1 scale-105"
-                    >
-                      Join Us
-                    </Link>
-                  </span>
-                  {/* <Button
-                    size="sm"
-                    className="ms-2 bg-gradient-to-r from-blue-600 to-violet-600 rounded text-white hover:text-white hover:-translate-y-1 scale-105 py-4 px-5 text-md mt-2 rounded transition-transform duration-300"
+                <div className="text-base py-2 mt-4">
+                  <h1>Connect with us on discord</h1>
+                  <Link
+                    href="#"
+                    className="text-muted-foreground ms-2 font-semibold border-b border-transparent transition-border
+                     border-opacity-0 hover:border-opacity-100 hover:border-muted-foreground hover:-translate-y-1 scale-105"
                   >
-                    Click nb
-                  </Button> */}
-                </span>
-                <span className="text-base ">
-                  Join our social networks and stay updated with all the latest
-                  news!
-                </span>
+                   <Button
+                    size="sm"
+                    className="ms-2 bg-gradient-to-r from-blue-600 to-violet-600 rounded text-white hover:text-white 
+                    hover:-translate-y-1 scale-105 py-4 px-5 text-md mt-2 my-4 rounded transition-transform duration-300"
+                  >
+                  Join Us
+                  </Button> 
+                 </Link> 
+                </div> */}
                 {/* <ul className="list-disc mt-4">
                     <li>List some key features of your product.</li>
                     <li>Highlight any unique selling points.</li>
                   </ul> */}
-                <ul className="mt-3 flex justify-center gap-4 md:gap-6">
+                {/* <ul className="mt-3 flex justify-center gap-4 md:gap-6">
                   <li>
                     <a
                       href="#"
@@ -157,9 +180,18 @@ const JoinOurCommunity = () => {
                   </li>
 
                  
-                </ul>
+                </ul> */}
 
-              </div>
+              {/* </div>
+            </div> */}
+
+
+
+
+
+
+
+
             </div>
           </div>
         </div>

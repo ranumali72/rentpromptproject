@@ -4,7 +4,7 @@ import { LayoutGrid } from "../ui/layoutgrid";
 
 export function LayoutGridDemo() {
   return (
-    <div className="h-screen hidden lg:block max-h-96 mt-5 w-2/3">
+    <div className="h-screen hidden lg:block max-h-96 mt-5 w-1/2">
       <LayoutGrid cards={cards} />
     </div>
   );

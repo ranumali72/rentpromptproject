@@ -149,6 +149,37 @@ export const Users: CollectionConfig = {
       },
     },
     {
+      name: "coinBalance",
+      type: "number",
+      label: "Coins Balance",
+      required: true,
+      defaultValue: 0,
+      // access: {
+      //   read: true,
+      //   create: true,
+      // },
+      admin: {
+        // position: 'sidebar',
+        readOnly: true
+      },
+    },
+    {
+      name: "role",
+      defaultValue: "user",
+      required: true,
+      type: "select",
+      options: [
+        { label: "Admin", value: "admin" },
+        { label: "User", value: "user" },
+      ],
+      admin: {
+        condition: () => true,
+      },
+      access: {
+        update: admins,
+      },
+    },
+    {
       name: "products",
       label: "Products",
       admin: {
@@ -195,21 +226,7 @@ export const Users: CollectionConfig = {
       relationTo: 'rapps',
       hasMany: true,
     },
-    {
-      name: "coinBalance",
-      type: "number",
-      label: "Coins Balance",
-      required: true,
-      defaultValue: 0,
-      // access: {
-      //   read: true,
-      //   create: true,
-      // },
-      admin: {
-        position: 'sidebar',
-        readOnly: true
-      },
-    },
+    
     {
       name: 'createBy',
       label: 'Created By',
@@ -284,22 +301,7 @@ export const Users: CollectionConfig = {
       type: "upload",
       relationTo: "media",
     },
-    {
-      name: "role",
-      defaultValue: "user",
-      required: true,
-      type: "select",
-      options: [
-        { label: "Admin", value: "admin" },
-        { label: "User", value: "user" },
-      ],
-      admin: {
-        condition: () => true,
-      },
-      access: {
-        update: admins,
-      },
-    },
+    
     {
       name: "generalInformation",
       label: "General Information",
@@ -348,41 +350,14 @@ export const Users: CollectionConfig = {
           type: "text",
           label: "Work Experience",
         },
-      ],
-    },
-    {
-      name: 'likes',
-      type: 'array',
-      fields: [
         {
-          name: 'user',
-          type: 'relationship',
-          relationTo: 'users',
+          name: "interests",
+          type: "text",
+          label: "Interests",
         },
       ],
     },
-    {
-      name: 'following',
-      type: 'array',
-      fields: [
-        {
-          name: 'user',
-          type: 'relationship',
-          relationTo: 'users',
-        },
-      ],
-    },
-    {
-      name: "followers",
-      type: "array",
-      fields: [
-        {
-          name: "user",
-          type: "relationship",
-          relationTo: "users",
-        },
-      ],
-    },
+    
     {
       name: "socialMediaLinks",
       label: "Social Media Links",
@@ -414,6 +389,48 @@ export const Users: CollectionConfig = {
           label: "Discord",
         },
       ],
+    },
+    {
+      name: 'likes',
+      type: 'array',
+      fields: [
+        {
+          name: 'user',
+          type: 'relationship',
+          relationTo: 'users',
+        },
+      ],
+      admin: {
+        hidden: true,
+      },
+    },
+    {
+      name: 'following',
+      type: 'array',
+      fields: [
+        {
+          name: 'user',
+          type: 'relationship',
+          relationTo: 'users',
+        },
+      ],
+      admin: {
+        hidden: true,
+      },
+    },
+    {
+      name: "followers",
+      type: "array",
+      fields: [
+        {
+          name: "user",
+          type: "relationship",
+          relationTo: "users",
+        },
+      ],
+      admin: {
+        hidden: true,
+      },
     },
     {
       name: "productListing",

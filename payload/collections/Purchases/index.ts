@@ -11,7 +11,7 @@ import createAccess from './access/createAccess';
 export const Purchases: CollectionConfig = {
   slug: 'purchases',
   admin: {
-    useAsTitle: 'title',
+    useAsTitle: 'purchaseType',
     group: "User",
     defaultColumns: ["purchaseType", "product", "bounty"]
   },

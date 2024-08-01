@@ -60,7 +60,19 @@ export const purchaseProduct = async (req: PayloadRequest, res: any) => {
           },
         });
       }catch(error){
-        console.log("ye update wala fat gya")
+        console.log("getting  error while updating buyer account")
+      }
+
+      try{
+        const updateProductUser = await payload.update({
+          collection: 'users',
+          id: product?.user?.id,
+          data: {
+            coinBalance: product?.user?.coinBalance +  product.price, 
+          },
+        });
+      }catch(error){
+        console.log("getting error while updating the product owner account")
       }
         
       

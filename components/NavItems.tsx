@@ -11,7 +11,7 @@ const NavIteams =async () => {
     const { user } = await getServerSideUser(nextCookies)  
     
     return (
-        <div className="flex space-x-2 items-center md:mr-0">
+        <div className="flex md:ml-2 space-x-2 items-center md:mr-0">
             {user ? null : (
               <Link
                 href='/sign-in'
@@ -25,6 +25,7 @@ const NavIteams =async () => {
             
               <Link
                 href='/sell'
+                target="_blank"
                 className={buttonVariants({
                   variant: 'default',
                 })}>

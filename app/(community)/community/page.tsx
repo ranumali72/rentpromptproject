@@ -1,4 +1,5 @@
 import React from "react";
+import Container from "@/components/ui/container";
 import { ConnectWithPeople } from "@/components/ConnectWithPeople";
 import { BountySection } from "@/components/Bounty-section";
 import CommunityHeroSec from "@/components/CommunityHeroSec";
@@ -12,23 +13,53 @@ import CommunityDiscussion from "@/components/CommunityDiscussion";
 import Link from "next/link";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
+// import { Metadata } from "next";
+
+// export const metadata: Metadata = {
+//   title: {
+//     absolute: "Community",
+//   },
+//   description: "Unite With The Community of AI Enthusiasts",
+//   openGraph: {
+//       images: [
+//         {
+//           url: "/png/Chroma_Glass_codetoform00004.png",
+//         }
+//       ] 
+//     }
+// };
+
+
+import Loader from "@/components/Loader";
 import { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: {
-    absolute: "Community",
-  },
-  description: "Unite With The Community of AI Enthusiasts",
-  openGraph: {
+
+  export const metadata: Metadata = {
+    title: {
+      absolute: "Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
+    },
+    description:
+      "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+    openGraph: {
+      title: "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
+      description: "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
       images: [
         {
-          url: "/png/Chroma_Glass_codetoform00004.png",
-        }
-      ] 
-    }
-};
-
-
+          url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg" ,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
+      description: "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+      images: [
+        {
+          url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg" ,
+        },
+      ],// Replace with your actual image path
+    },
+  };
 
 const page = async () => {
   const payload = await getPayloadClient();
@@ -59,7 +90,8 @@ const page = async () => {
     .slice(0, 6);
 
   return (
-    <>
+    <Container>
+    <Loader />
       {/* ---------------------- Hero Section --------------------*/}
       <CommunityHeroSec />
 
@@ -120,7 +152,7 @@ const page = async () => {
           </HoverBorderGradient>
         </div>
       </div>
-    </>
+    </Container>
   );
 };
 

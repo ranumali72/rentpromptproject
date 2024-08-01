@@ -118,7 +118,7 @@ export default buildConfig({
       },
       graphics: {
         Logo,
-        Icon,
+        Icon,      
       },
     },
     webpack: (config) => {

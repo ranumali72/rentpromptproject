@@ -14,34 +14,6 @@ import { BeforeChangeHook } from "payload/dist/collections/config/types";
 import { addAuditLogs } from "./hooks/auditlog";
 
 
-const isAdminOrUserAccess =
-    (): Access =>
-    ({ req: { user: _user } }) => {
-      const user = _user as User | undefined
-  
-      if (!user) return false
-      if (user.role === 'admin') return true
-  
-      const userBountyIDs = (user.bounties || []).reduce<
-        Array<string>
-      >((acc, bounty) => {
-        if (!bounty) return acc
-        if (typeof bounty === 'string') {
-          acc.push(bounty)
-        } else {
-          acc.push(bounty.id)
-        }
-  
-        return acc
-      }, [])
-  
-      return {
-        id: {
-          in: userBountyIDs,
-        },
-      }
-    }
-
 export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
@@ -52,8 +24,8 @@ export const Bounties: CollectionConfig = {
   access: {
     read: readAccess,
     create: adminsOrLoggedIn,
-    update: isAdminOrUserAccess(),
-    delete: isAdminOrUserAccess(),
+    update: adminsOrLoggedIn,
+    delete: adminsOrLoggedIn,
   },
   hooks: {
     beforeChange: [addAuditLogs],

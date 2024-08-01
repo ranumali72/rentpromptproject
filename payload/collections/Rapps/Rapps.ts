@@ -5,6 +5,9 @@ import { textGroqSettings } from "../../fields/settings/textGroqSettings";
 import { textReplicateSettings } from "../../fields/settings/textReplicateSettings";
 import { imageReplicateSettings } from "../../fields/settings/imageReplicateSettings";
 import { rappsLikes } from "../../endpoints/rappsLikes";
+import readAccess from "./access/readAccess";
+import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
+import { admins } from "../../access/admins";
 
 export const Rapps: CollectionConfig = {
   slug: "rapps",
@@ -24,10 +27,10 @@ export const Rapps: CollectionConfig = {
     defaultColumns: ["name", "description"],
   },
   access: {
-    create: () => true,
-    read: () => true,
-    update: () => true,
-    delete: () => true,
+    create: adminsOrLoggedIn,
+    read: readAccess,
+    update: adminsOrLoggedIn,
+    delete: admins,
   },
   endpoints: [
     {
@@ -98,7 +101,7 @@ export const Rapps: CollectionConfig = {
       label: "Allow user to send image as Input",
       admin: {
         description: "User will be able to give image as input to your Rapp",
-        condition: (data) => data.modelType === "image",
+        // condition: (data) => data.modelType === "image",
       },
       defaultValue: false,
       required: true,
