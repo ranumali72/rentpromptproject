@@ -149,6 +149,17 @@ export const Users: CollectionConfig = {
       },
     },
     {
+      name: "interests",
+      type: "text",
+      label: "Interests",
+      hooks: {
+        beforeChange: [setDefaultUsername],
+      },
+      admin: {
+        condition: () => true,
+      },
+    },
+    {
       name: "coinBalance",
       type: "number",
       label: "Coins Balance",
