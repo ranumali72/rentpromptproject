@@ -4,12 +4,13 @@ import { Button } from "../ui/button";
 import Image from "next/image";
 import MaxWidthWrapper from "../MaxWidthWrapper";
 import { GetInTouch } from "./getintouch";
-import { Home, HomeIcon, MailOpenIcon, PhoneCallIcon } from "lucide-react";
+import { MapPin, HomeIcon, MailOpenIcon, PhoneCallIcon, BookOpen } from "lucide-react";
+
 
 const WriteToUs = () => {
   return (
     <>
-      <MaxWidthWrapper className="px-5 md:px-10" >
+      <MaxWidthWrapper className="px-5" >
         <div id="connect-us" className="text-white flex flex-col items-center pt-20 sm:justify-center sm:pt-0">
           <div className="my-4 md:my-8 mb-12 text-center"></div>
           <div className="grid grid-cols-1 md:flex md:flex-row gap-6 w-full">
@@ -26,26 +27,11 @@ const WriteToUs = () => {
                   <h1 className="text-3xl font-bold tracking-tight sm:text-3xl text-center mb-8">
                     Connect to us
                   </h1>
-                  <div className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-5 px-5">
-                    <PhoneCallIcon className="text-base" />
-                    <div className="flex flex-col">
-                      <h2>
-                        <span className="inline-flex font-semibold bg-clip-text text-transparent text-white mb-2">
-                          Phone
-                        </span>
-                      </h2>
-                      <a
-                        href="tel:0000000000000"
-                        className="text-sm text-muted-foreground"
-                      >
-                        0000000000000
-                      </a>
-                    </div>
-                  </div>
+                  
                 </div>
                 <div className="mb-3">
                   <div className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-5 px-5">
-                    <MailOpenIcon className="text-medium" />
+                    <MailOpenIcon size={24}/>
                     <div className="flex flex-col">
                       <h2>
                         <span className="inline-flex  font-semibold bg-clip-text text-transparent text-white mb-2">
@@ -63,7 +49,7 @@ const WriteToUs = () => {
                 </div>
                 <div className="mb-3">
                   <div className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-5 px-5">
-                    <Home className="text-medium" />
+                    <MapPin size={24}/>
                     <div className="flex flex-col">
                       <h2>
                         <span className="inline-flex  font-semibold bg-clip-text text-transparent text-white mb-2">
@@ -76,6 +62,24 @@ const WriteToUs = () => {
                     </div>
                   </div>
                 </div>
+                <div className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-5 px-5">
+                <BookOpen size={24}/>
+                    
+                    <div className="flex flex-col">
+                      <h2>
+                        <span className="inline-flex font-semibold bg-clip-text text-transparent text-white mb-2">
+                        For Enquiry
+                        </span>
+                      </h2>
+                      <a
+                        href="#"
+                        className="text-sm text-muted-foreground hover:text-indigo-500"
+                      >
+                        Join Discord
+                      </a>
+                    </div>
+                    
+                  </div>
               </div>
             </div>
           </div>
