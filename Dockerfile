@@ -25,9 +25,7 @@ RUN yarn install --production && yarn cache clean
 COPY --from=builder /home/node/app/dist ./dist
 COPY --from=builder /home/node/app/build ./build
 COPY --from=builder /home/node/app/.next ./.next
-COPY --from=builder /home/node/app/media ./media
 COPY --from=builder /home/node/app/public ./public
-COPY --from=builder /home/node/app/product_files ./product_files
 
 EXPOSE 3000
 
