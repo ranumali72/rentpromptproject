@@ -23,6 +23,7 @@ const JoinOurCommunity = () => {
     router.push("/services");
   };
 
+  
   return (
     <>
       <MaxWidthWrapper className="px-0 md:px-10">
@@ -33,7 +34,7 @@ const JoinOurCommunity = () => {
                 <Image
                   height={400}
                   width={1100}
-                  src="/img/community3.jpg"
+                  src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Image.png"
                   alt=""
                   className="object-cover w-full h-full rounded"
                 />
@@ -58,9 +59,9 @@ const JoinOurCommunity = () => {
              focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white 
              dark:focus:ring-offset-gray-800 transition-all text-center mt-5 md:mt-0  border-slate-800 md:self-end h-full px-4
               md:px-8 py-8"> 
-            <div className="mx-3 my-7 md:m-7 flex flex-col py-6 md:px-8 text-center gap-1.5 justify-center px-4 w-10/12
+            <div className="mx-3 my-7 md:my-7 flex flex-col py-6 md:px-8 text-center gap-1.5 justify-center px-4 w-10/12
              h-[80%] items-center rounded backdrop-blur-sm z-10">
-                <h3 className="text-4xl font-medium">
+                <h3 className="text-5xl w-full font-medium">
                   {/* Do you have any questions?{" "} */}
                   Join Our Community
                 </h3>
@@ -184,14 +185,6 @@ const JoinOurCommunity = () => {
 
               {/* </div>
             </div> */}
-
-
-
-
-
-
-
-
             </div>
           </div>
         </div>
