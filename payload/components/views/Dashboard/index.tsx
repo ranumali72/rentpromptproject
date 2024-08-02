@@ -18,7 +18,7 @@ import OpenModal from '../../elements/OpenModal'
 import Slider from '../../elements/Slider'
 import Banner from '../../elements/Banner'
 import Card_payload from '../../elements/Card_payload'
-import Coin from '../../elements/Coin'
+// import Coin from '../../elements/Coin'
 
 const baseClass = 'dashboard'
 

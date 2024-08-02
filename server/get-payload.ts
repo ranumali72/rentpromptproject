@@ -4,10 +4,10 @@ import type { InitOptions } from "payload/config";
 import payload, { Payload } from "payload";
 // import nodemailer from "nodemailer";
 
-dotenv.config({
-  path: path.resolve(__dirname, "../.env.production"),
-});
-console.log("config in get-payload", dotenv.config());
+// dotenv.config({
+//   path: path.resolve(__dirname, "../.env.production"),
+// });
+// console.log("config in get-payload", dotenv.config());
 // const transporter = nodemailer.createTransport({
 //   host: "smtp.resend.com",
 //   secure: true,
