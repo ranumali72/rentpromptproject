@@ -29,7 +29,7 @@
     ".next/types/**/*.ts",
     "node_modules/webhooks.ts",
     ""
-  ],
+, "payload/ForceThemeProvider.jsx"  ],
   "exclude": ["node_modules"],
   "ts-node": {
     "transpileOnly": true,

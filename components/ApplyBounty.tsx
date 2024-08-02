@@ -89,6 +89,10 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, user }
   const message = async(e:any) => {
     const currentDate = new Date();
     const bountyDate = new Date(bounty.completionDate);
+
+    const completionDateTime = new Date(bountyDate).setHours(0, 0, 0, 0);
+    const currentDateTime = currentDate.setHours(0, 0, 0, 0);
+    
     if (!user || !user.id) 
       {
       toast.error("Please login to apply in bounty.");
@@ -100,6 +104,11 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, user }
       setDialogOpen(false); 
       return;
     }
+    if (completionDateTime >= currentDateTime)
+      {
+        setDialogOpen(true); 
+        return;
+      }
     if (currentDate > bountyDate)
     {
       toast.error("Bounty has expired")

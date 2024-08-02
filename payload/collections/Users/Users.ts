@@ -10,6 +10,7 @@ import { PrimaryActionEmailHtml } from '../../../components/emails/PrimaryAction
 import { publicProfile } from "./endpoints/publicProfile";
 import { followDetails } from "../../endpoints/follow-details";
 import { likesDetails } from "../../endpoints/likes-details";
+import Dashboard from "@/payload/components/views/Dashboard";
 
 
 // Access control for admin and user
@@ -148,21 +149,21 @@ export const Users: CollectionConfig = {
         condition: () => true,
       },
     },
-    {
-      name: "coinBalance",
-      type: "number",
-      label: "Coins Balance",
-      required: true,
-      defaultValue: 0,
-      // access: {
-      //   read: true,
-      //   create: true,
-      // },
-      admin: {
-        // position: 'sidebar',
-        readOnly: true
-      },
-    },
+    // {
+    //   name: "coinBalance",
+    //   type: "number",
+    //   label: "Coins Balance",
+    //   required: true,
+    //   defaultValue: 0,
+    //   // access: {
+    //   //   read: true,
+    //   //   create: true,
+    //   // },
+    //   admin: {
+    //     // position: 'sidebar',
+    //     readOnly: true
+    //   },
+    // },
     {
       name: "role",
       defaultValue: "user",
@@ -226,7 +227,21 @@ export const Users: CollectionConfig = {
       relationTo: 'rapps',
       hasMany: true,
     },
-    
+    {
+      name: "coinBalance",
+      type: "number",
+      label: "Coins Balance",
+      required: true,
+      defaultValue: 0,
+      // access: {
+      //   read: true,
+      //   create: true,
+      // },
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+      },
+    },
     {
       name: 'createBy',
       label: 'Created By',

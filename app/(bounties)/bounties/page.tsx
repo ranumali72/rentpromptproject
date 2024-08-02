@@ -156,7 +156,7 @@ useEffect(() => {
     return completionDateTime >= currentDateTime;
   };
 
-    // Function to sort the bounties
+  // Function to sort the bounties
     const sortBounties = (bounties) => {
       return bounties.sort((a, b) => {
         const aOpen = isOpen(a.completionDate);
@@ -533,7 +533,7 @@ useEffect(() => {
                   onValueChange={(value) => setSelectedCategory(value)}
                 >
                 <SelectTrigger className="w-full">
-                 <SelectValue placeholder="Sort By Categories" />   
+                  <SelectValue placeholder="Sort By Categories" />  
                 </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All</SelectItem>

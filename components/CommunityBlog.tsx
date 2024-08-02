@@ -112,7 +112,11 @@ const CommunityBlog = () => {
                           {/* <Button className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline 
                           hover:text-black"> */}
                           <Link href={`/blog/slug?id=${blog.id}`}>
-                            {blog.title}
+                            {/* {blog.title} */}
+                            {`${blog.title.substring(
+                            0,
+                            30
+                          )}...`}
                           </Link>
                         </div>
                       </CardItem>
@@ -121,7 +125,7 @@ const CommunityBlog = () => {
                           {/* </Button> */}
                           <h2 className="font-normal text-sm text-indigo-600">{`${blog.content.substring(
                             0,
-                            200
+                            100
                           )}...`}</h2>
                         </div>
                       </CardItem>
