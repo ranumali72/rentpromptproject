@@ -5,6 +5,7 @@ import { Search, BarChart, IndianRupee, Key, Clock, Lightbulb } from "lucide-rea
 import { BackgroundGradientAnimation } from "@/components/ui/background-gradient-animation";
 import { CardStack } from "@/components/ui/card-stack";
 import { FlipWords } from "@/components/ui/flip-words";
+import coinImage from "../../public/img/coin-png.png";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -264,55 +265,57 @@ const AcademyPage = () => {
         </div>
 
         <hr className="border border-white" />
-      {/*-------------------------------------------------table------------------------------------------------------*/}
+      {/* {/-------------------------------------------------table------------------------------------------------------/} */}
       <div className="px-8 mx-auto w-11/12 py-4 overflow-x-scroll md:overflow-hidden ">
-        <table className="min-w-full bg-gradient-to-r from-violet-600 to-indigo-500 text-white">
+        <table className="min-w-full bg-gradient-to-r  bg-indigo-900 text-white">
           <thead>
             <tr>
               <th className="py-2 px-4 border">Title</th>
                <th className="py-2 px-4 border">Price</th>
-           {/*   <th className="py-2 px-2 border">Participants</th>
-              <th className="py-2 px-4 border">Time</th> */}
+             <th className="py-2 px-2 border">Participants</th>
+              <th className="py-2 px-4 border">Time</th>
               <th className="py-2 px-4 border">Level</th>
-              <th className="py-2 px-4 border">Type</th>
+              <th className="py-2 px-4 border">purchase</th>
               {/* <th className="py-2 px-4 border">Action</th> */}
             </tr>
           </thead>
           <tbody>
-            {course.map((course: any, index: any) => (
-              <tr key={index}>
-              <td className="py-2 px-4 border">
-                <div className="flex flex-wrap gap-2 ">
-                <span> <Lightbulb />  </span>
-                  <h1> {course.title} </h1>
-                </div>
-              </td>
-              <td className="py-2 px-4 border">
-                <div className="flex flex-wrap">
-                  {/* <h1> {course.cost} </h1> */}
-                  <span>
-                     {/* <img src={coinImage.src} alt="Coin" style={{ width: '50px', height: '55px'}} /> */}
-                  </span>
-                </div>
-              </td>
-              <td className="py-2 px-4 border"> {course.level}</td>
-              <td className="py-2 px-4 border"> Free </td>
-              <td className="py-2 px-4 border text-center">
-                  {/* <button className="px-4 py-2 text-white bg-indigo-700 rounded-md hover:bg-indigo-600 transition-all duration-200">
-                  <Link href={`/academy/academy?id=${course.id}`}>
-                  View 
-                  </Link>
-                  </button> */}
-                  <button className="px-4 py-2 text-white bg-indigo-700 rounded-md hover:bg-indigo-600 transition-all duration-200">
-                  <Link href={""}>
-                    Buy now 
-                  </Link>
+              {course.map((course: any, index: any) => (
+                <tr key={index}>
+                  <td className="py-2 px-4 border"> {course.title} </td>
+                  <td className="py-4  px-4 border flex justify-center align-bottom gap-1">
+                    {course.cost}
+                      <img
+                        src={coinImage.src}
+                        alt=""
+                        style={{ width: "20px", height: "22px",paddingTop:"3px" }}
+                        className=""
+                      />
+                    {/* <span className="text-5xl font-extrabold px-4 mt-8 flex items-center">
+               <img src={coinImage.src} alt="Coin" style={{ width: '45px', height: '50px'}} />
+        </span> */}
+                  </td>
+                  <td className="py-2 px-4 border text-center"> 32 </td>
+                  <td className="py-2 px-4 border text-center">
+                    {" "}
+                    {course.time}{" "}
+                  </td>
+                  <td className="py-2 px-4 border text-center">
+                    {" "}
+                    {course.level}
+                  </td>
+                  <td className="py-2 px-4 border text-center">
+                    <button className="cursor-pointer bg-indigo-600 hover:bg-indigo-800 px-5 py-1 rounded-md">Download</button>
+                  </td>
+
+                  {/* <td className="py-2 px-4 border">
+                  <button className="bg-indigo-500 text-white py-1 px-2 rounded-lg">
+                    Start
                   </button>
-                </td> 
-              </tr>
-              
-            ))}
-          </tbody>
+                </td> */}
+                </tr>
+              ))}
+            </tbody>
         </table>
         </div>        
 
@@ -328,4 +331,4 @@ const AcademyPage = () => {
   );
 };
 
-export default AcademyPage;
+export default AcademyPage;
