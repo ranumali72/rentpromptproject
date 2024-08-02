@@ -52,7 +52,6 @@ const Home  = async() => {
 
   return (
     <Container>
-      
       <Loader />
       <div className="space-y-10 pb-4 px-4">
         <div className="relative isolate px-6 lg:px-2">
@@ -145,7 +144,6 @@ const Home  = async() => {
         <WhoWeAre />
       <JoinOurCommunity />
       </div>
-      
     </Container>
   );
 }

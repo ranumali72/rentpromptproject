@@ -194,9 +194,11 @@ const App = () => {
                         <div className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline mt-4 px-6">
                           {/* <Button className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline 
                           hover:text-black"> */}
-                          
-                            {blog.title}
-                          
+                            {/* {blog.title} */}
+                           {`${blog.title.substring(
+                            0,
+                            30
+                          )}...`}
                         </div>
                       </CardItem>
                       <CardItem>
@@ -204,7 +206,7 @@ const App = () => {
                           {/* </Button> */}
                           <h2 className="font-normal text-sm text-indigo-600">{`${blog.content.substring(
                             0,
-                            240
+                            150
                           )}...`}</h2>
                         </div>
                       </CardItem>
