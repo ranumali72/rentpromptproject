@@ -49,7 +49,7 @@ const CommunityHeroSec = () => {
                 className="bg-gradient-to-r from-violet-400 to-purple-300 text-xl md:text-3xl text-white flex items-center space-x-2 hover:bg-blue-500 px-6 md:px-10 py-1 md:py-3 hover:text-black"
               >
                 <Link
-                  href={"https://discord.com/invite/NeTSFBuGrJ"}
+                  href={"https://discord.gg/kPkYbzMvN3"}
                   target="_blank"
                 >
                   Join Us

@@ -66,7 +66,7 @@ const JoinOurCommunity = () => {
                 </h3>
                 <p className="text-base mt-2">Connect with us on discord</p>
 
-                <Link href={"https://discord.com/invite/NeTSFBuGrJ"}>
+                <Link href={"https://discord.gg/kPkYbzMvN3"}>
                 <Button
                   size="sm"
                   className="bg-gradient-to-r from-blue-600 to-violet-600 text-white hover:text-white hover:-translate-y-1 scale-105 py-4 px-5 text-md mt-2 rounded transition-transform duration-300"

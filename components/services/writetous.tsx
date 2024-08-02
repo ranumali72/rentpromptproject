@@ -72,7 +72,7 @@ const WriteToUs = () => {
                         </span>
                       </h2>
                       <a
-                        href="https://discordapp.com/channels/1179720072370065428/1179724278736896050"
+                        href="https://discord.gg/kPkYbzMvN3"
                         className="text-sm text-muted-foreground hover:text-indigo-500"
                       >
                         Join Discord
