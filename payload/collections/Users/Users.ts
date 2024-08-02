@@ -1,138 +1,73 @@
-import { Access, CollectionConfig, FieldAccess, FieldHook } from "payload/types";
+import { CollectionConfig, FieldAccess, FieldHook } from "payload/types";
 import adminsAndUser from "./access/adminAndUser";
-import { anyone } from "../Blogs";
+import { anyone } from "../../access/anyone";
 import { admins } from "../../access/admins";
-import { checkRole } from "./checkRole";
 import { customerProxy } from "./endpoints/customer";
-import { addAuditLogs } from "../../hooks/auditlog";
-import { loginAfterCreate } from "./hooks/loginAfterCreate";
-import { PrimaryActionEmailHtml } from '../../../components/emails/PrimaryActionEmail'
 import { publicProfile } from "./endpoints/publicProfile";
 import { followDetails } from "../../endpoints/follow-details";
 import { likesDetails } from "../../endpoints/likes-details";
 
-
-// Access control for admin and user
-// const adminsAndUser: Access = ({ req: { user } }) => {
-//   if (user.role === "admin") return true;
-
-//   return {
-//     id: {
-//       equals: user.id,
-//     },
-//   };
-// };
-
-
-// const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
-//   if (user.role === "admin") return true;
-//   return user.id === id;
-// };
-
 const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   if (user && user.role === "admin") return true;
-  
   if (user) {
     return user.id === id;
   }
-
   return false; // or handle the case when user is not authenticated
 };
 
-
-
-// Hook to set default birthdate to 18 years ago
-const setDefaultBirthdate: FieldHook = ({ value, data, originalDoc }) => {
-  if (!value && !originalDoc.age) {
-    const today = new Date();
-    const eighteenYearsAgo = new Date(
-      today.getFullYear() - 18,
-      today.getMonth(),
-      today.getDate()
-    );
-    return eighteenYearsAgo.toISOString().split("T")[0];
-  }
-  return value;
-};
 const setDefaultUsername: FieldHook = ({ value, originalDoc }) => {
   if (!value && originalDoc.email) {
     const email = originalDoc.email;
-    const username = email.split('@')[0];
+    const username = email.split("@")[0];
     return username;
   }
   return value;
 };
 
-// Hook to calculate the total number of products a user has created
-// const calculateProductListing: FieldHook = async ({ originalDoc, req }) => {
-//   const products = await req.payload.find({
-//     collection: 'products',
-//     where: {
-//       createdBy: {
-//         equals: originalDoc.id
-//       }
-//     }
-//   });
+// TODO: finish this function
+const setAge: FieldHook = ({ value, originalDoc }) => {
+  return 18;
+};
 
-//   return products.totalDocs;
-// };
-
-// Users collection configuration
 export const Users: CollectionConfig = {
   slug: "users",
-  admin:{
-    hidden: ({ user }) => user.role !== 'admin',
-    group:"Admin",
-    useAsTitle:'user_name'
+  admin: {
+    hidden: ({ user }) => user.role !== "admin",
+    group: "Admin",
+    useAsTitle: "user_name",
+    defaultColumns: ["user_name", "email", "coinBalance"],
   },
-  auth:true,
-  // auth: {
-  //   verify: {
-  //           generateEmailHTML: ({ token }) => {
-  //             //return `<h1>hey<h1>`
-  //             return PrimaryActionEmailHtml({
-  //               actionLabel: "verify your account",
-  //               buttonText: "Verify Account",
-  //               href: `${process.env.NEXT_PUBLIC_SERVER_URL}/verify-email?token=${token}`
-  //             })
-  //           },
-  //   },  
-  // },
+  auth: true,
   access: {
     read: adminsAndUser,
     create: anyone,
     update: adminsAndUser,
     delete: admins,
-    //admin: ({ req: { user } }) => checkRole( user),
   },
-  // hooks: {
-  //   beforeChange: [ addAuditLogs],
-  //   afterChange: [loginAfterCreate],
-  // },
   endpoints: [
     {
-      path: '/follow-details/:userId',
-      method: 'get',
+      path: "/follow-details/:userId",
+      method: "get",
       handler: followDetails,
     },
     {
-      path: '/likes-details/:userId',
-      method: 'get',
+      path: "/likes-details/:userId",
+      method: "get",
       handler: likesDetails,
     },
     {
-      path: '/:teamID/customer',
-      method: 'get',
+      path: "/:teamID/customer",
+      method: "get",
       handler: customerProxy,
     },
     {
-      path: '/:teamID/customer',
-      method: 'patch',
+      path: "/:teamID/customer",
+      method: "patch",
       handler: customerProxy,
     },
     {
-      path: '/:userID/details',
-      method: 'get',
+      path: "/:userID/details",
+      method: "get",
       handler: publicProfile,
     },
   ],
@@ -144,9 +79,6 @@ export const Users: CollectionConfig = {
       hooks: {
         beforeChange: [setDefaultUsername],
       },
-      admin: {
-        condition: () => true,
-      },
     },
     {
       name: "coinBalance",
@@ -154,13 +86,8 @@ export const Users: CollectionConfig = {
       label: "Coins Balance",
       required: true,
       defaultValue: 0,
-      // access: {
-      //   read: true,
-      //   create: true,
-      // },
       admin: {
-        // position: 'sidebar',
-        readOnly: true
+        readOnly: true,
       },
     },
     {
@@ -172,9 +99,6 @@ export const Users: CollectionConfig = {
         { label: "Admin", value: "admin" },
         { label: "User", value: "user" },
       ],
-      admin: {
-        condition: () => true,
-      },
       access: {
         update: admins,
       },
@@ -210,100 +134,43 @@ export const Users: CollectionConfig = {
       hasMany: true,
     },
     {
-      name: 'bounties',
-      label: 'Bounties',
+      name: "bounties",
+      label: "Bounties",
       admin: {
         condition: () => false,
       },
-      type: 'relationship',
-      relationTo: 'bounties',
+      type: "relationship",
+      relationTo: "bounties",
       hasMany: true,
     },
     {
-      name: 'rapps',
-      label: 'Spaces',
-      type: 'relationship',
-      relationTo: 'rapps',
+      name: "rapps",
+      label: "Spaces",
+      type: "relationship",
+      relationTo: "rapps",
+      filterOptions: ({ data }) => {
+        return {
+          creator: {
+            equals: data.id,
+          },
+        };
+      },
       hasMany: true,
     },
-    
     {
-      name: 'createBy',
-      label: 'Created By',
-      type: 'text',
-      admin: {
-        condition: () => false,
-        position: 'sidebar',
-        readOnly: true
-      },
-    },
-    {
-      name: 'updatedBy',
-      label: 'Updated By',
-      type: 'text',
-      admin: {
-        condition: () => false,
-        position: 'sidebar',
-        readOnly: true
-      },
-    },
-    {
-      name: "skipSync",
-      label: "Skip Sync",
-      type: "checkbox",
-      admin: {
-        position: "sidebar",
-        readOnly: true,
-        hidden: true,
-      },
-    },
-    {
-      label: "Cart",
-      name: "cart",
-      type: "group",
-      admin: {
-        condition: () => false,
-      },
-      fields: [
-        {
-          name: "items",
-          label: "Items",
-          type: "array",
-          interfaceName: "CartItems",
-          fields: [
-            {
-              name: "product",
-              type: "relationship",
-              relationTo: "products",
-            },
-            {
-              name: "quantity",
-              type: "number",
-              min: 1,
-              admin: {
-                condition: () => false,
-              },
-            },
-          ],
-        },
-      ],
-    },
-    {
+      // TODO: we have to add default images in this
       name: "profileImage",
       type: "upload",
       relationTo: "media",
-      admin: {
-        condition: () => true,
-      },
     },
     {
+      // TODO: we have to add default images in this
       name: "coverImage",
       type: "upload",
       relationTo: "media",
     },
-    
     {
-      name: "generalInformation",
+      name: "genInfo",
       label: "General Information",
       type: "group",
       access: {
@@ -311,34 +178,42 @@ export const Users: CollectionConfig = {
       },
       fields: [
         {
+          // TODO: change its type later
           name: "education",
           type: "text",
           label: "Education",
         },
         {
+          // TODO: change its type later
           name: "skills",
           type: "text",
           label: "Skills",
         },
         {
           name: "gender",
-          type: "select",
-          label: "Gender", 
+          type: "radio",
+          label: "Gender",
           options: [
-            { label: "Male", value: "Male" },
-            { label: "Female", value: "Female" },
-            { label: "Other", value: "Other" },
+            { label: "Male", value: "male" },
+            { label: "Female", value: "female" },
+            { label: "Other", value: "other" },
           ],
         },
         {
           name: "age",
           type: "number",
+          label: "Age",
+          min: 18,
+          defaultValue: 18,
+          required: true,
+          hooks: {
+            beforeChange: [setAge],
+          },
+        },
+        {
+          name: "birthdate",
+          type: "date",
           label: "Birthdate",
-          min: 1,
-          max: 100,
-          // hooks: {
-          //   beforeChange: [setDefaultBirthdate],
-          // },
         },
         {
           name: "profession",
@@ -357,7 +232,6 @@ export const Users: CollectionConfig = {
         },
       ],
     },
-    
     {
       name: "socialMediaLinks",
       label: "Social Media Links",
@@ -391,13 +265,14 @@ export const Users: CollectionConfig = {
       ],
     },
     {
-      name: 'likes',
-      type: 'array',
+      name: "likes",
+      type: "array",
       fields: [
         {
-          name: 'user',
-          type: 'relationship',
-          relationTo: 'users',
+          name: "user",
+          type: "relationship",
+          relationTo: "users",
+          required: true,
         },
       ],
       admin: {
@@ -405,13 +280,14 @@ export const Users: CollectionConfig = {
       },
     },
     {
-      name: 'following',
-      type: 'array',
+      name: "following",
+      type: "array",
       fields: [
         {
-          name: 'user',
-          type: 'relationship',
-          relationTo: 'users',
+          name: "user",
+          type: "relationship",
+          relationTo: "users",
+          required: true,
         },
       ],
       admin: {
@@ -426,6 +302,7 @@ export const Users: CollectionConfig = {
           name: "user",
           type: "relationship",
           relationTo: "users",
+          required: true,
         },
       ],
       admin: {
@@ -439,10 +316,6 @@ export const Users: CollectionConfig = {
       admin: {
         condition: () => false,
       },
-      // hooks: {
-      //   afterChange: [calculateProductListing],
-      //   afterRead: [calculateProductListing],
-      // },
     },
   ],
 };

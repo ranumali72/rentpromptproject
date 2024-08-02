@@ -18,7 +18,9 @@ export const likes: PayloadHandler = async (req: PayloadRequest, res) => {
     });
 
     const allLikes = product?.likes
-      ? (product?.likes as { user: { id: string } }[])?.map((like: any) => like?.user?.id)
+      ? (product?.likes as { user: { id: string } }[])?.map(
+          (like: any) => like?.user?.id
+        )
       : [];
     const hasLiked = allLikes?.includes(loggedInUserId);
 
@@ -27,20 +29,19 @@ export const likes: PayloadHandler = async (req: PayloadRequest, res) => {
       : [...allLikes, loggedInUserId];
 
     const updatedLikesArray = updatedLikeIds?.map((id) => {
-        return { user: id };
-      });
+      return { user: id };
+    });
 
-      const updatedProduct = await payload.update({
-        collection: "products",
-        id: productId,
-        data: { likes: updatedLikesArray },
-      });
+    const updatedProduct = await payload.update({
+      collection: "products",
+      id: productId,
+      data: { likes: updatedLikesArray },
+    });
 
-      const likeCount = (updatedProduct?.likes as string[])?.length;
-      const isLikeUpdated = !hasLiked;
+    const likeCount = (updatedProduct?.likes as string[])?.length;
+    const isLikeUpdated = !hasLiked;
 
-      return res.status(201).json({ success: true, likeCount, isLikeUpdated });
-   
+    return res.status(201).json({ success: true, likeCount, isLikeUpdated });
   } catch (error) {
     return res.status(500).json({ message: "ye fat rha hai" });
   }

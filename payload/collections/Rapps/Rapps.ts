@@ -47,6 +47,7 @@ export const Rapps: CollectionConfig = {
       relationTo: "models",
       name: "model",
       label: "Generation Model",
+      required: true,
       admin: {
         allowCreate: false,
         description: "Select the AI model",
@@ -117,6 +118,7 @@ export const Rapps: CollectionConfig = {
           name: "user",
           type: "relationship",
           relationTo: "users",
+          required: true,
         },
       ],
     },
