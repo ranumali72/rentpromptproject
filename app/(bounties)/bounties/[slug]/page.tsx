@@ -145,7 +145,7 @@ const Page = async (args) => {
           </ul>
         <div className="flex gap-2 mt-3 md:0">
           <button className=" bg-indigo-700 text-white px-2 py-2 hover:bg-white hover:text-indigo-900 rounded">
-            <Link href={"https://discordapp.com/channels/1179720072370065428/1179724278736896050"}>
+            <Link href={"https://discord.gg/kPkYbzMvN3"}>
               <Users size={20} /> 
             </Link>
           </button>
