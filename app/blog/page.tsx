@@ -174,7 +174,7 @@ const App = () => {
                           <h1 className="text-sm text-indigo-800 font-bold">
                             {" "}
                             {new Date(
-                              blog.publishDate
+                              blog.createdAt
                             ).toLocaleDateString()}{" "}
                           </h1>
                           <Badge className=" bg-indigo-300 rounded-lg">

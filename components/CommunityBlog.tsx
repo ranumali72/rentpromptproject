@@ -125,7 +125,7 @@ const CommunityBlog = () => {
                           {/* </Button> */}
                           <h2 className="font-normal text-sm text-indigo-600">{`${blog.content.substring(
                             0,
-                            100
+                            130
                           )}...`}</h2>
                         </div>
                       </CardItem>
