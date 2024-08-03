@@ -4,7 +4,7 @@ const page = () => {
   return (
     <>
     <Loader />
-    <div className="px-4 py-8">
+    <div className="px-4 py-8 md:mt-10">
       <div className="max-w-4xl mx-auto py-6">
       <h1 className="text-4xl font-bold mb-4">Terms and Conditions of Use</h1>
         <p className="mb-4 pl-4">
@@ -48,7 +48,7 @@ const page = () => {
         </p>
         <h2 className="text-2xl font-semibold mb-2">7. Contact Information:</h2>
         <p className="pl-4 mb-4">
-          7.1. For any queries regarding these terms and conditions, please contact us at [contact@crexrentprompts.com].
+          7.1. For any queries regarding these terms and conditions, please contact us at support@rentprompts.com
         </p>
         <h2 className="text-2xl font-semibold mb-2">8. Digital Asset Generation</h2>
         <p className="pl-4 mb-4">
