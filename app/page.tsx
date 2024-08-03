@@ -60,7 +60,7 @@ const Home  = async() => {
             <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
               <div className="md:pl-10">
                 <h1 className="text-4xl pt-4 font-bold md:text-7xl max-w-[560px] tracking-normal md:leading-[78px] justify text-primary sm:text-5xl">
-                One Stop Marketplace For All AI Generatives
+                One Stop Marketplace for Generative AI
                 </h1>
                 <p className="mt-6 text-xl leading-8 text-gray-300 dark:text-gray-400">
                   Create, Explore, Sell & Rent Your Prompts

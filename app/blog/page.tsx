@@ -138,7 +138,7 @@ const App = () => {
             ease: [0.4, 0.0, 0.2, 1],
           }}
           className="text-2xl px-4 md:text-4xl lg:text-5xl font-bold text-white dark:text-white max-w-4xl 
-          leading-relaxed lg:leading-snug text-center "
+          leading-relaxed lg:leading-snug text-center md:mt-8"
         >
           <div>The #1 source for Updates</div>{" "}
           <Highlight className="text-indigo-800 dark:text-white">
@@ -149,13 +149,16 @@ const App = () => {
       
       <Container>
       <div className="container flex lg:space-x-12 sm:space-x-2">
-        <div className="hidden lg:block">
+        <div className="hidden lg:block mt-3">
           <BlogSidebar onFilterChange={handleFilter} />
         </div>
         {/* <div className="flex flex-col"> */}
           <div className="w-full">
-            <SearchBar mainheader={false} onSearch={handleSearch} />
-            <hr className="border-2 border-cyan-500 my-4" />
+            <div className="w-full lg:w-[50%]">
+              <SearchBar mainheader={false} onSearch={handleSearch} />
+            </div>
+            
+            <hr className=" my-4" />
           {/* </div> */}
 
           {filteredBlogs.length > 0 ? (
