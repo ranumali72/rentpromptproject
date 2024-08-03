@@ -63,9 +63,9 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
                 </p>
               </div>
             </button>
-            <div className="md:flex text-sm">
+            <div className="md:flex text-sm font-bold">
               <p>
-                Posted On: {new Date(blog.publishDate).toLocaleDateString()}{" "}
+                Posted On: {new Date(blog.createdAt).toLocaleDateString()}{" "}
               </p>
             </div>
           </div>
