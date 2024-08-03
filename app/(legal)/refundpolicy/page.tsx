@@ -4,7 +4,7 @@ const page = () => {
     return (
       <>
       <Loader />
-      <div className="py-8 px-4">
+      <div className="py-8 px-4 md:mt-10">
         <div className="max-w-4xl mx-auto py-6">
         <h1 className="text-3xl font-bold mb-4">Refund Policy for Phonepe and Razor pay</h1>
           <h2 className="text-2xl font-semibold mb-2">Policy Overview:</h2>
@@ -54,14 +54,16 @@ const page = () => {
           </p>
           <h2 className="text-2xl font-semibold mb-2">Contact Information:</h2>
           <p className="pl-4 mb-6">
-          For questions or concerns regarding this policy, or to request a refund of coins, please contact our support team at [contact@crexrentprompts.com].
+          For questions or concerns regarding this policy, or to request a refund of coins, please contact our support team at support@rentprompts.com
           </p>
           <h2 className="text-2xl font-semibold mb-2">
             Effective Date:
           </h2>
           <p className="pl-4 mb-4">
-          This policy is effective as of [Effective Date].
+          This policy is effective as of 10/08/2024.
           </p>
+          <p className="font-bold">These are Digital assets and Products and will not be physically Delivered .
+          Hence no Product refund Available.</p>
         </div>
       </div>
       </>
