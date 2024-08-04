@@ -57,14 +57,14 @@ const page = () => {
         <p className="pl-4 mb-4">
           8.2. Acceptable Use:
         </p>
-        <ul className="list-disc pl-10 mb-4">
+        <ul className="list-disc pl-14 mb-4">
           <li>Users are permitted to use the AI product to generate text and image content for personal, educational, and business purposes.</li>
           <li>Content generated should be respectful and adhere to community standards and legal requirements.</li>
         </ul>
         <p className=" pl-4 mb-4">
           8.3. Prohibited Content:
         </p>
-        <ul className="list-disc pl-10 mb-4">
+        <ul className="list-disc pl-14 mb-4">
           <li>The AI product must not be used to generate any content that is offensive, discriminatory, or harmful. This includes, but is not limited to, content that:</li>
           <li>Promotes or depicts sexual activities, nudity, or adult content.</li>
           <li>Discriminates against, harasses, or incites violence against individuals or groups based on race, religion, ethnicity, gender, sexual orientation, disability, or any other characteristic.</li>
@@ -74,7 +74,7 @@ const page = () => {
         <p className="pl-4 mb-4">
           8.4. Monitoring and Enforcement:
         </p>
-        <ul className="list-disc pl-10 mb-4">
+        <ul className="list-disc pl-14 mb-4">
           <li>All generated content is subject to monitoring to ensure compliance with this policy.</li>
           <li>Users found generating prohibited content will face immediate suspension of their account.</li>
           <li>Any digital assets generated in violation of this policy will be frozen, and users will lose access to these assets.</li>
@@ -82,14 +82,14 @@ const page = () => {
         <p className="pl-4 mb-4">
           8.5. Reporting Violations:
         </p>
-        <ul className="list-disc pl-10 mb-4">
+        <ul className="list-disc pl-14 mb-4">
           <li>Users are encouraged to report any violations of this policy to our support team immediately.</li>
           <li>Reports will be investigated promptly, and appropriate action will be taken against violators.</li>
         </ul>
         <p className="pl-4 mb-4">
           8.6. Consequences of Violations:
         </p>
-        <ul className="list-disc pl-10 mb-4">
+        <ul className="list-disc pl-14 mb-4">
           <li>Suspension of User Account: Users found violating this policy will have their accounts suspended without prior notice.</li>
           <li>Freezing of Digital Assets: Any digital assets generated in violation of this policy will be frozen and inaccessible to the user.</li>
           <li>Legal Action: In severe cases, legal action may be taken against users who generate prohibited content.</li>
@@ -97,14 +97,14 @@ const page = () => {
         <p className="pl-4 -4">
           8.7. Policy Updates:
         </p>
-        <ul className="list-disc pl-10 mb-4">
+        <ul className="list-disc pl-14 mb-4">
           <li>This policy may be updated periodically to reflect changes in legal requirements, community standards, or business practices.</li>
           <li>Users will be notified of any significant changes to this policy.</li>
         </ul>
         <p className="pl-4 mb-4">
           8.8. Respect for the LGBT Community:
         </p>
-        <ul className="list-disc pl-10 mb-4">
+        <ul className="list-disc pl-14 mb-4">
           <li>Content generated must be inclusive and respectful of the LGBT community.</li>
           <li>Any content that discriminates against, harasses, or incites violence against individuals based on their sexual orientation or gender identity is strictly prohibited.</li>
         </ul>
