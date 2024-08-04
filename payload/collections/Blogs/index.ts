@@ -1,26 +1,16 @@
 import { CollectionConfig } from "payload/types";
-// //import { admins } from "../../access/admins";
-// import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
-//import { slugField } from "../../fields/slug";
- import { addAuditLogs } from "./hooks/auditlog";
- import { BLOG_TAGS } from "../../../constants";
-import update from "payload/dist/collections/operations/update";
-import { slateEditor } from '@payloadcms/richtext-slate';
-import type { Access } from "payload/types";
+import { addAuditLogs } from "./hooks/auditlog";
+import { BLOG_TAGS } from "../../../constants";
+import { slateEditor } from "@payloadcms/richtext-slate";
 import { admins } from "../../access/admins";
-import { User } from '../../../server/payload-types'
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import isAdminOrHasAccess from "./access/isAdminOrHasAccess";
-import { BeforeChangeHook } from "payload/dist/collections/config/types";
-
-export const anyone: Access = () => true;
-
 
 export const Blogs: CollectionConfig = {
   slug: "blogs",
   admin: {
     useAsTitle: "title",
-    group:"Community",
+    group: "Community",
     defaultColumns: ["title", "status"],
     livePreview: {
       url: ({ data, documentInfo }) => {
@@ -28,17 +18,16 @@ export const Blogs: CollectionConfig = {
       },
     },
   },
-
   access: {
     read: isAdminOrHasAccess,
-    create: adminsOrLoggedIn, 
-    update: adminsOrLoggedIn, 
-    delete: admins, 
+    create: adminsOrLoggedIn,
+    update: adminsOrLoggedIn,
+    delete: admins,
   },
 
- hooks: {
-   beforeChange: [addAuditLogs]
- },
+  hooks: {
+    beforeChange: [addAuditLogs],
+  },
   fields: [
     {
       name: "title",
@@ -52,32 +41,21 @@ export const Blogs: CollectionConfig = {
       label: "Write your blog description.",
       required: true,
     },
-    // {
-    //   name: 'dateOnly',
-    //   type: 'date',
-    //   admin: {
-    //     date: {
-    //       pickerAppearance: 'dayOnly',
-    //       displayFormat: 'd MMM yyy',
-    //     },
-    //   },
-    // },
     {
-      name:"richText",
-      type: 'richText',
-      editor: slateEditor({
-      })
+      name: "richText",
+      type: "richText",
+      editor: slateEditor({}),
     },
     {
       name: "status",
       label: "Blog Status",
       type: "select",
       defaultValue: "pending",
-    access: {
-      create: admins,
-      read: () => true,
-      update: admins,
-    },
+      access: {
+        create: admins,
+        read: () => true,
+        update: admins,
+      },
       options: [
         {
           label: "Pending verification",
@@ -93,14 +71,6 @@ export const Blogs: CollectionConfig = {
         },
       ],
     },
-    //  {
-    //    name: "product_files",
-    //    label: "Upload attachments",
-    //    type: "relationship",
-    //    required: false,
-    //    relationTo: "product_files",
-    //    hasMany: false,
-    // },
     {
       name: "time",
       label: "Mention time required to read",
@@ -127,7 +97,6 @@ export const Blogs: CollectionConfig = {
         },
       ],
     },
-    
     {
       name: "tags",
       label: "Tags",
@@ -136,7 +105,6 @@ export const Blogs: CollectionConfig = {
       options: BLOG_TAGS.map(({ label, value }) => ({ label, value })),
       required: true,
     },
-
     {
       name: "user",
       type: "relationship",
@@ -152,13 +120,12 @@ export const Blogs: CollectionConfig = {
         readOnly: true,
       },
     },
-    
     {
       name: "createdBy",
       label: "Created By",
       type: "text",
       access: {
-        read: ({ req: { user } }) => user?.role === 'admin',
+        read: ({ req: { user } }) => user?.role === "admin",
       },
       admin: {
         position: "sidebar",
@@ -170,20 +137,13 @@ export const Blogs: CollectionConfig = {
       label: "Updated By",
       type: "text",
       access: {
-        read: ({ req: { user } }) => user?.role === 'admin',
+        read: ({ req: { user } }) => user?.role === "admin",
       },
       admin: {
         position: "sidebar",
         readOnly: true,
       },
     },
-   
-    // {
-    //   name:"publishDate",
-    //   label: "Publish Date",
-    //   type: "date"
-    // },
-   ],
+  ],
   timestamps: true,
 };
-

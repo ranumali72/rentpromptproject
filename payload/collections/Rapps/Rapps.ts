@@ -11,11 +11,6 @@ import { admins } from "../../access/admins";
 
 export const Rapps: CollectionConfig = {
   slug: "rapps",
-  versions: {
-    drafts: {
-      autosave: true,
-    },
-  },
   admin: {
     useAsTitle: "name",
     group: "Listing",
@@ -47,6 +42,7 @@ export const Rapps: CollectionConfig = {
       relationTo: "models",
       name: "model",
       label: "Generation Model",
+      required: true,
       admin: {
         allowCreate: false,
         description: "Select the AI model",
@@ -117,6 +113,7 @@ export const Rapps: CollectionConfig = {
           name: "user",
           type: "relationship",
           relationTo: "users",
+          required: true,
         },
       ],
     },

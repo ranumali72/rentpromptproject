@@ -1,4 +1,4 @@
-import Replicate from "replicate";	
+import Replicate from "replicate";
 
 interface args {
   userPrompt: string;
@@ -37,9 +37,14 @@ export default async function name(arg: args) {
     presense_penalty: settings.presense_penalty,
   };
 
-  const output = await replicate.run(settings.model, {
-    input: input,
-  });
+  try {
+    const output = await replicate.run(settings.model, {
+      input: input,
+    });
 
-  return output;
+    return output;
+  } catch (e) {
+    console.log(e);
+    return e.message;
+  }
 }

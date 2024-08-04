@@ -1,17 +1,21 @@
-import { CollectionConfig } from 'payload/types'
-import { buyCoins } from '../../endpoints/buy-coins'
-import { admins } from '../../access/admins'
-import readAccess from './access/readAccess'
-
+import { CollectionConfig } from "payload/types";
+import { buyCoins } from "../../endpoints/buy-coins";
+import { admins } from "../../access/admins";
+import readAccess from "./access/readAccess";
 
 export const Orders: CollectionConfig = {
-  slug: 'orders',
+  slug: "orders",
   admin: {
-    useAsTitle: 'status',
-    group:"User",
-    description:
-      'A summary of all your orders on RentPrompts.',
-    defaultColumns: ['status','totalCoins', 'totalBasePrice', 'total', 'paymentMethod']
+    useAsTitle: "status",
+    group: "User",
+    description: "A summary of all your orders on RentPrompts.",
+    defaultColumns: [
+      "status",
+      "totalCoins",
+      "totalBasePrice",
+      "total",
+      "paymentMethod",
+    ],
   },
   access: {
     read: readAccess,
@@ -19,11 +23,10 @@ export const Orders: CollectionConfig = {
     create: admins,
     delete: admins,
   },
-  
   endpoints: [
     {
-      path: '/buy-coins',
-      method: 'post',
+      path: "/buy-coins",
+      method: "post",
       handler: buyCoins,
     },
   ],
@@ -33,19 +36,19 @@ export const Orders: CollectionConfig = {
       label: "Total Coins Purchased",
       type: "number",
       min: 1,
-      required: true
+      required: true,
     },
     {
       name: "totalBasePrice",
-      label: "Toal Price of Coins Purchased",
+      label: "Total Price of Coins Purchased",
       type: "number",
       min: 1,
-      required: true
+      required: true,
     },
     {
-      name: 'total',
+      name: "total",
       label: "Total Amount Paid",
-      type: 'number',
+      type: "number",
       required: true,
       min: 0,
     },
@@ -56,19 +59,12 @@ export const Orders: CollectionConfig = {
       min: 0,
       required: false,
     },
-    // {
-    //   name: 'products',
-    //   type: 'relationship',
-    //   relationTo: 'products',
-    //   required: false,
-    //   hasMany: true,
-    // },
     {
       name: "paymentMethod",
       label: "Payment Method used",
-      type: 'select',
+      type: "select",
       admin: {
-        position: 'sidebar',
+        position: "sidebar",
       },
       defaultValue: "RAZORPAY",
       options: [
@@ -80,39 +76,28 @@ export const Orders: CollectionConfig = {
           label: "PHONEPE",
           value: "PHONEPE",
         },
-      ]
+      ],
     },
     {
-      name: 'paymentId',
-      type: 'relationship',
-      relationTo: 'paymentdetails',
-      maxDepth: 1
+      name: "paymentId",
+      type: "relationship",
+      relationTo: "paymentdetails",
+      maxDepth: 1,
     },
-    // {
-    //   name: 'stripePaymentIntentID',
-    //   label: 'Stripe Payment Intent ID',
-    //   type: 'text',
-    //   admin: {
-    //     position: 'sidebar',
-    //     // components: {
-    //     //   Field: LinkToPaymentIntent,
-    //     // },
-    //   },
-    // },
     {
-      name: 'razorPayOrderId',
-      label: 'Razor Payment Intent ID',
-      type: 'text',
+      name: "razorPayOrderId",
+      label: "Razor Payment Intent ID",
+      type: "text",
       admin: {
-        position: 'sidebar'
+        position: "sidebar",
       },
     },
     {
-      name: 'status',
-      label: 'Payment Status',
-      type: 'select',
+      name: "status",
+      label: "Payment Status",
+      type: "select",
       admin: {
-        position: 'sidebar',
+        position: "sidebar",
       },
       defaultValue: "init",
       options: [
@@ -131,15 +116,14 @@ export const Orders: CollectionConfig = {
         {
           label: "Rejected",
           value: "rejected",
-        }
-      ]
+        },
+      ],
     },
     {
-      name: '_isPaid',
-      type: 'checkbox',
+      name: "_isPaid",
+      type: "checkbox",
       defaultValue: false,
       access: {
-        // read: admins,
         read: () => true,
         create: admins,
         update: admins,
@@ -150,23 +134,23 @@ export const Orders: CollectionConfig = {
       required: true,
     },
     {
-      name: 'user',
-      type: 'relationship',
-      relationTo: 'users',
+      name: "user",
+      type: "relationship",
+      relationTo: "users",
       required: true,
     },
     {
-      name: 'createdBy',
-      label: 'Created By',
+      name: "createdBy",
+      label: "Created By",
       type: "text",
       access: {
-        read: ({ req: { user } }) => user?.role === 'admin', // Only admins can see
+        read: ({ req: { user } }) => user?.role === "admin", // Only admins can see
       },
       hasMany: false,
       admin: {
-        position: 'sidebar',
+        position: "sidebar",
       },
     },
   ],
   timestamps: true,
-}
+};
