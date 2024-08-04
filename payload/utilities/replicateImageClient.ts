@@ -29,7 +29,7 @@ interface args {
     output_format?: OPFRMT;
     output_quality?: number; // default 90 max 100 min 10
     prompt_strength?: number;
-    image: string;
+    image: string | null;
   };
 }
 
@@ -53,9 +53,13 @@ export default async function one(arg: args) {
     image: settings.image,
   };
 
-  const output = await replicate.run(settings.model, {
-    input: input,
-  });
-
-  return output;
+  try {
+    const output = await replicate.run(settings.model, {
+      input: input,
+    });
+    return output;
+  } catch (e) {
+    console.log(e);
+    return e.message;
+  }
 }

@@ -26,10 +26,13 @@ export default async function invokeModel(arg: args) {
   ]);
 
   const chain = prompt.pipe(model);
-
-  const response = await chain.invoke({
-    input: userPrompt,
-  });
-
-  return response.content;
+  try {
+    const response = await chain.invoke({
+      input: userPrompt,
+    });
+    return response.content;
+  } catch (e) {
+    console.log(e);
+    return e.message;
+  }
 }

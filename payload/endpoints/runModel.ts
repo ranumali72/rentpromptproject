@@ -6,7 +6,7 @@ import replicateImageClient from "../utilities/replicateImageClient";
 import openAIModelCall from "../utilities/openaiModel";
 
 export const handler: PayloadHandler = async (req, res, next) => {
-  const { obj, url } = req.body;
+  const { obj, url }: { obj: any; url: string | null } = req.body;
   // console.log("obj ", obj);
   // console.log("url ", url);
   const payload = req.payload;
@@ -25,7 +25,7 @@ export const handler: PayloadHandler = async (req, res, next) => {
   // });
   // console.log(rapp);
 
-  const filledString = fillTemplate(rapp?.prompt, obj);
+  const filledString = fillTemplate(rapp.prompt ?? "", obj);
 
   let modelOutput;
   if (rapp.modelType === "text") {
@@ -94,7 +94,7 @@ export const handler: PayloadHandler = async (req, res, next) => {
           prompt_strength: rapp.imagereplicatesettings?.prompt_strength,
           seed: rapp.imagereplicatesettings?.seed,
           steps: rapp.imagereplicatesettings?.steps,
-          image: url ?? "",
+          image: url,
         },
       });
     }

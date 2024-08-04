@@ -11,11 +11,6 @@ import { admins } from "../../access/admins";
 
 export const Rapps: CollectionConfig = {
   slug: "rapps",
-  versions: {
-    drafts: {
-      autosave: true,
-    },
-  },
   admin: {
     useAsTitle: "name",
     group: "Listing",
