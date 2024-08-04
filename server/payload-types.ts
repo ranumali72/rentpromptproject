@@ -226,10 +226,10 @@ export interface Bounty {
   user: string | User;
   applicants?:
     | {
-        userId?: (string | null) | User;
-        linkedin?: string | null;
-        phone?: number | null;
-        approach?: string | null;
+        userId: string | User;
+        linkedin: string;
+        phone: number;
+        approach: string;
         id?: string | null;
       }[]
     | null;
