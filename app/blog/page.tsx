@@ -138,7 +138,7 @@ const App = () => {
             ease: [0.4, 0.0, 0.2, 1],
           }}
           className="text-2xl px-4 md:text-4xl lg:text-5xl font-bold text-white dark:text-white max-w-4xl 
-          leading-relaxed lg:leading-snug text-center "
+          leading-relaxed lg:leading-snug text-center md:mt-8"
         >
           <div>The #1 source for Updates</div>{" "}
           <Highlight className="text-indigo-800 dark:text-white">
@@ -149,13 +149,16 @@ const App = () => {
       
       <Container>
       <div className="container flex lg:space-x-12 sm:space-x-2">
-        <div className="hidden lg:block">
+        <div className="hidden lg:block mt-3">
           <BlogSidebar onFilterChange={handleFilter} />
         </div>
         {/* <div className="flex flex-col"> */}
           <div className="w-full">
-            <SearchBar mainheader={false} onSearch={handleSearch} />
-            <hr className="border-2 border-cyan-500 my-4" />
+            <div className="w-full lg:w-[50%]">
+              <SearchBar mainheader={false} onSearch={handleSearch} />
+            </div>
+            
+            <hr className=" my-4" />
           {/* </div> */}
 
           {filteredBlogs.length > 0 ? (
@@ -174,7 +177,7 @@ const App = () => {
                           <h1 className="text-sm text-indigo-800 font-bold">
                             {" "}
                             {new Date(
-                              blog.publishDate
+                              blog.createdAt
                             ).toLocaleDateString()}{" "}
                           </h1>
                           <Badge className=" bg-indigo-300 rounded-lg">
@@ -194,9 +197,11 @@ const App = () => {
                         <div className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline mt-4 px-6">
                           {/* <Button className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline 
                           hover:text-black"> */}
-                          
-                            {blog.title}
-                          
+                            {/* {blog.title} */}
+                           {`${blog.title.substring(
+                            0,
+                            30
+                          )}...`}
                         </div>
                       </CardItem>
                       <CardItem>
@@ -204,7 +209,7 @@ const App = () => {
                           {/* </Button> */}
                           <h2 className="font-normal text-sm text-indigo-600">{`${blog.content.substring(
                             0,
-                            240
+                            150
                           )}...`}</h2>
                         </div>
                       </CardItem>

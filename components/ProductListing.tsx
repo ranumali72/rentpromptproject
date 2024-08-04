@@ -286,7 +286,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                   onClick={handleLinkClick}
                   className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md font-medium flex items-center justify-center"
                 >
-                  {buttonLoading ? <div className="loader" style={{width: '20px', height: '20px'}}></div> : 'View Detail'}
+                  {buttonLoading ? <div>Loading...</div> : 'View Detail'}
                 </button>
               </div>
             </div>

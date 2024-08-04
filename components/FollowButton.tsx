@@ -59,7 +59,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
   useEffect(() => {
     const fetchLoggedInUser = async () => {
       try {
-        const res = await fetch("http://localhost:3000/api/users/me");
+        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
         const data = await res.json();
         if (!data) {
           setLoading(false);
@@ -93,7 +93,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
     setLoading(true);
 
     const result = await fetch(
-      `http://localhost:3000/api/users/follow-details/${userId}`,
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/follow-details/${userId}`, 
       {
         method: "GET",
         headers: {

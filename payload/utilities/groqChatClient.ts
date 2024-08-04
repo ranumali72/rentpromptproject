@@ -15,7 +15,7 @@ interface args {
 }
 
 export default async function invokeModel(arg: args) {
-  console.log("groq", arg);
+  // console.log("groq", arg);
   const { userPrompt, systemPrompt, settings } = arg;
 
   const model = new ChatGroq(settings);

@@ -8,7 +8,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import Image from "next/image";
-import userIcon from "@/media/6c4457344663501.647c92db82cef-1.jpg";
+//import userIcon from "@/media/6c4457344663501.647c92db82cef-1.jpg";
+import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg"
+
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import coinImage from '../../../../public/img/coin-png.png';
 import { Product, User } from "@/server/payload-types";

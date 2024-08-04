@@ -4,11 +4,11 @@ const page = () => {
   return (
     <>
     <Loader />
-    <div className="px-4 py-8">
+    <div className="px-4 py-8 md:mt-10">
       <div className="max-w-4xl mx-auto py-6">
       <h1 className="text-4xl font-bold mb-4">Data Privacy Policy</h1>
         <p className="mb-4 pl-4">
-          This Data Privacy Policy governs the manner in which RentPrompts collects, uses, maintains, and discloses information collected from users (each, a &quot;User&quot;) of the [Website URL] website (&quot;Site&quot;). This privacy policy applies to the Site and all products and services offered by RentPrompts.
+          This Data Privacy Policy governs the manner in which RentPrompts collects, uses, maintains, and discloses information collected from users (each, a &quot;User&quot;) of the https://rentprompts.com website (&quot;Site&quot;). This privacy policy applies to the Site and all products and services offered by RentPrompts.
         </p>
         <h2 className="text-2xl font-semibold mb-2">1. Personal Identification Information:</h2>
         <p className="pl-4 mb-4">
@@ -56,12 +56,12 @@ const page = () => {
         9.1. If you have any questions about this Privacy Policy, the practices of this site, or your dealings with this site, please contact us at:
         </p>
         <ul className="list-disc pl-5 mb-4">
-          <li>CREX RentPrompts Pvt Ltd</li>
+          <li>CREX RentPrompts Pvt. Ltd.</li>
           <li>RentPrompts</li>
           <li>contact email</li>
         </ul>
         <p className="pl-4 mb-6">
-        This Privacy Policy was last updated on [Insert Date].
+        This Privacy Policy was last updated on 01/08/2024.
         </p>
         <h2 className="text-3xl font-semibold mb-2">Cyber Security Policy</h2>
         <h2 className="text-2xl font-semibold mb-2 pl-4">1. Purpose:</h2>
@@ -162,12 +162,12 @@ const page = () => {
         10.1. For questions or concerns regarding this Cyber Security Policy, please contact:
         </p>
         <ul className="list-disc pl-10 mb-4">
-          <li>CREX RentPrompts Pvt Ltd</li>
+          <li>CREX RentPrompts Pvt. Ltd.</li>
           <li>RentPrompts</li>
           <li>contact email</li>
         </ul>
         <p className="pl-4 mb-4">
-        This Cyber Security Policy was last updated on [Insert Date].
+        This Cyber Security Policy was last updated on 01/08/2024.
         </p>
         <p className="pl-4 mb-6">
         In addition to the Privacy Policy and Cyber Security Policy, several other policies are essential for an Indian AI website to ensure legal compliance, protect user rights, and manage operational risks effectively. Here are some key policies that should be considered:
@@ -275,7 +275,7 @@ const page = () => {
         </p>
         <h2 className="text-2xl font-semibold mb-2 pl-4"> 4. Asset Management </h2>
         <p className="pl-8 mb-4">
-        4.1.  Ownership: All AI assets developed or acquired by [Company Name] are the property of User and must be used solely for authorized business purposes.
+        4.1.  Ownership: All AI assets developed or acquired by CREX RentPrompts Pvt. Ltd. are the property of User and must be used solely for authorized business purposes.
         </p>
         <p className="pl-8 mb-4">
         4.2.  Inventory: Maintain an inventory of all AI assets, including descriptions, versions, locations, and responsible parties.
@@ -347,12 +347,12 @@ const page = () => {
         12.1. For questions or concerns regarding this AI World Asset Policy, please contact:
         </p>
         <ul className="list-disc pl-10 mb-4">
-          <li>CREX RentPrompts Pvt Ltd</li>
+          <li>CREX RentPrompts Pvt. Ltd.</li>
           <li>RentPrompts</li>
           <li>contact email</li>
         </ul>
         <p className="pl-4 mb-6">
-        This AI World Asset Policy was last updated on [Insert Date]. 
+        This AI World Asset Policy was last updated on 01/08/2024. 
         </p>
         <h2 className="text-3xl font-semibold mb-2"> Disclaimer </h2>
         <p className="pl-4 mb-4">

@@ -156,7 +156,7 @@ useEffect(() => {
     return completionDateTime >= currentDateTime;
   };
 
-    // Function to sort the bounties
+  // Function to sort the bounties
     const sortBounties = (bounties) => {
       return bounties.sort((a, b) => {
         const aOpen = isOpen(a.completionDate);
@@ -180,7 +180,7 @@ useEffect(() => {
         } else {
           // console.log(data)
           setUser(data?.user)
-          console.log("USER DATA;", data.user)
+          // console.log("USER DATA;", data.user)
           setUserId(data?.user?.id);
 
           setMyBounties(data?.user?.bounties || []);
@@ -254,7 +254,7 @@ useEffect(() => {
     setBountyStatus(value)
     if (value === 'myBounty') {
       setFilteredBounties(myBounties);
-      console.log("my bounties:", myBounties)
+      // console.log("my bounties:", myBounties)
     } else {
       setFilteredBounties(data)
     }
@@ -358,7 +358,7 @@ useEffect(() => {
 
           <a
             className=" py-2 md:py-3 px-4 md:px-6 text-sm lg:text-xl font-extrabold text-primary-muted bg-white text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none hover:cursor-pointer"
-            href="https://discordapp.com/channels/1179720072370065428/1179724278736896050"
+            href="https://discord.gg/kPkYbzMvN3"
           >
             Join Discord →
           </a>
@@ -533,7 +533,7 @@ useEffect(() => {
                   onValueChange={(value) => setSelectedCategory(value)}
                 >
                 <SelectTrigger className="w-full">
-                 <SelectValue placeholder="Sort By Categories" />   
+                  <SelectValue placeholder="Sort By Categories" />  
                 </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All</SelectItem>

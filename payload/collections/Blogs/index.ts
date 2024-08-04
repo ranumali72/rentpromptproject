@@ -31,14 +31,14 @@ export const Blogs: CollectionConfig = {
   fields: [
     {
       name: "title",
-      label: "Title of Blog",
+      label: "Title of the Blog",
       type: "text",
       required: true,
     },
     {
       name: "content",
-      type: "textarea",
-      label: "Write your blog content",
+      type: "textarea", 
+      label: "Write your blog description.",
       required: true,
     },
     {
@@ -83,7 +83,7 @@ export const Blogs: CollectionConfig = {
       label: "Related images",
       minRows: 1,
       maxRows: 4,
-      required: false,
+      required: true,
       labels: {
         singular: "Image",
         plural: "Images",
