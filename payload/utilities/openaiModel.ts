@@ -47,6 +47,6 @@ export default async function invokeModel({
   }
 
   const res = await chat.invoke([message]);
-  console.log(res.content);
+  // console.log(res.content);
   return res.content;
 }

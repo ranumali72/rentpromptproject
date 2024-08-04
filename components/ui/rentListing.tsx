@@ -50,7 +50,7 @@ const RentListing = ({
         if (!data) {
           setLoading(false);
         } else {
-          console.log(data);
+          // console.log(data);
           setUser(data?.user);
         }
       });
@@ -125,8 +125,8 @@ const RentListing = ({
     const body = await result.json();
     setLikes(body.likeCount);
     setIsLike(body.isLikeUpdated);
-    console.log(body.likeCount);
-    console.log(body.isLikeUpdated);
+    // console.log(body.likeCount);
+    // console.log(body.isLikeUpdated);
   };
 
   const handleLinkClick = () => {

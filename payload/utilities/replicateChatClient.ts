@@ -19,7 +19,7 @@ interface args {
 }
 
 export default async function name(arg: args) {
-  console.log("replicatechat", arg);
+  // console.log("replicatechat", arg);
   const { userPrompt, systemPrompt, settings } = arg;
 
   const replicate = new Replicate({ auth: settings.apiKey });

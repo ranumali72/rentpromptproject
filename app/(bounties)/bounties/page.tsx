@@ -180,7 +180,7 @@ useEffect(() => {
         } else {
           // console.log(data)
           setUser(data?.user)
-          console.log("USER DATA;", data.user)
+          // console.log("USER DATA;", data.user)
           setUserId(data?.user?.id);
 
           setMyBounties(data?.user?.bounties || []);
@@ -254,7 +254,7 @@ useEffect(() => {
     setBountyStatus(value)
     if (value === 'myBounty') {
       setFilteredBounties(myBounties);
-      console.log("my bounties:", myBounties)
+      // console.log("my bounties:", myBounties)
     } else {
       setFilteredBounties(data)
     }

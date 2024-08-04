@@ -7,8 +7,8 @@ import openAIModelCall from "../utilities/openaiModel";
 
 export const handler: PayloadHandler = async (req, res, next) => {
   const { obj, url } = req.body;
-  console.log("obj ", obj);
-  console.log("url ", url);
+  // console.log("obj ", obj);
+  // console.log("url ", url);
   const payload = req.payload;
   const rapp: any = await payload.findByID({
     collection: "rapps",
@@ -23,7 +23,7 @@ export const handler: PayloadHandler = async (req, res, next) => {
   //     },
   //   },
   // });
-  console.log(rapp);
+  // console.log(rapp);
 
   const filledString = fillTemplate(rapp?.prompt, obj);
 
@@ -74,7 +74,7 @@ export const handler: PayloadHandler = async (req, res, next) => {
         model: rapp.model.keys.textopenai?.testname ?? "",
         prompt: filledString,
       });
-      console.log("here bruh");
+      // console.log("here bruh");
     }
   } else if (rapp.modelType === "image") {
     if (rapp.model.provider.image === "replicate") {
@@ -99,6 +99,6 @@ export const handler: PayloadHandler = async (req, res, next) => {
       });
     }
   }
-  console.log("modelOutput", modelOutput);
+  // console.log("modelOutput", modelOutput);
   res.send(modelOutput);
 };
