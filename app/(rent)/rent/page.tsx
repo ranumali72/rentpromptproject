@@ -73,9 +73,10 @@ const RentPage = () => {
           </h1>
           <div className="px-4 md:px-8">
             <div className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-indigo-600 py-6">
-              <RentReel
+            <RentReel
                 href=""
                 query={{ limit: 10 }}
+                filters={{ status: ["approved"] }}
                 className="inline-block mr-2 w-full lg:w-72 h-48"
               />
             </div>

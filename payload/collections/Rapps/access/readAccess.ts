@@ -6,7 +6,11 @@ const readAccess: any = async({ req }: { req: PayloadRequest }) => {
   const user = req.user as User | undefined;
   if (!user) {
     // If user is not logged in, only show approved bounties
-    return true;
+    return {
+      status: {
+        equals: 'approved',
+      },
+    };
   }
 
   const url = req.headers.referer || '';
@@ -35,7 +39,11 @@ const readAccess: any = async({ req }: { req: PayloadRequest }) => {
     }
   }
   else {
-    return true
+    return {
+      status: {
+        equals: 'approved',
+      },
+    };
   }
 };
 

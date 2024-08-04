@@ -315,6 +315,8 @@ export interface Rapp {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+  status?: ('pending' | 'approved' | 'denied') | null;
+
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -58,6 +58,7 @@ const rapps = async (req: Request, res: Response) => {
   });
 
   if (filters) {
+    console.log(filters,"filters");
     Object.entries(filters).forEach(([key, values]: [string, any]) => {
       if (key === "name") {
         parsedQueryOpts[key] = {
@@ -67,6 +68,10 @@ const rapps = async (req: Request, res: Response) => {
         parsedQueryOpts["modelType"] = {
           in: values,
         };
+      } else if (key === "status") {
+        parsedQueryOpts[key] = {
+          equals: values[0],
+        };
       } else {
         parsedQueryOpts[key] = {
           in: values,
@@ -74,7 +79,6 @@ const rapps = async (req: Request, res: Response) => {
       }
     });
   }
-
   const page = cursor || 1;
 
   const {
@@ -84,7 +88,7 @@ const rapps = async (req: Request, res: Response) => {
   } = await payload.find({
     collection: "rapps",
     where: {
-      // approvedForSale: {
+      // status: {
       //   equals: "approved",
       // },
       ...parsedQueryOpts,
