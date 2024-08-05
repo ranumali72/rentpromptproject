@@ -134,6 +134,7 @@ const RentListing = ({
     router.push(`/rent/${rentproduct.id}`);
   };
 
+
   return (
     <>
       <div

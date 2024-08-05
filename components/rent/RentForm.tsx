@@ -11,51 +11,22 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { extractVariablesInBrackets } from "@/app/utils/extractVariables";
 
+import RunRapp from "./RunRapp";
+import { Icons } from "../Icons";
+import { User } from "@/server/payload-types";
+
 interface RentFormProps {
   rapp: any;
+  user: User
 }
 
-const RentForm = ({ rapp }: RentFormProps) => {
+const RentForm = ({ rapp, user }: RentFormProps) => {
   const [output, setOutput] = useState<string | undefined>();
   const [loading, setLoading] = useState<boolean>(true);
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
-  const [user, setUser] = useState<string>("");
+  // const [user, setUser] = useState<string>("");
   const [imageFile, setImageFile] = useState<File | null>(null);
 
-  //----------------- Fetching Logged in User -----------------
-  useEffect(() => {
-    const fetchLoggedInUser = async () => {
-      try {
-        const res = await fetch(`/api/users/me`);
-        const data = await res.json();
-        if (!data) {
-          setLoading(false);
-        } else {
-          setUser(data?.user?.id);
-          setSpinLoading(false);
-        }
-      } catch (error) {
-        console.error("Error fetching logged-in user", error);
-        setLoading(false);
-      }
-    };
-
-    fetchLoggedInUser();
-  }, []);
-
-  // useEffect(() => {
-  //   fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
-  //     .then((res) => res.json())
-  //     .then((data) => {
-  //       if (!data) {
-  //         setLoading(false);
-  //       } else {
-  //         // console.log(data);
-  //         setUser(data?.user?.id);
-  //         setSpinLoading(false);
-  //       }
-  //     });
-  // }, []);
 
   const handleOnSubmitImage = (e: any) => {
     e.preventDefault();
@@ -194,6 +165,40 @@ const RentForm = ({ rapp }: RentFormProps) => {
     </div>
   )); // if (loading)
 
+  const handleBuyRapps = async() => {
+    if (user) {
+      if (user?.coinBalance >= rapp.price) {
+
+          try {
+            const response = await fetch(
+              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  RappsId: rapp.id,
+                }),
+              }
+            );
+      
+            const result = await response.json();
+      
+          } catch (error) {
+            toast.error(`An error occurred while run the rapps`);
+          }
+        
+      } else {
+        toast.error("Insufficient coin balance to Run this rapps");
+      }
+    } else {
+      toast.error("Please login to Run this Rapps");
+    }
+  };
+
+
+  // if (loading)
   //   return (
   //     <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
   //       <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
@@ -281,6 +286,7 @@ const RentForm = ({ rapp }: RentFormProps) => {
         <div className="w-full text-center">
           <button
             type="submit"
+            onClick={handleBuyRapps}
             className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded w-fit mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
           >
             {spinLoading ? <div className="loader"></div> : <div>Run</div>}
