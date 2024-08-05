@@ -272,66 +272,50 @@ const AcademyPage = () => {
             </NavigationMenu>
           </div>
 
-          <hr className="border border-white" />
+          <hr className="border border-white mb-7" />
           {/* {/-------------------------------------------------table------------------------------------------------------/} */}
-          <div className="px-0 mx-auto w-full py-4 overflow-x-scroll md:overflow-hidden rounded-lg">
-            <table className="min-w-full bg-gradient-to-r  bg-indigo-900 text-white">
-              <thead>
-                <tr>
-                  <th className="py-2 px-4 border">Title</th>
-                  <th className="py-2 px-4 border">Price</th>
-                  <th className="py-2 px-2 border">Participants</th>
-                  <th className="py-2 px-4 border">Time</th>
-                  <th className="py-2 px-4 border">Level</th>
-                  <th className="py-2 px-4 border">Purchase</th>
-                  {/* <th className="py-2 px-4 border">Action</th> */}
-                </tr>
-              </thead>
-              <tbody>
-                {course.map((course: any, index: any) => (
-                  <tr key={index}>
-                    <td className="py-2 px-4 border"> {course.title} </td>
-                    <td className="py-4  px-4 border flex justify-center align-bottom gap-1">
-                      {course.cost}
-                      <img
-                        src={coinImage.src}
-                        alt=""
-                        style={{
-                          width: "20px",
-                          height: "22px",
-                          paddingTop: "3px",
-                        }}
-                        className=""
-                      />
-                      {/* <span className="text-5xl font-extrabold px-4 mt-8 flex items-center">
-               <img src={coinImage.src} alt="Coin" style={{ width: '45px', height: '50px'}} />
-        </span> */}
-                    </td>
-                    <td className="py-2 px-4 border text-center"> 32 </td>
-                    <td className="py-2 px-4 border text-center">
-                      {" "}
-                      {course.time}{" "}
-                    </td>
-                    <td className="py-2 px-4 border text-center">
-                      {" "}
-                      {course.level}
-                    </td>
-                    <td className="py-2 px-4 border text-center">
-                      <button className="cursor-pointer bg-indigo-600 hover:bg-indigo-800 px-5 py-1 rounded-md">
-                        Download
-                      </button>
-                    </td>
 
-                    {/* <td className="py-2 px-4 border">
-                  <button className="bg-indigo-500 text-white py-1 px-2 rounded-lg">
-                    Start
-                  </button>
-                </td> */}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {course.map((course: any, index: any) => (
+            <div className="px-0 mx-auto min-w-full py-4 overflow-x-scroll md:overflow-hidden rounded-lg pt-2">
+              <div
+                className="md:w-[80%] s:w-[60%] mx-auto  from-indigo-600 to-indigo-700 text-white rounded-xl  
+              hover:shadow-lg transition duration-200 shadow-input bg-gradient-to-br  border border-transparent hover:scale-[1.06]
+              "
+              >
+                <div className=" inset-0 flex flex-col justify-between p-4">
+                  <div className="flex justify-between">
+                  <div className="flex">
+                    <p className="text-2xl">{course.cost}</p>
+                    <img
+                      src={coinImage.src}
+                      alt="Coin"
+                      style={{ width: "25px", height: "32px" }}
+                    />
+                  </div>
+                  <div className="flex justify-end gap-5">
+                    <p className="text-sm mt-1">{course.time}</p>
+
+                    <p className="">{course.level}</p>
+                  </div>
+                  </div>
+                 
+                  <div className="flex items-center gap-1 "></div>
+                  <h4 className="text-3xl">{course.title}</h4>
+                 <div className="flex justify-between items-center">
+                 <h4 className="text-sm text-gray-300  overflow-hidden text-ellipsis whitespace-nowrap md:w-[80%]">
+                    {course.description}
+                  </h4>
+                  <div className=" flex justify-end gap-5 z-10">
+                    {/* <p className="text-sm">3</p> */}
+                    <button className="bg-indigo-900 mb-1 hover:bg-indigo-700 cursor-pointer px-4 rounded-lg py-1">
+                      download
+                    </button>
+                  </div>
+                 </div>
+                </div>
+              </div>
+            </div>
+          ))}
 
           <h3 className=" text-center text-xl mt-24 py-2 font-bold">
             Learn and teach generative AI affordably with courses designed to
