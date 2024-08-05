@@ -73,6 +73,12 @@ export const Models: CollectionConfig = {
       ],
       required: true,
     },
+    {
+      type: "number",
+      name: "cost",
+      label: "Computation Cost",
+      required: true,
+    },
     // model provider
     {
       type: "group",
