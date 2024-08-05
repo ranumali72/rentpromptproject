@@ -1,10 +1,8 @@
-
 import { calculateOrderFins } from "../utilities/calculateOrderFins";
 import { createRazorPayIntent } from "../lib/razorpay";
 import { createPhonePePayIntent } from "../lib/phonepe";
 import { PayloadRequest } from "payload/types";
 import { PayloadHandler } from "payload/config";
-
 
 export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
   try {
@@ -15,14 +13,10 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
     // const totalCoins = body.totalCoins;
     const pricePackageId = body.pricePackageId;
     // console.log("inside creating order")
-    
+
     // payload.logger.info(`request query :: ${paymentMethod}`);
     // payload.logger.info(`request :: ${JSON.stringify(user)} `);
-    if (
-      !user ||
-      !paymentMethod  ||
-      !pricePackageId 
-    ) {
+    if (!user || !paymentMethod || !pricePackageId) {
       return res.status(400).json({
         success: false,
         error: true,
@@ -30,7 +24,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
       });
     }
 
-    const pricePackage :any= await payload.findByID({
+    const pricePackage: any = await payload.findByID({
       collection: "prices",
       id: pricePackageId,
     });
@@ -44,22 +38,23 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
     }
 
     // calculate order financials
-    const { totalCoins, totalBasePrice, totalTax, total } = await calculateOrderFins( pricePackage);
+    const { totalCoins, totalBasePrice, totalTax, total } =
+      await calculateOrderFins(pricePackage);
 
     // create local payment draft
-    
-      // creating payment entry with init status
-      const initpayment = await payload.create({
-        collection: "paymentdetails",
-        data: {
-          paymentMethod: paymentMethod,
-          totalAmountPaid: total,
-          tax: totalTax,
-          status: "init",
-          createdBy: user.id
-        },
-      });
-      // payload.logger.info(`initpayment :: ${JSON.stringify(initpayment)}`)
+
+    // creating payment entry with init status
+    const initpayment = await payload.create({
+      collection: "paymentdetails",
+      data: {
+        paymentMethod: paymentMethod,
+        totalAmountPaid: total,
+        tax: totalTax,
+        status: "init",
+        createdBy: user.id,
+      },
+    });
+    // payload.logger.info(`initpayment :: ${JSON.stringify(initpayment)}`)
     // create a draft or init order
     const order = await payload.create({
       collection: "orders",
@@ -78,64 +73,76 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
     });
     // payload.logger.info(`draft order :: ${JSON.stringify(order)}`)
     // create payment intent
-    const currency = "INR"
+    const currency = "INR";
     switch (paymentMethod) {
-        case 'RAZORPAY':
-            const response = await createRazorPayIntent(total, currency, order.id)
-            // update order with order id from razor pay
-            // payload.logger.info(`razorpay order :: ${JSON.stringify(response)}`);
-            await payload.update({
-                collection: "orders",
-                id: order.id,
-                data: {
-                    razorPayOrderId: response.id,
-                }
-            })
-            await payload.update({
-                collection: "paymentdetails",
-                id: initpayment.id,
-                data: {
-                    providerTxId: response.id,
-                    payload: response
-                }
-            })
-            return res.status(201).json({success: true, rentpromptOderId: order.id, data: response})
-            // break
-        case 'PHONEPE':
-            const phoneperes = await createPhonePePayIntent({ total, orderId: order.id, user })
-            // update order with order id from razor pay
-            
-            // payload.logger.info(`phonepe order :: ${JSON.stringify(phoneperes)}`);
-            if (phoneperes.success) {
-                // update order and payment
-                await payload.update({
-                    collection: "paymentdetails",
-                    id: initpayment.id,
-                    data: {
-                      providerTxId: order.id,
-                        payload: phoneperes
-                    }
-                })
-                // console.log("phonepay responose:", phoneperes)
-                // return res.redirect(phoneperes?.data?.instrumentResponse?.redirectInfo?.url);
-                return res.status(201).json({success: true, data: {Url:phoneperes?.data?.instrumentResponse?.redirectInfo?.url, OrderId: order.id}})
-            } else {
-                return res.status(500).json({success: false, data: phoneperes})
-            }
-        default:
-            return res.status(500).json({
-                success: false,
-                error: true,
-                message: "Bad request. Unsupported Payment Method!",
-            });
-    }
+      case "RAZORPAY":
+        const response = await createRazorPayIntent(total, currency, order.id);
+        // update order with order id from razor pay
+        // payload.logger.info(`razorpay order :: ${JSON.stringify(response)}`);
+        await payload.update({
+          collection: "orders",
+          id: order.id,
+          data: {
+            razorPayOrderId: response.id,
+          },
+        });
+        await payload.update({
+          collection: "paymentdetails",
+          id: initpayment.id,
+          data: {
+            providerTxId: response.id,
+            payload: response,
+          },
+        });
+        return res
+          .status(201)
+          .json({ success: true, rentpromptOderId: order.id, data: response });
+      // break
+      case "PHONEPE":
+        const phoneperes = await createPhonePePayIntent({
+          total,
+          orderId: order.id,
+          user,
+        });
+        // update order with order id from razor pay
 
-    
+        // payload.logger.info(`phonepe order :: ${JSON.stringify(phoneperes)}`);
+        if (phoneperes.success) {
+          // update order and payment
+          await payload.update({
+            collection: "paymentdetails",
+            id: initpayment.id,
+            data: {
+              providerTxId: order.id,
+              payload: phoneperes,
+            },
+          });
+          // console.log("phonepay responose:", phoneperes)
+          // return res.redirect(phoneperes?.data?.instrumentResponse?.redirectInfo?.url);
+          return res.status(201).json({
+            success: true,
+            data: {
+              Url: phoneperes?.data?.instrumentResponse?.redirectInfo?.url,
+              OrderId: order.id,
+            },
+          });
+        } else {
+          return res.status(500).json({ success: false, data: phoneperes });
+        }
+      default:
+        return res.status(500).json({
+          success: false,
+          error: true,
+          message: "Bad request. Unsupported Payment Method!",
+        });
+    }
   } catch (error) {
     console.error("[BUYCOINS_ERROR]", error);
-    //TODO: Update the status of the document created in payment with status 'error'
-    return res
-      .status(500)
-      .json({ success: false, error: true, msg: `Error creating order using coins` });
+    // TODO: Update the status of the document created in payment with status 'error'
+    return res.status(500).json({
+      success: false,
+      error: true,
+      msg: `Error creating order using coins`,
+    });
   }
 };

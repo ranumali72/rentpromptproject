@@ -1,11 +1,10 @@
-import { checkRole } from '../collections/Users/checkRole'
-import { FieldAccess } from 'payload/types'
-
+import { checkRoleAdmin } from "../collections/Users/checkRole";
+import { FieldAccess } from "payload/types";
 
 export const adminsOrLoggedUser: FieldAccess = ({ req: { user } }) => {
-  if (checkRole( user)) {
-    return true
+  if (checkRoleAdmin(user)) {
+    return true;
   }
 
-  return !!user
-}
+  return !!user;
+};

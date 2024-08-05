@@ -36,7 +36,7 @@ const RentForm = ({ rapp }: RentFormProps) => {
           const formObject = Object.fromEntries(formData.entries());
           try {
             const res = await axios.post(
-              `http://localhost:3000/api/run/${rapp.id}`,
+              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
               formObject
             );
             setOutput(res.data);

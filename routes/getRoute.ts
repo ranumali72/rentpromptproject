@@ -1,3 +1,4 @@
+import { Rapp } from "@/server/payload-types";
 import { getPayloadClient } from "../server/get-payload";
 import express, { Request, Response } from "express";
 
@@ -95,8 +96,20 @@ const rapps = async (req: Request, res: Response) => {
     page,
   });
 
+  const Rapps = items.map((rapp) => {
+    return {
+      likes: rapp.likes,
+      images: rapp.images,
+      name: rapp.name,
+      modelType: rapp.modelType,
+      id: rapp.id,
+      description: rapp.description,
+      price: rapp.price,
+    };
+  });
+
   return res.json({
-    items,
+    Rapps,
     nextPage: hasNextPage ? nextPage : null,
   });
 };

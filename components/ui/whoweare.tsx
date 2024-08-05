@@ -12,7 +12,7 @@ const WhoWeAre = () => {
             <Image
               height={400}
               width={1100}
-              src="/png/Image5.png"
+              src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Image5.png"
               alt=""
               className="object-cover w-full h-full"
             />

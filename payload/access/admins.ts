@@ -1,8 +1,8 @@
-import type { AccessArgs } from 'payload/config'
+import type { AccessArgs } from "payload/config";
+import { checkRoleAdmin } from "../collections/Users/checkRole";
+import type { User } from "../../server/payload-types";
 
-import { checkRole } from '../collections/Users/checkRole'
-import type { User } from '../../server/payload-types'
+type isAdmin = (args: AccessArgs<unknown, User>) => boolean;
 
-type isAdmin = (args: AccessArgs<unknown, User>) => boolean
-
-export const admins: isAdmin = ({ req: { user } }) => user ? checkRole(user) : false
+export const admins: isAdmin = ({ req: { user } }) =>
+  user ? checkRoleAdmin(user) : false;
