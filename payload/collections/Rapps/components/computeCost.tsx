@@ -11,7 +11,7 @@ const ComputationCost: React.FC<Props> = ({ path }) => {
 
   useEffect(() => {
     func().then((data) => setValue(data.cost));
-  }, [value]);
+  }, [value, model]);
 
   const func = async () => {
     const { data } = await axios.get(`/api/models/${model.value}`);
