@@ -1,12 +1,11 @@
-import type { Access, AccessArgs } from 'payload/config'
-
-import { checkRole } from '../collections/Users/checkRole'
-import type { User } from '../../server/payload-types'
+import type { Access, AccessArgs } from "payload/config";
+import { checkRoleAdmin } from "../collections/Users/checkRole";
+import type { User } from "../../server/payload-types";
 
 export const adminsOrLoggedIn: Access = ({ req }: AccessArgs<User>) => {
-  if (checkRole(req.user)) {
-    return true
+  if (checkRoleAdmin(req.user)) {
+    return true;
   }
 
-  return !!req.user
-}
+  return !!req.user;
+};

@@ -133,7 +133,7 @@ const Page = async ({ params }: PageProps) => {
             className="w-10 h-10 rounded-full mr-2"
           />
           <span className="bg-white text-indigo-600 px-2 py-1 rounded">
-            @{rapp?.user?.id}
+            @{rapp?.creator?.user_name}
           </span>
         </div>
         <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4 no-scrollbar">

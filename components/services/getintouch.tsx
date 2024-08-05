@@ -106,8 +106,8 @@ export function GetInTouch() {
         setFormSubmitted(true);
       }
 
-      console.log("Response data:", data);
-      console.log("Form submitted", formData);
+      // console.log("Response data:", data);
+      // console.log("Form submitted", formData);
     } catch (error) {
       console.error("There was a problem with the fetch operation:", error);
     } finally {

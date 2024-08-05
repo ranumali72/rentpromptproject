@@ -1,21 +1,19 @@
-import type { Access } from 'payload/types'
-
-import { checkRole } from '../checkRole'
+import type { Access } from "payload/types";
+import { checkRoleAdmin } from "../checkRole";
 
 const adminsAndUser: Access = ({ req: { user } }) => {
   if (user) {
-    if (checkRole( user)) {
-      return true
+    if (checkRoleAdmin(user)) {
+      return true;
     }
-
     return {
       id: {
         equals: user.id,
       },
-    }
+    };
   }
 
-  return false
-}
+  return false;
+};
 
-export default adminsAndUser
+export default adminsAndUser;

@@ -29,14 +29,14 @@ const links = [
     icon: <Trophy />,
     description:
       "Join us for virtual and in-person events, hack nights, workshops and more.",
-    href: "https://discord.com/invite/NeTSFBuGrJ",
+    href: "https://discord.gg/kPkYbzMvN3",
   },
   {
     name: "Discussion",
     icon: <MessagesSquare />,
     description:
       "Engage, share insights, and connect with a vibrant community of like-minded individuals on our discussion platform.",
-    href: "https://discord.com/invite/NeTSFBuGrJ",
+    href: "https://discord.gg/kPkYbzMvN3",
   },
 ];
 

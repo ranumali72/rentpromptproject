@@ -1,30 +1,29 @@
+import { Access, PayloadRequest } from "payload/types";
+import { User } from "../../../../server/payload-types";
+import payload from "payload";
 
-
-import { Access, PayloadRequest } from 'payload/types';
-import { User } from '../../../../server/payload-types'
-import payload from 'payload';
-
-const isAdminOrHasAccess: any = async({ req }: { req: PayloadRequest }) => {
+const isAdminOrHasAccess: any = async ({ req }: { req: PayloadRequest }) => {
   const user = req.user as User | undefined;
   if (!user) {
     // If user is not logged in, only show approved bounties
     return {
       status: {
-        equals: 'approved',
+        equals: "approved",
       },
     };
   }
 
-  const url = req.headers.referer || '';
-  const isAdmin = user?.role?.includes('admin');
-  const isDashboard = url.includes('/sell/collections/blogs');
+  const url = req.headers.referer || "";
+  const isAdmin = user?.role?.includes("admin");
+  const isDashboard = url.includes("/sell/collections/blogs");
 
   // Means user is in dashboard
-  if(isDashboard){
-    if (isAdmin) {return true}
-    else {
+  if (isDashboard) {
+    if (isAdmin) {
+      return true;
+    } else {
       const userBlogs = await payload.find({
-        collection: 'blogs',
+        collection: "blogs",
         where: {
           user: {
             equals: user.id,
@@ -39,11 +38,10 @@ const isAdminOrHasAccess: any = async({ req }: { req: PayloadRequest }) => {
         },
       };
     }
-  }
-  else {
+  } else {
     return {
       status: {
-        equals: 'approved',
+        equals: "approved",
       },
     };
   }

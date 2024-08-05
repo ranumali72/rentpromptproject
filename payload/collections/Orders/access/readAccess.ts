@@ -1,6 +1,6 @@
-import { Access, PayloadRequest } from 'payload/types';
-import { User } from '../../../../server/payload-types';
-import payload from 'payload';
+import { Access, PayloadRequest } from "payload/types";
+import { User } from "../../../../server/payload-types";
+import payload from "payload";
 
 const readAccess: Access = async ({ req }: { req: PayloadRequest }) => {
   const user = req.user as User | undefined;
@@ -9,9 +9,9 @@ const readAccess: Access = async ({ req }: { req: PayloadRequest }) => {
     return false;
   }
 
-  const url = req.headers.referer || '';
-  const isAdmin = user?.role?.includes('admin');
-  const isDashboard = url.includes('/sell/collections/orders');
+  const url = req.headers.referer || "";
+  const isAdmin = user?.role?.includes("admin");
+  const isDashboard = url.includes("/sell/collections/orders");
 
   // Means user is in dashboard
   if (isDashboard) {
@@ -20,9 +20,9 @@ const readAccess: Access = async ({ req }: { req: PayloadRequest }) => {
     } else {
       // Fetch only the user's paymentdetails
       const userOrderDetails = await payload.find({
-        collection: 'orders',
+        collection: "orders",
         where: {
-            user: {
+          user: {
             equals: user.id,
           },
         },
@@ -35,8 +35,6 @@ const readAccess: Access = async ({ req }: { req: PayloadRequest }) => {
           in: userOrderDetails.docs.map((order: any) => order.id),
         },
       };
-
-      
     }
   } else {
     // For non-dashboard logic, return true

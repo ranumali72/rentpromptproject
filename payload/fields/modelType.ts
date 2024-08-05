@@ -5,7 +5,7 @@ export const modelType: Field = {
   type: "select",
   label: "Rent Application type",
   admin: {
-    description: "Select the type of application type you want to rent",
+    description: "Select the type of application you want to rent",
   },
   defaultValue: "text",
   options: [

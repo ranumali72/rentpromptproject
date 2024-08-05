@@ -23,13 +23,6 @@ export const Models: CollectionConfig = {
     },
     hidden: ({ user }) => user.role !== "admin",
   },
-  access: {
-    create: () => true,
-    read: () => true,
-    update: () => true,
-    delete: () => true,
-  },
-
   fields: [
     // model name
     {

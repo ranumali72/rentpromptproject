@@ -1,11 +1,17 @@
 "use client";
 import Link from "next/link";
-import userImage from "@/media/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
-import creatorImage1 from "@/media/9c45a21219389871.6230b1b939ae4.jpg";
-import creatorImage2 from "@/media/1677372678536_w_1000x1000.webp";
-import creatorImage3 from "@/media/1701021878894k_w_800x800.webp";
-import creatorImage4 from "@/media/1679767480761_w_1000x1000-400x300.webp";
-import creatorImage5 from "@/media/1701021840923q_w_800x800.webp";
+//import userImage from "@/media/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+// import creatorImage1 from "@/media/9c45a21219389871.6230b1b939ae4.jpg";
+// import creatorImage2 from "@/media/1677372678536_w_1000x1000.webp";
+// import creatorImage3 from "@/media/1701021878894k_w_800x800.webp";
+// import creatorImage4 from "@/media/1679767480761_w_1000x1000-400x300.webp";
+// import creatorImage5 from "@/media/1701021840923q_w_800x800.webp";
+import userImage from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg"
+import creatorImage1 from "@/public/img/9c45a21219389871.6230b1b939ae4.jpg";
+import creatorImage2 from "@/public/img/1677372678536_w_1000x1000.webp";
+import creatorImage3 from "@/public/img/1701021878894k_w_800x800.webp";
+import creatorImage4 from "@/public/img/1679767480761_w_1000x1000-400x300.webp";
+import creatorImage5 from "@/public/img/1701021840923q_w_800x800.webp";
 import { AnimatedTooltip } from "./ui/animated-tooltip";
 import { useEffect, useState } from "react";
 import { toast } from 'sonner'

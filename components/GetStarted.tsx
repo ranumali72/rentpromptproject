@@ -15,7 +15,7 @@ const GetStarted = () => {
           //   setLoading(false);
         } else {
           setUser(data?.user);
-          console.log("USER DATA;", data.user);
+          // console.log("USER DATA;", data.user);
           //   setLoading(false);
         }
       });
