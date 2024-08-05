@@ -12,7 +12,7 @@ const cardsData = [
   },
   {
     icon: <PenLine size={45} />,
-    number: "1000",
+    number: "1000+",
     description: "Posts",
   },
   {

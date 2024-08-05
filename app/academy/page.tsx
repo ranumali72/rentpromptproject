@@ -276,7 +276,7 @@ const AcademyPage = () => {
           {/* {/-------------------------------------------------table------------------------------------------------------/} */}
 
           {course.map((course: any, index: any) => (
-            <div className="px-0 mx-auto min-w-full py-4 overflow-x-scroll md:overflow-hidden rounded-lg pt-2">
+            <div className="px-0 mx-auto min-w-full py-4 overflow-x-scroll md:overflow-hidden rounded-lg pt-2" key={index}>
               <div
                 className="md:w-[80%] s:w-[60%] mx-auto  from-indigo-600 to-indigo-700 text-white rounded-xl  
               hover:shadow-lg transition duration-200 shadow-input bg-gradient-to-br  border border-transparent hover:scale-[1.06]

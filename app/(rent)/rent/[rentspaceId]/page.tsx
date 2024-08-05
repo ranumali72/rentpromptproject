@@ -8,6 +8,8 @@ import Price from "@/components/Price";
 import coinImage from "../../../../public/img/coin-png.png";
 import Loader from "@/components/Loader";
 import { Metadata } from "next";
+import { cookies } from "next/headers"
+import { getServerSideUser } from "../../../../lib/payload-utils";
 // import { Metadata } from "next";
 interface PageProps {
   params: {
@@ -52,7 +54,8 @@ export async function generateMetadata({
 const Page = async ({ params }: PageProps) => {
   const { rentspaceId } = params;
 
- 
+  const nextCookies = cookies()
+  const { user } = await getServerSideUser(nextCookies)
 
   const payload = await getPayloadClient();
 
@@ -68,6 +71,8 @@ const Page = async ({ params }: PageProps) => {
   });
 
   const [rapp]: any = rapps;
+
+  // console.log("rapps:",rapp )
 
   if (!rapp) return notFound();
 
@@ -108,7 +113,7 @@ const Page = async ({ params }: PageProps) => {
             </div>
           </div>
           <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded px-1 text-lg font-bold">
-            <Price price={rapp.price} />
+            <Price price={rapp.totalCost} />
             &nbsp;
             {/* <img
               src={coinImage.src}
@@ -152,7 +157,7 @@ const Page = async ({ params }: PageProps) => {
       </div>
       <div>
         <div className="bg-indigo-600 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg w-full md:w-96 lg:w-[500px] md:max-w-md lg:max-w-none mx-auto">
-          <RentForm rapp={rapp} />
+          <RentForm rapp={rapp} user={user}/>
           <div className="flex justify-center items-center"></div>
         </div>
       </div>

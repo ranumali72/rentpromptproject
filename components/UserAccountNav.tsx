@@ -13,9 +13,9 @@ import {
 import Link from "next/link";
 import { useAuth } from "@/app/hooks/use-auth";
 
-const UserAccountNav = ({ user }: { user: User }) => {
+const UserAccountNav = ({ user }: { user: any }) => {
 
-  // const profileImage = user?.profileImage?.url ??  `https://api.dicebear.com/9.x/initials/svg?seed=${user.email}`
+  const profileImage = user?.profileImage?.url ??  `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`
   const { signOut } = useAuth();
   return (
     <DropdownMenu>
@@ -23,8 +23,8 @@ const UserAccountNav = ({ user }: { user: User }) => {
         <Avatar className="cursor-hand shadow-md shadow-[#1e1b4b] shadow-blue-500/50">
           <AvatarImage
             className="rounded-full hover:ring-1 hover:ring-offset-2 hover:ring-offset-blue-300"
-            // src={profileImage}
-            src="https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain"
+            src={profileImage}
+            // src="https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain"
           />
           <AvatarFallback>{user.email.slice(0, 2)}</AvatarFallback>
         </Avatar>

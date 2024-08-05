@@ -18,6 +18,7 @@ export interface Config {
     blogs: Blog;
     rapps: Rapp;
     purchases: Purchase;
+    rappsPurchase: RappsPurchase;
     prices: Price;
     paymentdetails: Paymentdetail;
     contactInfo: ContactInfo;
@@ -39,6 +40,7 @@ export interface User {
   products?: (string | Product)[] | null;
   product_files?: (string | ProductFile)[] | null;
   purchases?: (string | Purchase)[] | null;
+  rappsPurchases?: (string | RappsPurchase)[] | null;
   bounties?: (string | Bounty)[] | null;
   rapps?: (string | Rapp)[] | null;
   profileImage?: string | Media | null;
@@ -191,6 +193,14 @@ export interface Purchase {
   purchaseType: 'bounty' | 'assets';
   product?: (string | null) | Product;
   bounty?: (string | null) | Bounty;
+  user: string | User;
+  updatedAt: string;
+  createdAt: string;
+}
+
+export interface RappsPurchase {
+  id: string;
+  rapps: (string | null) | Rapp;
   user: string | User;
   updatedAt: string;
   createdAt: string;

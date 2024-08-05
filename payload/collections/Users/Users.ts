@@ -135,8 +135,18 @@ export const Users: CollectionConfig = {
       hasMany: true,
     },
     {
-      name: "bounties",
-      label: "Bounties",
+      name: "rappsPurchases",
+      label: "Rapps Purchases",
+      type: "relationship",
+      relationTo: "rappsPurchase",
+      admin: {
+        condition: () => false,
+      },
+      hasMany: true,
+    },
+    {
+      name: 'bounties',
+      label: 'Bounties',
       admin: {
         condition: () => false,
       },

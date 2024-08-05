@@ -4,7 +4,7 @@ const page = () => {
   return (
     <>
       <Loader />
-      <div className="px-4 py-8">
+      <div className="px-4 py-8 md:mt-10">
         <div className="max-w-4xl mx-auto py-6">
           <h1 className="text-4xl font-bold mb-4">Data Privacy Policy</h1>
           <p className="mb-4 pl-4">
