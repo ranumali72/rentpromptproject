@@ -1,5 +1,5 @@
 "use client";
-import { Bounty } from "@/server/payload-types";
+import { Bounty, User } from "@/server/payload-types";
 import React, { useEffect, useState } from "react";
 import { toast } from 'sonner'
 import {
@@ -32,38 +32,7 @@ interface PageProps {
   bountyStatus: string;
 }
 
-type User = {
-  id: string;
-  user: User | null;
-  bounties: string[];
-  coinBalance: number;
-};
-
-const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
-
-  //------------------------------------------getting logged in user-----------------------------------------
-  const [loading, setLoading] = useState<boolean>(true);
-  const [user, setUser] = useState<User | null>(null);
-  const [userId, setUserId ] = useState("");
-  const [myBounties, setMyBounties] = useState<Bounty[]>([]);
-  
-  useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`) 
-    .then((res) => res.json())
-    .then((data) => 
-      {
-        if (!data) 
-          { setLoading(false); } 
-         else 
-          {
-          //  console.log(data)
-           setUser(data?.user)
-          //  console.log("USER DATA;", data.user)
-           setUserId(data?.user?.id);
-           setMyBounties(data?.user?.bounties || []);
-          }
-      });
-    }, []);
+const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, user }) => {
 
   //--------------------------------------------------deleting bounty--------------------------------------------------------- 
   const deleteBounty = async (bounty:Bounty) => {
@@ -120,6 +89,10 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
   const message = async(e:any) => {
     const currentDate = new Date();
     const bountyDate = new Date(bounty.completionDate);
+
+    const completionDateTime = new Date(bountyDate).setHours(0, 0, 0, 0);
+    const currentDateTime = currentDate.setHours(0, 0, 0, 0);
+    
     if (!user || !user.id) 
       {
       toast.error("Please login to apply in bounty.");
@@ -131,6 +104,11 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
       setDialogOpen(false); 
       return;
     }
+    if (completionDateTime >= currentDateTime)
+      {
+        setDialogOpen(true); 
+        return;
+      }
     if (currentDate > bountyDate)
     {
       toast.error("Bounty has expired")
@@ -158,13 +136,21 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty }) => {
       linkedin,
       approach,
     };
-    console.log("bounty id",bounty.id);
+    // console.log("bounty id",bounty.id);
     try {
+      const { data: existingBounty } = await axios.get(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`
+      );
+  
+      // If applicants already exist, copy them; otherwise, create a new array
+      const newUpdatedApplicants = existingBounty.applicants
+        ? [...existingBounty.applicants, updatedApplicant]
+        : [updatedApplicant];
+  
+      // Update the bounty with the new list of applicants
       await axios.patch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`,
-        {
-          applicants:  updatedApplicant, 
-        }
+        { applicants: newUpdatedApplicants }
       );
       toast.message('Applied successfully!');
       setIsApplied(true);

@@ -4,7 +4,7 @@ import { LayoutGrid } from "../ui/layoutgrid";
 
 export function LayoutGridDemo() {
   return (
-    <div className="h-screen hidden lg:block max-h-96 mt-5 w-2/3">
+    <div className="h-screen hidden lg:block max-h-96 mt-5 w-1/2">
       <LayoutGrid cards={cards} />
     </div>
   );
@@ -64,27 +64,27 @@ const cards = [
     content: <SkeletonOne />,
     className: "md:col-span-2",
     thumbnail:
-    "/img/layout1.jpg",
+    "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/75156637-e092-46e0-9f58-618458da325b.jpeg",
   },
   {
     id: 2,
     content: <SkeletonTwo />,
     className: "col-span-1",
     thumbnail:
-    "/img/layout2.jpg",
+    "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/AD_00008-ezgif.com-video-to-webp-converter.webp",
   },
   {
     id: 3,
     content: <SkeletonThree />,
     className: "col-span-1",
     thumbnail:
-    "/img/layout3.jpg",
+    "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/AD_00005-ezgif.com-gif-to-webp-converter.webp",
   },
   {
     id: 4,
     content: <SkeletonFour />,
     className: "md:col-span-2",
     thumbnail:
-    "/img/layout4.jpg",
+    "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/4be56469-a73c-4fe6-a9a0-549fb8d06862.jpeg",
   },
 ];

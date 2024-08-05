@@ -8,13 +8,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import Image from "next/image";
-import userIcon from "@/media/6c4457344663501.647c92db82cef-1.jpg";
+//import userIcon from "@/media/6c4457344663501.647c92db82cef-1.jpg";
+import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg"
+
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import coinImage from '../../../../public/img/coin-png.png';
 import { Product, User } from "@/server/payload-types";
 import { cookies } from "next/headers"
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Loader from "@/components/Loader";
+import Container from "@/components/ui/container";
+import { Metadata } from "next";
 
 interface PageProps {
   params: {
@@ -26,6 +30,42 @@ const BREADCRUMBS = [
   { id: 1, name: "Home", href: "/" },
   { id: 2, name: "Products", href: "/products" },
 ];
+
+export async function generateMetadata({
+  params: { productId },
+}: PageProps): Promise<Metadata> {
+  const payload = await getPayloadClient();
+  const { docs: products } = await payload.find({
+    collection: "products",
+    limit: 1,
+    where: {
+      id: {
+        equals: productId,
+      },
+      approvedForSale: {
+        equals: "approved",
+      },
+    },
+  });
+
+  const [product]: any = products;
+
+  const validUrls = product.images[0].image?.url
+  // .map(({ image }: any) => (typeof image === "string" ? image : image.url))
+
+  return {
+    title: product?.name,
+    openGraph: {
+      images: [
+        {
+          url: validUrls,
+        },
+      ],
+    },
+  };
+}
+
+
 
 const Page = async ({ params}: PageProps) => {
   const { productId } = params;
@@ -70,8 +110,9 @@ const Page = async ({ params}: PageProps) => {
   return (
     <>
     <Loader />
-    <MaxWidthWrapper>
-      <div className="bg-background pt-4 mb-24">
+    <Container>
+      <div className="px-4">
+      <div className="bg-background pt-4 md:mt-10 mb-24">
         <ol className="flex items-center space-x-2 px-4">
           {BREADCRUMBS.map((breadcrumb, i) => (
             <li key={breadcrumb.href}>
@@ -97,7 +138,7 @@ const Page = async ({ params}: PageProps) => {
           ))}
         </ol>
 
-        <div className="lg:p-14 p-4 md:flex  gap-3 lg:gap-7 lg:mx-20 shadow-input rounded-xl mt-8 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
+        <div className="lg:p-14 p-4 md:flex  gap-3 lg:gap-7 lg:mx-20 shadow-input rounded-xl mt-8 md:mt-4 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
           <div className="w-full md:w-[60%] mx-auto">
             {/* Product images */}
             <div className="rounded-lg overflow-hidden">
@@ -223,7 +264,8 @@ const Page = async ({ params}: PageProps) => {
         subtitle={`Browse similar products just like '${product.name}'`}
         user={user}
       />
-    </MaxWidthWrapper>
+      </div>
+    </Container>
     </>
   );
 };

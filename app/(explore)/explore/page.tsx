@@ -35,6 +35,8 @@ const RentPlace: React.FC = () => {
   const [displayProducts, setDisplayProducts] = useState(false); // Default to Rapps
   const [filterCriteria, setFilterCriteria] = useState<{ [key: string]: string[] }>({});
   const [user, setUser] = useState();
+  const [callCount, setCallCount] = useState(0);
+
 
   const handleClearFilters = () => {
     setFilters(initialFilters);
@@ -42,17 +44,25 @@ const RentPlace: React.FC = () => {
   };
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (!data) {
-          throw new Error("Invalid User Data");
-        } else {
-          // console.log(data)
-          setUser(data?.user);
-        }
-      })
-    })
+    if (callCount >= 3) return; // Prevent further API calls after 3 attempts
+
+    const fetchUserData = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
+        const data = await response.json();
+
+        if (!data) throw new Error("Invalid User Data");
+
+        setUser(data.user);
+        setCallCount(prevCount => prevCount + 1); // Increment call count on successful call
+      } catch (error) {
+        console.error(error);
+        setCallCount(prevCount => prevCount + 1); // Increment call count on error
+      }
+    };
+
+    fetchUserData();
+  }, [callCount]);
 
   const handleOptionChange = (sectionTitle: string, optionValue: string, checked: boolean) => {
     const updatedFilters = filters.map((section) => {
@@ -100,7 +110,7 @@ const RentPlace: React.FC = () => {
   return (
     <Container>
       <Loader />
-        <div className="w-11/12 mx-auto py-4 md:py-20 md:pt-28 rounded-md overflow-hidden flex flex-col items-center justify-center">
+        <div className="w-11/12 mx-auto md:mt-10 py-4 md:py-20 md:pt-28 rounded-md overflow-hidden flex flex-col items-center justify-center">
           <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
           <h2 className="text-white text-3xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
             Explore AI-Generated Digital Assets, Prompts, and Applications (Rapps) Marketplace
@@ -155,3 +165,5 @@ const RentPlace: React.FC = () => {
 };
 
 export default RentPlace;
+
+

@@ -1,7 +1,7 @@
 "use client"
 import React, { useEffect, useState } from "react";
 import { BackgroundBeams } from "@/components/ui/background-beams";
-import { Plus, ChevronDown } from "lucide-react";
+import { Plus, ChevronDown, ChevronUp } from "lucide-react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { SpaceModal } from "@/components/SpaceModal";
 import {
@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import Link from "next/link";
 import Image from "next/image"
 import {Icons} from "@/components/Icons"
+import Container from "@/components/ui/container";
 
 interface Bounty {
   id: string
@@ -72,6 +73,8 @@ const Page = () => {
   const [bountiesToShow, setBountiesToShow] = useState(6); 
   const [currentBounty, setCurrentBounty] = useState<Bounty | null>(null);
 
+  const [isSelectOpen, setIsSelectOpen] = useState('');
+
   const handleShowMore = () => {
     setBountiesToShow(prev => prev + 6);
   };
@@ -79,32 +82,91 @@ const Page = () => {
   const { register, handleSubmit, setValue, reset, formState, watch} = useForm<FormData>();
   const today = new Date().toISOString().split('T')[0];
 
-  useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`)
-        .then((res) => res.json())
-        .then((getdata) => {
-            if (!getdata || !getdata.docs) {
-                console.error("No data or docs found");
-                setLoading(false);
-            } else {
-                // console.log("bounties", getdata)
-                const approvedCards = getdata.docs.filter((card: any) => {
-                    if (!card.status) {
-                        console.warn("Card without status found", card);
-                        return false;
-                    }
-                    return card.status === "approved";
-                });
-                // console.log("approved cards:", approvedCards);
-                setData(approvedCards);
-                setLoading(false);
-            }
-        })
-        .catch((error) => {
-            console.error("Error fetching data:", error);
-            setLoading(false);
+  //old code 
+//   useEffect(() => {
+//     fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`)
+//         .then((res) => res.json())
+//         .then((getdata) => {
+//             if (!getdata || !getdata.docs) {
+//                 console.error("No data or docs found");
+//                 setLoading(false);
+//             } else {
+//                 // console.log("bounties", getdata)
+//                 const approvedCards = getdata.docs.filter((card: any) => {
+//                     if (!card.status) 
+//                     {
+//                         console.warn("Card without status found", card);
+//                         return false;
+//                     }
+//                     return card.status === "approved";
+//                 });
+//                 // console.log("approved cards:", approvedCards);
+//                 setData(approvedCards);
+//                 setLoading(false);
+//             }
+//         })
+//         .catch((error) => {
+//             console.error("Error fetching data:", error);
+//             setLoading(false);
+//         });
+// }, []);
+
+useEffect(() => {
+  fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`)
+    .then((res) => res.json())
+    .then((getdata) => {
+      if (!getdata || !getdata.docs) {
+        console.error("No data or docs found");
+        setLoading(false);
+      } else {
+        const approvedCards = getdata.docs.filter((card) => {
+          if (!card.status) {
+            console.warn("Card without status found", card);
+            return false;
+          }
+          return card.status === "approved";
         });
+
+        // Sort the approved cards
+        const sortedApprovedCards = sortBounties(approvedCards);
+
+        setData(sortedApprovedCards);
+        setLoading(false);
+      }
+    })
+    .catch((error) => {
+      console.error("Error fetching data:", error);
+      setLoading(false);
+    });
 }, []);
+
+  // Function to determine if a bounty is expired or open
+  const isExpired = (completionDate) => {
+    const currentDate = new Date();
+    const completionDateTime = new Date(completionDate).setHours(0, 0, 0, 0);
+    const currentDateTime = currentDate.setHours(0, 0, 0, 0);
+    return completionDateTime < currentDateTime;
+  };
+
+  // Function to determine if a bounty is open
+  const isOpen = (completionDate) => {
+    const currentDate = new Date();
+    const completionDateTime = new Date(completionDate).setHours(0, 0, 0, 0);
+    const currentDateTime = currentDate.setHours(0, 0, 0, 0);
+    return completionDateTime >= currentDateTime;
+  };
+
+  // Function to sort the bounties
+    const sortBounties = (bounties) => {
+      return bounties.sort((a, b) => {
+        const aOpen = isOpen(a.completionDate);
+        const bOpen = isOpen(b.completionDate);
+  
+        if (aOpen && !bOpen) return -1;
+        if (!aOpen && bOpen) return 1;
+        return 0;
+      });
+    };
 
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
@@ -118,7 +180,7 @@ const Page = () => {
         } else {
           // console.log(data)
           setUser(data?.user)
-          console.log("USER DATA;", data.user)
+          // console.log("USER DATA;", data.user)
           setUserId(data?.user?.id);
 
           setMyBounties(data?.user?.bounties || []);
@@ -192,7 +254,7 @@ const Page = () => {
     setBountyStatus(value)
     if (value === 'myBounty') {
       setFilteredBounties(myBounties);
-      console.log("my bounties:", myBounties)
+      // console.log("my bounties:", myBounties)
     } else {
       setFilteredBounties(data)
     }
@@ -264,7 +326,7 @@ const Page = () => {
   };
 
   return (
-    <div>
+    <Container>
 
       {/* ---------------------- Hero Section ---------------------------- */}
 
@@ -296,7 +358,7 @@ const Page = () => {
 
           <a
             className=" py-2 md:py-3 px-4 md:px-6 text-sm lg:text-xl font-extrabold text-primary-muted bg-white text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none hover:cursor-pointer"
-            href="https://discordapp.com/channels/1179720072370065428/1179724278736896050"
+            href="https://discord.gg/kPkYbzMvN3"
           >
             Join Discord →
           </a>
@@ -470,9 +532,9 @@ const Page = () => {
                 <Select
                   onValueChange={(value) => setSelectedCategory(value)}
                 >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Sort By Categories" />
-                  </SelectTrigger>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Sort By Categories" />  
+                </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All</SelectItem>
                     <SelectItem value="Web">Web</SelectItem>
@@ -570,7 +632,7 @@ const Page = () => {
                 </p>
               </div>  
               </div>     
-      </div>
+    </Container>
   );
 };
 

@@ -5,8 +5,9 @@ import { notFound } from "next/navigation";
 import RentForm from "../../../../components/rent/RentForm";
 import Container from "@/components/ui/container";
 import Price from "@/components/Price";
-import coinImage from '../../../../public/img/coin-png.png'
+import coinImage from "../../../../public/img/coin-png.png";
 import Loader from "@/components/Loader";
+import { Metadata } from "next";
 // import { Metadata } from "next";
 interface PageProps {
   params: {
@@ -18,18 +19,40 @@ const BREADCRUMBS = [
   { id: 2, name: "Rent", href: "/rent" },
 ];
 
+export async function generateMetadata({
+  params: { rentspaceId },
+}: PageProps): Promise<Metadata> {
+  const payload = await getPayloadClient();
+  const { docs: rapps } = await payload.find({
+    collection: "rapps",
+    limit: 1,
+    depth: 3,
+    where: {
+      id: {
+        equals: rentspaceId,
+      },
+    },
+  });
+  const [rapp]: any = rapps;
+  const validUrls = rapp.images
+  .map(({ image }: any) => (typeof image === "string" ? image : image.url))
 
-// export const metadata: Metadata = {
-//   title: {
-//     absolute: "Discover Top Featured and Newest Rental Apps at RentPrompts",
-//   },
-//   description:
-//     "Discover the best rental apps at RentPrompts, including top featured and newest listings. Whether you're looking for the latest or the most popular rentals, we have it all.",
-// };
-
+  return {
+    title: rapp.name,
+    openGraph: {
+      images: [
+        {
+          url: validUrls,
+        },
+      ],
+    },
+  };
+}
 
 const Page = async ({ params }: PageProps) => {
   const { rentspaceId } = params;
+
+ 
 
   const payload = await getPayloadClient();
 
@@ -58,34 +81,35 @@ const Page = async ({ params }: PageProps) => {
   const modelName =
     typeof rapp.model !== "string" ? rapp.model?.name : "Unknown ID";
 
-    const likes = (rapp.likes as string[]).length;
+  const likes = (rapp.likes as string[]).length;
 
   return (
     <Container>
       <Loader />
-      <div className="flex flex-col md:flex-row justify-center md:gap-5 lg:gap-10 text-white py-6 px-4 md:mx-8">
-      <div className="w-full md:w-1/2 bg-indigo-800 h-fit md:border-2 border-indigo-600 text-white md:px-6 md:py-4 pt-4 md:mx-0 rounded-lg shadow-lg">
-        <div className="flex flex-col mb-4 w-full">
-          <Image
-            width="500"
-            height="500"
-            src={validUrls[0]}
-            alt="App Icon"
-            className="h-60 lg:h-96 object-cover rounded mr-3 mb-3 w-full"
-          />
-          <div>
-            <div className="flex justify-between items-center">
-            <h1 className="text-3xl font-bold">{rapp.name}</h1>
-            <div className="flex items-center gap-2 rounded-xl bg-white/30 px-2 py-1 w-fit">
-                    <Heart className="fill-red-600 h-6 w-6" />
-                    <p className="text-base md:text-xl font-bold">{likes}</p>
-                  </div>
+      <div className="flex flex-col md:flex-row justify-center md:gap-5 lg:gap-10 text-white py-6 px-4 md:mx-8 md:mt-16">
+        <div className="w-full md:w-1/2 bg-indigo-800 h-fit md:border-2 border-indigo-600 text-white md:px-6 md:py-4 pt-4 md:mx-0 rounded-lg shadow-lg">
+          <div className="flex flex-col mb-4 w-full">
+            <Image
+              width="500"
+              height="500"
+              src={validUrls[0]}
+              alt="App Icon"
+              className="h-60 lg:h-96 object-cover rounded mr-3 mb-3 w-full"
+            />
+            <div>
+              <div className="flex justify-between items-center">
+                <h1 className="text-3xl font-bold">{rapp.name}</h1>
+                <div className="flex items-center gap-2 rounded-xl bg-white/30 px-2 py-1 w-fit">
+                  <Heart className="fill-red-600 h-6 w-6" />
+                  <p className="text-base md:text-xl font-bold">{likes}</p>
+                </div>
+              </div>
+              <p className="text-zinc-400 mb-4">{rapp.description}</p>
             </div>
-            <p className="text-zinc-400 mb-4">{rapp.description}</p>
           </div>
-        </div>
-        <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded px-1 text-lg font-bold">
-            <Price price={rapp.price} />&nbsp;
+          <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded px-1 text-lg font-bold">
+            <Price price={rapp.price} />
+            &nbsp;
             {/* <img
               src={coinImage.src}
               alt="Coin"
@@ -109,7 +133,7 @@ const Page = async ({ params }: PageProps) => {
             className="w-10 h-10 rounded-full mr-2"
           />
           <span className="bg-white text-indigo-600 px-2 py-1 rounded">
-            @{rapp?.user?.id}
+            @{rapp?.creator?.user_name}
           </span>
         </div>
         <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4 no-scrollbar">

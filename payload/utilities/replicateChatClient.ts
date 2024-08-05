@@ -1,4 +1,4 @@
-import Replicate from "replicate";	
+import Replicate from "replicate";
 
 interface args {
   userPrompt: string;
@@ -19,7 +19,7 @@ interface args {
 }
 
 export default async function name(arg: args) {
-  console.log("replicatechat", arg);
+  // console.log("replicatechat", arg);
   const { userPrompt, systemPrompt, settings } = arg;
 
   const replicate = new Replicate({ auth: settings.apiKey });
@@ -37,9 +37,14 @@ export default async function name(arg: args) {
     presense_penalty: settings.presense_penalty,
   };
 
-  const output = await replicate.run(settings.model, {
-    input: input,
-  });
+  try {
+    const output = await replicate.run(settings.model, {
+      input: input,
+    });
 
-  return output;
+    return output;
+  } catch (e) {
+    console.log(e);
+    return e.message;
+  }
 }

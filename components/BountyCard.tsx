@@ -1,11 +1,17 @@
 "use client";
 import Link from "next/link";
-import userImage from "@/media/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
-import creatorImage1 from "@/media/9c45a21219389871.6230b1b939ae4.jpg";
-import creatorImage2 from "@/media/1677372678536_w_1000x1000.webp";
-import creatorImage3 from "@/media/1701021878894k_w_800x800.webp";
-import creatorImage4 from "@/media/1679767480761_w_1000x1000-400x300.webp";
-import creatorImage5 from "@/media/1701021840923q_w_800x800.webp";
+//import userImage from "@/media/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+// import creatorImage1 from "@/media/9c45a21219389871.6230b1b939ae4.jpg";
+// import creatorImage2 from "@/media/1677372678536_w_1000x1000.webp";
+// import creatorImage3 from "@/media/1701021878894k_w_800x800.webp";
+// import creatorImage4 from "@/media/1679767480761_w_1000x1000-400x300.webp";
+// import creatorImage5 from "@/media/1701021840923q_w_800x800.webp";
+import userImage from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg"
+import creatorImage1 from "@/public/img/9c45a21219389871.6230b1b939ae4.jpg";
+import creatorImage2 from "@/public/img/1677372678536_w_1000x1000.webp";
+import creatorImage3 from "@/public/img/1701021878894k_w_800x800.webp";
+import creatorImage4 from "@/public/img/1679767480761_w_1000x1000-400x300.webp";
+import creatorImage5 from "@/public/img/1701021840923q_w_800x800.webp";
 import { AnimatedTooltip } from "./ui/animated-tooltip";
 import { useEffect, useState } from "react";
 import { toast } from 'sonner'
@@ -13,45 +19,6 @@ import { Pencil } from 'lucide-react';
 import { Trash2 } from 'lucide-react';
 import coinImage from '../public/img/coin-png.png';
 import { Bounty } from "@/server/payload-types";
-
-// const people = [
-//   {
-//     id: 1,
-//     name: "John Doe",
-//     designation: "Software Engineer",
-//     image: creatorImage5,
-//   },
-//   {
-//     id: 2,
-//     name: "Robert Johnson",
-//     designation: "Product Manager",
-//     image: creatorImage1,
-//   },
-//   {
-//     id: 3,
-//     name: "Jane Smith",
-//     designation: "Data Scientist",
-//     image: creatorImage2,
-//   },
-//   {
-//     id: 4,
-//     name: "Emily Davis",
-//     designation: "UX Designer",
-//     image: creatorImage3,
-//   },
-//   {
-//     id: 5,
-//     name: "Tyler Durden",
-//     designation: "Soap Developer",
-//     image: creatorImage4,
-//   },
-//   {
-//     id: 6,
-//     name: "Dora",
-//     designation: "The Explorer",
-//     image: userImage,
-//   },
-// ];
 
 interface BountyCardProps {
   bounty: any;
@@ -75,45 +42,62 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
     }
   },[])
   
-  const registerUser = async(event:any) => {
-    event.preventDefault();
+  // const registerUser = async(event:any) => {
+  //   event.preventDefault();
 
-    if (!user || !user.id) {
-      toast.error("Please login to apply in bounty.");
-      return;
-    }
+  //   if (!user || !user.id) {
+  //     toast.error("Please login to apply in bounty.");
+  //     return;
+  //   }
 
-    if (bounty.applicants.some((applicant: any) => applicant.userId === user.id)) {
-      toast.error("Already Applied")
-      return;
-    }
+  //   if (bounty.applicants.some((applicant: any) => applicant.userId === user.id)) {
+  //     toast.error("Already Applied")
+  //     return;
+  //   }
 
-    try {
-      const payload = {
-        completionDate: bounty.completionDate || null,
-        bountyType: bounty.bountyType,
-        tags: bounty.tags,
-        applicants: [...bounty.applicants, { userId: user.id }],
-      };
+  //   try {
+  //     const payload = {
+  //       completionDate: bounty.completionDate || null,
+  //       bountyType: bounty.bountyType,
+  //       tags: bounty.tags,
+  //       applicants: [...bounty.applicants, { userId: user.id }],
+  //     };
 
-      const req = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`, {
-        method: "PATCH",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-      if (req.ok) {
-        setIsApplied(true);
-        window.location.reload(); 
-      } else {
-        console.error(await req.json());
-      }
-    } catch (err) {
-      console.log(err);
-    }
-  }
+  //     const req = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`, {
+  //       method: "PATCH",
+  //       credentials: "include",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       body: JSON.stringify(payload),
+  //     });
+  //     if (req.ok) {
+  //       setIsApplied(true);
+  //       window.location.reload(); 
+  //     } else {
+  //       console.error(await req.json());
+  //     }
+  //   } catch (err) {
+  //     console.log(err);
+  //   }
+  // }
+
+    //opn/close bounty code
+   
+    const createdAtDate = new Date(bounty.createdAt as string);
+    const currentDate = new Date();
+  
+    const calculateDaysLeft = () => {
+      const completionDate = new Date(bounty.completionDate as string);
+      const currentDate = new Date();
+      const timeDiff = completionDate.getTime() - currentDate.getTime();
+      const daysLeft = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+      return daysLeft;
+    };
+  
+    const { createdAt, completionDate } = bounty;
+    const daysLeft = calculateDaysLeft();
+    const isExpired = daysLeft < 0;
 
   return (
     <div>
@@ -157,9 +141,10 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
                 </ul>
 
                 <div className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
-                  {
-                    bounty.status
-                  }
+                  {/* { bounty.status  }  */}
+                  <p className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800 text-indigo-200">
+                          {isExpired ? " Expired" : `Open`}
+                  </p>
                 </div>
               </div>
             </div>
@@ -234,12 +219,15 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
                   </li>
                 </ul>
 
-                <button onClick={registerUser}
-                className=" bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
-                  {
+                {/* <button onClick={registerUser}
+                className=" bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800"> */}
+                  {/* { 
                     bounty.status
-                  }
-                </button>
+                  } */} 
+                  <p className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800 text-indigo-200">
+            {isExpired ? " Expired" : `Open`}
+            </p>
+                {/* </button> */}
               </div>
             </div>
   

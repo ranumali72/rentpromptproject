@@ -19,7 +19,7 @@ import { Metadata } from "next";
 
   export const metadata: Metadata = {
     title: {
-      absolute: "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
+      absolute: "Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
     },
     description:
       "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
@@ -28,10 +28,7 @@ import { Metadata } from "next";
       description: "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
       images: [
         {
-          url: "/path/to/community-image.jpg", // Replace with your actual image path
-          width: 1200,
-          height: 630,
-          alt: "RentPrompts Community",
+          url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg" ,
         },
       ],
     },
@@ -39,7 +36,11 @@ import { Metadata } from "next";
       card: "summary_large_image",
       title: "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
       description: "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
-      images: ["/path/to/community-image.jpg"], // Replace with your actual image path
+      images: [
+        {
+          url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg" ,
+        },
+      ],// Replace with your actual image path
     },
   };
 
@@ -126,7 +127,7 @@ const page = async () => {
             className="dark:bg-black bg-gradient-to-r from-indigo-400 to-cyan-400 text-xl md:text-3xl text-white dark:text-white flex items-center space-x-2 hover:bg-blue-500 px-6 md:px-10 py-1 md:py-3 hover:text-black"
           >
             <Link
-              href={"https://discord.com/invite/NeTSFBuGrJ"}
+              href={"https://discord.gg/kPkYbzMvN3"}
               target="_blank"
             >
               Join Us

@@ -81,7 +81,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const handleUpdateImage = async (type: any, file: any) => {
     // e.preventDefault();
     const formData = new FormData();
-    console.log("formData>>>>>>>>>>>>>>>", type, file);
+    // console.log("formData>>>>>>>>>>>>>>>", type, file);
     formData.append("image>>>>>>>>>>>>>>>>>>>>", file);
 
     try {
@@ -152,10 +152,10 @@ const UserProfile = ({ user }: UserProfileProps) => {
   // }
 
   const userInfo = [
-    {
-      value: productListing,
-      label: "Products",
-    },
+    // {
+    //   value: productListing,
+    //   label: "Products",
+    // },
     {
       value: follower,
       label: "Followers",

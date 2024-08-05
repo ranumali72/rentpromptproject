@@ -33,7 +33,7 @@ const CommunityDiscussion = () => {
           </div>
           
             <button className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-2 px-4 rounded-full">
-            <Link href={"https://discord.com/invite/NeTSFBuGrJ"} target="_blank">Start a discussion →</Link>
+            <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank">Start a discussion →</Link>
             </button>
          
         </div>

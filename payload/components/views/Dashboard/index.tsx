@@ -16,6 +16,9 @@ import { BackgroundColor } from '../../elements/BackgroundColor'
 import ModalCard from '../../elements/ModalCard'
 import OpenModal from '../../elements/OpenModal'
 import Slider from '../../elements/Slider'
+import Banner from '../../elements/Banner'
+import Card_payload from '../../elements/Card_payload'
+// import Coin from '../../elements/Coin'
 
 const baseClass = 'dashboard'
 
@@ -29,7 +32,11 @@ const Dashboard: React.FC = () => {
     <div className={baseClass}>
       <Gutter className={`${baseClass}__wrap`}>
         {/* <h1>Welcome to RentPrompts</h1> */}
-        <HeroComponent/>
+      <HeroComponent/>
+      <Banner /> 
+      <Card_payload title={'How to create rapps'} />
+      {/* <Coin initialUser={undefined} initialError={undefined} /> */}
+
          {/* <ShimmerEffect /> */}
           {/* <Slider />  */}
          {/* <Card_payload  title={"ACTIVITY"}  /> */}

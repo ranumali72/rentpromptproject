@@ -6,9 +6,9 @@
   vertical-align: middle;
   background: var(--theme-elevation-100);
   color: var(--theme-elevation-800);
-  border-radius: $style-radius-s;
+  // border-radius: $style-radius-s;
   padding: base(0.5);
-  margin-bottom: $baseline;
+  // margin-bottom: $baseline;
 
   &--has-action {
     cursor: pointer;
@@ -39,9 +39,9 @@
     background: var(--theme-error-100);
     color: var(--theme-error-500);
 
-    svg {
-      @include color-svg(var(--theme-error-500));
-    }
+    // svg {
+    //   @include color-svg(var(--theme-error-500));
+    // }
 
     &.button--has-action {
       &:hover {

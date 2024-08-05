@@ -32,10 +32,16 @@ import { getServerSideUser } from "../lib/payload-utils";
 export const metadata: Metadata = {
   // title: "Services",
   title: {
-    absolute: "Rentprompts",
+    absolute: "RentPrompts - We’re RARE",
   },
-  description: "Home page",
-
+  description: "One Stop Marketplace for all your generatives",
+  openGraph: {
+    images: [
+      {
+        url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png" ,
+      },
+    ],
+  },
 };
 
 const Home  = async() => {
@@ -46,19 +52,18 @@ const Home  = async() => {
 
   return (
     <Container>
-      
       <Loader />
-      <div className="space-y-10 pb-4 px-4">
+      <div className="space-y-10 pt-6 pb-4 px-4">
         <div className="relative isolate px-6 lg:px-2">
           <div className="mx-auto sm:max-w-2xl md:max-w-full lg:max-w-full mt-32 sm:my-0 gap-10 ">
             <div className="hidden sm:mb-16 sm:flex sm:justify-center"></div>
             <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
-              <div>
-                <h1 className="text-4xl font-bold tracking-tight justify text-primary sm:text-6xl">
-                  Create, Explore, Sell & <br /> Rent Prompts
+              <div className="md:pl-10">
+                <h1 className="text-4xl pt-4 font-bold md:text-7xl max-w-[560px] tracking-normal md:leading-[78px] justify text-primary sm:text-5xl">
+                One Stop Marketplace for Generative AI
                 </h1>
-                <p className="mt-6 text-lg leading-8 text-gray-300 dark:text-gray-300">
-                  Announcing our next place of renting
+                <p className="mt-6 text-xl leading-8 text-gray-300 dark:text-gray-400">
+                  Create, Explore, Sell & Rent Your Prompts
                 </p>
                 <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
                   <GetStarted />
@@ -138,7 +143,6 @@ const Home  = async() => {
         <WhoWeAre />
       <JoinOurCommunity />
       </div>
-      
     </Container>
   );
 }

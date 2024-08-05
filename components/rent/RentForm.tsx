@@ -1,14 +1,15 @@
 "use client";
 
-import { extractVariablesInBrackets } from "@/app/utils/extractVariables";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import { toast } from "sonner";
+import ReactMarkdown from "react-markdown";
+import rehypeSanitize from "rehype-sanitize";
+import remarkGfm from "remark-gfm";
+import { Copy, Download } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import axios from "axios";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
-import { Copy, Download, Play } from "lucide-react";
-import RunRapp from "./RunRapp";
-import { Icons } from "../Icons";
+import { extractVariablesInBrackets } from "@/app/utils/extractVariables";
 
 interface RentFormProps {
   rapp: any;
@@ -41,7 +42,7 @@ const RentForm = ({ rapp }: RentFormProps) => {
 
     fetchLoggedInUser();
   }, []);
-  
+
   // useEffect(() => {
   //   fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
   //     .then((res) => res.json())
@@ -65,9 +66,11 @@ const RentForm = ({ rapp }: RentFormProps) => {
     }
 
     setSpinLoading(true);
-    
+
     const formData = new FormData(e.target);
-    const formObject = Object.fromEntries(formData.entries());
+    const formObject: Record<string, any> = Object.fromEntries(
+      formData.entries()
+    );
 
     axios
       .post(
@@ -82,15 +85,10 @@ const RentForm = ({ rapp }: RentFormProps) => {
         }
       )
       .then((mediaResponse) => {
-        // console.log("media response:", mediaResponse);
-        // console.log("Response data:", mediaResponse.data);
-
-        const imageUrl = mediaResponse.data.doc.url;
-
-        // console.log("Extracted image URL:", imageUrl);
+        const imageUrl: string = mediaResponse.data.doc.url;
 
         if (!imageUrl) {
-          throw new Error("Image URL is undefined");
+          throw new Error("Unable to upload image.Please retry");
         }
 
         return axios.post(
@@ -120,13 +118,14 @@ const RentForm = ({ rapp }: RentFormProps) => {
     }
     setSpinLoading(true);
     const formData = new FormData(e.target);
-    const formObject = Object.fromEntries(formData.entries());
+    const formObject: Record<string, any> = Object.fromEntries(
+      formData.entries()
+    );
     try {
       const res = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
         {
           obj: formObject,
-          url: "",
         }
       );
       setOutput(res.data);
@@ -190,11 +189,11 @@ const RentForm = ({ rapp }: RentFormProps) => {
         name={variable}
         className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
         placeholder="Enter keyword"
+        required={true}
       />
     </div>
-  ));
+  )); // if (loading)
 
-  // if (loading)
   //   return (
   //     <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
   //       <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
@@ -241,12 +240,21 @@ const RentForm = ({ rapp }: RentFormProps) => {
                         className="absolute mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
                         onClick={handleCopy}
                       >
-                        {spinLoading ? <div className="loader"></div> : <Copy className="" />}
+                        {spinLoading ? (
+                          <div className="loader"></div>
+                        ) : (
+                          <Copy className="" />
+                        )}
                       </div>
                     </div>
-                    <div className="pt-12 ">
-                      <div className="overflow-y-scroll no-scrollbar max-h-80">
-                        {output}
+                    <div className="pt-12">
+                      <div className="overflow-y-scroll max-h-80 custom-scrollbar">
+                        <ReactMarkdown
+                          rehypePlugins={[rehypeSanitize]}
+                          remarkPlugins={[remarkGfm]}
+                        >
+                          {output}
+                        </ReactMarkdown>
                       </div>
                     </div>
                   </div>
@@ -257,7 +265,11 @@ const RentForm = ({ rapp }: RentFormProps) => {
                       className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
                       onClick={handleDownload}
                     >
-                      {spinLoading ? <div className="loader"></div> : <Download className="" />}
+                      {spinLoading ? (
+                        <div className="loader"></div>
+                      ) : (
+                        <Download className="" />
+                      )}
                     </div>
                     <img src={output} alt="" className="rounded-lg" />
                   </div>
@@ -271,7 +283,7 @@ const RentForm = ({ rapp }: RentFormProps) => {
             type="submit"
             className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded w-fit mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
           >
-            {spinLoading ? <div className="loader"></div> : <Play className="fill-white" />}
+            {spinLoading ? <div className="loader"></div> : <div>Run</div>}
           </button>
           {/* <RunRapp rentproduct={rapp}/> */}
         </div>

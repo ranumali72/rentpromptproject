@@ -6,7 +6,6 @@ import type { CollectionConfig } from 'payload/types';
 import readAccess from './access/readAccess';
 import { adminsOrLoggedIn } from '../../../payload/access/adminsOrLoggedIn';
 import { admins } from '../../../payload/access/admins';
-import createAccess from './access/createAccess';
 
 export const Purchases: CollectionConfig = {
   slug: 'purchases',

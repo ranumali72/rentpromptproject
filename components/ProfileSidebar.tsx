@@ -32,7 +32,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
         )}
       >
         <h1
-          className={`text-xl mt-4 mb-2 font-semibold ${
+          className={`text-xl mt-4 md:mt-14 mb-2 pl-4 font-semibold ${
             pathname === "/profile" ? "block lg:hidden" : ""
           } `}
         >
@@ -44,7 +44,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
             pathname === "profile" ? "block bg-card " : " "
           }`}
         >
-          <div className="px-3 md:py-2">
+          <div className="px-3 md:py-6">
             <div className="space-y-1">
             <Link href={"/profile"}>
               <Button variant="ghost" className="w-full justify-start hover:bg-popover">

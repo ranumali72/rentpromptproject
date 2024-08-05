@@ -12,7 +12,7 @@ const Footer = () => {
               href="/"
               className="flex lg:items-start items-center lg:justify-start justify-center lg:ml-0"
             >
-              <Icons.fulllogo className="h-12 md:h-14 w-auto fill-primary" />
+              <Icons.fulllogo className="h-12 w-auto fill-primary" />
               {/* <h1 className="text-xl ml-2 italic font-semibold md:block">
                 RENTPROMPTS
               </h1> */}
@@ -173,7 +173,7 @@ const Footer = () => {
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
-                  href="https://discord.com/invite/NeTSFBuGrJ" target="_blank"
+                  href="https://discord.gg/kPkYbzMvN3" target="_blank"
                 >
                   {" "}
                   Events{" "}

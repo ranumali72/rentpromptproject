@@ -21,23 +21,28 @@ const categories = [
 ];
 
 export const metadata: Metadata = {
-  title: {
-    absolute: "Discover Top Featured and Newest Rental Apps at RentPrompts",
-  },
+  title:"Explore Top Rental Gen AI Apps",
   description:
-    "Discover the best rental apps at RentPrompts, including top featured and newest listings. Whether you're looking for the latest or the most popular rentals, we have it all.",
+    "Explore the best rental apps at RentPrompts, including top latest to featured Selling. we have it all.",
+  openGraph: {
+      images: [
+        {
+          url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg" ,
+        },
+      ],
+    },
 };
 const RentPage = () => {
   return (
     <Container>
       <Loader />
       <div>
-        <div className="w-[calc(100%)] mx-auto rounded-md  h-[20rem] overflow-hidden">
+        <div className="w-[calc(100%)] mx-auto rounded-md  h-[20rem] md:h-[24rem] overflow-hidden">
           <Vortex
             backgroundColor="black"
             className="flex items-center flex-col justify-center px-4 md:px-10 h-full"
           >
-            <h2 className="text-white text-4xl md:text-6xl font-bold text-center">
+            <h2 className="text-white text-4xl md:text-6xl md:mt-10 font-bold text-center">
               Rent your Generative Spaces
             </h2>
             <p className="text-white text-lg md:text-2xl max-w-xl mt-6 text-center">

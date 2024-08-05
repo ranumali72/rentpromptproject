@@ -12,7 +12,7 @@ const WhoWeAre = () => {
             <Image
               height={400}
               width={1100}
-              src="/png/Image5.png"
+              src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Image5.png"
               alt=""
               className="object-cover w-full h-full"
             />
@@ -30,7 +30,7 @@ const WhoWeAre = () => {
               <div>
                 <div className="mt-2 md:mt-4">
                   <h1 className="text-3xl font-bold tracking-tight sm:text-3xl">
-                    Who We Are
+                    Who We Are ?
                   </h1>
                 </div>
 

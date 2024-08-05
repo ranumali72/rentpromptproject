@@ -30,13 +30,13 @@ const SecondaryNav: React.FC = () => {
 
   return (
     <motion.div
-      className="flex justify-center fixed top-16 left-0 right-0 z-40"
+      className="hidden md:grid justify-self-center items-center fixed top-16 left-0 right-0 z-40"
       initial={{ opacity: 1, y: 0 }}
       animate={controls}
     >
-      <nav className="flex justify-center gap-x-6 bg-black/[0.2] p-2 backdrop-blur-md rounded-full my-2 py-3 px-6 w-fit shadow-2xl">
-        <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/community">
-          Community
+      <nav className="flex justify-self-center gap-x-6 bg-black/[0.2] p-2 backdrop-blur-md rounded-full my-2 py-3 px-6 w-fit shadow-2xl">
+        <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/">
+          Home
         </Link>
         <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/bounties">
           Bounty
@@ -47,21 +47,21 @@ const SecondaryNav: React.FC = () => {
         <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-lg transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/academy">
           Academy
         </Link>
-        {/* <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/rent">
+        <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/rent">
           Rent
-        </Link> */}
+        </Link>
         <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/generate">
           Generate
         </Link>
         <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 bg-[#ffffff04] shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out hover:bg-[#ffffff12]" href="/explore">
           Explore
         </Link>
-        <Link
+        {/* <Link
           href="/services"
           className="px-3 py-2 inline-flex items-center text-sm text-white-500 bg-[#ffffff04] shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out hover:bg-[#ffffff12]"
         >
           Services
-        </Link>
+        </Link> */}
       </nav>
     </motion.div>
   );

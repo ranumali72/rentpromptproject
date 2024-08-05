@@ -25,11 +25,15 @@ export async function generateMetadata({
     collection: "blogs",
     id: id,
   });
+
+  // console.log('====================================');
+  // console.log("blog.images?.url",blog.images[0].image.url);
+  // console.log('====================================');
   return {
     title: blog.title,
     openGraph:{
       images:[{
-        url:blog.images?.url
+        url:blog.images[0]?.image?.url
       }]
     }
   };
@@ -48,7 +52,7 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
   return (
     <>
       <Loader />
-      <div className="container w-11/12 md:w-3/4 mx-auto p-4 pt-8 shadow-lg shadow-cyan-500">
+      <div className="container w-11/12 md:w-3/4 mx-auto p-4 pt-8 md:mt-20 shadow-lg shadow-cyan-500">
         <TracingBeam className="">
           <div className="md:flex md:flex-wrap justify-between items-center text-cyan-400">
             <button className="text-indigo-200 px-2 bg-indigo-700 py-2 my-4 rounded-lg shadow shadow-indigo-900">
@@ -59,9 +63,9 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
                 </p>
               </div>
             </button>
-            <div className="md:flex text-sm">
+            <div className="md:flex text-sm font-bold">
               <p>
-                Posted On: {new Date(blog.publishDate).toLocaleDateString()}{" "}
+                Posted On: {new Date(blog.createdAt).toLocaleDateString()}{" "}
               </p>
             </div>
           </div>

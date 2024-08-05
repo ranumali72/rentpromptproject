@@ -1,8 +1,8 @@
-import { Access, PayloadRequest } from 'payload/types';
-import { User } from '../../../../server/payload-types'
-import payload from 'payload';
+import { Access, PayloadRequest } from "payload/types";
+import { User } from "../../../../server/payload-types";
+import payload from "payload";
 
-const readAccess: any = async({ req }: { req: PayloadRequest }) => {
+const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
   const user = req.user as User | undefined;
   if (!user) {
     // If user is not logged in, only show approved bounties
@@ -13,16 +13,17 @@ const readAccess: any = async({ req }: { req: PayloadRequest }) => {
     };
   }
 
-  const url = req.headers.referer || '';
-  const isAdmin = user?.role?.includes('admin');
-  const isDashboard = url.includes('/sell/collections/rapps');
+  const url = req.headers.referer || "";
+  const isAdmin = user?.role?.includes("admin");
+  const isDashboard = url.includes("/sell/collections/rapps");
 
   // Means user is in dashboard
-  if(isDashboard){
-    if (isAdmin) {return true}
-    else {
+  if (isDashboard) {
+    if (isAdmin) {
+      return true;
+    } else {
       const userRapps = await payload.find({
-        collection: 'rapps',
+        collection: "rapps",
         where: {
           creator: {
             equals: user.id,

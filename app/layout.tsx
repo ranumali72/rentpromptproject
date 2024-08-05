@@ -42,7 +42,7 @@ const generateRandomColor = () => {
 export const metadata: Metadata = {
   title: {
     default: "RentPrompts - We’re RARE",
-    template: "%s - RentPrompts - We’re RARE",
+    template: "RentPrompts - %s",
   },
   description: "One Stop Marketplace for all your generatives",
   twitter:{
@@ -61,7 +61,7 @@ export default function RootLayout({
       <body className={cabin.className}>
         <Providers>
             <Header/>
-            {/* <SecondaryNav/> */}
+            <SecondaryNav/>
             {/* <MainMenu sidebarnav={false}/> */}
             {children}
             <Footer/>  

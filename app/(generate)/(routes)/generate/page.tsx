@@ -1,4 +1,4 @@
-import { ArrowRight, Container } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 // import { useRouter } from "next/navigation";
 
 import { Card } from "@/components/ui/card";
@@ -13,16 +13,22 @@ import { tools } from "@/constants";
 import Image from "next/image";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import Loader from "@/components/Loader";
+import Container from "@/components/ui/container";
 import { Metadata } from "next";
 
 
 
 export const metadata: Metadata = {
-  title: {
-    absolute: "RentPrompts - AI Generation Services",
-  },
+  title: "Generate",
   description:
-  "Discover AI-powered generation services at RentPrompts. Create text, images, videos, music, and 3D models effortlessly with our advanced generation tools. We’re RARE.",
+  "Discover AI-powered generation AI labs at RentPrompts. Generate text, images, videos, music, and 3D models effortlessly with our advanced generation tools. We’re RARE.",
+  openGraph: {
+    images: [
+      {
+        url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg" ,
+      },
+    ],
+  },
 };
 
 export default function GeneratePage() {
@@ -31,16 +37,16 @@ export default function GeneratePage() {
   return (
     <>
     <Loader />
-    <MaxWidthWrapper>
-      <div className="mb-8 my-4 space-y-4 py-20">
-        <h2 className="text-white text-4xl md:text-6xl font-bold text-center pt-7 md:pt-0">
-        Explore the power of AI
+    <Container>
+      <div className="mb-8 md:mt-24 py-8 my-4 space-y-4">
+        <h2 className="text-3xl md:text-5xl font-bold text-center">
+          Explore the power of AI
         </h2>
         <p className="text-white md:text-lg mt-6 text-center ">
         Generate assets with the smartest and latest AI tools
         </p>
       </div>
-      <div className="container grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 items-center justify-center">
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 px-2 lg:grid-cols-3 items-center justify-center">
         {/* {tools.map((tool) => (
           <Card onClick={() => router.push(tool.href)} key={tool.href} className="p-4 border-black/5 flex items-center justify-between hover:shadow-md transition cursor-pointer">
             <div className="flex items-center gap-x-4">
@@ -94,7 +100,8 @@ export default function GeneratePage() {
 
         ))}
       </div>
-    </MaxWidthWrapper>
+    
+    </Container>
     </>
   );
 }

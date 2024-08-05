@@ -42,7 +42,7 @@ const Page = async ({ searchParams }: PageProps) => {
   return (
     <>
     <Loader />
-    <main className="relative lg:min-h-full text-white py-16 ">
+    <main className="relative lg:min-h-full text-white py-16 md:mt-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <p className="text-lg font-medium text-green-400 animate-pulse">
