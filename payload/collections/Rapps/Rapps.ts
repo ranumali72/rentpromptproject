@@ -8,14 +8,15 @@ import { rappsLikes } from "../../endpoints/rappsLikes";
 import readAccess from "./access/readAccess";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import { admins } from "../../access/admins";
+import ComputationCost from "./components/computeCost";
 
 export const Rapps: CollectionConfig = {
   slug: "rapps",
-  versions: {
-    drafts: {
-      autosave: true,
-    },
-  },
+  // versions: {
+  //   drafts: {
+  //     autosave: true,
+  //   },
+  // },
   admin: {
     useAsTitle: "name",
     group: "Listing",
@@ -60,6 +61,20 @@ export const Rapps: CollectionConfig = {
           },
         };
       },
+    },
+    {
+      type: "number",
+      name: "computationcost",
+      label: "Computation Cost",
+      admin: {
+        components: {
+          Field: ComputationCost,
+        },
+      },
+      // validate: (val) => {
+      //   console.log("val", val);
+      //   return true;
+      // },
     },
     // systemprompt
     {
