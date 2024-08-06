@@ -6,12 +6,14 @@ import image1 from "../../../public/png/avatar/1.png";
 import image2 from "../../../public/png/avatar/2.png";
 import image3 from "../../../public/png/avatar/3.png";
 import image4 from "../../../public/png/avatar/4.png";
+import coinImage from '../../../public/img/coin-png.png'
 
 interface UserProfileProps {
   user: any;
 }
 
 const UserProfile = ({ user }: UserProfileProps) => {
+
   const [color, setColor] = useState('');
   const images = [image1, image2, image3, image4];
   const colors = ['#6EACDA', '#E3A5C7', '#E2E2B6', '#088395', '#824D74'];
@@ -39,6 +41,8 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const follower = user?.followers ? user.followers.length : 0;
   const following = user?.following ? user.following.length : 0;
   const coinBalance = user?.coinBalance ?? 0;
+  const products = user.purchases.length;
+  const rapps = user?.rappsPurchases ? user.rappsPurchases.length : 0;
 
   const coverImage = user?.coverImage?.url ?? color;
   const profileImage = user?.profileImage?.url ?? randomImage;
@@ -167,6 +171,15 @@ const UserProfile = ({ user }: UserProfileProps) => {
     {
       value: coinBalance,
       label: "Coin Balance",
+      image : <img src={coinImage.src}  style={{ width: '30px', height: '30px'}} />,
+    },
+    {
+      value: products,
+      label: "Assests",
+    },
+    {
+      value: rapps,
+      label: "Rapps",
     },
   ];
 
@@ -347,23 +360,30 @@ const UserProfile = ({ user }: UserProfileProps) => {
         </div>
 
         {/* Post followers */}
-        <div className="my-4 flex gap-4 md:!gap-14 justify-center text-white">
+       <div className="my-4 flex gap-4 md:!gap-14 justify-center text-white">
           {userInfo.map((info, index) => {
             return (
               <div
                 key={index}
                 className="flex flex-col items-center justify-center"
               >
-                <h4 className="text-2xl font-bold text-navy-700 dark:text-white">
+                {/* <h4 className="text-2xl font-bold text-navy-700 dark:text-white">
+                  {info.value}
+                </h4> */}
+                <div className="flex flex-wrap">
+                <h4 className="text-lg md:text-2xl font-bold text-navy-700 dark:text-white">
                   {info.value}
                 </h4>
-                <p className="text-sm font-normal text-slate-400">
+                  {info.image && info.image} 
+                </div>
+                 <p className="text-xs md:text-sm font-normal text-slate-400">
                   {info.label}
-                </p>
+                </p> 
               </div>
             );
           })}
-        </div>
+        </div> 
+
       </div>
     </>
   );
