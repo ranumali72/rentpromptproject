@@ -10,6 +10,8 @@ import { Copy, Download } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { extractVariablesInBrackets } from "@/app/utils/extractVariables";
+import coinImage from "../../public/img/coin-png.png";
+
 
 import RunRapp from "./RunRapp";
 import { Icons } from "../Icons";
@@ -33,6 +35,11 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
     if (!user) {
       toast.error("Please login to use this space");
+      return;
+    }
+
+    if (user?.coinBalance <= rapp.totalCost) {
+      toast.error("Insufficient coin balance to Run this rapps");
       return;
     }
 
@@ -70,7 +77,33 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           }
         );
       })
-      .then((runResponse) => {
+      .then(async(runResponse) => {
+        try {
+          const response = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                RappsId: rapp.id,
+              }),
+            }
+          );
+
+    
+          const result = await response.json();
+
+          if (response.ok) {
+            toast.success("Rapp Run Successful!");
+          } else {
+            throw new Error(result.message);
+          }
+    
+        } catch (error) {
+          toast.error(`An error occurred while run the rapps`);
+        }
         setOutput(runResponse.data);
         setSpinLoading(false);
       })
@@ -87,6 +120,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       toast.error("Please login to use this space");
       return;
     }
+
+    if (user?.coinBalance <= rapp.totalCost) {
+      toast.error("Insufficient coin balance to Run this rapps");
+      return;
+    }
+    
     setSpinLoading(true);
     const formData = new FormData(e.target);
     const formObject: Record<string, any> = Object.fromEntries(
@@ -99,12 +138,42 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           obj: formObject,
         }
       );
+      
+      if(res.data){
+        try {
+          const response = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                RappsId: rapp.id,
+              }),
+            }
+          );
+
+    
+          const result = await response.json();
+
+          if (response.ok) {
+            toast.success("Rapp Run Successful!");
+          } else {
+            throw new Error(result.message);
+          }
+    
+        } catch (error) {
+          toast.error(`An error occurred while run the rapps`);
+        }
+      }
       setOutput(res.data);
       setSpinLoading(false);
     } catch (error) {
       console.log(error);
       setSpinLoading(false);
     }
+
   };
 
   const handleCopy = () => {
@@ -165,38 +234,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     </div>
   )); // if (loading)
 
-  const handleBuyRapps = async() => {
-    if (user) {
-      if (user?.coinBalance >= rapp.price) {
-
-          try {
-            const response = await fetch(
-              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
-              {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                  RappsId: rapp.id,
-                }),
-              }
-            );
-      
-            const result = await response.json();
-      
-          } catch (error) {
-            toast.error(`An error occurred while run the rapps`);
-          }
-        
-      } else {
-        toast.error("Insufficient coin balance to Run this rapps");
-      }
-    } else {
-      toast.error("Please login to Run this Rapps");
-    }
-  };
-
 
   // if (loading)
   //   return (
@@ -235,7 +272,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
         <div className="bg-indigo-800 px-4 py-4 min-h-80 h-fit rounded">
           <div className="">
-            {output && (
+            {output ? (
               <div>
                 {rapp.modelType === "text" ? (
                   <div className="text-sm rounded-lg h-fit relative">
@@ -280,13 +317,31 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                   </div>
                 ) : null}
               </div>
-            )}
+            )
+            : (
+              <p className="text-2xl font-bold text-center mt-28 animate-pulse">
+                      The Rapp Price {" "}
+                      {rapp.totalCost}
+                      <img
+                        src={coinImage.src}
+                        alt="Coin"
+                        style={{
+                          width: "25px",
+                          height: "27px",
+                          display: "inline",
+                          margin: "0px 4px 4px 2px",
+                        }}
+                      />
+                      will be deducted from your account for
+                      this Run.
+                    </p>
+            )
+          }
           </div>
         </div>
         <div className="w-full text-center">
           <button
             type="submit"
-            onClick={handleBuyRapps}
             className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded w-fit mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
           >
             {spinLoading ? <div className="loader"></div> : <div>Run</div>}

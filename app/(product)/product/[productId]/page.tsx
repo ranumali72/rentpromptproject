@@ -113,7 +113,7 @@ const Page = async ({ params}: PageProps) => {
     <Container>
       <div className="px-4">
       <div className="bg-background pt-4 md:mt-10 mb-24">
-        <ol className="flex items-center space-x-2 px-4">
+        {/* <ol className="flex items-center space-x-2 px-4">
           {BREADCRUMBS.map((breadcrumb, i) => (
             <li key={breadcrumb.href}>
               <div className="flex items-center text-sm">
@@ -136,9 +136,9 @@ const Page = async ({ params}: PageProps) => {
               </div>
             </li>
           ))}
-        </ol>
+        </ol> */}
 
-        <div className="lg:p-14 p-4 md:flex  gap-3 lg:gap-7 lg:mx-20 shadow-input rounded-xl mt-8 md:mt-4 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
+        <div className="lg:p-14 p-4 md:flex  gap-3 lg:gap-7 lg:mx-20 shadow-input rounded-xl mt-8 md:mt-16 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
           <div className="w-full md:w-[60%] mx-auto">
             {/* Product images */}
             <div className="rounded-lg overflow-hidden">
