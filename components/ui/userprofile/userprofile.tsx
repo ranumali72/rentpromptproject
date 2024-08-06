@@ -41,8 +41,8 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const follower = user?.followers ? user.followers.length : 0;
   const following = user?.following ? user.following.length : 0;
   const coinBalance = user?.coinBalance ?? 0;
-  const products = user.purchases.length;
-  const rapps = user?.rappsPurchases ? user.rappsPurchases.length : 0;
+  const products = user?.products ? user.products.length : 0;
+  const rapps = user?.rapps ? user.rapps.length : 0;
 
   const coverImage = user?.coverImage?.url ?? color;
   const profileImage = user?.profileImage?.url ?? randomImage;
@@ -168,10 +168,11 @@ const UserProfile = ({ user }: UserProfileProps) => {
       value: following,
       label: "Following",
     },
+   // style={{ width: '30px', height: '30px'}}
     {
       value: coinBalance,
       label: "Coin Balance",
-      image : <img src={coinImage.src}  style={{ width: '30px', height: '30px'}} />,
+      image : <img src={coinImage.src} className="w-6 h-6 md:w-8 md:h-8" />,
     },
     {
       value: products,

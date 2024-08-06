@@ -52,7 +52,7 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
   return (
     <>
       <Loader />
-      <div className="container w-10/12 md:w-3/4 mx-auto p-4 pt-8 md:mt-20">
+      <div className="w-11/12 md:w-9/12 md:w-3/4 mx-auto p-4 pt-8 md:mt-20">
         <TracingBeam className="">
           <div className="md:flex md:flex-wrap justify-between items-center">
             <button className="text-indigo-200 px-2 bg-indigo-700 py-2 my-4 rounded-lg shadow shadow-indigo-900">
@@ -79,7 +79,7 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
             </div>
           </div> 
           
-          <h1 className="text-5xl font-bold text-white mb-4 pt-12 ">
+          <h1 className="text-xl md:text-5xl font-bold text-white mb-4 pt-12 ">
             {blog.title}
           </h1>
           <div className="py-4">
@@ -89,8 +89,8 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
                 className="w-full h-94 object-cover rounded-lg shadow-md"
               />
             </div>
-          <div className="text-indigo-200">
-            <p>{blog.content}</p>
+          <div className="text-white">
+            {/* <p>{blog.content}</p> */}
             <RichText content={blog?.richText} />
           </div>
 
