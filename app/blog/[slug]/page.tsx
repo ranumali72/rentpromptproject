@@ -52,9 +52,9 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
   return (
     <>
       <Loader />
-      <div className="container w-11/12 md:w-3/4 mx-auto p-4 pt-8 md:mt-20 shadow-lg shadow-cyan-500">
+      <div className="container w-10/12 md:w-3/4 mx-auto p-4 pt-8 md:mt-20">
         <TracingBeam className="">
-          <div className="md:flex md:flex-wrap justify-between items-center text-cyan-400">
+          <div className="md:flex md:flex-wrap justify-between items-center">
             <button className="text-indigo-200 px-2 bg-indigo-700 py-2 my-4 rounded-lg shadow shadow-indigo-900">
               <div className="flex items-center text-md font-bold">
                 <ArrowLeft />
@@ -63,19 +63,37 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
                 </p>
               </div>
             </button>
-            <div className="md:flex text-sm font-bold">
+
+          <div className="flex gap-2 text-sm md:text-lg text-indigo-200 font-bold">
               <p>
-                Posted On: {new Date(blog.createdAt).toLocaleDateString()}{" "}
+                 {blog.time} min read
+              </p>
+              <span> | </span>
+              <p>
+                {new Date(blog.createdAt).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                })}
               </p>
             </div>
-          </div>
+          </div> 
+          
           <h1 className="text-5xl font-bold text-white mb-4 pt-12 ">
             {blog.title}
           </h1>
+          <div className="py-4">
+              <img
+                alt={blog.title}
+                src={blog.images[0]?.image?.url}
+                className="w-full h-94 object-cover rounded-lg shadow-md"
+              />
+            </div>
           <div className="text-indigo-200">
             <p>{blog.content}</p>
             <RichText content={blog?.richText} />
           </div>
+
         </TracingBeam>
       </div>
     </>

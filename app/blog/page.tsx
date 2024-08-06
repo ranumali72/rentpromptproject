@@ -175,10 +175,11 @@ const App = () => {
                       <CardItem>
                         <div className="flex flex-wrap px-6 py-4 justify-between md:space-x-2 sm:justify-between">
                           <h1 className="text-sm text-indigo-800 font-bold">
-                            {" "}
-                            {new Date(
-                              blog.createdAt
-                            ).toLocaleDateString()}{" "}
+                            {new Date(blog.createdAt).toLocaleDateString('en-US', {
+                             year: 'numeric',
+                             month: 'long',
+                             day: 'numeric',
+                            })}
                           </h1>
                           <Badge className=" bg-indigo-300 rounded-lg">
                             {blog.tags}{" "}
