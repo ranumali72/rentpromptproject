@@ -19,6 +19,19 @@ const ComputationCost: React.FC<Props> = ({ path }) => {
     return data;
   };
 
-  return <span>Computation Cost: {value}</span>;
+  return (
+    <div className="padding">
+      {/* <h1>{value}</h1> */}
+     <span className="field-label">
+       Computation Cost
+     </span>
+     <input
+        type="number"
+        className="input-custom-field py-12"
+        value={value}
+        required
+      />
+    </div>
+  );
 };
 export default ComputationCost;

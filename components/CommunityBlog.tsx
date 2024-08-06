@@ -132,7 +132,7 @@ const CommunityBlog = () => {
                       <CardItem>
                         <div className="py-4 text-right px-6">
                           <p className="text-indigo-900 text-sm font-bold">
-                            Reading time: {blog.time}{" "}
+                            Reading time: {blog.time}{" "} mins
                           </p>
                         </div>
                       </CardItem>

@@ -28,8 +28,7 @@ import { ContactInfo } from "./payload/collections/ContactInfo";
 import ForceProvider from "./payload/provider/ForceProvider";
 import ForceThemeProvider from "./payload/ForceThemeProvider"
 import { RappsPurchase } from "./payload/collections/RappsPurchase";
-
-//import  Nav  from "./payload/components/Nav";
+import { Nav } from "./payload/components/Nav";
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
@@ -90,7 +89,8 @@ export default buildConfig({
       ogImage: "/favicon.ico",
     },
     components: {
-      providers: [ForceThemeProvider],
+      providers:[ForceThemeProvider],
+      //Nav:Nav, 
       views: {
         Dashboard: Dashboard,
       },

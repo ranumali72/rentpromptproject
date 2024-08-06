@@ -15,7 +15,22 @@ const totalCost = ({ path }) => {
     setValue(ComputationCost + estimatedPrice);
   }, [ComputationCost, estimatedPrice]);
 
-  return <div>Total Cost:{value}</div>;
+  // return <div>Total Cost:{value}</div>;
+  return (
+    <div className="padding">
+      {/* <h1>{value}</h1> */}
+     <span className="field-label">
+      Total Cost
+     </span>
+     <input
+        type="number"
+        className="input-custom-field py-12"
+        value={value}
+        required
+      />
+    </div>
+  );
+
 };
 
 export default totalCost;

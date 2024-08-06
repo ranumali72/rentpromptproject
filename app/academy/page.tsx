@@ -208,7 +208,9 @@ const AcademyPage = () => {
           </div>
         </BackgroundGradientAnimation>
 
-        <div className="w-11/12 mx-auto md:max-w-3xl lg:max-w-6xl justify-center">
+
+       <div className="w-11/12 mx-auto md:max-w-3xl lg:max-w-6xl justify-center">
+       {/*
           <div className="pt-10">
             <h1 className="font-bold text-xl">Courses Available</h1>
             <hr className="border border-white my-2" />
@@ -220,7 +222,7 @@ const AcademyPage = () => {
                 <CardStack items={CARDS} />
               </div>
             ))}
-          </div>
+          </div> */}
 
           <div className="pt-20">
             {" "}
