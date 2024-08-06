@@ -60,7 +60,7 @@ const JoinOurCommunity = () => {
               md:px-8 py-8"> 
             <div className="mx-3 my-7 md:my-7 flex flex-col py-6 md:px-8 text-center gap-1.5 justify-center px-4 
              h-[80%] items-center rounded backdrop-blur-sm z-10">
-                <h3 className="text-5xl  font-medium">
+                <h3 className="text-4xl md:text-5xl  font-medium">
                   {/* Do you have any questions?{" "} */}
                   Join Our Community
                 </h3>

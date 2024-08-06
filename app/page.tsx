@@ -55,7 +55,7 @@ const Home  = async() => {
       <Loader />
       <div className="space-y-10 pt-6 pb-4 px-4">
         <div className="relative isolate px-6 lg:px-2">
-          <div className="mx-auto sm:max-w-2xl md:max-w-full lg:max-w-full mt-32 sm:my-0 gap-10 ">
+          <div className="mx-auto sm:max-w-2xl md:max-w-full lg:max-w-full mt-20 sm:my-0 gap-10 ">
             <div className="hidden sm:mb-16 sm:flex sm:justify-center"></div>
             <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
               <div className="md:pl-10">
@@ -71,7 +71,7 @@ const Home  = async() => {
                       size="sm"
                       className=" py-7 text-sm lg:text-xl font-extrabold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
                     >
-                      <Link href="/sell">Learn more →</Link>
+                      <Link href="/sell" target="_blank">Learn more →</Link>
                     </Button>
                   
                 </div>
