@@ -33,8 +33,8 @@ const Dashboard: React.FC = () => {
       <Gutter className={`${baseClass}__wrap`}>
         {/* <h1>Welcome to RentPrompts</h1> */}
       <HeroComponent/>
-      <Banner /> 
-      <Card_payload title={'How to create rapps'} />
+      {/* <Banner /> 
+      <Card_payload title={'How to create rapps'} /> */}
       {/* <Coin initialUser={undefined} initialError={undefined} /> */}
 
          {/* <ShimmerEffect /> */}

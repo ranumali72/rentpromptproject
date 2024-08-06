@@ -73,8 +73,8 @@ export const Blogs: CollectionConfig = {
     },
     {
       name: "time",
-      label: "Mention time required to read",
-      type: "text",
+      label: "Mention reading time (in mins)",
+      type: "number",
       required: true,
     },
     {
