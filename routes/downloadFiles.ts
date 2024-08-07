@@ -10,9 +10,10 @@ const s3Client = getS3Client();
 
 export const downloadFiles = async (req: PayloadRequest, res: Response) => {
 
- const productId = req.params.productId;
+ const id = req.params.id;
  const fileName = req.params.fileName;
  const userId = req.params.userId;
+ const type = req.params.type;
 
 
  try{
@@ -40,12 +41,17 @@ export const downloadFiles = async (req: PayloadRequest, res: Response) => {
   });
 
 
+  let purchasedIds;
+  if (type === 'product') {
+    purchasedIds = purchases.map((purchase) => purchase.product).flat();
+  } else if (type === 'course') {
+    purchasedIds = purchases.map((purchase) => purchase.course).flat();
+  } else {
+    return res.status(400).send('Invalid type parameter');
+  }
 
-  const purchasedProductFileIds = purchases
-    .map((purchase) => purchase.product)
-    .flat();
 
-  if (!purchasedProductFileIds.includes(productId)) {
+  if (!purchasedIds.includes(id)) {
     return false;
   }
 
