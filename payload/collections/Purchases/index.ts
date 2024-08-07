@@ -50,6 +50,10 @@ export const Purchases: CollectionConfig = {
           label: 'Assets Purchase',
           value: 'assets',
         },
+        {
+          label: 'Course Purchase',
+          value: 'course',
+        },
       ],
     },
     {
@@ -70,6 +74,16 @@ export const Purchases: CollectionConfig = {
       // required: true,
       admin: {
         condition: (data) => data.purchaseType === 'bounty',
+      },
+    },
+    {
+      name: 'course',
+      label: 'Course Purchased',
+      type: 'relationship',
+      relationTo: 'courses',
+      // required: true,
+      admin: {
+        condition: (data) => data.purchaseType === 'course',
       },
     },
     {

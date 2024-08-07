@@ -10,6 +10,7 @@ import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import readAccess from "./access/readAccess";
 import { BeforeChangeHook } from "payload/dist/collections/config/types";
 import { addAuditLogs } from "./hooks/auditlog";
+import { purchaseCourse } from "../../endpoints/purchaseCourse";
 
 
 const Courses: CollectionConfig = {
@@ -26,6 +27,14 @@ const Courses: CollectionConfig = {
     update: adminsOrLoggedIn, 
     delete: admins, 
   },
+
+  endpoints: [
+    {
+      path: '/purchaseCourse',
+      method: 'post',
+      handler: purchaseCourse,
+    },
+  ],
 
   hooks: {
     beforeChange: [addAuditLogs],
