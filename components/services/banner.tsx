@@ -9,7 +9,7 @@ import { motion, useMotionValue } from "framer-motion";
 
 import { ImagesSlider } from "../ui/serviceslider";
 import { CardPattern, generateRandomString } from "../ui/evervault-card";
-import BlurryBlob from "../animata/background/blurry-blob";
+import BlurryBlob from "@/components/animata/background/blurry-blob";
 // import { ImagesSlider } from "../ui/images-slider";
 
 const ServiceBanner = () => {
