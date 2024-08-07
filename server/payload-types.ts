@@ -197,14 +197,6 @@ export interface Purchase {
   updatedAt: string;
   createdAt: string;
 }
-
-export interface RappsPurchase {
-  id: string;
-  rapps: (string | null) | Rapp;
-  user: string | User;
-  updatedAt: string;
-  createdAt: string;
-}
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bounties".
@@ -250,6 +242,17 @@ export interface Bounty {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rappsPurchase".
+ */
+export interface RappsPurchase {
+  id: string;
+  rapps?: (string | null) | Rapp;
+  user: string | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rapps".
  */
 export interface Rapp {
@@ -257,6 +260,7 @@ export interface Rapp {
   modelType: 'text' | 'image';
   model: string | Model;
   computationcost?: number | null;
+  commission?: number | null;
   systemprompt?: string | null;
   prompt: string;
   negativeprompt?: string | null;
@@ -318,6 +322,7 @@ export interface Model {
   description: string;
   type: 'text' | 'image';
   cost: number;
+  commision: number;
   provider?: {
     text?: ('groq' | 'replicate' | 'openai') | null;
     image?: 'replicate' | null;

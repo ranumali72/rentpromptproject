@@ -9,6 +9,7 @@ import readAccess from "./access/readAccess";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import { admins } from "../../access/admins";
 import ComputationCost from "./components/computeCost";
+import Commission from "./components/commision";
 
 export const Rapps: CollectionConfig = {
   slug: "rapps",
@@ -70,6 +71,20 @@ export const Rapps: CollectionConfig = {
       admin: {
         components: {
           Field: ComputationCost,
+        },
+      },
+      // validate: (val) => {
+      //   console.log("val", val);
+      //   return true;
+      // },
+    },
+    {
+      type: "number",
+      name: "commission",
+      label: "Commision",
+      admin: {
+        components: {
+          Field: Commission,
         },
       },
       // validate: (val) => {
