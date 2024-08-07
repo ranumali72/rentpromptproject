@@ -179,6 +179,7 @@ const AcademyPage = () => {
   const [user, setUser] = useState<User | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
 
   useEffect(() => {
     const fetchBlogs = async () => {
@@ -213,11 +214,10 @@ const AcademyPage = () => {
       });
   }, []);
 
-  // console.log("price:", course?.cost)
-
-  const handleBuyNow = (course) => {
+  const handleBuyNow = (course: any) => {
     if (user) {
       if (user.coinBalance >= course.cost) {
+        setSelectedCourse(course);
         setIsModalOpen(true);
       } else {
         toast.error("Insufficient coin balance to buy the product");
@@ -227,7 +227,7 @@ const AcademyPage = () => {
     }
   };
 
-  const handleConfirmPurchase = async (course) => {
+  const handleConfirmPurchase = async (course: any) => {
     try {
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/purchaseCourse`,
@@ -242,21 +242,22 @@ const AcademyPage = () => {
         }
       );
       const result = await response.json();
-      console.log("result:", result)
       if (response.ok) {
         setIsModalOpen(false);
-        
 
         setLoading(true);
         const fileName = course.pdf.filename;
-        const courseId = course.id;
+        const id = course.id;
+        const type = "course";
 
-        fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${courseId}/${fileName}/${user.id}`)
-          .then(response => response.blob())
-          .then(blob => {
+        fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${id}/${fileName}/${user.id}`
+        )
+          .then((response) => response.blob())
+          .then((blob) => {
             const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.style.display = 'none';
+            const a = document.createElement("a");
+            a.style.display = "none";
             a.href = url;
             a.download = fileName;
             document.body.appendChild(a);
@@ -265,18 +266,17 @@ const AcademyPage = () => {
             toast.success("Course Purchase successful!");
             setLoading(false);
           })
-          .catch(() => {toast('Failed to download file'), setLoading(false);});
-            
-          } else {
-            throw new Error(result.message);
-          }
+          .catch(() => {
+            toast("Failed to download file"), setLoading(false);
+          });
+      } else {
+        throw new Error(result.message);
+      }
     } catch (error) {
       toast.error(`An error occurred while purchasing the product`);
     }
   };
 
-  //console.log("courses:",setcourse);
-  //console.log("data fetched", Courses.title);
 
   return (
     <>
@@ -293,9 +293,8 @@ const AcademyPage = () => {
           </div>
         </BackgroundGradientAnimation>
 
-
-       <div className="w-11/12 mx-auto md:max-w-3xl lg:max-w-6xl justify-center">
-       {/*
+        <div className="w-11/12 mx-auto md:max-w-3xl lg:max-w-6xl justify-center">
+          {/*
           <div className="pt-10">
             <h1 className="font-bold text-xl">Courses Available</h1>
             <hr className="border border-white my-2" />
@@ -426,51 +425,6 @@ const AcademyPage = () => {
                         <Download /> Download
                       </button>
                     </div>
-
-                    {isModalOpen && (
-                <SpaceModal
-                  title=""
-                  description=""
-                  isOpen={isModalOpen}
-                  onClose={() => {
-                    setIsModalOpen(false);
-                    setErrorMessage(null); // Reset error message on close
-                  }}
-                >
-                  <div className="space-y-3 py-2 pb-2">
-                    <p className="text-2xl font-bold">
-                      The Course Price {" "}
-                      {course.cost}
-                      <img
-                        src={coinImage.src}
-                        alt="Coin"
-                        style={{
-                          width: "25px",
-                          height: "27px",
-                          display: "inline",
-                          margin: "0px 4px 4px 2px",
-                        }}
-                      />
-                      will be deducted from your account for
-                      this purchase.
-                    </p>
-                    {errorMessage && (
-                      <p className="text-red-500">{errorMessage}</p>
-                    )}
-                    <div className="pt-6 space-x-2 flex items-center justify-end">
-                      <Button
-                        variant="outline"
-                        onClick={() => setIsModalOpen(false)}
-                      >
-                        Close
-                      </Button>
-                      <Button variant="outline" onClick={() => handleConfirmPurchase(course)}>
-                        Confirm
-                      </Button>
-                    </div>
-                  </div>
-                </SpaceModal>
-              )}
                   </div>
                 </div>
               </div>
@@ -486,6 +440,47 @@ const AcademyPage = () => {
           </h1>
         </div>
       </Container>
+
+      {isModalOpen && (
+        <SpaceModal
+          title=""
+          description=""
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false);
+            setErrorMessage(null); // Reset error message on close
+          }}
+        >
+          <div className="space-y-3 py-2 pb-2">
+            <p className="text-2xl font-bold">
+              The Course Price {selectedCourse.cost}
+              <img
+                src={coinImage.src}
+                alt="Coin"
+                style={{
+                  width: "25px",
+                  height: "27px",
+                  display: "inline",
+                  margin: "0px 4px 4px 2px",
+                }}
+              />
+              will be deducted from your account for this purchase.
+            </p>
+            {errorMessage && <p className="text-red-500">{errorMessage}</p>}
+            <div className="pt-6 space-x-2 flex items-center justify-end">
+              <Button variant="outline" onClick={() => setIsModalOpen(false)}>
+                Close
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => handleConfirmPurchase(selectedCourse)}
+              >
+                Confirm
+              </Button>
+            </div>
+          </div>
+        </SpaceModal>
+      )}
     </>
   );
 };

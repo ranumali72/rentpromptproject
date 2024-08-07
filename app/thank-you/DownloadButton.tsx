@@ -14,8 +14,9 @@ const DownloadButton = ({ productFiles, product, userId}:any) => {
   const downloadFile = (url, filename) => {
     if (loading) return; // Prevent multiple downloads at once
     setLoading(true);
+    const type = 'product'
 
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${product.id}/${filename}/${userId}`)
+    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${product.id}/${filename}/${userId}`)
       .then(response => response.blob())
       .then(blob => {
         const url = window.URL.createObjectURL(blob);
