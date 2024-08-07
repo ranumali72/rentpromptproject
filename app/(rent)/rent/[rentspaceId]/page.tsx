@@ -19,6 +19,7 @@ const BREADCRUMBS = [
   { id: 2, name: "Rent", href: "/rent" },
 ];
 
+
 export async function generateMetadata({
   params: { rentspaceId },
 }: PageProps): Promise<Metadata> {
@@ -34,6 +35,7 @@ export async function generateMetadata({
     },
   });
   const [rapp]: any = rapps;
+  // console.log("rapp", rapp);
   const validUrls = rapp.images
   .map(({ image }: any) => (typeof image === "string" ? image : image.url))
 
@@ -108,7 +110,7 @@ const Page = async ({ params }: PageProps) => {
             </div>
           </div>
           <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded px-1 text-lg font-bold">
-            <Price price={rapp.price} />
+            <Price price={rapp.totalCost} />
             &nbsp;
             {/* <img
               src={coinImage.src}

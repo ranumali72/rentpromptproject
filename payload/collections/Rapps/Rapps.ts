@@ -66,6 +66,7 @@ export const Rapps: CollectionConfig = {
       type: "number",
       name: "computationcost",
       label: "Computation Cost",
+      defaultValue: 0,
       admin: {
         components: {
           Field: ComputationCost,

@@ -89,9 +89,9 @@ const rapps = async (req: Request, res: Response) => {
   } = await payload.find({
     collection: "rapps",
     where: {
-      // status: {
-      //   equals: "approved",
-      // },
+      status: {
+        equals: "approved",
+      },
       ...parsedQueryOpts,
     },
     sort,
@@ -109,8 +109,10 @@ const rapps = async (req: Request, res: Response) => {
       id: rapp.id,
       description: rapp.description,
       price: rapp.price,
+      totalCost:rapp.totalCost,
     };
   });
+  // console.log(Rapps,"Rapps");
 
   return res.json({
     items: Rapps,

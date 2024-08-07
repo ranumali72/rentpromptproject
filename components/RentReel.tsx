@@ -32,11 +32,12 @@ const RentReel: React.FC<RentReelProps> = ({
         query: { ...query },
         filters: {
           ...filters,
-          status: ["approved"],
+          // status: ["approved"],
         },
 
       });
       setData(data);
+      // console.log("data", data);
       setIsLoading(false);
     };
     fetchRapps();

@@ -246,9 +246,11 @@ export interface Rapp {
   id: string;
   modelType: 'text' | 'image';
   model: string | Model;
+  computationcost?: number | null;
   systemprompt?: string | null;
   prompt: string;
   negativeprompt?: string | null;
+  status: 'pending' | 'approved' | 'denied';
   imageinput: boolean;
   likes?:
     | {
@@ -284,6 +286,7 @@ export interface Rapp {
   name: string;
   description: string;
   price: number;
+  totalCost?: number | null;
   private: boolean;
   images?:
     | {
@@ -294,9 +297,6 @@ export interface Rapp {
   creator: string | User;
   updatedAt: string;
   createdAt: string;
-  _status?: ('draft' | 'published') | null;
-  status?: ('pending' | 'approved' | 'denied') | null;
-
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -307,6 +307,7 @@ export interface Model {
   name: string;
   description: string;
   type: 'text' | 'image';
+  cost: number;
   provider?: {
     text?: ('groq' | 'replicate' | 'openai') | null;
     image?: 'replicate' | null;
@@ -425,12 +426,10 @@ export interface Blog {
     | null;
   status?: ('pending' | 'approved' | 'denied') | null;
   time: string;
-  images?:
-    | {
-        image: string | Media;
-        id?: string | null;
-      }[]
-    | null;
+  images: {
+    image: string | Media;
+    id?: string | null;
+  }[];
   tags: ('research' | 'casestudy' | 'learning' | 'development')[];
   user: string | User;
   createdBy?: string | null;
