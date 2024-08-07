@@ -11,6 +11,7 @@ import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
 import CommunityEvents from "@/components/CommunityEvents";
 import CommunityDiscussion from "@/components/CommunityDiscussion";
 import Link from "next/link";
+import Image from "next/image";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
 import Loader from "@/components/Loader";
@@ -107,6 +108,13 @@ const page = async () => {
 
       {/* --------------------------- Join Commmunity Section--------------------------- */}
       <div className="flex flex-col w-11/12 mx-auto pb-36 py-12 justify-center items-center gap-5">
+        <Image
+              height={400}
+              width={1100}
+              src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Image2.png"
+              alt=""
+              className="absolute object-cover opacity-20 blur-xl -z-10 w-full h-full"
+            />
         <div className="text-3xl md:text-4xl text-white font-semibold text-center">
           Join Rentprompts Engineer&apos;s Community
         </div>
@@ -124,7 +132,7 @@ const page = async () => {
           <HoverBorderGradient
             containerClassName="rounded-xl"
             as="button"
-            className="dark:bg-black bg-gradient-to-r from-indigo-400 to-cyan-400 text-xl md:text-3xl text-white dark:text-white flex items-center space-x-2 hover:bg-blue-500 px-6 md:px-10 py-1 md:py-3 hover:text-black"
+            className="dark:bg-black bg-gradient-to-r from-indigo-400 to-cyan-400 text-2xl md:text-3xl text-white dark:text-white flex items-center space-x-2 hover:bg-blue-500 px-10 py-1 py-3 hover:text-black"
           >
             <Link
               href={"https://discord.gg/kPkYbzMvN3"}

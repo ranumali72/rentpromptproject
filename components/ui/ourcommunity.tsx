@@ -58,9 +58,8 @@ const JoinOurCommunity = () => {
              focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white 
              dark:focus:ring-offset-gray-800 transition-all text-center mt-5 md:mt-0  border-slate-800 md:self-end h-full px-4
               md:px-8 py-8"> 
-            <div className="mx-3 my-7 md:my-7 flex flex-col py-6 md:px-8 text-center gap-1.5 justify-center px-4 
-             h-[80%] items-center rounded backdrop-blur-sm z-10">
-                <h3 className="text-4xl md:text-5xl  font-medium">
+            <div className="w-full h-full pt-4">
+                <h3 className="text-5xl w-full font-medium">
                   {/* Do you have any questions?{" "} */}
                   Join Our Community
                 </h3>

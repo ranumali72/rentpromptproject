@@ -148,15 +148,16 @@ const OurStrengths = () => {
           </div>
 
           {/* Second Box with Image */}
-          <div className="bg-indigo-700 p-2 rounded-lg flex items-center justify-center">
-            {/* <Image
+          <div className="bg-transparent rounded-lg flex items-center justify-center">
+            <Icons.logo className="absolute pt-4 h-full z-10 stroke-muted-foreground fill-muted-foreground/80 w-32 stroke-[0.25rem]" />
+            <Image
                 width={400}
                 height={300}
-                src="/img/bg-services3.jpg"
+                src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Background.png"
                 alt="Example"
-                className="h-full w-full rounded-lg"
-              /> */}
-            <Icons.logo className="h-full fill-transparent w-60 stroke-4 dark:stroke-white stroke-white" />
+                className="object-cover -hue-rotate-60 saturate-200 h-full w-full rounded-lg"
+              />
+            
           </div>
 
           {/* Third Box */}
