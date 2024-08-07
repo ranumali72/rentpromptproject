@@ -23,6 +23,7 @@ export interface Config {
     paymentdetails: Paymentdetail;
     contactInfo: ContactInfo;
     courses: Course;
+    wallet: Wallet;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -190,9 +191,10 @@ export interface Media {
  */
 export interface Purchase {
   id: string;
-  purchaseType: 'bounty' | 'assets';
+  purchaseType: 'bounty' | 'assets' | 'course';
   product?: (string | null) | Product;
   bounty?: (string | null) | Bounty;
+  course?: (string | null) | Course;
   user: string | User;
   updatedAt: string;
   createdAt: string;
@@ -248,6 +250,13 @@ export interface RappsPurchase {
   id: string;
   rapps?: (string | null) | Rapp;
   user: string | User;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface Wallet {
+  id: string;
+  totalComputeCostReceived?:number | null;
+  totalCommisionReceived: number | null;
   updatedAt: string;
   createdAt: string;
 }

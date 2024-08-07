@@ -28,6 +28,7 @@ import { ContactInfo } from "./payload/collections/ContactInfo";
 import ForceProvider from "./payload/provider/ForceProvider";
 import ForceThemeProvider from "./payload/ForceThemeProvider"
 import { RappsPurchase } from "./payload/collections/RappsPurchase";
+import { Wallet } from "./payload/collections/Wallet";
 import { Nav } from "./payload/components/Nav";
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
@@ -51,6 +52,7 @@ export default buildConfig({
     PaymentDetails,
     ContactInfo,
     Courses,
+    Wallet,
   ],
   routes: {
     admin: "/sell",

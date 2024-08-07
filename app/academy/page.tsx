@@ -23,10 +23,15 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 import axios from "axios";
-import { Course } from "@/server/payload-types";
+import { Course, User } from "@/server/payload-types";
 import { Icons } from "@/components/Icons";
 import Container from "@/components/ui/container";
 import Link from "next/link";
+import { Download } from "lucide-react";
+import { Clock4 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { SpaceModal } from "@/components/SpaceModal";
 // import coinImage from '../public/img/coin-png.png';
 
 const words = ["Better", "Strong", "Advance", "Modern"];
@@ -168,9 +173,12 @@ const data = [
 
 const AcademyPage = () => {
   //--------------------fetching data -----------------------------
-  const [course, setcourse] = useState<Course[]>([]);
+  const [course, setcourse] = useState<any>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchBlogs = async () => {
@@ -189,6 +197,83 @@ const AcademyPage = () => {
     };
     fetchBlogs();
   }, []);
+
+  //----------------- Fetching Logged in User -----------------
+  useEffect(() => {
+    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
+      .then((res) => res.json())
+      .then(async (data) => {
+        if (!data) {
+          setLoading(false);
+        } else {
+          // console.log(data)
+          setUser(data?.user);
+          setLoading(false);
+        }
+      });
+  }, []);
+
+  // console.log("price:", course?.cost)
+
+  const handleBuyNow = (course) => {
+    if (user) {
+      if (user.coinBalance >= course.cost) {
+        setIsModalOpen(true);
+      } else {
+        toast.error("Insufficient coin balance to buy the product");
+      }
+    } else {
+      toast.error("Please login to Buy Product");
+    }
+  };
+
+  const handleConfirmPurchase = async (course) => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/purchaseCourse`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            courseId: course.id,
+          }),
+        }
+      );
+      const result = await response.json();
+      console.log("result:", result)
+      if (response.ok) {
+        setIsModalOpen(false);
+        
+
+        setLoading(true);
+        const fileName = course.pdf.filename;
+        const courseId = course.id;
+
+        fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${courseId}/${fileName}/${user.id}`)
+          .then(response => response.blob())
+          .then(blob => {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            toast.success("Course Purchase successful!");
+            setLoading(false);
+          })
+          .catch(() => {toast('Failed to download file'), setLoading(false);});
+            
+          } else {
+            throw new Error(result.message);
+          }
+    } catch (error) {
+      toast.error(`An error occurred while purchasing the product`);
+    }
+  };
 
   //console.log("courses:",setcourse);
   //console.log("data fetched", Courses.title);
@@ -278,45 +363,118 @@ const AcademyPage = () => {
           {/* {/-------------------------------------------------table------------------------------------------------------/} */}
 
           {course.map((course: any, index: any) => (
-            <div className="px-0 mx-auto min-w-full py-4 overflow-x-scroll md:overflow-hidden rounded-lg pt-2" key={index}>
+            <>
               <div
-                className="md:w-[80%] s:w-[60%] mx-auto  from-indigo-600 to-indigo-700 text-white rounded-xl  
+                className="px-0 mx-auto min-w-full py-4 rounded-lg pt-2"
+                key={index}
+              >
+                <div
+                  className="  from-indigo-600 to-indigo-700 text-white rounded-xl  
               hover:shadow-lg transition duration-200 shadow-input bg-gradient-to-br  border border-transparent hover:scale-[1.06]
               "
-              >
-                <div className=" inset-0 flex flex-col justify-between p-4">
-                  <div className="flex justify-between">
-                  <div className="flex">
-                    <p className="text-2xl">{course.cost}</p>
-                    <img
-                      src={coinImage.src}
-                      alt="Coin"
-                      style={{ width: "25px", height: "32px" }}
-                    />
-                  </div>
-                  <div className="flex justify-end gap-5">
-                    <p className="text-sm mt-1">{course.time}</p>
+                >
+                  <div className=" flex flex-col justify-between p-6 gap-1">
+                    <div className="flex justify-between">
+                      <div className="flex items-center">
+                        <p className="text-4xl font-bold">{course.cost}</p>
+                        <img
+                          src={coinImage.src}
+                          alt="Coin"
+                          style={{ width: "28px", height: "35px" }}
+                        />
+                      </div>
+                      <div className="flex justify-end gap-5 items-center">
+                        <div className="flex items-center gap-1">
+                          <Clock4 size={16} />
+                          <p className="text-sm">{course.time}</p>
+                        </div>
 
-                    <p className="">{course.level}</p>
+                        <p className="">{course.level}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 "></div>
+                    <h4 className="text-3xl">{`${
+                      course.title.length > 50
+                        ? course.title.substring(0, 50) + "..."
+                        : course.title
+                    }`}</h4>
+                    <div className="flex justify-between items-center gap-3">
+                      <h4 className="text-md text-gray-300">
+                        {`${
+                          course.description.length > 100
+                            ? course.description.substring(0, 120) + "..."
+                            : course.description
+                        }`}
+                      </h4>
+                      <div className=" flex justify-end gap-5 z-10">
+                        {/* <p className="text-sm">3</p> */}
+                        <button
+                          className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 items-center gap-1 hidden md:flex"
+                          onClick={() => handleBuyNow(course)}
+                        >
+                          <Download /> Download
+                        </button>
+                      </div>
+                    </div>
+                    <div>
+                      <button
+                        className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 flex items-center gap-1
+                  md:hidden mt-2"
+                        onClick={() => handleBuyNow(course)}
+                      >
+                        <Download /> Download
+                      </button>
+                    </div>
+
+                    {isModalOpen && (
+                <SpaceModal
+                  title=""
+                  description=""
+                  isOpen={isModalOpen}
+                  onClose={() => {
+                    setIsModalOpen(false);
+                    setErrorMessage(null); // Reset error message on close
+                  }}
+                >
+                  <div className="space-y-3 py-2 pb-2">
+                    <p className="text-2xl font-bold">
+                      The Course Price {" "}
+                      {course.cost}
+                      <img
+                        src={coinImage.src}
+                        alt="Coin"
+                        style={{
+                          width: "25px",
+                          height: "27px",
+                          display: "inline",
+                          margin: "0px 4px 4px 2px",
+                        }}
+                      />
+                      will be deducted from your account for
+                      this purchase.
+                    </p>
+                    {errorMessage && (
+                      <p className="text-red-500">{errorMessage}</p>
+                    )}
+                    <div className="pt-6 space-x-2 flex items-center justify-end">
+                      <Button
+                        variant="outline"
+                        onClick={() => setIsModalOpen(false)}
+                      >
+                        Close
+                      </Button>
+                      <Button variant="outline" onClick={() => handleConfirmPurchase(course)}>
+                        Confirm
+                      </Button>
+                    </div>
                   </div>
+                </SpaceModal>
+              )}
                   </div>
-                 
-                  <div className="flex items-center gap-1 "></div>
-                  <h4 className="text-3xl">{course.title}</h4>
-                 <div className="flex justify-between items-center">
-                 <h4 className="text-sm text-gray-300  overflow-hidden text-ellipsis whitespace-nowrap md:w-[80%]">
-                    {course.description}
-                  </h4>
-                  <div className=" flex justify-end gap-5 z-10">
-                    {/* <p className="text-sm">3</p> */}
-                    <button className="bg-indigo-900 mb-1 hover:bg-indigo-700 cursor-pointer px-4 rounded-lg py-1">
-                      download
-                    </button>
-                  </div>
-                 </div>
                 </div>
               </div>
-            </div>
+            </>
           ))}
 
           <h3 className=" text-center text-xl mt-24 py-2 font-bold">

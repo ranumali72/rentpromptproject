@@ -20,11 +20,17 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
         id: userId,
       });
 
-      // Get the Product
+      // Get the rapps
       const rapps:any = await payload.findByID({
         collection: 'rapps',
         id: RappsId,
       });
+
+      //Get the wallet info
+      const walletInfo: any = await payload.findByID({
+        collection: 'wallet',
+        id: '66b35bda3df9ee62698e33c5'
+      })
 
       if (!user) {
         return res.status(404).json({ message: 'User not found' });
@@ -70,13 +76,24 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
             coinBalance: rapps?.creator?.coinBalance + rapps.price,  // add the estimated price of rapps to rapp owner account
           },
         });
-
-        // console.log("updated rapps :", updateRappsUser)
       }catch(error){
         console.log("getting error while updating the rapps owner account")
       }
 
       
+      // updating admin wallet
+      try{
+        const updateAdminWallet = await payload.update({
+          collection : 'wallet',
+          id: walletInfo.id,
+          data: {
+            totalComputeCostReceived: walletInfo.totalComputeCostReceived + rapps.computationcost,
+            totalCommisionReceived: walletInfo.totalCommisionReceived + rapps.commission,
+          }
+        })
+      }catch(error){
+        console.log("getting error while updating the wallet info")
+      }
         
       return res.status(200).json({ message: 'rapp cycle run successfull' });
     } catch (error) {
