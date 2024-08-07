@@ -197,14 +197,6 @@ export interface Purchase {
   updatedAt: string;
   createdAt: string;
 }
-
-export interface RappsPurchase {
-  id: string;
-  rapps: (string | null) | Rapp;
-  user: string | User;
-  updatedAt: string;
-  createdAt: string;
-}
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bounties".
@@ -250,12 +242,25 @@ export interface Bounty {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rappsPurchase".
+ */
+export interface RappsPurchase {
+  id: string;
+  rapps?: (string | null) | Rapp;
+  user: string | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rapps".
  */
 export interface Rapp {
   id: string;
   modelType: 'text' | 'image';
   model: string | Model;
+  computationcost?: number | null;
+  commission?: number | null;
   systemprompt?: string | null;
   prompt: string;
   negativeprompt?: string | null;
@@ -294,6 +299,7 @@ export interface Rapp {
   name: string;
   description: string;
   price: number;
+  totalCost?: number | null;
   private: boolean;
   images?:
     | {
@@ -304,7 +310,6 @@ export interface Rapp {
   creator: string | User;
   updatedAt: string;
   createdAt: string;
-  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -315,6 +320,8 @@ export interface Model {
   name: string;
   description: string;
   type: 'text' | 'image';
+  cost: number;
+  commision: number;
   provider?: {
     text?: ('groq' | 'replicate' | 'openai') | null;
     image?: 'replicate' | null;
@@ -432,13 +439,11 @@ export interface Blog {
       }[]
     | null;
   status?: ('pending' | 'approved' | 'denied') | null;
-  time: string;
-  images?:
-    | {
-        image: string | Media;
-        id?: string | null;
-      }[]
-    | null;
+  time: number;
+  images: {
+    image: string | Media;
+    id?: string | null;
+  }[];
   tags: ('research' | 'casestudy' | 'learning' | 'development')[];
   user: string | User;
   createdBy?: string | null;
