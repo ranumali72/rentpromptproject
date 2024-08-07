@@ -32,6 +32,7 @@ export const listing: Field[] = [
     label: "Estimated Price",
     name: "price",
     type: "number",
+    defaultValue: 0,
     admin: {
       description:
         "What do you think the price of this application should as per Cycle",
@@ -43,6 +44,7 @@ export const listing: Field[] = [
   {
     type: "number",
     name: "totalCost",
+    defaultValue: 0,
     // required: true,
     admin: {
       position: "sidebar",

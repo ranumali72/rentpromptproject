@@ -32,7 +32,7 @@ export const Rapps: CollectionConfig = {
     create: adminsOrLoggedIn,
     read: readAccess,
     update: adminsOrLoggedIn,
-    delete: admins,
+    delete: adminsOrLoggedIn,
   },
   endpoints: [
     {
@@ -41,6 +41,7 @@ export const Rapps: CollectionConfig = {
       handler: rappsLikes,
     },
   ],
+
   fields: [
     modelType,
     // model
@@ -66,6 +67,7 @@ export const Rapps: CollectionConfig = {
       type: "number",
       name: "computationcost",
       label: "Computation Cost",
+      defaultValue: 0,
       admin: {
         components: {
           Field: ComputationCost,
@@ -125,6 +127,32 @@ export const Rapps: CollectionConfig = {
         description: "Add something to neglect",
         condition: (data) => data.modelType === "image",
       },
+    },
+    {
+      name: "status",
+      label: "Rapps Status",
+      type: "select",
+      defaultValue: "pending",
+      required: true,
+      access: {
+        create: admins,
+        read: () => true,
+        update: admins,
+      },
+      options: [
+        {
+          label: "Pending verification",
+          value: "pending",
+        },
+        {
+          label: "Approved",
+          value: "approved",
+        },
+        {
+          label: "Denied",
+          value: "denied",
+        },
+      ],
     },
     {
       type: "checkbox",

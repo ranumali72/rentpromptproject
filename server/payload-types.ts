@@ -264,6 +264,7 @@ export interface Rapp {
   systemprompt?: string | null;
   prompt: string;
   negativeprompt?: string | null;
+  status: 'pending' | 'approved' | 'denied';
   imageinput: boolean;
   likes?:
     | {
@@ -439,7 +440,7 @@ export interface Blog {
       }[]
     | null;
   status?: ('pending' | 'approved' | 'denied') | null;
-  time: number;
+  time: string;
   images: {
     image: string | Media;
     id?: string | null;

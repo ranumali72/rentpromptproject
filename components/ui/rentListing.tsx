@@ -66,6 +66,7 @@ const RentListing = ({
     if (rentproduct?.likes) {
       setLikes(rentproduct.likes.length);
     }
+    // console.log("rentproduct", rentproduct);
   }, [rentproduct, user]);
 
   useEffect(() => {
@@ -229,7 +230,7 @@ const RentListing = ({
                   </span>
                 </DrawerDescription>
                 <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-20">
-                  <p className="text-xl font-bold">{rentproduct.price}</p>
+                  <p className="text-xl font-bold">{rentproduct.totalCost}</p>
                   <img
                     src={coinImage.src}
                     alt="Coin"
