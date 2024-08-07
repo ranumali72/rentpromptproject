@@ -21,6 +21,7 @@ const BREADCRUMBS = [
   { id: 2, name: "Rent", href: "/rent" },
 ];
 
+
 export async function generateMetadata({
   params: { rentspaceId },
 }: PageProps): Promise<Metadata> {
@@ -36,6 +37,7 @@ export async function generateMetadata({
     },
   });
   const [rapp]: any = rapps;
+  // console.log("rapp", rapp);
   const validUrls = rapp.images
   .map(({ image }: any) => (typeof image === "string" ? image : image.url))
 
