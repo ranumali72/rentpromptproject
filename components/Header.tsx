@@ -77,8 +77,9 @@ const Header = () => {
                 <SheetClose asChild>
                     <Link
                       href="/community"
-                      className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
+                      className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-2"
                     >
+                      {/* <Icons.communtiy/> */}
                       Community
                     </Link>
                   </SheetClose>
