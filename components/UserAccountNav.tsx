@@ -12,11 +12,25 @@ import {
 } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
 import { useAuth } from "@/app/hooks/use-auth";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 const UserAccountNav = ({ user }: { user: any }) => {
-
+  const router = useRouter();
+  const [currentPath, setCurrentPath] = useState<string | null>(null);
   const profileImage = user?.profileImage?.url ??  `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`
   const { signOut } = useAuth();
+
+  useEffect(() => {
+    setCurrentPath(window.location.pathname);
+  }, []);
+  
+  //after signout, it returns to the previous path
+  const handleSignOut = async () => {
+    await signOut();
+    router.push(currentPath || "/"); 
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild className="overflow-visible">
@@ -61,7 +75,7 @@ const UserAccountNav = ({ user }: { user: any }) => {
         </DropdownMenuItem>
 
         <DropdownMenuItem
-          onClick={signOut}
+          onClick={handleSignOut}
           className="cursor-pointer hover:bg-black/5"
         >
           Log out
