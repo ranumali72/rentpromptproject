@@ -7,7 +7,7 @@ import { cookies } from "next/headers"
 import { Button, buttonVariants } from "@/components/ui/button";
 
 import Link from "next/link";
-import NavLoginButton from "./NavLoginButton"; // Import the new Client Component
+import NavLoginButton from "./NavLoginButton"; 
 
 const NavIteams =async () => {
     const nextCookies = cookies()
