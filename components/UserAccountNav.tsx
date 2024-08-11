@@ -28,7 +28,7 @@ const UserAccountNav = ({ user }: { user: any }) => {
   //after signout, it returns to the previous path
   const handleSignOut = async () => {
     await signOut();
-    router.push(currentPath || "/"); 
+    router.push(`/sign-in?from=${encodeURIComponent(currentPath || '/')}`);
   };
 
   return (
