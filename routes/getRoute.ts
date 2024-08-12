@@ -59,7 +59,6 @@ const rapps = async (req: Request, res: Response) => {
   });
 
   if (filters) {
-    console.log(filters,"filters");
     Object.entries(filters).forEach(([key, values]: [string, any]) => {
       if (key === "name") {
         parsedQueryOpts[key] = {

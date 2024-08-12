@@ -22,23 +22,22 @@ const RentReel: React.FC<RentReelProps> = ({
   className,
 }) => {
   const [isLoading, setIsLoading] = useState(true);
-  const [data, setData] = useState<any>();
+  const [data, setData] = useState<any>(null);
 
   useEffect(() => {
-    setIsLoading(true);
+    setIsLoading(true); 
     const fetchRapps = async () => {
-      const { data } = await axios.post(`/api2/rapps`, {
-        limit: query.limit ?? FALLBACK_LIMIT,
-        query: { ...query },
-        filters: {
-          ...filters,
-          // status: ["approved"],
-        },
-
-      });
-      setData(data);
-      // console.log("data", data);
-      setIsLoading(false);
+      try {
+        const { data } = await axios.post(`/api2/rapps`, {
+          limit: query.limit ?? FALLBACK_LIMIT,
+          query: { ...query, filters },
+        });
+        setData(data);
+      } catch (error) {
+        console.error("Error fetching rental items:", error);
+      } finally {
+        setIsLoading(false);
+      }
     };
     fetchRapps();
   }, [query, filters]);
@@ -46,16 +45,26 @@ const RentReel: React.FC<RentReelProps> = ({
   const classes = className;
   const rentProducts = data?.items || [];
 
-  let map: (Rapp | null)[] = [];
-  if (rentProducts.length) {
-    map = rentProducts;
-  } else if (isLoading) {
-    map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center min-h-[200px] ">
+        <p>Loading...</p>
+    </div>
+    
+    );
+  }
+
+  if (!isLoading && rentProducts.length === 0) {
+    return (
+      <div className="text-center text-white py-6">
+        No items available, try another filter.
+      </div>
+    );
   }
 
   return (
     <>
-      {map.map((rentproduct, i) => (
+      {rentProducts.map((rentproduct: Rapp | null, i: number) => (
         <RentListing
           key={`product-${i}`}
           rentproduct={rentproduct}

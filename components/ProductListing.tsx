@@ -83,7 +83,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   const handleLikeClick = async (productId: string) => {
     
     if (!user?.id) {
-      toast.error('You are not logged in.')
+      toast.error('Please login to like this product');
       return;
     }
 
