@@ -8,7 +8,7 @@ WORKDIR /home/node/app
 COPY package*.json ./
 
 COPY . .
-RUN npm run install && npm run cache clean
+RUN npm install && npm cache clean
 RUN npm run build
 
 FROM base as runtime
@@ -19,7 +19,7 @@ ENV NEXT_BUILD=""
 WORKDIR /home/node/app
 COPY package*.json ./
 
-RUN npm run install --production && npm run cache clean
+RUN npm install --production && npm cache clean
 COPY --from=builder /home/node/app/dist ./dist
 COPY --from=builder /home/node/app/build ./build
 COPY --from=builder /home/node/app/.next ./.next
