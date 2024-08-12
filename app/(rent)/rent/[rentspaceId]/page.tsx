@@ -38,15 +38,14 @@ export async function generateMetadata({
   });
   const [rapp]: any = rapps;
   // console.log("rapp", rapp);
-  const validUrls = rapp.images
-  .map(({ image }: any) => (typeof image === "string" ? image : image.url))
-
+  const validUrls = rapp.images[0].url
+ 
   return {
     title: rapp.name,
     openGraph: {
       images: [
         {
-          url: validUrls,
+          url: validUrls ? validUrls : " ",
         },
       ],
     },

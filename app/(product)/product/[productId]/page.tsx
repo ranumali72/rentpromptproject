@@ -58,7 +58,7 @@ export async function generateMetadata({
     openGraph: {
       images: [
         {
-          url: validUrls,
+          url: validUrls ?? "",
         },
       ],
     },
