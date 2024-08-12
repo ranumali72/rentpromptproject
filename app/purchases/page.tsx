@@ -34,7 +34,9 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
   })
 
   if (!purchases || purchases.length === 0) {
-    return notFound()
+    return (
+      <div className='text-center mt-20 md:mt-[150px]'>No Purchases Available</div>
+    )
   }
 
   return (
