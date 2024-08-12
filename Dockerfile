@@ -1,4 +1,4 @@
-FROM node:20.16.1-alpine as base
+FROM node:20.15.0-alpine as base
 
 FROM base as builder
 
