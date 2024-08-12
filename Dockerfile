@@ -19,6 +19,7 @@ ENV NEXT_BUILD=""
 
 WORKDIR /home/node/app
 COPY package*.json ./
+apk add --no-cache git openssh
 
 RUN yarn install --production && yarn cache clean
 COPY --from=builder /home/node/app/dist ./dist
