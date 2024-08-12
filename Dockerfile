@@ -1,5 +1,5 @@
-FROM node:20.15.0-alpine as base
-
+FROM node:20-alpine as base
+RUN apk add --no-cache git
 FROM base as builder
 
 ENV NEXT_BUILD="true"
@@ -8,8 +8,8 @@ WORKDIR /home/node/app
 COPY package*.json ./
 
 COPY . .
-RUN npm install --legacy-peer-deps && npm cache clean
-RUN npm run build
+RUN yarn install && yarn cache clean
+RUN yarn build
 
 FROM base as runtime
 
@@ -19,7 +19,7 @@ ENV NEXT_BUILD=""
 WORKDIR /home/node/app
 COPY package*.json ./
 
-RUN npm install --legacy-peer-deps --production && npm cache clean
+RUN yarn install --production && yarn cache clean
 COPY --from=builder /home/node/app/dist ./dist
 COPY --from=builder /home/node/app/build ./build
 COPY --from=builder /home/node/app/.next ./.next
