@@ -1,5 +1,3 @@
-apk add --no-cache git openssh
-
 FROM node:18-alpine as base
 
 FROM base as builder
@@ -8,7 +6,6 @@ ENV NEXT_BUILD="true"
 
 WORKDIR /home/node/app
 COPY package*.json ./
-COPY yarn.lock ./
 
 COPY . .
 RUN yarn install && yarn cache clean
