@@ -17,8 +17,8 @@ export default async function Page({
   }
 
   if (slug === 'rapps') return <RappTemplate page={page} id={id} />
-  if (slug === 'models') return <ModelTemplate page={page} />
-  if (slug === 'blogs') return <BlogsTemplate page={page} />
+  if (slug === 'models') return <ModelTemplate page={page} id={id} />
+  if (slug === 'blogs') return <BlogsTemplate page={page} id={id} />
 
 }
 

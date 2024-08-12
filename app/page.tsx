@@ -28,6 +28,7 @@ import Loader from "@/components/Loader";
 import { ContainerScroll } from "@/components/ui/container-scroll-animation";
 import { cookies } from "next/headers"
 import { getServerSideUser } from "../lib/payload-utils";
+import RappReel from "@/components/Rappreel";
 
 export const metadata: Metadata = {
   // title: "Services",
@@ -115,24 +116,51 @@ const Home  = async() => {
         </div>
         <div className="flex relative flex-col gap-y-16 md:gap-y-0   sm:px-6 lg:px-8">
           
-          <ProductReel
-            query={{ sort: "desc", limit: 4 }}
+          {/* <ProductReel
+            query={{  sort: "desc", limit: 4 }}
             href="/explore"
             title="Brand new"
             user={user}
           />
           <ProductReel
-            query={{ sort: "desc", limit: 4 }}
+            query={{ sort: "likes" , limit: 4 }}
             href="/explore"
             title="Trending Products"
             user={user}
           />
           <ProductReel
-            query={{ sort: "desc", limit: 4 }}
+            query={{ sort: "price" , limit: 4 }}
             href="/explore"
             title="Popular Products"
             user={user}
+          /> */}
+
+
+         <RappReel
+            query={{ limit: 4 }}
+            href="/explore"
+            title="Popular Rapps"
+            user={user}
+          />  
+          <ProductReel
+            query={{  limit: 4 }}
+            href="/explore"
+            title="Brand new Products"
+            user={user}
           />
+          <ProductReel
+            query={{ sort: "desc" , limit: 4 }}
+            href="/explore"
+            title="Trending Products"
+            user={user}
+          />
+          <ProductReel
+            query={{ sort: "price" , limit: 4 }}
+            href="/explore"
+            title="Popular Products"
+            user={user}
+          /> 
+        
         </div>
         <div>
           <h1 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">

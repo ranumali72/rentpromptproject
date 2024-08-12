@@ -1,98 +1,77 @@
-import React, { Fragment } from 'react'
-import escapeHTML from 'escape-html'
-import { Text } from 'slate'
-import Link from 'next/link'
+import React, { useState } from "react";
+import axios from "axios";
+import { Blog } from "@/server/payload-types";
+import { ArrowLeft } from "lucide-react";
+import RichText from "../RichText";
 
-// eslint-disable-next-line no-use-before-define
- type Children = Leaf[]
 
-type Leaf = {
-  type: string
-  value?: {
-    url: string
-    alt: string
+const SerializeBlog = (children: Blog, id: string): React.ReactNode => {
+
+  interface Blog {
+    id: string;
+    title: string;
+    content: string;
+    status?: string
+    time: string;
+    tags: string;
+    //images: { id: string; url: string; alt: string }[];
+    image:object[];
   }
-  children: Children
-  url?: string
-  [key: string]: unknown
-}
 
-const serialize = (children: Children ): React.ReactNode[] =>
+  if (!children) {
+    return null;
+  }
 
-  children.map((node, i) => {
-    if (Text.isText(node)) {
-      let text = <span dangerouslySetInnerHTML={{ __html: escapeHTML(node.text) }} />
+  return (
+ <>
 
-      if (node.bold) {
-        text = <strong key={i}>{text}</strong>
-      }
+  <div className="w-9/12 mx-auto justify-center pt-8 md:mt-20">
 
-      if (node.code) {
-        text = <code key={i}>{text}</code>
-      }
+    <div className="md:flex md:flex-wrap justify-between items-center">
+            {/* <button className="text-indigo-200 px-2 bg-indigo-700 py-2 my-4 rounded-lg shadow shadow-indigo-900">
+              <div className="flex items-center text-md font-bold">
+                <ArrowLeft />
+                <p className="">
+                 Back to Blogs
+                </p>
+              </div>
+            </button> */}
 
-      if (node.italic) {
-        text = <em key={i}>{text}</em>
-      }
+          <div className="flex gap-2 text-sm md:text-lg text-indigo-200 font-bold">
+              <p>
+                 {children.time} min read
+              </p>
+              <span> | </span>
+              <p>
+                {new Date(children.createdAt).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                })}
+              </p>
+            </div>
+          </div> 
+          
+          <h1 className="text-xl md:text-5xl font-bold text-white mb-4 pt-12 ">
+            {children.title}
+          </h1>
+          <div className="py-4">
+            {/* <img
+              alt={children.title}
+              src={children.images[0]?.image?.url}
+              className="w-full h-94 object-cover rounded-lg shadow-md"
+            /> */}
 
-      if (node.underline) {
-        text = (
-          <span style={{ textDecoration: 'underline' }} key={i}>
-            {text}
-          </span>
-        )
-      }
+            </div>
+          <div className="text-white">
+            {/* <p>{blog.content}</p> */}
+            <RichText content={children?.richText} />
+          </div>
 
-      if (node.strikethrough) {
-        text = (
-          <span style={{ textDecoration: 'line-through' }} key={i}>
-            {text}
-          </span>
-        )
-      }
+    
+  </div>
+ </>
+  );
+};
 
-      return <Fragment key={i}>{text}</Fragment>
-    }
-
-    if (!node) {
-      return null
-    }
-
-    switch (node.type) {
-      case 'upload':
-        return <img key={i} src={node.value?.url} className='py-6' />
-      case 'h1':
-        return <h1 className='text-4xl' key={i}>{serialize(node.children)}</h1>
-      case 'h2':
-        return <h2 className='text-2xl' key={i}>{serialize(node.children)}</h2>
-      case 'h3':
-        return <h3 className='text-xl' key={i}>{serialize(node.children)}</h3>
-      case 'h4':
-        return <h4 className='text-lg' key={i}>{serialize(node.children)}</h4>
-      case 'h5':
-        return <h5 className='text-md' key={i}>{serialize(node.children)}</h5>
-      case 'h6':
-        return <h6 className='text-sm' key={i}>{serialize(node.children)}</h6>
-      case 'blockquote':
-        return <blockquote key={i}>{serialize(node.children)}</blockquote>
-      case 'ul':
-        return <ul key={i} className='list-disc list-inside' >{serialize(node.children)}</ul>
-      case 'ol':
-        return <ol key={i} className='list-decimal list-inside' >{serialize(node.children)}</ol>
-      case 'li':
-        return <li key={i}>{serialize(node.children)}</li>
-      case 'link':
-        return (
-          <Link href={escapeHTML(node.url)} key={i}>
-            {serialize(node.children)}
-          </Link>
-        )
-      case '':
-        return <br key={i} />;
-
-      default:
-        return <p key={i}>{serialize(node.children)}</p>
-    }
-  })
-
-export default serialize
+export default SerializeBlog;

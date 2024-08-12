@@ -21,7 +21,7 @@ interface Rapp {
   name: string;
   description: string;
   price: number;
-  image: Object;
+  images: Object[];
   modelType: string;
   prompt: string;
   model: { name: string } | null;
@@ -170,7 +170,7 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-white p-6">
       <div className="bg-indigo-800 h-fit border-2 border-indigo-600 text-white px-6 py-4 rounded-lg shadow-lg">
         <div className="flex flex-col mb-4">
-          <Images />
+          <Images image={children.images[0]} />
           <Name name={children.name} />
           <Description description={children.description} />
         </div>
@@ -178,7 +178,7 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
           <ModelType modelType={children.modelType} />
           <Model model={children.model?.name || "Unknown ID"} />
         </div>
-        <Skeleton />
+        <Skeleton image={children.images} />
       </div>
       <div>
         <div className="bg-indigo-600 h-fit min-h-96 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg">

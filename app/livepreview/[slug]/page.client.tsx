@@ -22,8 +22,8 @@ export const RappTemplate: React.FC<{
   );
 };
 
-export const ModelTemplate: React.FC<{ page: Model | null | undefined }> = ({
-  page,
+export const ModelTemplate: React.FC<{ page: Model | null | undefined ; id: string; }> = ({
+  page, id
 }) => {
   const { data } = useLivePreview({
     serverURL: process.env.NEXT_PUBLIC_SERVER_URL || "",
@@ -34,15 +34,15 @@ export const ModelTemplate: React.FC<{ page: Model | null | undefined }> = ({
   return (
     <main>
       <Loader />
-      <RenderModel content={data} />
+      <RenderModel content={data}  />
     </main>
   );
 };
 
 export const BlogsTemplate: React.FC<{
   page: Blog | null | undefined;
-  // id: string;
-}> = ({ page }) => {
+   id: string;
+}> = ({ page , id }) => {
   const { data } = useLivePreview({
     serverURL: process.env.NEXT_PUBLIC_SERVER_URL || "",
     depth: 3,
@@ -52,7 +52,7 @@ export const BlogsTemplate: React.FC<{
   return (
     <main>
       <Loader />
-      <RenderBlog content={data} />
+      <RenderBlog content={data} id={id} />
     </main>
   );
 };

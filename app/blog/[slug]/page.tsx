@@ -52,7 +52,7 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
   return (
     <>
       <Loader />
-      <div className="w-11/12 md:w-9/12 md:w-3/4 mx-auto p-4 pt-8 md:mt-20">
+      <div className="w-11/12 md:w-9/12 mx-auto justify-center pt-8 md:mt-20">
         <TracingBeam className="">
           <div className="md:flex md:flex-wrap justify-between items-center">
             <button className="text-indigo-200 px-2 bg-indigo-700 py-2 my-4 rounded-lg shadow shadow-indigo-900">

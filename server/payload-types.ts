@@ -451,10 +451,13 @@ export interface Blog {
     | null;
   status?: ('pending' | 'approved' | 'denied') | null;
   time: string;
-  images: {
-    image: string | Media;
-    id?: string | null;
-  }[];
+  images?:
+    | {
+        image: string | Media;
+        id?: string | null;
+      }[]
+    | null;
+  url?: string | null;
   tags: ('research' | 'casestudy' | 'learning' | 'development')[];
   user: string | User;
   createdBy?: string | null;

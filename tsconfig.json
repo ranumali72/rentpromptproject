@@ -19,7 +19,10 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+       "@/*": ["./*"], 
+      // "@/*" : [
+      //   "./src/*"
+      // ]
     }
   },
   "include": [
@@ -33,6 +36,7 @@
   "exclude": ["node_modules"],
   "ts-node": {
     "transpileOnly": true,
-    "swc": true
+    "swc": true,
+    "require": ["tsconfig-paths/register"]
   }
 }
