@@ -26,7 +26,8 @@ const Page = () => {
   const isSeller = searchParams.get("as") === "seller";
   const origin = searchParams.get("service");
   const [isLoading, setIsLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false); 
+  const [showPassword, setShowPassword] = useState(false);   
+  const redirectTo = searchParams.get("from") || "/"; 
 
   const {
     register,
@@ -49,23 +50,28 @@ const Page = () => {
         return;
       }
       toast.success("Signed in successfully");
-      router.refresh();
 
-      if (origin) {
-        router.push(`/${origin}`);
-        return;
-      }
-      if (isSeller) {
-        router.push("/sell");
-        return;
-      }
-      router.push("/");
+      // router.refresh();
+
+      // const previousPath = sessionStorage.getItem('previousPath');
+      // if (previousPath) {
+      //   router.push(previousPath);
+      //   sessionStorage.removeItem('previousPath'); // Clean up after redirecting
+      // } else {
+      //   router.push('/');
+      // }
+
+      //NOTE refresh then push
+      router.refresh();
+      router.push(redirectTo);
+
     } catch (e) {
       setIsLoading(false);
       console.log(e.message);
       toast.error("Something went wrong. Please try again.");
     }
   };
+
   const BottomGradient = () => {
     return (
       <>

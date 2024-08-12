@@ -1,0 +1,27 @@
+"use client"; 
+
+import { useRouter } from "next/navigation";
+import { Button, buttonVariants } from "@/components/ui/button";
+
+const NavLoginButton = () => {
+  const router = useRouter();
+
+  //after signin,user returns to the previous path
+  const handleLoginClick = () => {
+    const currentPath = window.location.pathname;
+    router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+  };
+
+  return (
+    <Button
+      onClick={handleLoginClick}
+      className={buttonVariants({
+        variant: "default",
+      })}
+    >
+      <p className="text-base">Login</p>
+    </Button>
+  );
+};
+
+export default NavLoginButton;

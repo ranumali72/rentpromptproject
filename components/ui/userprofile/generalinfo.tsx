@@ -152,7 +152,11 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
                 className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
                 {...register("gender")}
                 disabled={!isEdit}
+                defaultValue=""
               >
+                <option value="" disabled style={{ color: "black" }}>
+                  Gender
+                </option>
                 <option style={{ color: "black" }} value="Male">
                   Male
                 </option>
@@ -203,21 +207,19 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
                 {...register("profession")}
               />
             </div>
-
-            
           </div>
           <div className="flex flex-col items-start justify-center w-full rounded-2xl mt-4 bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
-              <label className="text-sm text-navy-700 dark:text-white font-semibold">
-                Interests
-              </label>
-              <input
-                className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
-                placeholder="Interests"
-                type="text"
-                readOnly={!isEdit}
-                {...register("interests")}
-              />
-            </div>
+            <label className="text-sm text-navy-700 dark:text-white font-semibold">
+              Interests
+            </label>
+            <input
+              className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
+              placeholder="Interests"
+              type="text"
+              readOnly={!isEdit}
+              {...register("interests")}
+            />
+          </div>
         </form>
       </div>
     </>

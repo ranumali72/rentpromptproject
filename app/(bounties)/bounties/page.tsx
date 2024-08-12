@@ -75,6 +75,7 @@ const Page = () => {
   const [currentBounty, setCurrentBounty] = useState<Bounty | null>(null);
 
   const [isSelectOpen, setIsSelectOpen] = useState("");
+
   const [termsAccepted, setTermsAccepted] = useState(false);
   const handleTermsClick = () => {
     setTermsAccepted((prevState) => !prevState);
@@ -121,6 +122,7 @@ const Page = () => {
   //             setLoading(false);
   //         });
   // }, []);
+
 
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`)
@@ -218,6 +220,7 @@ const Page = () => {
       formDataToSend.append("bountyType", formData.bountyType);
       formDataToSend.append("user", formData.user);
 
+
       // if (formData.images && formData.images.length > 0) {
       //   // Append each image to formDataToSend
       //   for (let i = 0; i < formData.images.length; i++) {
@@ -227,38 +230,146 @@ const Page = () => {
       //   console.log('No images found in formData');
       // }
 
+
       formData.tags.forEach((tag) => {
         formDataToSend.append("tags", tag);
       });
 
-      // Creating the new bounty
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
-        {
-          method: "POST",
-          credentials: "include",
-          body: formDataToSend,
+
+      // Check if the form contains 'product_files'
+      if (formData.product_files && formData.product_files.length > 0) {
+        const fileFormData = new FormData();
+
+        // Convert FileList to Array
+        Array.from(formData.product_files).forEach((file) => {
+          fileFormData.append("file", file);
+        });
+
+        try {
+          const mediaRes = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`,
+            {
+              method: "POST",
+              credentials: "include",
+              body: fileFormData,
+            }
+          );
+
+          const mediaData = await mediaRes.json();
+
+          if (mediaRes.ok) {
+            const uploadedFilesIds = mediaData.doc.id;
+            formDataToSend.append("product_files", uploadedFilesIds);
+
+            const bountyRes = await fetch(
+              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
+              {
+                method: "POST",
+                credentials: "include",
+                body: formDataToSend,
+              }
+            );
+
+            const bountyData = await bountyRes.json();
+
+            if (bountyRes.ok) {
+              setIsModalOpen(false);
+              toast.success("Bounty Created successfully");
+              reset();
+              setRupees("");
+              window.location.reload();
+            } else {
+              console.error("Error:", bountyData);
+              toast.error(bountyData.errors[0].message);
+            }
+          } else {
+            console.error("Error uploading media:", mediaData);
+            toast.error("Media upload failed. Please try again.");
+          }
+        } catch (mediaError) {
+          console.error("Media upload error:", mediaError);
+          toast.error("Media upload failed. Please try again.");
         }
-      );
-
-      const data = await res.json();
-
-      if (res.ok) {
-        setIsModalOpen(false);
-        toast.success("Bounty Created successfully");
-        reset();
-        setRupees("");
-        window.location.reload();
       } else {
-        console.error("Error:", data);
-        toast.error(data.errors[0].message);
+        // Creating the new bounty without 'product_files'
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
+          {
+            method: "POST",
+            credentials: "include",
+            body: formDataToSend,
+          }
+        );
+
+        const data = await res.json();
+
+        if (res.ok) {
+          setIsModalOpen(false);
+          toast.success("Bounty Created successfully");
+          reset();
+          setRupees("");
+          window.location.reload();
+        } else {
+          console.error("Error:", data);
+          toast.error(data.errors[0].message);
+        }
       }
     } catch (err) {
       console.log(err);
       toast.error("Bounty Creation Failed, Please try again");
     }
   };
+  // const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
+  //   formData.user = userId;
 
+  //   try {
+  //     const userCoinBalance = user?.coinBalance ?? 0;
+  //     const estimatedPrice = parseFloat(formData.estimatedPrice);
+
+  //     if (userCoinBalance < estimatedPrice) {
+  //       toast.error("Insufficient balance. Please recharge your account.");
+  //       return;
+  //     }
+
+  //     const formDataToSend = new FormData();
+  //     formDataToSend.append("title", formData.title);
+  //     formDataToSend.append("content", formData.content);
+  //     formDataToSend.append("completionDate", formData.completionDate);
+  //     formDataToSend.append("estimatedPrice", formData.estimatedPrice);
+  //     formDataToSend.append("bountyType", formData.bountyType);
+  //     formDataToSend.append("user", formData.user);
+
+  //     formData.tags.forEach((tag) => {
+  //       formDataToSend.append("tags", tag);
+  //     });
+
+  //     // Creating the new bounty
+  //     const res = await fetch(
+  //       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
+  //       {
+  //         method: "POST",
+  //         credentials: "include",
+  //         body: formDataToSend,
+  //       }
+  //     );
+
+  //     const data = await res.json();
+
+  //     if (res.ok) {
+  //       setIsModalOpen(false);
+  //       toast.success("Bounty Created successfully");
+  //       reset();
+  //       setRupees("");
+  //       window.location.reload();
+  //     } else {
+  //       console.error("Error:", data);
+  //       toast.error(data.errors[0].message);
+  //     }
+  //   } catch (err) {
+  //     console.log(err);
+  //     toast.error("Bounty Creation Failed, Please try again");
+  //   }
+  // };
   const handleValueChange = (value: string) => {
     setBountyStatus(value);
     if (value === "myBounty") {
@@ -483,11 +594,13 @@ const Page = () => {
                 onChange={handleInputChange}
                 disabled={isEditMode}
               />
+
               {errors.estimatedPrice && (
                 <p className="text-red-500 text-sm">
                   {errors.estimatedPrice.message}
                 </p>
               )}
+
               <p className="text-sm text-green-400">
                 Estimated price in INR :{" "}
                 {isEditMode ? currentBounty?.estimatedPrice : rupees}{" "}
