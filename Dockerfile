@@ -1,4 +1,3 @@
-apk add --no-cache git
 FROM node:18-alpine as base
 
 FROM base as builder
