@@ -1,12 +1,13 @@
 "use client";
 
-import { TQueryValidator } from "@/lib/validators/query-validator";
+import { QueryValidator, TQueryValidator } from "@/lib/validators/query-validator";
 import { Product , User} from "@/server/payload-types";
 import Link from "next/link";
 import ProductListing from "./ProductListing";
 import { useEffect, useState } from "react";
 import axios from "axios";
 
+import { z } from 'zod';
 
 interface ProductReelProps {
   title: string
@@ -100,3 +101,4 @@ const ProductReel = (props: ProductReelProps) => {
 };
 
 export default ProductReel;
+

@@ -109,6 +109,7 @@ export default buildConfig({
           alias: {
             ...config.resolve?.alias,
             dotenv: path.resolve(__dirname, "./dotenv"),
+            '@':path.resolve(__dirname),
             //dotenv: path.resolve(__dirname, './emptyModuleMock.js'),
             [path.resolve(__dirname, './payload/endpoints/phonepe-pay')]: mockModulePath,
             [path.resolve(__dirname, './payload/endpoints/phonepe-status')]: mockModulePath,

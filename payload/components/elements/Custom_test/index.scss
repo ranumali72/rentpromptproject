@@ -1,0 +1,146 @@
+$light: #eee;
+$spacing: 0.6rem;
+
+$light-border: darken($light, 12%);
+
+$govuk-tag--grey-dark: #383f43;
+$govuk-tag--grey-light: #eeefef;
+$govuk-tag--blue-dark: #144e81;
+$govuk-tag--blue-light: #d2e2f1;
+
+// https://design-system.service.gov.uk/components/tag/#additional-colours
+$govuk-colours: (
+    grey-dark: #383f43,
+    grey-light: #eeefef,
+    blue-dark: #144e81,
+    blue-light: #d2e2f1,
+    purple-light: #dbd5e9,
+    purple-dark: #3d2375,
+);
+
+@mixin reminder-colors($color) {
+    color: map-get($govuk-colours, #{$color}-dark);
+    background: map-get($govuk-colours, #{$color}-light);
+    
+    a:focus &,
+    a:hover & {
+        color: map-get($govuk-colours, #{$color}-light);
+        background: map-get($govuk-colours, #{$color}-dark);
+    }
+}
+body > section {
+    border: 1px solid $light-border;
+}
+
+button {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border: none;
+    fill: rgba(0, 0, 0, 0.5);
+    display: flex;
+}
+
+// https://github.com/trey/cassettenest/blob/435773405ecf6b42914712cc3c96f3be9c7880cb/static/scss/components/_forms.scss#L18
+.c-card form {
+    // display: none;
+    margin: auto 0 auto 1.2rem;
+}
+
+.icon svg {
+    padding-top: 2;
+    display: flex;
+    max-width: 20px;
+    max-height: 20px;
+}
+
+// ☝️ The setup.
+// 👇 The good stuff.
+
+.c-card {
+    display: flex;
+
+    a {
+        display: flex;
+        justify-content: space-between;
+        text-decoration: none;
+
+        &,
+        .c-card__name { 
+            background-color: #144e81;
+            flex-grow: 1; 
+        }
+
+        .c-card__name {
+            color: #0b0c0c;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+        }
+    }
+
+    &--default,
+    &--blank {
+        background: lighten($light, 5%);
+        
+        &:focus,
+        &:hover,
+        a:focus,
+        a:hover {
+            background: $light;
+            
+            .c-card__name { color: #000; }
+        }
+    }
+    
+    & + & { border-top: 1px solid $light-border; }
+}
+
+// 👇 What needs most attention.
+
+.c-reminder {
+    flex-shrink: 0;
+    position: relative;
+    height: 6.25rem; // ~100px
+    width: 6.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: inset 0.3rem 0 0 0 rgba(0, 0, 0, 0.05);
+
+    &--c41 { @include reminder-colors('blue'); }
+
+    &--bw { @include reminder-colors('grey'); }
+
+    &--e6 { @include reminder-colors('purple'); }
+
+    &--empty { background: rgba(0, 0, 0, 0.05); }
+    
+    &__iso {
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        font-size: 2rem;
+    }
+
+    &__meta {
+        padding: 0;
+
+        li {
+            list-style: none;
+            position: absolute;
+            font-size: 0.7rem;
+
+            &.push_pull {
+                bottom: $spacing;
+                right: $spacing;
+            }
+
+            &.type {
+                top: $spacing;
+                right: $spacing;
+            }
+        }
+
+    }
+
+}

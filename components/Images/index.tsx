@@ -27,16 +27,16 @@ import React from 'react'
 import Image from 'next/image'
 
 interface props {
-  image: "/img/2.png"
+  image: any
 }
-const Images = () => {
+const Images = ({image}:props) => {
   return (
     <div>
       <Image
       className="w-96 h-60 object-cover rounded-lg mr-3 mb-4"
         width="250"
         height="250"
-        src="/img/2.png"
+        src= {image.image.url}
         alt="image"
       />
     </div>

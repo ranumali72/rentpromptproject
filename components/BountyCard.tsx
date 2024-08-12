@@ -141,7 +141,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
                 </ul>
 
                 <div className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
-                  {/* { bounty.status  }  */}
+               {/* { bounty.status  }   */}
                   <p className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800 text-indigo-200">
                           {isExpired ? " Expired" : `Open`}
                   </p>
@@ -152,7 +152,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
             <div>
               <h3 className="text-2xl md:text-3xl font-medium">
                 {`${
-                  bounty.title.length > 50
+                  bounty.title?.length > 50
                   ? bounty.title.substring(0, 50) + "..."
                   : bounty.title
                 }`}</h3>
@@ -161,7 +161,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
             <div className="flex justify-between sm:items-center flex-col sm:flex-row gap-3 -mt-1 md:mt-2">
               <p className="text-sm text-gray-300">
                 {`${
-                  bounty.content.length > 100
+                  bounty.content?.length > 100
                     ? bounty.content.substring(0, 120) + "..."
                     : bounty.content
                 }`}
@@ -171,11 +171,10 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
                   {/* <AnimatedTooltip items={people} component={'bountypage'} /> */}
                   {
                     bounty.applicants.length > 0 
-                    ? (<div>{bounty.applicants.length} applicants</div>)
+                    ? (<div>{bounty.applicants?.length} applicants</div>)
                     : (<div> No applicants</div>)
                   }
                 </div>
-          
               </div>
           
             </div>
