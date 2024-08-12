@@ -11,13 +11,13 @@
     "build:server": "tsc --project tsconfig.server.json",
     "generate:types": "cross-env PAYLOAD_CONFIG_PATH=payload.config.ts payload generate:types",
     "build:payload": "cross-env PAYLOAD_CONFIG_PATH=payload.config.ts payload build",
-    "build": "cross-env NODE_ENV=production npm run build:payload && npm run build:server && npm run copyfiles && npm run build:next",
+    "build": "cross-env NODE_ENV=production yarn build:payload && yarn build:server && yarn copyfiles && yarn build:next",
     "start": "cross-env PAYLOAD_CONFIG_PATH=dist/payload.config.js NODE_ENV=production node dist/expressServer.js",
     "create-app": "mkdirp dist/app",
     "copyfiles-app": "copyfiles -u 1 \"app/**/*.{html,css,scss,ttf,woff,woff2,eot,svg,jpg,jpeg,webp,png}\" dist/app/",
     "copyfiles-otherOne": "copyfiles -u 1 \"payload/**/*.{html,css,scss,ttf,woff,woff2,eot,svg,jpg,jpeg,webp,png}\"  dist/payload/",
     "copyfiles-otherTwo": "copyfiles -u 1  \"components/**/*.{html,css,scss,ttf,woff,woff2,eot,svg,jpg,jpeg,webp,png}\" dist/components/",
-    "copyfiles": "npm run create-app && npm run copyfiles-app && npm run copyfiles-otherOne && npm run copyfiles-otherTwo",
+    "copyfiles": "yarn create-app && yarn copyfiles-app && yarn copyfiles-otherOne && yarn copyfiles-otherTwo",
     "lint": "next lint"
   },
   "dependencies": {
