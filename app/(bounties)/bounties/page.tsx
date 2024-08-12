@@ -529,7 +529,7 @@ const Page = () => {
                 })}
               />
               {errors.title && (
-                <p className="text-red-500 text-sm">{errors.title.message}</p>
+                <p className="text-yellow-300 text-sm">{errors.title.message}</p>
               )}
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
@@ -551,7 +551,7 @@ const Page = () => {
                 })}
               />
               {errors.content && (
-                <p className="text-red-500 text-sm">{errors.content.message}</p>
+                <p className="text-yellow-300 text-sm">{errors.content.message}</p>
               )}
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
@@ -570,7 +570,7 @@ const Page = () => {
                 })}
               />
               {errors.completionDate && (
-                <p className="text-red-500 text-sm">
+                <p className="text-yellow-300 text-sm">
                   {errors.completionDate.message}
                 </p>
               )}
@@ -596,7 +596,7 @@ const Page = () => {
               />
 
               {errors.estimatedPrice && (
-                <p className="text-red-500 text-sm">
+                <p className="text-yellow-300 text-sm">
                   {errors.estimatedPrice.message}
                 </p>
               )}
@@ -634,7 +634,7 @@ const Page = () => {
                 </SelectContent>
               </Select>
               {errors.bountyType && (
-                <p className="text-red-500">{errors.bountyType.message}</p>
+                <p className="text-yellow-300">{errors.bountyType.message}</p>
               )}
             </div>
 
@@ -655,7 +655,7 @@ const Page = () => {
                 })}
               />
               {errors.product_files && (
-                <p className="text-red-500">{errors.product_files.message}</p>
+                <p className="text-yellow-300">{errors.product_files.message}</p>
               )}
             </div>
 
@@ -690,7 +690,7 @@ const Page = () => {
                 ))}
               </select>
               {errors.tags && (
-                <p className="text-red-500">{errors.tags.message}</p>
+                <p className="text-yellow-300">{errors.tags.message}</p>
               )}
             </div>
             <Link
@@ -719,7 +719,7 @@ const Page = () => {
                 />
                 <label onClick={handleTermsClick}>Accept</label>
                 {errors.termsAccepted && (
-                  <p className="text-red-500">{errors.termsAccepted.message}</p>
+                  <p className="text-yellow-300">{errors.termsAccepted.message}</p>
                 )}
               </label>
             </div>
