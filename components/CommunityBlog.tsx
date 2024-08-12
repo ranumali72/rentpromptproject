@@ -77,7 +77,7 @@ const CommunityBlog = () => {
             </button>
           </Link>
         </div>
-        <div className="grid gap-4 md:gap-0 md:max-w-4xl md:gap-6 sm:max-w-xl h-11/12 grid-cols-1 lg:max-w-none lg:grid-cols-4 md:grid-cols-2 sm:grid-cols-1">
+        <div className="grid gap-4  md:max-w-4xl md:gap-6 sm:max-w-xl h-11/12 grid-cols-1 lg:max-w-none lg:grid-cols-4 md:grid-cols-2 sm:grid-cols-1">
         {filteredBlogs.slice(0,4).map((blog, index) => ( 
               <CardContainer key={blog.id} className="inter-var">
                 <CardBody>
@@ -111,14 +111,14 @@ const CommunityBlog = () => {
                         </div>
                       </CardItem>
                       <CardItem>
-                        <div className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 text-center underline mt-4">
+                        <div className="font-bold text-lg bg-transparent mx-4 md:text-sm lg:text-lg text-indigo-900 text-center  mt-4">
                           {/* <Button className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline 
                           hover:text-black"> */}
                           <Link href={`/blog/slug?id=${blog.id}`}>
                             {/* {blog.title} */}
                             {`${blog.title.substring(
                             0,
-                            30
+                            40
                           )}...`}
                           </Link>
                         </div>
