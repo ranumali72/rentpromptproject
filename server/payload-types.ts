@@ -255,6 +255,7 @@ export interface RappsPurchase {
 }
 export interface Wallet {
   id: string;
+  commisionFrom: 'rapps' |'bounty' | 'assets' | 'course';
   totalComputeCostReceived?:number | null;
   totalCommisionReceived: number | null;
   updatedAt: string;

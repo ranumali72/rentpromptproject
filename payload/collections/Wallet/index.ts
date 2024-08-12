@@ -18,6 +18,34 @@ export const Wallet: CollectionConfig = {
   },
   fields: [
     {
+      name: 'commisionFrom',
+      label: 'Commision From',
+      type: 'select',
+      required: true,
+      admin: {
+        position: 'sidebar',
+        // readOnly: true,
+      },
+      options: [
+        {
+          label: 'Rapps Purchase',
+          value: 'rapps',
+        },
+        {
+          label: 'Assets Purchase',
+          value: 'assets',
+        },
+        {
+          label: 'Course Purchase',
+          value: 'course',
+        },
+        {
+          label: 'Bounty Purchase',
+          value: 'bounty',
+        },
+      ],
+    },
+    {
       name: "totalComputeCostReceived",
       type: "number",
       label: "Total Compute Cost Received",

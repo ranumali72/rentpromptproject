@@ -27,10 +27,16 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
       });
 
       //Get the wallet info
-      const walletInfo: any = await payload.findByID({
+      const walletInfos: any = await payload.find({
         collection: 'wallet',
-        id: '66b35bda3df9ee62698e33c5'
+        where: {
+          commisionFrom: {
+            equals: 'rapps'
+          }
+        }
       })
+
+      const walletInfo = walletInfos.docs[0];
 
       if (!user) {
         return res.status(404).json({ message: 'User not found' });
@@ -80,8 +86,7 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
         console.log("getting error while updating the rapps owner account")
       }
 
-      
-      // updating admin wallet
+      // updating wallet
       try{
         const updateAdminWallet = await payload.update({
           collection : 'wallet',
