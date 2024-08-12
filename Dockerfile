@@ -1,3 +1,4 @@
+apk add --no-cache git
 FROM node:18-alpine as base
 
 FROM base as builder
@@ -8,8 +9,8 @@ WORKDIR /home/node/app
 COPY package*.json ./
 
 COPY . .
-RUN yarn install && yarn cache clean
-RUN yarn build
+RUN npm run install && npm run cache clean
+RUN npm run build
 
 FROM base as runtime
 
@@ -19,8 +20,7 @@ ENV NEXT_BUILD=""
 WORKDIR /home/node/app
 COPY package*.json ./
 
-
-RUN yarn install --production && yarn cache clean
+RUN npm run install --production && npm run cache clean
 COPY --from=builder /home/node/app/dist ./dist
 COPY --from=builder /home/node/app/build ./build
 COPY --from=builder /home/node/app/.next ./.next
