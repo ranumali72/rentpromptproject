@@ -30,31 +30,31 @@ const FollowButton: React.FC<FollowButtonProps> = ({
     ? user.socialMediaLinks.facebook.startsWith("http")
       ? user.socialMediaLinks.facebook
       : `https://${user.socialMediaLinks.facebook}`
-    : "#";
+    : "https://www.facebook.com";
 
   const instagramLink = user?.socialMediaLinks?.instagram
     ? user.socialMediaLinks.instagram.startsWith("http")
       ? user.socialMediaLinks.instagram
       : `https://${user.socialMediaLinks.instagram}`
-    : "#";
+    : "https://www.instagram.com";
 
   const twitterLink = user?.socialMediaLinks?.twitter
     ? user.socialMediaLinks.twitter.startsWith("http")
       ? user.socialMediaLinks.twitter
       : `https://${user.socialMediaLinks.twitter}`
-    : "#";
+    : "https://www.twitter.com";
 
   const githubLink = user?.socialMediaLinks?.github
     ? user.socialMediaLinks.github.startsWith("http")
       ? user.socialMediaLinks.github
       : `https://${user.socialMediaLinks.github}`
-    : "#";
+    : "https://www.github.com";
 
   const discordLink = user?.socialMediaLinks?.discord
     ? user.socialMediaLinks.discord.startsWith("http")
       ? user.socialMediaLinks.discord
       : `https://${user.socialMediaLinks.discord}`
-    : "#";
+    : "https://www.discord.com";
 
   useEffect(() => {
     const fetchLoggedInUser = async () => {
