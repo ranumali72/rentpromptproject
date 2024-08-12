@@ -1,4 +1,4 @@
-FROM node:18-alpine as base
+FROM node:20.16.1-alpine as base
 
 FROM base as builder
 
@@ -8,7 +8,7 @@ WORKDIR /home/node/app
 COPY package*.json ./
 
 COPY . .
-RUN npm install && npm cache clean
+RUN npm install --legacy-peer-deps && npm cache clean
 RUN npm run build
 
 FROM base as runtime
@@ -19,7 +19,7 @@ ENV NEXT_BUILD=""
 WORKDIR /home/node/app
 COPY package*.json ./
 
-RUN npm install --production && npm cache clean
+RUN npm install --legacy-peer-deps --production && npm cache clean
 COPY --from=builder /home/node/app/dist ./dist
 COPY --from=builder /home/node/app/build ./build
 COPY --from=builder /home/node/app/.next ./.next
