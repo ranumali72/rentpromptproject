@@ -112,10 +112,7 @@ const CommunityBlog = () => {
                       </CardItem>
                       <CardItem>
                         <div className="font-bold text-lg bg-transparent mx-4 md:text-sm lg:text-lg text-indigo-900 text-center  mt-4">
-                          {/* <Button className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline 
-                          hover:text-black"> */}
                           <Link href={`/blog/slug?id=${blog.id}`}>
-                            {/* {blog.title} */}
                             {`${blog.title.substring(
                             0,
                             40
