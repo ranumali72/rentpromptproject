@@ -29,11 +29,16 @@ export async function generateMetadata({
   // console.log('====================================');
   // console.log("blog.images?.url",blog.images[0].image.url);
   // console.log('====================================');
+  const img = blog.images[0]?.image?.url
+  const blogimg = img ? img : ""
+  // console.log('====================================');
+  // console.log(rappimg);
+  // console.log('====================================');
   return {
     title: blog.title,
     openGraph:{
       images:[{
-        url:blog.images[0]?.image?.url
+        url:blogimg
       }]
     }
   };
