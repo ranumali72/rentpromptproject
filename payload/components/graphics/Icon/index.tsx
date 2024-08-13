@@ -9,8 +9,8 @@ export const Icon: React.FC = () => {
   return (
   <>
     <Link href="/">
-      <button className="button btn btn--style-secondary">
-        Back
+      <button className="button">
+        <ArrowLeft />
       </button>
     </Link>
 

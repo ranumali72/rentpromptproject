@@ -20,7 +20,7 @@ const Footer = () => {
             <div className="flex lg:items-center lg:justify-start items-center justify-center">
               <p className="max-w-xs mt-4 lg:mt-2 text-sm text-center lg:text-left text-primary">
                 One-Stop Marketplace for Generative AI
-                <br /> &rArr; Easy | Relevant | Responsible
+                <br /> &rArr; Responsible | Affordable | Relevant | Easy
               </p>
             </div>
             <div className="flex mt-8 lg:mt-4 items-center lg:items-center lg:justify-start justify-center space-x-6 text-primary">
