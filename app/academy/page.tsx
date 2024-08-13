@@ -76,6 +76,34 @@ const components: { title: string }[] = [
   },
 ];
 
+
+const Beginner: { title: string }[] = [
+  {
+    title: "Basics of DL",
+  },
+  {
+    title: "Basics of Prompt Eng",
+  },
+];
+
+const Intermediate: { title: string }[] = [
+  {
+    title: "AI Assistants / Agents",
+  },
+  {
+    title: "Agent Graph",
+  },
+];
+
+const Advance: { title: string }[] = [
+  {
+    title: "Advance Prompt Eng",
+  },
+  {
+    title: "RAG",
+  },
+];
+
 const ListItem = React.forwardRef<
   React.ElementRef<"a">,
   React.ComponentPropsWithoutRef<"a">
@@ -319,10 +347,10 @@ const AcademyPage = () => {
                   <NavigationMenuTrigger>Beginner</NavigationMenuTrigger>
                   <NavigationMenuContent>
                     <ul className="grid grid-cols-2 md:grid-cols-3 w-auto gap-3 p-4 md:w-[500px]  lg:w-[600px] ">
-                      {components.map((component) => (
+                      {Beginner.map((Beginner) => (
                         <ListItem
-                          key={component.title}
-                          title={component.title}
+                          key={Beginner.title}
+                          title={Beginner.title}
                         ></ListItem>
                       ))}
                     </ul>
@@ -332,10 +360,10 @@ const AcademyPage = () => {
                   <NavigationMenuTrigger>Intermediate</NavigationMenuTrigger>
                   <NavigationMenuContent>
                     <ul className="grid grid-cols-2 md:grid-cols-3 w-auto gap-3 p-4 md:w-[500px]  lg:w-[600px] ">
-                      {components.map((component) => (
+                      {Intermediate.map((Intermediate) => (
                         <ListItem
-                          key={component.title}
-                          title={component.title}
+                          key={Intermediate.title}
+                          title={Intermediate.title}
                         ></ListItem>
                       ))}
                     </ul>
@@ -344,11 +372,12 @@ const AcademyPage = () => {
                 <NavigationMenuItem>
                   <NavigationMenuTrigger>Advance</NavigationMenuTrigger>
                   <NavigationMenuContent>
-                    <ul className="grid grid-cols-2 md:grid-cols-3 w-auto gap-3 p-4 md:w-[500px] lg:w-[600px] ">
-                      {components.map((component) => (
+                    {/* <ul className="grid grid-cols-1 md:grid-cols-1 w-auto gap-3 p-4 md:w-[500px] lg:w-[600px] "> */}
+                    <ul className="grid grid-cols-2 md:grid-cols-2 w-[500px] gap-3 p-4">
+                      {Advance.map((Advance) => (
                         <ListItem
-                          key={component.title}
-                          title={component.title}
+                          key={Advance.title}
+                          title={Advance.title}
                         ></ListItem>
                       ))}
                     </ul>

@@ -118,7 +118,10 @@ const Page = async (args) => {
         <div className="flex flex-col md:flex-row md:justify-between md:items-center py-4 gap-1 md:space-y-0 md:space-x-4">
         <div className='flex gap-1 items-center'>
           <UserCircleIcon className='h-6 w-6 md:w-10 md:h-10' /> 
+          
+          <Link href={`/users/${bounty?.user?.id}`}>
           <p className="text-lg md:text-xl text-gray-300 font-bold"> {userName} </p>
+          </Link>
           </div>
           <ul>
             <li className="text-gray-300 text-sm md:text-lg md:font-bold md:list-disc">

@@ -106,14 +106,18 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
       {
         bountyStatus === 'myBounty'
         ? (<div
-          className=" rounded-xl group hover:shadow-xl transition duration-200 shadow-input bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent hover:scale-[1.05] group p-4 md:px-6 gap-4 md:gap-6"
+          className="relative rounded-xl group hover:shadow-xl transition duration-200 shadow-input bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent hover:scale-[1.05] group p-4 md:px-6 gap-4 md:gap-6"
           key={index}
         >
           
           <div className="flex flex-col gap-3">
           <Link href={`/bounties/slug?id=${bounty.id}`}> 
+      
+          <p className='absolute top-0 left-0 w-auto px-2 z-20 text-sm font-bold bg-white text-indigo-700 rounded-lg'>
+            {bounty.status}
+          </p> 
             <div className="flex justify-between items-center">
-              <div className="flex gap-2 items-baseline">
+              <div className="flex gap-2 items-baseline mt-2">
                 <span className="text-5xl font-extrabold flex gap-[2px] items-center">
                 <img src={coinImage.src} alt="Coin" style={{ width: '50px', height: '55px'}} /> {bounty.estimatedPrice}
                 </span>
@@ -141,7 +145,6 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
                 </ul>
 
                 <div className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
-               {/* { bounty.status  }   */}
                   <p className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800 text-indigo-200">
                           {isExpired ? " Expired" : `Open`}
                   </p>
@@ -170,10 +173,10 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
                 <div className="flex flex-row items-center justify-end ml-4-4">
                   {/* <AnimatedTooltip items={people} component={'bountypage'} /> */}
                   {
-                    bounty.applicants.length > 0 
+                    bounty.applicants?.length > 0 
                     ? (<div>{bounty.applicants?.length} applicants</div>)
                     : (<div> No applicants</div>)
-                  }
+                  } 
                 </div>
               </div>
           
