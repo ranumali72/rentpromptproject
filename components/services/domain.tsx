@@ -45,6 +45,6 @@ const testimonials = [
   },
   {
     name: "ClaudeAi",
-    img: "/img/aitoolimg/claude-logo.png",
+    img: "https://claude.ai/images/claude_app_icon.png",
   },
 ];
