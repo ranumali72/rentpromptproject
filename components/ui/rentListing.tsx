@@ -163,9 +163,9 @@ const RentListing = ({
           <div className="absolute top-2 left-2 bg-indigo-500 px-2 py-1 rounded text-xs">
             {rentproduct.modelType}
           </div>
-          <div className="absolute top-2 right-2 bg-indigo-500 px-2 py-1 rounded text-xs">
+          {/* <div className="absolute top-2 right-2 bg-indigo-500 px-2 py-1 rounded text-xs">
             4.0 ★
-          </div>
+          </div> */}
         </div>
       </div>
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>

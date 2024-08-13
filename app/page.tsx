@@ -29,6 +29,7 @@ import { ContainerScroll } from "@/components/ui/container-scroll-animation";
 import { cookies } from "next/headers"
 import { getServerSideUser } from "../lib/payload-utils";
 import RappReel from "@/components/Rappreel";
+import RentReel from "@/components/RentReel";
 
 export const metadata: Metadata = {
   // title: "Services",
@@ -136,12 +137,21 @@ const Home  = async() => {
           /> */}
 
 
-         <RappReel
+          <RappReel
             query={{ limit: 4 }}
             href="/explore"
-            title="Popular Rapps"
+            title=" Rapps"
             user={user}
-          />  
+          />   
+{/*         
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 border-t-2 border-indigo-600 py-6 items-center justify-between">
+                <RentReel
+                  href=""
+                  query={{limit:4}}
+                  className="h-60 md:h-52 lg:h-56 max-w-full"
+                />
+          </div> */}
+          
           <ProductReel
             query={{  limit: 4 }}
             href="/explore"
