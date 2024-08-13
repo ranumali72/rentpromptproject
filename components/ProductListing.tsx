@@ -102,12 +102,13 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
     );
 
     if (!result.ok) {
-      console.log("Server error. Are you online?");
+      console.log("Server error. Are you online?", result);
       setLoading(false);
       return;
     }
 
     const body = await result.json();
+    console.log("body", body);
     setLikes(body.likeCount);
     setIsLike(body.isLikeUpdated);
     setLoading(false);
