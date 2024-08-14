@@ -46,7 +46,7 @@ const Page = async (args) => {
     const { user } = await getServerSideUser(nextCookies)
 
   const payload = await getPayloadClient();
-  const bounty = await payload.findByID({
+  const bounty:any = await payload.findByID({
     collection: "bounties",
     id: id,
   });
