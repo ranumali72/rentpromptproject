@@ -17,8 +17,8 @@ import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Loader from "@/components/Loader";
 import Container from "@/components/ui/container";
-import { Metadata } from "next";
-import ProductLikeButton from "@/components/ProductLikeButton";
+import { Metadata, ResolvingMetadata } from "next";
+import ProductLikeButton from '@/components/ProductLikeButton'
 
 interface PageProps {
   params: {
@@ -33,8 +33,10 @@ const BREADCRUMBS = [
 
 export async function generateMetadata({
   params: { productId },
-}: PageProps): Promise<Metadata> {
+}: PageProps,parent: ResolvingMetadata): Promise<Metadata> {
   const payload = await getPayloadClient();
+  const previousImage = (await parent).openGraph?.images || [];
+
   const { docs: products } = await payload.find({
     collection: "products",
     limit: 1,
@@ -49,18 +51,22 @@ export async function generateMetadata({
   });
 
   const [product]: any = products;
-
-  const validUrls = product.images[0].image?.url;
+  const producturl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/product/${product.id}`;
+  const validUrls = product.images[0].image?.url
   // .map(({ image }: any) => (typeof image === "string" ? image : image.url))
 
   return {
     title: product?.name,
+    description: product?.description,
+    alternates:{
+      canonical:`/product/${product.id}`,
+    },
     openGraph: {
-      images: [
-        {
-          url: validUrls ?? "",
-        },
-      ],
+      title: product.title,
+      description: product?.description,
+      url: producturl,
+      siteName: "Rentprompt.com",
+      images: [validUrls],
     },
   };
 }

@@ -44,11 +44,11 @@ const ServiceBanner = () => {
                 className="mx-4 px-4 py-3 bg-gray-300 text-gray-900 text-xs font-semibold rounded hover:bg-gray-400"
                 href="#connect-us"
               >
-                Connect Us
+                Contact US
               </Link>
             </div>
           </div>
-          <div className="absolute pt-8 left-0 right-0">
+          <div className="relative pt-8 left-0 right-0">
           <BlurryBlob
           className="rounded-4xl opacity-50"
           firstBlobColor="bg-purple-400"

@@ -15,6 +15,9 @@ import Container from "@/components/ui/container";
 export const metadata: Metadata = {
   title: "Services - Prompt as a Service",
   description:"Discover the innovative Gen AI through Rental services offering 'Prompt as a Service' to Unqic 'AI Labs' Offer by Rentprompts.",
+  alternates: {
+    canonical: '/services',
+  },
   openGraph: {
     images: [
       {
