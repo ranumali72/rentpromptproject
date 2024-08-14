@@ -81,16 +81,14 @@ const RappListing = ({ product, index, user }: RappListingProps) => {
   };
 
   const handleLikeClick = async (productId: string) => {
-    
     if (!user?.id) {
-      toast.error('You are not logged in.')
+      toast.error("You are not logged in.");
       return;
     }
 
     setLoading(true);
-
     const result = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/likes/${productId}`,
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${productId}`,
       {
         method: "GET",
         headers: {
@@ -100,9 +98,8 @@ const RappListing = ({ product, index, user }: RappListingProps) => {
         credentials: "include",
       }
     );
-
     if (!result.ok) {
-      console.log("Server error. Are you online?");
+      console.error("Error:", result.status, result.statusText);
       setLoading(false);
       return;
     }
@@ -134,7 +131,7 @@ const RappListing = ({ product, index, user }: RappListingProps) => {
           <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
 
           <div className="flex items-start gap-4 md:gap-8 justify-between mt-4">
-           <Heart
+            <Heart
               className={`cursor-pointer ${
                 isLike ? "text-red-500 fill-red-500" : ""
               }${loading ? "animate-pulse text-red-500 fill-red-500" : ""}`}
@@ -145,21 +142,21 @@ const RappListing = ({ product, index, user }: RappListingProps) => {
               }}
             />
             <div className="flex gap-1 ">
-            {/* <p className="px-2 pb-1 text-sm rounded bg-pink-500 text-white">
+              {/* <p className="px-2 pb-1 text-sm rounded bg-pink-500 text-white">
               {label}
             </p> */}
-            <div className=" w-auto">
-              <p className="rounded px-1 bg-white/30 text-white flex items-center justify-center font-bold">
-                <span className="mb-[1px] text-md pr-[2px]">
-                  {product.price}
-                </span>
-                <img
-                  src={coinImage.src}
-                  alt="Coin"
-                  style={{ width: "20px", height: "20px" }}
-                />
-              </p>
-            </div>
+              <div className=" w-auto">
+                <p className="rounded px-1 bg-white/30 text-white flex items-center justify-center font-bold">
+                  <span className="mb-[1px] text-md pr-[2px]">
+                    {product.price}
+                  </span>
+                  <img
+                    src={coinImage.src}
+                    alt="Coin"
+                    style={{ width: "20px", height: "20px" }}
+                  />
+                </p>
+              </div>
             </div>
           </div>
 
@@ -169,18 +166,16 @@ const RappListing = ({ product, index, user }: RappListingProps) => {
                 {/* {product.name.length > 40
                   ? product.name.substring(0, 40) + "..."
                   : product.name} */}
-                  {product.name}
+                {product.name}
               </h3>
             </div>
-
-            
           </div>
           <h3 className="mt-1 font-medium truncate text-md md:text-sm">
             {product.description}
           </h3>
         </Link>
       </GlowingStarsBackgroundCard>
-      
+
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
         <DrawerContent className="max-h-screen py-4 justify-between">
           <Container>
@@ -242,6 +237,15 @@ const RappListing = ({ product, index, user }: RappListingProps) => {
                     {isDescriptionExpanded ? " Show less" : " Show more"}
                   </span>
                 </DrawerDescription>
+                <div className="flex flex-col gap-2">
+                  <p className="text-lg font-bold">{product.creator}</p>
+                </div>
+                <DrawerTitle className="mb-3">
+                  <Link href={`/users/${product?.user?.id}`}>
+                    @ {product?.user?.user_name}
+                  </Link>
+                </DrawerTitle>
+
                 <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-20">
                   <p className="text-xl font-bold">{product.price}</p>
                   <img
@@ -256,9 +260,7 @@ const RappListing = ({ product, index, user }: RappListingProps) => {
                     // href={`/rent/${rentproduct.id}`}
                     onClick={handleLinkClick}
                   >
-                    
-                    {buttonLoading ? <div>Loading...</div> : 'Try Now'}
-                    
+                    {buttonLoading ? <div>Loading...</div> : "Try Now"}
                   </button>
                 </div>
               </div>
@@ -266,7 +268,6 @@ const RappListing = ({ product, index, user }: RappListingProps) => {
           </Container>
         </DrawerContent>
       </Drawer>
-    
     </>
   );
 };
