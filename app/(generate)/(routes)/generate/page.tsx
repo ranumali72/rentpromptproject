@@ -12,26 +12,6 @@ import Link from "next/link";
 import { tools } from "@/constants";
 import Image from "next/image";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
-// import { Metadata } from "next";
-
-// export const metadata: Metadata = {
-//   // title: "Services",
-//   title: {
-//     absolute: "Generate",
-//   },
-//   description: "Common place of all Unique Generative Models",
-//   openGraph: {
-//       images: [
-//         {
-//           url: "/png/Chroma_Glass_codetoform00004.png",
-//         }
-//       ] 
-//     }
-// };
-
-
-
-// export default function GeneratePage() {
 import Loader from "@/components/Loader";
 import Container from "@/components/ui/container";
 import { Metadata } from "next";
@@ -82,8 +62,10 @@ export default function GeneratePage() {
           
         ))} */}
         {tools.map((tool) => (
-          <Link href={tool.href} key={tool.href}
-           className="max-w-fit">
+          // <div onClick={() => router.push(tool.href)} key={tool.href}
+          //  className="max-w-fit">
+
+          <Link href={tool.href} key={tool.href}  className="max-w-fit">
             <CardContainer className="inter-var px-2">
             <CardBody className="bg-indigo-100 relative group/card border-black/[0.1] rounded-xl p-6 border ">
               <CardItem
@@ -114,6 +96,8 @@ export default function GeneratePage() {
             </CardBody>
           </CardContainer>
           </Link>
+          //</div> 
+
         ))}
       </div>
     
