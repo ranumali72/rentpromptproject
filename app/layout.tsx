@@ -18,6 +18,7 @@ export const metadata: Metadata =  {
       template: "%s | RentPrompts-We're Rare"
     },
     description: 'One Stop Marketplace for all your generatives',
+    metadataBase: new URL('https://rentprompts.com'),
 };
 
 export default function RootLayout({
