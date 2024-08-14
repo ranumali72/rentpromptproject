@@ -32,6 +32,7 @@ import { Clock4 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { SpaceModal } from "@/components/SpaceModal";
+import Loader from "@/components/Loader";
 // import coinImage from '../public/img/coin-png.png';
 
 const words = ["Better", "Strong", "Advance", "Modern"];
@@ -309,6 +310,7 @@ const AcademyPage = () => {
   return (
     <>
       <Container>
+        <Loader />
         <BackgroundGradientAnimation>
           <div className="absolute mt-32 inset-0 items-center justify-center font-bold px-4 pointer-events-none text-3xl text-center md:text-4xl lg:text-7xl">
             <div className="sm:text-5xl text-weight lg:text-6xl mx-auto font-normal text-white dark:text-neutral-400">
@@ -336,7 +338,7 @@ const AcademyPage = () => {
             ))}
           </div> */}
 
-          <div className="pt-20">
+          {/* <div className="pt-20">
             {" "}
             <div>
               <h1 className="py-4 font-bold text-xl">View all Courses</h1>
@@ -372,7 +374,6 @@ const AcademyPage = () => {
                 <NavigationMenuItem>
                   <NavigationMenuTrigger>Advance</NavigationMenuTrigger>
                   <NavigationMenuContent>
-                    {/* <ul className="grid grid-cols-1 md:grid-cols-1 w-auto gap-3 p-4 md:w-[500px] lg:w-[600px] "> */}
                     <ul className="grid grid-cols-2 md:grid-cols-2 w-[500px] gap-3 p-4">
                       {Advance.map((Advance) => (
                         <ListItem
@@ -385,9 +386,10 @@ const AcademyPage = () => {
                 </NavigationMenuItem>
               </NavigationMenuList>
             </NavigationMenu>
-          </div>
+          </div> 
+          */}
 
-          <hr className="border border-white mb-7" />
+          {/* <hr className="border border-white mb-7" /> */}
           {/* {/-------------------------------------------------table------------------------------------------------------/} */}
 
           {course.map((course: any, index: any) => (
