@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     default: "RentPrompts - We’re RARE",
     template: "RentPrompts - %s",
   },
-  metadataBase: new URL('https://rentprompts.com/'),  
+  metadataBase: new URL('https://rentprompts.com'),  
   alternates: {
     canonical: '/',
     languages: {
