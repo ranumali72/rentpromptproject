@@ -139,7 +139,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         }
       );
       
-      if(res.data){
+      if(!res.data.includes('"status":422')){
         try {
           const response = await fetch(
             `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
@@ -166,6 +166,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         } catch (error) {
           toast.error(`An error occurred while run the rapps`);
         }
+      }else{
+        console.log("Purchase API error:");
+        toast.error("Technical issue: Please try again later.");
       }
       setOutput(res.data);
       setSpinLoading(false);
