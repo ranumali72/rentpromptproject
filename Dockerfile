@@ -5,7 +5,7 @@ FROM base as builder
 
 ENV NEXT_BUILD="true"
 ENV MONGODB_URL="mongodb+srv://rentprompts:Bhatanyawadi%401@rentprompts.hk1sbrr.mongodb.net/Rentprompts-prod"
-ENV NEXT_PUBLIC_SERVER_URL=https://rentprompts.com
+ENV NEXT_PUBLIC_SERVER_URL="https://rentprompts.com"
 ENV NX_DAEMON=""
 ENV OPENAI_API_KEY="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"
 ENV PAYLOAD_CONFIG_PATH="dist/payload.config.js"
