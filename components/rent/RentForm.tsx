@@ -138,9 +138,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           obj: formObject,
         }
       );
-
-      console.log("rapp response:", res.data)
-      console.log("rapp response:", res.data.includes('"status":422'))
       
       if(!res.data.includes('"status":422')){
         try {
