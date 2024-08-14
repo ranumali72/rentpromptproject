@@ -1,10 +1,13 @@
+// NavIteams.tsx
 
 import Cart from "./Cart";
 import UserAccountNav from './UserAccountNav'
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers"
 import { Button, buttonVariants } from "@/components/ui/button";
+
 import Link from "next/link";
+import NavLoginButton from "./NavLoginButton"; 
 
 const NavIteams =async () => {
     const nextCookies = cookies()
@@ -13,14 +16,8 @@ const NavIteams =async () => {
     return (
         <div className="flex md:ml-2 space-x-2 items-center md:mr-0">
             {user ? null : (
-              <Link
-                href='/sign-in'
-                className={buttonVariants({
-                  variant: 'ghost',
-                })}>
-                <p className="text-base">Login</p>
-              </Link>
-            )}
+              <NavLoginButton />
+ )}
 
             
               <Link

@@ -1,11 +1,17 @@
 "use client";
 import Link from "next/link";
-import userImage from "@/media/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
-import creatorImage1 from "@/media/9c45a21219389871.6230b1b939ae4.jpg";
-import creatorImage2 from "@/media/1677372678536_w_1000x1000.webp";
-import creatorImage3 from "@/media/1701021878894k_w_800x800.webp";
-import creatorImage4 from "@/media/1679767480761_w_1000x1000-400x300.webp";
-import creatorImage5 from "@/media/1701021840923q_w_800x800.webp";
+//import userImage from "@/media/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+// import creatorImage1 from "@/media/9c45a21219389871.6230b1b939ae4.jpg";
+// import creatorImage2 from "@/media/1677372678536_w_1000x1000.webp";
+// import creatorImage3 from "@/media/1701021878894k_w_800x800.webp";
+// import creatorImage4 from "@/media/1679767480761_w_1000x1000-400x300.webp";
+// import creatorImage5 from "@/media/1701021840923q_w_800x800.webp";
+import userImage from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg"
+import creatorImage1 from "@/public/img/9c45a21219389871.6230b1b939ae4.jpg";
+import creatorImage2 from "@/public/img/1677372678536_w_1000x1000.webp";
+import creatorImage3 from "@/public/img/1701021878894k_w_800x800.webp";
+import creatorImage4 from "@/public/img/1679767480761_w_1000x1000-400x300.webp";
+import creatorImage5 from "@/public/img/1701021840923q_w_800x800.webp";
 import { AnimatedTooltip } from "./ui/animated-tooltip";
 import { useEffect, useState } from "react";
 import { toast } from 'sonner'
@@ -100,14 +106,18 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
       {
         bountyStatus === 'myBounty'
         ? (<div
-          className=" rounded-xl group hover:shadow-xl transition duration-200 shadow-input bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent hover:scale-[1.05] group p-4 md:px-6 gap-4 md:gap-6"
+          className="relative rounded-xl group hover:shadow-xl transition duration-200 shadow-input bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent hover:scale-[1.05] group p-4 md:px-6 gap-4 md:gap-6"
           key={index}
         >
           
           <div className="flex flex-col gap-3">
           <Link href={`/bounties/slug?id=${bounty.id}`}> 
+      
+          <p className='absolute top-0 left-0 w-auto px-2 z-20 text-sm font-bold bg-white text-indigo-700 rounded-lg'>
+            {bounty.status}
+          </p> 
             <div className="flex justify-between items-center">
-              <div className="flex gap-2 items-baseline">
+              <div className="flex gap-2 items-baseline mt-2">
                 <span className="text-5xl font-extrabold flex gap-[2px] items-center">
                 <img src={coinImage.src} alt="Coin" style={{ width: '50px', height: '55px'}} /> {bounty.estimatedPrice}
                 </span>
@@ -135,7 +145,6 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
                 </ul>
 
                 <div className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
-                  {/* { bounty.status  }  */}
                   <p className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800 text-indigo-200">
                           {isExpired ? " Expired" : `Open`}
                   </p>
@@ -146,7 +155,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
             <div>
               <h3 className="text-2xl md:text-3xl font-medium">
                 {`${
-                  bounty.title.length > 50
+                  bounty.title?.length > 50
                   ? bounty.title.substring(0, 50) + "..."
                   : bounty.title
                 }`}</h3>
@@ -155,7 +164,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
             <div className="flex justify-between sm:items-center flex-col sm:flex-row gap-3 -mt-1 md:mt-2">
               <p className="text-sm text-gray-300">
                 {`${
-                  bounty.content.length > 100
+                  bounty.content?.length > 100
                     ? bounty.content.substring(0, 120) + "..."
                     : bounty.content
                 }`}
@@ -164,12 +173,11 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
                 <div className="flex flex-row items-center justify-end ml-4-4">
                   {/* <AnimatedTooltip items={people} component={'bountypage'} /> */}
                   {
-                    bounty.applicants.length > 0 
-                    ? (<div>{bounty.applicants.length} applicants</div>)
+                    bounty.applicants?.length > 0 
+                    ? (<div>{bounty.applicants?.length} applicants</div>)
                     : (<div> No applicants</div>)
-                  }
+                  } 
                 </div>
-          
               </div>
           
             </div>

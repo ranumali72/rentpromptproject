@@ -8,6 +8,8 @@ import Price from "@/components/Price";
 import coinImage from "../../../../public/img/coin-png.png";
 import Loader from "@/components/Loader";
 import { Metadata } from "next";
+import { cookies } from "next/headers"
+import { getServerSideUser } from "../../../../lib/payload-utils";
 // import { Metadata } from "next";
 interface PageProps {
   params: {
@@ -18,6 +20,7 @@ const BREADCRUMBS = [
   { id: 1, name: "Home", href: "/" },
   { id: 2, name: "Rent", href: "/rent" },
 ];
+
 
 export async function generateMetadata({
   params: { rentspaceId },
@@ -34,15 +37,15 @@ export async function generateMetadata({
     },
   });
   const [rapp]: any = rapps;
-  const validUrls = rapp.images
-  .map(({ image }: any) => (typeof image === "string" ? image : image.url))
-
+  // console.log("rapp", rapp);
+  const validUrls = rapp.images[0].url
+ 
   return {
     title: rapp.name,
     openGraph: {
       images: [
         {
-          url: validUrls,
+          url: validUrls ? validUrls : " ",
         },
       ],
     },
@@ -52,7 +55,8 @@ export async function generateMetadata({
 const Page = async ({ params }: PageProps) => {
   const { rentspaceId } = params;
 
- 
+  const nextCookies = cookies()
+  const { user } = await getServerSideUser(nextCookies)
 
   const payload = await getPayloadClient();
 
@@ -68,6 +72,8 @@ const Page = async ({ params }: PageProps) => {
   });
 
   const [rapp]: any = rapps;
+
+  // console.log("rapps:",rapp )
 
   if (!rapp) return notFound();
 
@@ -108,7 +114,7 @@ const Page = async ({ params }: PageProps) => {
             </div>
           </div>
           <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded px-1 text-lg font-bold">
-            <Price price={rapp.price} />
+            <Price price={rapp.totalCost} />
             &nbsp;
             {/* <img
               src={coinImage.src}
@@ -133,7 +139,7 @@ const Page = async ({ params }: PageProps) => {
             className="w-10 h-10 rounded-full mr-2"
           />
           <span className="bg-white text-indigo-600 px-2 py-1 rounded">
-            @{rapp?.user?.id}
+            @{rapp?.creator?.user_name}
           </span>
         </div>
         <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4 no-scrollbar">
@@ -152,7 +158,7 @@ const Page = async ({ params }: PageProps) => {
       </div>
       <div>
         <div className="bg-indigo-600 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg w-full md:w-96 lg:w-[500px] md:max-w-md lg:max-w-none mx-auto">
-          <RentForm rapp={rapp} />
+          <RentForm rapp={rapp} user={user}/>
           <div className="flex justify-center items-center"></div>
         </div>
       </div>

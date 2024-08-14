@@ -6,18 +6,6 @@
  * and re-run `payload generate:types` to regenerate this file.
  */
 
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CartItems".
- */
-export type CartItems =
-  | {
-      product?: (string | null) | Product;
-      quantity?: number | null;
-      id?: string | null;
-    }[]
-  | null;
-
 export interface Config {
   collections: {
     users: User;
@@ -30,10 +18,12 @@ export interface Config {
     blogs: Blog;
     rapps: Rapp;
     purchases: Purchase;
+    rappsPurchase: RappsPurchase;
     prices: Price;
     paymentdetails: Paymentdetail;
     contactInfo: ContactInfo;
     courses: Course;
+    wallet: Wallet;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -46,47 +36,26 @@ export interface Config {
 export interface User {
   id: string;
   user_name?: string | null;
+  coinBalance: number;
+  role: 'admin' | 'user';
   products?: (string | Product)[] | null;
   product_files?: (string | ProductFile)[] | null;
   purchases?: (string | Purchase)[] | null;
+  rappsPurchases?: (string | RappsPurchase)[] | null;
   bounties?: (string | Bounty)[] | null;
   rapps?: (string | Rapp)[] | null;
-  coinBalance: number;
-  createBy?: string | null;
-  updatedBy?: string | null;
-  skipSync?: boolean | null;
-  cart?: {
-    items?: CartItems;
-  };
   profileImage?: string | Media | null;
   coverImage?: string | Media | null;
-  role?: ('admin' | 'user') | null;
-  generalInformation?: {
+  genInfo: {
     education?: string | null;
     skills?: string | null;
-    gender?: ('Male' | 'Female' | 'Other') | null;
-    age?: number | null;
+    gender?: ('male' | 'female' | 'other') | null;
+    age: number;
+    birthdate?: string | null;
     profession?: string | null;
     workExperience?: string | null;
+    interests?: string | null;
   };
-  likes?:
-    | {
-        user?: (string | null) | User;
-        id?: string | null;
-      }[]
-    | null;
-  following?:
-    | {
-        user?: (string | null) | User;
-        id?: string | null;
-      }[]
-    | null;
-  followers?:
-    | {
-        user?: (string | null) | User;
-        id?: string | null;
-      }[]
-    | null;
   socialMediaLinks?: {
     facebook?: string | null;
     instagram?: string | null;
@@ -94,6 +63,24 @@ export interface User {
     github?: string | null;
     discord?: string | null;
   };
+  likes?:
+    | {
+        user: string | User;
+        id?: string | null;
+      }[]
+    | null;
+  following?:
+    | {
+        user: string | User;
+        id?: string | null;
+      }[]
+    | null;
+  followers?:
+    | {
+        user: string | User;
+        id?: string | null;
+      }[]
+    | null;
   productListing?: number | null;
   updatedAt: string;
   createdAt: string;
@@ -129,7 +116,7 @@ export interface Product {
   affiliated_with?: string | null;
   likes?:
     | {
-        user?: (string | null) | User;
+        user: string | User;
         id?: string | null;
       }[]
     | null;
@@ -204,9 +191,10 @@ export interface Media {
  */
 export interface Purchase {
   id: string;
-  purchaseType: 'bounty' | 'assets';
+  purchaseType: 'bounty' | 'assets' | 'course';
   product?: (string | null) | Product;
   bounty?: (string | null) | Bounty;
+  course?: (string | null) | Course;
   user: string | User;
   updatedAt: string;
   createdAt: string;
@@ -224,22 +212,6 @@ export interface Bounty {
   estimatedPrice: number;
   bountyType: 'web' | 'mobile' | 'blockchain' | 'ai' | 'ml';
   product_files?: (string | null) | ProductFile;
-  images?:
-    | {
-        image: string | Media;
-        id?: string | null;
-      }[]
-    | null;
-  user: string | User;
-  applicants?:
-    | {
-        userId?: (string | null) | User;
-        linkedin?: string | null;
-        phone?: number | null;
-        approach?: string | null;
-        id?: string | null;
-      }[]
-    | null;
   tags?:
     | (
         | 'ui/ux'
@@ -255,8 +227,37 @@ export interface Bounty {
         | 'finetuning'
       )[]
     | null;
+  user: string | User;
+  applicants?:
+    | {
+        userId: string | User;
+        linkedin: string;
+        phone: number;
+        approach: string;
+        id?: string | null;
+      }[]
+    | null;
   createdBy?: string | null;
   updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rappsPurchase".
+ */
+export interface RappsPurchase {
+  id: string;
+  rapps?: (string | null) | Rapp;
+  user: string | User;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface Wallet {
+  id: string;
+  commisionFrom: 'rapps' |'bounty' | 'assets' | 'course';
+  totalComputeCostReceived?:number | null;
+  totalCommisionReceived: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -266,24 +267,18 @@ export interface Bounty {
  */
 export interface Rapp {
   id: string;
-  name: string;
-  description: string;
-  price: number;
-  images?:
-    | {
-        image: string | Media;
-        id?: string | null;
-      }[]
-    | null;
   modelType: 'text' | 'image';
-  model?: (string | null) | Model;
+  model: string | Model;
+  computationcost?: number | null;
+  commission?: number | null;
   systemprompt?: string | null;
   prompt: string;
   negativeprompt?: string | null;
-  user?: (string | null) | User;
+  status: 'pending' | 'approved' | 'denied';
+  imageinput: boolean;
   likes?:
     | {
-        user?: (string | null) | User;
+        user: string | User;
         id?: string | null;
       }[]
     | null;
@@ -312,9 +307,20 @@ export interface Rapp {
     aspect_ratio?: ('1_1' | '16_9' | '21_9' | '2_3' | '3_2' | '4_5' | '5_4' | '9_16' | '9_21') | null;
     output_format?: ('webp' | 'jpg' | 'png') | null;
   };
+  name: string;
+  description: string;
+  price: number;
+  totalCost?: number | null;
+  private: boolean;
+  images?:
+    | {
+        image: string | Media;
+        id?: string | null;
+      }[]
+    | null;
+  creator: string | User;
   updatedAt: string;
   createdAt: string;
-  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -325,12 +331,15 @@ export interface Model {
   name: string;
   description: string;
   type: 'text' | 'image';
+  cost: number;
+  commision: number;
   provider?: {
-    text?: ('groq' | 'replicate') | null;
+    text?: ('groq' | 'replicate' | 'openai') | null;
     image?: 'replicate' | null;
   };
   settings?: {
     groqtextsettings?: ('maxtokens' | 'temperature' | 'stopsequences' | 'streaming')[] | null;
+    openaitextsettings?: ('maxtokens' | 'temperature' | 'stopsequences' | 'streaming')[] | null;
     replicatetextsettings?:
       | (
           | 'maxtokens'
@@ -367,6 +376,12 @@ export interface Model {
       prodname: string;
       prodapikey: string;
     };
+    textopenai?: {
+      testname: string;
+      testapikey: string;
+      prodname: string;
+      prodapikey: string;
+    };
     imagereplicate?: {
       testname: string;
       testapikey: string;
@@ -387,10 +402,8 @@ export interface Order {
   totalBasePrice: number;
   total: number;
   tax?: number | null;
-  products?: (string | Product)[] | null;
   paymentMethod?: ('RAZORPAY' | 'PHONEPE') | null;
   paymentId?: (string | null) | Paymentdetail;
-  stripePaymentIntentID?: string | null;
   razorPayOrderId?: string | null;
   status?: ('init' | 'pending' | 'completed' | 'rejected') | null;
   _isPaid: boolean;
@@ -420,7 +433,6 @@ export interface Paymentdetail {
     | boolean
     | null;
   createdBy?: string | null;
-  // updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -431,11 +443,13 @@ export interface Paymentdetail {
 export interface Blog {
   id: string;
   title: string;
-  publishDate: string;
   content: string;
-  dateOnly?: string | null;
+  richText?:
+    | {
+        [k: string]: unknown;
+      }[]
+    | null;
   status?: ('pending' | 'approved' | 'denied') | null;
-  product_files?: (string | null) | ProductFile;
   time: string;
   images?:
     | {
@@ -443,15 +457,11 @@ export interface Blog {
         id?: string | null;
       }[]
     | null;
-  user: string | User;
+  url?: string | null;
   tags: ('research' | 'casestudy' | 'learning' | 'development')[];
+  user: string | User;
   createdBy?: string | null;
   updatedBy?: string | null;
-  richText?:
-    | {
-        [k: string]: unknown;
-      }[]
-    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -498,9 +508,9 @@ export interface Course {
   cost: number;
   level?: ('beginner' | 'intermediate' | 'advance') | null;
   status?: ('pending' | 'approved' | 'denied') | null;
-  attachment?: (string | ProductFile)[] | null;
-  time?: string | null;
-  pdf: string | Media;
+  attachment?: (string | Media)[] | null;
+  time?: ('2days' | '4days' | '1week' | '2week' | '1month') | null;
+  pdf: string | ProductFile;
   user: string | User;
   createdBy?: string | null;
   updatedBy?: string | null;

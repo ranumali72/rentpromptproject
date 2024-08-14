@@ -6,9 +6,9 @@ import replicateImageClient from "../utilities/replicateImageClient";
 import openAIModelCall from "../utilities/openaiModel";
 
 export const handler: PayloadHandler = async (req, res, next) => {
-  const { obj, url } = req.body;
-  console.log("obj ", obj);
-  console.log("url ", url);
+  const { obj, url }: { obj: any; url: string | null } = req.body;
+  // console.log("obj ", obj);
+  // console.log("url ", url);
   const payload = req.payload;
   const rapp: any = await payload.findByID({
     collection: "rapps",
@@ -23,9 +23,9 @@ export const handler: PayloadHandler = async (req, res, next) => {
   //     },
   //   },
   // });
-  console.log(rapp);
+  // console.log(rapp);
 
-  const filledString = fillTemplate(rapp?.prompt, obj);
+  const filledString = fillTemplate(rapp.prompt ?? "", obj);
 
   let modelOutput;
   if (rapp.modelType === "text") {
@@ -74,7 +74,7 @@ export const handler: PayloadHandler = async (req, res, next) => {
         model: rapp.model.keys.textopenai?.testname ?? "",
         prompt: filledString,
       });
-      console.log("here bruh");
+      // console.log("here bruh");
     }
   } else if (rapp.modelType === "image") {
     if (rapp.model.provider.image === "replicate") {
@@ -94,11 +94,11 @@ export const handler: PayloadHandler = async (req, res, next) => {
           prompt_strength: rapp.imagereplicatesettings?.prompt_strength,
           seed: rapp.imagereplicatesettings?.seed,
           steps: rapp.imagereplicatesettings?.steps,
-          image: url ?? "",
+          image: url,
         },
       });
     }
   }
-  console.log("modelOutput", modelOutput);
+  // console.log("modelOutput", modelOutput);
   res.send(modelOutput);
 };

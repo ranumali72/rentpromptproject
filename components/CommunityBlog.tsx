@@ -23,7 +23,7 @@ const CommunityBlog = () => {
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [filteredBlogs, setFilteredBlogs] = useState<Blog[]>([]);
+  const [filteredBlogs, setFilteredBlogs] = useState<any[]>([]);
   //const [selectedTags, setSelectedTags] = useState<Tags>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
@@ -77,7 +77,7 @@ const CommunityBlog = () => {
             </button>
           </Link>
         </div>
-        <div className="grid gap-4 md:gap-0 md:max-w-4xl md:gap-6 sm:max-w-xl h-11/12 grid-cols-1 lg:max-w-none lg:grid-cols-4 md:grid-cols-2 sm:grid-cols-1">
+        <div className="grid gap-4  md:max-w-4xl md:gap-6 sm:max-w-xl h-11/12 grid-cols-1 lg:max-w-none lg:grid-cols-4 md:grid-cols-2 sm:grid-cols-1">
         {filteredBlogs.slice(0,4).map((blog, index) => ( 
               <CardContainer key={blog.id} className="inter-var">
                 <CardBody>
@@ -90,9 +90,12 @@ const CommunityBlog = () => {
                         <div className="flex flex-wrap px-6 py-4 justify-between md:space-x-2 sm:justify-between">
                           <h1 className="text-sm text-indigo-800 font-bold">
                             {" "}
-                            {new Date(
-                              blog.publishDate
-                            ).toLocaleDateString()}{" "}
+                            {new Date(blog.createdAt).toLocaleDateString('en-US', {
+                             year: 'numeric',
+                             month: 'long',
+                             day: 'numeric',
+                            })}
+                            {" "}
                           </h1>
                           <Badge className="bg-indigo-300 rounded-lg">
                             {blog.tags}{" "}
@@ -108,11 +111,12 @@ const CommunityBlog = () => {
                         </div>
                       </CardItem>
                       <CardItem>
-                        <div className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 text-center underline mt-4">
-                          {/* <Button className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline 
-                          hover:text-black"> */}
+                        <div className="font-bold text-lg bg-transparent mx-4 md:text-sm lg:text-lg text-indigo-900 text-center  mt-4">
                           <Link href={`/blog/slug?id=${blog.id}`}>
-                            {blog.title}
+                            {`${blog.title.substring(
+                            0,
+                            25
+                          )}...`}
                           </Link>
                         </div>
                       </CardItem>
@@ -121,14 +125,14 @@ const CommunityBlog = () => {
                           {/* </Button> */}
                           <h2 className="font-normal text-sm text-indigo-600">{`${blog.content.substring(
                             0,
-                            200
+                            130
                           )}...`}</h2>
                         </div>
                       </CardItem>
                       <CardItem>
                         <div className="py-4 text-right px-6">
                           <p className="text-indigo-900 text-sm font-bold">
-                            Reading time: {blog.time}{" "}
+                            Reading time: {blog.time}{" "} mins
                           </p>
                         </div>
                       </CardItem>

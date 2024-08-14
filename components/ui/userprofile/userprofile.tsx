@@ -6,15 +6,39 @@ import image1 from "../../../public/png/avatar/1.png";
 import image2 from "../../../public/png/avatar/2.png";
 import image3 from "../../../public/png/avatar/3.png";
 import image4 from "../../../public/png/avatar/4.png";
+import coinImage from '../../../public/img/coin-png.png'
+import { Input } from "../input";
+import { toast } from "sonner";
+import axios from "axios";
+import { Button } from "../button";
+import { useForm, SubmitHandler } from "react-hook-form";
 
 interface UserProfileProps {
   user: any;
 }
 
+interface FormData {
+  coverImage: FileList;
+  profileImage: FileList;
+  // other fields...
+}
+
 const UserProfile = ({ user }: UserProfileProps) => {
-  const [color, setColor] = useState('');
+  const [color, setColor] = useState("");
+  const [profileImageFile, setProfileImageFile] = useState<File | null>(null);
+  const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
+  const [profileImagePreview, setprofileImagePreview] = useState<string | null>(
+    null
+  );
+  const [coverImagePreview, setCoverImagePreview] = useState<string | null>(
+    null
+  );
+  const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const images = [image1, image2, image3, image4];
-  const colors = ['#6EACDA', '#E3A5C7', '#E2E2B6', '#088395', '#824D74'];
+  const colors = ["#6EACDA", "#E3A5C7", "#E2E2B6", "#088395", "#824D74"];
+
+  const { register, handleSubmit, setValue, reset, formState, watch } =
+    useForm<FormData>();
 
   const getRandomImage = () => {
     const randomIndex = Math.floor(Math.random() * images.length);
@@ -35,14 +59,15 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const username = user?.user_name;
   const email = user?.email.split("@")[0];
 
-  const productListing = user?.products ? user.products.length : 0;
+  // const productListing = user?.products ? user.products.length : 0;
   const follower = user?.followers ? user.followers.length : 0;
   const following = user?.following ? user.following.length : 0;
   const coinBalance = user?.coinBalance ?? 0;
+  const products = user?.products ? user.products.length : 0;
+  const rapps = user?.rapps ? user.rapps.length : 0;
 
   const coverImage = user?.coverImage?.url ?? color;
   const profileImage = user?.profileImage?.url ?? randomImage;
-  // const profileImage = user?.profileImage?.url ?? `https://api.dicebear.com/9.x/initials/svg?seed=${email}`;
 
   const facebookLink = user?.socialMediaLinks?.facebook
     ? user.socialMediaLinks.facebook.startsWith("http")
@@ -74,82 +99,159 @@ const UserProfile = ({ user }: UserProfileProps) => {
       : `https://${user.socialMediaLinks.discord}`
     : "#";
 
-  const [imageType, setImageType] = useState<File>();
-  const [file, setFile] = useState<string | null>(null);
-  // const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const handleCoverImageFileChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0] || null;
+    setCoverImageFile(file);
 
-  const handleUpdateImage = async (type: any, file: any) => {
-    // e.preventDefault();
-    const formData = new FormData();
-    console.log("formData>>>>>>>>>>>>>>>", type, file);
-    formData.append("image>>>>>>>>>>>>>>>>>>>>", file);
-
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`,
-        {
-          method: "POST",
-          headers: {
-            "Access-Control-Allow-Origin": "*",
-          },
-          credentials: "include",
-          body: formData,
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to upload image");
-      }
-
-      const data = await response.json();
-      // setUser((prevUser) => ({
-      //   ...prevUser,
-      //   [type]: data[type], // Assuming the API returns the updated user data with the new image URL
-      // }));
-    } catch (error) {
-      console.error("Error uploading image:", error);
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setCoverImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setCoverImagePreview(null);
     }
   };
 
-  const handleImageChange =
-    (type: "coverImage" | "profileImage") =>
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      e.preventDefault();
-      // const file = e.target.files[0];
-      if (file) {
-        // const imageUrl = URL.createObjectURL(file);
-        // setImages({ ...images, [type]: imageUrl });
-        // setImages((prevImages) => ({ ...prevImages, [type]: imageUrl }));
-        // setImageType(type);
-        // onUpdateImage(type, file);
+  const handleProfileImageFileChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0] || null;
+    setProfileImageFile(file);
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setprofileImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setprofileImagePreview(null);
+    }
+  };
+
+  const handleOnSubmitImage: SubmitHandler<FormData> = async (
+    formData,
+    event
+  ) => {
+    if (!user) {
+      toast.error("Please login to use this space");
+      return;
+    }
+
+    setSpinLoading(true);
+
+    if (formData.coverImage && formData.coverImage.length > 0) {
+
+      const fileFormData = new FormData();
+      Array.from(formData.coverImage).forEach((file) => {
+        fileFormData.append("file", file);
+      });
+
+      try {
+        const mediaRes = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+          {
+            method: "POST",
+            credentials: "include",
+            body: fileFormData,
+          }
+        );
+
+        const mediaData = await mediaRes.json();
+
+        if (mediaRes.ok) {
+          try {
+            const uploadedFilesIds = mediaData.doc.id;
+            const body = { coverImage: uploadedFilesIds };
+
+            const req = await fetch(
+              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
+              {
+                method: "PATCH",
+                credentials: "include",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(body),
+              }
+            );
+            toast.success("User Updated Successfully");
+            setTimeout(() => {
+              window.location.reload();
+            }, 2000);
+            setSpinLoading(false);
+          } catch (error) {
+            console.error("Error updating user profile:", error);
+            toast.error("Failed to update profile image. Please try again.");
+            setSpinLoading(false);
+          }
+        } else {
+          console.error("Error uploading media:", mediaData);
+          toast.error("Media upload failed. Please try again.");
+        }
+      } catch (mediaError) {
+        console.error("Media upload error:", mediaError);
+        toast.error("Media upload failed. Please try again.");
       }
-    };
+    } else if (formData.profileImage && formData.profileImage.length > 0) {
 
-  // const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-  //   e.preventDefault();
-  //   if(!file) return
+      const fileFormData = new FormData();
+      Array.from(formData.profileImage).forEach((file) => {
+        fileFormData.append("file", file);
+      });
 
-  //   try{
-  //     const data = new FormData();
-  //     data.set("file", file);
+      try {
+        const mediaRes = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+          {
+            method: "POST",
+            credentials: "include",
+            body: fileFormData,
+          }
+        );
 
-  //     const res = await fetch(
-  //       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/upload`,
-  //       {
-  //         method: "POST",
-  //         // headers: {
-  //         //   "Content-Type": "multipart/form-data",
-  //         //   "Access-Control-Allow-Origin": "*",
-  //         // },
-  //         // credentials: "include",
-  //         body: data,
-  //       });
+        const mediaData = await mediaRes.json();
 
-  //       if (!res.ok) throw new Error("Failed to upload image");
-  //   } catch (e:any) {
-  //     console.error("Error uploading image:", e);
-  //   }
-  // }
+        if (mediaRes.ok) {
+          try {
+            const uploadedFilesIds = mediaData.doc.id;
+            const body = { profileImage: uploadedFilesIds };
+
+            const req = await fetch(
+              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
+              {
+                method: "PATCH",
+                credentials: "include",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(body),
+              }
+            );
+            toast.success("User Updated Successfully");
+            setTimeout(() => {
+              window.location.reload();
+            }, 2000);
+            setSpinLoading(false);
+          } catch (error) {
+            console.error("Error updating user profile:", error);
+            toast.error("Failed to update profile image. Please try again.");
+            setSpinLoading(false);
+          }
+        } else {
+          console.error("Error uploading media:", mediaData);
+          toast.error("Media upload failed. Please try again.");
+        }
+      } catch (mediaError) {
+        console.error("Media upload error:", mediaError);
+        toast.error("Media upload failed. Please try again.");
+      }
+    }
+  };
 
   const userInfo = [
     // {
@@ -164,9 +266,19 @@ const UserProfile = ({ user }: UserProfileProps) => {
       value: following,
       label: "Following",
     },
+   // style={{ width: '30px', height: '30px'}}
     {
       value: coinBalance,
       label: "Coin Balance",
+      image : <img src={coinImage.src} className="w-6 h-6 md:w-8 md:h-8" />,
+    },
+    {
+      value: products,
+      label: "Assests",
+    },
+    {
+      value: rapps,
+      label: "Rapps",
     },
   ];
 
@@ -174,71 +286,80 @@ const UserProfile = ({ user }: UserProfileProps) => {
     <>
       <div className="bg-card rounded-xl pb-3 mb-4">
         <div className="rounded-xl pb-3 mb-4">
-          {/* <form onSubmit={onSubmit}> */}
-          <div
-            className="relative mt-1 flex h-40 w-full justify-center rounded-t-lg bg-cover pb-6"
-            style={{
-              // backgroundImage: coverImage ? `url(${coverImage})` : "none",
-              backgroundColor: color,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }}
-          >
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              id="coverImageInput"
-              onChange={handleImageChange("coverImage")}
-            />
-            <label
-              htmlFor="coverImageInput"
-              className="absolute right-[8px] top-[5px] cursor-pointer"
+          <form onSubmit={handleSubmit(handleOnSubmitImage)}>
+            <div
+              className="relative mt-1 flex h-40 w-full justify-center rounded-t-lg bg-cover pb-6"
+              style={{
+                backgroundImage: coverImagePreview
+                  ? `url(${coverImagePreview})`
+                  : `url(${coverImage})`,
+                backgroundColor: color,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }}
             >
-              <Link href={"/sell/account"}>
+              <input
+                type="file"
+                className="hidden"
+                id="coverImageInput"
+                multiple
+                {...register("coverImage", {
+                  onChange: (e) => handleCoverImageFileChange(e),
+                })}
+              />
+              <label
+                htmlFor="coverImageInput"
+                className="absolute right-[8px] top-[5px] cursor-pointer"
+              >
                 <PencilIcon fill="black" className="w-4" />
-              </Link>
-            </label>
+              </label>
 
-            <div className="absolute -bottom-12 flex h-[87px] w-[87px] items-center justify-center rounded-full border-[4px] border-white bg-pink-400 dark:!border-navy-700">
-              <div className="w-full h-full relative">
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  id="profileImageInput"
-                  onChange={handleImageChange("profileImage")}
-                />
-                <label
-                  htmlFor="profileImageInput"
-                  className="absolute right-[-3px] bottom-[6px] text-[#1e1b4b] bg-white rounded-[5px] text-[12px] px-[5px] cursor-pointer"
-                >
-                  <Link href={"/sell/account"}>
-                    <PencilIcon className="w-[0.7rem] h-[1.3rem]" />
-                  </Link>
-                </label>
-
-                <Image
-                  width="87"
-                  height="87"
-                  className="h-full w-full rounded-full object-cover"
-                  src={profileImage}
-                  alt="Profile Image"
-                />
-              </div>
-            </div>
-            {/* {(imageType === "profileImage" || imageType === "coverImage") && (
-                <div className="absolute cursor-pointer rounded-[5px] bg-white -bottom-[38px] right-[5px] px-[6px] py-[3px]">
-                  <button
-                    className="text-[#1e1b4b] text-[12px] "
-                    // onClick={handleImageChange}
+              <div className="absolute -bottom-12 flex h-[87px] w-[87px] items-center justify-center rounded-full border-[4px] border-white bg-pink-400 dark:!border-navy-700">
+                <div className="w-full h-full relative">
+                  <input
+                    type="file"
+                    className="hidden"
+                    id="profileImageInput"
+                    multiple
+                    {...register("profileImage", {
+                      onChange: (e) => handleProfileImageFileChange(e),
+                    })}
+                  />
+                  <label
+                    htmlFor="profileImageInput"
+                    className="absolute right-[-3px] bottom-[6px] text-[#1e1b4b] bg-white rounded-[5px] text-[12px] px-[5px] cursor-pointer"
                   >
-                    Update Image
-                  </button>
+                    <PencilIcon className="w-[0.7rem] h-[1.3rem]" />
+                  </label>
+
+                  <Image
+                    width="87"
+                    height="87"
+                    className="h-full w-full rounded-full object-cover"
+                    src={profileImagePreview ?? profileImage}
+                    alt="Profile Image"
+                  />
                 </div>
-              )} */}
-          </div>
-          {/* </form> */}
+              </div>
+              {/* {(imageType === "profileImage" || imageType === "coverImage") && ( */}
+              <div className="absolute cursor-pointer rounded-[5px] bg-white -bottom-[32px] right-[5px]">
+                <Button
+                  type="submit"
+                  className="text-[#1e1b4b] text-[12px] h-8 px-2"
+                >
+                  {spinLoading ? (
+                    <div
+                      className="loader"
+                      style={{ width: "10px", height: "10px" }}
+                    ></div>
+                  ) : (
+                    "Update Image"
+                  )}
+                </Button>
+              </div>
+              {/* // )} */}
+            </div>
+          </form>
         </div>
 
         {/* Name and position */}
@@ -347,23 +468,30 @@ const UserProfile = ({ user }: UserProfileProps) => {
         </div>
 
         {/* Post followers */}
-        <div className="my-4 flex gap-4 md:!gap-14 justify-center text-white">
+       <div className="my-4 flex gap-4 md:!gap-14 justify-center text-white">
           {userInfo.map((info, index) => {
             return (
               <div
                 key={index}
                 className="flex flex-col items-center justify-center"
               >
-                <h4 className="text-2xl font-bold text-navy-700 dark:text-white">
+                {/* <h4 className="text-2xl font-bold text-navy-700 dark:text-white">
+                  {info.value}
+                </h4> */}
+                <div className="flex flex-wrap">
+                <h4 className="text-lg md:text-2xl font-bold text-navy-700 dark:text-white">
                   {info.value}
                 </h4>
-                <p className="text-sm font-normal text-slate-400">
+                  {info.image && info.image} 
+                </div>
+                 <p className="text-xs md:text-sm font-normal text-slate-400">
                   {info.label}
-                </p>
+                </p> 
               </div>
             );
           })}
-        </div>
+        </div> 
+
       </div>
     </>
   );

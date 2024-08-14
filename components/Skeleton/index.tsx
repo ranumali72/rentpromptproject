@@ -2,9 +2,10 @@ import React from 'react'
 import Image from 'next/image'
 
 interface props {
-  price: number
+  //price: number
+  image:any
 }
-const Price = () => {
+const Price = ({image}:props) => {
   return (
     <div>
         <div className="flex items-center mt-4 mb-4">
@@ -20,14 +21,23 @@ const Price = () => {
           </span>
         </div>
             <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4 no-scrollbar">
-              <Image
+              {/* <Image
                 width="500"
                 height="500"
-                src="/img/5.png"
+                src={image.image.url}
                 alt="Example 1"
                 className="object-cover min-w-36 h-28"
-              />
-              <Image
+              /> */}
+        {image.slice(1).map((image, index) => (
+         <Image key={index}
+         width="500"
+         height="500"
+         src={image.image.url}
+         alt="Example 1"
+         className="object-cover min-w-36 h-28"
+       />
+        ))}
+              {/* <Image
                 width="500"
                 height="500"
                 src="/img/6.png"
@@ -40,7 +50,7 @@ const Price = () => {
                 src="/img/7.png"
                 alt="Example 3"
                 className="object-cover min-w-36 h-28"
-              />
+              /> */}
             </div>
         </div>
   )

@@ -62,9 +62,10 @@ const Imgen = () => {
   return (
     <>
     <Loader />
-    <div className="flex flex-col w-11/12 mx-auto">
+    <Container>
+    <div className="flex md:mt-16  flex-col w-11/12 mx-auto">
             <SpacesHeading
-                title="SDXL-lightning"
+                title="FLUX.1-schnell"
                 description="Our most advanced image generating model."
                 icon={ImageIcon}
                 iconColor="text-green-500"
@@ -72,13 +73,13 @@ const Imgen = () => {
             <div className="h-screen">
             <iframe
               ref={iframeRef}
-              src="https://bytedance-sdxl-lightning.hf.space/?__theme=dark"
-              className="container h-full space-iframe flex-grow overflow-hidden px-8 outline-none bg-transparent" 
+              src=" https://nymbo-flux-1-schnell.hf.space/?__theme=dark"
+              className="container resize-y h-full space-iframe flex-grow overflow-hidden outline-none bg-transparent" 
               scrolling="no"
-            />
- 
+            /> 
             </div> 
-    </div>  
+    </div>
+    </Container>  
     </>
   )
 }

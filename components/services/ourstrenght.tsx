@@ -106,41 +106,40 @@ const OurStrengths = () => {
   // Filter the items with even indices for the third box starting from index 2
   const thirdBoxItems = strengths.filter((_, index) => index % 2 === 1);
   return (
-    <MaxWidthWrapper className="my-[100px]">
-      <div className="mx-auto w-full h-full ">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl mb-10 font-bold tracking-tight sm:text-3xl">
-            Our Strengths
-          </h1>
-          <p>
-            Rentprompts stands out by providing rapid, versatile, and
-            cost-effective generative AI solutions. Supported by a vibrant
-            community of experts and user-friendly tools, we ensure that both
-            novices and seasoned developers can swiftly bring innovative ideas
-            to life. Our platform prioritizes security, ethics, and continuous
-            learning, making Rentprompts the go-to choice for anyone looking to
-            harness the power of AI efficiently and responsibly.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-0">
-          {/* First Box */}
-          <div className="px-0 rounded-lg flex flex-col gap-2">
-            {firstBoxItems.map((item, index) => (
-              <div
-                key={index}
-                className={`order-1 bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-lg border-2 border-muted-foreground hover:border-gray-300 rounded-md rounded-lg shadow-xl w-full p-2 `}
-              >
-                <div className="font-semibold text-white text-base ">
-                  {item.title}
-                </div>
-                <p
-                  className={`text-indigo-300 text-sm ${
-                    isExpanded ? "line-clamp-none" : "line-clamp-2"
-                  }`}
+    <MaxWidthWrapper>
+      <div className="mt-24">
+        {/* <div className="container mx-auto w-full h-full mt-100"> */}
+        {/* <div className="container mx-auto w-full h-full mt-100 border border-white"> */}
+          <div className="mb-8 text-center">
+            <h1 className="text-3xl mb-4 font-bold tracking-tight sm:text-3xl">
+              Our Strengths
+            </h1>
+            <p>
+              Rentprompts stands out by providing rapid, versatile, and
+              cost-effective generative AI solutions. Supported by a vibrant
+              community of experts and user-friendly tools, we ensure that both
+              novices and seasoned developers can swiftly bring innovative ideas
+              to life. Our platform prioritizes security, ethics, and continuous
+              learning, making Rentprompts the go-to choice for anyone looking
+              to harness the power of AI efficiently and responsibly.
+            </p>
+          </div>
+         
+         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+            {/* First Box */}
+            <div className="rounded-lg flex flex-col gap-2">
+              {firstBoxItems.map((item, index) => (
+                <div
+                  key={index}
+                  className={`order-1 bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-lg border-2 
+                  border-muted-foreground hover:border-gray-300 rounded-md rounded-lg shadow-xl w-full p-2`}
+                //   className={`order-1 bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-lg border-2 border-muted-foreground hover:border-gray-300 p-3 rounded-md p-4 rounded-lg shadow-xl w-full p-2 ${
+                //     isExpanded ? "max-h-full" : "max-h-32"
+                //   } overflow-hidden cursor-pointer`}
+                //   onClick={toggleExpand}
                 >
                   {item.description}
-                </p>
+              
                 {/* <div className="text-indigo-300 text-sm mt-2 text-right">
                     {isExpanded ? "Show Less" : "Read More"}
                   </div> */}
@@ -149,15 +148,16 @@ const OurStrengths = () => {
           </div>
 
           {/* Second Box with Image */}
-          <div className="bg-indigo-700 p-2 rounded-lg flex items-center justify-center">
-            {/* <Image
+          <div className="bg-transparent rounded-lg flex items-center justify-center">
+            <Icons.logo className="absolute pt-4 h-full z-10 stroke-muted-foreground fill-muted-foreground/80 w-32 stroke-[0.25rem]" />
+            <Image
                 width={400}
                 height={300}
-                src="/img/bg-services3.jpg"
+                src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Background.png"
                 alt="Example"
-                className="h-full w-full rounded-lg"
-              /> */}
-            <Icons.logo className="h-full fill-transparent w-60 stroke-4 dark:stroke-white stroke-white" />
+                className="object-cover -hue-rotate-60 saturate-200 h-full w-full rounded-lg"
+              />
+            
           </div>
 
           {/* Third Box */}
@@ -175,7 +175,7 @@ const OurStrengths = () => {
             ))}
           </div>
         </div>
-      </div>
+     </div> 
     </MaxWidthWrapper>
   );
 };

@@ -1,24 +1,19 @@
-import { CollectionConfig , Access, PayloadRequest} from "payload/types";
-import { truncate } from "fs";
+import { CollectionConfig } from "payload/types";
 import { BOUNTY_TAGS, Bounty_Type } from "../../../constants";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import { admins } from "../../access/admins";
 import { adminsOrLoggedUser } from "../../access/adminsOrLoggedUser";
-import { User } from '../../../server/payload-types'
-import { anyone } from "../../access/anyone";
 import beforeDeleteHook from "./hooks/beforeDelete";
 import afterDeleteHook from "./hooks/afterDelete";
 import readAccess from "./hooks/readAccess";
 import { purchaseBounty } from "../../endpoints/purchaseBounty";
-import { BeforeChangeHook } from "payload/dist/collections/config/types";
 import { addAuditLogs } from "./hooks/auditlog";
-
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
-    useAsTitle: 'title',
-    group:"Community",
+    useAsTitle: "title",
+    group: "Community",
     defaultColumns: ["title", "status", "estimatedPrice"],
   },
   access: {
@@ -31,7 +26,7 @@ export const Bounties: CollectionConfig = {
     beforeChange: [addAuditLogs],
     afterChange: [purchaseBounty],
     beforeDelete: [beforeDeleteHook],
-    afterDelete: [afterDeleteHook]
+    afterDelete: [afterDeleteHook],
   },
 
   fields: [
@@ -106,21 +101,6 @@ export const Bounties: CollectionConfig = {
       relationTo: "product_files",
       hasMany: false,
     },
-    
-    // {
-    //   name: 'images',
-    //   type: 'array',
-    //   label: 'Related images',
-    //   fields: [
-    //     {
-    //       name: 'image',
-    //       type: 'upload',
-    //       relationTo: 'media',
-    //       required: true,
-    //     },
-    //   ],
-    // },
-
     {
       name: "tags",
       label: "Tags",
@@ -129,7 +109,6 @@ export const Bounties: CollectionConfig = {
       options: BOUNTY_TAGS.map(({ label, value }) => ({ label, value })),
       required: false,
     },
-    
     {
       name: "user",
       type: "relationship",
@@ -150,8 +129,8 @@ export const Bounties: CollectionConfig = {
       label: "Applied Users",
       type: "array",
       required: false,
-      access:{
-         update:() => true,
+      access: {
+        update: () => true,
       },
       admin: {
         readOnly: true,
@@ -161,39 +140,41 @@ export const Bounties: CollectionConfig = {
           name: "userId",
           label: "User IDs",
           type: "relationship",
-          relationTo: 'users'
+          relationTo: "users",
+          required: true,
         },
         {
           name: "linkedin",
           label: "Linkedin ID",
           type: "text",
+          required: true,
           access: {
-            read: ({ req: { user } }) => user?.role === 'admin',
+            read: ({ req: { user } }) => user?.role === "admin",
           },
         },
         {
-            name: "phone",
-            label: "Phone Number",
-            type: "number",
-            access: {
-              read: ({ req: { user } }) => user?.role === 'admin',
-            },
+          name: "phone",
+          label: "Phone Number",
+          required: true,
+          type: "number",
+          access: {
+            read: ({ req: { user } }) => user?.role === "admin",
+          },
         },
         {
+          required: true,
           name: "approach",
           label: "Approach",
           type: "text",
         },
       ],
     },
-    
-    // slugField(),
     {
       name: "createdBy",
       label: "Created By",
       type: "text",
       access: {
-        read: ({ req: { user } }) => user?.role === 'admin',
+        read: ({ req: { user } }) => user?.role === "admin",
       },
       admin: {
         position: "sidebar",
@@ -205,7 +186,7 @@ export const Bounties: CollectionConfig = {
       label: "Updated By",
       type: "text",
       access: {
-        read: ({ req: { user } }) => user?.role === 'admin',
+        read: ({ req: { user } }) => user?.role === "admin",
       },
       admin: {
         position: "sidebar",
@@ -215,5 +196,3 @@ export const Bounties: CollectionConfig = {
   ],
   timestamps: true,
 };
-
-

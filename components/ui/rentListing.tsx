@@ -18,6 +18,7 @@ import Container from "./container";
 import { Heart } from "lucide-react";
 import { User } from "payload/dist/auth";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 import { CreateSessionOutputFilterSensitiveLog } from "@aws-sdk/client-s3";
 
 interface RentListingProps {
@@ -39,6 +40,8 @@ const RentListing = ({
   const [user, setUser] = useState<User>();
   const [likes, setLikes] = useState(rentproduct?.likes?.length ?? 0);
   const [isLike, setIsLike] = useState(false);
+  const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
+  const router = useRouter();
 
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
@@ -47,7 +50,7 @@ const RentListing = ({
         if (!data) {
           setLoading(false);
         } else {
-          console.log(data);
+          // console.log(data);
           setUser(data?.user);
         }
       });
@@ -63,6 +66,7 @@ const RentListing = ({
     if (rentproduct?.likes) {
       setLikes(rentproduct.likes.length);
     }
+    // console.log("rentproduct", rentproduct);
   }, [rentproduct, user]);
 
   useEffect(() => {
@@ -122,9 +126,15 @@ const RentListing = ({
     const body = await result.json();
     setLikes(body.likeCount);
     setIsLike(body.isLikeUpdated);
-    console.log(body.likeCount);
-    console.log(body.isLikeUpdated);
+    // console.log(body.likeCount);
+    // console.log(body.isLikeUpdated);
   };
+
+  const handleLinkClick = () => {
+    setbuttonLoading(true);
+    router.push(`/rent/${rentproduct.id}`);
+  };
+
 
   return (
     <>
@@ -153,9 +163,9 @@ const RentListing = ({
           <div className="absolute top-2 left-2 bg-indigo-500 px-2 py-1 rounded text-xs">
             {rentproduct.modelType}
           </div>
-          <div className="absolute top-2 right-2 bg-indigo-500 px-2 py-1 rounded text-xs">
+          {/* <div className="absolute top-2 right-2 bg-indigo-500 px-2 py-1 rounded text-xs">
             4.0 ★
-          </div>
+          </div> */}
         </div>
       </div>
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
@@ -220,7 +230,7 @@ const RentListing = ({
                   </span>
                 </DrawerDescription>
                 <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-20">
-                  <p className="text-xl font-bold">{rentproduct.price}</p>
+                  <p className="text-xl font-bold">{rentproduct.totalCost}</p>
                   <img
                     src={coinImage.src}
                     alt="Coin"
@@ -228,14 +238,15 @@ const RentListing = ({
                   />
                 </div>
                 <div className="absolute bottom-2 w-full">
-                  <Link
-                    className=""
-                    href={`/rent/${rentproduct.id}`}
+                  <button
+                    className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle"
+                    // href={`/rent/${rentproduct.id}`}
+                    onClick={handleLinkClick}
                   >
-                    <button className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle">
-                      Try Now
-                    </button>
-                  </Link>
+                    
+                    {buttonLoading ? <div>Loading...</div> : 'Try Now'}
+                    
+                  </button>
                 </div>
               </div>
             </div>

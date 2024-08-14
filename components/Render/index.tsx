@@ -1,6 +1,8 @@
 import React from 'react'
 import SerializeRapp from './serializeRapp'
 import serializeModel from './serializeModel'
+import RichText from '../RichText'
+import SerializeBlog from './serializeBlog'
 
 export const RenderRapp: React.FC<{ content: any; id: string }> = ({ content, id }) => {
   if (!content) {
@@ -13,4 +15,11 @@ export const RenderModel: React.FC<{ content: any }> = ({ content }) => {
     return null
   }
   return <div>{serializeModel(content)}</div>
+}
+export const RenderBlog: React.FC<{ content: any , id }> = ({ content , id}) => {
+  if (!content) {
+    return null
+  }
+   return <div id="root">{SerializeBlog(content , id)}</div>
+  //return <RichText content={content?.richText}  className='px-12' />
 }

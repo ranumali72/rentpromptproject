@@ -23,13 +23,6 @@ export const Models: CollectionConfig = {
     },
     hidden: ({ user }) => user.role !== "admin",
   },
-  access: {
-    create: () => true,
-    read: () => true,
-    update: () => true,
-    delete: () => true,
-  },
-
   fields: [
     // model name
     {
@@ -78,6 +71,18 @@ export const Models: CollectionConfig = {
         //   value: "threed",
         // },
       ],
+      required: true,
+    },
+    {
+      type: "number",
+      name: "cost",
+      label: "Computation Cost",
+      required: true,
+    },
+    {
+      type: "number",
+      name: "commision",
+      label: "Commision",
       required: true,
     },
     // model provider

@@ -83,7 +83,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   const handleLikeClick = async (productId: string) => {
     
     if (!user?.id) {
-      toast.error('You are not logged in.')
+      toast.error('Please login to like this product');
       return;
     }
 
@@ -102,12 +102,13 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
     );
 
     if (!result.ok) {
-      console.log("Server error. Are you online?");
+      console.log("Server error. Are you online?", result);
       setLoading(false);
       return;
     }
 
     const body = await result.json();
+    console.log("body", body);
     setLikes(body.likeCount);
     setIsLike(body.isLikeUpdated);
     setLoading(false);
@@ -286,7 +287,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                   onClick={handleLinkClick}
                   className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md font-medium flex items-center justify-center"
                 >
-                  {buttonLoading ? <div className="loader" style={{width: '20px', height: '20px'}}></div> : 'View Detail'}
+                  {buttonLoading ? <div>Loading...</div> : 'View Detail'}
                 </button>
               </div>
             </div>

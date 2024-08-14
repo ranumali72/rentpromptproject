@@ -34,7 +34,7 @@ const WriteToUs = () => {
                     <MailOpenIcon size={24}/>
                     <div className="flex flex-col">
                       <h2>
-                        <span className="inline-flex  font-semibold bg-clip-text text-transparent text-white mb-2">
+                        <span className="inline-flex  font-semibold bg-clip-text text-transparent text-white ">
                           Mail
                         </span>
                       </h2>
@@ -49,10 +49,10 @@ const WriteToUs = () => {
                 </div>
                 <div className="mb-3">
                   <div className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-5 px-5">
-                    <MapPin size={24}/>
+                    <MapPin size={45}/>
                     <div className="flex flex-col">
                       <h2>
-                        <span className="inline-flex  font-semibold bg-clip-text text-transparent text-white mb-2">
+                        <span className="inline-flex  font-semibold bg-clip-text text-transparent text-white ">
                           Address
                         </span>
                       </h2>
@@ -67,12 +67,12 @@ const WriteToUs = () => {
                     
                     <div className="flex flex-col">
                       <h2>
-                        <span className="inline-flex font-semibold bg-clip-text text-transparent text-white mb-2">
+                        <span className="inline-flex font-semibold bg-clip-text text-transparent text-white ">
                         For Enquiry
                         </span>
                       </h2>
                       <a
-                        href="https://discordapp.com/channels/1179720072370065428/1179724278736896050"
+                        href="https://discord.gg/kPkYbzMvN3"
                         className="text-sm text-muted-foreground hover:text-indigo-500"
                       >
                         Join Discord

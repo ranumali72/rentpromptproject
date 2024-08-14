@@ -30,36 +30,36 @@ const FollowButton: React.FC<FollowButtonProps> = ({
     ? user.socialMediaLinks.facebook.startsWith("http")
       ? user.socialMediaLinks.facebook
       : `https://${user.socialMediaLinks.facebook}`
-    : "#";
+    : '';
 
   const instagramLink = user?.socialMediaLinks?.instagram
     ? user.socialMediaLinks.instagram.startsWith("http")
       ? user.socialMediaLinks.instagram
       : `https://${user.socialMediaLinks.instagram}`
-    : "#";
+    : '';
 
   const twitterLink = user?.socialMediaLinks?.twitter
     ? user.socialMediaLinks.twitter.startsWith("http")
       ? user.socialMediaLinks.twitter
       : `https://${user.socialMediaLinks.twitter}`
-    : "#";
+    : '';
 
   const githubLink = user?.socialMediaLinks?.github
     ? user.socialMediaLinks.github.startsWith("http")
       ? user.socialMediaLinks.github
       : `https://${user.socialMediaLinks.github}`
-    : "#";
+    : '';
 
   const discordLink = user?.socialMediaLinks?.discord
     ? user.socialMediaLinks.discord.startsWith("http")
       ? user.socialMediaLinks.discord
       : `https://${user.socialMediaLinks.discord}`
-    : "#";
+    : '';
 
   useEffect(() => {
     const fetchLoggedInUser = async () => {
       try {
-        const res = await fetch("http://localhost:3000/api/users/me");
+        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
         const data = await res.json();
         if (!data) {
           setLoading(false);
@@ -93,7 +93,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
     setLoading(true);
 
     const result = await fetch(
-      `http://localhost:3000/api/users/follow-details/${userId}`,
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/follow-details/${userId}`, 
       {
         method: "GET",
         headers: {
@@ -142,52 +142,59 @@ const FollowButton: React.FC<FollowButtonProps> = ({
         <div className="text-muted-foreground">{followingCount} Following</div>
       </div> */}
       <ul className="flex gap-6">
-        <li>
-          <Link
-            href={facebookLink}
-            rel="noreferrer"
-            target="_blank"
-            className="text-primary transition hover:text-gray-700/75"
-          >
-            <span className="sr-only">Facebook</span>
-            <svg
-              className="h-6 w-6"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                fillRule="evenodd"
-                d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"
-                clipRule="evenodd"
-              />
-            </svg>
-          </Link>
-        </li>
 
-        <li>
-          <Link
-            href={instagramLink}
-            rel="noreferrer"
-            target="_blank"
-            className="text-primary transition hover:text-gray-700/75"
-          >
-            <span className="sr-only">Instagram</span>
-            <svg
-              className="h-6 w-6"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                fillRule="evenodd"
-                d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.067.06 1.407.06 4.123v.08c0 2.643-.012 2.987-.06 4.043-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.067.048-1.407.06-4.123.06h-.08c-2.643 0-2.987-.012-4.043-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808v-.63c0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 11.685 2h.63zm-.081 1.802h-.468c-2.456 0-2.784.011-3.807.058-.975.045-1.504.207-1.857.344-.467.182-.8.398-1.15.748-.35.35-.566.683-.748 1.15-.137.353-.3.882-.344 1.857-.047 1.023-.058 1.351-.058 3.807v.468c0 2.456.011 2.784.058 3.807.045.975.207 1.504.344 1.857.182.466.399.8.748 1.15.35.35.683.566 1.15.748.353.137.882.3 1.857.344 1.054.048 1.37.058 4.041.058h.08c2.597 0 2.917-.01 3.96-.058.976-.045 1.505-.207 1.858-.344.466-.182.8-.398 1.15-.748.35-.35.566-.683.748-1.15.137-.353.3-.882.344-1.857.048-1.055.058-1.37.058-4.041v-.08c0-2.597-.01-2.917-.058-3.96-.045-.976-.207-1.505-.344-1.858a3.097 3.097 0 00-.748-1.15 3.098 3.098 0 00-1.15-.748c-.353-.137-.882-.3-1.857-.344-1.023-.047-1.351-.058-3.807-.058zM12 6.865a5.135 5.135 0 110 10.27 5.135 5.135 0 010-10.27zm0 1.802a3.333 3.333 0 100 6.666 3.333 3.333 0 000-6.666zm5.338-3.205a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z"
-                clipRule="evenodd"
-              />
-            </svg>
-          </Link>
-        </li>
+      {facebookLink ? (
+       <li>
+       <Link
+         href={facebookLink}
+         rel="noreferrer"
+         target="_blank"
+         className="text-primary transition hover:text-gray-700/75"
+       >
+         <span className="sr-only">Facebook</span>
+         <svg
+           className="h-6 w-6"
+           fill="currentColor"
+           viewBox="0 0 24 24"
+           aria-hidden="true"
+         >
+           <path
+             fillRule="evenodd"
+             d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"
+             clipRule="evenodd"
+           />
+         </svg>
+       </Link>
+     </li>
+      ) : null}
 
+      {instagramLink ? (
+           <li>
+           <Link
+             href={instagramLink}
+             rel="noreferrer"
+             target="_blank"
+             className="text-primary transition hover:text-gray-700/75"
+           >
+             <span className="sr-only">Instagram</span>
+             <svg
+               className="h-6 w-6"
+               fill="currentColor"
+               viewBox="0 0 24 24"
+               aria-hidden="true"
+             >
+               <path
+                 fillRule="evenodd"
+                 d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.067.06 1.407.06 4.123v.08c0 2.643-.012 2.987-.06 4.043-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.067.048-1.407.06-4.123.06h-.08c-2.643 0-2.987-.012-4.043-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808v-.63c0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 11.685 2h.63zm-.081 1.802h-.468c-2.456 0-2.784.011-3.807.058-.975.045-1.504.207-1.857.344-.467.182-.8.398-1.15.748-.35.35-.566.683-.748 1.15-.137.353-.3.882-.344 1.857-.047 1.023-.058 1.351-.058 3.807v.468c0 2.456.011 2.784.058 3.807.045.975.207 1.504.344 1.857.182.466.399.8.748 1.15.35.35.683.566 1.15.748.353.137.882.3 1.857.344 1.054.048 1.37.058 4.041.058h.08c2.597 0 2.917-.01 3.96-.058.976-.045 1.505-.207 1.858-.344.466-.182.8-.398 1.15-.748.35-.35.566-.683.748-1.15.137-.353.3-.882.344-1.857.048-1.055.058-1.37.058-4.041v-.08c0-2.597-.01-2.917-.058-3.96-.045-.976-.207-1.505-.344-1.858a3.097 3.097 0 00-.748-1.15 3.098 3.098 0 00-1.15-.748c-.353-.137-.882-.3-1.857-.344-1.023-.047-1.351-.058-3.807-.058zM12 6.865a5.135 5.135 0 110 10.27 5.135 5.135 0 010-10.27zm0 1.802a3.333 3.333 0 100 6.666 3.333 3.333 0 000-6.666zm5.338-3.205a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z"
+                 clipRule="evenodd"
+               />
+             </svg>
+           </Link>
+         </li>
+      ) : null}
+
+     
+      {twitterLink ? (
         <li>
           <Link
             href={twitterLink}
@@ -206,7 +213,9 @@ const FollowButton: React.FC<FollowButtonProps> = ({
             </svg>
           </Link>
         </li>
+       ) : null}
 
+      {githubLink ? (
         <li>
           <Link
             href={githubLink}
@@ -229,7 +238,9 @@ const FollowButton: React.FC<FollowButtonProps> = ({
             </svg>
           </Link>
         </li>
+       ) : null}
 
+      {discordLink ? (
         <li>
           <Link
             href={discordLink}
@@ -237,21 +248,21 @@ const FollowButton: React.FC<FollowButtonProps> = ({
             target="_blank"
             className="text-primary transition hover:text-gray-700/75"
           >
-            <span className="sr-only">Dribbble</span>
-            <svg
-              className="h-6 w-6"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                fillRule="evenodd"
-                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c5.51 0 10-4.48 10-10S17.51 2 12 2zm6.605 4.61a8.502 8.502 0 011.93 5.314c-.281-.054-3.101-.629-5.943-.271-.065-.141-.12-.293-.184-.445a25.416 25.416 0 00-.564-1.236c3.145-1.28 4.577-3.124 4.761-3.362zM12 3.475c2.17 0 4.154.813 5.662 2.148-.152.216-1.443 1.941-4.48 3.08-1.399-2.57-2.95-4.675-3.189-5A8.687 8.687 0 0112 3.475zm-3.633.803a53.896 53.896 0 013.167 4.935c-3.992 1.063-7.517 1.04-7.896 1.04a8.581 8.581 0 014.729-5.975zM3.453 12.01v-.26c.37.01 4.512.065 8.775-1.215.25.477.477.965.694 1.453-.109.033-.228.065-.336.098-4.404 1.42-6.747 5.303-6.942 5.629a8.522 8.522 0 01-2.19-5.705zM12 20.547a8.482 8.482 0 01-5.239-1.8c.152-.315 1.888-3.656 6.703-5.337.022-.01.033-.01.054-.022a35.318 35.318 0 011.823 6.475 8.4 8.4 0 01-3.341.684zm4.761-1.465c-.086-.52-.542-3.015-1.659-6.084 2.679-.423 5.022.271 5.314.369a8.468 8.468 0 01-3.655 5.715z"
-                clipRule="evenodd"
-              />
-            </svg>
+          <span className="sr-only">Discord</span>
+          <svg
+            className="h-6 w-6"
+            fill="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+          <path
+            d="M20.317 4.369a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.078.037c-.211.375-.444.864-.608 1.249-1.843-.276-3.676-.276-5.486 0-.171-.402-.412-.874-.629-1.249a.077.077 0 00-.078-.037 19.736 19.736 0 00-4.885 1.515.07.07 0 00-.033.028c-3.08 4.616-3.92 9.112-3.51 13.564a.086.086 0 00.031.056 19.94 19.94 0 005.993 3.036.076.076 0 00.083-.028 14.512 14.512 0 001.249-2.038.077.077 0 00-.041-.107 13.146 13.146 0 01-1.872-.892.078.078 0 01-.008-.13c.126-.094.252-.192.372-.288a.075.075 0 01.077-.008c3.923 1.799 8.18 1.799 12.062 0a.073.073 0 01.078.008c.12.096.246.194.371.288a.078.078 0 01-.007.13c-.6.375-1.231.67-1.872.892a.077.077 0 00-.042.107c.387.715.808 1.401 1.249 2.038a.077.077 0 00.083.028 19.909 19.909 0 006.001-3.036.077.077 0 00.031-.056c.516-5.393-.831-9.862-3.511-13.564a.07.07 0 00-.032-.028zm-12.13 9.715c-1.182 0-2.155-1.093-2.155-2.436 0-1.344.96-2.436 2.155-2.436 1.2 0 2.163 1.102 2.155 2.436 0 1.343-.96 2.436-2.155 2.436zm7.633 0c-1.183 0-2.155-1.093-2.155-2.436 0-1.344.96-2.436 2.155-2.436 1.2 0 2.163 1.102 2.155 2.436 0 1.343-.96 2.436-2.155 2.436z"
+          />
+          </svg>
           </Link>
         </li>
+      ) : null}
+
       </ul>
     </div>
   );

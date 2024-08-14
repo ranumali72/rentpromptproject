@@ -5,6 +5,8 @@ import { Label } from "../ui/label";
 import { cn } from "@/lib/utils";
 import { Input } from "./servicesinput";
 import { toast } from "sonner";
+import { getintouchValidation } from "../../lib/validators/getintouch-validator";
+import {  z} from "zod";
 
 interface FormData {
   username: string;
@@ -42,25 +44,29 @@ export function GetInTouch() {
     }));
   };
 
-  const validateForm = () => {
-    const newErrors: Partial<FormData> = {};
 
-    if (!formData.username) newErrors.username = "Username is required";
-    if (!formData.phoneNumber) {
-      newErrors.phoneNumber = "Phone number is required";
-    } else if (!/^\d+$/.test(formData.phoneNumber)) {
-      newErrors.phoneNumber = "Please enter a valid phone number";
+ const validateForm = () => {
+  try {
+    setErrors({});
+    getintouchValidation.parse(formData);
+    return true;
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      const fieldErrors: Partial<Record<keyof FormData, string>> = {};
+      
+     
+      const firstError = err.errors[0];
+      if (firstError) {
+        fieldErrors[firstError.path[0] as keyof FormData] = firstError.message;
+      }
+      
+      setErrors(fieldErrors);
+      return false;
     }
-    if (!formData.email) newErrors.email = "Email is required";
-    if (!formData.organizationName)
-      newErrors.organizationName = "Organization name is required";
-    if (!formData.query) newErrors.query = "Query is required";
+    return false;
+  }
+};
 
-    setErrors(newErrors);
-
-    // Return true if no errors
-    return Object.keys(newErrors).length === 0;
-  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -106,8 +112,8 @@ export function GetInTouch() {
         setFormSubmitted(true);
       }
 
-      console.log("Response data:", data);
-      console.log("Form submitted", formData);
+      // console.log("Response data:", data);
+      // console.log("Form submitted", formData);
     } catch (error) {
       console.error("There was a problem with the fetch operation:", error);
     } finally {
@@ -141,7 +147,7 @@ export function GetInTouch() {
                     onChange={handleChange}
                   />
                   {errors.username && (
-                    <p className="text-red-600 text-sm">{errors.username}</p>
+                    <p className="text-yellow-300 text-sm">{errors.username}</p>
                   )}
                 </LabelInputContainer>
                 <LabelInputContainer>
@@ -156,7 +162,7 @@ export function GetInTouch() {
                     onChange={handleChange}
                   />
                   {errors.phoneNumber && (
-                    <p className="text-red-600 text-sm">{errors.phoneNumber}</p>
+                    <p className="text-yellow-300 text-sm">{errors.phoneNumber}</p>
                   )}
                 </LabelInputContainer>
               </div>
@@ -172,7 +178,7 @@ export function GetInTouch() {
                   onChange={handleChange}
                 />
                 {errors.email && (
-                  <p className="text-red-600 text-sm">{errors.email}</p>
+                  <p className="text-yellow-300 text-sm">{errors.email}</p>
                 )}
               </LabelInputContainer>
               <LabelInputContainer className="mb-4">
@@ -187,7 +193,7 @@ export function GetInTouch() {
                   onChange={handleChange}
                 />
                 {errors.organizationName && (
-                  <p className="text-red-600 text-sm">
+                  <p className="text-yellow-300 text-sm">
                     {errors.organizationName}
                   </p>
                 )}
@@ -203,7 +209,7 @@ export function GetInTouch() {
                   onChange={handleChange}
                 ></textarea>
                 {errors.query && (
-                  <p className="text-red-600 text-sm">{errors.query}</p>
+                  <p className="text-yellow-300 text-sm">{errors.query}</p>
                 )}
               </LabelInputContainer>
 

@@ -17,16 +17,16 @@ const Footer = () => {
                 RENTPROMPTS
               </h1> */}
             </Link>
-            <div className="flex lg:items-start lg:justify-start items-center justify-center">
+            <div className="flex lg:items-center lg:justify-start items-center justify-center">
               <p className="max-w-xs mt-4 lg:mt-2 text-sm text-center lg:text-left text-primary">
-                One-Stop Affordable Marketplace for All Gen AI Services &rArr;
-                Easy | Relevant | Responsible
+                One-Stop Marketplace for Generative AI
+                <br /> &rArr; Responsible | Affordable | Relevant | Easy
               </p>
             </div>
-            <div className="flex mt-8 lg:mt-4 items-center lg:items-start lg:justify-start justify-center space-x-6 text-primary">
+            <div className="flex mt-8 lg:mt-4 items-center lg:items-center lg:justify-start justify-center space-x-6 text-primary">
               <Link
                 className="hover:text-indigo-500"
-                href="#"
+                href="https://www.facebook.com/share/TxVFGpBgLVKkNLgS/?mibextid=qi2Omg"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -46,7 +46,7 @@ const Footer = () => {
               </Link>
               <Link
                 className="hover:text-indigo-500"
-                href="#"
+                href="https://www.instagram.com/rentprompts/"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -66,27 +66,27 @@ const Footer = () => {
               </Link>
               <Link
                 className="hover:text-indigo-500"
-                href="#"
+                href="https://x.com/RentPrompts"
                 target="_blank"
                 rel="noreferrer"
               >
-                <span className="sr-only"> Twitter </span>
+                <span className="sr-only"> X </span>
                 <svg
-                  className="w-6 h-6"
+                  className="w-5 h-5"
+                  viewBox="0 0 396 396"
                   fill="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
+                  xmlns="http://www.w3.org/2000/svg"
                 >
-                  <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" />
+                  <path d="M301.026 37.125H355.608L236.362 173.415L376.645 358.875H266.805L180.774 246.394L82.335 358.875H27.72L155.265 213.097L20.691 37.125H133.32L211.084 139.936L301.026 37.125ZM281.869 326.205H312.114L116.886 68.079H84.4305L281.869 326.205Z" />
                 </svg>
               </Link>
               <Link
                 className="hover:text-indigo-500"
-                href="#"
+                href="https://www.linkedin.com/company/crex-rentprompts" // Add the LinkedIn URL here
                 target="_blank"
                 rel="noreferrer"
               >
-                <span className="sr-only"> GitHub </span>
+                <span className="sr-only"> LinkedIn </span>
                 <svg
                   className="w-6 h-6"
                   fill="currentColor"
@@ -95,18 +95,19 @@ const Footer = () => {
                 >
                   <path
                     fillRule="evenodd"
-                    d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+                    d="M12 0C5.373 0 0 5.373 0 12c0 6.627 5.373 12 12 12 6.627 0 12-5.373 12-12 0-6.627-5.373-12-12-12zm-2.708 18H6.5v-7h2.792v7zm-1.396-8.04c-.89 0-1.61-.73-1.61-1.62 0-.89.72-1.62 1.61-1.62.89 0 1.61.73 1.61 1.62 0 .89-.72 1.62-1.61 1.62zm10.396 8.04h-2.792v-3.403c0-.813-.015-1.86-1.134-1.86-1.134 0-1.309.886-1.309 1.803V18h-2.792v-7h2.683v.961h.04c.375-.71 1.292-1.46 2.662-1.46 2.847 0 3.372 1.872 3.372 4.303V18z"
                     clipRule="evenodd"
                   />
                 </svg>
               </Link>
-              <Link
+
+              {/* <Link
                 className="hover:text-indigo-500"
                 href="#"
                 target="_blank"
                 rel="noreferrer"
               >
-                <span className="sr-only"> Dribbble </span>
+                <span className="sr-only"> Discord </span>
                 <svg
                   className="w-6 h-6"
                   fill="currentColor"
@@ -115,11 +116,11 @@ const Footer = () => {
                 >
                   <path
                     fillRule="evenodd"
-                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c5.51 0 10-4.48 10-10S17.51 2 12 2zm6.605 4.61a8.502 8.502 0 011.93 5.314c-.281-.054-3.101-.629-5.943-.271-.065-.141-.12-.293-.184-.445a25.416 25.416 0 00-.564-1.236c3.145-1.28 4.577-3.124 4.761-3.362zM12 3.475c2.17 0 4.154.813 5.662 2.148-.152.216-1.443 1.941-4.48 3.08-1.399-2.57-2.95-4.675-3.189-5A8.687 8.687 0 0112 3.475zm-3.633.803a53.896 53.896 0 013.167 4.935c-3.992 1.063-7.517 1.04-7.896 1.04a8.581 8.581 0 014.729-5.975zM3.453 12.01v-.26c.37.01 4.512.065 8.775-1.215.25.477.477.965.694 1.453-.109.033-.228.065-.336.098-4.404 1.42-6.747 5.303-6.942 5.629a8.522 8.522 0 01-2.19-5.705zM12 20.547a8.482 8.482 0 01-5.239-1.8c.152-.315 1.888-3.656 6.703-5.337.022-.01.033-.01.054-.022a35.318 35.318 0 011.823 6.475 8.4 8.4 0 01-3.341.684zm4.761-1.465c-.086-.52-.542-3.015-1.659-6.084 2.679-.423 5.022.271 5.314.369a8.468 8.468 0 01-3.655 5.715z"
+                    d="M21.385 7.162a19.155 19.155 0 0 0-4.766-2.212 13.719 13.719 0 0 0-.659 1.388 17.38 17.38 0 0 0-5.516 0 13.384 13.384 0 0 0-.667-1.388 18.883 18.883 0 0 0-4.78 2.212c-3.042 4.626-3.876 9.146-3.47 13.68a19.107 19.107 0 0 0 5.772 2.928 13.392 13.392 0 0 0 1.175-1.906 10.024 10.024 0 0 1-1.74-.85c.147-.11.291-.223.428-.336 2.08 1.407 4.538 1.423 6.652 0 .137.116.281.227.428.336-.553.327-1.126.612-1.741.851.35.689.786 1.33 1.29 1.906a18.982 18.982 0 0 0 5.779-2.928c.462-5.058-.795-9.53-3.488-13.68zM8.324 14.2c-1.05 0-1.907-.953-1.907-2.12 0-1.167.84-2.121 1.907-2.121s1.907.954 1.907 2.12c0 1.168-.841 2.121-1.907 2.121zm7.336 0c-1.05 0-1.907-.953-1.907-2.12 0-1.167.84-2.121 1.907-2.121s1.907.954 1.907 2.12c0 1.168-.841 2.121-1.907 2.121z"
                     clipRule="evenodd"
                   />
                 </svg>
-              </Link>
+              </Link> */}
             </div>
             <p className="mt-5 text-xs hidden lg:flex">
               © 2024 CREX RentPrompts Pvt Ltd. All rights reserved.
@@ -173,7 +174,8 @@ const Footer = () => {
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
-                  href="https://discord.com/invite/NeTSFBuGrJ" target="_blank"
+                  href="https://discord.gg/kPkYbzMvN3"
+                  target="_blank"
                 >
                   {" "}
                   Events{" "}

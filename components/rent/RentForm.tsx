@@ -1,60 +1,34 @@
 "use client";
 
-import { extractVariablesInBrackets } from "@/app/utils/extractVariables";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import { toast } from "sonner";
+import ReactMarkdown from "react-markdown";
+import rehypeSanitize from "rehype-sanitize";
+import remarkGfm from "remark-gfm";
+import { Copy, Download } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import axios from "axios";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
-import { Copy, Download, Play } from "lucide-react";
+import { extractVariablesInBrackets } from "@/app/utils/extractVariables";
+import coinImage from "../../public/img/coin-png.png";
+
+
 import RunRapp from "./RunRapp";
 import { Icons } from "../Icons";
+import { User } from "@/server/payload-types";
 
 interface RentFormProps {
   rapp: any;
+  user: User
 }
 
-const RentForm = ({ rapp }: RentFormProps) => {
+const RentForm = ({ rapp, user }: RentFormProps) => {
   const [output, setOutput] = useState<string | undefined>();
   const [loading, setLoading] = useState<boolean>(true);
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
-  const [user, setUser] = useState<string>("");
+  // const [user, setUser] = useState<string>("");
   const [imageFile, setImageFile] = useState<File | null>(null);
 
-  //----------------- Fetching Logged in User -----------------
-  useEffect(() => {
-    const fetchLoggedInUser = async () => {
-      try {
-        const res = await fetch(`/api/users/me`);
-        const data = await res.json();
-        if (!data) {
-          setLoading(false);
-        } else {
-          setUser(data?.user?.id);
-          setSpinLoading(false);
-        }
-      } catch (error) {
-        console.error("Error fetching logged-in user", error);
-        setLoading(false);
-      }
-    };
-
-    fetchLoggedInUser();
-  }, []);
-  
-  // useEffect(() => {
-  //   fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
-  //     .then((res) => res.json())
-  //     .then((data) => {
-  //       if (!data) {
-  //         setLoading(false);
-  //       } else {
-  //         // console.log(data);
-  //         setUser(data?.user?.id);
-  //         setSpinLoading(false);
-  //       }
-  //     });
-  // }, []);
 
   const handleOnSubmitImage = (e: any) => {
     e.preventDefault();
@@ -64,10 +38,17 @@ const RentForm = ({ rapp }: RentFormProps) => {
       return;
     }
 
+    if (user?.coinBalance <= rapp.totalCost) {
+      toast.error("Insufficient coin balance to Run this rapps");
+      return;
+    }
+
     setSpinLoading(true);
-    
+
     const formData = new FormData(e.target);
-    const formObject = Object.fromEntries(formData.entries());
+    const formObject: Record<string, any> = Object.fromEntries(
+      formData.entries()
+    );
 
     axios
       .post(
@@ -82,15 +63,10 @@ const RentForm = ({ rapp }: RentFormProps) => {
         }
       )
       .then((mediaResponse) => {
-        // console.log("media response:", mediaResponse);
-        // console.log("Response data:", mediaResponse.data);
-
-        const imageUrl = mediaResponse.data.doc.url;
-
-        // console.log("Extracted image URL:", imageUrl);
+        const imageUrl: string = mediaResponse.data.doc.url;
 
         if (!imageUrl) {
-          throw new Error("Image URL is undefined");
+          throw new Error("Unable to upload image.Please retry");
         }
 
         return axios.post(
@@ -101,7 +77,33 @@ const RentForm = ({ rapp }: RentFormProps) => {
           }
         );
       })
-      .then((runResponse) => {
+      .then(async(runResponse) => {
+        try {
+          const response = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                RappsId: rapp.id,
+              }),
+            }
+          );
+
+    
+          const result = await response.json();
+
+          if (response.ok) {
+            toast.success("Rapp Run Successful!");
+          } else {
+            throw new Error(result.message);
+          }
+    
+        } catch (error) {
+          toast.error(`An error occurred while run the rapps`);
+        }
         setOutput(runResponse.data);
         setSpinLoading(false);
       })
@@ -118,23 +120,60 @@ const RentForm = ({ rapp }: RentFormProps) => {
       toast.error("Please login to use this space");
       return;
     }
+
+    if (user?.coinBalance <= rapp.totalCost) {
+      toast.error("Insufficient coin balance to Run this rapps");
+      return;
+    }
+    
     setSpinLoading(true);
     const formData = new FormData(e.target);
-    const formObject = Object.fromEntries(formData.entries());
+    const formObject: Record<string, any> = Object.fromEntries(
+      formData.entries()
+    );
     try {
       const res = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
         {
           obj: formObject,
-          url: "",
         }
       );
+      
+      if(res.data){
+        try {
+          const response = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                RappsId: rapp.id,
+              }),
+            }
+          );
+
+    
+          const result = await response.json();
+
+          if (response.ok) {
+            toast.success("Rapp Run Successful!");
+          } else {
+            throw new Error(result.message);
+          }
+    
+        } catch (error) {
+          toast.error(`An error occurred while run the rapps`);
+        }
+      }
       setOutput(res.data);
       setSpinLoading(false);
     } catch (error) {
       console.log(error);
       setSpinLoading(false);
     }
+
   };
 
   const handleCopy = () => {
@@ -190,9 +229,11 @@ const RentForm = ({ rapp }: RentFormProps) => {
         name={variable}
         className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
         placeholder="Enter keyword"
+        required={true}
       />
     </div>
-  ));
+  )); // if (loading)
+
 
   // if (loading)
   //   return (
@@ -231,7 +272,7 @@ const RentForm = ({ rapp }: RentFormProps) => {
 
         <div className="bg-indigo-800 px-4 py-4 min-h-80 h-fit rounded">
           <div className="">
-            {output && (
+            {output ? (
               <div>
                 {rapp.modelType === "text" ? (
                   <div className="text-sm rounded-lg h-fit relative">
@@ -241,12 +282,21 @@ const RentForm = ({ rapp }: RentFormProps) => {
                         className="absolute mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
                         onClick={handleCopy}
                       >
-                        {spinLoading ? <div className="loader"></div> : <Copy className="" />}
+                        {spinLoading ? (
+                          <div className="loader"></div>
+                        ) : (
+                          <Copy className="" />
+                        )}
                       </div>
                     </div>
-                    <div className="pt-12 ">
-                      <div className="overflow-y-scroll no-scrollbar max-h-80">
-                        {output}
+                    <div className="pt-12">
+                      <div className="overflow-y-scroll max-h-80 custom-scrollbar">
+                        <ReactMarkdown
+                          rehypePlugins={[rehypeSanitize]}
+                          remarkPlugins={[remarkGfm]}
+                        >
+                          {output}
+                        </ReactMarkdown>
                       </div>
                     </div>
                   </div>
@@ -257,13 +307,36 @@ const RentForm = ({ rapp }: RentFormProps) => {
                       className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
                       onClick={handleDownload}
                     >
-                      {spinLoading ? <div className="loader"></div> : <Download className="" />}
+                      {spinLoading ? (
+                        <div className="loader"></div>
+                      ) : (
+                        <Download className="" />
+                      )}
                     </div>
                     <img src={output} alt="" className="rounded-lg" />
                   </div>
                 ) : null}
               </div>
-            )}
+            )
+            : (
+              <p className="text-2xl font-bold text-center mt-28 animate-pulse">
+                      The Rapp Price {" "}
+                      {rapp.totalCost}
+                      <img
+                        src={coinImage.src}
+                        alt="Coin"
+                        style={{
+                          width: "25px",
+                          height: "27px",
+                          display: "inline",
+                          margin: "0px 4px 4px 2px",
+                        }}
+                      />
+                      will be deducted from your account for
+                      this Run.
+                    </p>
+            )
+          }
           </div>
         </div>
         <div className="w-full text-center">

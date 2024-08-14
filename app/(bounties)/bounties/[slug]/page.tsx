@@ -26,6 +26,7 @@ import BountyShareButton from "@/components/BountyShareButton";
 import Loader from "@/components/Loader";
 import { cookies } from "next/headers"
 import { getServerSideUser } from "../../../../lib/payload-utils";
+import Container from "@/components/ui/container";
 
 
 interface PageProps {
@@ -45,7 +46,7 @@ const Page = async (args) => {
     const { user } = await getServerSideUser(nextCookies)
 
   const payload = await getPayloadClient();
-  const bounty = await payload.findByID({
+  const bounty:any = await payload.findByID({
     collection: "bounties",
     id: id,
   });
@@ -78,7 +79,7 @@ const Page = async (args) => {
   const userName =
   bountyUser && typeof bountyUser !== "string"
       ? bountyUser.email.split("@")[0]
-      : "Unknown User";
+      : "Anonymous";
     
   const Expired = (date) => {
     return currentDate > completionDate;
@@ -90,7 +91,7 @@ const Page = async (args) => {
   return (
     <>
     <Loader />
-      <div className=' border-white w-11/12 md:w-9/12 mx-auto justify-center md:mt-20'>
+      <div className='w-11/12 md:w-9/12 md:mt-20  mx-auto justify-center'>
       <Link href="/bounties">
         <button className='text-indigo-200 px-2 bg-indigo-700 py-2 my-4 rounded-lg shadow shadow-indigo-900'>
           <div className='flex items-center text-md font-bold'>
@@ -111,13 +112,17 @@ const Page = async (args) => {
               className="w-8 h-9 md:w-11 md:h-12"
             />
           </span>
-          <h1 className="text-3xl md:text-4xl">{bounty.title as string}</h1>
+          <h1 className="text-3xl py-2 mt-2 md:text-4xl">{bounty.title as string}</h1>
         </div>
 
         <div className="flex flex-col md:flex-row md:justify-between md:items-center py-4 gap-1 md:space-y-0 md:space-x-4">
         <div className='flex gap-1 items-center'>
-          <UserCircleIcon className='h-6 w-6 md:w-10 md:h-10' /> 
-          <p className="text-lg md:text-xl text-gray-300 font-bold"> {userName} </p>
+          {/* <UserCircleIcon className='h-6 w-6 md:w-10 md:h-10' />  */}
+          <UserCircleIcon size={25} /> 
+          
+          <Link href={`/users/${bounty?.user?.id}`}>
+          <p className="text-lg md:text-lg text-gray-300 font-bold"> {userName}</p>
+          </Link>
           </div>
           <ul>
             <li className="text-gray-300 text-sm md:text-lg md:font-bold md:list-disc">
@@ -144,7 +149,8 @@ const Page = async (args) => {
           </ul>
         <div className="flex gap-2 mt-3 md:0">
           <button className=" bg-indigo-700 text-white px-2 py-2 hover:bg-white hover:text-indigo-900 rounded">
-            <Link href={"https://discordapp.com/channels/1179720072370065428/1179724278736896050"}>
+            <Link href={"https://discord.gg/kPkYbzMvN3"}  target="_blank" rel="noreferrer">
+              <span className="sr-only"> Discord </span>
               <Users size={20} /> 
             </Link>
           </button>

@@ -52,7 +52,7 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
 
   const handleLike = async () => {
     if (!loggedInUser) {
-      toast.error('You are not logged in.')
+      toast.error('Please login to like this user');
       return;
     }
     setLoading(true);
