@@ -1,8 +1,21 @@
-import React, { useState } from "react";
+import React, { Children, useState } from "react";
 import axios from "axios";
 import { Blog } from "@/server/payload-types";
 import { ArrowLeft } from "lucide-react";
 import RichText from "../RichText";
+import { Media } from "@/server/payload-types";
+import Images from "../Images";
+import BlogImages from "../BlogImages";
+
+ //------------------------------for image render---------------------------------------
+ const renderImage = (image: string | Media | undefined) => {
+  if (typeof image === "string") {
+    return <img src={image ?? undefined} />;
+  } else if (image && image.sizes && image.sizes.thumbnail) {
+    return <img src={image.sizes.thumbnail.url ?? undefined} />;
+  }
+  return null;
+};
 
 
 const SerializeBlog = (children: Blog, id: string): React.ReactNode => {
@@ -14,8 +27,8 @@ const SerializeBlog = (children: Blog, id: string): React.ReactNode => {
     status?: string
     time: string;
     tags: string;
-    //images: { id: string; url: string; alt: string }[];
-    image:object[];
+    //image: { id: string; url: string; alt: string }[];
+    images:object[];
   }
 
   if (!children) {
@@ -56,11 +69,7 @@ const SerializeBlog = (children: Blog, id: string): React.ReactNode => {
             {children.title}
           </h1>
           <div className="py-4">
-            {/* <img
-              alt={children.title}
-              src={children.images[0]?.image?.url}
-              className="w-full h-94 object-cover rounded-lg shadow-md"
-            /> */}
+             <BlogImages image={children.images[0]} />
 
             </div>
           <div className="text-white">

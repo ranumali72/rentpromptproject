@@ -20,7 +20,7 @@ type Leaf = {
 const serialize = (children: Children): React.ReactNode[] =>
 
   children.map((node, i) => {
-    if (Text.isText(node)) {
+      if (Text.isText(node)) {
       let text = <span dangerouslySetInnerHTML={{ __html: escapeHTML(node.text) }} />
 
       if (node.bold) {
