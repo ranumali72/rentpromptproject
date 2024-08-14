@@ -1,4 +1,4 @@
-FROM node:18-alpine as base
+FROM node:20-alpine as base
 RUN apk add --no-cache git
 
 FROM base as builder
@@ -7,7 +7,6 @@ ENV NEXT_BUILD="true"
 
 WORKDIR /home/node/app
 COPY package*.json ./
-COPY yarn.lock ./
 
 COPY . .
 RUN yarn install && yarn cache clean

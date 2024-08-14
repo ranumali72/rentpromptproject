@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { fetchPage } from "../../api/live-preview/fetchPage";
-import { RappTemplate, ModelTemplate } from "./page.client";
+import { RappTemplate, ModelTemplate , BlogsTemplate} from "./page.client";
 // import { fetchPages } from '../_api/fetchPages'
 interface PageParams {
   params: { slug: string };
@@ -17,7 +17,9 @@ export default async function Page({
   }
 
   if (slug === 'rapps') return <RappTemplate page={page} id={id} />
-  if (slug === 'models') return <ModelTemplate page={page} />
+  if (slug === 'models') return <ModelTemplate page={page} id={id} />
+  if (slug === 'blogs') return <BlogsTemplate page={page} id={id} />
+
 }
 
 // export async function generateStaticParams() {

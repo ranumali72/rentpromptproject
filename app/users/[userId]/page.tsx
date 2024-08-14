@@ -1,4 +1,5 @@
 import Image from "next/image";
+import dummyImage from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg"
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Carousel,

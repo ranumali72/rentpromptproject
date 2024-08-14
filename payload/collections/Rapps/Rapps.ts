@@ -8,14 +8,16 @@ import { rappsLikes } from "../../endpoints/rappsLikes";
 import readAccess from "./access/readAccess";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import { admins } from "../../access/admins";
+import ComputationCost from "./components/computeCost";
+import Commission from "./components/commision";
 
 export const Rapps: CollectionConfig = {
   slug: "rapps",
-  versions: {
-    drafts: {
-      autosave: true,
-    },
-  },
+  // versions: {
+  //   drafts: {
+  //     autosave: true,
+  //   },
+  // },
   admin: {
     useAsTitle: "name",
     group: "Listing",
@@ -30,7 +32,7 @@ export const Rapps: CollectionConfig = {
     create: adminsOrLoggedIn,
     read: readAccess,
     update: adminsOrLoggedIn,
-    delete: admins,
+    delete: adminsOrLoggedIn,
   },
   endpoints: [
     {
@@ -39,6 +41,7 @@ export const Rapps: CollectionConfig = {
       handler: rappsLikes,
     },
   ],
+
   fields: [
     modelType,
     // model
@@ -47,6 +50,7 @@ export const Rapps: CollectionConfig = {
       relationTo: "models",
       name: "model",
       label: "Generation Model",
+      required: true,
       admin: {
         allowCreate: false,
         description: "Select the AI model",
@@ -58,6 +62,35 @@ export const Rapps: CollectionConfig = {
           },
         };
       },
+    },
+    {
+      type: "number",
+      name: "computationcost",
+      label: "Computation Cost",
+      defaultValue: 0,
+      admin: {
+        components: {
+          Field: ComputationCost,
+        },
+      },
+      // validate: (val) => {
+      //   console.log("val", val);
+      //   return true;
+      // },
+    },
+    {
+      type: "number",
+      name: "commission",
+      label: "Commision",
+      admin: {
+        components: {
+          Field: Commission,
+        },
+      },
+      // validate: (val) => {
+      //   console.log("val", val);
+      //   return true;
+      // },
     },
     // systemprompt
     {
@@ -96,6 +129,32 @@ export const Rapps: CollectionConfig = {
       },
     },
     {
+      name: "status",
+      label: "Rapps Status",
+      type: "select",
+      defaultValue: "pending",
+      required: true,
+      access: {
+        create: admins,
+        read: () => true,
+        update: admins,
+      },
+      options: [
+        {
+          label: "Pending verification",
+          value: "pending",
+        },
+        {
+          label: "Approved",
+          value: "approved",
+        },
+        {
+          label: "Denied",
+          value: "denied",
+        },
+      ],
+    },
+    {
       type: "checkbox",
       name: "imageinput",
       label: "Allow user to send image as Input",
@@ -117,6 +176,7 @@ export const Rapps: CollectionConfig = {
           name: "user",
           type: "relationship",
           relationTo: "users",
+          required: true,
         },
       ],
     },

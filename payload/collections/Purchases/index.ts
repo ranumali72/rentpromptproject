@@ -6,7 +6,6 @@ import type { CollectionConfig } from 'payload/types';
 import readAccess from './access/readAccess';
 import { adminsOrLoggedIn } from '../../../payload/access/adminsOrLoggedIn';
 import { admins } from '../../../payload/access/admins';
-import createAccess from './access/createAccess';
 
 export const Purchases: CollectionConfig = {
   slug: 'purchases',
@@ -51,6 +50,10 @@ export const Purchases: CollectionConfig = {
           label: 'Assets Purchase',
           value: 'assets',
         },
+        {
+          label: 'Course Purchase',
+          value: 'course',
+        },
       ],
     },
     {
@@ -71,6 +74,16 @@ export const Purchases: CollectionConfig = {
       // required: true,
       admin: {
         condition: (data) => data.purchaseType === 'bounty',
+      },
+    },
+    {
+      name: 'course',
+      label: 'Course Purchased',
+      type: 'relationship',
+      relationTo: 'courses',
+      // required: true,
+      admin: {
+        condition: (data) => data.purchaseType === 'course',
       },
     },
     {

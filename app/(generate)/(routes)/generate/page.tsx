@@ -58,7 +58,7 @@ export default function GeneratePage() {
     <>
     <Loader />
     <Container>
-      <div className="mb-8 md:mt-24 py-8 my-4 space-y-4">
+      <div className="mb-8 md:mt-24 mt-8 py-8 my-4 space-y-4">
         <h2 className="text-3xl md:text-5xl font-bold text-center">
           Explore the power of AI
         </h2>

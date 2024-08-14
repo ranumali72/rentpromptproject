@@ -20,8 +20,8 @@ const WhoWeAre = () => {
           <div className="mx-auto max-w-2xl lg:pt-[50px]  sm:px-6 py-5 md:py-0 md:grid md:max-w-7xl md:grid-cols-2 md:gap-x-8 md:px-8 place-items-center">
             {/* Product images */}
             <div className="md:self-center z-10 h-full flex justify-center items-center">
-              <div className="aspect-square rounded-lg flex items-center justify-center">
-                <Icons.logo className="h-[200px] fill-white w-60 stroke-4 dark:stroke-white stroke-white" />
+              <div className="aspect -square rounded-lg flex items-center justify-center">
+               <Icons.logo className="h-[200px] fill-white w-60 stroke-4 dark:stroke-white stroke-white" />
               </div>
             </div>
 

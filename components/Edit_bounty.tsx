@@ -101,7 +101,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
       });
 
       const data = await req.json();
-      console.log("daaaaata:", data);
+      // console.log("daaaaata:", data);
 
       if (data.doc === true) {
         setIsModalOpen(false);
@@ -118,7 +118,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
   };
 
   const handleEdit = (bounty: Bounty) => {
-    console.log("handleedit func");
+    // console.log("handleedit func");
     setCurrentBounty(bounty);
     setIsEditMode(true);
     setIsModalOpen(true);

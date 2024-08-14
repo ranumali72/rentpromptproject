@@ -8,11 +8,11 @@ import { ArrowLeft } from "lucide-react";
 export const Icon: React.FC = () => {
   return (
   <>
-    <Link href="/">
-      <button className="button btn btn--style-secondary">
-        Back
+    {/* <Link href="/">
+      <button className="button">
+        <ArrowLeft />
       </button>
-    </Link>
+    </Link> */}
 
     {/* <Link href="/"> */}
     <svg width="25" height="25" viewBox="0 0 227 259" fill="var(--theme-text)" xmlns="http://www.w3.org/2000/svg" className="mx-auto">

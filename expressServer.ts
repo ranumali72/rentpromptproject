@@ -49,7 +49,7 @@ const start = async () => {
   app.use("/api2", webhookRouter);
   app.use("/api2", getRoutes);
   app.use("/api2/user", userRouter);
-  app.use("/api2/downloadFile/:productId/:fileName/:userId", downloadFiles)
+  app.use("/api2/downloadFile/:type/:id/:fileName/:userId", downloadFiles);
 
   app.use((req, res) => nextHandler(req, res));
   nextApp.prepare().then(() => {

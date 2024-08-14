@@ -1,46 +1,15 @@
-import { User } from "../../server/payload-types";
-import { Access, CollectionConfig } from "payload/types";
-
-// const isAdminOrHasAccessToImages =
-//   (): Access =>
-//   async ({ req }) => {
-//     const user = req.user as User | undefined
-
-//     if (!user) return false
-//     if (user.role === 'admin') return true
-
-//     return {
-//       user: {
-//         equals: req.user.id,
-//       },
-//     }
-//   }
+import { CollectionConfig } from "payload/types";
 
 export const Media: CollectionConfig = {
   slug: "media",
-  hooks: {
-    // beforeChange: [
-    //   ({ req, data }) => {
-    //     return { ...data, user: req.user.id }
-    //   },
-    // ],
-  },
   access: {
     read: async ({ req }) => {
       const referer = req.headers.referer;
-
       if (!req.user || !referer?.includes("sell")) {
         return true;
       }
-
-      // return await isAdminOrHasAccessToImages()({ req })
       return true;
     },
-    // delete: isAdminOrHasAccessToImages(),
-    // update: isAdminOrHasAccessToImages(),
-    delete: () => true,
-    update: () => true,
-    create: () => true,
   },
   admin: {
     hidden: ({ user }) => user.role !== "admin",

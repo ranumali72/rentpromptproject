@@ -76,7 +76,7 @@ const Pricing: React.FC = () => {
         if (!data) {
           setLoading(false);
         } else {
-          console.log(data);
+          // console.log(data);
           setUser(data?.user?.id);
         }
       });
@@ -125,7 +125,7 @@ const Pricing: React.FC = () => {
               razorpayOrderId: response.razorpay_order_id,
               razorpaySignature: response.razorpay_signature,
             };
-            console.log('data sent to razor pay ::', JSON.stringify(data));
+            // console.log('data sent to razor pay ::', JSON.stringify(data));
             toast.loading("Verifying Your Payment...");
 
             const result = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/verify-razorpay`, {
@@ -145,7 +145,7 @@ const Pricing: React.FC = () => {
               return;
             }
             const body = await result.json();
-            console.log("final response: ",body);
+            // console.log("final response: ",body);
 
             
             
@@ -178,12 +178,14 @@ const Pricing: React.FC = () => {
         paymentObject.open();
       } else {
         console.log('some error loading razor pay');
+        toast.error('Something went wrong while processing your request, Please reach out to support team. ');
       }
 
     } catch (err: any) {
       console.log(err);
+      toast.error('Something went wrong while processing your request, Please reach out to support team.');
     } finally {
-      console.log("inside final");
+      //console.log("inside final");
       setLoading(false);
     }
   };

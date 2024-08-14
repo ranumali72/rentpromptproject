@@ -13,13 +13,13 @@ interface MenuItemProps {
 }
 
 const Skeleton = ({ url }: { url: string }) => (
-  <div className="flex w-full h-full object-cover min-h-[6rem] rounded-xl bg-gradient-to-br from-neutral-200 to-neutral-100">
+  <div className="flex w-full h-full hue-rotate-30 bg- object-cover min-h-[6rem] rounded-xl from-neutral-200 to-neutral-100">
     <Image
       width={400}
       height={400}
       src={url}
       alt="events"
-      className="rounded-xl w-full h-full object-cover"
+      className="rounded-xl opacity-70 w-full h-full object-cover"
     />
   </div>
 );
@@ -29,49 +29,49 @@ const items = [
     title: "Prompt as a Service",
     description:
       "Harness the power of tailored prompts to generate high-quality AI outputs effortlessly and efficiently with ease.",
-    imageUrl: "/img/promptservices.jpg",
+    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/04.png",
   },
   {
     title: "Listing and Renting AI Applications (Rapps)",
     description:
       "Explore, list, and rent a variety of generative AI applications (Rapps) to reduce costs and enhance productivity.",
-    imageUrl: "/img/Listing-and-Renting-AI-Applications.jpg",
+    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/23.png",
   },
   {
     title: "Easy UI and APIs on Rent",
     description:
       "Integrate AI solutions into your workflows with our user-friendly interface and robust APIs, designed for simplicity.",
-    imageUrl: "/img/Easy-UI-and-APIs-on-Rent.jpg",
+    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/36.png",
   },
   {
     title: "AI Assets Listing and Lead Generation",
     description:
       "List AI assets for portfolio building or sale, generating leads and connections for brands with engineers.",
-    imageUrl: "/img/AI-Assets-Listing-and-Lead-Generation.jpg",
+    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Chroma_Glass_codetoform00005.png",
   },
   {
     title: "AI Lab",
     description:
       "Our AI Lab offers a playground for learners and builders, featuring an intuitive no-code app builder for creating.",
-    imageUrl: "/img/ai-lab.jpg",
+    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/38.png",
   },
   {
     title: "Community of Generative AI Engineers",
     description:
       "Join a thriving community of generative AI engineers to collaborate, learn, innovate, and stay ahead in AI advancements.",
-    imageUrl: "/img/Community-of-Generative-AI-Engineers.jpg",
+    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/04.png",
   },
   {
     title: "Academy and Learnings",
     description:
       "Gain insights and skills through our dedicated learning resources and training programs to expand your AI knowledge.",
-    imageUrl: "/img/Academy-and-Learnings.jpg",
+    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/23.png",
   },
   {
     title: "Bounties and Gigs",
     description:
       "Participate in bounties and gigs to showcase your expertise, solve real-world problems, and earn rewards in AI.",
-    imageUrl: "/img/Bounties-and-Gigs.jpg",
+    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/04.png",
   },
 ];
 
@@ -114,7 +114,7 @@ export function OurPortfolio({ recentProject }: MenuItemProps) {
                     recentProject
                       ? `${
                           i === 3 || i === 3 ? "md:col-span-2" : ""
-                        } bg-[#FFFFFF0F]`
+                        } bg-translated`
                       : "bg-card"
                   }`}
                 />

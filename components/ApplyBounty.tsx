@@ -89,6 +89,10 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, user }
   const message = async(e:any) => {
     const currentDate = new Date();
     const bountyDate = new Date(bounty.completionDate);
+
+    const completionDateTime = new Date(bountyDate).setHours(0, 0, 0, 0);
+    const currentDateTime = currentDate.setHours(0, 0, 0, 0);
+    
     if (!user || !user.id) 
       {
       toast.error("Please login to apply in bounty.");
@@ -100,6 +104,11 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, user }
       setDialogOpen(false); 
       return;
     }
+    if (completionDateTime >= currentDateTime)
+      {
+        setDialogOpen(true); 
+        return;
+      }
     if (currentDate > bountyDate)
     {
       toast.error("Bounty has expired")
@@ -116,9 +125,58 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, user }
   const [phone, setNumber] = useState('');
   const [linkedin, setLinkedInId] = useState('');
   const [approach , setapproach] = useState('');
+  const [phoneError, setPhoneError] = useState('');
+  const [linkedinError, setLinkedInError] = useState('');
+  const [approachError, setApproachError] = useState('');
 
+  const [termsAccepted, setTermsAccepted] = useState(false);
+const [termsError, setTermsError] = useState('');
+
+  const validateForm = () => {
+    const phoneRegex = /^[0-9]{10}$/;
+    const linkedinRegex = /^(https?:\/\/)?(www\.)?linkedin\.com\/in\/[a-zA-Z0-9_-]+(\/)?$/;
+  
+    if (!phoneRegex.test(phone)) {
+      setPhoneError('Please enter a valid 10-digit phone number.');
+      setLinkedInError('');
+      setApproachError('');
+      return false;
+    } else {
+      setPhoneError('');
+    }
+  
+    if ( !linkedinRegex.test(linkedin)) {
+      setLinkedInError('Please enter a valid LinkedIn URL.');
+      setApproachError('');
+      return false;
+    } else {
+      setLinkedInError('');
+    }
+  
+    if (!approach.trim()) {
+      setApproachError('Please provide your approach for the solution.');
+      return false;
+    } else {
+      setApproachError('');
+    }
+
+    if (!termsAccepted) {
+      setTermsError('You must accept the terms and conditions.');
+     return false;
+    } else {
+      setTermsError('');
+    }
+  
+  
+    return true;
+  };
+  
+  
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+
+    if (!validateForm()) return;
 
     const updatedApplicant = {
       userId: user.id,
@@ -228,9 +286,10 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, user }
           id="number"
           value={phone}
           onChange={(e) => setNumber(e.target.value)} 
-          required
+          // required
           className="flex  shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
         />
+        {phoneError && <p className="text-red-500 text-sm">{phoneError}</p>}
       </div>
       <div className="mb-4 flex flex-wrap">
         <label htmlFor="linkedInId" className=" block text-white font-normal mb-1">
@@ -243,6 +302,7 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, user }
           onChange={(e) => setLinkedInId(e.target.value)}
           className="flex shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
         />
+         {linkedinError && <p className="text-red-500 text-sm">{linkedinError}</p>}
       </div>
       <div className="mb-4 flex flex-wrap">
         <label htmlFor="linkedInId" className=" block text-white font-normal mb-1">
@@ -252,9 +312,10 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, user }
           id="approach"
           value={approach}
           onChange={(e) => setapproach(e.target.value)}
-          required
+          // required
           className="flex shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
         />
+         {approachError && <p className="text-red-500 text-sm">{approachError}</p>}
       </div>
       <div className="flex py-2">
         <label htmlFor="termsAccepted" className="flex items-center gap-1 font-normal">
@@ -264,13 +325,16 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, user }
             name="termsAccepted"
            // checked={formData.termsAccepted}
             //onChange={handleChange}
-            required
+            // required
+            checked={termsAccepted}
+            onChange={(e) => setTermsAccepted(e.target.checked)}
             className="h-4 w-4"
           />
           <Link href={"/bountytandc"} className=" hover:text-blue-500" target="_blank">
           Accept Terms and Conditions
           </Link>
         </label>
+        {termsError && <p className="text-red-500 text-sm">{termsError}</p>}
       </div>
       <div className="items-center justify-between py-4">
         <button
@@ -292,3 +356,8 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, user }
 };
 
 export default ApplyBounty;
+
+
+
+
+

@@ -1,4 +1,8 @@
-import { Field } from "payload/types";
+import { Field, FieldHook } from "payload/types";
+import totalCost from "../collections/Rapps/components/totalCost";
+const addTotalCost: FieldHook = async ({ data }) => {
+  data.totalCost = data.price;
+};
 
 export const listing: Field[] = [
   {
@@ -28,6 +32,7 @@ export const listing: Field[] = [
     label: "Estimated Price",
     name: "price",
     type: "number",
+    defaultValue: 0,
     admin: {
       description:
         "What do you think the price of this application should as per Cycle",
@@ -35,6 +40,19 @@ export const listing: Field[] = [
       position: "sidebar",
     },
     required: true,
+  },
+  {
+    type: "number",
+    name: "totalCost",
+    defaultValue: 0,
+    // required: true,
+    admin: {
+      position: "sidebar",
+      readOnly: true,
+      components: {
+        Field: totalCost,
+      },
+    },
   },
   {
     name: "private",

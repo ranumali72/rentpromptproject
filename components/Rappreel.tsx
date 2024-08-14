@@ -1,0 +1,104 @@
+"use client";
+
+import { TQueryValidator } from "@/lib/validators/query-validator";
+import { Rapp , User} from "@/server/payload-types";
+import Link from "next/link";
+import ProductListing from "./ProductListing";
+import { useEffect, useState } from "react";
+import axios from "axios";
+import RentReel from "@/components/RentReel";
+import RappListing from "./RappListing";
+import RentListing from "./ui/rentListing";
+
+interface RappReelProps {
+  title: string
+  subtitle?: string
+  href?: string
+  filters?: { [key: string]: string[] };
+  query: TQueryValidator;
+  user: User
+}
+
+const FALLBACK_LIMIT = 4;
+
+const RappReel = (props: RappReelProps) => {
+  const { title, subtitle, href, query , user} = props;
+  // const [user, setUser] = useState();
+  const [data, setData] = useState<any>();
+  const [isLoading, setIsLoading] = useState(false);
+
+  //----------------- Fetching Logged in User -----------------
+  useEffect(() => {
+    // fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
+    //   .then((res) => res.json())
+    //   .then((data) => {
+    //     if (!data) {
+    //       throw new Error("Invalid User Data");
+    //     } else {
+    //       // console.log(data)
+    //       setUser(data?.user);
+    //     }
+    //   });
+    setIsLoading(true);
+    const fetchProducts = async () => {
+      const result = await axios.post(
+        `/api2/rapps`,
+        { query, limit: query.limit }
+      );
+      setData(result.data);
+      setIsLoading(false);
+    };
+    fetchProducts();
+  }, []);
+  const rapps = data ? data?.items : [];
+
+  let map: (Rapp | null)[] = [];
+
+  if (rapps && rapps.length) {
+    map = rapps;
+  } else if (isLoading) {
+    map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
+  }
+
+  return (
+    <section className="md:py-8">
+      <div className="flex mb-4 justify-between items-center">
+        <div className="max-w-2xl lg:max-w-4xl lg:px-0">
+          {title ? (
+            <h1 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h1>
+          ) : null}
+          {subtitle ? (
+            <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
+          ) : null}
+        </div>
+
+        {href ? (
+          <Link
+            href="/explore"
+            className="bg-white/20  hover:bg-white/40 text-white font-semibold py-1 px-2 md:px-3 rounded-full flex items-center gap-1 min-w-fit text-sm md:text-md"
+          >
+            View All
+            <span className="mb-[2px]">&rarr;</span>
+          </Link>
+        ) : null}
+      </div>
+
+      <div className="relative">
+        <div className="mt-6 flex items-center w-full">
+          <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
+            {map.map((product, i) => (
+              <RappListing
+                key={`product-${i}`}
+                product={product}
+                index={i}
+                user={user}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default RappReel;

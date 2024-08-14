@@ -1,9 +1,18 @@
 "use client";
 import { cn } from "@/lib/utils";
 import React, { useEffect, useRef, useState } from "react";
+import {
+  Search,
+  BarChart,
+  IndianRupee,
+  Key,
+  Clock,
+  Lightbulb,
+} from "lucide-react";
 import { BackgroundGradientAnimation } from "@/components/ui/background-gradient-animation";
 import { CardStack } from "@/components/ui/card-stack";
 import { FlipWords } from "@/components/ui/flip-words";
+import coinImage from "../../public/img/coin-png.png";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -14,9 +23,17 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 import axios from "axios";
-import { Course } from "@/server/payload-types";
-import {Icons} from "@/components/Icons"
+import { Course, User } from "@/server/payload-types";
+import { Icons } from "@/components/Icons";
 import Container from "@/components/ui/container";
+import Link from "next/link";
+import { Download } from "lucide-react";
+import { Clock4 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { SpaceModal } from "@/components/SpaceModal";
+import Loader from "@/components/Loader";
+// import coinImage from '../public/img/coin-png.png';
 
 const words = ["Better", "Strong", "Advance", "Modern"];
 
@@ -60,6 +77,34 @@ const components: { title: string }[] = [
   },
 ];
 
+
+const Beginner: { title: string }[] = [
+  {
+    title: "Basics of DL",
+  },
+  {
+    title: "Basics of Prompt Eng",
+  },
+];
+
+const Intermediate: { title: string }[] = [
+  {
+    title: "AI Assistants / Agents",
+  },
+  {
+    title: "Agent Graph",
+  },
+];
+
+const Advance: { title: string }[] = [
+  {
+    title: "Advance Prompt Eng",
+  },
+  {
+    title: "RAG",
+  },
+];
+
 const ListItem = React.forwardRef<
   React.ElementRef<"a">,
   React.ComponentPropsWithoutRef<"a">
@@ -85,33 +130,6 @@ const ListItem = React.forwardRef<
   );
 });
 ListItem.displayName = "ListItem";
-
-const Courses = [
-  {
-    image: "/img/course3.jpg",
-    title: "Basics of Deep Neural Networks",
-    Description:
-      "Learn to create Deep Learning models in Python from two Machine Learning, Data Science experts. Code templates included.",
-    status: "Beginner",
-    amount: "1,999",
-  },
-  {
-    image: "/img/course2.png",
-    title: "Introduction to RAG",
-    Description:
-      "Create your Retrieval Augmented Generation system and use your own data with a Large Language Model",
-    status: "Beginner",
-    amount: "2,999",
-  },
-  {
-    image: "/img/course1.png",
-    title: "Advanced Generative AI",
-    Description:
-      "Master generative AI courses and learn to launch & deploy 5+ gen AI apps. Upskill in Gen AI, boost your career and stay ahead.",
-    status: "Advance",
-    amount: "3,999",
-  },
-];
 
 const CARDS = [
   {
@@ -184,18 +202,23 @@ const data = [
 
 const AcademyPage = () => {
   //--------------------fetching data -----------------------------
-  const [course, setcourse] = useState<Course[]>([]);
+  const [course, setcourse] = useState<any>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
 
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const response = await axios.get("http://localhost:3000/api/courses");
+        const response = await axios.get(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses`
+        );
         //console.log('Fetch response:', response);
         //console.log('Fetch response:', response.data.docs);
         setcourse(response.data.docs);
-        console.log("setcourse is ", setcourse);
         setLoading(false);
       } catch (err) {
         // setError(err.message);
@@ -205,179 +228,290 @@ const AcademyPage = () => {
     fetchBlogs();
   }, []);
 
-  if (loading)
-    return (
-      <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
-        <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
-      </div>
-    );
+  //----------------- Fetching Logged in User -----------------
+  useEffect(() => {
+    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
+      .then((res) => res.json())
+      .then(async (data) => {
+        if (!data) {
+          setLoading(false);
+        } else {
+          // console.log(data)
+          setUser(data?.user);
+          setLoading(false);
+        }
+      });
+  }, []);
+
+  const handleBuyNow = (course: any) => {
+    if (user) {
+      if (user.coinBalance >= course.cost) {
+        setSelectedCourse(course);
+        setIsModalOpen(true);
+      } else {
+        toast.error("Insufficient coin balance to buy the product");
+      }
+    } else {
+      toast.error("Please login to Buy Product");
+    }
+  };
+
+  const handleConfirmPurchase = async (course: any) => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/purchaseCourse`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            courseId: course.id,
+          }),
+        }
+      );
+      const result = await response.json();
+      if (response.ok) {
+        setIsModalOpen(false);
+
+        setLoading(true);
+        const fileName = course.pdf.filename;
+        const id = course.id;
+        const type = "course";
+
+        fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${id}/${fileName}/${user.id}`
+        )
+          .then((response) => response.blob())
+          .then((blob) => {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.style.display = "none";
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            toast.success("Course Purchase successful!");
+            setLoading(false);
+          })
+          .catch(() => {
+            toast("Failed to download file"), setLoading(false);
+          });
+      } else {
+        throw new Error(result.message);
+      }
+    } catch (error) {
+      toast.error(`An error occurred while purchasing the product`);
+    }
+  };
+
 
   return (
     <>
       <Container>
-      <BackgroundGradientAnimation>
-        <div className="absolute mt-32 inset-0 items-center justify-center font-bold px-4 pointer-events-none text-3xl text-center md:text-4xl lg:text-7xl">
+        <Loader />
+        <BackgroundGradientAnimation>
+          <div className="absolute mt-32 inset-0 items-center justify-center font-bold px-4 pointer-events-none text-3xl text-center md:text-4xl lg:text-7xl">
             <div className="sm:text-5xl text-weight lg:text-6xl mx-auto font-normal text-white dark:text-neutral-400">
-               Learn & Become
+              Learn & Become
               <FlipWords words={words} /> <br />
             </div>
             <h1 className="text-xl md:text-3xl py-4 text-cyan-300 md:w-10/12 mx-auto">
-            Explore the possibilities and start learning today!
-          </h1>
-        </div>
-      </BackgroundGradientAnimation>
-
-      <div className="w-11/12 mx-auto md:max-w-3xl lg:max-w-6xl justify-center">
-
-        <div className="pt-10">
-          <h1 className="font-bold text-xl">Courses Available</h1>
-          <hr className="border border-white my-2" />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-20 gap-5 pt-8">
-          {CARDS.map((CARD, index) => (
-            <div key={index} className="flex justify-center">
-              <CardStack items={CARDS} />
-            </div>
-          ))}
-        </div>
-
-        <div className="pt-20">
-          {" "}
-          {/*           courses card section             */}
-          <div>
-            <h1 className="py-4 font-bold text-xl">View all Courses</h1>
+              Explore the possibilities and start learning today!
+            </h1>
           </div>
-          <NavigationMenu>
-            <NavigationMenuList>
-              <NavigationMenuItem>
-                <NavigationMenuTrigger>Beginner</NavigationMenuTrigger>
-                <NavigationMenuContent>
-                  <ul className="grid grid-cols-2 md:grid-cols-3 w-auto gap-3 p-4 md:w-[500px]  lg:w-[600px] ">
-                    {components.map((component) => (
-                      <ListItem
-                        key={component.title}
-                        title={component.title}
-                      ></ListItem>
-                    ))}
-                  </ul>
-                </NavigationMenuContent>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuTrigger>Intermediate</NavigationMenuTrigger>
-                <NavigationMenuContent>
-                  <ul className="grid grid-cols-2 md:grid-cols-3 w-auto gap-3 p-4 md:w-[500px]  lg:w-[600px] ">
-                    {components.map((component) => (
-                      <ListItem
-                        key={component.title}
-                        title={component.title}
-                      ></ListItem>
-                    ))}
-                  </ul>
-                </NavigationMenuContent>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuTrigger>Advance</NavigationMenuTrigger>
-                <NavigationMenuContent>
-                  <ul className="grid grid-cols-2 md:grid-cols-3 w-auto gap-3 p-4 md:w-[500px] lg:w-[600px] ">
-                    {components.map((component) => (
-                      <ListItem
-                        key={component.title}
-                        title={component.title}
-                      ></ListItem>
-                    ))}
-                  </ul>
-                </NavigationMenuContent>
-              </NavigationMenuItem>
-            </NavigationMenuList>
-          </NavigationMenu>
-        </div>
+        </BackgroundGradientAnimation>
 
-        <hr className="border border-white" />
+        <div className="w-11/12 mx-auto md:max-w-3xl lg:max-w-6xl justify-center">
+          {/*
+          <div className="pt-10">
+            <h1 className="font-bold text-xl">Courses Available</h1>
+            <hr className="border border-white my-2" />
+          </div>
 
-        {/* <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-8">
-          {Courses.map((Course, index) => (
-            <div
-              key={index}
-              className="bg-indigo-900 border border-cyan-400 shadow-md shadow-indigo-600 rounded-2xl overflow-hidden hover:border-violet-500 hover:scale-[1.05] transition-all duration-200"
-            >
-              <img
-                src={Course.image}
-                alt="Topic"
-                className="w-full h-40 pt-6 px-6 object-cover rounded-lg"
-              />
-              <div className="py-2 px-6">
-                <h3 className="text-lg text-center text-cyan-400 font-semibold mb-2 underline">
-                  {Course.title}
-                </h3>
-                <p className="text-indigo-200 text-sm mb-2">
-                  {Course.Description}
-                </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-20 gap-5 pt-8">
+            {CARDS.map((CARD, index) => (
+              <div key={index} className="flex justify-center">
+                <CardStack items={CARDS} />
+              </div>
+            ))}
+          </div> */}
 
-                <div className="flex flex-wrap justify-between w-full py-2 pb-4">
-                  <div className="flex items-center">
-                    <BarChart size={20} />
-                    <p className="text-sm sm:text-base md:text-lg text-indigo-200  font-bold ml-2">
-                      {Course.status}
-                    </p>
-                  </div>
-                  <div className="flex items-center ">
-                    <IndianRupee size={16} />
-                    <p className="text-sm sm:text-2xl md:text-lg text-indigo-200 font-bold">
-                      {Course.amount}
-                    </p>
+          {/* <div className="pt-20">
+            {" "}
+            <div>
+              <h1 className="py-4 font-bold text-xl">View all Courses</h1>
+            </div>
+            <NavigationMenu>
+              <NavigationMenuList>
+                <NavigationMenuItem>
+                  <NavigationMenuTrigger>Beginner</NavigationMenuTrigger>
+                  <NavigationMenuContent>
+                    <ul className="grid grid-cols-2 md:grid-cols-3 w-auto gap-3 p-4 md:w-[500px]  lg:w-[600px] ">
+                      {Beginner.map((Beginner) => (
+                        <ListItem
+                          key={Beginner.title}
+                          title={Beginner.title}
+                        ></ListItem>
+                      ))}
+                    </ul>
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
+                <NavigationMenuItem>
+                  <NavigationMenuTrigger>Intermediate</NavigationMenuTrigger>
+                  <NavigationMenuContent>
+                    <ul className="grid grid-cols-2 md:grid-cols-3 w-auto gap-3 p-4 md:w-[500px]  lg:w-[600px] ">
+                      {Intermediate.map((Intermediate) => (
+                        <ListItem
+                          key={Intermediate.title}
+                          title={Intermediate.title}
+                        ></ListItem>
+                      ))}
+                    </ul>
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
+                <NavigationMenuItem>
+                  <NavigationMenuTrigger>Advance</NavigationMenuTrigger>
+                  <NavigationMenuContent>
+                    <ul className="grid grid-cols-2 md:grid-cols-2 w-[500px] gap-3 p-4">
+                      {Advance.map((Advance) => (
+                        <ListItem
+                          key={Advance.title}
+                          title={Advance.title}
+                        ></ListItem>
+                      ))}
+                    </ul>
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
+              </NavigationMenuList>
+            </NavigationMenu>
+          </div> 
+          */}
+
+          {/* <hr className="border border-white mb-7" /> */}
+          {/* {/-------------------------------------------------table------------------------------------------------------/} */}
+
+          {course.map((course: any, index: any) => (
+            <>
+              <div
+                className="px-0 mx-auto min-w-full py-4 rounded-lg pt-2"
+                key={index}
+              >
+                <div
+                  className="  from-indigo-600 to-indigo-700 text-white rounded-xl  
+              hover:shadow-lg transition duration-200 shadow-input bg-gradient-to-br  border border-transparent hover:scale-[1.06]
+              "
+                >
+                  <div className=" flex flex-col justify-between p-6 gap-1">
+                    <div className="flex justify-between">
+                      <div className="flex items-center">
+                        <p className="text-4xl font-bold">{course.cost}</p>
+                        <img
+                          src={coinImage.src}
+                          alt="Coin"
+                          style={{ width: "28px", height: "35px" }}
+                        />
+                      </div>
+                      <div className="flex justify-end gap-5 items-center">
+                        <div className="flex items-center gap-1">
+                          <Clock4 size={16} />
+                          <p className="text-sm">{course.time}</p>
+                        </div>
+
+                        <p className="">{course.level}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 "></div>
+                    <h4 className="text-3xl">{`${
+                      course.title.length > 50
+                        ? course.title.substring(0, 50) + "..."
+                        : course.title
+                    }`}</h4>
+                    <div className="flex justify-between items-center gap-3">
+                      <h4 className="text-md text-gray-300">
+                        {`${
+                          course.description.length > 100
+                            ? course.description.substring(0, 120) + "..."
+                            : course.description
+                        }`}
+                      </h4>
+                      <div className=" flex justify-end gap-5 z-10">
+                        {/* <p className="text-sm">3</p> */}
+                        <button
+                          className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 items-center gap-1 hidden md:flex"
+                          onClick={() => handleBuyNow(course)}
+                        >
+                          <Download /> Download
+                        </button>
+                      </div>
+                    </div>
+                    <div>
+                      <button
+                        className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 flex items-center gap-1
+                  md:hidden mt-2"
+                        onClick={() => handleBuyNow(course)}
+                      >
+                        <Download /> Download
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            </>
           ))}
-        </div> */}
-      </div>
 
-      {/*-------------------------------------------------table------------------------------------------------------*/}
-      <div className=" mx-auto w-11/12  py-4 overflow-x-scroll md:overflow-hidden ">
-        <table className="min-w-full bg-gradient-to-r from-violet-600 to-indigo-500 text-white">
-          <thead>
-            <tr>
-              <th className="py-2 px-4 border">Title</th>
-              <th className="py-2 px-4 border">Price</th>
-              <th className="py-2 px-2 border">Participants</th>
-              <th className="py-2 px-4 border">Time</th>
-              <th className="py-2 px-4 border">Level</th>
-              {/* <th className="py-2 px-4 border">Action</th> */}
-            </tr>
-          </thead>
-          <tbody>
-            {course.map((course: any, index: any) => (
-              <tr key={index}>
-                <td className="py-2 px-4 border"> {course.title} </td>
-                <td className="py-2 px-4 border">
-                  {course.cost}
-                  {/* <span className="text-5xl font-extrabold px-4 mt-8 flex items-center">
-               <img src={coinImage.src} alt="Coin" style={{ width: '45px', height: '50px'}} />
-        </span> */}
-                </td>
-                <td className="py-2 px-4 border"> 32 </td>
-                <td className="py-2 px-4 border"> {course.time} </td>
-                <td className="py-2 px-4 border"> {course.level}</td>
-                {/* <td className="py-2 px-4 border">
-                  <button className="bg-indigo-500 text-white py-1 px-2 rounded-lg">
-                    Start
-                  </button>
-                </td> */}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        </div>
-
-        <h3 className=" text-center text-xl mt-24 py-2 font-bold">
-            Learn and teach generative AI affordably with courses designed to enhance skills and share expertise. 
-        </h3>
-        <h1 className="text-center py-4 text-xl font-bold">
+          <h3 className=" text-center text-xl mt-24 py-2 font-bold">
+            Learn and teach generative AI affordably with courses designed to
+            enhance skills and share expertise.
+          </h3>
+          <h1 className="text-center py-4 text-xl font-bold">
             Join now to make AI education accessible to all!
-        </h1>
+          </h1>
+        </div>
       </Container>
+
+      {isModalOpen && (
+        <SpaceModal
+          title=""
+          description=""
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false);
+            setErrorMessage(null); // Reset error message on close
+          }}
+        >
+          <div className="space-y-3 py-2 pb-2">
+            <p className="text-2xl font-bold">
+              The Course Price {selectedCourse.cost}
+              <img
+                src={coinImage.src}
+                alt="Coin"
+                style={{
+                  width: "25px",
+                  height: "27px",
+                  display: "inline",
+                  margin: "0px 4px 4px 2px",
+                }}
+              />
+              will be deducted from your account for this purchase.
+            </p>
+            {errorMessage && <p className="text-red-500">{errorMessage}</p>}
+            <div className="pt-6 space-x-2 flex items-center justify-end">
+              <Button variant="outline" onClick={() => setIsModalOpen(false)}>
+                Close
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => handleConfirmPurchase(selectedCourse)}
+              >
+                Confirm
+              </Button>
+            </div>
+          </div>
+        </SpaceModal>
+      )}
     </>
   );
 };

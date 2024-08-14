@@ -33,7 +33,7 @@ export function ProjectBox({ recentProject, user }: MenuItemProps) {
             item.images?.[0]?.image?.url ?? "/img/noImage.jpg";
 
           // Log the first image's URL or fallback value
-          console.log("First image URL:", firstImageUrl);
+          // console.log("First image URL:", firstImageUrl);
 
           return (
             <BentoGridItem
