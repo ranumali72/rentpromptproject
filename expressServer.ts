@@ -16,7 +16,7 @@ import { downloadFiles } from "./routes/downloadFiles";
 // console.log("config in expressServer", dotenv.config());
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
-
+console.log("NEXT BUILD config in expressServer:: ", process.env.NEXT_BUILD);
 const start = async () => {
   const payload = await getPayloadClient({
     initOptions: {

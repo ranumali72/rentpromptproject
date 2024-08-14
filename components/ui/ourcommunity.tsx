@@ -23,6 +23,7 @@ const JoinOurCommunity = () => {
     router.push("/services");
   };
 
+  
   return (
     <>
       <MaxWidthWrapper className="px-0 md:px-10">

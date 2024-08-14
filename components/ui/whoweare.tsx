@@ -30,7 +30,7 @@ const WhoWeAre = () => {
               <div>
                 <div className="mt-2 md:mt-4">
                   <h1 className="text-3xl font-bold tracking-tight sm:text-3xl">
-                    Who We Are ?
+                    Who We Are
                   </h1>
                 </div>
 

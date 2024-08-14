@@ -1,5 +1,6 @@
 FROM node:20-alpine as base
 RUN apk add --no-cache git
+
 FROM base as builder
 
 ENV NEXT_BUILD="true"

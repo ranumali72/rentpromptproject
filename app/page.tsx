@@ -31,6 +31,7 @@ import { getServerSideUser } from "../lib/payload-utils";
 import RappReel from "@/components/Rappreel";
 import RentReel from "@/components/RentReel";
 
+
 export const metadata: Metadata = {
   // title: "Services",
   title: {
@@ -54,6 +55,7 @@ const Home  = async() => {
 
   return (
     <Container>
+      
       <Loader />
       <div className="space-y-10 pt-6 pb-4 px-4">
         <div className="relative isolate px-6 lg:px-2">
@@ -181,6 +183,7 @@ const Home  = async() => {
         <WhoWeAre />
       <JoinOurCommunity />
       </div>
+      
     </Container>
   );
 }
