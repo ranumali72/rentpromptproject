@@ -22,6 +22,9 @@ export const metadata: Metadata = {
   title: "Generate",
   description:
   "Discover AI-powered generation AI labs at RentPrompts. Generate text, images, videos, music, and 3D models effortlessly with our advanced generation tools. We’re RARE.",
+  alternates: {
+    canonical: '/generate',
+  },
   openGraph: {
     images: [
       {

@@ -36,6 +36,10 @@ export const metadata: Metadata = {
   title: {
     absolute: "RentPrompts - We’re RARE",
   },
+  alternates: {
+    canonical: '/',
+    
+  },
   description: "One Stop Marketplace for all your generatives",
   openGraph: {
     images: [

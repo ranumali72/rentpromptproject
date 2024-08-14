@@ -44,10 +44,19 @@ export const metadata: Metadata = {
     default: "RentPrompts - We’re RARE",
     template: "RentPrompts - %s",
   },
+  metadataBase: new URL('https://rentprompts.com'),  
+  alternates: {
+    canonical: '/',
+    languages: {
+      'en-US': '/en-US',
+      'de-DE': '/de-DE',
+    },
+  },
   description: "One Stop Marketplace for all your generatives",
   twitter:{
     card:"summary_large_image"
-  }
+  },
+
 };
 
 

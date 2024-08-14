@@ -22,6 +22,9 @@ import { Metadata } from "next";
     title: {
       absolute: "Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
     },
+    alternates: {
+      canonical: '/community',
+    },
     description:
       "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
     openGraph: {

@@ -8,7 +8,7 @@ import { twMerge } from "tailwind-merge";
 import serialize from "@/components/RichText/serialize";
 import Loader from "@/components/Loader";
 import { promises } from "dns";
-import { Metadata } from "next";
+import { Metadata, ResolvingMetadata } from "next";
 import { title } from "process";
 import { log } from "console";
 
@@ -17,30 +17,37 @@ interface PageProps {
     id: string;
   };
 }
-export async function generateMetadata({
-  searchParams: { id },
-}: PageProps): Promise<Metadata> {
+export async function generateMetadata(
+  { searchParams: { id } }: PageProps,
+  parent: ResolvingMetadata
+): Promise<Metadata> {
   const payload = await getPayloadClient();
+  const previousImage = (await parent).openGraph?.images || [];
+
   const blog: any = await payload.findByID({
     collection: "blogs",
     id: id,
   });
 
-  // console.log('====================================');
-  // console.log("blog.images?.url",blog.images[0].image.url);
-  // console.log('====================================');
-  const img = blog.images[0]?.image?.url
-  const blogimg = img ? img : ""
-  // console.log('====================================');
-  // console.log(rappimg);
-  // console.log('====================================');
+  const img = blog.images[0]?.image?.url;
+  const blogUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/blog/slug?id=${blog.id}`;
+  const blogimg = img ? img : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
+// console.log('====================================');
+// console.log(blog);
+// console.log('====================================');
   return {
     title: blog.title,
-    openGraph:{
-      images:[{
-        url:blogimg
-      }]
-    }
+    description: blog?.content,
+    alternates:{
+      canonical:`/blog/slug?id=${blog.id}`,
+    },
+    openGraph: {
+      title: blog.title,
+      description: blog?.content,
+      url: blogUrl,
+      siteName: "Rentprompt.com",
+      images: [blogimg],
+    },
   };
 }
 
@@ -69,21 +76,19 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
               </div>
             </button>
 
-          <div className="flex gap-2 text-sm md:text-lg text-indigo-200 font-bold">
-              <p>
-                 {blog.time} min read
-              </p>
+            <div className="flex gap-2 text-sm md:text-lg text-indigo-200 font-bold">
+              <p>{blog.time} min read</p>
               <span> | </span>
               <p>
-                {new Date(blog.createdAt).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
+                {new Date(blog.createdAt).toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
                 })}
               </p>
             </div>
-          </div> 
-          
+          </div>
+
           <h1 className="text-xl md:text-5xl font-bold text-white mb-4 pt-12 ">
             {blog.title}
           </h1>
@@ -98,7 +103,6 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
             {/* <p>{blog.content}</p> */}
             <RichText content={blog?.richText} />
           </div>
-
         </TracingBeam>
       </div>
     </>

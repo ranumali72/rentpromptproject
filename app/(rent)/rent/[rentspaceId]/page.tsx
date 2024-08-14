@@ -7,7 +7,7 @@ import Container from "@/components/ui/container";
 import Price from "@/components/Price";
 import coinImage from "../../../../public/img/coin-png.png";
 import Loader from "@/components/Loader";
-import { Metadata } from "next";
+import { Metadata, ResolvingMetadata } from "next";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Link from "next/link";
@@ -23,34 +23,41 @@ const BREADCRUMBS = [
   { id: 2, name: "Rent", href: "/rent" },
 ];
 
-export async function generateMetadata({
-  params: { rentspaceId },
-}: PageProps): Promise<Metadata> {
+export async function generateMetadata(
+  { params: { rentspaceId } }: PageProps,
+  parent: ResolvingMetadata
+): Promise<Metadata> {
   const payload = await getPayloadClient();
-  const { docs: rapps } = await payload.find({
+  const previousImage = (await parent).openGraph?.images || [];
+
+  const rapps: any = await payload.findByID({
     collection: "rapps",
-    limit: 1,
-    depth: 3,
-    where: {
-      id: {
-        equals: rentspaceId,
-      },
-    },
+    id: rentspaceId,
   });
-  const [rapp]: any = rapps;
-  // console.log("rapp", rapp);
-  const validUrls = rapp.images[0].url;
-  return {
-    title: rapp.name,
+
+  // console.log('====================================');
+  // console.log(rapps);
+  // console.log('====================================');
+  const img = rapps.images[0]?.image?.url;
+  const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/rent/${rapps.id}`;
+  const rappsimg = img ? img : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
+
+  return {  
+    title: rapps.name,
+    description: rapps?.description,
+    alternates:{
+      canonical:`/rent/${rapps.id}`,
+    },
     openGraph: {
-      images: [
-        {
-          url: validUrls ? validUrls : " ",
-        },
-      ],
+      title: rapps.name,
+      description: rapps?.description,
+      url: rentUrl,
+      siteName: "Rentprompt.com",
+      images: [rappsimg],
     },
   };
 }
+
 
 const Page = async ({ params }: PageProps) => {
   const { rentspaceId } = params;
