@@ -115,7 +115,7 @@ const CommunityBlog = () => {
                           <Link href={`/blog/slug?id=${blog.id}`}>
                             {`${blog.title.substring(
                             0,
-                            40
+                            25
                           )}...`}
                           </Link>
                         </div>

@@ -91,7 +91,7 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
               <img
                 alt={blog.title}
                 src={blog.images[0]?.image?.url}
-                className="w-full h-94 object-cover rounded-lg shadow-md"
+                className=' w-full h-[50vh] object-cover rounded-lg shadow-md'
               />
             </div>
           <div className="text-white">

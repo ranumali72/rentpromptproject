@@ -178,12 +178,14 @@ const Pricing: React.FC = () => {
         paymentObject.open();
       } else {
         console.log('some error loading razor pay');
+        toast.error('Something went wrong while processing your request, Please reach out to support team. ');
       }
 
     } catch (err: any) {
       console.log(err);
+      toast.error('Something went wrong while processing your request, Please reach out to support team.');
     } finally {
-      console.log("inside final");
+      //console.log("inside final");
       setLoading(false);
     }
   };
