@@ -12,44 +12,13 @@ import { usePathname } from "next/navigation";
 import MetadataComponent from "@/components/MetadataComponent";
 import SecondaryNav from "@/components/SecondaryNav";
 
-const generateRandomColor = () => {
-  const letters = "0123456789ABCDEF";
-  let color = "#";
-  for (let i = 0; i < 6; i++) {
-    color += letters[Math.floor(Math.random() * 16)];
-  }
-  return color;
+export const metadata: Metadata =  { 
+    title: {
+      default:"RentPrompts-We're Rare",
+      template: "%s | RentPrompts-We're Rare"
+    },
+    description: 'One Stop Marketplace for all your generatives',
 };
-
-// export const metadata: Metadata = () =>  { 
-
-//   return {
-//     title: {
-//       default:'RentPrompts',
-//       template: "%s - RentPrompts"
-//     },
-//     description: 'One Stop Marketplace for all your generatives',
-//     Images:"/png/Chroma_Glass_codetoform00004.png",
-//     openGraph: {
-//       images: [
-//         {
-//           url: "/png/Chroma_Glass_codetoform00004.png",
-//         }
-//       ] 
-//     }
-//   }
-// };
-export const metadata: Metadata = {
-  title: {
-    default: "RentPrompts - We’re RARE",
-    template: "RentPrompts - %s",
-  },
-  description: "One Stop Marketplace for all your generatives",
-  twitter:{
-    card:"summary_large_image"
-  }
-};
-
 
 export default function RootLayout({
   children,

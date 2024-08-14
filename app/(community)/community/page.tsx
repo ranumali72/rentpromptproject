@@ -14,6 +14,23 @@ import Link from "next/link";
 import Image from "next/image";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
+// import { Metadata } from "next";
+
+// export const metadata: Metadata = {
+//   title: {
+//     absolute: "Community",
+//   },
+//   description: "Unite With The Community of AI Enthusiasts",
+//   openGraph: {
+//       images: [
+//         {
+//           url: "/png/Chroma_Glass_codetoform00004.png",
+//         }
+//       ] 
+//     }
+// };
+
+
 import Loader from "@/components/Loader";
 import { Metadata } from "next";
 
