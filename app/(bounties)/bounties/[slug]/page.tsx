@@ -120,9 +120,10 @@ const Page = async (args) => {
           {/* <UserCircleIcon className='h-6 w-6 md:w-10 md:h-10' />  */}
           <UserCircleIcon size={25} /> 
           
-          <Link href={`/users/${bounty?.user?.id}`}>
+          {/* <Link href={`/users/${bounty?.user?.id}`}>
           <p className="text-lg md:text-lg text-gray-300 font-bold"> {userName}</p>
-          </Link>
+          </Link> */}
+             <p className="text-lg md:text-lg text-gray-300 font-bold"> {userName}</p>
           </div>
           <ul>
             <li className="text-gray-300 text-sm md:text-lg md:font-bold md:list-disc">
