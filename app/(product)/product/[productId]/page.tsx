@@ -9,16 +9,16 @@ import { notFound } from "next/navigation";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import Image from "next/image";
 //import userIcon from "@/media/6c4457344663501.647c92db82cef-1.jpg";
-import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg"
-
+import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
-import coinImage from '../../../../public/img/coin-png.png';
+import coinImage from "../../../../public/img/coin-png.png";
 import { Product, User } from "@/server/payload-types";
-import { cookies } from "next/headers"
+import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Loader from "@/components/Loader";
 import Container from "@/components/ui/container";
 import { Metadata } from "next";
+import ProductLikeButton from "@/components/ProductLikeButton";
 
 interface PageProps {
   params: {
@@ -50,7 +50,7 @@ export async function generateMetadata({
 
   const [product]: any = products;
 
-  const validUrls = product.images[0].image?.url
+  const validUrls = product.images[0].image?.url;
   // .map(({ image }: any) => (typeof image === "string" ? image : image.url))
 
   return {
@@ -65,16 +65,13 @@ export async function generateMetadata({
   };
 }
 
-
-
-const Page = async ({ params}: PageProps) => {
+const Page = async ({ params }: PageProps) => {
   const { productId } = params;
 
-  const nextCookies = cookies()
-    const { user } = await getServerSideUser(nextCookies)
+  const nextCookies = cookies();
+  const { user } = await getServerSideUser(nextCookies);
 
   const payload = await getPayloadClient();
-
 
   const { docs: products } = await payload.find({
     collection: "products",
@@ -96,7 +93,7 @@ const Page = async ({ params}: PageProps) => {
   const label = PRODUCT_CATEGORIES.find(
     ({ value }) => value === product.category
   )?.label;
-  
+
   const validUrls = product.images
     .map(({ image }: any) => (typeof image === "string" ? image : image.url))
     .filter(Boolean) as string[];
@@ -106,14 +103,17 @@ const Page = async ({ params}: PageProps) => {
   const userId = (product?.user as User)?.id;
   const userImage = (product?.user as any)?.profileImage?.url;
   const likes = (product.likes as string[]).length;
+  const isInitiallyLiked = product.likes.some(
+    (like: any) => like.user?.id === user?.id
+  );
 
   return (
     <>
-    <Loader />
-    <Container>
-      <div className="px-4">
-      <div className="bg-background pt-4 md:mt-10 mb-24">
-        {/* <ol className="flex items-center space-x-2 px-4">
+      <Loader />
+      <Container>
+        <div className="px-4">
+          <div className="bg-background pt-4 md:mt-10 mb-24">
+            {/* <ol className="flex items-center space-x-2 px-4">
           {BREADCRUMBS.map((breadcrumb, i) => (
             <li key={breadcrumb.href}>
               <div className="flex items-center text-sm">
@@ -138,134 +138,134 @@ const Page = async ({ params}: PageProps) => {
           ))}
         </ol> */}
 
-        <div className="lg:p-14 p-4 md:flex  gap-3 lg:gap-7 lg:mx-20 shadow-input rounded-xl mt-8 md:mt-16 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
-          <div className="w-full md:w-[60%] mx-auto">
-            {/* Product images */}
-            <div className="rounded-lg overflow-hidden">
-              <ImageSlider urls={validUrls} label={label} />
-            </div>
+            <div className="lg:p-14 p-4 md:flex  gap-3 lg:gap-7 lg:mx-20 shadow-input rounded-xl mt-8 md:mt-16 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
+              <div className="w-full md:w-[60%] mx-auto">
+                {/* Product images */}
+                <div className="rounded-lg overflow-hidden">
+                  <ImageSlider urls={validUrls} label={label} />
+                </div>
 
-            {/* Product Details */}
-            <div className="border-x border-b border-muted mt-6">
-              <div className="lg:px-4 px-2 pt-1">
-                <div className="mt-4 flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-                  <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-50">
-                    {product?.name}
-                  </h1>
-                  <div className="flex items-center gap-2 rounded-xl bg-white/30 px-2 py-1 w-fit">
-                    <Heart className="fill-red-600 h-6 w-6" />
-                    <p className="text-base md:text-xl font-bold">{likes}</p>
+                {/* Product Details */}
+                <div className="border-x border-b border-muted mt-6">
+                  <div className="lg:px-4 px-2 pt-1">
+                    <div className="mt-4 flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+                      <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-50">
+                        {product?.name}
+                      </h1>
+                        <ProductLikeButton
+                          productId={productId}
+                          initialLikes={likes}
+                          isInitiallyLiked={isInitiallyLiked}
+                          userId={user?.id ?? null}
+                        />
+                    </div>
+                    {/* {JSON.stringify(product?.user?.id)} */}
+
+                    <div className="flex mt-4 justify-between items-center">
+                      <div className="flex items-center">
+                        <div className="rounded-full w-10 h-10 overflow-hidden">
+                          <Image
+                            className="h-auto w-10 rounded-full"
+                            src={userImage ?? userIcon}
+                            alt=""
+                            width={40}
+                            height={40}
+                          />
+                        </div>
+                        <Link
+                          className="text-white ml-2 text-base md:text-xl"
+                          href={`/users/${userId}`}
+                        >
+                          {userName ?? userEmailName}
+                        </Link>
+                      </div>
+                      <div className="flex items-center flex-col">
+                        <div className="flex gap-[2px]">
+                          <Check
+                            aria-hidden="true"
+                            className="h-5 w-5 md:h-7 md:w-5 flex-shrink-0 text-green-500 font-semibold"
+                            style={{ strokeWidth: "5" }}
+                          />
+                          <p className=" text-sm md:text-lg text-white">
+                            Verified
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <section className="mt-4">
+                      <div className="mt-4 space-y-4 text-base text-white">
+                        <div>{product.description}</div>
+                      </div>
+                    </section>
+
+                    <div className="mt-4">
+                      <div>
+                        {product.affiliated_with && (
+                          <div>
+                            Affiliated With :{" "}
+                            <a
+                              href={product.affiliated_with}
+                              className="text-green-500 underline"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {product.affiliated_with.substring(0, 30) + "..."}
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-6 h-[1px] w-full" />
+                  {/* Add to cart part */}
+                  <div className="px-4 pb-6">
+                    <div className="flex justify-between items-center pb-4">
+                      <div className="font-bold text-white text-3xl flex items-center gap-1">
+                        {product.price}
+                        <img
+                          src={coinImage.src}
+                          alt="Coin"
+                          style={{ width: "30px", height: "31px" }}
+                          className="mt-[2px]"
+                        />
+                      </div>
+                      <div className="ml-4 rounded bg-pink-500 text-white px-2 pb-[3px] md:px-2 text-base md:text-md">
+                        {label}
+                      </div>
+                    </div>
+                    <BuyNowProductWrapper product={product} user={user} />
                   </div>
                 </div>
-                {/* {JSON.stringify(product?.user?.id)} */}
-
-                <div className="flex mt-4 justify-between items-center">
-                  <div className="flex items-center">
-                    <div className="rounded-full w-10 h-10 overflow-hidden">
-                      <Image
-                        className="h-auto w-10 rounded-full"
-                        src={userImage ?? userIcon}
-                        alt=""
-                        width={40}
-                        height={40}
+              </div>
+              <ScrollArea className="hidden md:block md:w-[40%] h-[528px] md:h-[828px]">
+                <div className="flex flex-col gap-4">
+                  {validUrls.map((url, i) => (
+                    <div key={i} className="rounded-lg overflow-hidden">
+                      <img
+                        className="rounded-lg aspect-square object-cover"
+                        src={url}
+                        alt="Product image"
+                        // width={410}
+                        // height={410}
                       />
                     </div>
-                    <Link
-                      className="text-white ml-2 text-base md:text-xl"
-                      href={`/users/${userId}`}
-                    >
-                      {userName ?? userEmailName}
-                    </Link>
-                  </div>
-                  <div className="flex items-center flex-col">
-                    
-                    
-                    <div className="flex gap-[2px]">
-                    
-                    <Check
-                      aria-hidden="true"
-                      className="h-5 w-5 md:h-7 md:w-5 flex-shrink-0 text-green-500 font-semibold"
-                      style={{ strokeWidth: '5' }}
-                    />
-                    <p className=" text-sm md:text-lg text-white">Verified</p>
-                    </div>
-                  </div>
+                  ))}
                 </div>
-
-                <section className="mt-4">
-                  <div className="mt-4 space-y-4 text-base text-white">
-                    <div>{product.description}</div>
-                  </div>
-                </section>
-
-                <div className="mt-4">
-                  <div>
-                    {product.affiliated_with && (
-                      <div>
-                        Affiliated With :{" "}
-                        <a
-                          href={product.affiliated_with}
-                          className="text-green-500 underline"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {product.affiliated_with.substring(0, 30) + "..."}
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-6 h-[1px] w-full" />
-              {/* Add to cart part */}
-              <div className="px-4 pb-6">
-                <div className="flex justify-between items-center pb-4">
-                  <div className="font-bold text-white text-3xl flex items-center gap-1">
-                    {product.price}
-                    <img
-                      src={coinImage.src}
-                      alt="Coin"
-                      style={{ width: "30px", height: "31px" }}
-                      className="mt-[2px]"
-                    />
-                  </div>
-                  <div className="ml-4 rounded bg-pink-500 text-white px-2 pb-[3px] md:px-2 text-base md:text-md">
-                      {label}
-                    </div>
-                  
-                </div>
-                <BuyNowProductWrapper product={product} user={user}/>
-              </div>
+                <ScrollBar orientation="vertical" />
+              </ScrollArea>
             </div>
           </div>
-          <ScrollArea className="hidden md:block md:w-[40%] h-[528px] md:h-[828px]">
-            <div className="flex flex-col gap-4">
-              {validUrls.map((url, i) => (
-                <div key={i} className="rounded-lg overflow-hidden">
-                  <img
-                    className="rounded-lg aspect-square object-cover"
-                    src={url}
-                    alt="Product image"
-                    // width={410}
-                    // height={410}
-                  />
-                </div>
-              ))}
-            </div>
-            <ScrollBar orientation="vertical" />
-          </ScrollArea>
-        </div>
-      </div>
 
-      <ProductReel
-        href="/products"
-        query={{ category: product.category, limit: 4 }}
-        title={`Similar products`}
-        subtitle={`Browse similar products just like '${product.name}'`}
-        user={user}
-      />
-      </div>
-    </Container>
+          <ProductReel
+            href="/products"
+            query={{ category: product.category, limit: 4 }}
+            title={`Similar products`}
+            subtitle={`Browse similar products just like '${product.name}'`}
+            user={user}
+          />
+        </div>
+      </Container>
     </>
   );
 };
