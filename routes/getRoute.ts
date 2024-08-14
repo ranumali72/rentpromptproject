@@ -110,6 +110,7 @@ const rapps = async (req: Request, res: Response) => {
       price: rapp.price,
       totalCost:rapp.totalCost,
       user: rapp.creator.user_name,
+      userId: rapp.creator.id,
     };
   });
   // console.log(Rapps,"Rapps");
