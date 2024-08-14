@@ -229,13 +229,13 @@ export default buildConfig({
           adapter: s3Adapter({
             config: {
               credentials: {
-                accessKeyId: process.env.CLOUDFLARE_ACCESS_KEY,
-                secretAccessKey: process.env.CLOUDFLARE_SECRET_KEY,
+                accessKeyId: "cb71ea3ae9f6e805a48b24b8ec5baef8",
+                secretAccessKey: "ea8360c9cda6f2ed06e33b2eff98cade87933451894ed75f84300a86631bb3d9",
               },
               region: "auto",
-              endpoint: process.env.CLOUDFLARE_ENDPOINT,
+              endpoint: "https://6f5872827cafa9e21baa89d28813a330.r2.cloudflarestorage.com",
             },
-            bucket: process.env.CLOUDFLARE_BUCKET_NAME,
+            bucket:"rentprompts-community-prod",
           }),
         },
       },
