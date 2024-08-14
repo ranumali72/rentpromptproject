@@ -3,47 +3,23 @@ import { Access, CollectionConfig } from "payload/types";
 import { User } from "../../../server/payload-types";
 import { likes } from "../../endpoints/likes";
 import { secureProductData } from "./endpoints/secureProductData";
+import { admins } from "../../access/admins";
+import readAccess from "./access/readAccess";
+import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 
-const isAdminOrHasAccess =
-  (): Access =>
-  ({ req: { user: _user } }) => {
-    const user = _user as User | undefined;
-
-    if (!user) return false;
-    if (user.role === "admin") return true;
-
-    const userProductIDs = (user.products || []).reduce<Array<string>>(
-      (acc, product) => {
-        if (!product) return acc;
-        if (typeof product === "string") {
-          acc.push(product);
-        } else {
-          acc.push(product.id);
-        }
-        return acc;
-      },
-      []
-    );
-
-    return {
-      id: {
-        in: userProductIDs,
-      },
-    };
-  };
 
 export const Products: CollectionConfig = {
   slug: "products",
   admin: {
     useAsTitle: "name",
     group: "Listing",
-    defaultColumns: ["name", "approvedForSale", "user"],
+    defaultColumns: ["name", "approvedForSale", "price"],
   },
   access: {
-    create: () => true,
-    read: isAdminOrHasAccess(),
-    update: isAdminOrHasAccess(),
-    delete: isAdminOrHasAccess(),
+    create: adminsOrLoggedIn,
+    read: readAccess,
+    update: adminsOrLoggedIn,
+    delete: adminsOrLoggedIn,
   },
   endpoints: [
     {
@@ -58,16 +34,6 @@ export const Products: CollectionConfig = {
     },
   ],
   fields: [
-    {
-      name: "user",
-      type: "relationship",
-      relationTo: "users",
-      required: true,
-      hasMany: false,
-      admin: {
-        condition: () => false,
-      },
-    },
     {
       name: "name",
       label: "Name the prompts or assets",
@@ -115,9 +81,9 @@ export const Products: CollectionConfig = {
       type: "select",
       defaultValue: "pending",
       access: {
-        create: ({ req }) => req.user.role === "admin",
-        read: ({ req }) => req.user.role === "admin",
-        update: ({ req }) => req.user.role === "admin",
+        create: admins,
+        read: () => true,
+        update: admins,
       },
       options: [
         {
@@ -183,6 +149,21 @@ export const Products: CollectionConfig = {
       label: "Affiliated With",
       type: "text",
       required: false,
+    },
+    {
+      name: "user",
+      type: "relationship",
+      relationTo: "users",
+      required: true,
+      defaultValue: ({ user }) => {
+        if (user) return user.id;
+        return "";
+      },
+      hasMany: false,
+      admin: {
+        allowCreate: false,
+        readOnly: true,
+      },
     },
     {
       name: "likes",
