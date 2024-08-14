@@ -186,17 +186,43 @@ export default buildConfig({
   plugins: [
     cloudStorage({
       collections: {
-        media: {
+        // media: {
+        //   adapter: s3Adapter({
+        //     config: {
+        //       credentials: {
+        //         accessKeyId: process.env.CLOUDFLARE_PUBLIC_ACCESS_KEY,
+        //         secretAccessKey: process.env.CLOUDFLARE_PUBLIC_SECRET_KEY,
+        //       },
+        //       region: "auto",
+        //       endpoint: process.env.CLOUDFLARE_ENDPOINT,
+        //     },
+        //     bucket: process.env.CLOUDFLARE_PUBLIC_BUCKET_NAME,
+        //   }),
+        // },
+        // product_files: {
+        //   adapter: s3Adapter({
+        //     config: {
+        //       credentials: {
+        //         accessKeyId: process.env.CLOUDFLARE_ACCESS_KEY,
+        //         secretAccessKey: process.env.CLOUDFLARE_SECRET_KEY,
+        //       },
+        //       region: "auto",
+        //       endpoint: process.env.CLOUDFLARE_ENDPOINT,
+        //     },
+        //     bucket: process.env.CLOUDFLARE_BUCKET_NAME,
+        //   }),
+        // },
+         media: {
           adapter: s3Adapter({
             config: {
               credentials: {
-                accessKeyId: process.env.CLOUDFLARE_PUBLIC_ACCESS_KEY,
-                secretAccessKey: process.env.CLOUDFLARE_PUBLIC_SECRET_KEY,
+                accessKeyId: "d093ea78de8145907329bc2e138e4ac7",
+                secretAccessKey:"09bdc87e60e00c48f9f979a6e2441beab493006ebcc2d4e5a7386b7e4080ea7f",
               },
               region: "auto",
-              endpoint: process.env.CLOUDFLARE_ENDPOINT,
+              endpoint: "https://6f5872827cafa9e21baa89d28813a330.r2.cloudflarestorage.com",
             },
-            bucket: process.env.CLOUDFLARE_PUBLIC_BUCKET_NAME,
+            bucket:"rentprompts-public-prod",
           }),
         },
         product_files: {
@@ -216,3 +242,5 @@ export default buildConfig({
     }),
   ],
 });
+
+
