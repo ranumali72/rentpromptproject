@@ -14,7 +14,7 @@ import { downloadFiles } from "./routes/downloadFiles";
 //   path: path.resolve(__dirname, "../.env.production"),
 // });
 // console.log("config in expressServer", dotenv.config());
-payload.logger.info("Inside express server...");
+console.log("Inside express server...next build ::", process.env.NEXT_BUILD);
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
