@@ -1,5 +1,5 @@
 FROM node:18-alpine as base
-# RUN apk add --no-cache git
+RUN apk add --no-cache git
 
 FROM base as builder
 
