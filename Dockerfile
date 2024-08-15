@@ -15,6 +15,7 @@ FROM base as runtime
 
 # Set environment variables
 ENV NEXT_BUILD=""
+ENV PAYLOAD_CONFIG_PATH=dist/payload.config.js
 
 WORKDIR /home/node/app
 COPY package*.json ./
