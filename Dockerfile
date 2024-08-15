@@ -17,8 +17,8 @@ FROM base as runtime
 WORKDIR /home/node/app
 COPY package*.json ./
 
-# RUN yarn install --production && yarn cache clean
-# RUN yarn start
+RUN yarn install --production && yarn cache clean
+RUN yarn start
 COPY --from=builder /home/node/app/dist ./dist
 COPY --from=builder /home/node/app/build ./build
 COPY --from=builder /home/node/app/.next ./.next
