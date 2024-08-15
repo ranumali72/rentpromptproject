@@ -85,7 +85,7 @@ const page = async () => {
       <CommunityFeatures />
 
       {/* ----------------------  CommunityMembers --------------------*/}
-      <CommunityMembers sortedUsers={sortedUsers} />
+      {!users ? <></> : <CommunityMembers sortedUsers={sortedUsers} />}
 
       {/* ---------------------- Connect with people --------------------*/}
       <ConnectWithPeople />
