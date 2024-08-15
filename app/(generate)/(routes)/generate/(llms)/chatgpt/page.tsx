@@ -28,13 +28,6 @@ const Chatgpt = () => {
     const router = useRouter();
     //const [messages, setMessages] = useState<ChatCompletionMessage[]>([]);
 
-    const form = useForm<z.infer<typeof formSchema>>({
-        resolver: zodResolver(formSchema),
-        defaultValues: {
-          prompt: ""
-        }
-      })
-
       const {
         messages,
         input,
