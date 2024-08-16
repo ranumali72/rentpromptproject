@@ -12,19 +12,33 @@ import {
 } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
 import { useAuth } from "@/app/hooks/use-auth";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
-const UserAccountNav = ({ user }: { user: User }) => {
-
-  // const profileImage = user?.profileImage?.url ??  `https://api.dicebear.com/9.x/initials/svg?seed=${user.email}`
+const UserAccountNav = ({ user }: { user: any }) => {
+  const router = useRouter();
+  const [currentPath, setCurrentPath] = useState<string | null>(null);
+  const profileImage = user?.profileImage?.url ??  `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`
   const { signOut } = useAuth();
+
+  useEffect(() => {
+    setCurrentPath(window.location.pathname);
+  }, []);
+  
+  //after signout, it returns to the previous path
+  const handleSignOut = async () => {
+    await signOut();
+    router.push(`/sign-in?from=${encodeURIComponent(currentPath || '/')}`);
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild className="overflow-visible">
         <Avatar className="cursor-hand shadow-md shadow-[#1e1b4b] shadow-blue-500/50">
           <AvatarImage
             className="rounded-full hover:ring-1 hover:ring-offset-2 hover:ring-offset-blue-300"
-            // src={profileImage}
-            src="https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain"
+            src={profileImage}
+            // src="https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain"
           />
           <AvatarFallback>{user.email.slice(0, 2)}</AvatarFallback>
         </Avatar>
@@ -49,7 +63,7 @@ const UserAccountNav = ({ user }: { user: User }) => {
         </DropdownMenuItem>
 
         <DropdownMenuItem asChild>
-          <Link className="hover:bg-black/5" href="/sell">
+          <Link className="hover:bg-black/5" href="/sell" target="_blank">
             Dashboard
           </Link>
         </DropdownMenuItem>
@@ -61,7 +75,7 @@ const UserAccountNav = ({ user }: { user: User }) => {
         </DropdownMenuItem>
 
         <DropdownMenuItem
-          onClick={signOut}
+          onClick={handleSignOut}
           className="cursor-pointer hover:bg-black/5"
         >
           Log out

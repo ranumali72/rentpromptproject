@@ -67,6 +67,7 @@ const Autocomplete: React.FC<AutocompleteProps> = ({ suggestions }) => {
       if (currentFocus > -1) {
         setInputValue(filteredSuggestions[currentFocus].name);
         closeAllLists();
+        window.location.href = filteredSuggestions[currentFocus].path;
       }
     }
   };
@@ -82,7 +83,7 @@ const Autocomplete: React.FC<AutocompleteProps> = ({ suggestions }) => {
     if (!filteredSuggestions.length) return null;
 
     return (
-      <div className="absolute z-10 w-full bg-[#211D61] border rounded-b-md md:w-80 lg:w-60 right-0 mt-2">
+      <div className="absolute z-10 w-full bg-[#211D61] border rounded-b-md  right-0 mt-2">
         {filteredSuggestions.map((suggestion, index) => (
           <div
             key={index}
@@ -101,8 +102,8 @@ const Autocomplete: React.FC<AutocompleteProps> = ({ suggestions }) => {
   };
 
   return (
-    <form autoComplete="off" action="/action_page.php" className="relative">
-      <div className="autocomplete w-full max-w-xs relative focus:ring-blue-500 focus:border-blue-500 px-3 py-2  border border-gray-300 rounded mt-0  md:w-80 lg:w-60  focus:outline-none items-center">
+    <form autoComplete="off" action="/action_page.php" className="relative w-full">
+      <div className="autocomplete w-full relative focus:ring-blue-500 focus:border-blue-500 px-3 py-2  border border-gray-300 rounded mt-0 focus:outline-none items-center">
         
         <input
           ref={inputRef}
@@ -113,7 +114,7 @@ const Autocomplete: React.FC<AutocompleteProps> = ({ suggestions }) => {
           value={inputValue}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
-          className=" text-white bg-transparent pl-6 focus:outline-none text-lg"
+          className=" text-white bg-transparent w-full pl-6 focus:outline-none text-lg"
         />
         <div className="absolute inset-y-0 start-0 flex items-center pointer-events-none">
             <svg

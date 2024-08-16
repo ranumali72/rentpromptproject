@@ -16,6 +16,9 @@ import {
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import axios from "axios";
+import { useState } from "react";
+import { Eye, EyeOff } from 'lucide-react';
+import Container from "@/components/ui/container";
 
 const Page = () => {
   const {
@@ -25,6 +28,7 @@ const Page = () => {
   } = useForm<TAuthCredentialsValidator>({
     resolver: zodResolver(AuthCredentialsValidator),
   });
+  const [showPassword, setShowPassword] = useState(false); 
 
   const router = useRouter();
 
@@ -40,6 +44,7 @@ const Page = () => {
       }
       toast.success(`Verification email sent to ${data.sentToEmail}.`);
       router.push("/verify-email?to=" + data.sentToEmail);
+      router.push("/sign-in");
     } catch (e) {
       console.log("Error:", e);
       toast.error("Something went wrong. Please try again.");
@@ -57,7 +62,8 @@ const Page = () => {
 
   return (
     <>
-      <div className="container relative flex pt-20 flex-col items-center justify-center lg:px-0">
+      <Container>
+      <div className="container relative flex pt-20 md:mt-5 flex-col items-center justify-center lg:px-0">
         <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
           <div className="flex flex-col items-center space-y-2 text-center">
             <Icons.logo className="h-20 w-20 fill-muted-foreground" />
@@ -96,16 +102,27 @@ const Page = () => {
                   )}
                 </div>
 
-                <div className="grid gap-1 py-2">
+                <div className="grid gap-1 py-2 relative">
                   <Label htmlFor="password">Password</Label>
                   <Input
                     {...register("password")}
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     className={cn({
                       "focus-visible:ring-red-500": errors.password,
                     })}
                     placeholder="Password"
                   />
+                  <button
+                    type="button"
+                    className="absolute inset-y-0 right-0 top-5 pr-3 flex items-center text-sm leading-5"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-5 w-5 text-indigo-500" />
+                    ) : (
+                      <Eye className="h-5 w-5 text-indigo-500" />
+                    )}
+                  </button>
                   {errors?.password && (
                     <p className="text-sm text-red-500">
                       {errors.password.message}
@@ -122,6 +139,7 @@ const Page = () => {
           </div>
         </div>
       </div>
+      </Container>
     </>
   );
 };

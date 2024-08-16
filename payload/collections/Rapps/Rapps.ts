@@ -4,17 +4,23 @@ import { listing } from "../../fields/list";
 import { textGroqSettings } from "../../fields/settings/textGroqSettings";
 import { textReplicateSettings } from "../../fields/settings/textReplicateSettings";
 import { imageReplicateSettings } from "../../fields/settings/imageReplicateSettings";
+import { rappsLikes } from "../../endpoints/rappsLikes";
+import readAccess from "./access/readAccess";
+import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
+import { admins } from "../../access/admins";
+import ComputationCost from "./components/computeCost";
+import Commission from "./components/commision";
 
 export const Rapps: CollectionConfig = {
   slug: "rapps",
-  versions: {
-    drafts: {
-      autosave: true,
-    },
-  },
+  // versions: {
+  //   drafts: {
+  //     autosave: true,
+  //   },
+  // },
   admin: {
     useAsTitle: "name",
-    group:"Listing",
+    group: "Listing",
     livePreview: {
       url: ({ data, documentInfo }) => {
         return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/livepreview/${documentInfo.slug}?id=${data.id}`;
@@ -23,13 +29,20 @@ export const Rapps: CollectionConfig = {
     defaultColumns: ["name", "description"],
   },
   access: {
-    create: () => true,
-    read: () => true,
-    update: () => true,
-    delete: () => true,
+    create: adminsOrLoggedIn,
+    read: readAccess,
+    update: adminsOrLoggedIn,
+    delete: adminsOrLoggedIn,
   },
+  endpoints: [
+    {
+      path: "/rappsLikes/:rentproductId",
+      method: "get",
+      handler: rappsLikes,
+    },
+  ],
+
   fields: [
-    ...listing,
     modelType,
     // model
     {
@@ -37,6 +50,7 @@ export const Rapps: CollectionConfig = {
       relationTo: "models",
       name: "model",
       label: "Generation Model",
+      required: true,
       admin: {
         allowCreate: false,
         description: "Select the AI model",
@@ -48,6 +62,35 @@ export const Rapps: CollectionConfig = {
           },
         };
       },
+    },
+    {
+      type: "number",
+      name: "computationcost",
+      label: "Computation Cost",
+      defaultValue: 0,
+      admin: {
+        components: {
+          Field: ComputationCost,
+        },
+      },
+      // validate: (val) => {
+      //   console.log("val", val);
+      //   return true;
+      // },
+    },
+    {
+      type: "number",
+      name: "commission",
+      label: "Commision",
+      admin: {
+        components: {
+          Field: Commission,
+        },
+      },
+      // validate: (val) => {
+      //   console.log("val", val);
+      //   return true;
+      // },
     },
     // systemprompt
     {
@@ -85,14 +128,61 @@ export const Rapps: CollectionConfig = {
         condition: (data) => data.modelType === "image",
       },
     },
+    {
+      name: "status",
+      label: "Rapps Status",
+      type: "select",
+      defaultValue: "pending",
+      required: true,
+      access: {
+        create: admins,
+        read: () => true,
+        update: admins,
+      },
+      options: [
+        {
+          label: "Pending verification",
+          value: "pending",
+        },
+        {
+          label: "Approved",
+          value: "approved",
+        },
+        {
+          label: "Denied",
+          value: "denied",
+        },
+      ],
+    },
+    {
+      type: "checkbox",
+      name: "imageinput",
+      label: "Allow user to send image as Input",
+      admin: {
+        description: "User will be able to give image as input to your Rapp",
+        // condition: (data) => data.modelType === "image",
+      },
+      defaultValue: false,
+      required: true,
+    },
+    {
+      name: "likes",
+      type: "array",
+      admin: {
+        hidden: true,
+      },
+      fields: [
+        {
+          name: "user",
+          type: "relationship",
+          relationTo: "users",
+          required: true,
+        },
+      ],
+    },
     // textGroqSettings,
     textReplicateSettings,
     imageReplicateSettings,
-    {
-      name: "users",
-      type: "relationship",
-      relationTo: "users",
-      required: true
-    },
+    ...listing,
   ],
 };

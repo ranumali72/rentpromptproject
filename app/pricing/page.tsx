@@ -2,30 +2,17 @@
 
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useSpring,
-} from "framer-motion";
+import {motion, useMotionTemplate, useMotionValue, useSpring} from "framer-motion";
 import { Check } from "lucide-react";
 import Script from 'next/script';
 import { toast } from 'sonner'
-import { SpaceModal } from "@/components/SpaceModal";
-import { Button } from "@/components/ui/button";
 import coinImage from '../../public/img/coin-png.png'
-
-
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
+import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs";
 import { redirect } from "next/dist/server/api-utils";
 import { useRouter } from "next/navigation";
+import { Icons } from "@/components/Icons";
+import Container from "@/components/ui/container";
 
-// Define TypeScript interfaces for Plan and TopUp
 interface Plan {
   id: string;
   packageName: string;
@@ -43,7 +30,6 @@ interface TopUp {
   id: string;
   numberOfCoins: number;
 }
-
 interface Response {
   OrderId: string;
   paymentMethod:string;
@@ -69,14 +55,15 @@ const Pricing: React.FC = () => {
         if (!data) {
           setLoading(false);
         } else {
-          console.log("prices: ", data);
+          // console.log("prices: ", data);
           const isPlans = data.docs.filter((card: any) => card.isTopUp === false);
           setPlans(isPlans);
-          console.log("plans:", isPlans);
+          // console.log("plans:", isPlans);
 
           const isTopUp = data.docs.filter((card: any) => card.isTopUp === true);
           setTopUp(isTopUp);
-          console.log("topup:", isTopUp);
+          // console.log("topup:", isTopUp);
+          setLoading(false);
         }
       });
   }, []);
@@ -89,7 +76,7 @@ const Pricing: React.FC = () => {
         if (!data) {
           setLoading(false);
         } else {
-          console.log(data);
+          // console.log(data);
           setUser(data?.user?.id);
         }
       });
@@ -118,8 +105,8 @@ const Pricing: React.FC = () => {
         return;
       }
       const body = await result.json();
-      console.log(body);
-      console.log(process.env.RAZORPAY_KEY);
+      // console.log(body);
+      // console.log(process.env.RAZORPAY_KEY);
 
       if (body.success) {
         const { id, receipt, amount, currency, status } = body.data;
@@ -138,7 +125,7 @@ const Pricing: React.FC = () => {
               razorpayOrderId: response.razorpay_order_id,
               razorpaySignature: response.razorpay_signature,
             };
-            console.log('data sent to razor pay ::', JSON.stringify(data));
+            // console.log('data sent to razor pay ::', JSON.stringify(data));
             toast.loading("Verifying Your Payment...");
 
             const result = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/verify-razorpay`, {
@@ -158,7 +145,7 @@ const Pricing: React.FC = () => {
               return;
             }
             const body = await result.json();
-            console.log("final response: ",body);
+            // console.log("final response: ",body);
 
             
             
@@ -191,17 +178,24 @@ const Pricing: React.FC = () => {
         paymentObject.open();
       } else {
         console.log('some error loading razor pay');
+        toast.error('Something went wrong while processing your request, Please reach out to support team. ');
       }
 
     } catch (err: any) {
       console.log(err);
+      toast.error('Something went wrong while processing your request, Please reach out to support team.');
     } finally {
-      console.log("inside final");
+      //console.log("inside final");
+      setLoading(false);
     }
   };
 
   // -------------------------- PhonePe Handler ----------------------------------
   const handlePhonePe = async ({ totalCoins, pricePackageId }: { totalCoins: number; pricePackageId: string }) => {
+    if (pricePackageId === '6672b7713e006fe4c6411256') {
+      router.push('/services#write-to-us');
+    }
+    else {
     const result = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`, {
       method: "POST",
       headers: {
@@ -222,19 +216,29 @@ const Pricing: React.FC = () => {
     }
     const body = await result.json();
     
-    console.log(body);
+    // console.log(body);
 
     if(body.success){
       const {OrderId, Url} = body.data;
 
       return router.push(Url);// redirect to phonepe modal
     }
+    setLoading(false);
+  }
   };
+
+  if (loading)
+    return (
+      <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
+        <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
+      </div>
+    );
 
   return (
     <>
+      <Container>
       <div>
-        <h2 className="text-5xl font-bold text-center my-12">Pricing</h2>
+        <h2 className="text-5xl font-bold text-center my-12 md:mt-24">Pricing</h2>
       </div>
 
       <Tabs defaultValue="account" className="w-11/12 mx-auto md:w-full">
@@ -245,7 +249,7 @@ const Pricing: React.FC = () => {
 
         {/* // ---------------------- plan details ----------------- */}
         <TabsContent value="account">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-11/12 mx-auto place-items-center bg-gradient-to-br px-4 py-12 text-slate-900">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full md:w-11/12 mx-auto place-items-center bg-gradient-to-br px-0 md:px-4 py-12 text-slate-900">
             {plans.map((plan) => (
               <TiltCard
                 key={plan.id}
@@ -260,10 +264,10 @@ const Pricing: React.FC = () => {
 
         {/* // ---------------------- Top-up details ----------------- */}
         <TabsContent value="password">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-11/12 md:w-[80%] mx-auto my-12 border-white">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full md:w-[80%] mx-auto my-12 border-white">
             {topUp.map((topUp, index) => (
               <div className="flex flex-col p-3 gap-2 px-4 rounded-lg bg-white text-black" key={index}>
-                <div className="flex justify-between items-center">
+                <div className={`flex justify-between items-center`}>
                   <p><span className="text-4xl font-extrabold ">₹{topUp.numberOfCoins}</span></p>
                   <p className="flex gap-1">Get <span className="font-bold flex gap-[2px] items-center"> {topUp.numberOfCoins} <img src={coinImage.src} alt="Coin" style={{ width: '20px', height: '20px' }} /></span></p>
                 </div>
@@ -276,7 +280,7 @@ const Pricing: React.FC = () => {
                       }
                       
                     }
-                    className="border bg-indigo-500 text-uration-200 hover:bg-indigo-700 py-1 px-3 rounded-md text-white font-bold">
+                    className="border bg-indigo-500 text-uration-200 hover:bg-indigo-700 py-1 px-3 rounded-md text-white font-bold w-full md:w-auto">
                     Pay with Razorpay
                   </button>
                   <button
@@ -286,7 +290,7 @@ const Pricing: React.FC = () => {
                         : toast.error("Please login to make a payment")
                       }
                     }
-                    className="border bg-indigo-500 text-uration-200 hover:bg-indigo-700 py-1 px-3 rounded-md text-white font-bold">
+                    className="border bg-indigo-500 text-uration-200 hover:bg-indigo-700 py-1 px-3 rounded-md text-white font-bold w-full md:w-auto">
                     Pay with PhonePe
                   </button>
                 </div>
@@ -295,6 +299,7 @@ const Pricing: React.FC = () => {
           </div>
         </TabsContent>
       </Tabs>
+      </Container>
     </>
   );
 };
@@ -350,7 +355,7 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
           transformStyle: "preserve-3d",
           transform,
         }}
-        className="relative h-[520px] md:h-[490px] w-80 md:w-96 rounded-xl bg-gradient-to-br from-indigo-300 to-violet-300"
+        className="relative h-[520px] md:h-[490px] w-full md:w-96 rounded-xl bg-gradient-to-br from-indigo-300 to-violet-300"
       >
         <div
           style={{
@@ -366,9 +371,9 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
             className="relative"
           >
             <p className="text-2xl font-bold mb-3">{plan.packageName}</p>
-            <div className="flex justify-between items-center">
-              <h2 className="text-gray-700">
-                <span className="text-5xl font-extrabold text-black">₹{plan.numberOfCoins}</span> ${plan.priceInDollars}
+            <div className={`flex justify-between items-center ${plan.packageName === 'Enterprise' ? 'hidden' : ''}`}>
+              <h2 className={`text-gray-700`}>
+                <span className={`text-5xl font-extrabold text-black`}>₹{plan.numberOfCoins}</span> ${plan.priceInDollars}
               </h2>
               {plan.discount === 0 ? ( <div></div> ) : (
                 <div className="bg-indigo-500 text-white p-2 rounded-full text-center text-sm">
@@ -376,11 +381,11 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
                 </div>
               )}
             </div>
-            <div className="flex gap-1 items-center">
+            <div className={`flex gap-1 items-center ${plan.packageName === 'Enterprise' ? 'hidden' : ''}`}>
               <p>Get {Math.round(plan.numberOfCoins + (plan.numberOfCoins * plan.discount)/100)}</p>
               <img src={coinImage.src} alt="Coin" style={{ width: '20px', height: '20px' }} />
             </div>
-            <div className="mt-4 md:mt-8">
+            <div className={`md:mt-8 ${plan.packageName === 'Enterprise' ? 'mt-12' : 'mt-4'}`}>
               <div className="flex flex-col gap-1">
                 {plan.benefits
                   .split('",')
@@ -399,7 +404,7 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
                   : toast.error("Please login to make a payment")
                 }
               }
-              className="border absolute bottom-11 bg-indigo-500 text-uration-200 hover:bg-indigo-700 w-full py-2 rounded-md text-white font-bold"
+              className={`border absolute bottom-11 bg-indigo-500 text-uration-200 hover:bg-indigo-700 w-full py-2 rounded-md text-white font-bold ${plan.packageName === 'Enterprise' ? 'hidden' : ''}`}
             >
               Pay with Razorpay
             </button>
@@ -412,7 +417,7 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
               }
               className="border absolute bottom-0 bg-indigo-500 text-uration-200 hover:bg-indigo-700 w-full py-2 rounded-md text-white font-bold"
             >
-              Pay with PhonePe
+              {plan.packageName === 'Enterprise' ? "Contact sales" : "Pay with PhonePe"}
             </button>
           </div>
         </div>

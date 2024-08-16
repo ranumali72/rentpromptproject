@@ -4,6 +4,7 @@ import React, { forwardRef } from 'react'
 
 import './index.scss'
 import { ArrowUpRight } from 'lucide-react';
+import Link from 'next/link';
 
 const baseClass = 'gutter'
 
@@ -24,9 +25,9 @@ const ExampleComponent: React.FC /* <YourComponentProps> */ = () => {
                  />
               </div>
               <div className="icon">
-                <a href="#" className="iconBox">
+                <Link href="#" className="iconBox">
                 <ArrowUpRight />
-                </a>
+                </Link>
               </div>
             </div>
           </div>

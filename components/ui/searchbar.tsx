@@ -20,7 +20,7 @@ const SearchBar = ({ mainheader, onSearch }: MenuItemProps) => {
         className={`flex border border-white rounded-lg  ${
           mainheader
             ? "mt-0 hidden md:block md:w-80 lg:w-60 mx-6"
-            : "w-full justify-between mt-6"
+            : "w-full justify-between md:mt-6"
         }`}
       >
         <div className="relative w-full">

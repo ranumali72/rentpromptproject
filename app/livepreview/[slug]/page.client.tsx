@@ -1,7 +1,8 @@
 "use client";
 import { useLivePreview } from "@payloadcms/live-preview-react";
-import { RenderModel, RenderRapp } from "../../../components/Render";
-import { Model, Rapp } from "@/server/payload-types";
+import { RenderModel, RenderRapp , RenderBlog } from "../../../components/Render";
+import { Blog, Model, Rapp } from "@/server/payload-types";
+import Loader from "@/components/Loader";
 
 export const RappTemplate: React.FC<{
   page: Rapp | null | undefined;
@@ -15,13 +16,14 @@ export const RappTemplate: React.FC<{
 
   return (
     <main>
+      <Loader />
       <RenderRapp content={data} id={id} />
     </main>
   );
 };
 
-export const ModelTemplate: React.FC<{ page: Model | null | undefined }> = ({
-  page,
+export const ModelTemplate: React.FC<{ page: Model | null | undefined ; id: string; }> = ({
+  page, id
 }) => {
   const { data } = useLivePreview({
     serverURL: process.env.NEXT_PUBLIC_SERVER_URL || "",
@@ -31,7 +33,26 @@ export const ModelTemplate: React.FC<{ page: Model | null | undefined }> = ({
 
   return (
     <main>
-      <RenderModel content={data} />
+      <Loader />
+      <RenderModel content={data}  />
+    </main>
+  );
+};
+
+export const BlogsTemplate: React.FC<{
+  page: Blog | null | undefined;
+   id: string;
+}> = ({ page , id }) => {
+  const { data } = useLivePreview({
+    serverURL: process.env.NEXT_PUBLIC_SERVER_URL || "",
+    depth: 3,
+    initialData: page,
+  });
+
+  return (
+    <main>
+      <Loader />
+      <RenderBlog content={data} id={id} />
     </main>
   );
 };

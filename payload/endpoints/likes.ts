@@ -1,67 +1,56 @@
-// src/routes/like.ts
+import { PayloadRequest } from "payload/types";
+import { PayloadHandler } from "payload/config";
 
-import { PayloadRequest } from 'payload/types';
-import { getPayloadClient } from '../../server/get-payload';
-import { Payload } from 'payload';
-import { User } from '../../server/payload-types';
-
-
-export const likes = async (req: PayloadRequest, res: any) => {
-  const { productId } = req.body;
-
-  const { payload, user } : {payload : Payload, user: User} = req;
-    // const userId = user?.id;
+export const likes: PayloadHandler = async (req: PayloadRequest, res) => {
+  const { productId } = req.params;
+  const { payload, user } = req;
+  const loggedInUserId = user?.id;
 
   if (!user) {
-    return res.status(401).json({ error: 'User not authenticated' });
+    return res.status(401).json({ error: "User not authenticated" });
+  }
+
+  if (!loggedInUserId || !productId) {
+    return res.status(400).json({ error: "Missing user or product ID" });
   }
 
   try {
-      const payload = await getPayloadClient();
+    const product = await payload.findByID({
+      collection: "products",
+      id: productId,
+      depth: 2,
+    });
+    if (!product) {
+      return res.status(404).json({ error: "Product not found" });
+    }
 
-      const product:any = await payload.findByID({ 
-        collection: 'products',
-        id: productId,
-      });
+    // console.log("Product fetched:", product);
 
-      // console.log("current User:", user)
-
-      const allLikes = product.likes ? product.likes.map((like: any) => like.id) : [];
-      const hasLiked = allLikes?.includes(user.id);
+    // Normalized likes to an array of user IDs
+    const allLikes = product?.likes
+      ? (product?.likes as Array<{ user?: { id: string }; id: string }>).map((like: any) => like?.user?.id || like.id)
+      : [];
+    
+    const hasLiked = allLikes?.includes(loggedInUserId);
 
     const updatedLikeIds = hasLiked
-  ? allLikes.filter((id: string) => id !== user.id)
-  : [...allLikes, user.id];
+      ? allLikes?.filter((id: string) => id !== loggedInUserId)
+      : [...allLikes, loggedInUserId];
 
-
-  try {
-    if (!product) {
-        throw new Error("Product is undefined");
-    }
-
-    if (!product.id) {
-        throw new Error("Product does not have an ID");
-    }
+    const updatedLikesArray = updatedLikeIds?.map((id) => ({ user: id }));
 
     const updatedProduct = await payload.update({
-        collection: 'products',
-        id: product.id,
-        data: { likes: updatedLikeIds },
+      collection: "products",
+      id: productId,
+      data: { likes: updatedLikesArray },
     });
 
-    // console.log("Product updated successfully:", updatedProduct);
-    return res.status(200).json({ 
-      likeCount: Array.isArray(updatedProduct?.likes) 
-          ? updatedProduct?.likes?.length 
-          : 0 
-  });
+    const likeCount = (updatedProduct?.likes as Array<{ user: { id: string } }>)?.length;
+    const isLikeUpdated = !hasLiked;
 
-  } catch (error:any) {
-      console.error("An error occurred:", error.message);
-      console.error("Stack trace:", error.stack);
-  }
-    
+    return res.status(200).json({ success: true, likeCount, isLikeUpdated });
   } catch (error) {
-    return res.status(500).json({ message : "ye fat rha hai" });
+    console.error("Error updating likes:", error);
+    return res.status(500).json({ message: error.message });
   }
-}
+};

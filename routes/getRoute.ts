@@ -1,3 +1,4 @@
+import { Rapp } from "@/server/payload-types";
 import { getPayloadClient } from "../server/get-payload";
 import express, { Request, Response } from "express";
 
@@ -58,13 +59,26 @@ const rapps = async (req: Request, res: Response) => {
   });
 
   if (filters) {
-    Object.entries(filters).forEach(([key, values]) => {
-      parsedQueryOpts[key] = {
-        in: values,
-      };
+    Object.entries(filters).forEach(([key, values]: [string, any]) => {
+      if (key === "name") {
+        parsedQueryOpts[key] = {
+          contains: values[0],
+        };
+      } else if (key === "modeltype") {
+        parsedQueryOpts["modelType"] = {
+          in: values,
+        };
+      } else if (key === "status") {
+        parsedQueryOpts[key] = {
+          equals: values[0],
+        };
+      } else {
+        parsedQueryOpts[key] = {
+          in: values,
+        };
+      }
     });
   }
-
   const page = cursor || 1;
 
   const {
@@ -74,9 +88,9 @@ const rapps = async (req: Request, res: Response) => {
   } = await payload.find({
     collection: "rapps",
     where: {
-      // approvedForSale: {
-      //   equals: "approved",
-      // },
+      status: {
+        equals: "approved",
+      },
       ...parsedQueryOpts,
     },
     sort,
@@ -85,8 +99,23 @@ const rapps = async (req: Request, res: Response) => {
     page,
   });
 
+  const Rapps = items.map((rapp:any) => {
+    return {
+      likes: rapp.likes,
+      images: rapp.images,
+      name: rapp.name,
+      modelType: rapp.modelType,
+      id: rapp.id,
+      description: rapp.description,
+      price: rapp.price,
+      totalCost:rapp.totalCost,
+      user: rapp.creator.user_name,
+    };
+  });
+  // console.log(Rapps,"Rapps");
+
   return res.json({
-    items,
+    items: Rapps,
     nextPage: hasNextPage ? nextPage : null,
   });
 };

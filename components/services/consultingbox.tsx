@@ -69,19 +69,18 @@ const urls = [
       "Automate your business workflows using generative AI to boost productivity and streamline operations efficiently.",
     icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square-text"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M13 8H7"/><path d="M17 12H7"/></svg>',
   },
-];  
+];
 
 const CunsultingBox = () => {
   return (
     <>
-   
-        <div className="my-[100px]">
-          <div className="mt-2 md:mt-4 mb-12 text-center">
-            <h1 className="text-3xl font-bold tracking-tight sm:text-3xl">
-              Gen AI Consulting Services
-            </h1>
-          </div>
-          <Swiper
+      <div className="my-[100px]">
+        <div className=" mb-10 text-center">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-3xl">
+            Gen AI Consulting Services
+          </h1>
+        </div>
+        {/* <Swiper
             modules={[Navigation, Pagination, A11y, Autoplay]}
             spaceBetween={30}
             slidesPerView={4}
@@ -141,13 +140,7 @@ const CunsultingBox = () => {
                 </div>
               </SwiperSlide>
             ))}
-            {/* <div className="swiper-button-prev absolute top-1/2 left-2 transform -translate-y-1/2 bg-white text-black rounded-full w-10 h-10 flex items-center justify-center z-10 hover:bg-gray-200">
-             
-            </div>
-
-            <div className="swiper-button-next absolute top-1/2 right-2 transform -translate-y-1/2 bg-white text-black rounded-full w-10 h-10 flex items-center justify-center z-10 hover:bg-gray-200">
-              
-            </div> */}
+          
             <button
               className="active:scale-[0.97] grid hover:scale-105 absolute top-1/2 -translate-y-1/2 aspect-square h-8 w-8 z-50 place-items-center rounded-full border-2 bg-white border-zinc-300 right-3 transition hover:bg-primary-300 text-primary-800 opacity-100"
               aria-label="previous image"
@@ -160,9 +153,28 @@ const CunsultingBox = () => {
             >
               <ChevronLeft className="h-4 w-4 text-zinc-700" />
             </button>
-          </Swiper>
+          </Swiper> */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {urls.map((url, i) => (
+            <div key={i} className="relative h-full w-full">
+              <div className="shadow dark:shadow-none dark:border-white/[10.2] group-hover/bento:translate-x-2 transition duration-200 hover:shadow-xl bg-[#FFFFFF0F] rounded-lg border border-white hover:border-transparent p-3 min-h-[220px]">
+                <div className="h-58 flex flex-col gap-3 p-3 items-center justify-center">
+                  <div className="max-w-lg rounded">
+                    <div
+                      dangerouslySetInnerHTML={{ __html: url.icon }}
+                      className="mx-auto flex justify-center bg-white rounded-full p-3 text-indigo-600"
+                    />
+                  </div>
+                  <div className="font-bold text-white font-sans">
+                    {url.title}
+                  </div>
+                  <p className="text-indigo-300 text-sm text-center">{url.description}</p>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
-   
+      </div>
     </>
   );
 };

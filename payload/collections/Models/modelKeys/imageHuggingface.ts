@@ -7,7 +7,7 @@ export const huggingfaceImageKeys: Field = {
   admin: {
     description: "Add your Hugging Face keys",
     condition: (data) => {
-      console.log(data);
+      // console.log(data);
       return (
         data.type === "image" && data.provider.imageproviders === "huggingface"
       );

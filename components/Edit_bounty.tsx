@@ -66,11 +66,12 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
   const [currentBounty, setCurrentBounty] = useState<Bounty | null>(null);
 
   const { register, handleSubmit, setValue, reset, formState, watch } = useForm<FormData>();
+  const today = new Date().toISOString().split('T')[0];
 
   // Edit the existing bounty
   const handleEditSubmit: SubmitHandler<FormData> = async (formData, e) => {
-    console.log("images:", formData.images);
-    console.log("formData:", formData);
+    // console.log("images:", formData.images);
+    // console.log("formData:", formData);
 
     try {
       const formDataToSend = new FormData();
@@ -80,14 +81,14 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
       formDataToSend.append('bountyType', formData.bountyType);
      
 
-      if (formData.images && formData.images.length > 0) {
-        console.log('Images:', formData.images);
-        for (let i = 0; i < formData.images.length; i++) {
-          formDataToSend.append('images', formData.images[i]);
-        }
-      } else {
-        console.log('No images found in formData');
-      }
+      // if (formData.images && formData.images.length > 0) {
+      //   console.log('Images:', formData.images);
+      //   for (let i = 0; i < formData.images.length; i++) {
+      //     formDataToSend.append('images', formData.images[i]);
+      //   }
+      // } else {
+      //   console.log('No images found in formData');
+      // }
 
       formData.tags.forEach((tag: string) => {
         formDataToSend.append('tags', tag);
@@ -100,7 +101,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
       });
 
       const data = await req.json();
-      console.log("daaaaata:", data);
+      // console.log("daaaaata:", data);
 
       if (data.doc === true) {
         setIsModalOpen(false);
@@ -117,7 +118,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
   };
 
   const handleEdit = (bounty: Bounty) => {
-    console.log("handleedit func");
+    // console.log("handleedit func");
     setCurrentBounty(bounty);
     setIsEditMode(true);
     setIsModalOpen(true);
@@ -195,6 +196,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
                 placeholder="Bounty completion date"
                 type="date"
                 required
+                min={today}
                 {...register("completionDate")}
               />
             </div>
@@ -246,7 +248,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
               />
             </div>
 
-             <div className="py-2 col-span-12 lg:col-span-10">
+             {/* <div className="py-2 col-span-12 lg:col-span-10">
                <label>Related Images :</label>
                <input
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
@@ -255,7 +257,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
                 multiple
                 {...register("images")}
               />
-            </div>
+            </div> */}
 
             <div className="py-2 col-span-12 lg:col-span-10">
               <label>Tags: <sup className="text-red-500 font-bold">*</sup></label>

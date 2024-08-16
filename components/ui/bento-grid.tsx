@@ -19,25 +19,34 @@ export const BentoGrid = ({
   );
 };
 
-export const BentoGridItem = ({
+export const  BentoGridItem = ({
   className,
   title,
   description,
   header,
   icon,
+  onClick,
 }: {
   className?: string;
   title?: string;
   description?: String;
   header?: React.ReactNode;
   icon?: React.ReactNode;
+  onClick?: () => void;
 }) => {
+
+  const handleClick = () => {
+    if (onClick) {
+      onClick();
+    }
+  };
   return (
     <div
       className={cn(
         "row-span-1 rounded-xl group/bento hover:shadow-xl transition duration-200 shadow-input dark:shadow-none p-4 dark:bg-black dark:border-white/[0.2] bg-white border border-transparent justify-between flex flex-col space-y-4",
         className
       )}
+    onClick={handleClick}
     >
       
       {header}

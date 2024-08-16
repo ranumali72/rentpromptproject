@@ -31,10 +31,10 @@ import {
         <Preview>
            RentPrompts.
         </Preview>
-        <Body style={main}>
+        <Body style={main} >
           <Container style={container}>
             <Img
-              src={`${process.env.NEXT_PUBLIC_SERVER_URL}/mailly.png`}
+              src={`${ process.env.NEXT_PUBLIC_SERVER_URL }/mailly.png`}
               width='150'
               height='150'
               alt='RentPrompts'

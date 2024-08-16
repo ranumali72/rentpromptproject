@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { SubmitHandler } from "react-hook-form";
 import { toast } from "sonner";
+import { log } from "console";
 
 interface MenuItemProps {
   user: any;
@@ -37,29 +38,37 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
       skills: user?.generalInformation?.skills ?? "",
       workExperience: user?.generalInformation?.workExperience ?? "",
       profession: user?.generalInformation?.profession ?? "",
+      interests: user?.generalInformation?.interests ?? "",
     },
   });
 
   const onSubmit: SubmitHandler<FormData> = async (formData) => {
+    // console.log("Form Data:>>>>>>>>>>>>>>>", formData);
     try {
-      const req = await fetch(`http://localhost:3000/api/users/${user?.id}`, {
-        method: "PATCH",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          generalInformation: {
-            age: formData.age,
-            education: formData.education,
-            gender: formData.gender,
-            skills: formData.skills,
-            workExperience: formData.workExperience,
-            profession: formData.profession,
+      const req = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
           },
-        }),
-      });
+          body: JSON.stringify({
+            generalInformation: {
+              age: formData.age,
+              education: formData.education,
+              gender: formData.gender,
+              skills: formData.skills,
+              workExperience: formData.workExperience,
+              profession: formData.profession,
+              interests: formData.interests,
+            },
+          }),
+        }
+      );
       const data = await req.json();
+      // console.log("data>>>>>>>>>>>>>>>>>", data);
+
       toast.success("User Updated Successfully");
     } catch (err) {
       console.log(err);
@@ -106,96 +115,110 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
           </div>
           {/* Cards */}
 
-          <div className="grid grid-cols-3 gap-4 ">
-            <div className="flex justify-between rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
-              <div className="flex flex-col items-start justify-center w-full">
-                <label className="text-sm text-navy-700 dark:text-white font-semibold">
-                  Age
-                </label>
-                <input
-                  className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
-                  placeholder="Age"
-                  type="text"
-                  readOnly={!isEdit}
-                  {...register("age")}
-                />
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 ">
+            <div className="flex flex-col items-start justify-center w-full rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
+              <label className="text-sm text-navy-700 dark:text-white font-semibold">
+                Age
+              </label>
+              <input
+                className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
+                placeholder="Age"
+                type="number"
+                min="1"
+                max="100"
+                readOnly={!isEdit}
+                {...register("age")}
+              />
             </div>
 
-            <div className="flex justify-between rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
-              <div className="flex flex-col items-start justify-center w-full">
-                <label className="text-sm text-navy-700 dark:text-white font-semibold">
-                  Education
-                </label>
-                <input
-                  className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
-                  placeholder="Education"
-                  type="text"
-                  readOnly={!isEdit}
-                  {...register("education")}
-                />
-              </div>
+            <div className="flex flex-col items-start justify-center w-full rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
+              <label className="text-sm text-navy-700 dark:text-white font-semibold">
+                Education
+              </label>
+              <input
+                className="bg-transparent w-full placeholder:text-base placeholder:font-medium outline-none"
+                placeholder="Education"
+                type="text"
+                readOnly={!isEdit}
+                {...register("education")}
+              />
             </div>
 
-            <div className="flex justify-between rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
-              <div className="flex flex-col items-start justify-center w-full">
-                <label className="text-sm text-navy-700 dark:text-white font-semibold">
+            <div className="flex flex-col items-start justify-center w-full rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
+              <label className="text-sm text-navy-700 dark:text-white font-semibold pl-1">
+                Gender
+              </label>
+              <select
+                className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
+                {...register("gender")}
+                disabled={!isEdit}
+                defaultValue=""
+              >
+                <option value="" disabled style={{ color: "black" }}>
                   Gender
-                </label>
-                <input
-                  className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
-                  placeholder="Gender"
-                  type="text"
-                  readOnly={!isEdit}
-                  {...register("gender")}
-                />
-              </div>
+                </option>
+                <option style={{ color: "black" }} value="Male">
+                  Male
+                </option>
+                <option style={{ color: "black" }} value="Female">
+                  Female
+                </option>
+                <option style={{ color: "black" }} value="Other">
+                  Other
+                </option>
+              </select>
             </div>
 
-            <div className="flex justify-between rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
-              <div className="flex flex-col items-start justify-center w-full">
-                <label className="text-sm text-navy-700 dark:text-white font-semibold">
-                  Skills
-                </label>
-                <input
-                  className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
-                  placeholder="Skills"
-                  type="text"
-                  readOnly={!isEdit}
-                  {...register("skills")}
-                />
-              </div>
+            <div className="flex flex-col items-start justify-center w-full rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
+              <label className="text-sm text-navy-700 dark:text-white font-semibold">
+                Skills
+              </label>
+              <input
+                className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
+                placeholder="Skills"
+                type="text"
+                readOnly={!isEdit}
+                {...register("skills")}
+              />
             </div>
 
-            <div className="flex justify-between rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
-              <div className="flex flex-col items-start justify-center w-full">
-                <label className="text-sm text-navy-700 dark:text-white font-semibold">
-                  Work Experience
-                </label>
-                <input
-                  className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
-                  placeholder="Work Experience"
-                  type="text"
-                  readOnly={!isEdit}
-                  {...register("workExperience")}
-                />
-              </div>
+            <div className="flex flex-col items-start justify-center w-full rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
+              <label className="text-sm text-navy-700 dark:text-white font-semibold">
+                Work Experience
+              </label>
+              <input
+                className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
+                placeholder="Work Experience"
+                type="text"
+                readOnly={!isEdit}
+                {...register("workExperience")}
+              />
             </div>
 
-            <div className="flex justify-between rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
-              <div className="flex flex-col items-start justify-center w-full">
-                <label className="text-sm text-navy-700 dark:text-white font-semibold">
-                  Profession
-                </label>
-                <input
-                  className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
-                  placeholder="Profession"
-                  type="text"
-                  readOnly={!isEdit}
-                  {...register("profession")}
-                />
-              </div>
+            <div className="flex flex-col items-start justify-center w-full rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
+              <label className="text-sm text-navy-700 dark:text-white font-semibold">
+                Profession
+              </label>
+              <input
+                className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
+                placeholder="Profession"
+                type="text"
+                readOnly={!isEdit}
+                {...register("profession")}
+              />
             </div>
+          </div>
+          <div className="flex flex-col items-start justify-center w-full rounded-2xl mt-4 bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
+            <label className="text-sm text-navy-700 dark:text-white font-semibold">
+              Interests
+            </label>
+            <input
+              className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
+              placeholder="Interests"
+              type="text"
+              readOnly={!isEdit}
+              {...register("interests")}
+            />
           </div>
         </form>
       </div>
@@ -203,10 +226,6 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
   );
 };
 export default GeneralInfo;
-
-
-
-
 
 // const calculateAge = (birthdate: string): number | string => {
 //   const today = new Date();

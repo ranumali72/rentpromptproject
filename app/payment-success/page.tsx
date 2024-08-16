@@ -1,110 +1,3 @@
-// import { getServerSideUser } from '@/lib/payload-utils'
-// import { cookies } from 'next/headers'
-// import { getPayloadClient } from '@/server/get-payload'
-// import { notFound, redirect } from 'next/navigation'
-// import Link from 'next/link'
-// import coinImage from '../../public/img/coin-png.png'
-
-// interface PageProps {
-//   searchParams: {
-//     [key: string]: string | string[] | undefined
-//   }
-// }
-
-// const Page = async ({ searchParams }: PageProps) => {
-//   const orderId = searchParams.orderId
-//   const nextCookies = cookies()
-
-//   const { user } = await getServerSideUser(nextCookies)
-//   const payload = await getPayloadClient()
-
-//   const { docs: orders }: any = await payload.find({
-//     collection: 'orders',
-//     depth: 2,
-//     where: {
-//       id: {
-//         equals: orderId,
-//       },
-//     },
-//   })
-
-//   const order = orders[0]
-
-//   console.log("order check krte h", order)
-
-//   if (!order) return notFound()
-
-//   if (!user) {
-//     return redirect(`/sign-in?origin=payment-success?orderId=${order.id}`)
-//   }
-
-//   return (
-//     <main className="relative lg:min-h-full text-white py-16 bg-indigo-800">
-//       <div className="container mx-auto px-6">
-//         <div className="text-center">
-//           <p className="text-lg font-medium text-green-400 animate-pulse">
-//             Payment Successful
-//           </p>
-//           <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
-//             Thanks for Purchasing Coins
-//           </h1>
-//           <p className="mt-2 text-base text-gray-200">
-//             Your order was processed, and the purchased coins have been added to your Coin Balance. You can view your order in the dashboard.
-//           </p>
-//         </div>
-
-//         <div className="mt-12 text-xl font-medium">
-//           <div className="bg-indigo-700 p-6 rounded-lg shadow-lg lg:w-8/12 mx-auto">
-//             <div className="space-y-4">
-//               <p className="text-lg font-semibold text-yellow-400">
-//                 Payment of ₹{order.totalCoins} to RentPrompts Successful
-//               </p>
-//               <p className="text-lg font-semibold text-yellow-400 flex items-center gap-1">
-//                 You got {order.totalCoins} <img src={coinImage.src} alt="Coin" width={20} height={20} />
-//               </p>
-//               <div className="border-t border-indigo-500 mt-2 pt-2">
-//                 <p className="text-md text-gray-400">
-//                   <span className="font-semibold text-gray-100">Order ID:</span> {order.id}
-//                 </p>
-//                 <p className="text-md text-gray-400">
-//                   <span className="font-semibold text-gray-100">Payment Status:</span> {order.status}
-//                 </p>
-//                 <p className="text-md text-gray-400">
-//                   <span className="font-semibold text-gray-100">Payment Method:</span> {order.paymentMethod}
-//                 </p>
-//                 <p className="text-md text-gray-400">
-//                   <span className="font-semibold text-gray-100">Base Price:</span> ₹{order.totalBasePrice}
-//                 </p>
-//                 <p className="text-md text-gray-400">
-//                   <span className="font-semibold text-gray-100">Tax:</span> ₹{order.tax}
-//                 </p>
-//                 <p className="text-md text-gray-400">
-//                   <span className="font-semibold text-gray-100">Total Price:</span> ₹{order.total}
-//                 </p>
-//               </div>
-//               <div className="pt-6 flex items-center justify-between border-t border-indigo-500 mt-4">
-//                 <div className="flex items-center gap-1">
-//                   <p className="text-lg font-semibold text-gray-100">COIN BALANCE: {user?.coinBalance}</p>
-//                   <img src={coinImage.src} alt="Coin" width={25} height={25} />
-//                 </div>
-//               </div>
-//             </div>
-
-//             <div className="mt-16 border-t border-gray-600 pt-6 text-right">
-//               <Link href="/" className="text-sm font-medium text-blue-400 hover:text-blue-500 transition">
-//                 Continue shopping →
-//               </Link>
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-//     </main>
-//   )
-// }
-
-// export default Page
-
-
 
 
 import { getServerSideUser } from '@/lib/payload-utils'
@@ -113,6 +6,7 @@ import { getPayloadClient } from '@/server/get-payload'
 import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import coinImage from '../../public/img/coin-png.png'
+import Loader from '@/components/Loader'
 
 interface PageProps {
   searchParams: {
@@ -146,7 +40,9 @@ const Page = async ({ searchParams }: PageProps) => {
   }
 
   return (
-    <main className="relative lg:min-h-full text-white py-16 ">
+    <>
+    <Loader />
+    <main className="relative lg:min-h-full text-white py-16 md:mt-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <p className="text-lg font-medium text-green-400 animate-pulse">
@@ -205,6 +101,7 @@ const Page = async ({ searchParams }: PageProps) => {
         </div>
       </div>
     </main>
+    </>
   )
 }
 

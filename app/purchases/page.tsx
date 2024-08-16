@@ -1,4 +1,3 @@
-
 import { getServerSideUser } from '@/lib/payload-utils'
 import Image from 'next/image'
 import { cookies } from 'next/headers'
@@ -7,6 +6,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import DownloadButton from '../thank-you/DownloadButton' // Adjust the import path
 import coinImage from '../../public/img/coin-png.png'
+import Loader from '@/components/Loader'
 
 interface PageProps {
   searchParams: {
@@ -34,10 +34,14 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
   })
 
   if (!purchases || purchases.length === 0) {
-    return notFound()
+    return (
+      <div className='text-center mt-20 md:mt-[150px]'>No Purchases Available</div>
+    )
   }
 
   return (
+    <>
+    <Loader />
     <main className='relative lg:min-h-full text-white py-16'>
       <div className='container mx-auto px-6'>
         <div className='text-center'>
@@ -50,8 +54,9 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
           {purchases.map((purchase: any) => (
             <div key={purchase.id} className='bg-indigo-700 p-6 rounded-lg shadow-lg mb-6'>
               <div className='space-y-4'>
-                <p>Purchase ID: <span className='text-white'>{purchase.id}</span></p>
-                <div className='mt-6'>
+                <p>Purchase ID: <span className='text-gray-300'>{purchase.id}</span></p>
+                <p>Product Name: <span className='text-gray-300'>{purchase.product.name}</span></p>
+                {/* <div className='mt-6'>
                   <h2 className='text-lg font-bold text-gray-200'>Purchased Assets:</h2>
                   <ul className='mt-4 flex flex-wrap gap-4'>
                   {purchase.product.images && purchase.product.images.length > 0 ? (
@@ -74,9 +79,9 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
                     <li>No images available</li>
                   )}
                   </ul>
-                </div>
+                </div> */}
 
-                <DownloadButton images={purchase.product.images} product={purchase.product.name} />
+                <DownloadButton  productFiles={purchase.product.product_files} product={purchase.product} userId={user.id}/>
               </div>
             </div>
           ))}
@@ -88,6 +93,7 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
         </div>
       </div>
     </main>
+    </>
   )
 }
 

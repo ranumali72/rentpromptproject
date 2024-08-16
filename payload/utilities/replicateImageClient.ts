@@ -29,11 +29,12 @@ interface args {
     output_format?: OPFRMT;
     output_quality?: number; // default 90 max 100 min 10
     prompt_strength?: number;
+    image: string | null;
   };
 }
 
 export default async function one(arg: args) {
-  console.log("replicateImage", arg);
+  // console.log("replicateImage", arg);
   const { userPrompt, negativePrompt, settings } = arg;
 
   const replicate = new Replicate({ auth: settings.apiKey });
@@ -49,11 +50,16 @@ export default async function one(arg: args) {
     output_format: settings.output_format,
     output_quality: settings.output_quality,
     prompt_strength: settings.prompt_strength,
+    image: settings.image,
   };
 
-  const output = await replicate.run(settings.model, {
-    input: input,
-  });
-
-  return output;
+  try {
+    const output = await replicate.run(settings.model, {
+      input: input,
+    });
+    return output;
+  } catch (e) {
+    console.log(e);
+    return e.message;
+  }
 }

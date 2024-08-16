@@ -7,13 +7,14 @@ import readAccess from "./access/readAccess";
 // import { admins } from "../../access/admins";
 
 // import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
-// import { addAuditLogs } from "../../hooks/auditlog";
+// import { addAuditLogs } from "../../access/auditlog";
 
 export const PaymentDetails: CollectionConfig = {
   slug: "paymentdetails",
   admin: {
     useAsTitle: "Your Orders",
     description: "A summary of all your orders on RentPrompts.",
+    group:"Admin",
     hidden: ({ user }) => user.role !== 'admin',
   },
   access: {
@@ -22,9 +23,9 @@ export const PaymentDetails: CollectionConfig = {
     create: createAccess,
     delete: admins,
   },
-//   hooks: {
-//     beforeChange: [addAuditLogs],
-//   },
+  // hooks: {
+  //   beforeChange: [addAuditLogs],
+  // },
   fields: [
     {
       name: "paymentMethod",
@@ -82,7 +83,7 @@ export const PaymentDetails: CollectionConfig = {
       type: "json"
     },
     {
-      name: "createBy",
+      name: "createdBy",
       label: "Created By",
       type: "text",
       admin: {
@@ -90,15 +91,15 @@ export const PaymentDetails: CollectionConfig = {
         readOnly: true,
       },
     },
-    {
-      name: "updatedBy",
-      label: "Updated By",
-      type: "text",
-      admin: {
-        position: "sidebar",
-        readOnly: true,
-      },
-    },
+    // {
+    //   name: "updatedBy",
+    //   label: "Updated By",
+    //   type: "text",
+    //   admin: {
+    //     position: "sidebar",
+    //     readOnly: true,
+    //   },
+    // },
   ],
   timestamps: true,
 };

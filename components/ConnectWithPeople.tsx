@@ -29,14 +29,14 @@ const links = [
     icon: <Trophy />,
     description:
       "Join us for virtual and in-person events, hack nights, workshops and more.",
-    href: "/events",
+    href: "https://discord.gg/kPkYbzMvN3",
   },
   {
     name: "Discussion",
     icon: <MessagesSquare />,
     description:
       "Engage, share insights, and connect with a vibrant community of like-minded individuals on our discussion platform.",
-    href: "https://discord.com/invite/NeTSFBuGrJ",
+    href: "https://discord.gg/kPkYbzMvN3",
   },
 ];
 
@@ -44,11 +44,11 @@ export const ConnectWithPeople = () => {
   return (
     <div className="pb-24 w-11/12 mx-auto">
       <h2 className="text-3xl md:text-4xl mx-auto text-white font-medium mb-10">
-        Connect With People
+        Connect With Community
       </h2>
       {links.map((link, index) => {
         return (
-          <div className="md:w-10/12 mx-auto" key={index}>
+          <div className="w-full" key={index}>
             <Link
               href={link.href}
               className="flex md:items-center justify-between py-4 px-5 hover:bg-primary-foreground"

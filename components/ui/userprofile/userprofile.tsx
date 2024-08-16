@@ -1,343 +1,498 @@
 import Image from "next/image";
 import { PencilIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import image1 from "../../../public/png/avatar/1.png";
+import image2 from "../../../public/png/avatar/2.png";
+import image3 from "../../../public/png/avatar/3.png";
+import image4 from "../../../public/png/avatar/4.png";
+import coinImage from '../../../public/img/coin-png.png'
+import { Input } from "../input";
+import { toast } from "sonner";
+import axios from "axios";
+import { Button } from "../button";
+import { useForm, SubmitHandler } from "react-hook-form";
 
 interface UserProfileProps {
   user: any;
 }
 
+interface FormData {
+  coverImage: FileList;
+  profileImage: FileList;
+  // other fields...
+}
+
 const UserProfile = ({ user }: UserProfileProps) => {
+  const [color, setColor] = useState("");
+  const [profileImageFile, setProfileImageFile] = useState<File | null>(null);
+  const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
+  const [profileImagePreview, setprofileImagePreview] = useState<string | null>(
+    null
+  );
+  const [coverImagePreview, setCoverImagePreview] = useState<string | null>(
+    null
+  );
+  const [spinLoading, setSpinLoading] = useState<boolean>(false);
+  const images = [image1, image2, image3, image4];
+  const colors = ["#6EACDA", "#E3A5C7", "#E2E2B6", "#088395", "#824D74"];
+
+  const { register, handleSubmit, setValue, reset, formState, watch } =
+    useForm<FormData>();
+
+  const getRandomImage = () => {
+    const randomIndex = Math.floor(Math.random() * images.length);
+    return images[randomIndex];
+  };
+
+  const getRandomColor = () => {
+    const randomIndex = Math.floor(Math.random() * colors.length);
+    return colors[randomIndex];
+  };
+
+  const randomImage = getRandomImage();
+
+  useEffect(() => {
+    setColor(getRandomColor());
+  }, []);
+
   const username = user?.user_name;
   const email = user?.email.split("@")[0];
 
-  const productListing = user?.products ? user.products.length : 0;
+  // const productListing = user?.products ? user.products.length : 0;
   const follower = user?.followers ? user.followers.length : 0;
   const following = user?.following ? user.following.length : 0;
   const coinBalance = user?.coinBalance ?? 0;
+  const products = user?.products ? user.products.length : 0;
+  const rapps = user?.rapps ? user.rapps.length : 0;
 
-  const coverImage = user?.coverImage?.url ?? "/img/noImage.jpg";
-  const profileImage = user?.profileImage?.url ?? "/img/noImage.jpg";
-  // const profileImage = user?.profileImage?.url ?? `https://api.dicebear.com/9.x/initials/svg?seed=${email}`;
+  const coverImage = user?.coverImage?.url ?? color;
+  const profileImage = user?.profileImage?.url ?? randomImage;
 
   const facebookLink = user?.socialMediaLinks?.facebook
-  ? user.socialMediaLinks.facebook.startsWith('http')
-    ? user.socialMediaLinks.facebook
-    : `https://${user.socialMediaLinks.facebook}`
-  : "#";
+    ? user.socialMediaLinks.facebook.startsWith("http")
+      ? user.socialMediaLinks.facebook
+      : `https://${user.socialMediaLinks.facebook}`
+    : "#";
 
   const instagramLink = user?.socialMediaLinks?.instagram
-  ? user.socialMediaLinks.instagram.startsWith('http')
-    ? user.socialMediaLinks.instagram
-    : `https://${user.socialMediaLinks.instagram}`
-  : "#";
+    ? user.socialMediaLinks.instagram.startsWith("http")
+      ? user.socialMediaLinks.instagram
+      : `https://${user.socialMediaLinks.instagram}`
+    : "#";
 
   const twitterLink = user?.socialMediaLinks?.twitter
-  ? user.socialMediaLinks.twitter.startsWith('http')
-    ? user.socialMediaLinks.twitter
-    : `https://${user.socialMediaLinks.twitter}`
-  : "#";
+    ? user.socialMediaLinks.twitter.startsWith("http")
+      ? user.socialMediaLinks.twitter
+      : `https://${user.socialMediaLinks.twitter}`
+    : "#";
 
   const githubLink = user?.socialMediaLinks?.github
-  ? user.socialMediaLinks.github.startsWith('http')
-    ? user.socialMediaLinks.github
-    : `https://${user.socialMediaLinks.github}`
-  : "#";
+    ? user.socialMediaLinks.github.startsWith("http")
+      ? user.socialMediaLinks.github
+      : `https://${user.socialMediaLinks.github}`
+    : "#";
 
   const discordLink = user?.socialMediaLinks?.discord
-  ? user.socialMediaLinks.discord.startsWith('http')
-    ? user.socialMediaLinks.discord
-    : `https://${user.socialMediaLinks.discord}`
-  : "#";
+    ? user.socialMediaLinks.discord.startsWith("http")
+      ? user.socialMediaLinks.discord
+      : `https://${user.socialMediaLinks.discord}`
+    : "#";
 
-  const [imageType, setImageType] = useState<File>();
-  const [file, setFile] = useState<string | null>(null);
-  // const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const handleCoverImageFileChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0] || null;
+    setCoverImageFile(file);
 
-  const handleUpdateImage = async (type: any, file: any) => {
-    // e.preventDefault();
-    const formData = new FormData();
-    console.log("formData>>>>>>>>>>>>>>>", type, file);
-    formData.append("image>>>>>>>>>>>>>>>>>>>>", file);
-
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`,
-        {
-          method: "POST",
-          headers: {
-            "Access-Control-Allow-Origin": "*",
-          },
-          credentials: "include",
-          body: formData,
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to upload image");
-      }
-
-      const data = await response.json();
-      // setUser((prevUser) => ({
-      //   ...prevUser,
-      //   [type]: data[type], // Assuming the API returns the updated user data with the new image URL
-      // }));
-    } catch (error) {
-      console.error("Error uploading image:", error);
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setCoverImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setCoverImagePreview(null);
     }
   };
 
-  const handleImageChange =
-    (type: "coverImage" | "profileImage") =>
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      e.preventDefault();
-      // const file = e.target.files[0];
-      if (file) {
-        // const imageUrl = URL.createObjectURL(file);
-        // setImages({ ...images, [type]: imageUrl });
-        // setImages((prevImages) => ({ ...prevImages, [type]: imageUrl }));
-        // setImageType(type);
-        // onUpdateImage(type, file);
+  const handleProfileImageFileChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0] || null;
+    setProfileImageFile(file);
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setprofileImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setprofileImagePreview(null);
+    }
+  };
+
+  const handleOnSubmitImage: SubmitHandler<FormData> = async (
+    formData,
+    event
+  ) => {
+    if (!user) {
+      toast.error("Please login to use this space");
+      return;
+    }
+
+    setSpinLoading(true);
+
+    if (formData.coverImage && formData.coverImage.length > 0) {
+
+      const fileFormData = new FormData();
+      Array.from(formData.coverImage).forEach((file) => {
+        fileFormData.append("file", file);
+      });
+
+      try {
+        const mediaRes = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+          {
+            method: "POST",
+            credentials: "include",
+            body: fileFormData,
+          }
+        );
+
+        const mediaData = await mediaRes.json();
+
+        if (mediaRes.ok) {
+          try {
+            const uploadedFilesIds = mediaData.doc.id;
+            const body = { coverImage: uploadedFilesIds };
+
+            const req = await fetch(
+              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
+              {
+                method: "PATCH",
+                credentials: "include",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(body),
+              }
+            );
+            toast.success("User Updated Successfully");
+            setTimeout(() => {
+              window.location.reload();
+            }, 2000);
+            setSpinLoading(false);
+          } catch (error) {
+            console.error("Error updating user profile:", error);
+            toast.error("Failed to update profile image. Please try again.");
+            setSpinLoading(false);
+          }
+        } else {
+          console.error("Error uploading media:", mediaData);
+          toast.error("Media upload failed. Please try again.");
+        }
+      } catch (mediaError) {
+        console.error("Media upload error:", mediaError);
+        toast.error("Media upload failed. Please try again.");
       }
-    };
+    } else if (formData.profileImage && formData.profileImage.length > 0) {
 
-    // const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    //   e.preventDefault();
-    //   if(!file) return
+      const fileFormData = new FormData();
+      Array.from(formData.profileImage).forEach((file) => {
+        fileFormData.append("file", file);
+      });
 
-    //   try{
-    //     const data = new FormData();
-    //     data.set("file", file);
+      try {
+        const mediaRes = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+          {
+            method: "POST",
+            credentials: "include",
+            body: fileFormData,
+          }
+        );
 
-    //     const res = await fetch(
-    //       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/upload`,
-    //       {
-    //         method: "POST",
-    //         // headers: {
-    //         //   "Content-Type": "multipart/form-data",
-    //         //   "Access-Control-Allow-Origin": "*",
-    //         // },
-    //         // credentials: "include",
-    //         body: data,
-    //       });
+        const mediaData = await mediaRes.json();
 
-    //       if (!res.ok) throw new Error("Failed to upload image");
-    //   } catch (e:any) {
-    //     console.error("Error uploading image:", e);
-    //   }
-    // }
+        if (mediaRes.ok) {
+          try {
+            const uploadedFilesIds = mediaData.doc.id;
+            const body = { profileImage: uploadedFilesIds };
 
-    const userInfo = [
-      {
-        value: productListing,
-        label: "ProductListing",
-      },
-      {
-        value: follower,
-        label: "Followers",
-      },
-      {
-        value: following,
-        label: "Following",
-      },
-      {
-        value: coinBalance,
-        label: "Coin Balance",
-      },
-    ];
+            const req = await fetch(
+              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
+              {
+                method: "PATCH",
+                credentials: "include",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(body),
+              }
+            );
+            toast.success("User Updated Successfully");
+            setTimeout(() => {
+              window.location.reload();
+            }, 2000);
+            setSpinLoading(false);
+          } catch (error) {
+            console.error("Error updating user profile:", error);
+            toast.error("Failed to update profile image. Please try again.");
+            setSpinLoading(false);
+          }
+        } else {
+          console.error("Error uploading media:", mediaData);
+          toast.error("Media upload failed. Please try again.");
+        }
+      } catch (mediaError) {
+        console.error("Media upload error:", mediaError);
+        toast.error("Media upload failed. Please try again.");
+      }
+    }
+  };
+
+  const userInfo = [
+    // {
+    //   value: productListing,
+    //   label: "Products",
+    // },
+    {
+      value: follower,
+      label: "Followers",
+    },
+    {
+      value: following,
+      label: "Following",
+    },
+   // style={{ width: '30px', height: '30px'}}
+    {
+      value: coinBalance,
+      label: "Coin Balance",
+      image : <img src={coinImage.src} className="w-6 h-6 md:w-8 md:h-8" />,
+    },
+    {
+      value: products,
+      label: "Assests",
+    },
+    {
+      value: rapps,
+      label: "Rapps",
+    },
+  ];
 
   return (
     <>
-      
-        <div className="bg-card rounded-xl pb-3 mb-4">
-          <div className="rounded-xl pb-3 mb-4">
-          {/* <form onSubmit={onSubmit}> */}
+      <div className="bg-card rounded-xl pb-3 mb-4">
+        <div className="rounded-xl pb-3 mb-4">
+          <form onSubmit={handleSubmit(handleOnSubmitImage)}>
             <div
               className="relative mt-1 flex h-40 w-full justify-center rounded-t-lg bg-cover pb-6"
               style={{
-                backgroundImage: coverImage ? `url(${coverImage})` : "none",
+                backgroundImage: coverImagePreview
+                  ? `url(${coverImagePreview})`
+                  : `url(${coverImage})`,
+                backgroundColor: color,
                 backgroundSize: "cover",
                 backgroundPosition: "center",
               }}
             >
               <input
                 type="file"
-                accept="image/*"
                 className="hidden"
                 id="coverImageInput"
-                onChange={handleImageChange("coverImage")}
-             />
+                multiple
+                {...register("coverImage", {
+                  onChange: (e) => handleCoverImageFileChange(e),
+                })}
+              />
               <label
                 htmlFor="coverImageInput"
                 className="absolute right-[8px] top-[5px] cursor-pointer"
               >
-                <Link href={"/sell/account"}><PencilIcon fill="black" className="w-4" /></Link>
+                <PencilIcon fill="black" className="w-4" />
               </label>
 
               <div className="absolute -bottom-12 flex h-[87px] w-[87px] items-center justify-center rounded-full border-[4px] border-white bg-pink-400 dark:!border-navy-700">
                 <div className="w-full h-full relative">
                   <input
                     type="file"
-                    accept="image/*"
                     className="hidden"
                     id="profileImageInput"
-                    onChange={handleImageChange("profileImage")}
+                    multiple
+                    {...register("profileImage", {
+                      onChange: (e) => handleProfileImageFileChange(e),
+                    })}
                   />
                   <label
                     htmlFor="profileImageInput"
                     className="absolute right-[-3px] bottom-[6px] text-[#1e1b4b] bg-white rounded-[5px] text-[12px] px-[5px] cursor-pointer"
                   >
-                    <Link href={"/sell/account"}><PencilIcon className="w-[0.7rem] h-[1.3rem]" /></Link>
+                    <PencilIcon className="w-[0.7rem] h-[1.3rem]" />
                   </label>
 
                   <Image
                     width="87"
                     height="87"
                     className="h-full w-full rounded-full object-cover"
-                    src={profileImage}
+                    src={profileImagePreview ?? profileImage}
                     alt="Profile Image"
                   />
                 </div>
               </div>
-              {/* {(imageType === "profileImage" || imageType === "coverImage") && (
-                <div className="absolute cursor-pointer rounded-[5px] bg-white -bottom-[38px] right-[5px] px-[6px] py-[3px]">
-                  <button
-                    className="text-[#1e1b4b] text-[12px] "
-                    // onClick={handleImageChange}
-                  >
-                    Update Image
-                  </button>
-                </div>
-              )} */}
+              {/* {(imageType === "profileImage" || imageType === "coverImage") && ( */}
+              <div className="absolute cursor-pointer rounded-[5px] bg-white -bottom-[32px] right-[5px]">
+                <Button
+                  type="submit"
+                  className="text-[#1e1b4b] text-[12px] h-8 px-2"
+                >
+                  {spinLoading ? (
+                    <div
+                      className="loader"
+                      style={{ width: "10px", height: "10px" }}
+                    ></div>
+                  ) : (
+                    "Update Image"
+                  )}
+                </Button>
+              </div>
+              {/* // )} */}
             </div>
-            {/* </form> */}
-          </div>
+          </form>
+        </div>
 
-          {/* Name and position */}
-          <div className="mt-14 flex flex-col items-center">
-            <h4 className="text-xl font-bold text-navy-700 dark:text-white capitalize">
-              {username ?? email}
-            </h4>
-            <div className="flex mt-8 lg:mt-4 items-center lg:items-start lg:justify-start justify-center space-x-6 text-primary">
-              <Link
-                className="hover:text-indigo-500"
-                href={facebookLink}
-                target="_blank"
-                rel="noreferrer"
+        {/* Name and position */}
+        <div className="mt-14 flex flex-col items-center">
+          <h4 className="text-xl font-bold text-navy-700 dark:text-white capitalize">
+            {username ?? email}
+          </h4>
+          <div className="flex mt-8 lg:mt-4 items-center lg:items-start lg:justify-start justify-center space-x-6 text-primary">
+            <Link
+              className="hover:text-indigo-500"
+              href={facebookLink}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span className="sr-only"> Facebook </span>
+              <svg
+                className="w-6 h-6"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
               >
-                <span className="sr-only"> Facebook </span>
-                <svg
-                  className="w-6 h-6"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </Link>
-              <Link
-                className="hover:text-indigo-500"
-                href={instagramLink}
-                target="_blank"
-                rel="noreferrer"
+                <path
+                  fillRule="evenodd"
+                  d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </Link>
+            <Link
+              className="hover:text-indigo-500"
+              href={instagramLink}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span className="sr-only"> Instagram </span>
+              <svg
+                className="w-6 h-6"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
               >
-                <span className="sr-only"> Instagram </span>
-                <svg
-                  className="w-6 h-6"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.067.06 1.407.06 4.123v.08c0 2.643-.012 2.987-.06 4.043-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.067.048-1.407.06-4.123.06h-.08c-2.643 0-2.987-.012-4.043-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808v-.63c0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 11.685 2h.63zm-.081 1.802h-.468c-2.456 0-2.784.011-3.807.058-.975.045-1.504.207-1.857.344-.467.182-.8.398-1.15.748-.35.35-.566.683-.748 1.15-.137.353-.3.882-.344 1.857-.047 1.023-.058 1.351-.058 3.807v.468c0 2.456.011 2.784.058 3.807.045.975.207 1.504.344 1.857.182.466.399.8.748 1.15.35.35.683.566 1.15.748.353.137.882.3 1.857.344 1.054.048 1.37.058 4.041.058h.08c2.597 0 2.917-.01 3.96-.058.976-.045 1.505-.207 1.858-.344.466-.182.8-.398 1.15-.748.35-.35.566-.683.748-1.15.137-.353.3-.882.344-1.857.048-1.055.058-1.37.058-4.041v-.08c0-2.597-.01-2.917-.058-3.96-.045-.976-.207-1.505-.344-1.858a3.097 3.097 0 00-.748-1.15 3.098 3.098 0 00-1.15-.748c-.353-.137-.882-.3-1.857-.344-1.023-.047-1.351-.058-3.807-.058zM12 6.865a5.135 5.135 0 110 10.27 5.135 5.135 0 010-10.27zm0 1.802a3.333 3.333 0 100 6.666 3.333 3.333 0 000-6.666zm5.338-3.205a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </Link>
-              <Link
-                className="hover:text-indigo-500"
-                href={twitterLink}
-                target="_blank"
-                rel="noreferrer"
+                <path
+                  fillRule="evenodd"
+                  d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.067.06 1.407.06 4.123v.08c0 2.643-.012 2.987-.06 4.043-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.067.048-1.407.06-4.123.06h-.08c-2.643 0-2.987-.012-4.043-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808v-.63c0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 11.685 2h.63zm-.081 1.802h-.468c-2.456 0-2.784.011-3.807.058-.975.045-1.504.207-1.857.344-.467.182-.8.398-1.15.748-.35.35-.566.683-.748 1.15-.137.353-.3.882-.344 1.857-.047 1.023-.058 1.351-.058 3.807v.468c0 2.456.011 2.784.058 3.807.045.975.207 1.504.344 1.857.182.466.399.8.748 1.15.35.35.683.566 1.15.748.353.137.882.3 1.857.344 1.054.048 1.37.058 4.041.058h.08c2.597 0 2.917-.01 3.96-.058.976-.045 1.505-.207 1.858-.344.466-.182.8-.398 1.15-.748.35-.35.566-.683.748-1.15.137-.353.3-.882.344-1.857.048-1.055.058-1.37.058-4.041v-.08c0-2.597-.01-2.917-.058-3.96-.045-.976-.207-1.505-.344-1.858a3.097 3.097 0 00-.748-1.15 3.098 3.098 0 00-1.15-.748c-.353-.137-.882-.3-1.857-.344-1.023-.047-1.351-.058-3.807-.058zM12 6.865a5.135 5.135 0 110 10.27 5.135 5.135 0 010-10.27zm0 1.802a3.333 3.333 0 100 6.666 3.333 3.333 0 000-6.666zm5.338-3.205a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </Link>
+            <Link
+              className="hover:text-indigo-500"
+              href={twitterLink}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span className="sr-only"> Twitter </span>
+              <svg
+                className="w-6 h-6"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
               >
-                <span className="sr-only"> Twitter </span>
-                <svg
-                  className="w-6 h-6"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" />
-                </svg>
-              </Link>
-              <Link
-                className="hover:text-indigo-500"
-                href={githubLink}
-                target="_blank"
-                rel="noreferrer"
+                <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" />
+              </svg>
+            </Link>
+            <Link
+              className="hover:text-indigo-500"
+              href={githubLink}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span className="sr-only"> GitHub </span>
+              <svg
+                className="w-6 h-6"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
               >
-                <span className="sr-only"> GitHub </span>
-                <svg
-                  className="w-6 h-6"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </Link>
-              <Link
-                className="hover:text-indigo-500"
-                href={discordLink}
-                target="_blank"
-                rel="noreferrer"
+                <path
+                  fillRule="evenodd"
+                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </Link>
+            <Link
+              className="hover:text-indigo-500"
+              href={discordLink}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span className="sr-only"> Dribbble </span>
+              <svg
+                className="w-6 h-6"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
               >
-                <span className="sr-only"> Dribbble </span>
-                <svg
-                  className="w-6 h-6"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c5.51 0 10-4.48 10-10S17.51 2 12 2zm6.605 4.61a8.502 8.502 0 011.93 5.314c-.281-.054-3.101-.629-5.943-.271-.065-.141-.12-.293-.184-.445a25.416 25.416 0 00-.564-1.236c3.145-1.28 4.577-3.124 4.761-3.362zM12 3.475c2.17 0 4.154.813 5.662 2.148-.152.216-1.443 1.941-4.48 3.08-1.399-2.57-2.95-4.675-3.189-5A8.687 8.687 0 0112 3.475zm-3.633.803a53.896 53.896 0 013.167 4.935c-3.992 1.063-7.517 1.04-7.896 1.04a8.581 8.581 0 014.729-5.975zM3.453 12.01v-.26c.37.01 4.512.065 8.775-1.215.25.477.477.965.694 1.453-.109.033-.228.065-.336.098-4.404 1.42-6.747 5.303-6.942 5.629a8.522 8.522 0 01-2.19-5.705zM12 20.547a8.482 8.482 0 01-5.239-1.8c.152-.315 1.888-3.656 6.703-5.337.022-.01.033-.01.054-.022a35.318 35.318 0 011.823 6.475 8.4 8.4 0 01-3.341.684zm4.761-1.465c-.086-.52-.542-3.015-1.659-6.084 2.679-.423 5.022.271 5.314.369a8.468 8.468 0 01-3.655 5.715z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </Link>
-            </div>
-          </div>
-
-          {/* Post followers */}
-          <div className="my-4 flex gap-4 md:!gap-14 justify-center text-white">
-            {userInfo.map((info, index) => {
-              return (
-                <div
-                  key={index}
-                  className="flex flex-col items-center justify-center"
-                >
-                  <h4 className="text-2xl font-bold text-navy-700 dark:text-white">
-                    {info.value}
-                  </h4>
-                  <p className="text-sm font-normal text-slate-400">
-                    {info.label}
-                  </p>
-                </div>
-              );
-            })}
+                <path
+                  fillRule="evenodd"
+                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c5.51 0 10-4.48 10-10S17.51 2 12 2zm6.605 4.61a8.502 8.502 0 011.93 5.314c-.281-.054-3.101-.629-5.943-.271-.065-.141-.12-.293-.184-.445a25.416 25.416 0 00-.564-1.236c3.145-1.28 4.577-3.124 4.761-3.362zM12 3.475c2.17 0 4.154.813 5.662 2.148-.152.216-1.443 1.941-4.48 3.08-1.399-2.57-2.95-4.675-3.189-5A8.687 8.687 0 0112 3.475zm-3.633.803a53.896 53.896 0 013.167 4.935c-3.992 1.063-7.517 1.04-7.896 1.04a8.581 8.581 0 014.729-5.975zM3.453 12.01v-.26c.37.01 4.512.065 8.775-1.215.25.477.477.965.694 1.453-.109.033-.228.065-.336.098-4.404 1.42-6.747 5.303-6.942 5.629a8.522 8.522 0 01-2.19-5.705zM12 20.547a8.482 8.482 0 01-5.239-1.8c.152-.315 1.888-3.656 6.703-5.337.022-.01.033-.01.054-.022a35.318 35.318 0 011.823 6.475 8.4 8.4 0 01-3.341.684zm4.761-1.465c-.086-.52-.542-3.015-1.659-6.084 2.679-.423 5.022.271 5.314.369a8.468 8.468 0 01-3.655 5.715z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </Link>
           </div>
         </div>
-    
+
+        {/* Post followers */}
+       <div className="my-4 flex gap-4 md:!gap-14 justify-center text-white">
+          {userInfo.map((info, index) => {
+            return (
+              <div
+                key={index}
+                className="flex flex-col items-center justify-center"
+              >
+                {/* <h4 className="text-2xl font-bold text-navy-700 dark:text-white">
+                  {info.value}
+                </h4> */}
+                <div className="flex flex-wrap">
+                <h4 className="text-lg md:text-2xl font-bold text-navy-700 dark:text-white">
+                  {info.value}
+                </h4>
+                  {info.image && info.image} 
+                </div>
+                 <p className="text-xs md:text-sm font-normal text-slate-400">
+                  {info.label}
+                </p> 
+              </div>
+            );
+          })}
+        </div> 
+
+      </div>
     </>
   );
 };

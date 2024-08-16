@@ -13,99 +13,50 @@ import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { SpacesHeading } from "@/components/SpacesHeading";
 import Container from "@/components/ui/container";
+import Loader from "@/components/Loader";
+import { useState, useRef, useEffect } from 'react';
+import { cn } from "@/lib/utils";
 
 const MusicGen = () => {
-
-    const form = useForm<z.infer<typeof formSchema>>({
-        resolver: zodResolver(formSchema),
-        defaultValues: {
-          prompt: ""
-        }
-      })
-
-    const isLoading = form.formState.isSubmitting;
-    
-    const onSubmit = async (values: z.infer<typeof formSchema>) => {
-        console.log("sumitted")
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [iframeHeight, setIframeHeight] = useState(0);
+  useEffect(() => {
+    const observer = new MutationObserver((mutations) => {
+      if (mutations.some(m => m.target === iframeRef.current?.contentDocument?.body)) {
+        setIframeHeight(iframeRef.current?.contentDocument?.body.scrollHeight || 1400);
       }
-
-// const [name, setName] = useState("")
-// const [description, setDescription] = useState("")
-
-// const submitHandler = async (e) => {
-//     e.preventDefault()
-
-//     if (name === "" || description === "") {
-//       window.alert("Please provide a name and description")
-//       return
-//     }
-
-//     return create3D()
-// }
-
-// const create3D = async () =>{
-//     const URL = `https://813531256da59a8d9d.gradio.live`
-//     const response = await fetch(URL,{
-//       method: 'POST',
-//       headers: {
-//         'Content-Type': 'application/json',
-//       }
-//     })
-//     const data = response.data
-//     console.log(data);
-// }
-
+    });
+    if (iframeRef.current) {
+      const targetNode = iframeRef.current.contentDocument?.body;
+      if (targetNode) {
+        observer.observe(targetNode, { childList: true, subtree: true });
+      }
+    }
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className='form'>
-        <Form {...form}>
-            <SpacesHeading
-                title="Facebook MusicGen"
-                description="Our most advanced music/sound generating model."
-                icon={Music}
-                iconColor="text-emerald-500"
+    <>
+      <Loader />
+      <Container>
+        <div className="flex md:mt-16  flex-col w-11/12 mx-auto">
+          <SpacesHeading
+            title="stable-audio-open-1.0 "
+            description="Our most advanced music/sound generating model."
+            icon={Music}
+            iconColor="text-emerald-500"
+          />
+          {/* Dynamically update height using cn */}
+          <div className={cn('h-[1400px]', iframeHeight > 0 && `h-[${iframeHeight}px]`)}> 
+            <iframe
+              ref={iframeRef}
+              src="https://artificialguybr-stable-audio-open-zero.hf.space/?__theme=dark"
+              className="container resize-y h-full space-iframe flex-grow overflow-hidden outline-none bg-transparent"
+              scrolling="no"
             />
-            <div className="h-[2000px]">
-              <iframe src="https://facebook-musicgen.hf.space/?__theme=dark" className="container h-full space-iframe flex-grow overflow-hidden px-8 outline-none bg-transparent" scrolling="no">
-              </iframe>
-            </div>  
-            {/* <form 
-              onSubmit={form.handleSubmit(onSubmit)} 
-              className="
-                rounded-lg 
-                border 
-                w-full 
-                p-4 
-                px-3 
-                md:px-6 
-                focus-within:shadow-sm
-                grid
-                grid-cols-12
-                gap-2
-              "
-            >
-                <FormField
-                    name="prompt"
-                    render={({ field }) => (
-                        <FormItem className="col-span-12 lg:col-span-10">
-                            <FormControl className="m-0 p-0">
-                                <Input
-                                    className="border-2 border-gray-200 px-2 focus-visible:ring-0 focus-visible:ring-transparent"
-                                    disabled={isLoading} 
-                                    placeholder="Create burger with fries" 
-                                {...field}
-                                />
-                            </FormControl>
-                        </FormItem>
-                    )}
-                />
-              <Button className="col-span-12 lg:col-span-2 w-full" type="submit" disabled={isLoading} size="icon">
-                Generate
-              </Button>
-            </form> */}
-        </Form>
-      </div>
-  )
-}
-
-
-export default MusicGen
+          </div>
+        </div>
+      </Container>
+    </>
+  );
+};
+export default MusicGen;

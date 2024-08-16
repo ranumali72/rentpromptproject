@@ -1,7 +1,7 @@
-"use client"
+"use client";
 import React, { useEffect, useState } from "react";
 import { BackgroundBeams } from "@/components/ui/background-beams";
-import { Plus, ChevronDown } from "lucide-react";
+import { Plus, ChevronDown, ChevronUp } from "lucide-react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { SpaceModal } from "@/components/SpaceModal";
 import {
@@ -14,12 +14,14 @@ import {
 import { Button } from "@/components/ui/button";
 import BountyCard from "@/components/BountyCard";
 import SearchBar from "@/components/ui/searchbar";
-import { toast } from 'sonner';
-import ApplyBounty from "@/components/ApplyBounty";
-
+import { toast } from "sonner";
+import Link from "next/link";
+import Image from "next/image";
+import { Icons } from "@/components/Icons";
+import Container from "@/components/ui/container";
 
 interface Bounty {
-  id: string
+  id: string;
   estimatedPrice: string;
   rupees_price: string;
   due_date: string;
@@ -45,6 +47,7 @@ interface FormData {
   images: FileList;
   product_files: FileList;
   tags: string[];
+  termsAccepted: Boolean;
 }
 
 type User = {
@@ -52,7 +55,6 @@ type User = {
   user: User | null;
   bounties: string[];
   coinBalance: number;
-  // Add other properties of the user if necessary
 };
 
 const Page = () => {
@@ -60,7 +62,6 @@ const Page = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState("");
-  // const [bounties, setBounties] = useState<Bounty[]>([]);
   const [bountyStatus, setBountyStatus] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -70,313 +71,363 @@ const Page = () => {
   const [rupees, setRupees] = useState("");
   const [myBounties, setMyBounties] = useState<Bounty[]>([]);
   const [filteredBounties, setFilteredBounties] = useState<Bounty[]>([]);
-  const [bountiesToShow, setBountiesToShow] = useState(6); 
+  const [bountiesToShow, setBountiesToShow] = useState(6);
   const [currentBounty, setCurrentBounty] = useState<Bounty | null>(null);
 
+  const [isSelectOpen, setIsSelectOpen] = useState("");
+
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const handleTermsClick = () => {
+    setTermsAccepted((prevState) => !prevState);
+  };
   const handleShowMore = () => {
-    setBountiesToShow(prev => prev + 6);
+    setBountiesToShow((prev) => prev + 6);
   };
 
-  const { register, handleSubmit, setValue, reset, formState, watch} = useForm<FormData>();
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    reset,
+    formState: { errors },
+    watch,
+  } = useForm<FormData>();
+  const today = new Date().toISOString().split("T")[0];
+
+  //old code
+  //   useEffect(() => {
+  //     fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`)
+  //         .then((res) => res.json())
+  //         .then((getdata) => {
+  //             if (!getdata || !getdata.docs) {
+  //                 console.error("No data or docs found");
+  //                 setLoading(false);
+  //             } else {
+  //                 // console.log("bounties", getdata)
+  //                 const approvedCards = getdata.docs.filter((card: any) => {
+  //                     if (!card.status)
+  //                     {
+  //                         console.warn("Card without status found", card);
+  //                         return false;
+  //                     }
+  //                     return card.status === "approved";
+  //                 });
+  //                 // console.log("approved cards:", approvedCards);
+  //                 setData(approvedCards);
+  //                 setLoading(false);
+  //             }
+  //         })
+  //         .catch((error) => {
+  //             console.error("Error fetching data:", error);
+  //             setLoading(false);
+  //         });
+  // }, []);
+
 
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`)
-        .then((res) => res.json())
-        .then((getdata) => {
-            if (!getdata || !getdata.docs) {
-                console.error("No data or docs found");
-                setLoading(false);
-            } else {
-                // console.log("bounties:", data)
-                // setBounties(data);
-                console.log("bounties", getdata)
-                const approvedCards = getdata.docs.filter((card: any) => {
-                    if (!card.status) {
-                        console.warn("Card without status found", card);
-                        return false;
-                    }
-                    return card.status === "approved";
-                });
-                console.log("approved cards:", approvedCards);
-                setData(approvedCards);
-                setLoading(false);
+      .then((res) => res.json())
+      .then((getdata) => {
+        if (!getdata || !getdata.docs) {
+          console.error("No data or docs found");
+          setLoading(false);
+        } else {
+          const approvedCards = getdata.docs.filter((card) => {
+            if (!card.status) {
+              console.warn("Card without status found", card);
+              return false;
             }
-        })
-        .catch((error) => {
-            console.error("Error fetching data:", error);
-            setLoading(false);
-        });
-}, []);
+            return card.status === "approved";
+          });
+
+          // Sort the approved cards
+          const sortedApprovedCards = sortBounties(approvedCards);
+
+          setData(sortedApprovedCards);
+          setLoading(false);
+        }
+      })
+      .catch((error) => {
+        console.error("Error fetching data:", error);
+        setLoading(false);
+      });
+  }, []);
+
+  // Function to determine if a bounty is expired or open
+  const isExpired = (completionDate) => {
+    const currentDate = new Date();
+    const completionDateTime = new Date(completionDate).setHours(0, 0, 0, 0);
+    const currentDateTime = currentDate.setHours(0, 0, 0, 0);
+    return completionDateTime < currentDateTime;
+  };
+
+  // Function to determine if a bounty is open
+  const isOpen = (completionDate) => {
+    const currentDate = new Date();
+    const completionDateTime = new Date(completionDate).setHours(0, 0, 0, 0);
+    const currentDateTime = currentDate.setHours(0, 0, 0, 0);
+    return completionDateTime >= currentDateTime;
+  };
+
+  // Function to sort the bounties
+  const sortBounties = (bounties) => {
+    return bounties.sort((a, b) => {
+      const aOpen = isOpen(a.completionDate);
+      const bOpen = isOpen(b.completionDate);
+
+      if (aOpen && !bOpen) return -1;
+      if (!aOpen && bOpen) return 1;
+      return 0;
+    });
+  };
 
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
-    fetch(
-    // read: isAdminOrHasAccess,
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
-    )
+    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
       .then((res) => res.json())
       .then(async (data) => {
         if (!data) {
           setLoading(false);
         } else {
           // console.log(data)
-          setUser(data?.user)
-          console.log("USER DATA;", data.user)
+          setUser(data?.user);
+          // console.log("USER DATA;", data.user)
           setUserId(data?.user?.id);
 
           setMyBounties(data?.user?.bounties || []);
-          setLoading(false);;
+          setLoading(false);
         }
       });
   }, []);
 
-
   const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
     formData.user = userId;
-
-    const images = watch("images");
-    console.log("images:", images);
-    console.log("images:", formData.images.length);
-    console.log("formData:", formData);
 
     try {
       const userCoinBalance = user?.coinBalance ?? 0;
       const estimatedPrice = parseFloat(formData.estimatedPrice);
 
       if (userCoinBalance < estimatedPrice) {
-        // Show popup for recharge
-        toast.error('Insufficient balance. Please recharge your account.');
+        toast.error("Insufficient balance. Please recharge your account.");
         return;
       }
 
-      //console.log("image in formdata:", formData.images);
-
       const formDataToSend = new FormData();
-      formDataToSend.append('title', formData.title);
-      formDataToSend.append('content', formData.content);
-      formDataToSend.append('completionDate', formData.completionDate);
-      formDataToSend.append('estimatedPrice', formData.estimatedPrice);
-      formDataToSend.append('bountyType', formData.bountyType);
-      formDataToSend.append('user', formData.user);
+      formDataToSend.append("title", formData.title);
+      formDataToSend.append("content", formData.content);
+      formDataToSend.append("completionDate", formData.completionDate);
+      formDataToSend.append("estimatedPrice", formData.estimatedPrice);
+      formDataToSend.append("bountyType", formData.bountyType);
+      formDataToSend.append("user", formData.user);
 
-      if (formData.images && formData.images.length > 0) {
-        // Log the formData.images to debug
-        console.log('Images:', formData.images);
 
-        // Append each image to formDataToSend
-        for (let i = 0; i < formData.images.length; i++) {
-          formDataToSend.append('images', formData.images[i]);
-        }
-      } else {
-        console.log('No images found in formData');
-      }
-
-      formData.tags.forEach((tag: string) => {
-        formDataToSend.append('tags', tag);
-      });
-
-      // Creating the new bounty
-      const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`, {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-        body: JSON.stringify(formDataToSend),
-        // body: formDataToSend,
-      });
-
-      const data = await res.json();
-      console.log("daaaaata:", data)
-
-      if (res.ok) {
-        setIsModalOpen(false);
-        toast.success("Bounty Created successfully");
-        reset();
-        setRupees("");
-        window.location.reload(); // Reload the page after a successful operation
-      } else {
-        console.error("error:",await res.json());
-        toast.error(data.errors[0].message);
-        }
-      // if (data) {
-
-      //   // updating the purchases collection
-      //   const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchases/purchaseBounty`, {
-      //     method: 'POST',
-      //     headers: {
-      //       'Content-Type': 'application/json',
-      //     },
-      //     body: JSON.stringify({
-      //       bountyId: data.doc.id,
-      //     }),
-      //   });
-
-      //   // console.log("bounty purchase response:", response)
-
-      //   if(!response.ok) {
-      //     toast.loading("Creating...");
+      // if (formData.images && formData.images.length > 0) {
+      //   // Append each image to formDataToSend
+      //   for (let i = 0; i < formData.images.length; i++) {
+      //     formDataToSend.append('images', formData.images[i]);
       //   }
-      //   else{
-      //     setIsModalOpen(false);
-      //     toast.success('Bounty Created Successfully');
-      //     reset();
-      //     setRupees("");
-      //     window.location.reload(); // Reload the page after a successful operation
-      //   }
-        
       // } else {
-      //   throw new Error('Bounty creation failed');
+      //   console.log('No images found in formData');
       // }
 
-    } catch (err) {
-      console.log(err);
-      toast.error('Bounty Creation Failed, Please try again');
-    }
-  };
+
+      formData.tags.forEach((tag) => {
+        formDataToSend.append("tags", tag);
+      });
 
 
-  // edit the existing bounty
-  const handleEditSubmit: SubmitHandler<FormData> = async (formData, e) => {
-    formData.user = userId;
-    console.log("images:", formData.images);
-    console.log("formData:", formData);
+      // Check if the form contains 'product_files'
+      if (formData.product_files && formData.product_files.length > 0) {
+        const fileFormData = new FormData();
 
-    try {
-      const formDataToSend = new FormData();
-      formDataToSend.append('title', formData.title);
-      formDataToSend.append('content', formData.content);
-      formDataToSend.append('completionDate', formData.completionDate);
-      // formDataToSend.append('estimatedPrice', formData.estimatedPrice);
-      formDataToSend.append('bountyType', formData.bountyType);
-      formDataToSend.append('user', formData.user);
+        // Convert FileList to Array
+        Array.from(formData.product_files).forEach((file) => {
+          fileFormData.append("file", file);
+        });
 
-      if (formData.images && formData.images.length > 0) {
-        console.log('Images:', formData.images);
-        for (let i = 0; i < formData.images.length; i++) {
-          formDataToSend.append('images', formData.images[i]);
+        try {
+          const mediaRes = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`,
+            {
+              method: "POST",
+              credentials: "include",
+              body: fileFormData,
+            }
+          );
+
+          const mediaData = await mediaRes.json();
+
+          if (mediaRes.ok) {
+            const uploadedFilesIds = mediaData.doc.id;
+            formDataToSend.append("product_files", uploadedFilesIds);
+
+            const bountyRes = await fetch(
+              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
+              {
+                method: "POST",
+                credentials: "include",
+                body: formDataToSend,
+              }
+            );
+
+            const bountyData = await bountyRes.json();
+
+            if (bountyRes.ok) {
+              setIsModalOpen(false);
+              toast.success("Bounty Created successfully");
+              reset();
+              setRupees("");
+              window.location.reload();
+            } else {
+              console.error("Error:", bountyData);
+              toast.error(bountyData.errors[0].message);
+            }
+          } else {
+            console.error("Error uploading media:", mediaData);
+            toast.error("Media upload failed. Please try again.");
+          }
+        } catch (mediaError) {
+          console.error("Media upload error:", mediaError);
+          toast.error("Media upload failed. Please try again.");
         }
       } else {
-        console.log('No images found in formData');
+        // Creating the new bounty without 'product_files'
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
+          {
+            method: "POST",
+            credentials: "include",
+            body: formDataToSend,
+          }
+        );
+
+        const data = await res.json();
+
+        if (res.ok) {
+          setIsModalOpen(false);
+          toast.success("Bounty Created successfully");
+          reset();
+          setRupees("");
+          window.location.reload();
+        } else {
+          console.error("Error:", data);
+          toast.error(data.errors[0].message);
+        }
       }
-
-      formData.tags.forEach((tag: string) => {
-        formDataToSend.append('tags', tag);
-      });
-
-      const req = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${currentBounty?.id}`, {
-        method: "PATCH",
-        credentials: "include",
-        body: formDataToSend,
-      });
-
-      const data = await req.json();
-      console.log("daaaaata:", data)
-
-      if (data) {
-        setIsModalOpen(false);
-        toast.success('Bounty Updated Successfully');
-        reset();
-        setRupees("");
-        window.location.reload(); // Reload the page after a successful operation
-      } else {
-        throw new Error('Bounty update failed');
-      }
-
     } catch (err) {
       console.log(err);
-      toast.error('Bounty Update Failed, Please try again');
+      toast.error("Bounty Creation Failed, Please try again");
     }
   };
+  // const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
+  //   formData.user = userId;
 
-  // ------------------------------------- Delete a Bounty ---------------------------------------------------
-  // const handleDelete = async (Bounty: Bounty) => {
-  //   const updateUserBounties = user?.bounties.filter((bounty: string) => bounty.id !== Bounty.id)
-  //   const updatedBounties = updateUserBounties?.map(bounty => bounty.id);
-  //   const updatedCoinBalance = user?.coinBalance + Bounty.estimatedPrice;
-  //   console.log(updatedCoinBalance);
-  //   console.log("updateUserBounties", updateUserBounties);
   //   try {
-  //     const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${userId}`, {
-  //       method: 'PATCH',
-  //       headers: {
-  //         'Content-Type': 'application/json',
-  //       },
-  //       body: JSON.stringify({ bounties: updatedBounties, coinBalance: updatedCoinBalance}),
+  //     const userCoinBalance = user?.coinBalance ?? 0;
+  //     const estimatedPrice = parseFloat(formData.estimatedPrice);
+
+  //     if (userCoinBalance < estimatedPrice) {
+  //       toast.error("Insufficient balance. Please recharge your account.");
+  //       return;
+  //     }
+
+  //     const formDataToSend = new FormData();
+  //     formDataToSend.append("title", formData.title);
+  //     formDataToSend.append("content", formData.content);
+  //     formDataToSend.append("completionDate", formData.completionDate);
+  //     formDataToSend.append("estimatedPrice", formData.estimatedPrice);
+  //     formDataToSend.append("bountyType", formData.bountyType);
+  //     formDataToSend.append("user", formData.user);
+
+  //     formData.tags.forEach((tag) => {
+  //       formDataToSend.append("tags", tag);
   //     });
 
-  //     if (!response.ok) {
-  //       throw new Error('Failed to update user bounties');
+  //     // Creating the new bounty
+  //     const res = await fetch(
+  //       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
+  //       {
+  //         method: "POST",
+  //         credentials: "include",
+  //         body: formDataToSend,
+  //       }
+  //     );
+
+  //     const data = await res.json();
+
+  //     if (res.ok) {
+  //       setIsModalOpen(false);
+  //       toast.success("Bounty Created successfully");
+  //       reset();
+  //       setRupees("");
+  //       window.location.reload();
+  //     } else {
+  //       console.error("Error:", data);
+  //       toast.error(data.errors[0].message);
   //     }
-  //     window.location.reload(); // Reload the page after a successful operation
-
-  //     setBounties(bounties.filter(bounty => bounty.id !== Bounty.id));
-
   //   } catch (err) {
-  //     console.log(err)
+  //     console.log(err);
+  //     toast.error("Bounty Creation Failed, Please try again");
   //   }
   // };
-
-  
-  const handleEdit = (bounty: Bounty) => {
-    console.log("handleedit func");
-    setCurrentBounty(bounty);
-    setIsEditMode(true);
-    setIsModalOpen(true);
-    setValue('title', bounty.title);
-    setValue('content', bounty.content);
-    setValue('completionDate', bounty.completionDate);
-    setValue('estimatedPrice', bounty.estimatedPrice);
-    setValue('bountyType', bounty.bountyType);
-    // Assuming bounty.tags is an array
-    setValue('tags', bounty.tags);
+  const handleValueChange = (value: string) => {
+    setBountyStatus(value);
+    if (value === "myBounty") {
+      setFilteredBounties(myBounties);
+      // console.log("my bounties:", myBounties)
+    } else {
+      setFilteredBounties(data);
+    }
   };
 
-  const handleValueChange = (value: string) => {
-    setBountyStatus(value)
-    if (value === 'myBounty') {
-      setFilteredBounties(myBounties);
-      console.log("my bounties:", myBounties)
-    } else {
-      setFilteredBounties(data)
-    }
-  }
-
   useEffect(() => {
-    const filtered = (bountyStatus === 'myBounty') ? myBounties : data
-      .filter((bounty) => {
-        if (
-          selectedCategory !== "all" &&
-          !bounty?.title.toLowerCase().includes(selectedCategory.toLowerCase())
-        ) {
-          return false;
-        }
-        if (
-          bountyStatus !== "all" &&
-          bountyStatus &&
-          bounty.status !== bountyStatus
-        ) {
-          return false;
-        }
-        if (searchQuery && !bounty.title.toLowerCase().includes(searchQuery)) {
-          return false;
-        }
-        return true;
-      })
-      .sort((a, b) => {
-        if (sortBy === "reward") {
-          return (
-            parseFloat(b.estimatedPrice.replace("$", "")) -
-            parseFloat(a.estimatedPrice.replace("$", ""))
-          );
-        }
-        if (sortBy === "posting_date") {
-          const dateA = new Date(a.createdAt);
-          const dateB = new Date(b.createdAt);
-          return dateA.getTime() - dateB.getTime();
-        }
-        return 0;
-      });
+    const filtered =
+      bountyStatus === "myBounty"
+        ? myBounties
+        : data
+            .filter((bounty) => {
+              if (
+                selectedCategory !== "all" &&
+                !bounty?.title
+                  .toLowerCase()
+                  .includes(selectedCategory.toLowerCase())
+              ) {
+                return false;
+              }
+              if (
+                bountyStatus !== "all" &&
+                bountyStatus &&
+                bounty.status !== bountyStatus
+              ) {
+                return false;
+              }
+              if (
+                searchQuery &&
+                !bounty.title.toLowerCase().includes(searchQuery)
+              ) {
+                return false;
+              }
+              return true;
+            })
+            .sort((a, b) => {
+              if (sortBy === "reward") {
+                const priceA =
+                  typeof a.estimatedPrice === "string"
+                    ? parseFloat(a.estimatedPrice.replace("$", ""))
+                    : a.estimatedPrice;
+                const priceB =
+                  typeof b.estimatedPrice === "string"
+                    ? parseFloat(b.estimatedPrice.replace("$", ""))
+                    : b.estimatedPrice;
+                return priceB - priceA;
+              }
+              if (sortBy === "posting_date") {
+                const dateA = new Date(a.createdAt);
+                const dateB = new Date(b.createdAt);
+                return dateB.getTime() - dateA.getTime();
+              }
+              return 0;
+            });
 
     setFilteredBounties(filtered);
   }, [data, selectedCategory, bountyStatus, searchQuery, sortBy]);
@@ -405,23 +456,19 @@ const Page = () => {
   };
 
   return (
-    <div>
-
+    <Container>
       {/* ---------------------- Hero Section ---------------------------- */}
 
       <div className="w-11/12 mx-auto py-10 md:py-20 md:pt-28 rounded-md overflow-hidden flex flex-col items-center justify-center">
         <BackgroundBeams className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
         <h2 className="text-white text-4xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
-          Explore, Solve & Get Rewarded <br /> The Ultimate Bounty
+          Generative AI Bounties: Where Creativity Meets Challenges
         </h2>
         <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center ">
-          Want to turn your Generative AI idea into a reality but lack the
-          development resources? With Rentprompts Bounties, you can create a
-          bounty and receive proposals from our community of expert developers.
-          Choose the best talent for your project and get it done efficiently
-          and cost-effectively.
+          Be part of a vibrant Bounty Program where every challenge is a chance
+          for innovation. Let&apos;s advance generative AI together!
         </p>
-        <div className="flex flex-row  items-center gap-4 mt-8">
+        <div className="flex flex-row items-center gap-4 mt-8">
           <Button
             size="lg"
             className="text-sm lg:text-xl font-semibold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-2 md:py-3 px-4 md:px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
@@ -441,7 +488,7 @@ const Page = () => {
 
           <a
             className=" py-2 md:py-3 px-4 md:px-6 text-sm lg:text-xl font-extrabold text-primary-muted bg-white text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none hover:cursor-pointer"
-            href="https://discordapp.com/channels/1179720072370065428/1179724278736896050"
+            href="https://discord.gg/kPkYbzMvN3"
           >
             Join Discord →
           </a>
@@ -452,70 +499,128 @@ const Page = () => {
 
       <SpaceModal
         title={isEditMode ? "Edit Bounty" : "New Bounty"}
-        description={isEditMode ? "Edit your bounty here" : "Create Your Bounty Here"}
+        description={
+          isEditMode ? "Edit your bounty here" : "Create Your Bounty Here"
+        }
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       >
         <div className="space-y-4 py-2 pb-4">
           <form
-            onSubmit={handleSubmit(isEditMode ? handleEditSubmit : onSubmit)}
+            onSubmit={handleSubmit(onSubmit)}
             encType="multipart/form-data"
             className="space-y-1 h-[400px] overflow-auto no-scrollbar"
           >
             <div className="py-2 col-span-12 lg:col-span-10">
-              <label>Bounty Title : <sup className="text-red-500 font-bold">*</sup></label>
+              <label>
+                Bounty Title : <sup className="text-red-500 font-bold">*</sup>
+              </label>
               <input
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 placeholder="Name your bounty"
                 type="text"
-                required
-                {...register("title")}
+                // required
+                {...register("title", {
+                  required: "Title is required",
+                  minLength: {
+                    value: 5,
+                    message: "Title must be at least 5 characters long",
+                  },
+                })}
               />
+              {errors.title && (
+                <p className="text-yellow-300 text-sm">{errors.title.message}</p>
+              )}
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
-              <label>Bounty Description : <sup className="text-red-500 font-bold">*</sup></label>
+              <label>
+                Bounty Description :{" "}
+                <sup className="text-red-500 font-bold">*</sup>
+              </label>
               <textarea
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 placeholder="Your bounty description"
-                required
+                // required
                 rows={5}
-                {...register("content")}
+                {...register("content", {
+                  required: "Description is required",
+                  minLength: {
+                    value: 10,
+                    message: "Description must be at least 10 characters long",
+                  },
+                })}
               />
+              {errors.content && (
+                <p className="text-yellow-300 text-sm">{errors.content.message}</p>
+              )}
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
-              <label>Bounty Completion Date : <sup className="text-red-500 font-bold">*</sup></label>
+              <label>
+                Bounty Completion Date :{" "}
+                <sup className="text-red-500 font-bold">*</sup>
+              </label>
               <input
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 placeholder="Bounty completion date"
                 type="date"
-                required
-                {...register("completionDate")}
+                // required
+                min={today}
+                {...register("completionDate", {
+                  required: "Completion date is required",
+                })}
               />
+              {errors.completionDate && (
+                <p className="text-yellow-300 text-sm">
+                  {errors.completionDate.message}
+                </p>
+              )}
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
-              <label>Bounty Estimate Coins : <sup className="text-red-500 font-bold">*</sup></label>
+              <label>
+                Bounty Estimate Coins :{" "}
+                <sup className="text-red-500 font-bold">*</sup>
+              </label>
               <input
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 placeholder="Bounty amount in Coins"
                 type="number"
                 min={0}
-                required
-                {...register("estimatedPrice")}
+                // required
+                {...register("estimatedPrice", {
+                  required: "Estimated price is required",
+                  validate: (value) =>
+                    Number(value) > 0 || "Price must be greater than zero",
+                })}
                 onChange={handleInputChange}
                 disabled={isEditMode}
               />
-              <p className="text-sm text-green-400">Estimated price in INR : {isEditMode ? (currentBounty?.estimatedPrice) : rupees} </p>
+
+              {errors.estimatedPrice && (
+                <p className="text-yellow-300 text-sm">
+                  {errors.estimatedPrice.message}
+                </p>
+              )}
+
+              <p className="text-sm text-green-400">
+                Estimated price in INR :{" "}
+                {isEditMode ? currentBounty?.estimatedPrice : rupees}{" "}
+              </p>
             </div>
 
             <div className="py-2 col-span-12 lg:col-span-10">
-              <label>Bounty Related to: <sup className="text-red-500 font-bold">*</sup></label>
+              <label>
+                Bounty Related to:{" "}
+                <sup className="text-red-500 font-bold">*</sup>
+              </label>
               <Select
-                {...register("bountyType")}
+                {...register("bountyType", {
+                  required: "Bounty type is required",
+                })}
                 onValueChange={(value) => {
-                  setValue("bountyType", value)
+                  setValue("bountyType", value);
                   // console.log("Selected model Type:", value);
                 }}
-                required
+                // required
               >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select Bounty Type" />
@@ -528,6 +633,9 @@ const Page = () => {
                   <SelectItem value="ml">ML</SelectItem>
                 </SelectContent>
               </Select>
+              {errors.bountyType && (
+                <p className="text-yellow-300">{errors.bountyType.message}</p>
+              )}
             </div>
 
             <div className="py-2 col-span-12 lg:col-span-10">
@@ -537,11 +645,21 @@ const Page = () => {
                 placeholder="Name your bounty"
                 type="file"
                 multiple
-                {...register("product_files")}
+                {...register("product_files", {
+                  validate: (value) => {
+                    if (value && value.length > 5) {
+                      return "You can upload up to 5 files";
+                    }
+                    return true;
+                  },
+                })}
               />
+              {errors.product_files && (
+                <p className="text-yellow-300">{errors.product_files.message}</p>
+              )}
             </div>
 
-            <div className="py-2 col-span-12 lg:col-span-10">
+            {/* <div className="py-2 col-span-12 lg:col-span-10">
               <label>Related Images :</label>
               <input
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
@@ -550,30 +668,64 @@ const Page = () => {
                 multiple
                 {...register("images")}
               />
-            </div>
+            </div> */}
 
             <div className="py-2 col-span-12 lg:col-span-10">
-              <label>Tags: <sup className="text-red-500 font-bold">*</sup></label>
+              <label>
+                Tags: <sup className="text-red-500 font-bold">*</sup>
+              </label>
               <select
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
-                {...register("tags")} // Register the field
+                {...register("tags", {
+                  required: "At least one tag is required",
+                })} // Register the field
                 multiple // Enable multiple selection
-                required
+                // required
               >
                 {/* Map through tagOptions to generate option elements */}
                 {tagOptions.map((option, index) => (
-                  <option key={index} value={option.value} >
+                  <option key={index} value={option.value}>
                     {option.label}
                   </option>
                 ))}
               </select>
+              {errors.tags && (
+                <p className="text-yellow-300">{errors.tags.message}</p>
+              )}
+            </div>
+            <Link
+              href={"/bountytandc"}
+              className=" hover:text-blue-500"
+              target="_blank"
+            >
+              Terms and Conditions
+            </Link>
+            <div className=" py-2">
+              <label
+                htmlFor="termsAccepted"
+                className="flex items-center gap-1 font-normal"
+              >
+                <input
+                  type="checkbox"
+                  id="termsAccepted"
+                  name="termsAccepted"
+                  // checked={formData.termsAccepted}
+                  //onChange={handleChange}
+                  //  required
+                  {...register("termsAccepted", {
+                    required: "You must accept the terms and conditions",
+                  })}
+                  className="h-4 w-4"
+                />
+                <label onClick={handleTermsClick}>Accept</label>
+                {errors.termsAccepted && (
+                  <p className="text-yellow-300">{errors.termsAccepted.message}</p>
+                )}
+              </label>
             </div>
 
             <div className="pt-6 space-x-2 flex items-center justify-end">
-              <Button
-                variant="outline"
-                onClick={() => setIsModalOpen(false)}
-              >
+              <Button variant="outline" onClick={() => setIsModalOpen(false)}>
                 Cancel
               </Button>
               <Button type="submit">{isEditMode ? "Update" : "Create"}</Button>
@@ -581,7 +733,6 @@ const Page = () => {
           </form>
         </div>
       </SpaceModal>
-
 
       {/* ---------------------Search Bar and Filters ----------------*/}
 
@@ -594,9 +745,7 @@ const Page = () => {
           <div>
             <form className="flex gap-3 md:justify-end">
               <div className="py-2 col-span-12 lg:col-span-10">
-                <Select
-                  onValueChange={(value) => setSelectedCategory(value)}
-                >
+                <Select onValueChange={(value) => setSelectedCategory(value)}>
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Sort By Categories" />
                   </SelectTrigger>
@@ -624,65 +773,84 @@ const Page = () => {
                 </Select>
               </div>
 
-              {
-                user
-                  ? (<div className="py-2 col-span-12 lg:col-span-10">
-                    <Select onValueChange={handleValueChange}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="All Bounties" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All Bounties</SelectItem>
-                        <SelectItem value="myBounty">My Bounties</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>)
-                  : ""
-              }
-
+              {user ? (
+                <div className="py-2 col-span-12 lg:col-span-10">
+                  <Select onValueChange={handleValueChange}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="All Bounties" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Bounties</SelectItem>
+                      <SelectItem value="myBounty">My Bounties</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              ) : (
+                ""
+              )}
             </form>
           </div>
         </div>
 
         <div className="grid gap-5 mt-5">
           {loading ? (
-            <p className="text-white text-center">Loading...</p>
+            <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
+              <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
+            </div>
           ) : filteredBounties.length === 0 ? (
             <p className="text-white text-center">No bounties present</p>
           ) : (
             filteredBounties.slice(0, bountiesToShow).map((bounty, index) => (
-            <>
-              <BountyCard
-                key={index}
-                bounty={bounty}
-                index={index}
-                user={user}
-                bountyStatus={bountyStatus}
-                // onDelete={handleDelete}
-                onEdit={handleEdit}
-              />
-            </>
+              <>
+                <BountyCard
+                  key={index}
+                  bounty={bounty}
+                  index={index}
+                  user={user}
+                  bountyStatus={bountyStatus}
+                  // onDelete={handleDelete}
+                />
+              </>
             ))
           )}
         </div>
 
         <div className="pt-12 text-lg flex justify-center">
-          {
-            filteredBounties.length > bountiesToShow && (
-              <button
-                className="hover:text-indigo-500 flex justify-center items-center gap-1 w-fit"
-                onClick={handleShowMore}
-              >
-                <p>Show More</p>
-                <ChevronDown />
-              </button>
-            )
-          }
+          {filteredBounties.length > bountiesToShow && (
+            <button
+              className="hover:text-indigo-500 flex justify-center items-center gap-1 w-fit"
+              onClick={handleShowMore}
+            >
+              <p>Show More</p>
+              <ChevronDown />
+            </button>
+          )}
         </div>
       </div>
-    </div>
+      <div className="relative md:self-center h-full z-10 flex flex-col justify-center items-center bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all ">
+        <div className="absolute inset-0 flex justify-center items-center rounded">
+          <Image
+            height={400}
+            width={1100}
+            src="/img/community3.jpg"
+            alt=""
+            className="object-cover w-full h-full rounded"
+          />
+        </div>
+        <div className="mx-3 my-7 md:m-7 flex flex-col py-6 md:px-8 text-center gap-1.5 justify-center px-4 w-10/12 h-[80%] items-center rounded bg-[#FFFFFF1F] backdrop-blur-sm z-10">
+          <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center ">
+            Welcome to our Generative AI Bounty Program, where clients with
+            challenging AI problems meet skilled engineers ready to provide
+            innovative solutions. Submit your AI problem statements and tap into
+            our talented community for groundbreaking results. For engineers,
+            this is your chance to tackle real-world AI issues, showcase your
+            expertise, and earn rewards. Join us to transform challenges into
+            opportunities and drive the future of generative AI.
+          </p>
+        </div>
+      </div>
+    </Container>
   );
 };
 
 export default Page;
-

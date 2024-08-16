@@ -39,7 +39,7 @@ const ImageSlider = ({ urls, price, label, onArrowClick }: ImageSliderProps) => 
   }, [swiper, urls]);
 
   const activeStyles =
-    'active:scale-[0.97] grid opacity-100 hover:scale-105 absolute top-1/2 -translate-y-1/2 aspect-square h-8 w-8 z-50 place-items-center rounded-full border-2 bg-white border-zinc-300';
+    'active:scale-[0.97] grid opacity-100 hover:scale-105 absolute top-1/2 -translate-y-1/2 aspect-square h-8 w-8 z-50 place-items-center rounded-full border-2 bg-white/[0.4] border-zinc-300/[0.4] ';
   const inactiveStyles = 'hidden text-gray-400';
 
   return (
@@ -50,7 +50,7 @@ const ImageSlider = ({ urls, price, label, onArrowClick }: ImageSliderProps) => 
       <p className='absolute bottom-0 w-auto px-2 z-20 text-md bg-primary text-primary-foreground'>
         {price && formatPrice(price)}
       </p>
-      <div className='absolute z-10 inset-0 opacity-0 group-hover:opacity-100 transition'>
+      <div className='absolute z-10 inset-0 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition'>
         <button
           onClick={(e) => {
             e.preventDefault();
@@ -62,7 +62,7 @@ const ImageSlider = ({ urls, price, label, onArrowClick }: ImageSliderProps) => 
             'hover:bg-primary-300 text-primary-800 opacity-100': !slideConfig.isEnd,
           })}
           aria-label='next image'>
-          <ChevronRight className='h-4 w-4 text-zinc-700' />
+          <ChevronRight className='h-4 w-4 text-indigo-700' />
         </button>
         <button
           onClick={(e) => {
@@ -75,7 +75,7 @@ const ImageSlider = ({ urls, price, label, onArrowClick }: ImageSliderProps) => 
             'hover:bg-primary-300 text-primary-800 opacity-100': !slideConfig.isBeginning,
           })}
           aria-label='previous image'>
-          <ChevronLeft className='h-4 w-4 text-zinc-700' />
+          <ChevronLeft className='h-4 w-4 text-indigo-700' />
         </button>
       </div>
 

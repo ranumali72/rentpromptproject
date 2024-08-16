@@ -1,40 +1,43 @@
 "use client";
 
-import { TQueryValidator } from "@/lib/validators/query-validator";
-import { Product } from "@/server/payload-types";
+import { QueryValidator, TQueryValidator } from "@/lib/validators/query-validator";
+import { Product , User} from "@/server/payload-types";
 import Link from "next/link";
 import ProductListing from "./ProductListing";
 import { useEffect, useState } from "react";
 import axios from "axios";
+
+import { z } from 'zod';
 
 interface ProductReelProps {
   title: string
   subtitle?: string
   href?: string
   filters?: { [key: string]: string[] };
-  query: TQueryValidator
+  query: TQueryValidator;
+  user: User
 }
 
 const FALLBACK_LIMIT = 4;
 
 const ProductReel = (props: ProductReelProps) => {
-  const { title, subtitle, href, query } = props;
-  const [user, setUser] = useState();
+  const { title, subtitle, href, query , user} = props;
+  // const [user, setUser] = useState();
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
 
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
-    fetch(`/api/users/me`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (!data) {
-          throw new Error("Invalid User Data");
-        } else {
-          // console.log(data)
-          setUser(data?.user);
-        }
-      });
+    // fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
+    //   .then((res) => res.json())
+    //   .then((data) => {
+    //     if (!data) {
+    //       throw new Error("Invalid User Data");
+    //     } else {
+    //       // console.log(data)
+    //       setUser(data?.user);
+    //     }
+    //   });
     setIsLoading(true);
     const fetchProducts = async () => {
       const result = await axios.post(
@@ -57,11 +60,11 @@ const ProductReel = (props: ProductReelProps) => {
   }
 
   return (
-    <section className="py-8">
-      <div className="md:flex md:items-center md:justify-between mb-4">
+    <section className="md:py-8">
+      <div className="flex mb-4 justify-between items-center">
         <div className="max-w-2xl lg:max-w-4xl lg:px-0">
           {title ? (
-            <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
+            <h1 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h1>
           ) : null}
           {subtitle ? (
             <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
@@ -70,11 +73,11 @@ const ProductReel = (props: ProductReelProps) => {
 
         {href ? (
           <Link
-            href={href}
-            className="hidden text-sm font-medium text-primary-muted  md:block bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded-full z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
+            href="/explore"
+            className="bg-white/20  hover:bg-white/40 text-white font-semibold py-1 px-2 md:px-3 rounded-full flex items-center gap-1 min-w-fit text-sm md:text-md"
           >
-            View All {}
-            <span aria-hidden="true">&rarr;</span>
+            View All
+            <span className="mb-[2px]">&rarr;</span>
           </Link>
         ) : null}
       </div>
@@ -98,3 +101,4 @@ const ProductReel = (props: ProductReelProps) => {
 };
 
 export default ProductReel;
+

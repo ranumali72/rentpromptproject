@@ -6,16 +6,6 @@
  * and re-run `payload generate:types` to regenerate this file.
  */
 
-import { RelationshipField } from "payload/types";
-
-export type CartItems =
-  | {
-      product?: (string | null) | Product;
-      quantity?: number | null;
-      id?: string | null;
-    }[]
-  | null;
-
 export interface Config {
   collections: {
     users: User;
@@ -28,63 +18,85 @@ export interface Config {
     blogs: Blog;
     rapps: Rapp;
     purchases: Purchase;
+    rappsPurchase: RappsPurchase;
     prices: Price;
     paymentdetails: Paymentdetail;
-    catergories: Category;
     contactInfo: ContactInfo;
+    courses: Course;
+    wallet: Wallet;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
   globals: {};
 }
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
 export interface User {
   id: string;
   user_name?: string | null;
+  coinBalance: number;
+  role: 'admin' | 'user';
   products?: (string | Product)[] | null;
   product_files?: (string | ProductFile)[] | null;
   purchases?: (string | Purchase)[] | null;
+  rappsPurchases?: (string | RappsPurchase)[] | null;
   bounties?: (string | Bounty)[] | null;
-  coinBalance: number;
-  createBy?: string | null;
-  updatedBy?: string | null;
-  skipSync?: boolean | null;
-  cart?: {
-    items?: CartItems;
-  };
+  rapps?: (string | Rapp)[] | null;
   profileImage?: string | Media | null;
   coverImage?: string | Media | null;
-  role?: ('admin' | 'user') | null;
-  generalInformation?: {
+  genInfo: {
     education?: string | null;
     skills?: string | null;
     gender?: ('male' | 'female' | 'other') | null;
-    age?: string | null;
+    age: number;
+    birthdate?: string | null;
     profession?: string | null;
+    workExperience?: string | null;
+    interests?: string | null;
   };
-  followers?: (string | User)[] | null;
-  following?: (string | User)[] | null;
   socialMediaLinks?: {
-    website?: string | null;
+    facebook?: string | null;
     instagram?: string | null;
     twitter?: string | null;
     github?: string | null;
     discord?: string | null;
   };
+  likes?:
+    | {
+        user: string | User;
+        id?: string | null;
+      }[]
+    | null;
+  following?:
+    | {
+        user: string | User;
+        id?: string | null;
+      }[]
+    | null;
+  followers?:
+    | {
+        user: string | User;
+        id?: string | null;
+      }[]
+    | null;
   productListing?: number | null;
   updatedAt: string;
   createdAt: string;
-  likes:[]
   email: string;
   resetPasswordToken?: string | null;
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
-  _verified?: boolean | null;
-  _verificationToken?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   password: string | null;
 }
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products".
+ */
 export interface Product {
   id: string;
   user?: (string | null) | User;
@@ -102,11 +114,19 @@ export interface Product {
     id?: string | null;
   }[];
   affiliated_with?: string | null;
-  likes?: (string | User)[] | null;
+  likes?:
+    | {
+        user: string | User;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
-  generalInformation:string;
 }
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product_files".
+ */
 export interface ProductFile {
   id: string;
   user?: (string | null) | User;
@@ -118,23 +138,13 @@ export interface ProductFile {
   filesize?: number | null;
   width?: number | null;
   height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
-
-export interface Category {
-  id: string;
-  title: string;
-  media?: string | Media;
-  parent?: string | Category;
-  breadcrumbs?: {
-    doc?: string | Category;
-    url?: string;
-    label?: string;
-    id?: string;
-  }[];
-  updatedAt: string;
-  createdAt: string;
-}
-
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
 export interface Media {
   id: string;
   user?: (string | null) | User;
@@ -146,6 +156,8 @@ export interface Media {
   filesize?: number | null;
   width?: number | null;
   height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
   sizes?: {
     thumbnail?: {
       url?: string | null;
@@ -173,15 +185,24 @@ export interface Media {
     };
   };
 }
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "purchases".
+ */
 export interface Purchase {
   id: string;
-  purchaseType: 'bounty' | 'assets';
+  purchaseType: 'bounty' | 'assets' | 'course';
   product?: (string | null) | Product;
   bounty?: (string | null) | Bounty;
+  course?: (string | null) | Course;
   user: string | User;
   updatedAt: string;
   createdAt: string;
 }
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bounties".
+ */
 export interface Bounty {
   id: string;
   title: string;
@@ -191,22 +212,6 @@ export interface Bounty {
   estimatedPrice: number;
   bountyType: 'web' | 'mobile' | 'blockchain' | 'ai' | 'ml';
   product_files?: (string | null) | ProductFile;
-  images?:
-    | {
-        image: string | Media;
-        id?: string | null;
-      }[]
-    | null;
-  user: string | User;
-  applicants?:
-    | {
-        userId?: string | null;
-        //id?: string | null;
-        phone?: number | null;
-        linked?: string | null;
-      }[]
-
-    | null;
   tags?:
     | (
         | 'ui/ux'
@@ -222,62 +227,119 @@ export interface Bounty {
         | 'finetuning'
       )[]
     | null;
-  createBy?: string | null;
-  updatedBy?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-export interface Order {
-  id: string;
-  totalCoins: number;
-  totalBasePrice: number;
-  total: number;
-  tax?: number | null;
-  products?: (string | Product)[] | null;
-  paymentMethod?: ('RAZORPAY' | 'PHONEPE') | null;
-  paymentId?: (string | null) | Paymentdetail;
-  stripePaymentIntentID?: string | null;
-  razorPayOrderId?: string | null;
-  status?: ('init' | 'pending' | 'completed' | 'rejected') | null;
-  _isPaid: boolean;
   user: string | User;
-  createBy?: string | null;
-  updatedBy?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-export interface Paymentdetail {
-  id: string;
-  paymentMethod: string;
-  providerTxId?: string | null;
-  totalAmountPaid: number;
-  tax?: number | null;
-  status: 'init' | 'paid' | 'pending' | 'rejected';
-  payload?:
+  applicants?:
     | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
+        userId: string | User;
+        linkedin: string;
+        phone: number;
+        approach: string;
+        id?: string | null;
+      }[]
     | null;
-  createBy?: string | null;
+  createdBy?: string | null;
   updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rappsPurchase".
+ */
+export interface RappsPurchase {
+  id: string;
+  rapps?: (string | null) | Rapp;
+  user: string | User;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface Wallet {
+  id: string;
+  commisionFrom: 'rapps' |'bounty' | 'assets' | 'course';
+  totalComputeCostReceived?:number | null;
+  totalCommisionReceived: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rapps".
+ */
+export interface Rapp {
+  id: string;
+  modelType: 'text' | 'image';
+  model: string | Model;
+  computationcost?: number | null;
+  commission?: number | null;
+  systemprompt?: string | null;
+  prompt: string;
+  negativeprompt?: string | null;
+  status: 'pending' | 'approved' | 'denied';
+  imageinput: boolean;
+  likes?:
+    | {
+        user: string | User;
+        id?: string | null;
+      }[]
+    | null;
+  textreplicatesettings?: {
+    temperature?: number | null;
+    mintokens?: number | null;
+    maxtokens?: number | null;
+    seed?: string | null;
+    stopsequences?:
+      | {
+          sequence: string;
+          id?: string | null;
+        }[]
+      | null;
+    top_k?: number | null;
+    top_p?: number | null;
+    length_penalty?: number | null;
+    presense_penalty?: number | null;
+  };
+  imagereplicatesettings?: {
+    quality?: number | null;
+    seed?: string | null;
+    cfg?: number | null;
+    steps?: number | null;
+    prompt_strength?: number | null;
+    aspect_ratio?: ('1_1' | '16_9' | '21_9' | '2_3' | '3_2' | '4_5' | '5_4' | '9_16' | '9_21') | null;
+    output_format?: ('webp' | 'jpg' | 'png') | null;
+  };
+  name: string;
+  description: string;
+  price: number;
+  totalCost?: number | null;
+  private: boolean;
+  images?:
+    | {
+        image: string | Media;
+        id?: string | null;
+      }[]
+    | null;
+  creator: string | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "models".
+ */
 export interface Model {
   id: string;
   name: string;
   description: string;
   type: 'text' | 'image';
+  cost: number;
+  commision: number;
   provider?: {
-    text?: ('groq' | 'replicate') | null;
+    text?: ('groq' | 'replicate' | 'openai') | null;
     image?: 'replicate' | null;
   };
   settings?: {
     groqtextsettings?: ('maxtokens' | 'temperature' | 'stopsequences' | 'streaming')[] | null;
+    openaitextsettings?: ('maxtokens' | 'temperature' | 'stopsequences' | 'streaming')[] | null;
     replicatetextsettings?:
       | (
           | 'maxtokens'
@@ -314,6 +376,12 @@ export interface Model {
       prodname: string;
       prodapikey: string;
     };
+    textopenai?: {
+      testname: string;
+      testapikey: string;
+      prodname: string;
+      prodapikey: string;
+    };
     imagereplicate?: {
       testname: string;
       testapikey: string;
@@ -324,14 +392,64 @@ export interface Model {
   updatedAt: string;
   createdAt: string;
 }
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: string;
+  totalCoins: number;
+  totalBasePrice: number;
+  total: number;
+  tax?: number | null;
+  paymentMethod?: ('RAZORPAY' | 'PHONEPE') | null;
+  paymentId?: (string | null) | Paymentdetail;
+  razorPayOrderId?: string | null;
+  status?: ('init' | 'pending' | 'completed' | 'rejected') | null;
+  _isPaid: boolean;
+  user: string | User;
+  createdBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "paymentdetails".
+ */
+export interface Paymentdetail {
+  id: string;
+  paymentMethod: string;
+  providerTxId?: string | null;
+  totalAmountPaid: number;
+  tax?: number | null;
+  status: 'init' | 'paid' | 'pending' | 'rejected';
+  payload?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  createdBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blogs".
+ */
 export interface Blog {
   id: string;
   title: string;
-  publishDate:string;
   content: string;
-  dateOnly?: string | null;
+  richText?:
+    | {
+        [k: string]: unknown;
+      }[]
+    | null;
   status?: ('pending' | 'approved' | 'denied') | null;
-  product_files?: (string | null) | ProductFile;
   time: string;
   images?:
     | {
@@ -339,68 +457,23 @@ export interface Blog {
         id?: string | null;
       }[]
     | null;
-  user: string | User;
+  url?: string | null;
   tags: ('research' | 'casestudy' | 'learning' | 'development')[];
-  createBy?: string | null;
+  user: string | User;
+  createdBy?: string | null;
   updatedBy?: string | null;
-  richText?:
-    | {
-        [k: string]: unknown;
-      }[]
-    | null;
   updatedAt: string;
   createdAt: string;
 }
-export interface Rapp {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  images?:
-    | {
-        image: string | Media;
-        id?: string | null;
-      }[]
-    | null;
-  modelType: 'text' | 'image';
-  model?: (string | null) | Model;
-  systemprompt?: string | null;
-  prompt: string;
-  negativeprompt?: string | null;
-  textreplicatesettings?: {
-    temperature?: number | null;
-    mintokens?: number | null;
-    maxtokens?: number | null;
-    seed?: string | null;
-    stopsequences?:
-      | {
-          sequence: string;
-          id?: string | null;
-        }[]
-      | null;
-    top_k?: number | null;
-    top_p?: number | null;
-    length_penalty?: number | null;
-    presense_penalty?: number | null;
-  };
-  imagereplicatesettings?: {
-    quality?: number | null;
-    seed?: string | null;
-    cfg?: number | null;
-    steps?: number | null;
-    prompt_strength?: number | null;
-    aspect_ratio?: ('1_1' | '16_9' | '21_9' | '2_3' | '3_2' | '4_5' | '5_4' | '9_16' | '9_21') | null;
-    output_format?: ('webp' | 'jpg' | 'png') | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "prices".
+ */
 export interface Price {
   id: string;
   packageName: string;
   numberOfCoins: number;
-  priceInDollars?: number | null;
+  priceInDollars?: string | null;
   isTopUp: boolean;
   rate: number;
   tax: number;
@@ -410,6 +483,44 @@ export interface Price {
   updatedAt: string;
   createdAt: string;
 }
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contactInfo".
+ */
+export interface ContactInfo {
+  id: string;
+  userName: string;
+  email: string;
+  phoneNumber: number;
+  organizationName: string;
+  query: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "courses".
+ */
+export interface Course {
+  id: string;
+  title: string;
+  description: string;
+  cost: number;
+  level?: ('beginner' | 'intermediate' | 'advance') | null;
+  status?: ('pending' | 'approved' | 'denied') | null;
+  attachment?: (string | Media)[] | null;
+  time?: ('2days' | '4days' | '1week' | '2week' | '1month') | null;
+  pdf: string | ProductFile;
+  user: string | User;
+  createdBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-preferences".
+ */
 export interface PayloadPreference {
   id: string;
   user: {
@@ -429,18 +540,10 @@ export interface PayloadPreference {
   updatedAt: string;
   createdAt: string;
 }
-export interface Course {
-  id: string;
-  title:string;
-  description:string;
-  cost:number;
-  level?: ('beginer' | 'intermediate' | 'advance') | null;
-  attachment?: (string | null) ;
-  pdf: (string | null);
-  time:string;
-  updatedAt: string;
-  createdAt: string;
-}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-migrations".
+ */
 export interface PayloadMigration {
   id: string;
   name?: string | null;
@@ -449,14 +552,6 @@ export interface PayloadMigration {
   createdAt: string;
 }
 
-export interface ContactInfo{
-  id: string;
-  userName: string;
-  email: string;
-  phoneNumber: number;
-  organizationName: string;
-  query: string;
-}
 
 // declare module 'payload' {
 //   export interface GeneratedTypes extends Config {}

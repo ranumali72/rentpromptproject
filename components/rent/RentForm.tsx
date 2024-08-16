@@ -1,110 +1,118 @@
-// "use client";
-
-// import { extractVariablesInBrackets } from "@/app/utils/extractVariables";
-// import { Label } from "@/components/ui/label";
-// import { Input } from "@/components/ui/input";
-// import { Button } from "@/components/ui/button";
-// import axios from "axios";
-// import { useState } from "react";
-
-// interface RentFormProps {
-//   rapp: any;
-// }
-
-// const RentForm = ({ rapp }: RentFormProps) => {
-//   const [output, setOutput] = useState<string | undefined>();
-
-//   const prompt = extractVariablesInBrackets(rapp.prompt).map((variable, i) => (
-//     <div key={i} className="mb-4">
-//       <Label className="block text-md font-medium ml-1">{variable}:</Label>
-//       <Input
-//         type="text"
-//         name={variable}
-//         className="w-full p-2 bg-indigo-600 rounded-lg"
-//         placeholder="Enter keyword"
-//       />
-//     </div>
-//   ));
-
-//   return (
-//     <div>
-//       <form
-//         className="flex flex-col"
-//         onSubmit={async (e: any) => {
-//           e.preventDefault();
-//           const formData = new FormData(e.target);
-//           const formObject = Object.fromEntries(formData.entries());
-//           try {
-//             const res = await axios.post(
-//               `http://localhost:3000/api/run/${rapp.id}`,
-//               formObject
-//             );
-//             setOutput(res.data);
-//           } catch (e: any) {
-//             console.log(e);
-//           }
-//         }}
-//       >
-//         <p className="mb-2 text-lg">Choose a theme related to vision</p>
-//         {prompt}
-//         <button
-//           type="submit"
-//           className="bg-gradient-to-br from-indigo-600 to-indigo-700 text-white p-3 rounded mt-4 flex items-center justify-center focus:ring-offset-2 text-center dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
-//         >
-//           Submit
-//         </button>
-//       </form>
-//       {output && (
-//         <div className="bg-indigo-800 mt-4 h-fit border-2 border-indigo-600 text-white px-6 py-4 rounded-lg shadow-lg">
-//           <h2 className="text-lg mb-2">Output Section:</h2>{" "}
-//           {rapp.modelType === "text" ? (
-//             <div className="bg-indigo-500 px-4 py-3 rounded-lg">{output}</div>
-//           ) : null}
-//           {rapp.modelType === "image" ? (
-//             <div className="bg-indigo-500 px-4 py-3 rounded-lg">
-//               <img src={output} alt="" />
-//             </div>
-//           ) : null}
-//         </div>
-//       )}
-//     </div>
-//   );
-// };
-// export default RentForm;
-
-
 "use client";
 
-import { extractVariablesInBrackets } from "@/app/utils/extractVariables";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import { toast } from "sonner";
+import ReactMarkdown from "react-markdown";
+import rehypeSanitize from "rehype-sanitize";
+import remarkGfm from "remark-gfm";
+import { Copy, Download } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import axios from "axios";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { extractVariablesInBrackets } from "@/app/utils/extractVariables";
+import coinImage from "../../public/img/coin-png.png";
+
+
+import RunRapp from "./RunRapp";
+import { Icons } from "../Icons";
+import { User } from "@/server/payload-types";
 
 interface RentFormProps {
   rapp: any;
+  user: User
 }
 
-const RentForm = ({ rapp }: RentFormProps) => {
+const RentForm = ({ rapp, user }: RentFormProps) => {
   const [output, setOutput] = useState<string | undefined>();
   const [loading, setLoading] = useState<boolean>(true);
-  const [user, setUser] = useState<string>("");
+  const [spinLoading, setSpinLoading] = useState<boolean>(false);
+  // const [user, setUser] = useState<string>("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
-  //----------------- Fetching Logged in User -----------------
-  useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (!data) {
-          setLoading(false);
-        } else {
-          console.log(data);
-          setUser(data?.user?.id);
+
+  const handleOnSubmitImage = (e: any) => {
+    e.preventDefault();
+
+    if (!user) {
+      toast.error("Please login to use this space");
+      return;
+    }
+
+    if (user?.coinBalance <= rapp.totalCost) {
+      toast.error("Insufficient coin balance to Run this rapps");
+      return;
+    }
+
+    setSpinLoading(true);
+
+    const formData = new FormData(e.target);
+    const formObject: Record<string, any> = Object.fromEntries(
+      formData.entries()
+    );
+
+    axios
+      .post(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+        {
+          file: imageFile,
+        },
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
         }
+      )
+      .then((mediaResponse) => {
+        const imageUrl: string = mediaResponse.data.doc.url;
+
+        if (!imageUrl) {
+          throw new Error("Unable to upload image.Please retry");
+        }
+
+        return axios.post(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
+          {
+            obj: formObject,
+            url: imageUrl,
+          }
+        );
+      })
+      .then(async(runResponse) => {
+        try {
+          const response = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                RappsId: rapp.id,
+              }),
+            }
+          );
+
+    
+          const result = await response.json();
+
+          if (response.ok) {
+            toast.success("Rapp Run Successful!");
+          } else {
+            throw new Error(result.message);
+          }
+    
+        } catch (error) {
+          toast.error(`An error occurred while run the rapps`);
+        }
+        setOutput(runResponse.data);
+        setSpinLoading(false);
+      })
+      .catch((error) => {
+        console.error("Error during request:", error);
+        toast.error("An error occurred. Please try again.");
+        setSpinLoading(false);
       });
-  }, []);
+  };
 
   const handleOnSubmit = async (e: any) => {
     e.preventDefault();
@@ -112,56 +120,249 @@ const RentForm = ({ rapp }: RentFormProps) => {
       toast.error("Please login to use this space");
       return;
     }
+
+    if (user?.coinBalance <= rapp.totalCost) {
+      toast.error("Insufficient coin balance to Run this rapps");
+      return;
+    }
+    
+    setSpinLoading(true);
     const formData = new FormData(e.target);
-    const formObject = Object.fromEntries(formData.entries());
+    const formObject: Record<string, any> = Object.fromEntries(
+      formData.entries()
+    );
     try {
       const res = await axios.post(
-        `http://localhost:3000/api/run/${rapp.id}`,
-        formObject
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
+        {
+          obj: formObject,
+        }
       );
+      
+      if(res.data){
+        try {
+          const response = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                RappsId: rapp.id,
+              }),
+            }
+          );
+
+    
+          const result = await response.json();
+
+          if (response.ok) {
+            toast.success("Rapp Run Successful!");
+          } else {
+            throw new Error(result.message);
+          }
+    
+        } catch (error) {
+          toast.error(`An error occurred while run the rapps`);
+        }
+      }
       setOutput(res.data);
-    } catch (error: any) {
+      setSpinLoading(false);
+    } catch (error) {
       console.log(error);
+      setSpinLoading(false);
     }
+
+  };
+
+  const handleCopy = () => {
+    setSpinLoading(true);
+    if (output) {
+      navigator.clipboard.writeText(output).then(
+        () => {
+          toast.success("Output copied to clipboard");
+          setSpinLoading(false);
+        },
+        (err) => {
+          toast.error("Failed to copy output");
+          console.error("Could not copy text: ", err);
+          setSpinLoading(false);
+        }
+      );
+    }
+  };
+
+  const handleDownload = async () => {
+    setSpinLoading(true);
+    if (output) {
+      try {
+        const response = await axios.get(output, {
+          responseType: "blob",
+        });
+        const blob = new Blob([response.data], { type: "image/png" });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "output.png";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+        setSpinLoading(false);
+      } catch (error) {
+        console.error("Download failed: ", error);
+        setSpinLoading(false);
+      }
+    }
+  };
+
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setImageFile(e.target.files?.[0] || null);
   };
 
   const prompt = extractVariablesInBrackets(rapp.prompt).map((variable, i) => (
     <div key={i} className="mb-4">
-      <Label className="block text-md font-medium ml-1">{variable}:</Label>
+      <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>
       <Input
         type="text"
         name={variable}
-        className="w-full p-2 bg-indigo-600 rounded-lg"
+        className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
         placeholder="Enter keyword"
+        required={true}
       />
     </div>
-  ));
+  )); // if (loading)
+
+
+  // if (loading)
+  //   return (
+  //     <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
+  //       <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
+  //     </div>
+  //   );
 
   return (
     <div>
-      <form className="flex flex-col" onSubmit={handleOnSubmit}>
-        <p className="mb-2 text-lg">Choose a theme related to vision</p>
-        {prompt}
-        <button
-          type="submit"
-          className="bg-gradient-to-br from-indigo-600 to-indigo-700 text-white p-3 rounded mt-4 flex items-center justify-center focus:ring-offset-2 text-center dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
-        >
-          Submit
-        </button>
+      <div className="flex justify-between items-center mb-2 px-4">
+        <h2 className="text-xl font-bold">Try this Rapp</h2>
+      </div>
+      <form
+        className="flex flex-col"
+        onSubmit={rapp.imageinput ? handleOnSubmitImage : handleOnSubmit}
+      >
+        <div className="bg-indigo-600 px-4">{prompt}</div>
+
+        {rapp.imageinput ? (
+          <div className="mb-4 px-4">
+            <Label className="block text-lg font-medium ml-1 mb-1">
+              {"Image"}:
+            </Label>
+
+            <Input
+              type="file"
+              name={"image"}
+              accept="image/*"
+              onChange={handleImageFileChange}
+              className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+              placeholder="Add image"
+            />
+          </div>
+        ) : null}
+
+        <div className="bg-indigo-800 px-4 py-4 min-h-80 h-fit rounded">
+          <div className="">
+            {output ? (
+              <div>
+                {rapp.modelType === "text" ? (
+                  <div className="text-sm rounded-lg h-fit relative">
+                    <div className="bg-indigo-600 z-10 w-full absolute">
+                      <h2 className="text-lg mt-1 absolute">Output Section:</h2>
+                      <div
+                        className="absolute mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                        onClick={handleCopy}
+                      >
+                        {spinLoading ? (
+                          <div className="loader"></div>
+                        ) : (
+                          <Copy className="" />
+                        )}
+                      </div>
+                    </div>
+                    <div className="pt-12">
+                      <div className="overflow-y-scroll max-h-80 custom-scrollbar">
+                        <ReactMarkdown
+                          rehypePlugins={[rehypeSanitize]}
+                          remarkPlugins={[remarkGfm]}
+                        >
+                          {output}
+                        </ReactMarkdown>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+                {rapp.modelType === "image" ? (
+                  <div className="rounded-lg relative h-fit">
+                    <div
+                      className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                      onClick={handleDownload}
+                    >
+                      {spinLoading ? (
+                        <div className="loader"></div>
+                      ) : (
+                        <Download className="" />
+                      )}
+                    </div>
+                    <img src={output} alt="" className="rounded-lg" />
+                  </div>
+                ) : null}
+              </div>
+            )
+            : (
+              <p className="text-2xl font-bold text-center mt-28 animate-pulse">
+                      The Rapp Price {" "}
+                      {rapp.totalCost}
+                      <img
+                        src={coinImage.src}
+                        alt="Coin"
+                        style={{
+                          width: "25px",
+                          height: "27px",
+                          display: "inline",
+                          margin: "0px 4px 4px 2px",
+                        }}
+                      />
+                      will be deducted from your account for
+                      this Run.
+                    </p>
+            )
+          }
+          </div>
+        </div>
+        <div className="w-full text-center">
+          <button
+            type="submit"
+            className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded w-fit mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+          >
+            {spinLoading ? <div className="loader"></div> : <div>Run</div>}
+          </button>
+          {/* <RunRapp rentproduct={rapp}/> */}
+        </div>
       </form>
-      {output && (
-        <div className="bg-indigo-800 mt-4 h-fit border-2 border-indigo-600 text-white px-6 py-4 rounded-lg shadow-lg">
-          <h2 className="text-lg mb-2">Output Section:</h2>
+
+      {/* {output && (
+        <div className="">
+          <h2 className="text-lg mt-4 mb-2">Output Section:</h2>
           {rapp.modelType === "text" ? (
-            <div className="bg-indigo-500 px-4 py-3 rounded-lg">{output}</div>
+            <div className="bg-indigo-500 px-4 py-3 text-sm rounded-lg">{output}</div>
           ) : null}
           {rapp.modelType === "image" ? (
-            <div className="bg-indigo-500 px-4 py-3 rounded-lg">
-              <img src={output} alt="" />
+            <div className="bg-indigo-500 rounded-lg">
+              <img src={output} alt="" className="rounded-lg"/>
             </div>
           ) : null}
         </div>
-      )}
+      )} */}
     </div>
   );
 };

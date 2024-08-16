@@ -81,7 +81,7 @@ const CommunityEvents = () => {
           <div className="text-white text-3xl md:text-4xl font-medium">
             Events
           </div>
-          <Link href={"/events"}>
+          <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank">
             <button className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-2 px-4 rounded-full">
               VIEW MORE →
             </button>

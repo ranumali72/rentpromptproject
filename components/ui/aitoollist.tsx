@@ -85,22 +85,22 @@ export const AiTools = ({
       <ul
         ref={scrollerRef}
         className={cn(
-          " flex min-w-full shrink-0 gap-4 py-2 w-max flex-nowrap",
+          " flex min-w-full shrink-0 gap-4 py-0 md:py-3 w-max flex-nowrap items-center",
           start && "animate-scroll ",
           pauseOnHover && "hover:[animation-play-state:paused]"
         )}
       >
         {items.map((item, idx) => (
           <li
-            className={`relative transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-90 duration-300 rounded-md flex-shrink-0 ${
+            className={`relative transition ease-in-out  rounded-xl delay-150 py-4 md:py-0 hover:border-slate-400 hover:-translate-y-1 hover:scale-90 duration-300 flex-shrink-0 ${
               infobox
                 ? "px-2 py-1"
-                : "px-5 py-3 bg-[#FFFFFF0F] h-[120px] min-w-[300px] md:min-w-[250px] border border-transparent shadow"
+                : "px-5 md:py-3 bg-[#FFFFFF0F] h-fit md:h-[120px] min-w-[180px] md:min-w-[220px] border border-transparent shadow"
             }`}
             //    style={{ boxShadow: 'inset 0 3px 13px -3px #04a038' }}
             key={item.name}
           >
-            <blockquote className="h-full flex justify-center">
+            <blockquote className="h-1/2 md:h-full flex justify-center">
               <div
                 aria-hidden="true"
                 className="user-select-none -z-1 pointer-events-none absolute -left-0.5 -top-0.5 h-[calc(100%_+_4px)] w-[calc(100%_+_4px)]"

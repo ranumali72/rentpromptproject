@@ -35,7 +35,7 @@ const SocialMediaIcon = ({ user }: MenuItemProps) => {
 
   const onSubmit: SubmitHandler<FormData> = async (formData) => {
     try {
-      const req = await fetch(`http://localhost:3000/api/users/${user?.id}`, {
+      const req = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`, {
         method: "PATCH",
         credentials: "include",
         headers: {
@@ -89,7 +89,7 @@ const SocialMediaIcon = ({ user }: MenuItemProps) => {
             </div>
           </div>
           {/* Cards */}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div className="flex justify-between rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
               <div className="flex flex-col items-start justify-center w-full">
                 <div className="flex w-full items-center">

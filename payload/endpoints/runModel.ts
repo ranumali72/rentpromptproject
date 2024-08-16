@@ -3,12 +3,14 @@ import { fillTemplate } from "../utilities/constructTemplate";
 import groqChatClient from "../utilities/groqChatClient";
 import replicateChatClient from "../utilities/replicateChatClient";
 import replicateImageClient from "../utilities/replicateImageClient";
+import openAIModelCall from "../utilities/openaiModel";
 
 export const handler: PayloadHandler = async (req, res, next) => {
-  const obj = req.body;
-
+  const { obj, url }: { obj: any; url: string | null } = req.body;
+  // console.log("obj ", obj);
+  // console.log("url ", url);
   const payload = req.payload;
-  const rapp:any = await payload.findByID({
+  const rapp: any = await payload.findByID({
     collection: "rapps",
     id: req.params.id,
   });
@@ -21,9 +23,9 @@ export const handler: PayloadHandler = async (req, res, next) => {
   //     },
   //   },
   // });
-  console.log(rapp);
+  // console.log(rapp);
 
-  const filledString = fillTemplate(rapp?.prompt, obj);
+  const filledString = fillTemplate(rapp.prompt ?? "", obj);
 
   let modelOutput;
   if (rapp.modelType === "text") {
@@ -64,6 +66,15 @@ export const handler: PayloadHandler = async (req, res, next) => {
           top_p: rapp.textreplicatesettings?.top_p,
         },
       });
+    } else if (rapp.model.provider.text === "openai") {
+      modelOutput = await openAIModelCall({
+        apiKey: rapp.model.keys.textopenai?.testapikey ?? "",
+        image: url,
+        maxTokens: 1024,
+        model: rapp.model.keys.textopenai?.testname ?? "",
+        prompt: filledString,
+      });
+      // console.log("here bruh");
     }
   } else if (rapp.modelType === "image") {
     if (rapp.model.provider.image === "replicate") {
@@ -76,17 +87,18 @@ export const handler: PayloadHandler = async (req, res, next) => {
           apiKey: rapp.model.keys.imagereplicate?.testapikey ?? "",
           model: rapp.model.keys.imagereplicate?.testname ?? "",
 
-          aspect_ratio: rapp.imagereplicatesettings?.aspect_ratio,
+          aspect_ratio: rapp.imagereplicatesettings?.aspect_ratio ?? "1:1",
           cfg: rapp.imagereplicatesettings?.cfg,
           output_format: rapp.imagereplicatesettings?.output_format,
           output_quality: rapp.imagereplicatesettings?.output_quality,
           prompt_strength: rapp.imagereplicatesettings?.prompt_strength,
           seed: rapp.imagereplicatesettings?.seed,
           steps: rapp.imagereplicatesettings?.steps,
+          image: url,
         },
       });
     }
   }
-  console.log("modelOutput", modelOutput);
+  // console.log("modelOutput", modelOutput);
   res.send(modelOutput);
 };

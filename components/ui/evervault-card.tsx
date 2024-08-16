@@ -51,12 +51,11 @@ export const EvervaultCard = ({
           <div className="md:pl-1 lg:pl-0">
             <div className="relative h-56 w-56 md:h-48 md:w-48 lg:h-56 lg:w-56 rounded-full flex items-center justify-center text-white font-bold text-4xl">
               <div className="absolute w-full h-full bg-white/[0.8] dark:bg-black/[0.8] blur-sm rounded-full" />
-              <Link
-                href={"/bounties"}
+              <div
                 className="dark:text-white text-muted z-20 text-center cursor-pointer"
               >
                 {text}
-              </Link>
+              </div>
             </div>
           </div>
 

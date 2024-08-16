@@ -17,14 +17,17 @@ export const followDetails: PayloadHandler = async (
         .json({ success: false, message: "You have to loggedIn first" });
     }
 
-    const loggedInUser: any = await payload.findByID({
+    const loggedInUser = await payload.findByID({
       collection: "users",
       id: loggedInUserId,
       depth: 2,
     });
 
-    const followingList = (loggedInUser?.following as { user: { id: string } }[])?.map((followedUser:any) => (followedUser?.user as User)?.id) ?? [];
-    const isFollowing = (followingList?.includes(userId));
+    const followingList =
+      (loggedInUser?.following as { user: { id: string } }[])?.map(
+        (followedUser: any) => (followedUser?.user as User)?.id
+      ) ?? [];
+    const isFollowing = followingList?.includes(userId);
 
     if (isFollowing) {
       const updatedFollowing = followingList?.filter(
@@ -41,19 +44,24 @@ export const followDetails: PayloadHandler = async (
         depth: 2,
       });
 
-      const userPortfolio: any = await payload.findByID({
+      const userPortfolio = await payload.findByID({
         collection: "users",
         id: userId,
         depth: 2,
       });
 
-      const followerList = (userPortfolio?.followers as { user: { id: string } }[])?.map((followedUser) => (followedUser?.user as User)?.id) ?? [];
-      const updatedFollower = followerList?.filter((follow:any) => follow !== loggedInUserId);
+      const followerList =
+        (userPortfolio?.followers as { user: { id: string } }[])?.map(
+          (followedUser) => (followedUser?.user as User)?.id
+        ) ?? [];
+      const updatedFollower = followerList?.filter(
+        (follow: any) => follow !== loggedInUserId
+      );
       const updatedFollowerArray = updatedFollower?.map((id) => {
         return { user: id };
       });
 
-      const updatedFollowerUser: any = await payload.update({
+      const updatedFollowerUser = await payload.update({
         collection: "users",
         id: userId,
         data: { followers: updatedFollowerArray },
@@ -79,19 +87,22 @@ export const followDetails: PayloadHandler = async (
         depth: 2,
       });
 
-      const userPortfolio: any = await payload.findByID({
+      const userPortfolio = await payload.findByID({
         collection: "users",
         id: userId,
         depth: 2,
       });
 
-      const followerList = (userPortfolio?.followers as { user: { id: string } }[])?.map((followedUser) => (followedUser?.user as User)?.id) ?? [];
+      const followerList =
+        (userPortfolio?.followers as { user: { id: string } }[])?.map(
+          (followedUser) => (followedUser?.user as User)?.id
+        ) ?? [];
       const updatedFollower = [...followerList, loggedInUserId];
       const updatedFollowerArray = updatedFollower?.map((id) => {
         return { user: id };
       });
 
-      const updatedFollowerUser: any = await payload.update({
+      const updatedFollowerUser = await payload.update({
         collection: "users",
         id: userId,
         data: { followers: updatedFollowerArray },
@@ -107,12 +118,10 @@ export const followDetails: PayloadHandler = async (
     }
   } catch (error) {
     console.error("[InvalidAction]", error);
-    return res
-      .status(500)
-      .json({
-        success: false,
-        error: true,
-        msg: `Error following user`,
-      });
+    return res.status(500).json({
+      success: false,
+      error: true,
+      msg: `Error following user`,
+    });
   }
 };

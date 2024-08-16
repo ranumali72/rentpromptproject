@@ -7,17 +7,17 @@ import { Users, PenLine, HeartHandshake } from "lucide-react";
 const cardsData = [
   {
     icon: <Users size={45} />,
-    number: "2 Lakh+",
+    number: "1500+",
     description: "Active members",
   },
   {
     icon: <PenLine size={45} />,
-    number: "463535",
+    number: "1000+",
     description: "Posts",
   },
   {
     icon: <HeartHandshake size={45} />,
-    number: "25",
+    number: "5",
     description: "Partners",
   },
 ];
@@ -33,7 +33,7 @@ const CommunityDiscussion = () => {
           </div>
           
             <button className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-2 px-4 rounded-full">
-            <Link href={"https://discord.com/invite/NeTSFBuGrJ"} target="_blank">Start a discussion →</Link>
+            <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank">Start a discussion →</Link>
             </button>
          
         </div>

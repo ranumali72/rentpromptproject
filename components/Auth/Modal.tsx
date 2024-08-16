@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { useState } from 'react';
 
 interface ModalProps {
@@ -24,9 +25,9 @@ const Modal = ({ isOpen, onClose, onAccept }: ModalProps) => {
         <h2 className="text-xl font-semibold mb-4">Terms and Conditions</h2>
         <p className="mb-4">
           Please read and accept our{' '}
-          <a href="/terms-and-conditions" target="_blank" className="text-muted-foreground underline">
+          <Link href="/terms-and-conditions" target="_blank" className="text-muted-foreground underline">
             Terms and Conditions
-          </a>{' '}
+          </Link>{' '}
           to continue.
         </p>
         <label className="flex items-center mb-4">

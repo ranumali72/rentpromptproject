@@ -7,7 +7,7 @@ import { AiTools } from "./aitoollist";
 export function CustomTools() {
   return (
     <div className="h-[10rem] rounded-md flex flex-col antialiased dark:bg-black dark:bg-grid-white/[0.05] items-center justify-center relative overflow-hidden">
-      <AiTools items={testimonials} direction="right" speed="slow" infobox={false}/>
+      <AiTools items={testimonials} direction="left" speed="slow" infobox={false}/>
     </div>
   );
 }
@@ -39,6 +39,6 @@ const testimonials = [
   },
   {
     name: "ClaudeAi",
-    img: "/img/aitoolimg/claude-logo.png",
+    img: "https://claude.ai/images/claude_app_icon.png",
   },
 ];

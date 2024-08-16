@@ -7,24 +7,39 @@ import type { Access } from "payload/types";
 import { admins } from "../../access/admins";
 import { User } from '../../../server/payload-types'
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
+import readAccess from "./access/readAccess";
+import { BeforeChangeHook } from "payload/dist/collections/config/types";
+import { addAuditLogs } from "./hooks/auditlog";
+import { purchaseCourse } from "../../endpoints/purchaseCourse";
 
-export const anyone: Access = () => true;
 
 const Courses: CollectionConfig = {
   slug: "courses",
-  // admin: {
-  //   useAsTitle: "title",
-  //   group:"Community",
-  //   defaultColumns: ["title", "status"],
-  // },
- auth:false,  //either make custom endpoints or use payload fetch method 
+  admin: {
+    useAsTitle: "title",
+    group:"Community",
+    defaultColumns: ["title", "status", "level"],
+  },
 
   access: {
-    read: () => true,
-    create: admins, 
-    update: admins, 
+    read: readAccess,
+    create: adminsOrLoggedIn, 
+    update: adminsOrLoggedIn, 
     delete: admins, 
   },
+
+  endpoints: [
+    {
+      path: '/purchaseCourse',
+      method: 'post',
+      handler: purchaseCourse,
+    },
+  ],
+
+  hooks: {
+    beforeChange: [addAuditLogs],
+  },
+ 
   fields: [
     {
       name: "title",
@@ -40,7 +55,7 @@ const Courses: CollectionConfig = {
     },
     {
         name: "cost",
-        label: "Cost for the course",
+        label: "Course Price",
         type: "number", 
         required: true,
     },
@@ -49,11 +64,6 @@ const Courses: CollectionConfig = {
       label: "Level of your course",
       type: "select",
       defaultValue: "beginner",
-    access: {
-      create: admins,
-      read: () => true,
-      update: admins,
-    },
       options: [
         {
           label: "Beginner",
@@ -70,73 +80,103 @@ const Courses: CollectionConfig = {
       ],
     },
     {
+      name: "status",
+      label: "Course Status",
+      type: "select",
+      defaultValue: "pending",
+    access: {
+      create: admins,
+      read: () => true,
+      update: admins,
+    },
+      options: [
+        {
+          label: "Pending verification",
+          value: "pending",
+        },
+        {
+          label: "Approved",
+          value: "approved",
+        },
+        {
+          label: "Denied",
+          value: "denied",
+        },
+      ],
+    },
+    {
        name: "attachment",
-       label: "Upload attachments",
+       label: "Upload Course Thumbnail ",
        type: "relationship",
        required: false,
-       relationTo: "product_files",
+       relationTo: "media",
        hasMany: true,
+       admin: {
+        description: "Select Image which you want to display"
+      }
     },
     {
       name: "time",
       label: "Mention time required to complete your course",
-      type: "text",
-      required: false,
+      type: "select",
+      defaultValue: "1 week",
+      options: [
+        {
+          label: "2 days",
+          value: "2days",
+        },
+        {
+          label: "4 days",
+          value: "4days",
+        },
+        {
+          label: "1 week",
+          value: "1week",
+        },
+        {
+          label: "2 week",
+          value: "2week",
+        },
+        {
+          label: "1 month",
+          value: "1month",
+        },
+      ]
     },
-    // {
-    //   name: "images",
-    //   type: "array",
-    //   label: "Related images",
-    //   minRows: 1,
-    //   maxRows: 4,
-    //   required: false,
-    //   labels: {
-    //     singular: "Image",
-    //     plural: "Images",
-    //   },
-    //   fields: [
-    //     {
-    //       name: "image",
-    //       type: "upload",
-    //       relationTo: "media",
-    //       required: true,
-    //     },
-    //   ],
-    // },
-    // {
-    //   name: "user",
-    //   type: "relationship",
-    //   relationTo: "users",
-    //   required: true
-    // },
-    // {
-    //   name: "tags",
-    //   label: "Tags",
-    //   type: "select",
-    //   hasMany: true,
-    //   options: BLOG_TAGS.map(({ label, value }) => ({ label, value })),
-    //   required: true,
-    // },
- //   slugField(),
- {
-    name: 'pdf',
-    label: 'Upload Course File (pdf format)',
-    type: 'upload', // Use the 'upload' field type to handle file uploads
-    relationTo: 'media', // You need a media collection to handle file uploads
-    required: true,
-    admin: {
-      description: 'Upload a PDF file',
+    
+  {
+      name: 'pdf',
+      label: 'Upload Related Doc',
+      type: 'upload', // Use the 'upload' field type to handle file uploads
+      relationTo: 'product_files', // You need a media collection to handle file uploads
+      required: true,
+      admin: {
+        description: 'Upload Course file',
+      },
+
     },
-    // validate: (upload) => {
-    //   if (upload && upload.mimeType !== 'application/pdf') {
-    //     throw new Error('Please upload a valid PDF file');
-    //   }
-    // },
-  },
     {
-      name: "createBy",
+      name: "user",
+      type: "relationship",
+      relationTo: "users",
+      required: true,
+      defaultValue: ({ user }) => {
+        if (user) return user.id;
+        return "";
+      },
+      hasMany: false,
+      admin: {
+        allowCreate: false,
+        readOnly: true,
+      },
+    },
+    {
+      name: "createdBy",
       label: "Created By",
       type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === 'admin',
+      },
       admin: {
         position: "sidebar",
         readOnly: true,
@@ -146,6 +186,9 @@ const Courses: CollectionConfig = {
       name: "updatedBy",
       label: "Updated By",
       type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === 'admin',
+      },
       admin: {
         position: "sidebar",
         readOnly: true,
@@ -155,8 +198,5 @@ const Courses: CollectionConfig = {
   timestamps: true,
 };
 
-function checkRole(arg0: string[], user: any): boolean | Promise<boolean> {
-  throw new Error("Function not implemented.");
-}
 
 export default Courses;

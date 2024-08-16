@@ -1,67 +1,25 @@
 "use client";
 import React, { useState, useEffect } from 'react';
+import {Icons} from "@/components/Icons"
 
 const Loader = () => {
+  const [loading, setLoading] = useState(true);
 
-const [loading, setLoading] = useState(true);
   useEffect(() => {
     setTimeout(() => {
       setLoading(false);
-    },2000);
+    }, 2000);
   }, []);
 
   return (
-
     <div className="items-center justify-center">
-    {loading && (
-<div className="fixed flex inset-0  items-center justify-center bg-indigo-200 bg-opacity-20 z-50">
-<div className="loader"></div>
-            <h1 className="text-xl font-bold text-white">
-              Please wait while Loading...
-            </h1>
-            </div>
-       
+      {loading && (
+        <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
+          <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse"/>
+        </div>
       )}
     </div>
-
   );
 };
 
 export default Loader;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

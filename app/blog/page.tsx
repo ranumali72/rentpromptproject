@@ -1,20 +1,18 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Blog, Media } from "@/server/payload-types";
 import BlogSidebar from "@/components/BlogSidebar";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import { motion } from "framer-motion";
-import { HeroHighlight, Highlight } from "@/components/ui/hero-highlight";
+import { Highlight } from "@/components/ui/hero-highlight";
 import { Badge } from "@/components/ui/badge";
 import axios from "axios";
-import { Blogs } from "@/payload/collections/Blogs";
 import SearchBar from "@/components/ui/searchbar";
-import { Button } from "@/components/ui/button";
-import payload from "payload";
-import RichText from "@/components/RichText";
+import {Icons} from "@/components/Icons"
+import Container from "@/components/ui/container";
+
 
 const bgColors = [
   "bg-custom-bg4",
@@ -58,19 +56,39 @@ const App = () => {
   useEffect(() => {
     if (selectedTags === "All Blogs" || selectedTags === "") {
       setFilteredBlogs(blogs);
-    } else {
+    } 
+    else {
       setFilteredBlogs(
         blogs.filter((blog) => blog.tags.includes(selectedTags))
       );
     }
   }, [selectedTags, blogs]);
 
+  // useEffect(() => {
+  //   if (searchQuery) {
+  //     setFilteredBlogs(
+  //       filteredBlogs.filter((blog) =>
+  //         blog.title.toLowerCase().includes(searchQuery)
+  //       )
+  //     );
+  //   }
+  // }, [searchQuery, filteredBlogs]);
+  useEffect(() => {
+    const filtered = blogs.filter(blog => 
+      blog.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      blog.content.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+    setFilteredBlogs(filtered);
+  }, [searchQuery, blogs]);
+
   const handleFilter = (Tags: Tags) => {
     setSelectedTags(Tags);
   };
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
+    <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
+  </div>;
   }
 
   if (error) {
@@ -90,11 +108,12 @@ const App = () => {
   const handleSearch = (query: string) => {
     setSearchQuery(query.toLowerCase());
   };
-
+  
   return (
     <>
       {/*--------------------------------------------Hero section------------------------------------------*/}
-      <AuroraBackground>
+      
+        <AuroraBackground>
         <motion.div
           initial={{ opacity: 0.0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -118,7 +137,8 @@ const App = () => {
             duration: 0.5,
             ease: [0.4, 0.0, 0.2, 1],
           }}
-          className="text-2xl px-4 md:text-4xl lg:text-5xl font-bold text-white dark:text-white max-w-4xl leading-relaxed lg:leading-snug text-center "
+          className="text-2xl px-4 md:text-4xl lg:text-5xl font-bold text-white dark:text-white max-w-4xl 
+          leading-relaxed lg:leading-snug text-center md:mt-8"
         >
           <div>The #1 source for Updates</div>{" "}
           <Highlight className="text-indigo-800 dark:text-white">
@@ -126,75 +146,94 @@ const App = () => {
           </Highlight>
         </motion.h1>
       </AuroraBackground>
-
+      
+      <Container>
       <div className="container flex lg:space-x-12 sm:space-x-2">
-        <div className="hidden lg:block">
+        <div className="hidden lg:block mt-3">
           <BlogSidebar onFilterChange={handleFilter} />
         </div>
-        <div className="flex flex-col">
-          <div>
-            <SearchBar mainheader={false} onSearch={handleSearch} />
-            <hr className="border-2 border-cyan-500 my-4" />
-          </div>
+        {/* <div className="flex flex-col"> */}
+          <div className="w-full">
+            <div className="w-full lg:w-[50%]">
+              <SearchBar mainheader={false} onSearch={handleSearch} />
+            </div>
+            
+            <hr className=" my-4" />
+          {/* </div> */}
+
+          {filteredBlogs.length > 0 ? (
           <div className="grid grid-cols-1 gap-8 lg:mx-0 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 ">
             {filteredBlogs.map((blog, index) => (
               <CardContainer key={blog.id} className="inter-var">
+                <Link href={`/blog/slug?id=${blog.id}`}>
                 <CardBody>
-                  <Link href={`/blog/slug?id=${blog.id}`}>
                     <article
                       className={`flex flex-col justify-between border border-white hover:border-violet-500 rounded-2xl md:max-w-xl sm:w-sm ${
                         bgColors[index % bgColors.length]
                       }`}
                     >
                       <CardItem>
-                        <div className="flex flex-wrap px-6 pt-4 justify-between md:space-x-2 sm:justify-between">
+                        <div className="flex flex-wrap px-6 py-4 justify-between md:space-x-2 sm:justify-between">
                           <h1 className="text-sm text-indigo-800 font-bold">
-                            {" "}
-                            {new Date(
-                              blog.publishDate
-                            ).toLocaleDateString()}{" "}
+                            {new Date(blog.createdAt).toLocaleDateString('en-US', {
+                             year: 'numeric',
+                             month: 'long',
+                             day: 'numeric',
+                            })}
                           </h1>
-                          <Badge className="bg-indigo-300 rounded-lg">
+                          <Badge className=" bg-indigo-300 rounded-lg">
                             {blog.tags}{" "}
                           </Badge>
                         </div>
                       </CardItem>
                       <CardItem>
-                        <div
-                          className="justify-center aspect-h-10 overflow-hidden xl:aspect-h-10 relative rounded-lg w-full h-44
-                        p-4 px-6 sm:justify-center"
-                        >
+                        <div className="relative w-full h-44 rounded-lg aspect-h-10 overflow-hidden flex flex-col justify-center
+                          sm:justify-between px-6 xl:aspect-h-10">
                           {blog.images &&
                             blog.images.length > 0 &&
                             renderImage(blog.images[0].image)}
                         </div>
                       </CardItem>
                       <CardItem>
-                        <div className="px-6 mt-4">
-                          <Button className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline hover:text-black">
-                            {blog.title}
-                          </Button>
+                        <div className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline mt-4 px-6">
+                          {/* <Button className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline 
+                          hover:text-black"> */}
+                            {/* {blog.title} */}
+                           {`${blog.title.substring(
+                            0,
+                            30
+                          )}...`}
+                        </div>
+                      </CardItem>
+                      <CardItem>
+                        <div className="font-semibold px-6 text-indigo-400 py-2">
+                          {/* </Button> */}
                           <h2 className="font-normal text-sm text-indigo-600">{`${blog.content.substring(
                             0,
-                            240
+                            155
                           )}...`}</h2>
                         </div>
                       </CardItem>
                       <CardItem>
                         <div className="py-4 text-right px-6">
                           <p className="text-indigo-900 text-sm font-bold">
-                            Reading time: {blog.time}{" "}
+                            Reading time: {blog.time}{" "} mins
                           </p>
                         </div>
                       </CardItem>
                     </article>
-                  </Link>
                 </CardBody>
+                </Link>
               </CardContainer>
+              
             ))}
           </div>
+          ) : (
+            <div className="text-center py-24">Blog not found</div>
+          )}
         </div>
       </div>
+      </Container>
     </>
   );
 };

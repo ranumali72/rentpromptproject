@@ -19,7 +19,10 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+       "@/*": ["./*"], 
+      // "@/*" : [
+      //   "./src/*"
+      // ]
     }
   },
   "include": [
@@ -29,10 +32,11 @@
     ".next/types/**/*.ts",
     "node_modules/webhooks.ts",
     ""
-  ],
+, "payload/ForceThemeProvider.jsx"  ],
   "exclude": ["node_modules"],
   "ts-node": {
     "transpileOnly": true,
-    "swc": true
+    "swc": true,
+    "require": ["tsconfig-paths/register"]
   }
 }
