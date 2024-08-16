@@ -258,7 +258,8 @@ p {
 }
 
 .heroT {
-    // font-size: 1.2em;
+    // font-size: 1em;
+    font-size: 1em;
     position: absolute; 
     left: -11%;
     right: 0; 
@@ -272,7 +273,8 @@ p {
 }
 @media (max-width: 600px) {
     .heroT {
-        left: -5%;
+        font-size: 0.5em;
+        // left: -5%;
     }
 }
 

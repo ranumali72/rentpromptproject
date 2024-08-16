@@ -35,13 +35,14 @@ const HeroComponent: React.FC = () => {
                   <div></div>
                   <div></div>
               </div>
-          </div><div className="heroSubP">
+          </div>
+          <div className="heroSubP">
               <p>Introducing</p>
           </div>
           <div className="hero">
               <div className="heroT">
-                  <h2>rentprompts.ai</h2>
-                  {/* <h2>RentPrompts.AI</h2> */}
+                  {/* <h2>rentprompts.ai</h2> */}
+                   <h2>RentPrompts.AI</h2>
               </div>
           </div><p className="heroP">The world's best platform, <br />
               For building Fast AI Application</p><div className="mountains">

@@ -20,8 +20,8 @@ const ServiceBanner = () => {
   // ]
   return (
     <>
-        <div className="flex md:mt-20 bg-white justify-center md:rounded-xl rounded-b-xl h-60 md:h-96">
-        <div className="flex relative items-center text-center lg:text-left md:px-12 lg:w-1/2">
+      <div className="flex md:mt-20 bg-white justify-center md:rounded-xl rounded-b-xl h-60 md:h-96">
+        <div className="flex relative items-center text-center lg:text-left md:px-12">
           <div >
             <h2 className="text-3xl sm:text-3xl font-semibold text-gray-800 md:text-4xl flex items-center">
               <span>
