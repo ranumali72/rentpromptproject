@@ -11,6 +11,7 @@ import readAccess from "./access/readAccess";
 import { BeforeChangeHook } from "payload/dist/collections/config/types";
 import { addAuditLogs } from "./hooks/auditlog";
 import { purchaseCourse } from "../../endpoints/purchaseCourse";
+import beforeDeleteHook from "./hooks/beforeDelete";
 
 
 const Courses: CollectionConfig = {
@@ -25,7 +26,7 @@ const Courses: CollectionConfig = {
     read: readAccess,
     create: adminsOrLoggedIn, 
     update: adminsOrLoggedIn, 
-    delete: admins, 
+    delete: adminsOrLoggedIn, 
   },
 
   endpoints: [
@@ -38,6 +39,7 @@ const Courses: CollectionConfig = {
 
   hooks: {
     beforeChange: [addAuditLogs],
+    beforeDelete: [beforeDeleteHook],
   },
  
   fields: [

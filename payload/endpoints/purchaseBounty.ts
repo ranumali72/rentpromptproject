@@ -3,6 +3,7 @@ import { getPayloadClient } from "../../server/get-payload";
 import { Bounty, Purchase } from "@/server/payload-types";
 import CustomError from "../access/customError";
 
+
 export const purchaseBounty: any = async ({
   req,
   doc,
@@ -37,9 +38,8 @@ export const purchaseBounty: any = async ({
 
       // Check if user has enough balance
       if (user.coinBalance < bounty.estimatedPrice) {
-        return res
-          .status(400)
-          .json({ message: "Insufficient balance, Please recharge" });
+        alert("Insufficient balance Please recharge")
+        throw new CustomError("Insufficient balance Please recharge", 403);
       }
 
       const updatedCoinBalance = user.coinBalance - bounty.estimatedPrice;
