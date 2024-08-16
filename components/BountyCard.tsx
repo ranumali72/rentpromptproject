@@ -113,7 +113,7 @@ const BountyCard: React.FC<BountyCardProps> = ({ bounty, index, user, bountyStat
           <div className="flex flex-col gap-3">
           <Link href={`/bounties/slug?id=${bounty.id}`}> 
       
-          <p className='absolute top-0 left-0 w-auto px-2 z-20 text-sm font-bold bg-white text-indigo-700 rounded-lg'>
+          <p className='absolute top-[-1px] left-0 w-auto px-2 z-20 text-sm font-bold bg-white text-indigo-700 rounded-xl flex justify-center items-center'>
             {bounty.status}
           </p> 
             <div className="flex justify-between items-center">

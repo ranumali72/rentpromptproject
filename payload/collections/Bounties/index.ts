@@ -8,6 +8,7 @@ import afterDeleteHook from "./hooks/afterDelete";
 import readAccess from "./hooks/readAccess";
 import { purchaseBounty } from "../../endpoints/purchaseBounty";
 import { addAuditLogs } from "./hooks/auditlog";
+import beforeChange from "./hooks/beforeChange";
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
@@ -23,7 +24,7 @@ export const Bounties: CollectionConfig = {
     delete: adminsOrLoggedIn,
   },
   hooks: {
-    beforeChange: [addAuditLogs],
+    beforeChange: [beforeChange, addAuditLogs],
     afterChange: [purchaseBounty],
     beforeDelete: [beforeDeleteHook],
     afterDelete: [afterDeleteHook],
