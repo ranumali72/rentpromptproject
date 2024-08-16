@@ -59,18 +59,18 @@ const page = async () => {
 
   // if (!users || users.length === 0) return notFound();
 
-  const filteredUsers = users.filter(
-    (user) => user.products && user.products.length > 0
-  );
+  // const filteredUsers = users.filter(
+  //   (user) => user.products && user.products.length > 0
+  // );
 
-  // Sort users by the number of products in descending order
-  const sortedUsers = filteredUsers
-    .sort((a, b) => {
-      const aProducts = a.products ? a.products.length : 0;
-      const bProducts = b.products ? b.products.length : 0;
-      return bProducts - aProducts;
-    })
-    .slice(0, 6);
+  // // Sort users by the number of products in descending order
+  // const sortedUsers = filteredUsers
+  //   .sort((a, b) => {
+  //     const aProducts = a.products ? a.products.length : 0;
+  //     const bProducts = b.products ? b.products.length : 0;
+  //     return bProducts - aProducts;
+  //   })
+  //   .slice(0, 6);
 
   return (
     <Container>
@@ -85,7 +85,7 @@ const page = async () => {
       <CommunityFeatures />
 
       {/* ----------------------  CommunityMembers --------------------*/}
-      {!users ? <></> : <CommunityMembers sortedUsers={sortedUsers} />}
+{/*       {!users ? <></> : <CommunityMembers sortedUsers={sortedUsers} />} */}
 
       {/* ---------------------- Connect with people --------------------*/}
       <ConnectWithPeople />
