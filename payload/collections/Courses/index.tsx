@@ -12,6 +12,7 @@ import { BeforeChangeHook } from "payload/dist/collections/config/types";
 import { addAuditLogs } from "./hooks/auditlog";
 import { purchaseCourse } from "../../endpoints/purchaseCourse";
 import beforeDeleteHook from "./hooks/beforeDelete";
+import { Course_Types } from "../../../constants";
 
 
 const Courses: CollectionConfig = {
@@ -145,7 +146,14 @@ const Courses: CollectionConfig = {
         },
       ]
     },
-    
+    {
+      name: "type",
+      label: "Type",
+      type: "select",
+      hasMany: true,
+      options: Course_Types.map(({ label, value }) => ({ label, value })),
+      required: true,
+    },
   {
       name: 'pdf',
       label: 'Upload Related Doc',

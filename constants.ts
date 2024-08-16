@@ -421,6 +421,35 @@ export const rentCardData = [
   },
 ];
 
+export const Course_Types = [
+  {
+    label: "AI Assistants / Agents",
+    value: "AI Assistants / Agents" as const,
+  },
+  {
+    label: "Advance Prompt Eng",
+    value: "Advance Prompt Eng" as const,
+  },
+  {
+    label: "Agent Graph",
+    value: "Agent Graph" as const,
+  },
+  {
+    label: "RAG",
+    value: "RAG" as const,
+  },
+  {
+    label: "Basics of DL",
+    value: "Basics of DL" as const,
+  },
+  {
+    label: "Basics of Prompt Eng",
+    value: "Basics of Prompt Eng" as const,
+  },
+
+
+];
+
 export const BLOG_TAGS = [
   {
     label: "Research",

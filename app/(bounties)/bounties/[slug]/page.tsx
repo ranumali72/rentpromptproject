@@ -123,7 +123,7 @@ const Page = async (args) => {
           {/* <Link href={`/users/${bounty?.user?.id}`}>
           <p className="text-lg md:text-lg text-gray-300 font-bold"> {userName}</p>
           </Link> */}
-             <p className="text-lg md:text-lg text-gray-300 font-bold"> {userName}</p>
+          <p className="text-lg md:text-lg text-gray-300 font-bold"> {userName}</p>
           </div>
           <ul>
             <li className="text-gray-300 text-sm md:text-lg md:font-bold md:list-disc">

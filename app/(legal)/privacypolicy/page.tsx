@@ -121,7 +121,7 @@ const page = () => {
           <ul className="list-disc pl-10 mb-4">
             <li>CREX RentPrompts Pvt. Ltd.</li>
             <li>RentPrompts</li>
-            <li>contact email</li>
+            <li>support@rentprompts.com</li>
           </ul>
           <p className="pl-4 mb-6">
             This Privacy Policy was last updated on 01/08/2024.
@@ -299,7 +299,7 @@ const page = () => {
           <ul className="list-disc pl-14 mb-4">
             <li>CREX RentPrompts Pvt. Ltd.</li>
             <li>RentPrompts</li>
-            <li>contact email</li>
+            <li>support@rentprompts.com</li>
           </ul>
           <p className="pl-4 mb-4">
             This Cyber Security Policy was last updated on 01/08/2024.
@@ -659,7 +659,7 @@ const page = () => {
           <ul className="list-disc pl-14 mb-4">
             <li>CREX RentPrompts Pvt. Ltd.</li>
             <li>RentPrompts</li>
-            <li>contact email</li>
+            <li>support@rentprompts.com</li>
           </ul>
           <p className="pl-4 mb-6">
             This AI World Asset Policy was last updated on 01/08/2024.
