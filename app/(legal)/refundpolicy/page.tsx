@@ -66,7 +66,7 @@ const page = () => {
           </h2>
 
           <ul className="list-disc pl-14 mb-4">
-            <li>Coins will be refunded to user's RentPrompts account within 5-7 working days.</li>
+            <li>Coins will be refunded to user&apos;s RentPrompts account within 5-7 working days.</li>
             <li>
               Once coins are refunded, the transaction is considered final and
               cannot be reversed.
