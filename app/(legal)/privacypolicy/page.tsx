@@ -120,11 +120,12 @@ const page = () => {
           </p>
           <ul className="list-disc pl-10 mb-4">
             <li>CREX RentPrompts Pvt. Ltd.</li>
-            <li>RentPrompts</li>
-            <li>support@rentprompts.com</li>
+            <li>Email : support@rentprompts.com</li>
+            <li>Contact No : +9191231233767</li>
+            <li>Address : VF-29, Treasure Town, IDA State, Indore, MP, India - 452012</li>
           </ul>
           <p className="pl-4 mb-6">
-            This Privacy Policy was last updated on 01/08/2024.
+            This Privacy Policy was last updated on 16/08/2024.
           </p>
           <h2 className="text-3xl font-semibold mb-2">Cyber Security Policy</h2>
           <h2 className="text-2xl font-semibold mb-2 pl-4">1. Purpose:</h2>
@@ -297,12 +298,13 @@ const page = () => {
             Policy, please contact:
           </p>
           <ul className="list-disc pl-14 mb-4">
-            <li>CREX RentPrompts Pvt. Ltd.</li>
-            <li>RentPrompts</li>
-            <li>support@rentprompts.com</li>
+          <li>CREX RentPrompts Pvt. Ltd.</li>
+            <li>Email : support@rentprompts.com</li>
+            <li>Contact No : +9191231233767</li>
+            <li>Address : VF-29, Treasure Town, IDA State, Indore, MP, India - 452012</li>
           </ul>
           <p className="pl-4 mb-4">
-            This Cyber Security Policy was last updated on 01/08/2024.
+            This Cyber Security Policy was last updated on 16/08/2024.
           </p>
           <p className="pl-4 mb-6">
             In addition to the Privacy Policy and Cyber Security Policy, several
@@ -657,12 +659,13 @@ const page = () => {
             Policy, please contact:
           </p>
           <ul className="list-disc pl-14 mb-4">
-            <li>CREX RentPrompts Pvt. Ltd.</li>
-            <li>RentPrompts</li>
-            <li>support@rentprompts.com</li>
+          <li>CREX RentPrompts Pvt. Ltd.</li>
+            <li>Email : support@rentprompts.com</li>
+            <li>Contact No : +9191231233767</li>
+            <li>Address : VF-29, Treasure Town, IDA State, Indore, MP, India - 452012</li>
           </ul>
           <p className="pl-4 mb-6">
-            This AI World Asset Policy was last updated on 01/08/2024.
+            This AI World Asset Policy was last updated on 16/08/2024.
           </p>
           <h2 className="text-3xl font-semibold mb-2"> Disclaimer </h2>
           <p className="pl-4 mb-4">

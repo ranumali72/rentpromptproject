@@ -354,6 +354,22 @@ const page = () => {
               platform.
             </li>
           </ul>
+
+          <h2 className="text-2xl font-semibold mb-2">
+            {" "}
+            Contact Information{" "}
+          </h2>
+          <p className="pl-8 mb-4">
+            For questions or concerns regarding Bounty
+            Policy, please contact:
+          </p>
+          <ul className="list-disc pl-14 mb-4">
+          <li>CREX RentPrompts Pvt. Ltd.</li>
+            <li>Email : support@rentprompts.com</li>
+            <li>Contact No : +9191231233767</li>
+            <li>Address : VF-29, Treasure Town, IDA State, Indore, MP, India - 452012</li>
+          </ul>
+
           <p className="pl-4 mb-4">
             By adhering to these guidelines, RentPrompts aims to foster an
             engaging and collaborative community while promoting the growth and
