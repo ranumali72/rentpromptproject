@@ -14,10 +14,13 @@ import Link from "next/link";
 import { useAuth } from "@/app/hooks/use-auth";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { SpaceModal } from "@/components/SpaceModal";
 
 const UserAccountNav = ({ user }: { user: any }) => {
   const router = useRouter();
   const [currentPath, setCurrentPath] = useState<string | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const profileImage = user?.profileImage?.url ??  `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`
   const { signOut } = useAuth();
 
@@ -67,6 +70,42 @@ const UserAccountNav = ({ user }: { user: any }) => {
             Dashboard
           </Link>
         </DropdownMenuItem>
+
+        {/* <DropdownMenuItem asChild> */}
+          <p className=" flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent data-[state=open]:bg-accent hover:bg-[#3730a3]" onClick={() => setIsModalOpen(true)}>
+            Payout
+          </p>
+          
+        {/* </DropdownMenuItem> */}
+
+        {isModalOpen && (
+        <SpaceModal
+          title=""
+          description=""
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false);
+            setErrorMessage(null); // Reset error message on close
+          }}
+        >
+          <div className="space-y-3 py-2 pb-2">
+            <p className="text-xl font-normal">
+            Join discord and Provide the necessary details, such as bank account information. After entering your details, request a payout. The amount will be processed and transferred to your bank account.
+            </p>
+            {errorMessage && <p className="text-red-500">{errorMessage}</p>}
+            <div className="pt-6 space-x-2 flex items-center justify-end">
+              <Button variant="outline" onClick={() => setIsModalOpen(false)}>
+                Close
+              </Button>
+              <Link href="/">
+                <Button variant="outline" >
+                  Join Discord
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </SpaceModal>
+      )}
 
         <DropdownMenuItem asChild>
           <Link className="hover:bg-black/5" href="/purchases">
