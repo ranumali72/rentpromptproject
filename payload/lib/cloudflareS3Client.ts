@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 const { S3Client } = require("@aws-sdk/client-s3");
 
 export const getS3Client = () => {
-    console.log("Testing env vars ::", dotenv.config())
+    // console.log("Testing env vars ::", dotenv.config())
     console.log("bucket access key :: ", process.env.CLOUDFLARE_ACCESS_KEY)
     const s3Client = new S3Client({
         region: "auto",
