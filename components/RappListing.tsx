@@ -241,8 +241,8 @@ const RappListing = ({ product, index, user }: RappListingProps) => {
                   <p className="text-lg font-bold">{product.creator}</p>
                 </div>
                 <DrawerTitle className="mb-3">
-                  <Link href={`/users/${product?.user?.id}`}>
-                    @ {product?.user?.user_name}
+                  <Link href={`/users/${product?.userId}`}>
+                    @ {product?.user}
                   </Link>
                 </DrawerTitle>
 

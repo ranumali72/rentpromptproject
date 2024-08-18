@@ -5,6 +5,7 @@ import { slateEditor } from "@payloadcms/richtext-slate";
 import { admins } from "../../access/admins";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import isAdminOrHasAccess from "./access/isAdminOrHasAccess";
+import beforeDeleteHook from "./hooks/beforeDelete";
 
 export const Blogs: CollectionConfig = {
   slug: "blogs",
@@ -22,11 +23,12 @@ export const Blogs: CollectionConfig = {
     read: isAdminOrHasAccess,
     create: adminsOrLoggedIn,
     update: adminsOrLoggedIn,
-    delete: admins,
+    delete: adminsOrLoggedIn,
   },
 
   hooks: {
     beforeChange: [addAuditLogs],
+    beforeDelete: [beforeDeleteHook],
   },
   fields: [
     {

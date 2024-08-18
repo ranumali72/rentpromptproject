@@ -25,7 +25,10 @@ export const metadata: Metadata = {
   title: "Explore Top Rental Gen AI Apps",
   description:
     "Explore the best rental apps at RentPrompts, including top latest to featured Selling. we have it all.",
-  openGraph: {
+    alternates: {
+      canonical: '/rent',
+    },
+    openGraph: {
     images: [
       {
         url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",

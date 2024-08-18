@@ -25,18 +25,17 @@ export const rappsLikes: PayloadHandler = async (req: PayloadRequest, res) => {
           (like: any) => like?.user?.id
         )
       : [];
-
     const hasLiked = allLikes?.includes(loggedInUserId);
 
     const updatedLikeIds = hasLiked
-      ? allLikes?.filter((id:string) => id !== loggedInUserId)
+      ? allLikes?.filter((id: string) => id !== loggedInUserId)
       : [...allLikes, loggedInUserId];
 
-    const updatedLikesArray = updatedLikeIds?.map((id) => ({
-      return :{ user: { id } },
-    }));
+    const updatedLikesArray = updatedLikeIds?.map((id) => {
+      return { user: id };
+    });
 
-    const updatedrentproduct:any = await payload.update({
+    const updatedrentproduct: any = await payload.update({
       collection: "rapps",
       id: rentproductId,
       data: { likes: updatedLikesArray },

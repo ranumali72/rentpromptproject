@@ -23,6 +23,9 @@ import { Metadata } from "next";
       absolute: "Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
     },
     description:"Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+    alternates: {
+      canonical: '/community',
+    },
     openGraph: {
       title: "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
       description: "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
@@ -131,7 +134,7 @@ const page = async () => {
           <HoverBorderGradient
             containerClassName="rounded-xl"
             as="button"
-            className="dark:bg-black bg-gradient-to-r from-indigo-400 to-cyan-400 text-2xl md:text-3xl text-white dark:text-white flex items-center space-x-2 hover:bg-blue-500 px-10 py-1 py-3 hover:text-black"
+            className="dark:bg-black bg-gradient-to-r from-indigo-400 to-cyan-400 text-2xl md:text-3xl text-white dark:text-white flex items-center space-x-2 hover:bg-blue-500 px-10 py-3 hover:text-black"
           >
             <Link
               href={"https://discord.gg/kPkYbzMvN3"}

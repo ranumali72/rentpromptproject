@@ -56,7 +56,7 @@ export const downloadFiles = async (req: PayloadRequest, res: Response) => {
   }
 
   const command = new GetObjectCommand({
-    Bucket: process.env.CLOUDFLARE_BUCKET_NAME,
+    Bucket: 'rentprompts-community-assets',
     Key: fileName,
   });
 

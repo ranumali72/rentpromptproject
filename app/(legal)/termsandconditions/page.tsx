@@ -50,6 +50,12 @@ const page = () => {
         <p className="pl-4 mb-4">
           7.1. For any queries regarding these terms and conditions, please contact us at support@rentprompts.com
         </p>
+          <ul className="list-disc pl-14 mb-4">
+          <li>CREX RentPrompts Pvt. Ltd.</li>
+            <li>Email : support@rentprompts.com</li>
+            <li>Contact No : +9191231233767</li>
+            <li>Address : VF-29, Treasure Town, IDA State, Indore, MP, India - 452012</li>
+          </ul>
         <h2 className="text-2xl font-semibold mb-2">8. Digital Asset Generation</h2>
         <p className="pl-4 mb-4">
           8.1. Digital Asset Generation Policy: This Digital Asset Generation Policy outlines the acceptable use and guidelines for users of our AI product, which generates text and image outputs. Our goal is to ensure that the generated content is ethical, respectful, and free from harmful or offensive material.
@@ -83,7 +89,7 @@ const page = () => {
           8.5. Reporting Violations:
         </p>
         <ul className="list-disc pl-14 mb-4">
-          <li>Users are encouraged to report any violations of this policy to our support team immediately.</li>
+          <li>Users are encouraged to report any violations of this policy to our support team at support@rentprompts.com immediately.</li>
           <li>Reports will be investigated promptly, and appropriate action will be taken against violators.</li>
         </ul>
         <p className="pl-4 mb-4">

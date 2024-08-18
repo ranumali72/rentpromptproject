@@ -7,9 +7,11 @@ import Container from "@/components/ui/container";
 import Price from "@/components/Price";
 import coinImage from "../../../../public/img/coin-png.png";
 import Loader from "@/components/Loader";
-import { Metadata } from "next";
-import { cookies } from "next/headers"
+import { Metadata, ResolvingMetadata } from "next";
+import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
+import Link from "next/link";
+import LikeButton from "@/components/RappLikeButton";
 // import { Metadata } from "next";
 interface PageProps {
   params: {
@@ -21,42 +23,47 @@ const BREADCRUMBS = [
   { id: 2, name: "Rent", href: "/rent" },
 ];
 
-
-export async function generateMetadata({
-  params: { rentspaceId },
-}: PageProps): Promise<Metadata> {
+export async function generateMetadata(
+  { params: { rentspaceId } }: PageProps,
+  parent: ResolvingMetadata
+): Promise<Metadata> {
   const payload = await getPayloadClient();
-  const { docs: rapps } = await payload.find({
+  const previousImage = (await parent).openGraph?.images || [];
+
+  const rapps: any = await payload.findByID({
     collection: "rapps",
-    limit: 1,
-    depth: 3,
-    where: {
-      id: {
-        equals: rentspaceId,
-      },
-    },
+    id: rentspaceId,
   });
-  const [rapp]: any = rapps;
-  // console.log("rapp", rapp);
-  const validUrls = rapp.images[0].url
- 
-  return {
-    title: rapp.name,
+
+  // console.log('====================================');
+  // console.log(rapps);
+  // console.log('====================================');
+  const img = rapps.images[0]?.image?.url;
+  const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/rent/${rapps.id}`;
+  const rappsimg = img ? img : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
+
+  return {  
+    title: rapps.name,
+    description: rapps?.description,
+    alternates:{
+      canonical:`/rent/${rapps.id}`,
+    },
     openGraph: {
-      images: [
-        {
-          url: validUrls ? validUrls : " ",
-        },
-      ],
+      title: rapps.name,
+      description: rapps?.description,
+      url: rentUrl,
+      siteName: "Rentprompt.com",
+      images: [rappsimg],
     },
   };
 }
 
+
 const Page = async ({ params }: PageProps) => {
   const { rentspaceId } = params;
 
-  const nextCookies = cookies()
-  const { user } = await getServerSideUser(nextCookies)
+  const nextCookies = cookies();
+  const { user } = await getServerSideUser(nextCookies);
 
   const payload = await getPayloadClient();
 
@@ -88,6 +95,9 @@ const Page = async ({ params }: PageProps) => {
     typeof rapp.model !== "string" ? rapp.model?.name : "Unknown ID";
 
   const likes = (rapp.likes as string[]).length;
+  const isInitiallyLiked = rapp.likes.some(
+    (like: any) => like.user?.id === user?.id
+  );
 
   return (
     <Container>
@@ -105,10 +115,12 @@ const Page = async ({ params }: PageProps) => {
             <div>
               <div className="flex justify-between items-center">
                 <h1 className="text-3xl font-bold">{rapp.name}</h1>
-                <div className="flex items-center gap-2 rounded-xl bg-white/30 px-2 py-1 w-fit">
-                  <Heart className="fill-red-600 h-6 w-6" />
-                  <p className="text-base md:text-xl font-bold">{likes}</p>
-                </div>
+                <LikeButton
+                  productId={rapp.id}
+                  userId={user?.id ?? null}
+                  initialLikes={likes}
+                  isInitiallyLiked={isInitiallyLiked}
+                />
               </div>
               <p className="text-zinc-400 mb-4">{rapp.description}</p>
             </div>
@@ -122,47 +134,51 @@ const Page = async ({ params }: PageProps) => {
               style={{ width: "20px", height: "20px" }}
             /> */}
           </div>
-        <div className="flex flex-row gap-2">
-          <h1 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
-            {rapp.modelType}
-          </h1>
-          <h1 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
-            {modelName}
-          </h1>
+          <div className="flex flex-row gap-2">
+            <h1 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
+              {rapp.modelType}
+            </h1>
+            <h1 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
+              {modelName}
+            </h1>
+          </div>
+          <div className="flex items-center mt-4 mb-4">
+            <Image
+              width="500"
+              height="500"
+              src="/img/prompt6.png"
+              alt="User Avatar"
+              className="w-10 h-10 rounded-full mr-2"
+            />
+            <Link
+              href={`/users/${rapp?.creator?.id}`}
+              target="_blank"
+              className="bg-white text-indigo-600 px-2 py-1 rounded"
+            >
+              @{rapp?.creator?.user_name}
+            </Link>
+          </div>
+          <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4 no-scrollbar">
+            {validUrls.map((url, i) => (
+              <div key={i}>
+                <Image
+                  width="500"
+                  height="500"
+                  src={url}
+                  alt="Example 1"
+                  className="object-cover min-w-36 h-28"
+                />
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="flex items-center mt-4 mb-4">
-          <Image
-            width="500"
-            height="500"
-            src="/img/prompt6.png"
-            alt="User Avatar"
-            className="w-10 h-10 rounded-full mr-2"
-          />
-          <span className="bg-white text-indigo-600 px-2 py-1 rounded">
-            @{rapp?.creator?.user_name}
-          </span>
-        </div>
-        <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4 no-scrollbar">
-          {validUrls.map((url, i) => (
-            <div key={i}>
-              <Image
-                width="500"
-                height="500"
-                src={url}
-                alt="Example 1"
-                className="object-cover min-w-36 h-28"
-              />
-            </div>
-          ))}
+        <div>
+          <div className="bg-indigo-600 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg w-full md:w-96 lg:w-[500px] md:max-w-md lg:max-w-none mx-auto">
+            <RentForm rapp={rapp} user={user} />
+            <div className="flex justify-center items-center"></div>
+          </div>
         </div>
       </div>
-      <div>
-        <div className="bg-indigo-600 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg w-full md:w-96 lg:w-[500px] md:max-w-md lg:max-w-none mx-auto">
-          <RentForm rapp={rapp} user={user}/>
-          <div className="flex justify-center items-center"></div>
-        </div>
-      </div>
-    </div>
     </Container>
   );
 };

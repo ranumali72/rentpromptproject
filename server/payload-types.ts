@@ -455,6 +455,7 @@ export interface Blog {
     | {
         image: string | Media;
         id?: string | null;
+        url?: string| null;
       }[]
     | null;
   url?: string | null;

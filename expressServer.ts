@@ -14,6 +14,7 @@ import { downloadFiles } from "./routes/downloadFiles";
 //   path: path.resolve(__dirname, "../.env.production"),
 // });
 // console.log("config in expressServer", dotenv.config());
+console.log("Inside express server...next build ::", process.env.NEXT_BUILD);
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 console.log("NEXT BUILD config in expressServer:: ", process.env.NEXT_BUILD);
@@ -42,7 +43,7 @@ const start = async () => {
 
 
   // const s3Client = getS3Client();
-
+  payload.logger.info("Next.js is going to start...setting up routes...");
   // app.use("/cart", payload.authenticate, cartRouter);
   // app.use("/api", paymentRouter);
   app.use(bodyParser());
@@ -50,7 +51,7 @@ const start = async () => {
   app.use("/api2", getRoutes);
   app.use("/api2/user", userRouter);
   app.use("/api2/downloadFile/:type/:id/:fileName/:userId", downloadFiles);
-
+  payload.logger.info("Next.js is going to start...");
   app.use((req, res) => nextHandler(req, res));
   nextApp.prepare().then(() => {
     payload.logger.info("Next.js started");

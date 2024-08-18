@@ -270,7 +270,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
     {
       value: coinBalance,
       label: "Coin Balance",
-      image : <img src={coinImage.src} className="w-6 h-6 md:w-8 md:h-8" />,
+      image : <img src={coinImage.src} className="w-5 md:w-6 h-5 md:h-6 mt-1 md:mt-0 md:w-8 md:h-8" />,
     },
     {
       value: products,
