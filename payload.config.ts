@@ -190,26 +190,26 @@ export default buildConfig({
           adapter: s3Adapter({
             config: {
               credentials: {
-                accessKeyId: process.env.CLOUDFLARE_PUBLIC_ACCESS_KEY,
-                secretAccessKey: process.env.CLOUDFLARE_PUBLIC_SECRET_KEY,
+                accessKeyId: process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_ACCESS_KEY,
+                secretAccessKey: process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_SECRET_KEY,
               },
               region: "auto",
-              endpoint: process.env.CLOUDFLARE_ENDPOINT,
+              endpoint: process.env.PAYLOAD_PUBLIC_CLOUDFLARE_ENDPOINT,
             },
-            bucket: process.env.CLOUDFLARE_PUBLIC_BUCKET_NAME,
+            bucket: process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_BUCKET_NAME,
           }),
         },
         product_files: {
           adapter: s3Adapter({
             config: {
               credentials: {
-                accessKeyId: process.env.CLOUDFLARE_ACCESS_KEY,
-                secretAccessKey: process.env.CLOUDFLARE_SECRET_KEY,
+                accessKeyId: process.env.PAYLOAD_PUBLIC_CLOUDFLARE_ACCESS_KEY,
+                secretAccessKey: process.env.PAYLOAD_PUBLIC_CLOUDFLARE_SECRET_KEY,
               },
               region: "auto",
-              endpoint: process.env.CLOUDFLARE_ENDPOINT,
+              endpoint: process.env.PAYLOAD_PUBLIC_CLOUDFLARE_ENDPOINT,
             },
-            bucket: process.env.CLOUDFLARE_BUCKET_NAME,
+            bucket: process.env.PAYLOAD_PUBLIC_CLOUDFLARE_BUCKET_NAME,
           }),
         },
       },
