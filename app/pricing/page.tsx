@@ -373,7 +373,8 @@ const TiltCard = ({ plan, user, displayRazorpay, handlePhonePe }: { plan: Plan, 
             <p className="text-2xl font-bold mb-3">{plan.packageName}</p>
             <div className={`flex justify-between items-center ${plan.packageName === 'Enterprise' ? 'hidden' : ''}`}>
               <h2 className={`text-gray-700`}>
-                <span className={`text-5xl font-extrabold text-black`}>₹{plan.numberOfCoins}</span> ${plan.priceInDollars}
+                <span className={`text-5xl font-extrabold text-black`}>₹{plan.numberOfCoins}</span> 
+                {/* ${plan.priceInDollars} */}
               </h2>
               {plan.discount === 0 ? ( <div></div> ) : (
                 <div className="bg-indigo-500 text-white p-2 rounded-full text-center text-sm">
