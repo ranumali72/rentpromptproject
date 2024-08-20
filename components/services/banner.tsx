@@ -23,7 +23,7 @@ const ServiceBanner = () => {
       <div className="flex md:mt-20 bg-white justify-center md:rounded-xl rounded-b-xl h-60 md:h-96">
         <div className="flex relative items-center text-center lg:text-left md:px-12">
           <div >
-            <h2 className="text-3xl sm:text-3xl font-semibold text-gray-800 md:text-4xl flex items-center">
+            <h2 className="text-3xl sm:text-3xl font-semibold text-gray-800 md:text-4xl sm:text-2xl flex items-center">
               <span>
                 {" "}
                 <Icons.logo className="h-8 w-auto me-2" />
@@ -48,13 +48,13 @@ const ServiceBanner = () => {
               </Link>
             </div>
           </div>
-          <div className="relative pt-8 left-0 right-0">
+          {/* <div className="absolute z-40 pt-8 left-0 right-0">
           <BlurryBlob
           className="rounded-4xl opacity-50"
           firstBlobColor="bg-purple-400"
           secondBlobColor="bg-blue-400"
           />
-          </div>
+          </div> */}
         </div>
         <div
           className="hidden lg:block lg:w-1/2 rounded-r-xl"

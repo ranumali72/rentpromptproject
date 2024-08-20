@@ -34,10 +34,9 @@ export async function generateMetadata(
     collection: "rapps",
     id: rentspaceId,
   });
-
-  // console.log('====================================');
-  // console.log(rapps);
-  // console.log('====================================');
+//  console.log('====================================');
+//  console.log(rapps);
+//  console.log('====================================');
   const img = rapps.images[0]?.image?.url;
   const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/rent/${rapps.id}`;
   const rappsimg = img ? img : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";

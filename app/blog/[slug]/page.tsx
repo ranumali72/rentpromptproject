@@ -24,6 +24,7 @@ export async function generateMetadata(
   const payload = await getPayloadClient();
   const previousImage = (await parent).openGraph?.images || [];
 
+
   const blog: any = await payload.findByID({
     collection: "blogs",
     id: id,
@@ -101,7 +102,7 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
             </div>
           <div className="text-white">
             {/* <p>{blog.content}</p> */}
-            <RichText content={blog?.richText} />
+            {/* <RichText content={blog?.richText} /> */}
           </div>
         </TracingBeam>
       </div>
