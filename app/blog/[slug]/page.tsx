@@ -24,6 +24,7 @@ export async function generateMetadata(
   const payload = await getPayloadClient();
   const previousImage = (await parent).openGraph?.images || [];
 
+
   const blog: any = await payload.findByID({
     collection: "blogs",
     id: id,
