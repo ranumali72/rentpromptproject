@@ -14,7 +14,7 @@ const NavLoginButton = () => {
     >
       <Button
         className={buttonVariants({
-          variant: "default",
+          variant: "secondary",
         })}
       >
         <p className="text-base">Login</p>
