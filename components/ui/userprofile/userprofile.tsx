@@ -6,7 +6,7 @@ import image1 from "../../../public/png/avatar/1.png";
 import image2 from "../../../public/png/avatar/2.png";
 import image3 from "../../../public/png/avatar/3.png";
 import image4 from "../../../public/png/avatar/4.png";
-import coinImage from '../../../public/img/coin-png.png'
+import coinImage from "../../../public/img/coin-png.png";
 import { Input } from "../input";
 import { toast } from "sonner";
 import axios from "axios";
@@ -34,6 +34,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
     null
   );
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
+  const [showUpdateButton, setShowUpdateButton] = useState<boolean>(false);
   const images = [image1, image2, image3, image4];
   const colors = ["#6EACDA", "#E3A5C7", "#E2E2B6", "#088395", "#824D74"];
 
@@ -102,6 +103,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const handleCoverImageFileChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
+    setShowUpdateButton(true);
     const file = e.target.files?.[0] || null;
     setCoverImageFile(file);
 
@@ -119,6 +121,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const handleProfileImageFileChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
+    setShowUpdateButton(true);
     const file = e.target.files?.[0] || null;
     setProfileImageFile(file);
 
@@ -145,7 +148,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
     setSpinLoading(true);
 
     if (formData.coverImage && formData.coverImage.length > 0) {
-
       const fileFormData = new FormData();
       Array.from(formData.coverImage).forEach((file) => {
         fileFormData.append("file", file);
@@ -184,6 +186,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
               window.location.reload();
             }, 2000);
             setSpinLoading(false);
+            setShowUpdateButton(false);
           } catch (error) {
             console.error("Error updating user profile:", error);
             toast.error("Failed to update profile image. Please try again.");
@@ -198,7 +201,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
         toast.error("Media upload failed. Please try again.");
       }
     } else if (formData.profileImage && formData.profileImage.length > 0) {
-
       const fileFormData = new FormData();
       Array.from(formData.profileImage).forEach((file) => {
         fileFormData.append("file", file);
@@ -237,6 +239,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
               window.location.reload();
             }, 2000);
             setSpinLoading(false);
+            setShowUpdateButton(false);
           } catch (error) {
             console.error("Error updating user profile:", error);
             toast.error("Failed to update profile image. Please try again.");
@@ -266,11 +269,12 @@ const UserProfile = ({ user }: UserProfileProps) => {
       value: following,
       label: "Following",
     },
-   // style={{ width: '30px', height: '30px'}}
+    // style={{ width: '30px', height: '30px'}}
     {
       value: coinBalance,
       label: "Coin Balance",
       image : <img src={coinImage.src} className="w-5 md:w-6 h-5 md:h-6 mt-1 md:mt-0 md:w-8 md:h-8" />,
+      // image: <img src={coinImage.src} className="w-6 h-6 md:w-7 md:h-7" />,
     },
     {
       value: products,
@@ -341,23 +345,24 @@ const UserProfile = ({ user }: UserProfileProps) => {
                   />
                 </div>
               </div>
-              {/* {(imageType === "profileImage" || imageType === "coverImage") && ( */}
-              <div className="absolute cursor-pointer rounded-[5px] bg-white -bottom-[32px] right-[5px]">
-                <Button
-                  type="submit"
-                  className="text-[#1e1b4b] text-[12px] h-8 px-2"
-                >
-                  {spinLoading ? (
-                    <div
-                      className="loader"
-                      style={{ width: "10px", height: "10px" }}
-                    ></div>
-                  ) : (
-                    "Update Image"
-                  )}
-                </Button>
-              </div>
-              {/* // )} */}
+
+              {showUpdateButton && (
+                <div className="absolute cursor-pointer rounded-[5px] bg-white -bottom-[32px] right-[5px]">
+                  <Button
+                    type="submit"
+                    className="text-[#1e1b4b] text-[12px] h-8 px-2"
+                  >
+                    {spinLoading ? (
+                      <div
+                        className="loader"
+                        style={{ width: "10px", height: "10px" }}
+                      ></div>
+                    ) : (
+                      "Update Image"
+                    )}
+                  </Button>
+                </div>
+              )}
             </div>
           </form>
         </div>
@@ -468,7 +473,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
         </div>
 
         {/* Post followers */}
-       <div className="my-4 flex gap-4 md:!gap-14 justify-center text-white">
+        <div className="my-4 flex gap-4 md:!gap-14 justify-center text-white">
           {userInfo.map((info, index) => {
             return (
               <div
@@ -478,20 +483,19 @@ const UserProfile = ({ user }: UserProfileProps) => {
                 {/* <h4 className="text-2xl font-bold text-navy-700 dark:text-white">
                   {info.value}
                 </h4> */}
-                <div className="flex flex-wrap">
-                <h4 className="text-lg md:text-2xl font-bold text-navy-700 dark:text-white">
-                  {info.value}
-                </h4>
-                  {info.image && info.image} 
+                <div className="flex items-center">
+                  <h4 className="text-lg md:text-2xl font-bold text-navy-700 dark:text-white">
+                    {info.value}
+                  </h4>
+                  {info.image && info.image}
                 </div>
-                 <p className="text-xs md:text-sm font-normal text-slate-400">
+                <p className="text-xs md:text-sm font-normal text-slate-400">
                   {info.label}
-                </p> 
+                </p>
               </div>
             );
           })}
-        </div> 
-
+        </div>
       </div>
     </>
   );
