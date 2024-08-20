@@ -245,6 +245,11 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   //     </div>
   //   );
 
+  const computation_cost = rapp.model.cost;
+  const commission_cost = rapp.model.commision;
+  const rapp_cost = rapp.price;
+  const total_cost = (computation_cost + commission_cost + rapp_cost);
+
   return (
     <div>
       <div className="flex justify-between items-center mb-2 px-4">
@@ -323,8 +328,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             )
             : (
               <p className="text-2xl font-bold text-center mt-28 animate-pulse">
-                      The Rapp Price {" "}
-                      {rapp.totalCost}
+                      {/* The Rapp Price {" "} */}
+                      Running this rapp will deduct {"  "}
+                      {total_cost}
                       <img
                         src={coinImage.src}
                         alt="Coin"
@@ -335,8 +341,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           margin: "0px 4px 4px 2px",
                         }}
                       />
-                      will be deducted from your account for
-                      this Run.
+                      {/* will be deducted from your account for
+                      this Run. */}
+                     from your account. 
                     </p>
             )
           }

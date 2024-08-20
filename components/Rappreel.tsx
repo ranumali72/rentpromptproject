@@ -3,7 +3,7 @@
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Rapp , User} from "@/server/payload-types";
 import Link from "next/link";
-import ProductListing from "./ProductListing";
+// import ProductListing from "./ProductListing";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import RentReel from "@/components/RentReel";
@@ -86,10 +86,10 @@ const RappReel = (props: RappReelProps) => {
       <div className="relative">
         <div className="mt-6 flex items-center w-full">
           <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
-            {map.map((product, i) => (
+            {map.map((rapp, i) => (
               <RappListing
-                key={`product-${i}`}
-                product={product}
+                key={`rapp-${i}`}
+                rapp={rapp}
                 index={i}
                 user={user}
               />
