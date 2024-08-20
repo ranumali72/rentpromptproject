@@ -101,7 +101,7 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
             </div>
           <div className="text-white">
             {/* <p>{blog.content}</p> */}
-            <RichText content={blog?.richText} />
+            {/* <RichText content={blog?.richText} /> */}
           </div>
         </TracingBeam>
       </div>
