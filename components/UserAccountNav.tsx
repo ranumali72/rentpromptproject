@@ -97,7 +97,8 @@ const UserAccountNav = ({ user }: { user: any }) => {
               <Button variant="outline" onClick={() => setIsModalOpen(false)}>
                 Close
               </Button>
-              <Link href="/">
+              <Link href="https://discord.com/channels/1179720072370065428/1274035992449519690"
+              target="_blank">
                 <Button variant="outline" >
                   Join Discord
                 </Button>

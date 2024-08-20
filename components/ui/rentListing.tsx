@@ -22,7 +22,7 @@ import { useRouter } from "next/navigation";
 import { CreateSessionOutputFilterSensitiveLog } from "@aws-sdk/client-s3";
 
 interface RentListingProps {
-  rentproduct: Rapp | null;
+  rentproduct: Rapp | any;
   index: number;
   className?: string;
   component?: string;
@@ -229,6 +229,7 @@ const RentListing = ({
                     {isDescriptionExpanded ? " Show less" : " Show more"}
                   </span>
                 </DrawerDescription>
+                <p className="my-2">{rentproduct?.user}</p>
                 <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-20">
                   <p className="text-xl font-bold">{rentproduct.totalCost}</p>
                   <img
