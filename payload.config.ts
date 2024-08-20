@@ -212,32 +212,6 @@ export default buildConfig({
             bucket: process.env.PAYLOAD_PUBLIC_CLOUDFLARE_BUCKET_NAME,
           }),
         },
-        //  media: {
-        //   adapter: s3Adapter({
-        //     config: {
-        //       credentials: {
-        //         accessKeyId: "d093ea78de8145907329bc2e138e4ac7",
-        //         secretAccessKey:"09bdc87e60e00c48f9f979a6e2441beab493006ebcc2d4e5a7386b7e4080ea7f",
-        //       },
-        //       region: "auto",
-        //       endpoint: "https://6f5872827cafa9e21baa89d28813a330.r2.cloudflarestorage.com",
-        //     },
-        //     bucket:"rentprompts-public-prod",
-        //   }),
-        // },
-        // product_files: {
-        //   adapter: s3Adapter({
-        //     config: {
-        //       credentials: {
-        //         accessKeyId: "cb71ea3ae9f6e805a48b24b8ec5baef8",
-        //         secretAccessKey: "ea8360c9cda6f2ed06e33b2eff98cade87933451894ed75f84300a86631bb3d9",
-        //       },
-        //       region: "auto",
-        //       endpoint: "https://6f5872827cafa9e21baa89d28813a330.r2.cloudflarestorage.com",
-        //     },
-        //     bucket:"rentprompts-community-prod",
-        //   }),
-        // },
       },
     }),
   ],
