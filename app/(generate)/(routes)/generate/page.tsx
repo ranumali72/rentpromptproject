@@ -68,8 +68,8 @@ export default function GeneratePage() {
           // <div onClick={() => router.push(tool.href)} key={tool.href}
           //  className="max-w-fit">
 
-          <Link href={tool.href} key={tool.href}  className="max-w-fit">
-            <CardContainer className="inter-var px-2">
+          // <Link href={tool.href} key={tool.href}  className="max-w-fit">
+            <CardContainer className="inter-var px-2" key={tool.href}>
             <CardBody className="bg-indigo-100 relative group/card border-black/[0.1] rounded-xl p-6 border ">
               <CardItem
                 translateZ="50"
@@ -90,15 +90,16 @@ export default function GeneratePage() {
               <div className="flex justify-end items-right mt-10">
                 <CardItem
                   translateZ={20}
-                  as="button"
+                  // as="button"
                   className="px-4 py-2 rounded-lg bg-background text-white text-xs font-bold"
                 >
-                  <ArrowRight className="w-5 h-5" />
+                {/*  <ArrowRight className="w-5 h-5" />           */}
+                <p>Coming Soon</p>
                 </CardItem>
               </div>
             </CardBody>
           </CardContainer>
-          </Link>
+          // </Link>
           //</div> 
 
         ))}

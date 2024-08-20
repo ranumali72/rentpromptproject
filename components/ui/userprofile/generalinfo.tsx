@@ -83,7 +83,7 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
           <div className="mb-8 w-full">
             <div className="flex justify-between items-center">
               <h2 className="text-2xl font-bold text-navy-700 dark:text-white">
-                General Information
+                About yourself
               </h2>
               {isEdit ? (
                 <Button
@@ -106,11 +106,12 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
             </div>
 
             <p className="mt-2 text-base text-slate-400">
-              As we live, our hearts turn colder. Cause pain is what we go
+              {/* As we live, our hearts turn colder. Cause pain is what we go
               through as we become older. We get insulted by others, lose trust
               for those others. We get back stabbed by friends. It becomes
               harder for us to give others a hand. We get our heart broken by
-              people we love, even that we give them all...
+              people we love, even that we give them all... */}
+              Write a short introduction about yourself.
             </p>
           </div>
           {/* Cards */}
