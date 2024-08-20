@@ -24,7 +24,7 @@ const page = () => {
               final. 
             </li>
             <li>
-              Users can always request for payout for the outstanding coin balance.
+              User can always request for payout for the outstanding coin balance.
             </li>
             <li>
                Payout feature is available under user profile section. 
@@ -36,9 +36,9 @@ const page = () => {
           <ul className="list-disc pl-14 mb-4">
             <li>
               If the work associated with a bounty is not completed 100%, the
-              coins used for the bounty will be credited to the user&apos;s rentprompt account.
+              coins used for the bounty will be credited to the user&apos;s RentPrompts account.
             </li>
-            <li>If user request for payout, money will be credited to user&apos;s bank account within 5-7 working days.</li>
+            <li>If user requests for payout, money will be credited to user&apos;s bank account within 5-7 working days.</li>
             <li>
                Payout feature is available under user profile section. 
             </li>
@@ -51,10 +51,10 @@ const page = () => {
           <ul className="list-disc pl-14 mb-4">
             <li>
               If a user purchases a prompt and it does not work as intended, the
-              coins used for the purchase will be refunded to the user&apos;s rentprompt 
+              coins used for the purchase will be refunded to the user&apos;s RentPrompts
               account within 24 hours.
             </li>
-            <li>If user request for payout, money will be credited to user&apos;s bank account within 5-7 working days.</li>
+            <li>If user requests for payout, money will be credited to user&apos;s bank account within 5-7 working days.</li>
             <li>
                Payout feature is available under user profile section. 
             </li>
@@ -68,11 +68,11 @@ const page = () => {
               with details of the issue and the associated transaction.
             </li>
             <li>
-              The support team will review the request and process the coin credit to user&apos;s rentprompt 
+              The support team will review the request and process the coin credit to user&apos;s RentPrompts
               account within 24 hours
               , if it meets the criteria outlined in this policy.
             </li>
-            <li>If user request for payout, money will be credited to user&apos;s bank account within 5-7 working days.</li>
+            <li>If user requests for payout, money will be credited to user&apos;s bank account within 5-7 working days.</li>
             <li>
                Payout feature is available under user profile section. 
             </li>
@@ -83,7 +83,7 @@ const page = () => {
           </h2>
 
           <ul className="list-disc pl-14 mb-4">
-            <li>Coins will be credites to user&apos;s RentPrompts account within 24 hours.</li>
+            <li>Coins will be credited to user&apos;s RentPrompts account within 24 hours.</li>
             <li>
               Once coins are credited, the transaction is considered final and
               cannot be reversed.
@@ -92,7 +92,7 @@ const page = () => {
               Users are encouraged to use the credited coins for other
               transactions within the AI services platform.
             </li>
-            <li>If user request for payout, money will be credited to user&apos;s bank account within 5-7 working days.</li>
+            <li>If user requests for payout, money will be credited to user&apos;s bank account within 5-7 working days.</li>
             <li>
                Payout feature is available under user profile section. 
             </li>
@@ -106,10 +106,10 @@ const page = () => {
           <ul className="list-disc pl-14 mb-4">
             <li>
               If the payment is stuck due to a technical glitch and the money is
-              credited to our bank account, coins will be credited to user&apos;s rentprompt 
+              credited to our bank account, coins will be credited to user&apos;s RentPrompts
               account within 24 hours. 
             </li>
-            <li>If user request for payout, money will be credited to user&apos;s bank account within 5-7 working days.</li>
+            <li>If user requests for payout, money will be credited to user&apos;s bank account within 5-7 working days.</li>
             <li>
                Payout feature is available under user profile section. 
             </li>
@@ -122,7 +122,7 @@ const page = () => {
           </ul>
           <h2 className="text-2xl font-semibold mb-2">Contact Information:</h2>
           <p className="pl-4 mb-6">
-          For questions or concerns regarding this policy, or to request a refund of coins and money, please contact our support team at support@rentprompts.com
+          For questions or concerns regarding this policy, or to requests a refund of coins and money, please contact our support team at support@rentprompts.com
           </p>
           
           <ul className="list-disc pl-14 mb-4">
