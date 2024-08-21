@@ -17,7 +17,7 @@ export const Media: CollectionConfig = {
   },
   upload: {
     disableLocalStorage: true,
-    staticURL: process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev",
+    staticURL: process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev",
     staticDir: "media",
     imageSizes: [
       {
