@@ -113,7 +113,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
       }
     } catch (err) {
       console.log(err);
-      toast.error('Bounty Update Failed, Please try again');
+      toast.error('Failed to update, Please try again');
     }
   };
 

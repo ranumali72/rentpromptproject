@@ -45,11 +45,13 @@ const HeroComponent: React.FC = () => {
                    <h2>RentPrompts.AI</h2>
               </div>
           </div><p className="heroP">The world's best platform, <br />
-              For building Fast AI Application</p><div className="mountains">
+              For building Fast AI Application</p>
+              <div className="mountains">
               <div></div>
               <div></div>
               <div></div>
-          </div><div className="hero-spacer"></div><div className="content-section">
+          </div>
+          <div className="hero-spacer"></div><div className="content-section">
               <div className="content-acc">
                   <div></div>
                   <div></div>
