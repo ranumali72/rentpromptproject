@@ -12,24 +12,6 @@ import { usePathname } from "next/navigation";
 import MetadataComponent from "@/components/MetadataComponent";
 import SecondaryNav from "@/components/SecondaryNav";
 
-<<<<<<< HEAD
-export const metadata: Metadata =  { 
-    title: {
-      default:"RentPrompts-We're Rare",
-      template: "%s | RentPrompts-We're Rare"
-    },
-    description: 'One Stop Marketplace for all your generatives',
-    metadataBase: new URL('https://rentprompts.com'),
-=======
-const generateRandomColor = () => {
-  const letters = "0123456789ABCDEF";
-  let color = "#";
-  for (let i = 0; i < 6; i++) {
-    color += letters[Math.floor(Math.random() * 16)];
-  }
-  return color;
->>>>>>> build
-};
 
 // export const metadata: Metadata = () =>  { 
 
