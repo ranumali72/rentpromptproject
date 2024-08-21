@@ -17,6 +17,7 @@ interface PageProps {
     id: string;
   };
 }
+
 export async function generateMetadata(
   { searchParams: { id } }: PageProps,
   parent: ResolvingMetadata

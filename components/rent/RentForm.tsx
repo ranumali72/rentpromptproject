@@ -164,7 +164,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           }
     
         } catch (error) {
-          toast.error(`An error occurred while run the rapps`);
+          toast.error(`An error occurred while run the rapp`);
         }
       }else{
         console.log("Purchase API error:");

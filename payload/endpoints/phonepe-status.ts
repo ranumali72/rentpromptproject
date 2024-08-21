@@ -78,7 +78,7 @@ export const phonepeStatus: PayloadHandler = async (
     const orderAmount = Math.round(order.total*100)/100;
 
     if (response.data.success && response.data.data.merchantId === merchantId && response.data.data.merchantTransactionId === transactionId && response.data.data.state === 'COMPLETED' && orderAmount === (response.data.data.amount)/100) {
-      toast.loading("Verifying Your Payment")
+      toast.loading("Verifying Your Payment, Please wait.")
       const order:any = await payload.update({
         collection: "orders",
         id: transactionId,
