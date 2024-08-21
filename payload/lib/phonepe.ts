@@ -12,7 +12,7 @@ export const createPhonePePayIntent = async ({total, orderId, user}:any): Promis
     amount: Math.round(total * 100),
     redirectUrl: `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${orderId}`,
     callbackUrl: `${process.env.NEXT_PUBLIC_SERVER_URL}/api/phonepe-status/${orderId}`,
-    redirectMode: "POST",
+    redirectMode: "REDIRECT",
     paymentInstrument: {
       type: "PAY_PAGE",
     },
