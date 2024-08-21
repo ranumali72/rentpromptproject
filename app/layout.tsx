@@ -12,14 +12,6 @@ import { usePathname } from "next/navigation";
 import MetadataComponent from "@/components/MetadataComponent";
 import SecondaryNav from "@/components/SecondaryNav";
 
-const generateRandomColor = () => {
-  const letters = "0123456789ABCDEF";
-  let color = "#";
-  for (let i = 0; i < 6; i++) {
-    color += letters[Math.floor(Math.random() * 16)];
-  }
-  return color;
-};
 
 // export const metadata: Metadata = () =>  { 
 
