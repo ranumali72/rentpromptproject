@@ -44,9 +44,11 @@ const start = async () => {
 
   // const s3Client = getS3Client();
   payload.logger.info("Next.js is going to start...setting up routes...");
+  app.use(express.json()); // Parse JSON request bodies
+  app.use(express.urlencoded({ extended: true }));
   // app.use("/cart", payload.authenticate, cartRouter);
   // app.use("/api", paymentRouter);
-  app.use(bodyParser());
+  // app.use(bodyParser());
   app.use("/api2", webhookRouter);
   app.use("/api2", getRoutes);
   app.use("/api2/user", userRouter);
