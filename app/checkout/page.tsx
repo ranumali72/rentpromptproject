@@ -1,52 +1,224 @@
-import React from 'react';
+"use client"
+import React, { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import Phoenepelogo from '../../public/phonepe logo.png'
+import razorpaylogo from '../../public/razorpay logo.png'
+import { toast } from 'sonner'
+import { useRouter } from "next/navigation";
+import coinImage from '../../public/img/coin-png.png'
 
 const Checkout = () => {
+
+  const searchParams = useSearchParams();
+  const [loading, setLoading] = useState<boolean>(true);
+  const router = useRouter();
+ 
+
+  const packageId = searchParams.get('packageId');
+  const packageName = searchParams.get('packageName');
+  const packageAmount = searchParams.get('packageAmount');
+  const packageTax = searchParams.get('packageTax');
+  const totalPaidAmount = searchParams.get('totalPaidAmount');
+  const receivedCoins = searchParams.get('receivedCoins');
   // Sample order details
-  const orderDetails = {
-    packageId: 'PKG12345',
-    packageName: 'Premium Subscription',
-    packageAmount: 499.99,
-    packageTax: 50.00,
-    totalPaidAmount: 549.99,
+  // const orderDetails = {
+  //   packageId: 'PKG12345',
+  //   packageName: 'Premium Subscription',
+  //   packageAmount: 499.99,
+  //   packageTax: 50.00,
+  //   totalPaidAmount: 549.99,
+  // };
+
+  // -------------------------- Razorpay Handler ----------------------------------
+  const displayRazorpay = async ({ totalCoins, pricePackageId }: { totalCoins: string; pricePackageId: string }) => {
+    try {
+      const result = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`, {
+        method: "POST",
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*'
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          paymentMethod: "RAZORPAY",
+          totalCoins: totalCoins,
+          pricePackageId: pricePackageId
+        })
+      });
+
+      if (!result) {
+        console.log("Server error. Are you online?");
+        return;
+      }
+      const body = await result.json();
+      // console.log(body);
+      // console.log(process.env.RAZORPAY_KEY);
+
+      if (body.success) {
+        const { id, receipt, amount, currency, status } = body.data;
+        const options = {
+          key: process.env.RAZORPAY_KEY || 'rzp_test_1RMP8s6Ky24n7i', // need to remove hardcoded keys
+          amount: new String(amount),
+          currency: currency ? currency : "INR",
+          name: "CREX RentPrompts Pvt. Ltd.",
+          description: "Test Transaction",
+          image: "",
+          order_id: id ? id : body.data.id,
+          handler: async function (response:any) {
+            const data = {
+              orderCreationId: receipt,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpayOrderId: response.razorpay_order_id,
+              razorpaySignature: response.razorpay_signature,
+            };
+            // console.log('data sent to razor pay ::', JSON.stringify(data));
+            toast.loading("Verifying Your Payment...");
+
+            const result = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/verify-razorpay`, {
+              method: "POST",
+              headers: {
+                'Content-Type': 'application/json',
+                'Access-Control-Allow-Origin': '*',
+                "x-razorpay-signature": data.razorpaySignature
+              },
+              credentials: 'include',
+              body: JSON.stringify(data)
+            });
+            
+            if (!result) {
+              toast.dismiss();
+              alert("Server error. Are you online?");
+              return;
+            }
+            const body = await result.json();
+            // console.log("final response: ",body);
+
+            
+            
+            if (body.data.status === "completed" && body.data.isPaid === true) {
+              toast.dismiss();
+              return router.push(`${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`)
+
+            }
+            if(body.data.status === "pending"){
+              toast.loading("Your Payment is Pending...")
+            }
+            if(body.data.status === "rejected"){
+              toast.error("Your Payment has Failed")
+            }
+          },
+          prefill: {
+            "name": "Vishal Patidar",
+            "email": "vishal@example.com",
+            "contact": "9131233767"
+          },
+          notes: {
+            "address": "Razorpay Corporate Office"
+          },
+          theme: {
+            "color": "#3399cc"
+          }
+        };
+
+        const paymentObject = new window.Razorpay(options);
+        paymentObject.open();
+      } else {
+        console.log('some error loading razor pay');
+        toast.error('Something went wrong while processing your request, Please reach out to support team. ');
+      }
+
+    } catch (err: any) {
+      console.log(err);
+      toast.error('Something went wrong while processing your request, Please reach out to support team.');
+    } finally {
+      //console.log("inside final");
+      setLoading(false);
+    }
+  };
+
+  // -------------------------- PhonePe Handler ----------------------------------
+  const handlePhonePe = async ({ totalCoins, pricePackageId }: { totalCoins: string; pricePackageId: string }) => {
+    if (pricePackageId === '6672b7713e006fe4c6411256') {
+      router.push('/services#write-to-us');
+    }
+    else {
+    const result = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`, {
+      method: "POST",
+      headers: {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*'
+      },
+      credentials: 'include',
+      body: JSON.stringify({
+        paymentMethod: "PHONEPE",
+        totalCoins: totalCoins,
+        pricePackageId: pricePackageId
+      })
+    });
+
+    if (!result) {
+      console.log("Server error. Are you online?");
+      return;
+    }
+    const body = await result.json();
+    
+    // console.log(body);
+
+    if(body.success){
+      const {OrderId, Url} = body.data;
+
+      return router.push(Url);// redirect to phonepe modal
+    }
+    setLoading(false);
+  }
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="bg-white shadow-lg rounded-lg max-w-md w-full p-6 space-y-6">
         <h1 className="text-2xl font-bold text-gray-800 text-center">
-          Order Summary
+          Checkout
         </h1>
         
-        <div className="space-y-4">
-          <div className="flex justify-between text-gray-700">
-            <span>Package ID:</span>
-            <span className="font-semibold">{orderDetails.packageId}</span>
+        <div className="space-y-4 text-lg">
+          <div className="flex justify-between text-black font-bold">
+            <span>Order Summary:</span>
+            {/* <span className="font-semibold">{orderDetails.packageId}</span> */}
           </div>
           <div className="flex justify-between text-gray-700">
             <span>Package Name:</span>
-            <span className="font-semibold">{orderDetails.packageName}</span>
+            <span className="font-semibold">{packageName}</span>
           </div>
           <div className="flex justify-between text-gray-700">
             <span>Package Amount:</span>
-            <span className="font-semibold">₹{orderDetails.packageAmount.toFixed(2)}</span>
+            <span className="font-semibold">₹{packageAmount}</span>
+          </div>
+          <div className="flex justify-between text-gray-700">
+            <span>Number of Coins:</span>
+            <span className="font-semibold flex items-center">{receivedCoins}
+            <img src={coinImage.src} alt="Coin" style={{ width: '20px', height: '20px' }} />
+            </span>
           </div>
           <div className="flex justify-between text-gray-700">
             <span>Tax:</span>
-            <span className="font-semibold">₹{orderDetails.packageTax.toFixed(2)}</span>
+            <span className="font-semibold">₹{packageTax}</span>
           </div>
+          
           <div className="border-t pt-4 flex justify-between text-gray-700">
             <span className="font-bold text-lg">Total Paid:</span>
-            <span className="font-bold text-lg">₹{orderDetails.totalPaidAmount.toFixed(2)}</span>
+            <span className="font-bold text-lg">₹{totalPaidAmount}</span>
           </div>
         </div>
 
         <div className="space-y-4">
-          <button className="w-full bg-purple-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-purple-700 transition">
-            <img src="/path/to/phonepe-logo.png" alt="PhonePe" className="w-6 h-6" />
+          <button className="w-full bg-purple-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-purple-700 transition"
+          onClick={() => handlePhonePe({ pricePackageId: packageId, totalCoins: packageAmount})}>
+            <img src={Phoenepelogo.src} alt="PhonePe" className="w-6 h-6" />
             <span>Pay with PhonePe</span>
           </button>
-          <button className="w-full bg-blue-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-blue-700 transition">
-            <img src="/path/to/razorpay-logo.png" alt="Razorpay" className="w-6 h-6" />
+          <button className="w-full bg-blue-600 text-white py-3 rounded-lg flex items-center justify-center space-x-2 hover:bg-blue-700 transition"
+          onClick={() => displayRazorpay({ pricePackageId: packageId, totalCoins: packageAmount })}>
+            <img src={razorpaylogo.src} alt="Razorpay" className="w-6 h-6" />
             <span>Pay with Razorpay</span>
           </button>
         </div>
