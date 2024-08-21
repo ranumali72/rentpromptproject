@@ -1,15 +1,20 @@
 import { PayloadRequest } from "payload/types";
 import CustomError from "../../../access/customError"; // Adjust the import path
+import { toast } from "sonner";
 
 const beforeChange = async ({ data, req }: { data: any; req: PayloadRequest }) => {
   const user = req.user;
 
   if (!user) {
-    throw new CustomError("You must be logged in to create or update a bounty.", 403);
+    toast.error("You must be logged in to create or update a bounty.");
+
+    // throw new CustomError("You must be logged in to create or update a bounty.", 403);
   }
 
   if (user.coinBalance < data.estimatedPrice) {
-    throw new CustomError("Insufficient balance, Please recharge.", 403);
+    toast.error("Insufficient balance, Please recharge.");
+
+    // throw new CustomError("Insufficient balance, Please recharge.", 403);
   }
 
   // Get the current date (without time for accurate comparison)
@@ -20,7 +25,9 @@ const beforeChange = async ({ data, req }: { data: any; req: PayloadRequest }) =
   const completionDate = new Date(data.completionDate);
 
   if (completionDate < currentDate) {
-    throw new CustomError("Completion date cannot be in the past.", 400);
+    toast.error("Completion date cannot be in the past.");
+
+    // throw new CustomError("Completion date cannot be in the past.", 400);
   }
 
   // If coin balance is sufficient, proceed with the creation or update

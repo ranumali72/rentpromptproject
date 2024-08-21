@@ -285,6 +285,8 @@ const ProductPlaceholder = () => {
 
 export default RappListing;
 function setData(data: any) {
-  throw new Error("Function not implemented.");
+  toast.error("Function not implemented.");
+  
+  // throw new Error("Function not implemented.");
 }
 

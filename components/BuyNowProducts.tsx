@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 
 interface BuyNowProductsProps {
   product: Product;
-  user: User
+  user: User;
 }
 interface Product {
   price: number;
@@ -19,11 +19,11 @@ interface User {
   // Add other properties if needed
 }
 
-const BuyNowProducts = ({ product , user}: BuyNowProductsProps) => {
+const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-// console.log("user", user)
+  // console.log("user", user)
   const router = useRouter();
 
   const handleBuyNow = () => {
@@ -67,7 +67,8 @@ const BuyNowProducts = ({ product , user}: BuyNowProductsProps) => {
           );
         }
       } else {
-        throw new Error(result.message);
+        // throw new Error(result.message);
+        toast.error(result.message);
       }
     } catch (error) {
       toast.error(`An error occurred while purchasing the product`);
