@@ -73,7 +73,7 @@ export default function ProfilePage() {
                   {/* social media */}
                   <SocialMediaIcon user={user} />
                   {/* AllProject component */}
-                  <AllProject user={user} />
+                  {/* <AllProject user={user} /> */}
 
                   {/* <FileUpload user={user} /> */}
                 </div>
