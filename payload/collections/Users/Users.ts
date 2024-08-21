@@ -7,6 +7,7 @@ import { publicProfile } from "./endpoints/publicProfile";
 import { followDetails } from "../../endpoints/follow-details";
 import { likesDetails } from "../../endpoints/likes-details";
 import Dashboard from "@/payload/components/views/Dashboard";
+import { PrimaryActionEmailHtml } from "@/components/emails/PrimaryActionEmail";
 
 const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   if (user && user.role === "admin") return true;
@@ -38,7 +39,19 @@ export const Users: CollectionConfig = {
     useAsTitle: "user_name",
     defaultColumns: ["user_name", "email", "coinBalance"],
   },
-  auth: true,
+  //auth: true,
+  auth: {
+        verify: {
+          generateEmailHTML: ({ token }) => {
+            return PrimaryActionEmailHtml({
+              actionLabel: "verify your account",
+              buttonText: "Verify Account",
+              href: `${process.env.NEXT_PUBLIC_SERVER_URL}/verify-email?token=${token}`
+            })
+          },
+        },
+      },
+
   access: {
     read: adminsAndUser,
     create: anyone,
