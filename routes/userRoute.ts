@@ -135,7 +135,8 @@ const forgotPassword = async (req: Request, res: Response) => {
   } catch (e) {
     return res.status(500).json({ success: false, error: e.message });
   }
-};
+}
+
 const resetPassword = async (req: Request, res: Response) => {
   const { token, password } = req.body;
   const payload = await getPayloadClient();
