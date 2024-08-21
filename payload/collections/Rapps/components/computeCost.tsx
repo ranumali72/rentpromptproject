@@ -22,7 +22,7 @@ const ComputationCost: React.FC<Props> = ({ path }) => {
   return (
     <div className="padding">
       {/* <h1>{value}</h1> */}
-     <span className="field-label">
+     <span className="">
        Computation Cost
      </span>
      <input
