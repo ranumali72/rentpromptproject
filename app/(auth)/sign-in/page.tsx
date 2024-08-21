@@ -139,9 +139,9 @@ const Page = () => {
                      onClick={() => setShowPassword(!showPassword)}
                    >
                      {showPassword ? (
-                       <EyeOff className="h-5 w-5 text-indigo-500" />
+                       <EyeOff className="h-5 w-5 text-indigo-400" />
                      ) : (
-                       <Eye className="h-5 w-5 text-indigo-500" />
+                       <Eye className="h-5 w-5 text-indigo-400" />
                      )}
                    </button>
                   {errors?.password && (
@@ -150,6 +150,11 @@ const Page = () => {
                     </p>
                   )}
                 </div>
+                <div className="text-right">
+                    <Link href="/forgot-password" className="text-sm text-indigo-500 hover:underline">
+                      Forgot Password?
+                    </Link>
+                  </div>
 
                 <Button
                   className="flex bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium"
@@ -177,7 +182,6 @@ const Page = () => {
                 </span>
               </div>
             </div>
-
             {isSeller ? (
               <Button
                 className="bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 block w-full text-white rounded-md h-10 font-medium"
@@ -212,7 +216,3 @@ const Page = () => {
 };
 
 export default Page;
-
-
-
-
