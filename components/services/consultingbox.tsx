@@ -154,7 +154,7 @@ const CunsultingBox = () => {
               <ChevronLeft className="h-4 w-4 text-zinc-700" />
             </button>
           </Swiper> */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4  sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
           {urls.map((url, i) => (
             <div key={i} className="relative h-full w-full">
               <div className="shadow dark:shadow-none dark:border-white/[10.2] group-hover/bento:translate-x-2 transition duration-200 hover:shadow-xl bg-[#FFFFFF0F] rounded-lg border border-white hover:border-transparent p-3 min-h-[220px]">

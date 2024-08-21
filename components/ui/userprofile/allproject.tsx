@@ -22,8 +22,7 @@ const AllProject = ({ user }: MenuItemProps) => {
             </Link> */}
           </div>
           <p className="mt-2 text-base text-slate-400">
-            Here you can find more details about your projects. Keep you user
-            engaged by providing meaningful information.
+            Here you can find more details about your projects.
           </p>
         </div>
 
