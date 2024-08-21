@@ -10,11 +10,9 @@ export const createPhonePePayIntent = async ({total, orderId, user}:any): Promis
     merchantTransactionId: orderId,
     merchantUserId: process.env.MUID,
     amount: Math.round(total * 100),
-    redirectUrl: `${process.env.NEXT_PUBLIC_SERVER_URL}/api/phonepe-status/${orderId}`, // configure this, it should be front end success page
-    // callbackUrl: `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api/verify-phonepe/${orderId}`,
+    redirectUrl: `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${orderId}`,
     callbackUrl: `${process.env.NEXT_PUBLIC_SERVER_URL}/api/phonepe-status/${orderId}`,
     redirectMode: "POST",
-    // mobileNumber: 9131233767, // ToDo
     paymentInstrument: {
       type: "PAY_PAGE",
     },

@@ -73,10 +73,8 @@ export const downloadFiles = async (req: PayloadRequest, res: Response) => {
 
 } catch (error) {
   console.error("Error getting file from R2:", error);
-  throw error;
 }
 
-  
 };
 
 

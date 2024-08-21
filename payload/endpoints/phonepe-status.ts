@@ -113,7 +113,8 @@ export const phonepeStatus: PayloadHandler = async (
       toast.dismiss();
 
       // payload.logger.info(`Updated coin balance: ${JSON.stringify(updatedCoinBalance)}`);
-      return res.redirect(`${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${order.id}`);
+      return;
+      // return res.redirect(`${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${order.id}`);
     } else {
       payload.logger.info("Payment not successful");
       const order = await payload.update({
