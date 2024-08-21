@@ -10,7 +10,6 @@ import { Message, useChat } from "ai/react";
 import React, { useEffect, useRef, useState } from "react";
 import { ChatOllama } from "@langchain/community/chat_models/ollama";
 import { ChatLayout } from "@/components/chat/chat-layout";
-import { formSchema } from "./constants";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
@@ -28,13 +27,6 @@ import Container from "@/components/ui/container";
 const Chatgpt = () => {
     const router = useRouter();
     //const [messages, setMessages] = useState<ChatCompletionMessage[]>([]);
-
-    const form = useForm<z.infer<typeof formSchema>>({
-        resolver: zodResolver(formSchema),
-        defaultValues: {
-          prompt: ""
-        }
-      })
 
       const {
         messages,
