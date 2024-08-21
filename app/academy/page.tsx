@@ -77,7 +77,6 @@ const components: { title: string }[] = [
   },
 ];
 
-
 const Beginner: { title: string }[] = [
   {
     title: "Basics of DL",
@@ -299,13 +298,15 @@ const AcademyPage = () => {
             toast("Failed to download file"), setLoading(false);
           });
       } else {
-        throw new Error(result.message);
+        console.log(result.message);
+        toast.error(result.message);
+
+        // throw new Error(result.message);
       }
     } catch (error) {
       toast.error(`An error occurred while purchasing the product`);
     }
   };
-
 
   return (
     <>

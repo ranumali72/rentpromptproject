@@ -37,18 +37,22 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
     return null;
   }
 
-  const prompt = extractVariablesInBrackets(children.prompt).map((variable, i) => (
-    <div key={i} className="mb-4">
-      <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>
-      <Input
-        type="text"
-        name={variable}
-        className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
-        placeholder="Enter keyword"
-        required={true}
-      />
-    </div>
-  ));
+  const prompt = extractVariablesInBrackets(children.prompt).map(
+    (variable, i) => (
+      <div key={i} className="mb-4">
+        <Label className="block text-lg font-medium ml-1 mb-1">
+          {variable}:
+        </Label>
+        <Input
+          type="text"
+          name={variable}
+          className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+          placeholder="Enter keyword"
+          required={true}
+        />
+      </div>
+    )
+  );
 
   const handleOnSubmitImage = (e: any) => {
     e.preventDefault();
@@ -76,7 +80,9 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
         const imageUrl: string = mediaResponse.data.doc.url;
 
         if (!imageUrl) {
-          throw new Error("Unable to upload image.Please retry");
+          toast.error("Unable to upload image.Please retry");
+
+          // throw new Error("Unable to upload image.Please retry");
         }
 
         return axios.post(
@@ -120,7 +126,6 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
       setSpinLoading(false);
     }
   };
-
 
   const handleCopy = () => {
     setSpinLoading(true);
@@ -182,88 +187,95 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
       </div>
       <div>
         <div className="bg-indigo-600 h-fit min-h-96 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg">
-        <div className="flex justify-between items-center mb-2 px-4">
-        <h2 className="text-xl font-bold">Try this Rapp</h2>
-      </div>
-      <form className="flex flex-col" onSubmit={children.imageinput ? handleOnSubmitImage : handleOnSubmit}>
-        <div className="bg-indigo-600 px-4">{prompt}</div>
-        {children.imageinput ? (
-          <div className="mb-4 px-4">
-            <Label className="block text-lg font-medium ml-1 mb-1">
-              {"Image"}:
-            </Label>
-
-            <Input
-              type="file"
-              name={"image"}
-              accept="image/*"
-              onChange={handleImageFileChange}
-              className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
-              placeholder="Add image"
-            />
+          <div className="flex justify-between items-center mb-2 px-4">
+            <h2 className="text-xl font-bold">Try this Rapp</h2>
           </div>
-        ) : null}
-
-<div className="bg-indigo-800 px-4 py-4 min-h-80 h-fit rounded">
-          <div className="">
-            {output && (
-              <div>
-                {children.modelType === "text" ? (
-                  <div className="text-sm rounded-lg h-fit relative">
-                    <div className="bg-indigo-600 z-10 w-full absolute">
-                      <h2 className="text-lg mt-1 absolute">Output Section:</h2>
-                      <div
-                        className="absolute mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                        onClick={handleCopy}
-                      >
-                        {spinLoading ? (
-                          <div className="loader"></div>
-                        ) : (
-                          <Copy className="" />
-                        )}
-                      </div>
-                    </div>
-                    <div className="pt-12">
-                      <div className="overflow-y-scroll max-h-80 custom-scrollbar">
-                        <ReactMarkdown
-                          rehypePlugins={[rehypeSanitize]}
-                          remarkPlugins={[remarkGfm]}
-                        >
-                          {output}
-                        </ReactMarkdown>
-                      </div>
-                    </div>
-                  </div>
-                ) : null}
-                {children.modelType === "image" ? (
-                  <div className="rounded-lg relative h-fit">
-                    <div
-                      className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                      onClick={handleDownload}
-                    >
-                      {spinLoading ? (
-                        <div className="loader"></div>
-                      ) : (
-                        <Download className="" />
-                      )}
-                    </div>
-                    <img src={output} alt="" className="rounded-lg" />
-                  </div>
-                ) : null}
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="w-full text-center">
-          <button
-            type="submit"
-            className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded w-fit mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+          <form
+            className="flex flex-col"
+            onSubmit={
+              children.imageinput ? handleOnSubmitImage : handleOnSubmit
+            }
           >
-            {spinLoading ? <div className="loader"></div> : <div>Run</div>}
-          </button>
-          {/* <RunRapp rentproduct={rapp}/> */}
-        </div>
-      </form>
+            <div className="bg-indigo-600 px-4">{prompt}</div>
+            {children.imageinput ? (
+              <div className="mb-4 px-4">
+                <Label className="block text-lg font-medium ml-1 mb-1">
+                  {"Image"}:
+                </Label>
+
+                <Input
+                  type="file"
+                  name={"image"}
+                  accept="image/*"
+                  onChange={handleImageFileChange}
+                  className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+                  placeholder="Add image"
+                />
+              </div>
+            ) : null}
+
+            <div className="bg-indigo-800 px-4 py-4 min-h-80 h-fit rounded">
+              <div className="">
+                {output && (
+                  <div>
+                    {children.modelType === "text" ? (
+                      <div className="text-sm rounded-lg h-fit relative">
+                        <div className="bg-indigo-600 z-10 w-full absolute">
+                          <h2 className="text-lg mt-1 absolute">
+                            Output Section:
+                          </h2>
+                          <div
+                            className="absolute mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                            onClick={handleCopy}
+                          >
+                            {spinLoading ? (
+                              <div className="loader"></div>
+                            ) : (
+                              <Copy className="" />
+                            )}
+                          </div>
+                        </div>
+                        <div className="pt-12">
+                          <div className="overflow-y-scroll max-h-80 custom-scrollbar">
+                            <ReactMarkdown
+                              rehypePlugins={[rehypeSanitize]}
+                              remarkPlugins={[remarkGfm]}
+                            >
+                              {output}
+                            </ReactMarkdown>
+                          </div>
+                        </div>
+                      </div>
+                    ) : null}
+                    {children.modelType === "image" ? (
+                      <div className="rounded-lg relative h-fit">
+                        <div
+                          className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                          onClick={handleDownload}
+                        >
+                          {spinLoading ? (
+                            <div className="loader"></div>
+                          ) : (
+                            <Download className="" />
+                          )}
+                        </div>
+                        <img src={output} alt="" className="rounded-lg" />
+                      </div>
+                    ) : null}
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="w-full text-center">
+              <button
+                type="submit"
+                className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded w-fit mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+              >
+                {spinLoading ? <div className="loader"></div> : <div>Run</div>}
+              </button>
+              {/* <RunRapp rentproduct={rapp}/> */}
+            </div>
+          </form>
         </div>
       </div>
     </div>
