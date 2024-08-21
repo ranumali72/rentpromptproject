@@ -27,7 +27,7 @@ import Loader from "@/components/Loader";
 import { cookies } from "next/headers"
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Container from "@/components/ui/container";
-
+import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 
 interface PageProps {
   searchParams: {
@@ -80,6 +80,8 @@ const Page = async (args) => {
   bountyUser && typeof bountyUser !== "string"
       ? bountyUser.email.split("@")[0]
       : "Anonymous";
+
+  const userImage = (bounty?.user as any)?.profileImage?.url;
     
   const Expired = (date) => {
     return currentDate > completionDate;
@@ -119,11 +121,11 @@ const Page = async (args) => {
         <div className='flex gap-1 items-center'>
           {/* <UserCircleIcon className='h-6 w-6 md:w-10 md:h-10' />  */}
           <UserCircleIcon size={25} /> 
-          
-          {/* <Link href={`/users/${bounty?.user?.id}`}>
+          {/* <img src={userImage ?? userIcon} /> */}
+
+          <Link href={`/users/${bounty?.user?.id}`}>
           <p className="text-lg md:text-lg text-gray-300 font-bold"> {userName}</p>
-          </Link> */}
-          <p className="text-lg md:text-lg text-gray-300 font-bold"> {userName}</p>
+          </Link> 
           </div>
           <ul>
             <li className="text-gray-300 text-sm md:text-lg md:font-bold md:list-disc">

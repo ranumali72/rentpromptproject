@@ -26,9 +26,9 @@ const setDefaultUsername: FieldHook = ({ value, originalDoc }) => {
 };
 
 // TODO: finish this function
-const setAge: FieldHook = ({ value, originalDoc }) => {
-  return 18;
-};
+// const setAge: FieldHook = ({ value, originalDoc }) => {
+//   return 18;
+// };
 
 export const Users: CollectionConfig = {
   slug: "users",
@@ -201,9 +201,10 @@ export const Users: CollectionConfig = {
           label: "Skills",
         },
         {
-          name: "gender",
-          type: "radio",
+          name: 'gender',
+          type: 'select',
           label: "Gender",
+          hasMany: true,
           options: [
             { label: "Male", value: "male" },
             { label: "Female", value: "female" },
@@ -214,12 +215,12 @@ export const Users: CollectionConfig = {
           name: "age",
           type: "number",
           label: "Age",
-          min: 18,
-          defaultValue: 18,
-          required: true,
-          hooks: {
-            beforeChange: [setAge],
-          },
+          // min: 18,
+          // defaultValue: 18,
+          // required: true,
+          // hooks: {
+          //   beforeChange: [setAge],
+          // },
         },
         {
           name: "birthdate",
