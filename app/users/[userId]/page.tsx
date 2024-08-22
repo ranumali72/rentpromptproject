@@ -111,8 +111,8 @@ const page = async ({ params }: PageProps) => {
                 component="userPortfolio"
               />
             ))}
-            </div> : "No spaces yet."}
-         
+            </div>
+             : "No spaces yet."}
 
           {/* <Carousel className="lg:w-auto sm:w-72 md:w-[26rem] w-[410px] lg:mx-12 sm:ml-11 md:ml-10 ml-7">
               <CarouselContent className="-ml-1">
