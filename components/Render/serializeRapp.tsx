@@ -24,6 +24,8 @@ interface Rapp {
   images: Object[];
   modelType: string;
   prompt: string;
+  systemprompt: string;
+  negativeprompt:string;
   model: { name: string } | null;
   imageinput: boolean;
 }
@@ -37,7 +39,39 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
     return null;
   }
 
-  const prompt = extractVariablesInBrackets(children.prompt).map(
+  const systemPrompt = extractVariablesInBrackets(children.systemprompt).map(
+    (variable, i) => (
+      <div key={i} className="mb-4">
+        <Label className="block text-lg font-medium ml-1 mb-1">
+          {variable}:
+        </Label>
+        <Input
+          type="text"
+          name={variable}
+          className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+          placeholder="Enter keyword"
+          required={true}
+        />
+      </div>
+    )
+  );
+  const userPrompt = extractVariablesInBrackets(children.prompt).map(
+    (variable, i) => (
+      <div key={i} className="mb-4">
+        <Label className="block text-lg font-medium ml-1 mb-1">
+          {variable}:
+        </Label>
+        <Input
+          type="text"
+          name={variable}
+          className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+          placeholder="Enter keyword"
+          required={true}
+        />
+      </div>
+    )
+  );
+  const negativePrompt = extractVariablesInBrackets(children.negativeprompt).map(
     (variable, i) => (
       <div key={i} className="mb-4">
         <Label className="block text-lg font-medium ml-1 mb-1">
@@ -196,7 +230,33 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
               children.imageinput ? handleOnSubmitImage : handleOnSubmit
             }
           >
-            <div className="bg-indigo-600 px-4">{prompt}</div>
+            {systemPrompt.length > 0 ? (
+              <div>
+                <Label className="block text-lg font-medium ml-1 mb-1">
+                  {"System Variables"}:
+                </Label>
+                <div className="bg-indigo-600 px-4">{systemPrompt}</div>
+              </div>
+            ) : null}
+
+            {userPrompt.length > 0 ? (
+              <div>
+                <Label className="block text-lg font-medium ml-1 mb-1">
+                  {"User Variables"}:
+                </Label>
+                <div className="bg-indigo-600 px-4">{userPrompt}</div>
+              </div>
+            ) : null}
+
+            {negativePrompt.length > 0 ? (
+              <div>
+                <Label className="block text-lg font-medium ml-1 mb-1">
+                  {"User Variables"}:
+                </Label>
+                <div className="bg-indigo-600 px-4">{negativePrompt}</div>
+              </div>
+            ) : null}
+
             {children.imageinput ? (
               <div className="mb-4 px-4">
                 <Label className="block text-lg font-medium ml-1 mb-1">
