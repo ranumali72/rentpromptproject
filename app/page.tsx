@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     canonical: '/',
     
   },
-  description: "One Stop Marketplace for all your generatives",
+  description: "One Stop Marketplace for Generative AI",
   openGraph: {
     images: [
       {
