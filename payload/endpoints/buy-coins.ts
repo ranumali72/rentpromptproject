@@ -3,6 +3,7 @@ import { createRazorPayIntent } from "../lib/razorpay";
 import { createPhonePePayIntent } from "../lib/phonepe";
 import { PayloadRequest } from "payload/types";
 import { PayloadHandler } from "payload/config";
+import { toast } from "sonner";
 
 export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
   try {
@@ -137,12 +138,13 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
         });
     }
   } catch (error) {
-    console.error("[BUYCOINS_ERROR]", error);
+    // console.error("[BUYCOINS_ERROR]", error);
+    toast.error("Error initiating payment, Please reach out to support")
     // TODO: Update the status of the document created in payment with status 'error'
     return res.status(500).json({
       success: false,
       error: true,
-      msg: `Error creating order using coins`,
+      msg: `Error initiating payment`,
     });
   }
 };

@@ -50,6 +50,24 @@ export const purchaseCourse = async (req: PayloadRequest, res: any) => {
       // Deduct the balance and update the user's purchases
       const purchaseIds = user.purchases ? user.purchases.map((purchase: any) => purchase.id) : [];
       // console.log("purchases", purchaseIds);
+
+      // if owner itself will purchase
+      if(user.id === course?.user?.id){
+        try{
+          const updatedUser = await payload.update({
+            collection: 'users',
+            id: userId,
+            data: {
+              purchases: user.purchases ? [...purchaseIds, purchase.id] : [purchase.id]
+            },
+          });
+          
+        }catch(error){
+          console.log("getting  error while updating owner account")
+        }
+        return res.status(200).json({ message: 'Purchase successful', purchase });
+      }
+
       try{
         const updatedUser = await payload.update({
           collection: 'users',
