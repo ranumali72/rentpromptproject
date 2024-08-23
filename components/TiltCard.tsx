@@ -59,15 +59,26 @@ const TiltCard = ({ plan, user }: { plan: Plan, user: string }) => {
   };
 
   const handlePayClick = () => {
+    // if (!user) 
+    // {
+    //   toast.error("Please login to make a payment");
+    // } 
     if (!user) {
-      toast.error("Please login to make a payment");
-    } else {
+      if (plan.packageName === 'Enterprise') {
+        router.push('/services#write-to-us');
+      } else {
+        toast.error("Please login to make a payment");
+      }
+    }
+    else {
       // Navigate to the checkout page with query parameters
-      if (plan.id === '6672b7713e006fe4c6411256') {
+      // if (plan.id === '6672b7713e006fe4c6411256') {
+      //   router.push('/services#write-to-us');
+      // }
+      if (plan.packageName === 'Enterprise') {
         router.push('/services#write-to-us');
       }
       else{
-
         const totalCoins = Math.round(plan.numberOfCoins + (plan.numberOfCoins * plan.discount)/100);
         const totalBasePrice = plan.numberOfCoins;
         const totalTax = (((plan?.tax) ? (plan?.tax) : 18) / 100) * totalBasePrice; // configure tax
@@ -173,7 +184,7 @@ const TiltCard = ({ plan, user }: { plan: Plan, user: string }) => {
               onClick={handlePayClick}
               className="border absolute bottom-0 bg-indigo-500 text-uration-200 hover:bg-indigo-700 w-full py-2 rounded-md text-white font-bold"
             >
-              {plan.packageName === 'Enterprise' ? "Contact sales" : "Pay"}
+              {plan.packageName === 'Enterprise' ? "Contact Sales" : "Pay"}
             </button>
           </div>
         </div>
