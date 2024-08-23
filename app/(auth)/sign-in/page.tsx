@@ -63,7 +63,15 @@ const Page = () => {
 
       //NOTE refresh then push
       router.refresh();
-      router.push(redirectTo);
+
+      if(redirectTo === '/verify-email'){
+        router.push('/');
+      }
+      else{
+        router.push(redirectTo);
+      }
+
+      
 
     } catch (e) {
       setIsLoading(false);

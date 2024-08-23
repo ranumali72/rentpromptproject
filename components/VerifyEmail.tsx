@@ -17,19 +17,21 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
   //     token,
   //   })
 
+
   const [loading, setLoading] = useState(true);
   const [errorState, setError] = useState(false);
-  const [data, setData] = useState<any>({});
+  const [data, setData] = useState<any>();
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const { data } = await axios.post(
-          `/api2/verifyEmail`,
+        const data = await axios.post(
+          `/api2/user/verify-email`,
           token
         );
         setData(data);
+        console.log("data received:", data)
       } catch (error: any) {
         setError(true);
         console.error(error.message);
@@ -39,6 +41,9 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
 
     fetchData();
   }, []);
+
+  console.log("verifyemail:", data)
+  // console.log("verifyemailSuccess:", data.success)
 
   if (loading) {
     return (

@@ -35,7 +35,7 @@ import {
           <Container style={container}>
             <Img
               src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png"
-              width='150'
+              width='auto'
               height='150'
               alt='RentPrompts'
               style={logo}

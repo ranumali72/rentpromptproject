@@ -72,18 +72,56 @@ const signIn = async (req: Request, res: Response) => {
 };
 
 const verifyEmail = async (req: Request, res: Response) => {
-  const { token } = req.body;
+  const { email } = req.body;
+
+  console.log("yaha aaya ky?")
 
   const payload = await getPayloadClient();
 
-  const isVerified = await payload.verifyEmail({
-    collection: "users",
-    token,
+  // const isVerified = await payload.update({
+  //   collection: "users",
+  //   where: { 
+  //   _verificationToken: {
+  //     equals: token
+  //   }
+  //   },
+  //   data: {
+  //   _verified: true,
+  //   }
+  // });
+
+  const user = await payload.find({
+    collection: 'users',
+    where: {
+      email: {
+        equals: email
+      }
+    }
   });
+
+  console.log("user:", user)
+  
+  if (user.docs.length > 0) {
+    const userId = user.docs[0].id; // Get the user ID from the first result
+    console.log("userId:", userId)
+  
+    // Update the user to set _verified to true
+    const isVerified = await payload.update({
+      collection: 'users',
+      id: userId, // Use the found user's ID to update
+      data: {
+        _verified: true
+      }
+    });
+
+    console.log("isVerified:", isVerified)
 
   if (!isVerified) return res.json({ code: "UNAUTHORIZED" });
 
-  return res.json({ success: true });
+  return res.json({isVerified});
+  }
+
+  
 };
 
 
@@ -166,7 +204,7 @@ const resetPassword = async (req: Request, res: Response) => {
 
 
 router.post("/create", create);
-router.post("/verifyEmail", verifyEmail);
+router.post("/verify-email", verifyEmail);
 router.post("/signin", signIn);
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password", resetPassword);

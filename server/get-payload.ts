@@ -4,17 +4,17 @@ import type { InitOptions } from "payload/config";
 import payload, { Payload } from "payload";
 import nodemailer from "nodemailer";
 
-dotenv.config({
-  path: path.resolve(__dirname, "../.env.production"),
-});
-console.log("config in get-payload", dotenv.config());
+// dotenv.config({
+//   path: path.resolve(__dirname, "../.env.production"),
+// });
+// console.log("config in get-payload", dotenv.config());
 const transporter = nodemailer.createTransport({
   host: "smtp.resend.com",
   secure: true,
   port: 465,
   auth: {
     user: "resend",
-    pass: process.env.PAYLOAD_PUBLIC_RESEND_API_KEY,
+    pass: 're_g6hutZCM_HW51dVW2cA23c1qRs9fZD8dp',
   },
 });
 
