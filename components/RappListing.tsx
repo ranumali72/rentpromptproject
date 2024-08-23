@@ -224,7 +224,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                     <p className="font-bold">{likes}</p>
                   </div>
                 </div>
-                <DrawerTitle className="mb-1">{rapp?.name}</DrawerTitle>
+                {/* <DrawerTitle className="mb-1">{rapp?.name}</DrawerTitle> */}
                 <DrawerDescription className="mb-1">
                   {isDescriptionExpanded
                     ? rapp.description

@@ -12,7 +12,7 @@ import axios from "axios";
 import SearchBar from "@/components/ui/searchbar";
 import {Icons} from "@/components/Icons"
 import Container from "@/components/ui/container";
-
+import ReactMarkdown from 'react-markdown';
 
 const bgColors = [
   "bg-custom-bg4",
@@ -208,10 +208,14 @@ const App = () => {
                       <CardItem>
                         <div className="font-semibold px-6 text-indigo-400 py-2">
                           {/* </Button> */}
-                          <h2 className="font-normal text-sm text-indigo-600">{`${blog.content.substring(
+                          <ReactMarkdown className="font-normal text-sm text-indigo-600">
+                          {/* <h2 className="font-normal text-sm text-indigo-600"> */}
+                            {`${blog.content.substring(
                             0,
                             155
-                          )}...`}</h2>
+                           )}...`}
+                           {/* </h2> */}
+                          </ReactMarkdown>
                         </div>
                       </CardItem>
                       <CardItem>

@@ -10,7 +10,8 @@ const Commission: React.FC<Props> = ({ path }) => {
   const model = useFormFields<any>(([fields, dispatch]) => fields.model);
 
   useEffect(() => {
-    func().then((data) => setValue(data.commision));
+    if(model.value)
+      func().then((data) => setValue(data.commision));
   }, [value, model]);
 
   const func = async () => {
