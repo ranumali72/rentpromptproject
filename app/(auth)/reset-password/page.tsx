@@ -52,9 +52,9 @@ const ResetPasswordPage = () => {
       }
     };
 
-    if (!token) {
-    return <div>Loading...</div>;
-    }
+    // if (!token) {
+    // return <div>Loading...</div>;
+    // }
 
   return (
     <div className="container relative flex pt-20 md:mt-5 flex-col items-center justify-center lg:px-0">
