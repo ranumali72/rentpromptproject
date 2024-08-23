@@ -28,6 +28,7 @@ import { cookies } from "next/headers"
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Container from "@/components/ui/container";
 import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+import ReactMarkdown from 'react-markdown';
 
 interface PageProps {
   searchParams: {
@@ -227,7 +228,9 @@ const Page = async (args) => {
             
               <h1 className="text-xl font-bold ">BOUNTY DESCRIPTION</h1>
               <h3 className=" font-bold">Requirements:</h3>
-              <p className="text-indigo-200 md:-mt-2">{bounty.content as string}</p>
+              <p className="text-indigo-200 md:-mt-2">
+              <ReactMarkdown>{bounty.content as string}</ReactMarkdown>
+              </p>
               <h3 className=" font-bold">
                 Type: {bounty.bountyType as string}{" "}
               </h3>
