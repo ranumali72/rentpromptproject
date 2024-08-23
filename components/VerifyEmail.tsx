@@ -19,7 +19,7 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
 
   const [loading, setLoading] = useState(true);
   const [errorState, setError] = useState(false);
-  const [data, setData] = useState<any>();
+  const [data, setData] = useState<any>({});
 
   useEffect(() => {
     const fetchData = async () => {
@@ -67,7 +67,7 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
     return (
       <div className="flex h-full flex-col items-center justify-center">
         <div className="relative mb-4 h-60 w-60 text-muted-foreground">
-          <Image src="/hippo-email-sent.png" fill alt="the email was sent" />
+          <Image src="/mailly.png" fill alt="the email was sent" />
         </div>
 
         <h3 className="font-semibold text-2xl">You&apos;re all set!</h3>

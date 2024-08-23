@@ -165,8 +165,8 @@ const resetPassword = async (req: Request, res: Response) => {
 
 
 router.post("/create", create);
-router.post("/signin", signIn);
 router.post("/verifyEmail", verifyEmail);
+router.post("/signin", signIn);
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password", resetPassword);
 

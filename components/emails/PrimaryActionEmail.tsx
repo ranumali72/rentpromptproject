@@ -34,7 +34,7 @@ import {
         <Body style={main} >
           <Container style={container}>
             <Img
-              src={`${ process.env.NEXT_PUBLIC_SERVER_URL }/mailly.png`}
+              src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png"
               width='150'
               height='150'
               alt='RentPrompts'
@@ -42,8 +42,7 @@ import {
             />
             <Text style={paragraph}>Hi there,</Text>
             <Text style={paragraph}>
-              Welcome to RentPrompts, the marketplace for
-              high quality Prompts. Use the button below
+              Welcome to RentPrompts, the One Stop Marketplace for Generative AI Services. Use the button below
               to {actionLabel}.
             </Text>
             <Section style={btnContainer}>
