@@ -10,11 +10,14 @@ const beforeChange = async ({ data, req }: { data: any; req: PayloadRequest }) =
 
     // throw new CustomError("You must be logged in to create or update a bounty.", 403);
   }
+  
 
-  if (user.coinBalance < data.estimatedPrice) {
-    toast.error("Insufficient balance, Please recharge.");
-
-    // throw new CustomError("Insufficient balance, Please recharge.", 403);
+   // Check if this is a create operation
+   if (req.method === 'POST') {
+    if (user.coinBalance < data.estimatedPrice) {
+      toast.error("Insufficient balance, Please recharge.");
+      // throw new CustomError("Insufficient balance, Please recharge.", 403);
+    }
   }
 
   // Get the current date (without time for accurate comparison)
