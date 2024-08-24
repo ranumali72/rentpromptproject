@@ -87,8 +87,8 @@ export const Users: CollectionConfig = {
       label: "Coins Balance",
       required: true,
       defaultValue: 0,
-      admin: {
-        readOnly: true,
+      access: {
+        update: admins,
       },
     },
     {
@@ -167,6 +167,9 @@ export const Users: CollectionConfig = {
         };
       },
       hasMany: true,
+      admin: {
+        hidden: true,
+      }
     },
     {
       // TODO: we have to add default images in this
