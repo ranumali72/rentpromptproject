@@ -6,6 +6,7 @@ import razorpaylogo from '../../public/razorpay logo.png'
 import { toast } from 'sonner'
 import { useRouter } from "next/navigation";
 import coinImage from '../../public/img/coin-png.png'
+// import logo from '../../public/favicon.ico'
 
 const Checkout = () => {
 
@@ -62,7 +63,7 @@ const Checkout = () => {
           currency: currency ? currency : "INR",
           name: "CREX RentPrompts Pvt. Ltd.",
           description: "Test Transaction",
-          image: "",
+          image: "./public/phonepe logo.png",
           order_id: id ? id : body.data.id,
           handler: async function (response:any) {
             const data = {
@@ -142,34 +143,43 @@ const Checkout = () => {
       router.push('/services#write-to-us');
     }
     else {
-    const result = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`, {
-      method: "POST",
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*'
-      },
-      credentials: 'include',
-      body: JSON.stringify({
-        paymentMethod: "PHONEPE",
-        totalCoins: totalCoins,
-        pricePackageId: pricePackageId
-      })
-    });
+      try{
+        const result = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`, {
+          method: "POST",
+          headers: {
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': '*'
+          },
+          credentials: 'include',
+          body: JSON.stringify({
+            paymentMethod: "PHONEPE",
+            totalCoins: totalCoins,
+            pricePackageId: pricePackageId
+          })
+        });
 
-    if (!result) {
-      console.log("Server error. Are you online?");
-      return;
-    }
-    const body = await result.json();
-    
-    // console.log(body);
+      
+        if (!result) {
+          console.log("Server error. Are you online?");
+          return;
+        }
+        const body = await result.json();
 
-    if(body.success){
-      const {OrderId, Url} = body.data;
 
-      return router.push(Url);// redirect to phonepe modal
-    }
-    setLoading(false);
+        if(body.success){
+          const {OrderId, Url} = body.data;
+
+          return router.push(Url);// redirect to phonepe modal
+        }else{
+          toast.error('Error initiating payment, Please reach out to support team.');
+        }
+        setLoading(false);
+
+        }
+        catch(error){
+          toast.error('Error initiating payment, Please reach out to support team.');
+          return;
+        }   
   }
   };
 

@@ -10,8 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { toast } from 'sonner';
-
+import { toast } from "sonner";
 
 interface Bounty {
   id: string;
@@ -54,19 +53,18 @@ interface PageProps {
   bounty: any;
   user: User | null;
   bountyStatus: string;
-  // onDelete: (id: string) => void; 
-  handleEdit:any;
+  // onDelete: (id: string) => void;
+  handleEdit: any;
 }
 
 const Page: React.FC<PageProps> = ({ bounty }) => {
-
-
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [currentBounty, setCurrentBounty] = useState<Bounty | null>(null);
 
-  const { register, handleSubmit, setValue, reset, formState, watch } = useForm<FormData>();
-  const today = new Date().toISOString().split('T')[0];
+  const { register, handleSubmit, setValue, reset, formState, watch } =
+    useForm<FormData>();
+  const today = new Date().toISOString().split("T")[0];
 
   // Edit the existing bounty
   const handleEditSubmit: SubmitHandler<FormData> = async (formData, e) => {
@@ -75,11 +73,10 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
 
     try {
       const formDataToSend = new FormData();
-      formDataToSend.append('title', formData.title);
-      formDataToSend.append('content', formData.content);
-      formDataToSend.append('completionDate', formData.completionDate);
-      formDataToSend.append('bountyType', formData.bountyType);
-     
+      formDataToSend.append("title", formData.title);
+      formDataToSend.append("content", formData.content);
+      formDataToSend.append("completionDate", formData.completionDate);
+      formDataToSend.append("bountyType", formData.bountyType);
 
       // if (formData.images && formData.images.length > 0) {
       //   console.log('Images:', formData.images);
@@ -91,29 +88,33 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
       // }
 
       formData.tags.forEach((tag: string) => {
-        formDataToSend.append('tags', tag);
+        formDataToSend.append("tags", tag);
       });
 
-      const req = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${currentBounty?.id}`, {
-        method: "PATCH",
-        credentials: "include",
-        body: formDataToSend,
-      });
+      const req = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${currentBounty?.id}`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          body: formDataToSend,
+        }
+      );
 
       const data = await req.json();
       // console.log("daaaaata:", data);
 
       if (data.doc === true) {
         setIsModalOpen(false);
-        toast.success('Bounty Updated Successfully');
+        toast.success("Bounty Updated Successfully");
         reset();
         window.location.reload(); // Reload the page after a successful operation
       } else {
-        throw new Error('Bounty update failed');
+        // throw new Error('Bounty update failed');
+        toast.error("Bounty update failed");
       }
     } catch (err) {
       console.log(err);
-      toast.error('Failed to update, Please try again');
+      toast.error("Bounty Update Failed, Please try again");
     }
   };
 
@@ -122,14 +123,13 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
     setCurrentBounty(bounty);
     setIsEditMode(true);
     setIsModalOpen(true);
-    setValue('title', bounty.title);
-    setValue('content', bounty.content);
-    setValue('completionDate', bounty.completionDate);
-    setValue('estimatedPrice', bounty.estimatedPrice);
-    setValue('bountyType', bounty.bountyType);
-    setValue('tags', bounty.tags);
+    setValue("title", bounty.title);
+    setValue("content", bounty.content);
+    setValue("completionDate", bounty.completionDate);
+    setValue("estimatedPrice", bounty.estimatedPrice);
+    setValue("bountyType", bounty.bountyType);
+    setValue("tags", bounty.tags);
   };
-
 
   const tagOptions = [
     { value: "ui/ux", label: "UI/UX" },
@@ -146,31 +146,36 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
   ];
 
   return (
-  <>
+    <>
       <Button
-      variant="outline"
-      className=" flex bg-indigo-700 px-2  hover:bg-white hover:text-indigo-900 "
-      onClick={() => {
-        handleEdit(bounty);
-      }}  
-      >Edit
+        variant="outline"
+        className=" flex bg-indigo-700 px-2  hover:bg-white hover:text-indigo-900 "
+        onClick={() => {
+          handleEdit(bounty);
+        }}
+      >
+        Edit
       </Button>
 
-  {/* ------------------------ Space Modal----------------------------- */}
+      {/* ------------------------ Space Modal----------------------------- */}
       <SpaceModal
-         title={isEditMode ? "Edit Bounty" : "New Bounty"}
-         description={isEditMode ? "Edit your bounty here" : "Create Your Bounty Here"}
-         isOpen={isModalOpen}
-         onClose={() => setIsModalOpen(false)}
-       >
-         <div className="space-y-4 py-2 pb-4">
-           <form
+        title={isEditMode ? "Edit Bounty" : "New Bounty"}
+        description={
+          isEditMode ? "Edit your bounty here" : "Create Your Bounty Here"
+        }
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      >
+        <div className="space-y-4 py-2 pb-4">
+          <form
             onSubmit={handleSubmit(handleEditSubmit)}
             encType="multipart/form-data"
             className="space-y-1 h-[400px] overflow-auto no-scrollbar"
           >
             <div className="py-2 col-span-12 lg:col-span-10">
-              <label>Bounty Title : <sup className="text-red-500 font-bold">*</sup></label>
+              <label>
+                Bounty Title : <sup className="text-red-500 font-bold">*</sup>
+              </label>
               <input
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 placeholder="Name your bounty"
@@ -180,7 +185,10 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
               />
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
-              <label>Bounty Description : <sup className="text-red-500 font-bold">*</sup></label>
+              <label>
+                Bounty Description :{" "}
+                <sup className="text-red-500 font-bold">*</sup>
+              </label>
               <textarea
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 placeholder="Your bounty description"
@@ -190,8 +198,11 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
               />
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
-               <label>Bounty Completion Date : <sup className="text-red-500 font-bold">*</sup></label>
-               <input
+              <label>
+                Bounty Completion Date :{" "}
+                <sup className="text-red-500 font-bold">*</sup>
+              </label>
+              <input
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 placeholder="Bounty completion date"
                 type="date"
@@ -201,7 +212,10 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
               />
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
-              <label>Bounty Estimate Coins : <sup className="text-red-500 font-bold">*</sup></label>
+              <label>
+                Bounty Estimate Coins :{" "}
+                <sup className="text-red-500 font-bold">*</sup>
+              </label>
               <input
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 placeholder="Can't edit the price of bounty"
@@ -211,15 +225,20 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
                 {...register("estimatedPrice")}
                 disabled={isEditMode}
               />
-              <p className="text-sm text-gray-400">Can&apos;t change the bounty price </p>
+              <p className="text-sm text-gray-400">
+                Can&apos;t change the bounty price{" "}
+              </p>
             </div>
 
-             <div className="py-2 col-span-12 lg:col-span-10">
-               <label>Bounty Related to: <sup className="text-red-500 font-bold">*</sup></label>
-               <Select
+            <div className="py-2 col-span-12 lg:col-span-10">
+              <label>
+                Bounty Related to:{" "}
+                <sup className="text-red-500 font-bold">*</sup>
+              </label>
+              <Select
                 {...register("bountyType")}
                 onValueChange={(value) => {
-                  setValue("bountyType", value)
+                  setValue("bountyType", value);
                   // console.log("Selected model Type:", value);
                 }}
                 required
@@ -237,9 +256,9 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
               </Select>
             </div>
 
-             <div className="py-2 col-span-12 lg:col-span-10">
-               <label>Related Files :</label>
-               <input
+            <div className="py-2 col-span-12 lg:col-span-10">
+              <label>Related Files :</label>
+              <input
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 placeholder="Name your bounty"
                 type="file"
@@ -248,7 +267,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
               />
             </div>
 
-             {/* <div className="py-2 col-span-12 lg:col-span-10">
+            {/* <div className="py-2 col-span-12 lg:col-span-10">
                <label>Related Images :</label>
                <input
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
@@ -260,7 +279,9 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
             </div> */}
 
             <div className="py-2 col-span-12 lg:col-span-10">
-              <label>Tags: <sup className="text-red-500 font-bold">*</sup></label>
+              <label>
+                Tags: <sup className="text-red-500 font-bold">*</sup>
+              </label>
               <select
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 {...register("tags")} // Register the field
@@ -269,7 +290,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
               >
                 {/* Map through tagOptions to generate option elements */}
                 {tagOptions.map((option, index) => (
-                  <option key={index} value={option.value} >
+                  <option key={index} value={option.value}>
                     {option.label}
                   </option>
                 ))}
@@ -277,10 +298,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
             </div>
 
             <div className="pt-6 space-x-2 flex items-center justify-end">
-              <Button
-                variant="outline"
-                onClick={() => setIsModalOpen(false)}
-              >
+              <Button variant="outline" onClick={() => setIsModalOpen(false)}>
                 Cancel
               </Button>
               <Button type="submit">{isEditMode ? "Update" : "Create"}</Button>
@@ -288,11 +306,8 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
           </form>
         </div>
       </SpaceModal>
-
-
-  </>
-    );
-    };
-
+    </>
+  );
+};
 
 export default Page;

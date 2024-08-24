@@ -274,7 +274,7 @@ const Page = () => {
 
             if (bountyRes.ok) {
               setIsModalOpen(false);
-              toast.success("Bounty Created successfully");
+              toast.success("Bounty Created successfully and set for approval.");
               reset();
               setRupees("");
               window.location.reload();
@@ -305,7 +305,7 @@ const Page = () => {
 
         if (res.ok) {
           setIsModalOpen(false);
-          toast.success("Bounty Created successfully");
+          toast.success("Bounty Created successfully and set for approval.");
           reset();
           setRupees("");
           window.location.reload();
@@ -693,13 +693,7 @@ const Page = () => {
                 <p className="text-yellow-300">{errors.tags.message}</p>
               )}
             </div>
-            <Link
-              href={"/bountytandc"}
-              className=" hover:text-blue-500"
-              target="_blank"
-            >
-              Terms and Conditions
-            </Link>
+            
             <div className=" py-2">
               <label
                 htmlFor="termsAccepted"
@@ -717,7 +711,13 @@ const Page = () => {
                   })}
                   className="h-4 w-4"
                 />
-                <label onClick={handleTermsClick}>Accept</label>
+                <label onClick={handleTermsClick}><Link
+              href={"/bountytandc"}
+              className=" hover:text-blue-500"
+              target="_blank"
+            >
+              Accept Terms and Conditions
+            </Link></label>
                 {errors.termsAccepted && (
                   <p className="text-yellow-300">{errors.termsAccepted.message}</p>
                 )}
@@ -827,7 +827,7 @@ const Page = () => {
           )}
         </div>
       </div>
-      <div className="relative w-9/12 mx-auto md:self-center h-full z-10 flex flex-col justify-center items-center bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all ">
+      <div className="relative w-11/12 md:w-9/12 mx-auto md:self-center h-full z-10 flex flex-col justify-center items-center bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 dark:focus:ring-offset-gray-800 transition-all ">
         <div className="absolute inset-0 flex justify-center items-center rounded">
           <Image
             height={400}

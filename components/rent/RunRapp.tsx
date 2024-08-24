@@ -84,7 +84,9 @@ const RunRapp = ({ rentproduct }: RunRappProps) => {
           );
         }
       } else {
-        throw new Error(result.message);
+        toast.error(result.message);
+
+        // throw new Error(result.message);
       }
     } catch (error) {
       toast.error(`An error occurred while purchasing the product`);
@@ -94,12 +96,12 @@ const RunRapp = ({ rentproduct }: RunRappProps) => {
   return (
     <>
       <button
-            onClick={handleRunNow}
-            type="submit"
-            className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded w-fit mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
-          >
-            <Play className="fill-white" />
-          </button>
+        onClick={handleRunNow}
+        type="submit"
+        className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded w-fit mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+      >
+        <Play className="fill-white" />
+      </button>
       {isModalOpen && (
         <SpaceModal
           title=""
