@@ -16,13 +16,16 @@ const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   return false; // or handle the case when user is not authenticated
 };
 
-const setDefaultUsername: FieldHook = ({ value, originalDoc }) => {
-  if (!value && originalDoc.email) {
-    const email = originalDoc.email;
-    const username = email.split("@")[0];
-    return username;
+const setDefaultUsername: FieldHook = ({ value, data, originalDoc }) => {
+  // If value is not present, check if we can set it based on email
+  if (!value || value.trim() === "") {
+    const email = data?.email || originalDoc?.email; // Check both data and originalDoc
+    if (email) {
+      const username = email.split("@")[0];
+      return username;
+    }
   }
-  return value;
+  return value; // Return the original value if it's already set or if email is not available
 };
 
 // TODO: finish this function
@@ -224,11 +227,6 @@ export const Users: CollectionConfig = {
           // hooks: {
           //   beforeChange: [setAge],
           // },
-        },
-        {
-          name: "birthdate",
-          type: "date",
-          label: "Birthdate",
         },
         {
           name: "profession",
