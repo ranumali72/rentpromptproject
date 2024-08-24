@@ -256,8 +256,8 @@ const UserProfile = ({ user }: UserProfileProps) => {
     }
   };
 
-  const displaycoinBalance = Math.floor(coinBalance);  
-  //const displaynumber = coinBalance.toFixed(1);      
+  const displaycoinBalance = Math.floor(coinBalance);
+  //const displaynumber = coinBalance.toFixed(1);
 
   const userInfo = [
     // {
@@ -274,9 +274,14 @@ const UserProfile = ({ user }: UserProfileProps) => {
     },
     // style={{ width: '30px', height: '30px'}}
     {
-       value:  displaycoinBalance ,
+      value: displaycoinBalance,
       label: "Coin Balance",
-      image : <img src={coinImage.src} className="w-5 md:w-6 h-5 md:h-6 mt-1 md:mt-0 md:w-8 md:h-8" />,
+      image: (
+        <img
+          src={coinImage.src}
+          className="w-5 md:w-6 h-5 md:h-6 mt-1 md:mt-0 md:w-8 md:h-8"
+        />
+      ),
       // image: <img src={coinImage.src} className="w-6 h-6 md:w-7 md:h-7" />,
     },
     {
@@ -288,8 +293,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
       label: "Rapps",
     },
   ];
-
- 
 
   return (
     <>
@@ -375,7 +378,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
         {/* Name and position */}
         <div className="mt-14 flex flex-col items-center">
           <h4 className="text-xl font-bold text-navy-700 dark:text-white capitalize">
-            {username ?? email}
+            {username}
           </h4>
           <div className="flex mt-8 lg:mt-4 items-center lg:items-start lg:justify-start justify-center space-x-6 text-primary">
             <Link
@@ -460,18 +463,14 @@ const UserProfile = ({ user }: UserProfileProps) => {
               target="_blank"
               rel="noreferrer"
             >
-              <span className="sr-only"> Dribbble </span>
+              <span className="sr-only"> Discord </span>
               <svg
                 className="w-6 h-6"
                 fill="currentColor"
                 viewBox="0 0 24 24"
                 aria-hidden="true"
               >
-                <path
-                  fillRule="evenodd"
-                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c5.51 0 10-4.48 10-10S17.51 2 12 2zm6.605 4.61a8.502 8.502 0 011.93 5.314c-.281-.054-3.101-.629-5.943-.271-.065-.141-.12-.293-.184-.445a25.416 25.416 0 00-.564-1.236c3.145-1.28 4.577-3.124 4.761-3.362zM12 3.475c2.17 0 4.154.813 5.662 2.148-.152.216-1.443 1.941-4.48 3.08-1.399-2.57-2.95-4.675-3.189-5A8.687 8.687 0 0112 3.475zm-3.633.803a53.896 53.896 0 013.167 4.935c-3.992 1.063-7.517 1.04-7.896 1.04a8.581 8.581 0 014.729-5.975zM3.453 12.01v-.26c.37.01 4.512.065 8.775-1.215.25.477.477.965.694 1.453-.109.033-.228.065-.336.098-4.404 1.42-6.747 5.303-6.942 5.629a8.522 8.522 0 01-2.19-5.705zM12 20.547a8.482 8.482 0 01-5.239-1.8c.152-.315 1.888-3.656 6.703-5.337.022-.01.033-.01.054-.022a35.318 35.318 0 011.823 6.475 8.4 8.4 0 01-3.341.684zm4.761-1.465c-.086-.52-.542-3.015-1.659-6.084 2.679-.423 5.022.271 5.314.369a8.468 8.468 0 01-3.655 5.715z"
-                  clipRule="evenodd"
-                />
+                <path d="M20.317 4.369a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037 13.9 13.9 0 00-.608 1.248 19.22 19.22 0 00-5.785 0 13.365 13.365 0 00-.617-1.248.077.077 0 00-.079-.037c-1.692.295-3.343.82-4.885 1.515a.064.064 0 00-.029.025C.533 9.473-.32 14.444.099 19.378a.08.08 0 00.031.056 19.982 19.982 0 005.996 3.044.078.078 0 00.084-.028 13.452 13.452 0 001.144-1.87.077.077 0 00-.041-.108 13.123 13.123 0 01-1.872-.903.078.078 0 01-.008-.13c.125-.094.25-.192.371-.291a.075.075 0 01.077-.01c3.927 1.832 8.18 1.832 12.061 0a.075.075 0 01.079.009c.122.1.247.198.372.291a.078.078 0 01-.006.13 12.62 12.62 0 01-1.873.903.077.077 0 00-.04.109c.362.654.765 1.288 1.144 1.87a.078.078 0 00.084.028 19.953 19.953 0 006.001-3.044.08.08 0 00.031-.056c.512-5.308-.883-10.258-4.452-14.984a.067.067 0 00-.03-.025zM8.02 15.331c-1.185 0-2.167-1.086-2.167-2.419 0-1.333.955-2.419 2.167-2.419 1.217 0 2.202 1.092 2.173 2.419 0 1.333-.955 2.419-2.173 2.419zm7.959 0c-1.185 0-2.167-1.086-2.167-2.419 0-1.333.955-2.419 2.167-2.419 1.217 0 2.202 1.092 2.173 2.419 0 1.333-.955 2.419-2.173 2.419z" />
               </svg>
             </Link>
           </div>
