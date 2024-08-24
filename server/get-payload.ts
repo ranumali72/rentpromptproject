@@ -13,8 +13,8 @@ const transporter = nodemailer.createTransport({
   secure: true,
   port: 465,
   auth: {
-    user: "resend",
-    pass: 're_g6hutZCM_HW51dVW2cA23c1qRs9fZD8dp',
+    user:"resend",
+    pass:"re_g6hutZCM_HW51dVW2cA23c1qRs9fZD8dp",
   },
 });
 

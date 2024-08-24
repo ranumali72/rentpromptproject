@@ -78,50 +78,28 @@ const verifyEmail = async (req: Request, res: Response) => {
 
   const payload = await getPayloadClient();
 
-  // const isVerified = await payload.update({
-  //   collection: "users",
-  //   where: { 
-  //   _verificationToken: {
-  //     equals: token
-  //   }
-  //   },
-  //   data: {
-  //   _verified: true,
-  //   }
-  // });
-
-  const user = await payload.find({
-    collection: 'users',
-    where: {
-      email: {
-        equals: email
-      }
-    }
-  });
-
-  console.log("user:", user)
-  
-  if (user.docs.length > 0) {
-    const userId = user.docs[0].id; // Get the user ID from the first result
-    console.log("userId:", userId)
-  
-    // Update the user to set _verified to true
-    const isVerified = await payload.update({
-      collection: 'users',
-      id: userId, // Use the found user's ID to update
-      data: {
-        _verified: true
-      }
-    });
-
-    console.log("isVerified:", isVerified)
-
-  if (!isVerified) return res.json({ code: "UNAUTHORIZED" });
-
-  return res.json({isVerified});
-  }
+  // try {
+  //   const req = await fetch(`${process.env.PAYLOAD_PUBLIC_URL}/api/users/verify/${token}`, {
+  //     method: "POST", 
+  //     credentials: "include",
+  //     headers: {
+  //       "Content-Type": "application/json",
+  //     },
+  //   })
+  //   const data = await req.json()
+  //   console.log("isVerified:",data)
+  //   return("")
+  // } catch (err) {
+  //   return res.json({ code: "UNAUTHORIZED", error: err.message });
+  // }
 
   
+
+    // const isVerified = await payload.verifyEmail({
+    //   collection: "users",
+    //   token,
+    // });
+
 };
 
 
