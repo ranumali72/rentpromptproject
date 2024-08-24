@@ -34,17 +34,17 @@ export const purchaseBounty: any = async ({
       // Get the Bounty
 
       if (!user) {
-        toast.error("You must be logged in to create a bounty.")
+        // toast.error("You must be logged in to create a bounty.")
 
-        // throw new CustomError("You must be logged in to create a bounty.", 403);
+        throw new CustomError("You must be logged in to create a bounty.", 403);
       }
 
       // Check if user has enough balance
       if (user.coinBalance < bounty.estimatedPrice) {
-        alert("Insufficient balance Please recharge")
-        toast.error("Insufficient balance Please recharge")
+        // alert("Insufficient balance Please recharge")
+        // toast.error("Insufficient balance Please recharge")
 
-        // throw new CustomError("Insufficient balance Please recharge", 403);
+        throw new CustomError("Insufficient balance Please recharge", 403);
       }
 
       const updatedCoinBalance = user.coinBalance - bounty.estimatedPrice;
@@ -88,12 +88,12 @@ export const purchaseBounty: any = async ({
           collection: "bounties",
           id: bounty.id,
         });
-        toast.error("Bounty Creation Failed, while updating the user account",)
+        // toast.error("Bounty Creation Failed, while updating the user account",)
 
-        // throw new CustomError(
-        //   "Bounty Creation Failed, while updating the user account",
-        //   403
-        // );
+        throw new CustomError(
+          "Bounty Creation Failed, while updating the user account",
+          403
+        );
       }
     } catch (error) {
       //   console.error('Purchase error:', error);
@@ -105,9 +105,9 @@ export const purchaseBounty: any = async ({
     if (req.method === "PATCH" && operation === "update") {
       return true;
     } else {
-      toast.error("Bounty Creation Failed")
+      // toast.error("Bounty Creation Failed")
 
-      // throw new CustomError("Bounty Creation Failed", 403);
+      throw new CustomError("Bounty Creation Failed", 403);
     }
   }
 };
