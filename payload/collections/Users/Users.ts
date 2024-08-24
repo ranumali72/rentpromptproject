@@ -17,15 +17,15 @@ const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
 };
 
 const setDefaultUsername: FieldHook = ({ value, data, originalDoc }) => {
-  // If value is not present, check if we can set it based on email
+ 
   if (!value || value.trim() === "") {
-    const email = data?.email || originalDoc?.email; // Check both data and originalDoc
+    const email = data?.email || originalDoc?.email;
     if (email) {
       const username = email.split("@")[0];
       return username;
     }
   }
-  return value; // Return the original value if it's already set or if email is not available
+  return value; 
 };
 
 // TODO: finish this function
