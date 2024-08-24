@@ -208,6 +208,9 @@ const AcademyPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const [showAlldescription, setShowAllDescription] = useState<Course | null>(
+    null
+  );
 
   useEffect(() => {
     const fetchBlogs = async () => {
@@ -242,7 +245,8 @@ const AcademyPage = () => {
       });
   }, []);
 
-  const handleBuyNow = (course: any) => {
+  const handleBuyNow = (course: any,event: React.MouseEvent) => {
+  event.stopPropagation();
     if (user) {
       if (user.coinBalance >= course.cost) {
         setSelectedCourse(course);
@@ -306,6 +310,10 @@ const AcademyPage = () => {
     } catch (error) {
       toast.error(`An error occurred while purchasing the product`);
     }
+  };
+
+  const handleCardClick = (course: Course) => {
+    setShowAllDescription(course);
   };
 
   return (
@@ -396,8 +404,9 @@ const AcademyPage = () => {
           {course.map((course: any, index: any) => (
             <>
               <div
-                className="px-0 mx-auto min-w-full py-4 rounded-lg pt-2"
+                className="px-0 mx-auto min-w-full py-4 rounded-lg pt-2 cursor-pointer"
                 key={index}
+                onClick={() => handleCardClick(course)}
               >
                 <div
                   className="  from-indigo-600 to-indigo-700 text-white rounded-xl  
@@ -442,7 +451,7 @@ const AcademyPage = () => {
                         {/* <p className="text-sm">3</p> */}
                         <button
                           className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 items-center gap-1 hidden md:flex"
-                          onClick={() => handleBuyNow(course)}
+                          onClick={(e) => handleBuyNow(course,e)}
                         >
                           <Download /> Download
                         </button>
@@ -452,7 +461,7 @@ const AcademyPage = () => {
                       <button
                         className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 flex items-center gap-1
                   md:hidden mt-2"
-                        onClick={() => handleBuyNow(course)}
+                        onClick={(e) => handleBuyNow(course,e)}
                       >
                         <Download /> Download
                       </button>
@@ -508,6 +517,30 @@ const AcademyPage = () => {
                 onClick={() => handleConfirmPurchase(selectedCourse)}
               >
                 Confirm
+              </Button>
+            </div>
+          </div>
+        </SpaceModal>
+      )}
+
+      {showAlldescription && (
+        <SpaceModal
+          title=""
+          description=""
+          isOpen={true}
+          onClose={() => {
+            setShowAllDescription(null); // Close the modal by setting the state to null
+          }}
+        >
+          <div className="space-y-3 py-2 pb-2">
+            <p className="text-2xl font-bold">{showAlldescription?.title}</p>
+            <p className="text-lg">{showAlldescription?.description}</p>
+            <div className="pt-6 space-x-2 flex items-center justify-end">
+              <Button
+                variant="outline"
+                onClick={() => setShowAllDescription(null)}
+              >
+                Close
               </Button>
             </div>
           </div>
