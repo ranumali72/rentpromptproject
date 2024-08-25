@@ -29,6 +29,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const [color, setColor] = useState("");
   const [profileImageFile, setProfileImageFile] = useState<File | null>(null);
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
+  const [coverImageUrl, setCoverImageUrl] = useState(user?.coverImage?.url);
   const [profileImagePreview, setprofileImagePreview] = useState<string | null>(
     null
   );
@@ -112,7 +113,8 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const products = user?.products ? user.products.length : 0;
   //const rapps = user?.rapps ? user.rapps.length : 0;
 
-  const coverImage = user?.coverImage?.url ?? color;
+  // const coverImage = user?.coverImage?.url ?? color;
+  // setCoverImageUrl(user?.coverImage?.url);
   const profileImage = user?.profileImage?.url ?? randomImage;
 
   const facebookLink = user?.socialMediaLinks?.facebook
@@ -226,7 +228,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
                 body: JSON.stringify(body),
               }
             );
-            toast.success("User Updated Successfully");
+            toast.success("Cover Image Updated Successfully");
             setTimeout(() => {
               window.location.reload();
             }, 2000);
@@ -279,7 +281,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
                 body: JSON.stringify(body),
               }
             );
-            toast.success("User Updated Successfully");
+            toast.success("Profile Image Updated Successfully");
             setTimeout(() => {
               window.location.reload();
             }, 2000);
@@ -349,7 +351,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
               style={{
                 backgroundImage: coverImagePreview
                   ? `url(${coverImagePreview})`
-                  : `url(${coverImage})`,
+                  : `url(${coverImageUrl})`,
                 backgroundColor: color,
                 backgroundSize: "cover",
                 backgroundPosition: "center",
@@ -474,13 +476,13 @@ const UserProfile = ({ user }: UserProfileProps) => {
             >
               <span className="sr-only"> Twitter </span>
               <svg
-                className="w-6 h-6"
-                fill="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" />
-              </svg>
+                  className="w-5 h-5"
+                  viewBox="0 0 396 396"
+                  fill="currentColor"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path d="M301.026 37.125H355.608L236.362 173.415L376.645 358.875H266.805L180.774 246.394L82.335 358.875H27.72L155.265 213.097L20.691 37.125H133.32L211.084 139.936L301.026 37.125ZM281.869 326.205H312.114L116.886 68.079H84.4305L281.869 326.205Z" />
+                </svg>
             </Link>
             <Link
               className="hover:text-indigo-500"
