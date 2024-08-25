@@ -108,7 +108,14 @@ const SocialMediaIcon = ({ user }: MenuItemProps) => {
             <div className="flex justify-between rounded-2xl bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
               <div className="flex flex-col items-start justify-center w-full">
                 <div className="flex w-full items-center">
-                  <TwitterIcon className="w-6 h-6 mr-2" />
+                <svg
+                  className="w-6 h-6 mr-2"
+                  viewBox="0 0 396 396"
+                  fill="currentColor"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path d="M301.026 37.125H355.608L236.362 173.415L376.645 358.875H266.805L180.774 246.394L82.335 358.875H27.72L155.265 213.097L20.691 37.125H133.32L211.084 139.936L301.026 37.125ZM281.869 326.205H312.114L116.886 68.079H84.4305L281.869 326.205Z" />
+                </svg>
                   <input
                     className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
                     placeholder="Twitter"
