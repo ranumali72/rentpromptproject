@@ -244,9 +244,7 @@ const RentListing = ({
                     // href={`/rent/${rentproduct.id}`}
                     onClick={handleLinkClick}
                   >
-                    
                     {buttonLoading ? <div>Loading...</div> : 'Try Now'}
-                    
                   </button>
                 </div>
               </div>

@@ -12,6 +12,8 @@ import { toast } from "sonner";
 import axios from "axios";
 import { Button } from "../button";
 import { useForm, SubmitHandler } from "react-hook-form";
+import { getPayloadClient } from "@/server/get-payload";
+import { Rapp } from "@/server/payload-types";
 
 interface UserProfileProps {
   user: any;
@@ -57,15 +59,58 @@ const UserProfile = ({ user }: UserProfileProps) => {
     setColor(getRandomColor());
   }, []);
 
+  const userId = user.id;
   const username = user?.user_name;
   const email = user?.email.split("@")[0];
 
-  // const productListing = user?.products ? user.products.length : 0;
+  // Fetch the rapps where creatorId matches the userId
+  const [rappCount, setRappCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchRappCount = async () => {
+      try {
+        const response = await axios.get(`/api/rapps`);
+        const matchingRapps = response.data.docs.filter(
+          (rapp) => rapp.creator.id === userId
+        );
+        setRappCount(matchingRapps.length);
+      } catch (err) {
+        console.error("Error fetching rapps:", err);
+        setLoading(false);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchRappCount();
+  }, [userId]);
+  
+  // useEffect(() => {
+  //   fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps`)
+  //     .then((res) => res.json())
+  //     .then((getdata) => {
+  //       if (!getdata || !getdata.docs) {
+  //         // console.error("No rapps found");
+  //         setLoading(false);
+  //       } else {
+  //         const matchingRapps = getdata.docs.filter(
+  //                   (rapp) => rapp.creator.id === userId
+  //                 );
+  //                 setRappCount(matchingRapps.length);
+  //         setLoading(false);
+  //       }
+  //     })
+  //     .catch((error) => {
+  //       console.error("Error fetching rapps:", error);
+  //       setLoading(false);
+  //     });
+  // }, []);
+
   const follower = user?.followers ? user.followers.length : 0;
   const following = user?.following ? user.following.length : 0;
   const coinBalance = user?.coinBalance ?? 0;
   const products = user?.products ? user.products.length : 0;
-  const rapps = user?.rapps ? user.rapps.length : 0;
+  //const rapps = user?.rapps ? user.rapps.length : 0;
 
   const coverImage = user?.coverImage?.url ?? color;
   const profileImage = user?.profileImage?.url ?? randomImage;
@@ -275,7 +320,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
     // style={{ width: '30px', height: '30px'}}
     {
       value: displaycoinBalance,
-      label: "Coin Balance",
+      label: "Credits",
       image: (
         <img
           src={coinImage.src}
@@ -289,7 +334,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
       label: "Assests",
     },
     {
-      value: rapps,
+      value:  rappCount,
       label: "Rapps",
     },
   ];
