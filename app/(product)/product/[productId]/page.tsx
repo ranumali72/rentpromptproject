@@ -68,6 +68,9 @@ export async function generateMetadata({
       siteName: "Rentprompt.com",
       images: [validUrls],
     },
+    verification: {
+      google: 's_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo',
+    },
   };
 }
 
