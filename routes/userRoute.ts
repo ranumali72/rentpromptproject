@@ -72,29 +72,26 @@ const signIn = async (req: Request, res: Response) => {
 };
 
 const verifyEmail = async (req: Request, res: Response) => {
-  const { email } = req.body;
+  const { email,token } = req.body;
 
   console.log("yaha aaya ky?")
 
-  const payload = await getPayloadClient();
+  // const payload = await getPayloadClient();
 
-  // try {
-  //   const req = await fetch(`${process.env.PAYLOAD_PUBLIC_URL}/api/users/verify/${token}`, {
-  //     method: "POST", 
-  //     credentials: "include",
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //     },
-  //   })
-  //   const data = await req.json()
-  //   console.log("isVerified:",data)
-  //   return("")
-  // } catch (err) {
-  //   return res.json({ code: "UNAUTHORIZED", error: err.message });
-  // }
-
-  
-
+  try {
+    const req = await fetch(`${process.env.PAYLOAD_PUBLIC_URL}/api/users/verify/${token}`, {
+      method: "POST", 
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+    const data = await req.json()
+    console.log("isVerified:",data)
+    return res.json({ success: true, message: "Verified" })
+  } catch (err) {
+    return res.json({ code: "UNAUTHORIZED", error: err.message });
+  }
     // const isVerified = await payload.verifyEmail({
     //   collection: "users",
     //   token,

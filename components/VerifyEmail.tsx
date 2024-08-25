@@ -16,7 +16,7 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
   //   trpc.auth.verifyEmail.useQuery({
   //     token,
   //   })
-
+  console.log("token:", token)
 
   const [loading, setLoading] = useState(true);
   const [errorState, setError] = useState(false);
@@ -26,26 +26,24 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        // const data = await axios.post(
-        //   `/api2/user/verify-email`,
-        //   token
-        // );
         const data = await axios.post(
-          `${process.env.PAYLOAD_PUBLIC_URL}/api/users/verify/${token}`,
+          `/api2/user/verify-email`,
+          token
         );
+        // const data = await axios.post(
+        //   `${process.env.PAYLOAD_PUBLIC_URL}/api/users/verify/${token}`,
+        // );
         setData(data);
-        console.log("data received:", data)
+        console.log("verifyemail:", data)
       } catch (error: any) {
         setError(true);
         console.error(error.message);
       }
       setLoading(false);
     };
-
-    fetchData();
+    
   }, []);
 
-  console.log("verifyemail:", data)
   // console.log("verifyemailSuccess:", data.success)
 
   if (loading) {
