@@ -92,6 +92,7 @@ const UserAccountNav = ({ user }: { user: any }) => {
             <p className="text-xl font-normal">
             Join discord and Provide the necessary details, such as bank account information. After entering your details, request a payout. The amount will be processed and transferred to your bank account.
             </p>
+            <p className="animate-pulse text-yellow-200 font-medium">*Minimum 500 Credits balance required for Payout!</p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
             <div className="pt-6 space-x-2 flex items-center justify-end">
               <Button variant="outline" onClick={() => setIsModalOpen(false)}>
