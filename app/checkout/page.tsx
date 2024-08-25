@@ -193,7 +193,6 @@ const Checkout = () => {
         <div className="space-y-4 text-lg">
           <div className="flex justify-between text-black font-bold">
             <span>Order Summary:</span>
-            {/* <span className="font-semibold">{orderDetails.packageId}</span> */}
           </div>
           <div className="flex justify-between text-gray-700">
             <span>Package Name:</span>
