@@ -213,7 +213,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
               <label>
-                Bounty Estimate Coins :{" "}
+                Bounty Estimate Credits :{" "}
                 <sup className="text-red-500 font-bold">*</sup>
               </label>
               <input
