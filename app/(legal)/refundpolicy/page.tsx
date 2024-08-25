@@ -24,7 +24,7 @@ const page = () => {
               final. 
             </li>
             <li>
-              User can always request for payout for the outstanding credit balance.
+              User can always request for payout for the outstanding credits.
             </li>
             <li>
                Payout feature is available under user profile section. 
@@ -96,7 +96,6 @@ const page = () => {
             <li>
                Payout feature is available under user profile section. 
             </li>
-
           </ul>
 
           <h2 className="text-xl font-semibold mb-2">

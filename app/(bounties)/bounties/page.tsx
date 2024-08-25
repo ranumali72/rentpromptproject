@@ -585,7 +585,6 @@ const Page = () => {
                 placeholder="Bounty amount in Coins"
                 type="number"
                 min={0}
-                // required
                 {...register("estimatedPrice", {
                   required: "Estimated price is required",
                   validate: (value) =>
