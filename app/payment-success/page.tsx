@@ -52,7 +52,7 @@ const Page = async ({ searchParams }: PageProps) => {
             Thanks for Purchasing Credits
           </h1>
           <p className="mt-2 text-base sm:text-lg text-gray-300">
-            Your order was processed, and the purchased credits have been added to your Balance. You can view your order in the dashboard.
+            Your order was processed, and the purchased credits have been added to your Credit Balance. You can view your order in the dashboard.
           </p>
         </div>
 
