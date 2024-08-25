@@ -1,5 +1,3 @@
-
-
 import { getServerSideUser } from '@/lib/payload-utils'
 import { cookies } from 'next/headers'
 import { getPayloadClient } from '@/server/get-payload'
