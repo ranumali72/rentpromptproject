@@ -106,7 +106,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
   //     });
   // }, []);
 
-  // const productListing = user?.products ? user.products.length : 0;
   const follower = user?.followers ? user.followers.length : 0;
   const following = user?.following ? user.following.length : 0;
   const coinBalance = user?.coinBalance ?? 0;
@@ -321,7 +320,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
     // style={{ width: '30px', height: '30px'}}
     {
       value: displaycoinBalance,
-      label: "Coin Balance",
+      label: "Credits",
       image: (
         <img
           src={coinImage.src}

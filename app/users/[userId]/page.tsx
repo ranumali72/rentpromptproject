@@ -44,7 +44,7 @@ const page = async ({ params }: PageProps) => {
 
   if (!user) return notFound();
 
-  // Fetch the rapps where creatorId matches the userId
+  //fetching rapps for rapp count
   const { docs: rapps }: any = await payload.find({
     collection: "rapps",
     where: {
