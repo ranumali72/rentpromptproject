@@ -1,3 +1,4 @@
+import payload from "payload";
 import { getPayloadClient } from "../server/get-payload";
 import express, { Request, Response } from "express";
 const router = express.Router();
@@ -72,23 +73,32 @@ const signIn = async (req: Request, res: Response) => {
 };
 
 const verifyEmail = async (req: Request, res: Response) => {
-  const { email,token } = req.body;
-
-  console.log("yaha aaya ky?")
+  const { token } = req.params;
 
   // const payload = await getPayloadClient();
 
   try {
-    const req = await fetch(`${process.env.PAYLOAD_PUBLIC_URL}/api/users/verify/${token}`, {
+    const user = await payload.find({
+      collection: "users",
+      where: {  
+      _verificationToken: {
+          equals: token,
+        },
+      },
+    })
+
+    const req = await fetch(`${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api/users/verify/${token}`, {
       method: "POST", 
-      credentials: "include",
+      // credentials: "include",
       headers: {
         "Content-Type": "application/json",
       },
     })
-    const data = await req.json()
-    console.log("isVerified:",data)
-    return res.json({ success: true, message: "Verified" })
+
+    const data = await req.json();
+    const status = req.ok;
+
+    return res.json({ success: true, message: "Verified", user, status})
   } catch (err) {
     return res.json({ code: "UNAUTHORIZED", error: err.message });
   }
@@ -179,7 +189,7 @@ const resetPassword = async (req: Request, res: Response) => {
 
 
 router.post("/create", create);
-router.post("/verify-email", verifyEmail);
+router.post("/verify-email/:token", verifyEmail);
 router.post("/signin", signIn);
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password", resetPassword);

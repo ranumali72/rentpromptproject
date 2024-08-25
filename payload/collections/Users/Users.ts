@@ -7,7 +7,7 @@ import { publicProfile } from "./endpoints/publicProfile";
 import { followDetails } from "../../endpoints/follow-details";
 import { likesDetails } from "../../endpoints/likes-details";
 import Dashboard from "@/payload/components/views/Dashboard";
-import { PrimaryActionEmailHtml } from "@/components/emails/PrimaryActionEmail";
+import { PrimaryActionEmailHtml } from "../../../components/emails/PrimaryActionEmail";
 
 const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   if (user && user.role === "admin") return true;

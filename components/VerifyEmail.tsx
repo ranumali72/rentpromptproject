@@ -6,6 +6,7 @@ import Link from "next/link";
 import { buttonVariants } from "./ui/button";
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { toast } from "sonner";
 
 interface VerifyEmailProps {
   token: string;
@@ -16,7 +17,6 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
   //   trpc.auth.verifyEmail.useQuery({
   //     token,
   //   })
-  console.log("token:", token)
 
   const [loading, setLoading] = useState(true);
   const [errorState, setError] = useState(false);
@@ -26,25 +26,43 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const data = await axios.post(
-          `/api2/user/verify-email`,
-          token
-        );
         // const data = await axios.post(
-        //   `${process.env.PAYLOAD_PUBLIC_URL}/api/users/verify/${token}`,
+        //   `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/user/verify-email`,
+        //   token
         // );
-        setData(data);
-        console.log("verifyemail:", data)
+        const data = await axios.post(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/user/verify-email/${token}`,
+        );
+        setData(data.data);
+        console.log("data:", data)
       } catch (error: any) {
         setError(true);
+        toast.error("Verification Failed, Please try again")
         console.error(error.message);
       }
+
+      // if(data?.data?.status){
+      //   console.log("yaha ander aaya?")
+      //   const req = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${data.data.user.docs.id}`, {
+      //     method: "PATCH",
+      //     credentials: "include",
+      //     headers: {
+      //       "Content-Type": "application/json", // Specify JSON content type
+      //     },
+      //     body: JSON.stringify({ // Convert the body to JSON format
+      //       coinBalance: 50,
+      //     }),
+      //   });
+
+      //   console.log("request print:",req)
+      // }
       setLoading(false);
     };
-    
-  }, []);
 
-  // console.log("verifyemailSuccess:", data.success)
+    fetchData();
+    
+  }, [token]);
+
 
   if (loading) {
     return (
