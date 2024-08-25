@@ -119,6 +119,21 @@ const page = () => {
               team at support@rentprompts.com for assistance.
             </li>
           </ul>
+
+          <h2 className="text-xl font-semibold mb-2">
+            7. Payout Request:
+          </h2>
+
+          <ul className="list-disc pl-14 mb-4">
+            <li>
+            User can request for payout with minimum 500 coins.
+
+            </li>
+            <li>
+            Payout request will be processed in 5 to 7 working days and money will be credited to users bank account.
+            </li>
+          </ul>
+
           <h2 className="text-2xl font-semibold mb-2">Contact Information:</h2>
           <p className="pl-4 mb-6">
           For questions or concerns regarding this policy, or to requests a refund of credits and money, please contact our support team at support@rentprompts.com
