@@ -79,7 +79,7 @@ const page = () => {
           </ul>
 
           <h2 className="text-xl font-semibold mb-2">
-            5. Finality of Coin Refunds:{" "}
+            5. Finality of Credits Refunds:{" "}
           </h2>
 
           <ul className="list-disc pl-14 mb-4">
