@@ -25,6 +25,9 @@ export const metadata: Metadata = {
       },
     ],
   },
+  verification: {
+    google: 's_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo',
+  },
 };
 
 export default function Services() {
