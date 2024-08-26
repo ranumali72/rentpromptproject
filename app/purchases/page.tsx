@@ -45,14 +45,14 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
     <main className='relative lg:min-h-full text-white py-16'>
       <div className='container mx-auto px-6'>
         <div className='text-center'>
-          <h1 className='mt-3 text-4xl font-bold tracking-tight sm:text-5xl'>
+          <h1 className='mt-3 md:mt-10 text-4xl font-bold tracking-tight sm:text-5xl'>
           Your Purchases Assets
           </h1>
         </div>
 
-        <div className='mt-12 text-xl font-medium'>
+        {/* <div className='mt-12 text-xl font-medium'>
           {purchases.map((purchase: any) => (
-            <div key={purchase.id} className='bg-indigo-700 p-6 rounded-lg shadow-lg mb-6'>
+            <div key={purchase.id} className='md:w-9/12 mx-auto bg-indigo-700 p-6 rounded-lg shadow-lg mb-6'>
               <div className='space-y-4'>
                 <p>Purchase ID: <span className='text-gray-300'>{purchase.id}</span></p>
                 <p>Product Name: <span className='text-gray-300'>{purchase.product.name}</span></p>
@@ -81,7 +81,7 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
                   </ul>
                 </div> */}
 
-                <DownloadButton  productFiles={purchase.product.product_files} product={purchase.product} userId={user.id}/>
+                {/* <DownloadButton  productFiles={purchase.product.product_files} product={purchase.product} userId={user.id}/>
               </div>
             </div>
           ))}
@@ -90,7 +90,39 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
               Continue Shopping →
             </Link>
           </div>
+        </div> */} 
+
+
+<div className="mt-12 text-xl font-normal">
+  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    {purchases.map((purchase: any) => (
+      <div key={purchase.id} className="bg-indigo-700 border border-gray-200 p-6 rounded-lg shadow-lg">
+        <div className="space-y-4">
+          <p className="text-gray-200">
+            <span className="font-bold">Purchase ID:</span> {purchase.id}
+          </p>
+          <p className="text-gray-200">
+            <span className="font-bold">Product Name:</span> {purchase.product.name}
+          </p>
+
+          <DownloadButton
+            productFiles={purchase.product.product_files}
+            product={purchase.product}
+            userId={user.id}
+          />
         </div>
+      </div>
+    ))}
+  </div>
+  <div className="mt-12 text-right">
+    <Link href="/" className="text-sm font-medium text-blue-500 hover:text-blue-600 transition">
+      Continue Shopping →
+    </Link>
+  </div>
+</div>
+
+
+        
       </div>
     </main>
     </>

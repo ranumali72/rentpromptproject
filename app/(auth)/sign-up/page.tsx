@@ -17,8 +17,9 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { useState } from "react";
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from "lucide-react";
 import Container from "@/components/ui/container";
+import coinImage from '../../../public/img/coin-png.png'
 
 const Page = () => {
   const {
@@ -28,7 +29,7 @@ const Page = () => {
   } = useForm<TAuthCredentialsValidator>({
     resolver: zodResolver(AuthCredentialsValidator),
   });
-  const [showPassword, setShowPassword] = useState(false); 
+  const [showPassword, setShowPassword] = useState(false);
 
   const router = useRouter();
 
@@ -65,80 +66,83 @@ const Page = () => {
       <Container>
       <div className="container relative flex pt-20 md:mt-5 flex-col items-center justify-center lg:px-0">
         <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
+          <p className="text-2xl text-center font-bold animate-pulse w-full"><span>Sign Up Now <br/> Get 50</span> <img src={coinImage.src} alt="Coin" style={{ width: '28px', height: '28px' }} className="inline mb-1"/> <span>Credits Free</span></p>
           <div className="flex flex-col items-center space-y-2 text-center">
             <Icons.logo className="h-20 w-20 fill-muted-foreground" />
             <h1 className="text-2xl font-semibold tracking-tight">
               Create an account
             </h1>
 
-            <Link
-              className={buttonVariants({
-                variant: "link",
-                className: "gap-1.5",
-              })}
-              href="/sign-in"
-            >
-              Already have an account? Sign-in
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+              <Link
+                className={buttonVariants({
+                  variant: "link",
+                  className: "gap-1.5",
+                })}
+                href="/sign-in"
+              >
+                Already have an account? Sign-in
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
 
-          <div className="grid gap-6">
-            <form onSubmit={handleSubmit(onSubmit)}>
-              <div className="grid gap-2">
-                <div className="grid gap-1 py-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    {...register("email")}
-                    className={cn({
-                      "focus-visible:ring-red-500": errors.email,
-                    })}
-                    placeholder="you@example.com"
-                  />
-                  {errors?.email && (
-                    <p className="text-sm text-red-500">
-                      {errors.email.message}
-                    </p>
-                  )}
-                </div>
-
-                <div className="grid gap-1 py-2 relative">
-                  <Label htmlFor="password">Password</Label>
-                  <Input
-                    {...register("password")}
-                    type={showPassword ? "text" : "password"}
-                    className={cn({
-                      "focus-visible:ring-red-500": errors.password,
-                    })}
-                    placeholder="Password"
-                  />
-                  <button
-                    type="button"
-                    className="absolute inset-y-0 right-0 top-5 pr-3 flex items-center text-sm leading-5"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-5 w-5 text-indigo-500" />
-                    ) : (
-                      <Eye className="h-5 w-5 text-indigo-500" />
+            <div className="grid gap-6">
+              <form onSubmit={handleSubmit(onSubmit)}>
+                <div className="grid gap-2">
+                  <div className="grid gap-1 py-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input
+                      {...register("email")}
+                      className={cn({
+                        "focus-visible:ring-red-500": errors.email,
+                      })}
+                      placeholder="you@example.com"
+                    />
+                    {errors?.email && (
+                      <p className="text-sm text-red-500">
+                        {errors.email.message}
+                      </p>
                     )}
-                  </button>
-                  {errors?.password && (
-                    <p className="text-sm text-red-500">
-                      {errors.password.message}
-                    </p>
-                  )}
-                </div>
+                  </div>
 
-                <Button className="bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 block w-full text-white rounded-md h-10 font-medium">
-                  Sign up
-                  <BottomGradient />
-                </Button>
-              </div>
-            </form>
+                  <div className="grid gap-1 py-2 relative">
+                    <Label htmlFor="password">Password</Label>
+                    <div className="relative">
+                      <Input
+                        {...register("password")}
+                        type={showPassword ? "text" : "password"}
+                        className={cn({
+                          "focus-visible:ring-red-500": errors.password,
+                        })}
+                        placeholder="Password"
+                      />
+                      <button
+                        type="button"
+                        className="absolute inset-y-0 right-0 top-1 pr-3 flex items-center text-sm leading-5"
+                        onClick={() => setShowPassword(!showPassword)}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-5 w-5 text-indigo-500" />
+                        ) : (
+                          <Eye className="h-5 w-5 text-indigo-500" />
+                        )}
+                      </button>
+                    </div>
+                    {errors?.password && (
+                      <p className="text-sm text-red-500">
+                        {errors.password.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <Button className="bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 block w-full text-white rounded-md h-10 font-medium">
+                    Sign up
+                    <BottomGradient />
+                  </Button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
-      </div>
       </Container>
     </>
   );

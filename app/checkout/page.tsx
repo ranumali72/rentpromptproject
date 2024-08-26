@@ -193,7 +193,6 @@ const Checkout = () => {
         <div className="space-y-4 text-lg">
           <div className="flex justify-between text-black font-bold">
             <span>Order Summary:</span>
-            {/* <span className="font-semibold">{orderDetails.packageId}</span> */}
           </div>
           <div className="flex justify-between text-gray-700">
             <span>Package Name:</span>
@@ -204,7 +203,7 @@ const Checkout = () => {
             <span className="font-semibold">₹{packageAmount}</span>
           </div>
           <div className="flex justify-between text-gray-700">
-            <span>Number of Coins:</span>
+            <span>Number of Credits:</span>
             <span className="font-semibold flex items-center">{receivedCoins}
             <img src={coinImage.src} alt="Coin" style={{ width: '20px', height: '20px' }} />
             </span>

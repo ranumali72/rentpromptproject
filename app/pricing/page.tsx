@@ -100,7 +100,6 @@ const Pricing: React.FC = () => {
           const totalTax = (((topUp?.tax) ? (topUp?.tax) : 18) / 100) * totalBasePrice; // configure tax
           const total = totalBasePrice + totalTax;
           const receivedCoins = Math.round(topUp.numberOfCoins + (topUp.numberOfCoins * topUp.discount)/100)
-  
         
           const params = new URLSearchParams({
             packageId: topUp.id,

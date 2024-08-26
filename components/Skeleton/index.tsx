@@ -32,7 +32,7 @@ const Price = ({image}:props) => {
          <Image key={index}
          width="500"
          height="500"
-         src={image.image.url}
+         src={image?.image?.url}
          alt="Example 1"
          className="object-cover min-w-36 h-28"
        />
