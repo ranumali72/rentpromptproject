@@ -68,7 +68,7 @@ const Courses: CollectionConfig = {
         type: "number", 
         required: true,
         admin:{
-          description: "Mentioon course price in Joule (1 rupee = 1 credit)",
+          description: "Mention course price in Joule (1 rupee = 1 credit)",
         },
     },
     {
@@ -130,7 +130,7 @@ const Courses: CollectionConfig = {
        relationTo: "media",
        hasMany: true,
        admin: {
-        description: "Select Image which you want to display as thumbail for the course."
+        description: "Select Image which you want to display as thumbnail for the course."
       }
     },
     {
