@@ -68,7 +68,7 @@ const Courses: CollectionConfig = {
         type: "number", 
         required: true,
         admin:{
-          description: "Mentioon course price in Joule (1 rupee = 1 joule)",
+          description: "Mentioon course price in Joule (1 rupee = 1 credit)",
         },
     },
     {
