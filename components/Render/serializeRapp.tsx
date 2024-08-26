@@ -25,7 +25,7 @@ interface Rapp {
   modelType: string;
   prompt: string;
   systemprompt: string;
-  negativeprompt:string;
+  negativeprompt: string;
   model: { name: string } | null;
   imageinput: boolean;
 }
@@ -71,22 +71,20 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
       </div>
     )
   );
-  const negativePrompt = extractVariablesInBrackets(children.negativeprompt).map(
-    (variable, i) => (
-      <div key={i} className="mb-4">
-        <Label className="block text-lg font-medium ml-1 mb-1">
-          {variable}:
-        </Label>
-        <Input
-          type="text"
-          name={variable}
-          className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
-          placeholder="Enter keyword"
-          required={true}
-        />
-      </div>
-    )
-  );
+  const negativePrompt = extractVariablesInBrackets(
+    children.negativeprompt
+  ).map((variable, i) => (
+    <div key={i} className="mb-4">
+      <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>
+      <Input
+        type="text"
+        name={variable}
+        className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+        placeholder="Enter keyword"
+        required={true}
+      />
+    </div>
+  ));
 
   const handleOnSubmitImage = (e: any) => {
     e.preventDefault();
@@ -209,7 +207,7 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-white p-6">
       <div className="bg-indigo-800 h-fit border-2 border-indigo-600 text-white px-6 py-4 rounded-lg shadow-lg">
         <div className="flex flex-col mb-4">
-          <Images image={children.images[0]} />
+          {children.images && <Images image={children.images[0]} />}
           <Name name={children.name} />
           <Description description={children.description} />
         </div>
@@ -217,7 +215,7 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
           <ModelType modelType={children.modelType} />
           <Model model={children.model?.name || "Unknown ID"} />
         </div>
-        <Skeleton image={children.images} />
+        {children.images && <Skeleton image={children.images} />}
       </div>
       <div>
         <div className="bg-indigo-600 h-fit min-h-96 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg">
