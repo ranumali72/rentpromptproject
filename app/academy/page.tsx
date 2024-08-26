@@ -259,9 +259,97 @@ const AcademyPage = () => {
     }
   };
 
+  // const handleConfirmPurchase = async (course: any) => {
+  //   try {
+  //     const response = await fetch(
+  //       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/purchaseCourse`,
+  //       {
+  //         method: "POST",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //         },
+  //         body: JSON.stringify({
+  //           courseId: course.id,
+  //         }),
+  //       }
+  //     );
+  //     const result = await response.json();
+  //     if (response.ok) {
+  //       setIsModalOpen(false);
+
+  //       setLoading(true);
+  //       const fileName = course.pdf.filename;
+  //       const id = course.id;
+  //       const type = "course";
+
+  //       fetch(
+  //         `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${id}/${fileName}/${user.id}`
+  //       )
+  //         .then((response) => response.blob())
+  //         .then((blob) => {
+  //           const url = window.URL.createObjectURL(blob);
+  //           const a = document.createElement("a");
+  //           a.style.display = "none";
+  //           a.href = url;
+  //           a.download = fileName;
+  //           document.body.appendChild(a);
+  //           a.click();
+  //           window.URL.revokeObjectURL(url);
+  //           toast.success("Course Purchase successful!");
+  //           setLoading(false);
+  //         })
+  //         .catch(() => {
+  //           toast("Failed to download file"), setLoading(false);
+  //         });
+  //     } else {
+  //       console.log(result.message);
+  //       toast.error(result.message);
+
+  //       // throw new Error(result.message);
+  //     }
+  //   } catch (error) {
+  //     toast.error(`An error occurred while purchasing the product`);
+  //   }
+  // };
+
+
   const handleConfirmPurchase = async (course: any) => {
     try {
-      const response = await fetch(
+      setLoading(true);
+      const fileName = course.pdf.filename;
+      const id = course.id;
+      const type = "course";
+
+      if(!fileName || fileName === 'undefined' || fileName === null && !id || id === 'undefined' && !user.id || user.id === 'undefined'){
+        toast.error("Unable to downlaod file due to some reason")
+        return
+      }
+  
+      // Attempt to download the file first
+      const downloadResponse = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${id}/${fileName}/${user.id}`
+      );
+
+      console.log("Downloading file", downloadResponse)
+  
+      if (!downloadResponse.ok) {
+        toast.error("Failed to download file");
+        return
+      }
+  
+      const blob = await downloadResponse.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.style.display = "none";
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+    
+  
+      // If download is successful, proceed with the purchase
+      const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/purchaseCourse`,
         {
           method: "POST",
@@ -273,44 +361,24 @@ const AcademyPage = () => {
           }),
         }
       );
-      const result = await response.json();
-      if (response.ok) {
+  
+      const result = await purchaseResponse.json();
+  
+      if (purchaseResponse.ok) {
+        toast.success("Course Purchase successful!");
         setIsModalOpen(false);
-
-        setLoading(true);
-        const fileName = course.pdf.filename;
-        const id = course.id;
-        const type = "course";
-
-        fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${id}/${fileName}/${user.id}`
-        )
-          .then((response) => response.blob())
-          .then((blob) => {
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.style.display = "none";
-            a.href = url;
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
-            window.URL.revokeObjectURL(url);
-            toast.success("Course Purchase successful!");
-            setLoading(false);
-          })
-          .catch(() => {
-            toast("Failed to download file"), setLoading(false);
-          });
       } else {
         console.log(result.message);
         toast.error(result.message);
-
-        // throw new Error(result.message);
       }
     } catch (error) {
-      toast.error(`An error occurred while purchasing the product`);
+      console.error("Error during course purchase:", error);
+      toast.error("An error occurred while purchasing the Course");
+    } finally {
+      setLoading(false);
     }
   };
+  
 
   const handleCardClick = (course: Course) => {
     setShowAllDescription(course);
