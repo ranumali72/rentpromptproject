@@ -1,7 +1,7 @@
 // /components/UserProvider.tsx
 "use client";
 
-import { User } from "payload/dist/auth";
+import { User } from "../../server/payload-types";
 import React, { createContext, useContext, useState, useEffect } from "react";
 
 interface UserContextType {

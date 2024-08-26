@@ -16,7 +16,7 @@ import RentProduct from "../RentProducts";
 import coinImage from "../../public/img/coin-png.png";
 import Container from "./container";
 import { Heart } from "lucide-react";
-import { User } from "payload/dist/auth";
+import { User } from "../../server/payload-types";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { CreateSessionOutputFilterSensitiveLog } from "@aws-sdk/client-s3";

@@ -13,13 +13,14 @@ import { Metadata } from "next";
 import RentPageClient from "./components/RentPageClient";
 import { Vortex } from "@/components/ui/vortex";
 import Link from "next/link";
-
+import fetchUser from "@/app/(explore)/explore/fetchUser";
 const categories = [
   { id: 0, name: "Image Generation", url: "#" },
   { id: 1, name: "Video Generation", url: "#" },
   { id: 2, name: "Music Generation", url: "#" },
   { id: 3, name: "3D Generation", url: "#" },
 ];
+
 
 export const metadata: Metadata = {
   title: "Explore Top Rental Gen AI Apps",
@@ -36,8 +37,8 @@ export const metadata: Metadata = {
     ],
   },
 };
-
-const RentPage = () => {
+const RentPage =async () => {
+  const user = await fetchUser();
   return (
     <Container>
       <Loader />
@@ -63,7 +64,7 @@ const RentPage = () => {
             </div>
           </Vortex>
         </div>
-        <RentPageClient />
+        <RentPageClient user={user}/>
       </div>
     </Container>
   );

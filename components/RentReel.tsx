@@ -5,7 +5,7 @@ import { TQueryValidator } from "@/lib/validators/query-validator";
 import RentListing from "./ui/rentListing";
 import { Rapp } from "@/server/payload-types";
 import axios from "axios";
-import { User } from "payload/dist/auth";
+import { User } from "../server/payload-types";
 
 interface RentReelProps {
   href?: string;
