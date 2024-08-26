@@ -83,7 +83,7 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
               <p>Purchase ID: <span className='text-gray-300'>{purchase.id}</span></p>
               <p>Product Name: <span className='text-gray-300'>{purchase.product.name}</span></p>
               <p className='flex items-center gap-1'>
-                Remaining Coin Balance: <span className='text-gray-300'>{purchase.user.coinBalance}</span> 
+                Remaining Credits: <span className='text-gray-300'>{purchase.user.coinBalance}</span> 
                 <Image src={coinImage} alt="Coin" width={23} height={23} />
               </p>
 
