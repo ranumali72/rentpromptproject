@@ -19,8 +19,6 @@ const totalCost = ({ path }) => {
   }, [ComputationCost, estimatedPrice, commision]);
 
   // return <div>Total Cost:{value}</div>;
-
-  
   return (
     <div className="padding">
       {/* <h1>{value}</h1> */}

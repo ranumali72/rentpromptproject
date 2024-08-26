@@ -41,7 +41,7 @@ const CounterNum = ({ finalValue, duration }: CounterNumProps) => {
 
   return (
     <span className="flex justify-center tabular-nums text-white text-3xl font-extrabold mb-2">
-      {count}+
+      {count}K+
     </span>
   );
 };

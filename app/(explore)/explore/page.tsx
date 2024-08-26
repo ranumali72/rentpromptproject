@@ -35,7 +35,7 @@ const RentPlace: React.FC = () => {
   const [displayProducts, setDisplayProducts] = useState(false); // Default to Rapps
   const [filterCriteria, setFilterCriteria] = useState<{ [key: string]: string[] }>({});
   const [user, setUser] = useState();
-
+  const [callCount, setCallCount] = useState(0);
 
 
   const handleClearFilters = () => {
@@ -44,7 +44,8 @@ const RentPlace: React.FC = () => {
   };
 
   useEffect(() => {
-    
+    if (callCount >= 3) return; // Prevent further API calls after 3 attempts
+
     const fetchUserData = async () => {
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
@@ -53,15 +54,15 @@ const RentPlace: React.FC = () => {
         if (!data) throw new Error("Invalid User Data");
 
         setUser(data.user);
-       
+        setCallCount(prevCount => prevCount + 1); // Increment call count on successful call
       } catch (error) {
         console.error(error);
-        
+        setCallCount(prevCount => prevCount + 1); // Increment call count on error
       }
     };
 
     fetchUserData();
-  }, []);
+  }, [callCount]);
 
   const handleOptionChange = (sectionTitle: string, optionValue: string, checked: boolean) => {
     const updatedFilters = filters.map((section) => {

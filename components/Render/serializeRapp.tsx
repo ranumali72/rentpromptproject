@@ -24,8 +24,6 @@ interface Rapp {
   images: Object[];
   modelType: string;
   prompt: string;
-  systemprompt: string;
-  negativeprompt: string;
   model: { name: string } | null;
   imageinput: boolean;
 }
@@ -39,41 +37,7 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
     return null;
   }
 
-  const systemPrompt = extractVariablesInBrackets(children.systemprompt).map(
-    (variable, i) => (
-      <div key={i} className="mb-4">
-        <Label className="block text-lg font-medium ml-1 mb-1">
-          {variable}:
-        </Label>
-        <Input
-          type="text"
-          name={variable}
-          className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
-          placeholder="Enter keyword"
-          required={true}
-        />
-      </div>
-    )
-  );
-  const userPrompt = extractVariablesInBrackets(children.prompt).map(
-    (variable, i) => (
-      <div key={i} className="mb-4">
-        <Label className="block text-lg font-medium ml-1 mb-1">
-          {variable}:
-        </Label>
-        <Input
-          type="text"
-          name={variable}
-          className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
-          placeholder="Enter keyword"
-          required={true}
-        />
-      </div>
-    )
-  );
-  const negativePrompt = extractVariablesInBrackets(
-    children.negativeprompt
-  ).map((variable, i) => (
+  const prompt = extractVariablesInBrackets(children.prompt).map((variable, i) => (
     <div key={i} className="mb-4">
       <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>
       <Input
@@ -112,9 +76,7 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
         const imageUrl: string = mediaResponse.data.doc.url;
 
         if (!imageUrl) {
-          toast.error("Unable to upload image.Please retry");
-
-          // throw new Error("Unable to upload image.Please retry");
+          throw new Error("Unable to upload image.Please retry");
         }
 
         return axios.post(
@@ -158,6 +120,7 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
       setSpinLoading(false);
     }
   };
+
 
   const handleCopy = () => {
     setSpinLoading(true);
@@ -207,7 +170,7 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-white p-6">
       <div className="bg-indigo-800 h-fit border-2 border-indigo-600 text-white px-6 py-4 rounded-lg shadow-lg">
         <div className="flex flex-col mb-4">
-          {children.images && <Images image={children.images[0]} />}
+          <Images image={children.images[0]} />
           <Name name={children.name} />
           <Description description={children.description} />
         </div>
@@ -215,125 +178,92 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
           <ModelType modelType={children.modelType} />
           <Model model={children.model?.name || "Unknown ID"} />
         </div>
-        {children.images && <Skeleton image={children.images} />}
+        <Skeleton image={children.images} />
       </div>
       <div>
         <div className="bg-indigo-600 h-fit min-h-96 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg">
-          <div className="flex justify-between items-center mb-2 px-4">
-            <h2 className="text-xl font-bold">Try this Rapp</h2>
+        <div className="flex justify-between items-center mb-2 px-4">
+        <h2 className="text-xl font-bold">Try this Rapp</h2>
+      </div>
+      <form className="flex flex-col" onSubmit={children.imageinput ? handleOnSubmitImage : handleOnSubmit}>
+        <div className="bg-indigo-600 px-4">{prompt}</div>
+        {children.imageinput ? (
+          <div className="mb-4 px-4">
+            <Label className="block text-lg font-medium ml-1 mb-1">
+              {"Image"}:
+            </Label>
+
+            <Input
+              type="file"
+              name={"image"}
+              accept="image/*"
+              onChange={handleImageFileChange}
+              className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+              placeholder="Add image"
+            />
           </div>
-          <form
-            className="flex flex-col"
-            onSubmit={
-              children.imageinput ? handleOnSubmitImage : handleOnSubmit
-            }
-          >
-            {systemPrompt.length > 0 ? (
+        ) : null}
+
+<div className="bg-indigo-800 px-4 py-4 min-h-80 h-fit rounded">
+          <div className="">
+            {output && (
               <div>
-                <Label className="block text-lg font-medium ml-1 mb-1">
-                  {"System Variables"}:
-                </Label>
-                <div className="bg-indigo-600 px-4">{systemPrompt}</div>
-              </div>
-            ) : null}
-
-            {userPrompt.length > 0 ? (
-              <div>
-                <Label className="block text-lg font-medium ml-1 mb-1">
-                  {"User Variables"}:
-                </Label>
-                <div className="bg-indigo-600 px-4">{userPrompt}</div>
-              </div>
-            ) : null}
-
-            {negativePrompt.length > 0 ? (
-              <div>
-                <Label className="block text-lg font-medium ml-1 mb-1">
-                  {"User Variables"}:
-                </Label>
-                <div className="bg-indigo-600 px-4">{negativePrompt}</div>
-              </div>
-            ) : null}
-
-            {children.imageinput ? (
-              <div className="mb-4 px-4">
-                <Label className="block text-lg font-medium ml-1 mb-1">
-                  {"Image"}:
-                </Label>
-
-                <Input
-                  type="file"
-                  name={"image"}
-                  accept="image/*"
-                  onChange={handleImageFileChange}
-                  className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
-                  placeholder="Add image"
-                />
-              </div>
-            ) : null}
-
-            <div className="bg-indigo-800 px-4 py-4 min-h-80 h-fit rounded">
-              <div className="">
-                {output && (
-                  <div>
-                    {children.modelType === "text" ? (
-                      <div className="text-sm rounded-lg h-fit relative">
-                        <div className="bg-indigo-600 z-10 w-full absolute">
-                          <h2 className="text-lg mt-1 absolute">
-                            Output Section:
-                          </h2>
-                          <div
-                            className="absolute mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                            onClick={handleCopy}
-                          >
-                            {spinLoading ? (
-                              <div className="loader"></div>
-                            ) : (
-                              <Copy className="" />
-                            )}
-                          </div>
-                        </div>
-                        <div className="pt-12">
-                          <div className="overflow-y-scroll max-h-80 custom-scrollbar">
-                            <ReactMarkdown
-                              rehypePlugins={[rehypeSanitize]}
-                              remarkPlugins={[remarkGfm]}
-                            >
-                              {output}
-                            </ReactMarkdown>
-                          </div>
-                        </div>
+                {children.modelType === "text" ? (
+                  <div className="text-sm rounded-lg h-fit relative">
+                    <div className="bg-indigo-600 z-10 w-full absolute">
+                      <h2 className="text-lg mt-1 absolute">Output Section:</h2>
+                      <div
+                        className="absolute mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                        onClick={handleCopy}
+                      >
+                        {spinLoading ? (
+                          <div className="loader"></div>
+                        ) : (
+                          <Copy className="" />
+                        )}
                       </div>
-                    ) : null}
-                    {children.modelType === "image" ? (
-                      <div className="rounded-lg relative h-fit">
-                        <div
-                          className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                          onClick={handleDownload}
+                    </div>
+                    <div className="pt-12">
+                      <div className="overflow-y-scroll max-h-80 custom-scrollbar">
+                        <ReactMarkdown
+                          rehypePlugins={[rehypeSanitize]}
+                          remarkPlugins={[remarkGfm]}
                         >
-                          {spinLoading ? (
-                            <div className="loader"></div>
-                          ) : (
-                            <Download className="" />
-                          )}
-                        </div>
-                        <img src={output} alt="" className="rounded-lg" />
+                          {output}
+                        </ReactMarkdown>
                       </div>
-                    ) : null}
+                    </div>
                   </div>
-                )}
+                ) : null}
+                {children.modelType === "image" ? (
+                  <div className="rounded-lg relative h-fit">
+                    <div
+                      className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                      onClick={handleDownload}
+                    >
+                      {spinLoading ? (
+                        <div className="loader"></div>
+                      ) : (
+                        <Download className="" />
+                      )}
+                    </div>
+                    <img src={output} alt="" className="rounded-lg" />
+                  </div>
+                ) : null}
               </div>
-            </div>
-            <div className="w-full text-center">
-              <button
-                type="submit"
-                className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded w-fit mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
-              >
-                {spinLoading ? <div className="loader"></div> : <div>Run</div>}
-              </button>
-              {/* <RunRapp rentproduct={rapp}/> */}
-            </div>
-          </form>
+            )}
+          </div>
+        </div>
+        <div className="w-full text-center">
+          <button
+            type="submit"
+            className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded w-fit mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+          >
+            {spinLoading ? <div className="loader"></div> : <div>Run</div>}
+          </button>
+          {/* <RunRapp rentproduct={rapp}/> */}
+        </div>
+      </form>
         </div>
       </div>
     </div>

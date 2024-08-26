@@ -1,4 +1,5 @@
 "use client";
+
 import { Rapp, User } from "@/server/payload-types";
 import { useEffect, useState } from "react";
 import { Skeleton } from "./ui/skeleton";
@@ -9,29 +10,29 @@ import ImageSlider from "./ImageSlider";
 import Image from "next/image";
 import { Heart } from "lucide-react";
 import coinImage from "../public/img/coin-png.png";
+
 import {
   Drawer,
   DrawerContent,
   DrawerTitle,
   DrawerDescription,
 } from "@/components/ui/drawer";
+
 import { GlowingStarsBackgroundCard } from "./ui/glowing-stars";
 import BuyNowProducts from "./BuyNowProducts";
 import { toast } from "sonner";
 import Container from "./ui/container";
 import { useRouter } from "next/navigation";
 import { Button } from "./ui/button";
-import axios from "axios";
-import { query } from "express";
 
 interface RappListingProps {
-  rapp: any | null;
+  product: any | null;
   index: number;
   user?: any;
 }
 
-const RappListing = ({ rapp, index, user }: RappListingProps) => {
-  const validUrls = rapp?.images
+const RappListing = ({ product, index, user }: RappListingProps) => {
+  const validUrls = product?.images
     .map(({ image }: any) => (typeof image === "string" ? image : image.url))
     .filter(Boolean) as string[];
 
@@ -39,21 +40,21 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [activeImage, setActiveImage] = useState(validUrls ? validUrls[0] : "");
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
-  const [likes, setLikes] = useState(rapp?.likes?.length ?? 0);
+  const [likes, setLikes] = useState(product?.likes?.length ?? 0);
   const [isLike, setIsLike] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
   const router = useRouter();
 
   useEffect(() => {
-    if (rapp?.likes && user?.id) {
-      setIsLike(rapp.likes.some((like: any) => like?.user?.id === user.id));
+    if (product?.likes && user?.id) {
+      setIsLike(product.likes.some((like: any) => like?.user?.id === user.id));
     }
 
-    if (rapp?.likes) {
-      setLikes(rapp.likes.length);
+    if (product?.likes) {
+      setLikes(product.likes.length);
     }
-  }, [rapp, user]);
+  }, [product, user]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -63,10 +64,10 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
     return () => clearTimeout(timer);
   }, [index]);
 
-  if (!rapp || !isVisible) return <ProductPlaceholder />;
+  if (!product || !isVisible) return <ProductPlaceholder />;
 
   const label = PRODUCT_CATEGORIES.find(
-    ({ value }) => value === rapp.category
+    ({ value }) => value === product.category
   )?.label;
 
   const handleImageClick = (imageSrc: string) => setActiveImage(imageSrc);
@@ -111,7 +112,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
   const handleLinkClick = () => {
     setbuttonLoading(true);
-    router.push(`/rent/${rapp.id}`);
+    router.push(`/rent/${product.id}`);
   };
 
   return (
@@ -137,7 +138,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                handleLikeClick(rapp?.id);
+                handleLikeClick(product?.id);
               }}
             />
             <div className="flex gap-1 ">
@@ -147,7 +148,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
               <div className=" w-auto">
                 <p className="rounded px-1 bg-white/30 text-white flex items-center justify-center font-bold">
                   <span className="mb-[1px] text-md pr-[2px]">
-                   {rapp.totalCost}
+                    {product.price}
                   </span>
                   <img
                     src={coinImage.src}
@@ -165,12 +166,12 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                 {/* {product.name.length > 40
                   ? product.name.substring(0, 40) + "..."
                   : product.name} */}
-                {rapp.name}
+                {product.name}
               </h3>
             </div>
           </div>
           <h3 className="mt-1 font-medium truncate text-md md:text-sm">
-            {rapp.description}
+            {product.description}
           </h3>
         </Link>
       </GlowingStarsBackgroundCard>
@@ -208,7 +209,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
               <div className=" md:w-1/2 flex-grow relative">
                 <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
                   <DrawerTitle className="text-xl mb-1">
-                    {rapp.name}
+                    {product.name}
                   </DrawerTitle>
                   <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
                     <Heart
@@ -218,17 +219,17 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                       onClick={(e) => {
                         // e.preventDefault();
                         // e.stopPropagation();
-                        handleLikeClick(rapp.id);
+                        handleLikeClick(product.id);
                       }}
                     />
                     <p className="font-bold">{likes}</p>
                   </div>
                 </div>
-                {/* <DrawerTitle className="mb-1">{rapp?.name}</DrawerTitle> */}
+                <DrawerTitle className="mb-1">{product?.name}</DrawerTitle>
                 <DrawerDescription className="mb-1">
                   {isDescriptionExpanded
-                    ? rapp.description
-                    : `${rapp.description?.substring(0, 100)}...`}
+                    ? product.description
+                    : `${product.description?.substring(0, 100)}...`}
                   <span
                     className="text-indigo-500 cursor-pointer"
                     onClick={toggleDescription}
@@ -237,16 +238,16 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   </span>
                 </DrawerDescription>
                 <div className="flex flex-col gap-2">
-                  <p className="text-lg font-bold">{rapp.creator}</p>
+                  <p className="text-lg font-bold">{product.creator}</p>
                 </div>
                 <DrawerTitle className="mb-3">
-                  <Link href={`/users/${rapp?.userId}`}>
-                    @ {rapp?.user}
+                  <Link href={`/users/${product?.userId}`}>
+                    @ {product?.user}
                   </Link>
                 </DrawerTitle>
 
                 <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-20">
-                  <p className="text-xl font-bold"> {rapp.totalCost}</p> 
+                  <p className="text-xl font-bold">{product.price}</p>
                   <img
                     src={coinImage.src}
                     alt="Coin"
@@ -284,9 +285,3 @@ const ProductPlaceholder = () => {
 };
 
 export default RappListing;
-function setData(data: any) {
-  toast.error("Function not implemented.");
-  
-  // throw new Error("Function not implemented.");
-}
-

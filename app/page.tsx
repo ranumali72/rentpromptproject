@@ -41,16 +41,13 @@ export const metadata: Metadata = {
     canonical: '/',
     
   },
-  description: "One Stop Marketplace for Generative AI",
+  description: "One Stop Marketplace for all your generatives",
   openGraph: {
     images: [
       {
         url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png" ,
       },
     ],
-  },
-  verification: {
-    google: 's_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo',
   },
 };
 

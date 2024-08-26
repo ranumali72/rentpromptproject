@@ -78,7 +78,7 @@ export const phonepeStatus: PayloadHandler = async (
     const orderAmount = Math.round(order.total*100)/100;
 
     if (response.data.success && response.data.data.merchantId === merchantId && response.data.data.merchantTransactionId === transactionId && response.data.data.state === 'COMPLETED' && orderAmount === (response.data.data.amount)/100) {
-      toast.loading("Verifying Your Payment, Please wait.")
+      toast.loading("Verifying Your Payment")
       const order:any = await payload.update({
         collection: "orders",
         id: transactionId,
@@ -112,8 +112,8 @@ export const phonepeStatus: PayloadHandler = async (
       });
       toast.dismiss();
 
-      return;
-      // return res.redirect(`${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${order.id}`);
+      // payload.logger.info(`Updated coin balance: ${JSON.stringify(updatedCoinBalance)}`);
+      return res.redirect(`${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${order.id}`);
     } else {
       payload.logger.info("Payment not successful");
       const order = await payload.update({

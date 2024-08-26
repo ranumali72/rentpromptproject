@@ -91,7 +91,7 @@ const serialize = (children: Children): React.ReactNode[] =>
         return <br key={i} />;
 
       default:
-        return <h1 key={i}>{serialize(node.children)}</h1>
+        return <p key={i}>{serialize(node.children)}</p>
     }
   })
 

@@ -1,6 +1,5 @@
 
 import { Price } from "@/server/payload-types";
-import { toast } from "sonner";
 
 export const calculateOrderFins = async ( pricePackage: Price) => {
     if (pricePackage) {
@@ -12,8 +11,6 @@ export const calculateOrderFins = async ( pricePackage: Price) => {
 
         return { totalCoins, totalBasePrice, totalTax, total };
     } else {
-      toast.error("User cart is empty")
-
-        // throw new Error("User cart is empty");
+        throw new Error("User cart is empty");
     }
 }

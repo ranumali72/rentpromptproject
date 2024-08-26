@@ -17,7 +17,6 @@ interface PageProps {
     id: string;
   };
 }
-
 export async function generateMetadata(
   { searchParams: { id } }: PageProps,
   parent: ResolvingMetadata
@@ -49,9 +48,6 @@ export async function generateMetadata(
       url: blogUrl,
       siteName: "Rentprompt.com",
       images: [blogimg],
-    },
-    verification: {
-      google: 's_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo',
     },
   };
 }
@@ -104,9 +100,10 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
                 className=' w-full h-[50vh] object-cover rounded-lg shadow-md'
               />
             </div>
-          <RichText content={blog?.richText} /> 
-          
-
+          <div className="text-white">
+            {/* <p>{blog.content}</p> */}
+            {/* <RichText content={blog?.richText} /> */}
+          </div>
         </TracingBeam>
       </div>
     </>

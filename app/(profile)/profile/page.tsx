@@ -32,7 +32,7 @@ export default function ProfilePage() {
         }
       );
       if (!response.ok) {
-        // throw new Error("Network response was not ok");
+        throw new Error("Network response was not ok");
       }
       const data = await response.json();
       setUser(data.user);
@@ -73,7 +73,7 @@ export default function ProfilePage() {
                   {/* social media */}
                   <SocialMediaIcon user={user} />
                   {/* AllProject component */}
-                  {/* <AllProject user={user} /> */}
+                  <AllProject user={user} />
 
                   {/* <FileUpload user={user} /> */}
                 </div>

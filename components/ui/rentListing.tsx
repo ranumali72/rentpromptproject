@@ -217,7 +217,7 @@ const RentListing = ({
                     <p className="font-bold">{likes}</p>
                   </div>
                 </div>
-                {/* <DrawerTitle className="mb-1">{rentproduct?.name}</DrawerTitle> */}
+                <DrawerTitle className="mb-1">{rentproduct?.name}</DrawerTitle>
                 <DrawerDescription className="mb-1">
                   {isDescriptionExpanded
                     ? rentproduct.description
@@ -244,7 +244,9 @@ const RentListing = ({
                     // href={`/rent/${rentproduct.id}`}
                     onClick={handleLinkClick}
                   >
+                    
                     {buttonLoading ? <div>Loading...</div> : 'Try Now'}
+                    
                   </button>
                 </div>
               </div>

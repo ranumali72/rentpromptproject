@@ -9,7 +9,6 @@ import React, {
   useRef,
   useEffect,
 } from "react";
-import { toast } from "sonner";
 
 const MouseEnterContext = createContext<
   [boolean, React.Dispatch<React.SetStateAction<boolean>>] | undefined
@@ -150,9 +149,7 @@ export const CardItem = ({
 export const useMouseEnter = () => {
   const context = useContext(MouseEnterContext);
   if (context === undefined) {
-    toast.error("useMouseEnter must be used within a MouseEnterProvider");
-    console.log("useMouseEnter must be used within a MouseEnterProvider");
-    // throw new Error("useMouseEnter must be used within a MouseEnterProvider");
+    throw new Error("useMouseEnter must be used within a MouseEnterProvider");
   }
   return context;
 };

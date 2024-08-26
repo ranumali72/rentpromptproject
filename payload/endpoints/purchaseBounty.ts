@@ -2,7 +2,6 @@ import { PayloadRequest } from "payload/types";
 import { getPayloadClient } from "../../server/get-payload";
 import { Bounty, Purchase } from "@/server/payload-types";
 import CustomError from "../access/customError";
-import { toast } from "sonner";
 
 
 export const purchaseBounty: any = async ({
@@ -34,16 +33,12 @@ export const purchaseBounty: any = async ({
       // Get the Bounty
 
       if (!user) {
-        // toast.error("You must be logged in to create a bounty.")
-
         throw new CustomError("You must be logged in to create a bounty.", 403);
       }
 
       // Check if user has enough balance
       if (user.coinBalance < bounty.estimatedPrice) {
-        // alert("Insufficient balance Please recharge")
-        // toast.error("Insufficient balance Please recharge")
-
+        alert("Insufficient balance Please recharge")
         throw new CustomError("Insufficient balance Please recharge", 403);
       }
 
@@ -88,8 +83,6 @@ export const purchaseBounty: any = async ({
           collection: "bounties",
           id: bounty.id,
         });
-        // toast.error("Bounty Creation Failed, while updating the user account",)
-
         throw new CustomError(
           "Bounty Creation Failed, while updating the user account",
           403
@@ -105,8 +98,6 @@ export const purchaseBounty: any = async ({
     if (req.method === "PATCH" && operation === "update") {
       return true;
     } else {
-      // toast.error("Bounty Creation Failed")
-
       throw new CustomError("Bounty Creation Failed", 403);
     }
   }

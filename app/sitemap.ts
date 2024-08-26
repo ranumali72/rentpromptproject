@@ -9,7 +9,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogs: any = await payload.find({
     collection: "blogs",
   });
-  
   const getBlogsDetailsUrl = blogs?.docs?.map((blogs: any) => {
     return {
       // url: `http://localhost:3000/blog/slug?id=${blogs.id}`,

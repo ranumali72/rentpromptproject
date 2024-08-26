@@ -35,19 +35,16 @@ import { Metadata } from "next";
         },
       ],
     },
-    twitter: {
-      card: "summary_large_image",
-      title: "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
-      description: "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
-      images: [
-        {
-          url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg" ,
-        },
-      ],// Replace with your actual image path
-    },
-    verification: {
-      google: 's_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo',
-    },
+    // twitter: {
+    //   card: "summary_large_image",
+    //   title: "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
+    //   description: "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+    //   images: [
+    //     {
+    //       url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg" ,
+    //     },
+    //   ],// Replace with your actual image path
+    // },
   };
 
 const page = async () => {

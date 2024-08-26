@@ -40,12 +40,11 @@ export const Blogs: CollectionConfig = {
     {
       name: "content",
       type: "textarea", 
-      label: "Give a brief of (30–40 words) synopsis of the blog.",
+      label: "Write your blog description.",
       required: true,
     },
     {
       name: "richText",
-      label: "Write your blog",
       type: "richText",
       editor: slateEditor({}),
     },
@@ -76,14 +75,14 @@ export const Blogs: CollectionConfig = {
     },
     {
       name: "time",
-      label: "Mention reading time for this blog(in mins)",
+      label: "Mention reading time (in mins)",
       type: "number",
       required: true,
     },
     {
       name: "images",
       type: "array",
-      label: "Add thumbnail image for this blog",
+      label: "Related images",
       minRows: 1,
       maxRows: 4,
       required: true,
@@ -102,7 +101,7 @@ export const Blogs: CollectionConfig = {
     },
     {
       name: "tags",
-      label: "Tag",
+      label: "Tags",
       type: "select",
       hasMany: true,
       options: BLOG_TAGS.map(({ label, value }) => ({ label, value })),

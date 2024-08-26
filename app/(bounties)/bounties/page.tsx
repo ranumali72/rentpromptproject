@@ -274,7 +274,7 @@ const Page = () => {
 
             if (bountyRes.ok) {
               setIsModalOpen(false);
-              toast.success("Bounty Created successfully and set for approval.");
+              toast.success("Bounty Created successfully");
               reset();
               setRupees("");
               window.location.reload();
@@ -305,7 +305,7 @@ const Page = () => {
 
         if (res.ok) {
           setIsModalOpen(false);
-          toast.success("Bounty Created successfully and set for approval.");
+          toast.success("Bounty Created successfully");
           reset();
           setRupees("");
           window.location.reload();
@@ -577,7 +577,7 @@ const Page = () => {
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
               <label>
-                Bounty Estimate Credits :{" "}
+                Bounty Estimate Coins :{" "}
                 <sup className="text-red-500 font-bold">*</sup>
               </label>
               <input
@@ -585,6 +585,7 @@ const Page = () => {
                 placeholder="Bounty amount in Coins"
                 type="number"
                 min={0}
+                // required
                 {...register("estimatedPrice", {
                   required: "Estimated price is required",
                   validate: (value) =>
@@ -692,7 +693,13 @@ const Page = () => {
                 <p className="text-yellow-300">{errors.tags.message}</p>
               )}
             </div>
-            
+            <Link
+              href={"/bountytandc"}
+              className=" hover:text-blue-500"
+              target="_blank"
+            >
+              Terms and Conditions
+            </Link>
             <div className=" py-2">
               <label
                 htmlFor="termsAccepted"
@@ -710,13 +717,7 @@ const Page = () => {
                   })}
                   className="h-4 w-4"
                 />
-                <label onClick={handleTermsClick}><Link
-              href={"/bountytandc"}
-              className=" hover:text-blue-500"
-              target="_blank"
-            >
-              Accept Terms and Conditions
-            </Link></label>
+                <label onClick={handleTermsClick}>Accept</label>
                 {errors.termsAccepted && (
                   <p className="text-yellow-300">{errors.termsAccepted.message}</p>
                 )}
@@ -826,18 +827,18 @@ const Page = () => {
           )}
         </div>
       </div>
-      <div className="relative w-11/12 md:w-9/12 mx-auto md:self-center h-full z-10 flex flex-col justify-center items-center bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 dark:focus:ring-offset-gray-800 transition-all ">
+      <div className="relative md:self-center h-full z-10 flex flex-col justify-center items-center bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all ">
         <div className="absolute inset-0 flex justify-center items-center rounded">
           <Image
             height={400}
             width={1100}
-            src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Image.png"
+            src="/img/community3.jpg"
             alt=""
-            className="object-cover w-full h-full rounded opacity-80 blur-md"
+            className="object-cover w-full h-full rounded"
           />
         </div>
         <div className="mx-3 my-7 md:m-7 flex flex-col py-6 md:px-8 text-center gap-1.5 justify-center px-4 w-10/12 h-[80%] items-center rounded bg-[#FFFFFF1F] backdrop-blur-sm z-10">
-          <p className="text-white md:text-lg lg:max-w-[70%] mt-6 text-center ">
+          <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center ">
             Welcome to our Generative AI Bounty Program, where clients with
             challenging AI problems meet skilled engineers ready to provide
             innovative solutions. Submit your AI problem statements and tap into

@@ -88,7 +88,6 @@ export const listing: Field[] = [
       },
     ],
   },
-
   {
     name: "creator",
     label: "Created By",
@@ -96,10 +95,8 @@ export const listing: Field[] = [
     relationTo: "users",
     required: true,
     defaultValue: ({ user }) => {
-      if (user)
-         return user.id;
-      else
-        return "";
+      if (user) return user.id;
+      return "";
     },
     hasMany: false,
     admin: {

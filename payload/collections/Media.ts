@@ -4,24 +4,11 @@ export const Media: CollectionConfig = {
   slug: "media",
   access: {
     read: async ({ req }) => {
-      const { user } = req;
-
-      // Allow admins to see all media files
-      if (user && user.role === "admin") {
+      const referer = req.headers.referer;
+      if (!req.user || !referer?.includes("sell")) {
         return true;
       }
-
-      // Allow users to see only their own media files
-      if (user) {
-        return {
-          user: {
-            equals: user.id,
-          },
-        };
-      }
-
-      // If no user is logged in, deny access
-      return false;
+      return true;
     },
   },
   admin: {
@@ -63,10 +50,6 @@ export const Media: CollectionConfig = {
       hasMany: false,
       admin: {
         condition: () => false,
-      },
-      defaultValue: ({ user }) => {
-        if (user) return user.id;
-        return "";
       },
     },
   ],

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { SubmitHandler } from "react-hook-form";
 import { toast } from "sonner";
+import { log } from "console";
 
 interface MenuItemProps {
   user: any;
@@ -14,23 +15,35 @@ type FormData = {
   [key: string]: any;
 };
 
+// const calculateAge = (dob: string): number => {
+//   const birthDate = new Date(dob);
+//   const today = new Date();
+//   let age = today.getFullYear() - birthDate.getFullYear();
+//   const monthDifference = today.getMonth() - birthDate.getMonth();
+//   if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birthDate.getDate())) {
+//     age--;
+//   }
+//   return age;
+// };
+
 const GeneralInfo = ({ user }: MenuItemProps) => {
   const [isEdit, setIsEdit] = useState(false);
+  // const defaultAge = user?.generalInformation?.age ? calculateAge(user.generalInformation.age) : "";
 
   const { register, handleSubmit, setValue, reset, formState } = useForm({
     defaultValues: {
-      age: user?.genInfo?.age ?? "",
-      education: user?.genInfo?.education ?? "",
-      gender: user?.genInfo?.gender ?? "",
-      skills: user?.genInfo?.skills ?? "",
-      workExperience: user?.genInfo?.workExperience ?? "",
-      profession: user?.genInfo?.profession ?? "",
-      interests: user?.genInfo?.interests ?? "",
+      age: user?.generalInformation?.age ?? "",
+      education: user?.generalInformation?.education ?? "",
+      gender: user?.generalInformation?.gender ?? "",
+      skills: user?.generalInformation?.skills ?? "",
+      workExperience: user?.generalInformation?.workExperience ?? "",
+      profession: user?.generalInformation?.profession ?? "",
+      interests: user?.generalInformation?.interests ?? "",
     },
   });
 
   const onSubmit: SubmitHandler<FormData> = async (formData) => {
-    console.log("Form Data:>>>>>>>>>>>>>>>", formData);
+    // console.log("Form Data:>>>>>>>>>>>>>>>", formData);
     try {
       const req = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
@@ -41,7 +54,7 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            genInfo: {
+            generalInformation: {
               age: formData.age,
               education: formData.education,
               gender: formData.gender,
@@ -54,7 +67,7 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
         }
       );
       const data = await req.json();
-      console.log("data>>>>>>>>>>>>>>>>>", data);
+      // console.log("data>>>>>>>>>>>>>>>>>", data);
 
       toast.success("User Updated Successfully");
     } catch (err) {
@@ -93,6 +106,11 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
             </div>
 
             <p className="mt-2 text-base text-slate-400">
+              {/* As we live, our hearts turn colder. Cause pain is what we go
+              through as we become older. We get insulted by others, lose trust
+              for those others. We get back stabbed by friends. It becomes
+              harder for us to give others a hand. We get our heart broken by
+              people we love, even that we give them all... */}
               Write a short introduction about yourself.
             </p>
           </div>
@@ -107,7 +125,7 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
                 className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
                 placeholder="Age"
                 type="number"
-                min="18"
+                min="1"
                 max="100"
                 readOnly={!isEdit}
                 {...register("age")}
@@ -140,13 +158,13 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
                 <option value="" disabled style={{ color: "black" }}>
                   Gender
                 </option>
-                <option style={{ color: "black" }} value="male">
+                <option style={{ color: "black" }} value="Male">
                   Male
                 </option>
-                <option style={{ color: "black" }} value="female">
+                <option style={{ color: "black" }} value="Female">
                   Female
                 </option>
-                <option style={{ color: "black" }} value="other">
+                <option style={{ color: "black" }} value="Other">
                   Other
                 </option>
               </select>

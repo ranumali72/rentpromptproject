@@ -12,13 +12,14 @@ import { Input } from "@/components/ui/input";
 import { extractVariablesInBrackets } from "@/app/utils/extractVariables";
 import coinImage from "../../public/img/coin-png.png";
 
+
 import RunRapp from "./RunRapp";
 import { Icons } from "../Icons";
 import { User } from "@/server/payload-types";
 
 interface RentFormProps {
   rapp: any;
-  user: User;
+  user: User
 }
 
 const RentForm = ({ rapp, user }: RentFormProps) => {
@@ -27,6 +28,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   // const [user, setUser] = useState<string>("");
   const [imageFile, setImageFile] = useState<File | null>(null);
+
 
   const handleOnSubmitImage = (e: any) => {
     e.preventDefault();
@@ -64,9 +66,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         const imageUrl: string = mediaResponse.data.doc.url;
 
         if (!imageUrl) {
-          toast.error("Unable to upload image.Please retry");
-
-          // throw new Error("Unable to upload image.Please retry");
+          throw new Error("Unable to upload image.Please retry");
         }
 
         return axios.post(
@@ -77,7 +77,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           }
         );
       })
-      .then(async (runResponse) => {
+      .then(async(runResponse) => {
         try {
           const response = await fetch(
             `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
@@ -92,15 +92,15 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             }
           );
 
+    
           const result = await response.json();
 
           if (response.ok) {
             toast.success("Rapp Run Successful!");
           } else {
-            toast.error(result.message);
-
-            // throw new Error(result.message);
+            throw new Error(result.message);
           }
+    
         } catch (error) {
           toast.error(`An error occurred while run the rapps`);
         }
@@ -125,7 +125,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       toast.error("Insufficient coin balance to Run this rapps");
       return;
     }
-
+    
     setSpinLoading(true);
     const formData = new FormData(e.target);
     const formObject: Record<string, any> = Object.fromEntries(
@@ -138,8 +138,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           obj: formObject,
         }
       );
-
-      if (!res.data.includes('"status":422')) {
+      
+      if(!res.data.includes('"status":422')){
         try {
           const response = await fetch(
             `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
@@ -154,19 +154,19 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             }
           );
 
+    
           const result = await response.json();
 
           if (response.ok) {
             toast.success("Rapp Run Successful!");
           } else {
-            toast.error(result.message);
-
-            // throw new Error(result.message);
+            throw new Error(result.message);
           }
+    
         } catch (error) {
-          toast.error(`An error occurred while run the rapp`);
+          toast.error(`An error occurred while run the rapps`);
         }
-      } else {
+      }else{
         console.log("Purchase API error:");
         toast.error("Technical issue: Please try again later.");
       }
@@ -176,6 +176,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       console.log(error);
       setSpinLoading(false);
     }
+
   };
 
   const handleCopy = () => {
@@ -236,17 +237,13 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     </div>
   )); // if (loading)
 
+
   // if (loading)
   //   return (
   //     <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
   //       <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
   //     </div>
   //   );
-
-  const computation_cost = rapp.model.cost;
-  const commission_cost = rapp.model.commision;
-  const rapp_cost = rapp.price;
-  const total_cost = computation_cost + commission_cost + rapp_cost;
 
   return (
     <div>
@@ -323,26 +320,26 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                   </div>
                 ) : null}
               </div>
-            ) : (
+            )
+            : (
               <p className="text-2xl font-bold text-center mt-28 animate-pulse">
-                {/* The Rapp Price {" "} */}
-                Running this rapp will deduct {"  "}
-                {total_cost}
-                <img
-                  src={coinImage.src}
-                  alt="Coin"
-                  style={{
-                    width: "25px",
-                    height: "27px",
-                    display: "inline",
-                    margin: "0px 4px 4px 2px",
-                  }}
-                />
-                {/* will be deducted from your account for
-                      this Run. */}
-                from your account.
-              </p>
-            )}
+                      The Rapp Price {" "}
+                      {rapp.totalCost}
+                      <img
+                        src={coinImage.src}
+                        alt="Coin"
+                        style={{
+                          width: "25px",
+                          height: "27px",
+                          display: "inline",
+                          margin: "0px 4px 4px 2px",
+                        }}
+                      />
+                      will be deducted from your account for
+                      this Run.
+                    </p>
+            )
+          }
           </div>
         </div>
         <div className="w-full text-center">

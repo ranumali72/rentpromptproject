@@ -46,7 +46,7 @@ const Courses: CollectionConfig = {
   fields: [
     {
       name: "title",
-      label: "Title of the Course",
+      label: "Title of your Course",
       type: "text",
       required: true,
     },
@@ -58,13 +58,13 @@ const Courses: CollectionConfig = {
     },
     {
         name: "cost",
-        label: "Course Price in Joule (1 rupee = 1 joule)",
+        label: "Course Price",
         type: "number", 
         required: true,
     },
     {
       name: "level",
-      label: "Level of the course",
+      label: "Level of your course",
       type: "select",
       defaultValue: "beginner",
       options: [
@@ -120,7 +120,7 @@ const Courses: CollectionConfig = {
     },
     {
       name: "time",
-      label: "Mention time required to complete the course",
+      label: "Mention time required to complete your course",
       type: "select",
       defaultValue: "1 week",
       options: [
@@ -156,7 +156,7 @@ const Courses: CollectionConfig = {
     },
   {
       name: 'pdf',
-      label: 'Upload Related Document (pdf format)',
+      label: 'Upload Related Doc',
       type: 'upload', // Use the 'upload' field type to handle file uploads
       relationTo: 'product_files', // You need a media collection to handle file uploads
       required: true,

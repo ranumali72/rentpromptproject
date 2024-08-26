@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useState } from "react";
 import { Label } from "../ui/label";
@@ -5,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { Input } from "./servicesinput";
 import { toast } from "sonner";
 import { getintouchValidation } from "../../lib/validators/getintouch-validator";
-import { z } from "zod";
+import {  z} from "zod";
 
 interface FormData {
   username: string;
@@ -43,27 +44,29 @@ export function GetInTouch() {
     }));
   };
 
-  const validateForm = () => {
-    try {
-      setErrors({});
-      getintouchValidation.parse(formData);
-      return true;
-    } catch (err) {
-      if (err instanceof z.ZodError) {
-        const fieldErrors: Partial<Record<keyof FormData, string>> = {};
 
-        const firstError = err.errors[0];
-        if (firstError) {
-          fieldErrors[firstError.path[0] as keyof FormData] =
-            firstError.message;
-        }
-
-        setErrors(fieldErrors);
-        return false;
+ const validateForm = () => {
+  try {
+    setErrors({});
+    getintouchValidation.parse(formData);
+    return true;
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      const fieldErrors: Partial<Record<keyof FormData, string>> = {};
+      
+     
+      const firstError = err.errors[0];
+      if (firstError) {
+        fieldErrors[firstError.path[0] as keyof FormData] = firstError.message;
       }
+      
+      setErrors(fieldErrors);
       return false;
     }
-  };
+    return false;
+  }
+};
+
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -103,9 +106,7 @@ export function GetInTouch() {
             ? "Email must be unique"
             : prevErrors.email,
         }));
-        toast.error(`HTTP error! status: ${res.status}`);
-
-        // throw new Error(`HTTP error! status: ${res.status}`);
+        throw new Error(`HTTP error! status: ${res.status}`);
       } else {
         toast.success("Form submitted successfully");
         setFormSubmitted(true);
@@ -161,9 +162,7 @@ export function GetInTouch() {
                     onChange={handleChange}
                   />
                   {errors.phoneNumber && (
-                    <p className="text-yellow-300 text-sm">
-                      {errors.phoneNumber}
-                    </p>
+                    <p className="text-yellow-300 text-sm">{errors.phoneNumber}</p>
                   )}
                 </LabelInputContainer>
               </div>

@@ -27,8 +27,7 @@ import Loader from "@/components/Loader";
 import { cookies } from "next/headers"
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Container from "@/components/ui/container";
-import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
-import ReactMarkdown from 'react-markdown';
+
 
 interface PageProps {
   searchParams: {
@@ -81,8 +80,6 @@ const Page = async (args) => {
   bountyUser && typeof bountyUser !== "string"
       ? bountyUser.email.split("@")[0]
       : "Anonymous";
-
-  const userImage = (bounty?.user as any)?.profileImage?.url;
     
   const Expired = (date) => {
     return currentDate > completionDate;
@@ -122,11 +119,11 @@ const Page = async (args) => {
         <div className='flex gap-1 items-center'>
           {/* <UserCircleIcon className='h-6 w-6 md:w-10 md:h-10' />  */}
           <UserCircleIcon size={25} /> 
-          {/* <img src={userImage ?? userIcon} /> */}
-
-          <Link href={`/users/${bounty?.user?.id}`}>
+          
+          {/* <Link href={`/users/${bounty?.user?.id}`}>
           <p className="text-lg md:text-lg text-gray-300 font-bold"> {userName}</p>
-          </Link> 
+          </Link> */}
+          <p className="text-lg md:text-lg text-gray-300 font-bold"> {userName}</p>
           </div>
           <ul>
             <li className="text-gray-300 text-sm md:text-lg md:font-bold md:list-disc">
@@ -228,9 +225,7 @@ const Page = async (args) => {
             
               <h1 className="text-xl font-bold ">BOUNTY DESCRIPTION</h1>
               <h3 className=" font-bold">Requirements:</h3>
-              <p className="text-indigo-200 md:-mt-2">
-              <ReactMarkdown>{bounty.content as string}</ReactMarkdown>
-              </p>
+              <p className="text-indigo-200 md:-mt-2">{bounty.content as string}</p>
               <h3 className=" font-bold">
                 Type: {bounty.bountyType as string}{" "}
               </h3>

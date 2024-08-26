@@ -110,7 +110,7 @@ export function OurPortfolio({ recentProject }: MenuItemProps) {
                   title={item.title}
                   description={item.description}
                   header={<Skeleton url={item.imageUrl} />}
-                  className={`rounded-lg cursor-pointer ${
+                  className={`rounded-lg ${
                     recentProject
                       ? `${
                           i === 3 || i === 3 ? "md:col-span-2" : ""

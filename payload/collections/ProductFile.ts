@@ -18,26 +18,7 @@ export const ProductFiles: CollectionConfig = {
     beforeChange: [addUser],
   },
   access: {
-    read: async ({ req }) => {
-      const { user } = req;
-
-      // Allow admins to see all media files
-      if (user && user.role === "admin") {
-        return true;
-      }
-
-      // Allow users to see only their own media files
-      if (user) {
-        return {
-          user: {
-            equals: user.id,
-          },
-        };
-      }
-
-      // If no user is logged in, deny access
-      return false;
-    },
+    read: adminsOrLoggedIn,
     update: ({ req }) => req.user.role === "admin",
     delete: ({ req }) => req.user.role === "admin",
   },
@@ -63,10 +44,6 @@ export const ProductFiles: CollectionConfig = {
       relationTo: "users",
       admin: {
         condition: () => false,
-      },
-      defaultValue: ({ user }) => {
-        if (user) return user.id;
-        return "";
       },
       hasMany: false,
       required: true,

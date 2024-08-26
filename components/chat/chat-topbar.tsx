@@ -20,7 +20,6 @@ import { CaretSortIcon, HamburgerMenuIcon } from "@radix-ui/react-icons";
 import { Sidebar } from "../sidebar";
 import { Message } from "ai/react";
 import { getSelectedModel } from "@/lib/model-helper";
-import { toast } from "sonner";
 
 interface ChatTopbarProps {
   setSelectedModel: React.Dispatch<React.SetStateAction<string>>;
@@ -82,9 +81,7 @@ export default function ChatTopbar({
             isCollapsed={false}
             isMobile={false}
             messages={messages} setMessages={function (messages: Message[]): void {
-              // throw new Error("Function not implemented.");
-  toast.error("Function not implemented.");
-
+              throw new Error("Function not implemented.");
             } }    />
         </SheetContent>
       </Sheet>

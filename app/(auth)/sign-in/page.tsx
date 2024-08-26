@@ -133,7 +133,6 @@ const Page = () => {
 
                 <div className="grid gap-1 py-2 relative">
                   <Label htmlFor="password">Password</Label>
-                  <div className="relative ">
                   <Input
                     {...register("password")}
                     type={showPassword ? "text" : "password"}
@@ -144,7 +143,7 @@ const Page = () => {
                   />
                   <button
                      type="button"
-                     className="absolute inset-y-0  top-1 right-0  pr-3 flex items-center text-sm leading-5"
+                     className="absolute inset-y-0 right-0 top-5 pr-3 flex items-center text-sm leading-5"
                      onClick={() => setShowPassword(!showPassword)}
                    >
                      {showPassword ? (
@@ -153,7 +152,6 @@ const Page = () => {
                        <Eye className="h-5 w-5 text-indigo-400" />
                      )}
                    </button>
-                   </div>
                   {errors?.password && (
                     <p className="text-sm text-red-500">
                       {errors.password.message}

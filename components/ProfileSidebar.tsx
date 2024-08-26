@@ -2,8 +2,7 @@
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Spacelist } from "@/app/(profile)/data/spacelists";
-import { useState , useEffect
- } from "react";
+import { useState } from "react";
 import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Button } from "./ui/button";
@@ -18,16 +17,6 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
   const { signOut } = useAuth();
   const [showButtons, setShowButtons] = useState(false);
   const pathname = usePathname();
-  const [color, setColor] = useState("");
-  const colors = ["#6EACDA", "#E3A5C7", "#E2E2B6", "#088395", "#824D74"];
-
-  const getRandomColor = () => {
-    const randomIndex = Math.floor(Math.random() * colors.length);
-    return colors[randomIndex];
-  };
-  useEffect(() => {
-    setColor(getRandomColor());
-  }, []);
 
   const toggleButtons = () => {
     setShowButtons(!showButtons);
@@ -75,10 +64,8 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
                 Profile
               </Button>
               </Link>
-
-
               <Link href="/sell" target="_blank">
-              <Button variant="ghost" className="w-full justify-start my-2 hover:bg-popover">
+              <Button variant="ghost" className="w-full justify-start hover:bg-popover">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"

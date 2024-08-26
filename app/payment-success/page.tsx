@@ -1,3 +1,5 @@
+
+
 import { getServerSideUser } from '@/lib/payload-utils'
 import { cookies } from 'next/headers'
 import { getPayloadClient } from '@/server/get-payload'
@@ -47,10 +49,10 @@ const Page = async ({ searchParams }: PageProps) => {
             Payment Successful
           </p>
           <h1 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-gray-100">
-            Thanks for Purchasing Credits
+            Thanks for Purchasing Coins
           </h1>
           <p className="mt-2 text-base sm:text-lg text-gray-300">
-            Your order was processed, and the purchased credits have been added to your Credit Balance. You can view your order in the dashboard.
+            Your order was processed, and the purchased coins have been added to your Coin Balance. You can view your order in the dashboard.
           </p>
         </div>
 

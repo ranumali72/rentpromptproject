@@ -1,15 +1,12 @@
 import { Bounty, User } from "@/server/payload-types";
 import { CollectionAfterDeleteHook } from "payload/types";
-import { toast } from "sonner";
 
 const afterDeleteHook: CollectionAfterDeleteHook = async ({ req, doc }) => {
   const { user } = req;
   const { role } = user;
 
   if (!user) {
-    toast.error("You must be logged in to delete a bounty.");
-
-    // throw new Error("You must be logged in to delete a bounty.");
+    throw new Error("You must be logged in to delete a bounty.");
   }
 
   const bounty = doc as Bounty; // Assuming Bounty is the type for the bounty document
@@ -21,9 +18,7 @@ const afterDeleteHook: CollectionAfterDeleteHook = async ({ req, doc }) => {
   if (role.includes("admin")) {
     // If the user is an admin, update the bounty creator's coin balance
     if (!bounty.user) {
-      toast.error("Bounty creator not found.");
-
-      // throw new Error("Bounty creator not found.");
+      throw new Error("Bounty creator not found.");
     }
     userId = (bounty.user as User).id; // Assuming createdBy holds the ID of the bounty creator
   }
@@ -36,9 +31,7 @@ const afterDeleteHook: CollectionAfterDeleteHook = async ({ req, doc }) => {
   // console.log("userDoc:", userDoc)
 
   if (!userDoc) {
-    toast.error("User not found.");
-
-    // throw new Error("User not found.");
+    throw new Error("User not found.");
   }
 
   // Remove the bounty from the user's bounties field

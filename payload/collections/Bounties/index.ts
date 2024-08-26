@@ -15,7 +15,7 @@ export const Bounties: CollectionConfig = {
   admin: {
     useAsTitle: "title",
     group: "Community",
-    defaultColumns: ["title", "status", "estimatedPrice" , "description"],
+    defaultColumns: ["title", "status", "estimatedPrice"],
   },
   access: {
     read: readAccess,
@@ -33,14 +33,14 @@ export const Bounties: CollectionConfig = {
   fields: [
     {
       name: "title",
-      label: "Title of the Bounty",
+      label: "Title of Bounty",
       type: "text",
       required: true,
     },
     {
       name: "content", // required
       type: "textarea", // required
-      label: "Mention requirements for this Bounty.",
+      label: "Write about your requirements",
       required: true,
     },
     {
@@ -51,7 +51,7 @@ export const Bounties: CollectionConfig = {
     },
     {
       name: "status",
-      label: "Bounty Status (Approved by admin only) ",
+      label: "Bounty Status",
       type: "select",
       defaultValue: "pending",
       access: {
@@ -76,7 +76,7 @@ export const Bounties: CollectionConfig = {
     },
     {
       name: "estimatedPrice",
-      label: "Price in Joule ",
+      label: "Enter your estimated price",
       type: "number",
       min: 0,
       required: true,
@@ -84,9 +84,6 @@ export const Bounties: CollectionConfig = {
         create: adminsOrLoggedUser,
         read: () => true,
         update: admins,
-      },
-      admin :{
-      description :" (1 rupee = 1 joule) ",
       },
     },
     {

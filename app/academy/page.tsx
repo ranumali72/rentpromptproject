@@ -77,6 +77,7 @@ const components: { title: string }[] = [
   },
 ];
 
+
 const Beginner: { title: string }[] = [
   {
     title: "Basics of DL",
@@ -208,15 +209,12 @@ const AcademyPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
-  const [showAlldescription, setShowAllDescription] = useState<Course | null>(
-    null
-  );
 
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
         const response = await axios.get(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses?depth=2`
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses`
         );
         //console.log('Fetch response:', response);
         //console.log('Fetch response:', response.data.docs);
@@ -245,8 +243,7 @@ const AcademyPage = () => {
       });
   }, []);
 
-  const handleBuyNow = (course: any,event: React.MouseEvent) => {
-  event.stopPropagation();
+  const handleBuyNow = (course: any) => {
     if (user) {
       if (user.coinBalance >= course.cost) {
         setSelectedCourse(course);
@@ -302,19 +299,13 @@ const AcademyPage = () => {
             toast("Failed to download file"), setLoading(false);
           });
       } else {
-        console.log(result.message);
-        toast.error(result.message);
-
-        // throw new Error(result.message);
+        throw new Error(result.message);
       }
     } catch (error) {
       toast.error(`An error occurred while purchasing the product`);
     }
   };
 
-  const handleCardClick = (course: Course) => {
-    setShowAllDescription(course);
-  };
 
   return (
     <>
@@ -404,9 +395,8 @@ const AcademyPage = () => {
           {course.map((course: any, index: any) => (
             <>
               <div
-                className="px-0 mx-auto min-w-full py-4 rounded-lg pt-2 cursor-pointer"
+                className="px-0 mx-auto min-w-full py-4 rounded-lg pt-2"
                 key={index}
-                onClick={() => handleCardClick(course)}
               >
                 <div
                   className="  from-indigo-600 to-indigo-700 text-white rounded-xl  
@@ -451,7 +441,7 @@ const AcademyPage = () => {
                         {/* <p className="text-sm">3</p> */}
                         <button
                           className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 items-center gap-1 hidden md:flex"
-                          onClick={(e) => handleBuyNow(course,e)}
+                          onClick={() => handleBuyNow(course)}
                         >
                           <Download /> Download
                         </button>
@@ -461,7 +451,7 @@ const AcademyPage = () => {
                       <button
                         className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 flex items-center gap-1
                   md:hidden mt-2"
-                        onClick={(e) => handleBuyNow(course,e)}
+                        onClick={() => handleBuyNow(course)}
                       >
                         <Download /> Download
                       </button>
@@ -517,30 +507,6 @@ const AcademyPage = () => {
                 onClick={() => handleConfirmPurchase(selectedCourse)}
               >
                 Confirm
-              </Button>
-            </div>
-          </div>
-        </SpaceModal>
-      )}
-
-      {showAlldescription && (
-        <SpaceModal
-          title=""
-          description=""
-          isOpen={true}
-          onClose={() => {
-            setShowAllDescription(null); // Close the modal by setting the state to null
-          }}
-        >
-          <div className="space-y-3 py-2 pb-2">
-            <p className="text-2xl font-bold">{showAlldescription?.title}</p>
-            <p className="text-lg">{showAlldescription?.description}</p>
-            <div className="pt-6 space-x-2 flex items-center justify-end">
-              <Button
-                variant="outline"
-                onClick={() => setShowAllDescription(null)}
-              >
-                Close
               </Button>
             </div>
           </div>

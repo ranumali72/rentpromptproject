@@ -1,5 +1,5 @@
 import Image from "next/image";
-import dummyImage from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+import dummyImage from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg"
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Carousel,
@@ -13,6 +13,7 @@ import { notFound } from "next/navigation";
 import { MessageSquarePlus, Rocket } from "lucide-react";
 import FollowButton from "@/components/FollowButton";
 import LikeAndThumbButton from "@/components/LikeAndThumbButton";
+import RentReelNew from "@/components/RentReelNew";
 import Link from "next/link";
 import Loader from "@/components/Loader";
 import RentListing from "@/components/ui/rentListing";
@@ -29,7 +30,6 @@ const page = async ({ params }: PageProps) => {
 
   const payload = await getPayloadClient();
 
-  // Fetch the user data
   const { docs: users }: any = await payload.find({
     collection: "users",
     limit: 1,
@@ -44,20 +44,11 @@ const page = async ({ params }: PageProps) => {
 
   if (!user) return notFound();
 
-  //fetching rapps for rapp count
-  const { docs: rapps }: any = await payload.find({
-    collection: "rapps",
-    where: {
-      creator: {
-        equals: userId,
-      },
-    },
-  });
-
   const userImage = user?.profileImage?.url;
   const followers = (user?.followers as string[])?.length ?? 0;
   const following = (user?.following as string[])?.length ?? 0;
   const likes = (user?.likes as string[])?.length ?? 0;
+  const rapps = user?.rapps ?? [];
   const interests = user?.generalInformation?.interests?.split(",") ?? [];
 
   return (
@@ -108,21 +99,43 @@ const page = async ({ params }: PageProps) => {
             <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
             <div className="sm:text-3xl text-2xl font-medium">Spaces</div>
           </div>
-          {rapps.length !== 0 ? (
+            {rapps.length !== 0 ? 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {rapps.map((rentproduct, i) => (
-                <RentListing
-                  key={`product-${i}`}
-                  rentproduct={rentproduct}
-                  index={i}
-                  className={"m-2 h-64 sm:h-60 md:h-72 lg:h-56"}
-                  component="userPortfolio"
-                />
-              ))}
-            </div>
-          ) : (
-            "No spaces yet."
-          )}
+              <RentListing
+                key={`product-${i}`}
+                rentproduct={rentproduct}
+                index={i}
+                className={"m-2 h-64 sm:h-60 md:h-72 lg:h-56"}
+                component="userPortfolio"
+              />
+            ))}
+            </div> : "No spaces yet."}
+         
+
+          {/* <Carousel className="lg:w-auto sm:w-72 md:w-[26rem] w-[410px] lg:mx-12 sm:ml-11 md:ml-10 ml-7">
+              <CarouselContent className="-ml-1">
+                {spaces.map((item, index) => (
+                  <CarouselItem key={index} className="pl-1 lg:basis-1/2">
+                    <div className="p-1">
+                      <CardContent
+                        className={`relative flex lg:aspect-[16/7] items-center justify-center rounded-xl lg:p-6 sm:p-11 md:p-16 p-14 bg-${item.bg}`}
+                      >
+                        <span className="md:text-2xl text-xl font-semibold">
+                          AnimateDiff-Lightning
+                        </span>
+                        <div className="absolute md:top-5 top-2 md:right-6 right-3 flex lg:gap-2 gap-1 items-center">
+                          <Heart className="w-5 h-5" />
+                          <div className="text-base">{item.likes}</div>
+                        </div>
+                      </CardContent>
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious />
+              <CarouselNext />
+            </Carousel> */}
         </div>
       </div>
     </>
