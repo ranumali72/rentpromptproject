@@ -39,7 +39,7 @@ const WriteToUs = () => {
                 <div className="mb-3">
                   <Link href="mailto:business@rentprompts.com" target="_blank">
                     <div className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-5 px-5 cursor-pointer">
-                      <MailOpenIcon size={24} />
+                      <MailOpenIcon width={20} height={29} />
                       <div className="flex flex-col">
                         <h2>
                           <span className="inline-flex font-semibold bg-clip-text text-transparent text-white">
@@ -55,7 +55,7 @@ const WriteToUs = () => {
                 </div>
                 <div className="mb-3">
                   <div className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-5 px-5">
-                    <MapPin size={45} />
+                    <MapPin width={40} height={32} />
                     <div className="flex flex-col">
                       <h2>
                         <span className="inline-flex  font-semibold bg-clip-text text-transparent text-white ">
@@ -70,7 +70,7 @@ const WriteToUs = () => {
                   </div>
                 </div>
                 <Link  href="https://discord.gg/kPkYbzMvN3" target="_blank" className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-5 px-5">
-                  <BookOpen size={24} />
+                  <BookOpen width={24} height={32} />
 
                   <div className="flex flex-col">
                     <h2>
