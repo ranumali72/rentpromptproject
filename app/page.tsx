@@ -52,7 +52,7 @@ export const metadata: Metadata = {
 
 const Home  = async() => {
   const nextCookies = cookies()
-    const { user } = await getServerSideUser(nextCookies)
+  const { user } = await getServerSideUser(nextCookies)
   
   const image = "/png/Dashboard.png";
 

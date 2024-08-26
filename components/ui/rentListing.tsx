@@ -26,6 +26,7 @@ interface RentListingProps {
   index: number;
   className?: string;
   component?: string;
+  user?: User;
 }
 
 const RentListing = ({
@@ -33,28 +34,31 @@ const RentListing = ({
   index,
   className,
   component,
+  user,
 }: RentListingProps) => {
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
-  const [user, setUser] = useState<User>();
+  // const [user, setUser] = useState<User>();
   const [likes, setLikes] = useState(rentproduct?.likes?.length ?? 0);
   const [isLike, setIsLike] = useState(false);
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
   const router = useRouter();
 
-  useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (!data) {
-          setLoading(false);
-        } else {
-          // console.log(data);
-          setUser(data?.user);
-        }
-      });
-  }, []);
+  
+
+  // useEffect(() => {
+  //   fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
+  //     .then((res) => res.json())
+  //     .then((data) => {
+  //       if (!data) {
+  //         setLoading(false);
+  //       } else {
+  //         // console.log(data);
+  //         setUser(data?.user);
+  //       }
+  //     });
+  // }, []);
 
   useEffect(() => {
     if (rentproduct?.likes && user?.id) {

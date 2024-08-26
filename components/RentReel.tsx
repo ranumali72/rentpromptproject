@@ -5,12 +5,14 @@ import { TQueryValidator } from "@/lib/validators/query-validator";
 import RentListing from "./ui/rentListing";
 import { Rapp } from "@/server/payload-types";
 import axios from "axios";
+import { User } from "payload/dist/auth";
 
 interface RentReelProps {
   href?: string;
   query: TQueryValidator;
   filters?: { [key: string]: string[] };
   className?: string;
+  user: User | null;
 }
 
 const FALLBACK_LIMIT = 4;
@@ -20,6 +22,7 @@ const RentReel: React.FC<RentReelProps> = ({
   query,
   filters,
   className,
+  user,
 }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [data, setData] = useState<any>(null);
@@ -70,6 +73,7 @@ const RentReel: React.FC<RentReelProps> = ({
           rentproduct={rentproduct}
           index={i}
           className={classes}
+          user={user}
         />
       ))}
     </>
