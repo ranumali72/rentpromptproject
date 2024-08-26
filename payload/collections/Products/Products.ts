@@ -59,7 +59,7 @@ export const Products: CollectionConfig = {
       type: "number",
       required: true,
       admin: {
-        description: "Price in Joule (1 rupee = 1 joule)",
+        description: "Price in Joule (1 rupee = 1 credit)",
       },
     },
     {
