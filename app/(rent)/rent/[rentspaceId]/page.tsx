@@ -12,6 +12,7 @@ import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Link from "next/link";
 import LikeButton from "@/components/RappLikeButton";
+
 // import { Metadata } from "next";
 interface PageProps {
   params: {
@@ -41,6 +42,10 @@ export async function generateMetadata(
   const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/rent/${rapps.id}`;
   const rappsimg = img ? img : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
 
+
+  //new coded added  for totalprice 
+
+ 
   return {  
     title: rapps.name,
     description: rapps?.description,
@@ -53,6 +58,9 @@ export async function generateMetadata(
       url: rentUrl,
       siteName: "Rentprompt.com",
       images: [rappsimg],
+    },
+    verification: {
+      google: 's_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo',
     },
   };
 }
@@ -81,6 +89,7 @@ const Page = async ({ params }: PageProps) => {
 
   // console.log("rapps:",rapp )
 
+
   if (!rapp) return notFound();
 
   const validUrls = rapp.images
@@ -97,6 +106,11 @@ const Page = async ({ params }: PageProps) => {
   const isInitiallyLiked = rapp.likes.some(
     (like: any) => like.user?.id === user?.id
   );
+
+  const computation_cost = rapp.model.cost;
+  const commission_cost = rapp.model.commision;
+  const rapp_cost = rapp.price;
+  const total_cost = (computation_cost + commission_cost + rapp_cost);
 
   return (
     <Container>
@@ -125,13 +139,13 @@ const Page = async ({ params }: PageProps) => {
             </div>
           </div>
           <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded px-1 text-lg font-bold">
-            <Price price={rapp.totalCost} />
+           <Price price={total_cost} />   
             &nbsp;
             {/* <img
               src={coinImage.src}
               alt="Coin"
               style={{ width: "20px", height: "20px" }}
-            /> */}
+            />  */}
           </div>
           <div className="flex flex-row gap-2">
             <h1 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">

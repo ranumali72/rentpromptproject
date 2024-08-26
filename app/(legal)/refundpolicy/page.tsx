@@ -7,7 +7,7 @@ const page = () => {
       <div className="py-8 px-4 md:mt-10">
         <div className="max-w-4xl mx-auto py-6">
           <h1 className="text-3xl font-bold mb-4">
-            Refund Policy for Phonepe and Razor pay
+            Refund Policy for Credits
           </h1>
           <h2 className="text-2xl font-semibold mb-2">Policy Overview:</h2>
           <p className="pl-4 mb-4">
@@ -24,7 +24,7 @@ const page = () => {
               final. 
             </li>
             <li>
-              User can always request for payout for the outstanding coin balance.
+              User can always request for payout for the outstanding credits.
             </li>
             <li>
                Payout feature is available under user profile section. 
@@ -36,7 +36,7 @@ const page = () => {
           <ul className="list-disc pl-14 mb-4">
             <li>
               If the work associated with a bounty is not completed 100%, the
-              coins used for the bounty will be credited to the user&apos;s RentPrompts account.
+              credits used for the bounty will be refunded to the user&apos;s RentPrompts account.
             </li>
             <li>If user requests for payout, money will be credited to user&apos;s bank account within 5-7 working days.</li>
             <li>
@@ -51,7 +51,7 @@ const page = () => {
           <ul className="list-disc pl-14 mb-4">
             <li>
               If a user purchases a prompt and it does not work as intended, the
-              coins used for the purchase will be refunded to the user&apos;s RentPrompts
+              credits used for the purchase will be refunded to the user&apos;s RentPrompts
               account within 24 hours.
             </li>
             <li>If user requests for payout, money will be credited to user&apos;s bank account within 5-7 working days.</li>
@@ -64,11 +64,11 @@ const page = () => {
 
           <ul className="list-disc pl-14 mb-4">
             <li>
-              To request a refund of coins, users must contact our support team at support@rentprompts.com
+              To request a refund of credits, users must contact our support team at support@rentprompts.com
               with details of the issue and the associated transaction.
             </li>
             <li>
-              The support team will review the request and process the coin credit to user&apos;s RentPrompts
+              The support team will review the request and process the credits refund to user&apos;s RentPrompts
               account within 24 hours
               , if it meets the criteria outlined in this policy.
             </li>
@@ -79,24 +79,23 @@ const page = () => {
           </ul>
 
           <h2 className="text-xl font-semibold mb-2">
-            5. Finality of Coin Refunds:{" "}
+            5. Finality of Credits Refunds:{" "}
           </h2>
 
           <ul className="list-disc pl-14 mb-4">
-            <li>Coins will be credited to user&apos;s RentPrompts account within 24 hours.</li>
+            <li>Credits will be refunded to user&apos;s RentPrompts account within 24 hours.</li>
             <li>
-              Once coins are credited, the transaction is considered final and
+              Once credits are refunded, the transaction is considered final and
               cannot be reversed.
             </li>
             <li>
-              Users are encouraged to use the credited coins for other
+              Users are encouraged to use the credits for other
               transactions within the AI services platform.
             </li>
             <li>If user requests for payout, money will be credited to user&apos;s bank account within 5-7 working days.</li>
             <li>
                Payout feature is available under user profile section. 
             </li>
-
           </ul>
 
           <h2 className="text-xl font-semibold mb-2">
@@ -106,7 +105,7 @@ const page = () => {
           <ul className="list-disc pl-14 mb-4">
             <li>
               If the payment is stuck due to a technical glitch and the money is
-              credited to our bank account, coins will be credited to user&apos;s RentPrompts
+              credited to our bank account, credits will be refunded to user&apos;s RentPrompts
               account within 24 hours. 
             </li>
             <li>If user requests for payout, money will be credited to user&apos;s bank account within 5-7 working days.</li>
@@ -120,9 +119,24 @@ const page = () => {
               team at support@rentprompts.com for assistance.
             </li>
           </ul>
+
+          <h2 className="text-xl font-semibold mb-2">
+            7. Payout Request:
+          </h2>
+
+          <ul className="list-disc pl-14 mb-4">
+            <li>
+            User can request for payout with minimum 500 coins.
+
+            </li>
+            <li>
+            Payout request will be processed in 5 to 7 working days and money will be credited to users bank account.
+            </li>
+          </ul>
+
           <h2 className="text-2xl font-semibold mb-2">Contact Information:</h2>
           <p className="pl-4 mb-6">
-          For questions or concerns regarding this policy, or to requests a refund of coins and money, please contact our support team at support@rentprompts.com
+          For questions or concerns regarding this policy, or to requests a refund of credits and money, please contact our support team at support@rentprompts.com
           </p>
           
           <ul className="list-disc pl-14 mb-4">

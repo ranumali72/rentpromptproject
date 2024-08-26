@@ -10,7 +10,8 @@ const ComputationCost: React.FC<Props> = ({ path }) => {
   const model = useFormFields<any>(([fields, dispatch]) => fields.model);
 
   useEffect(() => {
-    func().then((data) => setValue(data.cost));
+    if(model.value)
+       func().then((data) => setValue(data.cost));
   }, [value, model]);
 
   const func = async () => {
@@ -22,7 +23,7 @@ const ComputationCost: React.FC<Props> = ({ path }) => {
   return (
     <div className="padding">
       {/* <h1>{value}</h1> */}
-     <span className="field-label">
+     <span className="">
        Computation Cost
      </span>
      <input

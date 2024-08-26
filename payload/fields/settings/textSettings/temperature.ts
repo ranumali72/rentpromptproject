@@ -7,6 +7,7 @@ export const temperature: Field = {
   admin: {
     // description: "Used to seed the output",
     placeholder: "set the temperature",
+    description: "Temparature must be at most 2",
   },
   // required: true,
 };

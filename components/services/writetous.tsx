@@ -4,14 +4,22 @@ import { Button } from "../ui/button";
 import Image from "next/image";
 import MaxWidthWrapper from "../MaxWidthWrapper";
 import { GetInTouch } from "./getintouch";
-import { MapPin, HomeIcon, MailOpenIcon, PhoneCallIcon, BookOpen } from "lucide-react";
-
+import {
+  MapPin,
+  HomeIcon,
+  MailOpenIcon,
+  PhoneCallIcon,
+  BookOpen,
+} from "lucide-react";
 
 const WriteToUs = () => {
   return (
     <>
-      <MaxWidthWrapper className="px-5" >
-        <div id="connect-us" className="text-white flex flex-col items-center pt-20 sm:justify-center sm:pt-0">
+      <MaxWidthWrapper className="px-5">
+        <div
+          id="connect-us"
+          className="text-white flex flex-col items-center pt-20 sm:justify-center sm:pt-0"
+        >
           <div className="my-4 md:my-8 mb-12 text-center"></div>
           <div className="grid grid-cols-1 md:flex md:flex-row gap-6 w-full">
             {/* First Column: Form (8/12 width on medium screens and above) */}
@@ -27,29 +35,27 @@ const WriteToUs = () => {
                   <h1 className="text-3xl font-bold tracking-tight sm:text-3xl text-center mb-8">
                     Connect to us
                   </h1>
-                  
                 </div>
                 <div className="mb-3">
-                  <div className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-5 px-5">
-                    <MailOpenIcon size={24}/>
-                    <div className="flex flex-col">
-                      <h2>
-                        <span className="inline-flex  font-semibold bg-clip-text text-transparent text-white ">
-                          Mail
+                  <Link href="mailto:business@rentprompts.com" target="_blank">
+                    <div className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-5 px-5 cursor-pointer">
+                      <MailOpenIcon width={20} height={29} />
+                      <div className="flex flex-col">
+                        <h2>
+                          <span className="inline-flex font-semibold bg-clip-text text-transparent text-white">
+                            Mail
+                          </span>
+                        </h2>
+                        <span className="text-sm text-muted-foreground">
+                          business@rentprompts.com
                         </span>
-                      </h2>
-                      <a
-                        href="mailto:example@gmail.com"
-                        className="text-sm text-muted-foreground"
-                      >
-                        business@rentprompts.com
-                      </a>
+                      </div>
                     </div>
-                  </div>
+                  </Link>
                 </div>
                 <div className="mb-3">
                   <div className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-5 px-5">
-                    <MapPin size={45}/>
+                    <MapPin width={40} height={32} />
                     <div className="flex flex-col">
                       <h2>
                         <span className="inline-flex  font-semibold bg-clip-text text-transparent text-white ">
@@ -57,29 +63,29 @@ const WriteToUs = () => {
                         </span>
                       </h2>
                       <p className="text-sm text-muted-foreground">
-                      VF-29, Treasure Town, IDA State, Indore, MP, India - 452012
+                        VF-29, Treasure Town, IDA State, Indore,
+                        MP, India - 452012
                       </p>
                     </div>
                   </div>
                 </div>
-                <div className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-5 px-5">
-                <BookOpen size={24}/>
-                    
-                    <div className="flex flex-col">
-                      <h2>
-                        <span className="inline-flex font-semibold bg-clip-text text-transparent text-white ">
+                <Link  href="https://discord.gg/kPkYbzMvN3" target="_blank" className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-5 px-5">
+                  <BookOpen width={24} height={32} />
+
+                  <div className="flex flex-col">
+                    <h2>
+                      <span className="inline-flex font-semibold bg-clip-text text-transparent text-white ">
                         For Enquiry
-                        </span>
-                      </h2>
-                      <a
-                        href="https://discord.gg/kPkYbzMvN3"
-                        className="text-sm text-muted-foreground hover:text-indigo-500"
-                      >
-                        Join Discord
-                      </a>
-                    </div>
-                    
+                      </span>
+                    </h2>
+                    <span
+                     
+                      className="text-sm text-muted-foreground hover:text-indigo-500"
+                    >
+                      Join Discord
+                    </span>
                   </div>
+                </Link>
               </div>
             </div>
           </div>

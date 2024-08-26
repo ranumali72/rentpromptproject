@@ -17,19 +17,22 @@ const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   return false; // or handle the case when user is not authenticated
 };
 
-const setDefaultUsername: FieldHook = ({ value, originalDoc }) => {
-  if (!value && originalDoc.email) {
-    const email = originalDoc.email;
-    const username = email.split("@")[0];
-    return username;
+const setDefaultUsername: FieldHook = ({ value, data, originalDoc }) => {
+ 
+  if (!value || value.trim() === "") {
+    const email = data?.email || originalDoc?.email;
+    if (email) {
+      const username = email.split("@")[0];
+      return username;
+    }
   }
-  return value;
+  return value; 
 };
 
 // TODO: finish this function
-const setAge: FieldHook = ({ value, originalDoc }) => {
-  return 18;
-};
+// const setAge: FieldHook = ({ value, originalDoc }) => {
+//   return 18;
+// };
 
 export const Users: CollectionConfig = {
   slug: "users",
@@ -100,8 +103,8 @@ export const Users: CollectionConfig = {
       label: "Coins Balance",
       required: true,
       defaultValue: 0,
-      admin: {
-        readOnly: true,
+      access: {
+        update: admins,
       },
     },
     {
@@ -180,6 +183,9 @@ export const Users: CollectionConfig = {
         };
       },
       hasMany: true,
+      admin: {
+        hidden: true,
+      }
     },
     {
       // TODO: we have to add default images in this
@@ -214,9 +220,10 @@ export const Users: CollectionConfig = {
           label: "Skills",
         },
         {
-          name: "gender",
-          type: "radio",
+          name: 'gender',
+          type: 'select',
           label: "Gender",
+          hasMany: true,
           options: [
             { label: "Male", value: "male" },
             { label: "Female", value: "female" },
@@ -227,17 +234,12 @@ export const Users: CollectionConfig = {
           name: "age",
           type: "number",
           label: "Age",
-          min: 18,
-          defaultValue: 18,
-          required: true,
-          hooks: {
-            beforeChange: [setAge],
-          },
-        },
-        {
-          name: "birthdate",
-          type: "date",
-          label: "Birthdate",
+          // min: 18,
+          // defaultValue: 18,
+          // required: true,
+          // hooks: {
+          //   beforeChange: [setAge],
+          // },
         },
         {
           name: "profession",

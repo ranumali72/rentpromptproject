@@ -72,10 +72,14 @@ export default function PullModelForm() {
         .then((response) => {
           // Check if response is successful
           if (!response.ok) {
-            throw new Error("Network response was not ok");
+          toast.error("Network response was not ok");
+
+            // throw new Error("Network response was not ok");
           }
           if (!response.body) {
-            throw new Error("Something went wrong");
+          toast.error("Something went wrong");
+            
+            // throw new Error("Something went wrong");
           }
           // Create a new ReadableStream from the response body
           const reader = response.body.getReader();

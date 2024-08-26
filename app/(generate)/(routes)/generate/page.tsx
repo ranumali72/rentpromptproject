@@ -32,6 +32,9 @@ export const metadata: Metadata = {
       },
     ],
   },
+  verification: {
+    google: 's_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo',
+  },
 };
 
 export default function GeneratePage() {
@@ -82,7 +85,7 @@ export default function GeneratePage() {
                 translateZ="60"
                 className="text-neutral-500 text-sm max-w-sm mt-2"
               >
-                Hover over this card to unleash the power of CSS perspective
+               Effortlessly generate this application with AI precision and speed.
               </CardItem>
               <CardItem translateZ="100" className="w-full mt-10">
                 <tool.icon className={cn("h-40 w-full", tool.color)} />

@@ -27,7 +27,7 @@ import React from 'react'
 import Image from 'next/image'
 
 interface props {
-  image: any
+  image?: any
 }
 const Images = ({image}:props) => {
   return (
@@ -36,7 +36,7 @@ const Images = ({image}:props) => {
       className="w-96 h-60 object-cover rounded-lg mr-3 mb-4"
         width="250"
         height="250"
-        src= {image.image.url}
+        src= {image?.image?.url}
         alt="image"
       />
     </div>

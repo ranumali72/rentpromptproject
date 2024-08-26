@@ -6,12 +6,14 @@ import image1 from "../../../public/png/avatar/1.png";
 import image2 from "../../../public/png/avatar/2.png";
 import image3 from "../../../public/png/avatar/3.png";
 import image4 from "../../../public/png/avatar/4.png";
-import coinImage from '../../../public/img/coin-png.png'
+import coinImage from "../../../public/img/coin-png.png";
 import { Input } from "../input";
 import { toast } from "sonner";
 import axios from "axios";
 import { Button } from "../button";
 import { useForm, SubmitHandler } from "react-hook-form";
+import { getPayloadClient } from "@/server/get-payload";
+import { Rapp } from "@/server/payload-types";
 
 interface UserProfileProps {
   user: any;
@@ -27,6 +29,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const [color, setColor] = useState("");
   const [profileImageFile, setProfileImageFile] = useState<File | null>(null);
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
+  const [coverImageUrl, setCoverImageUrl] = useState(user?.coverImage?.url);
   const [profileImagePreview, setprofileImagePreview] = useState<string | null>(
     null
   );
@@ -34,6 +37,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
     null
   );
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
+  const [showUpdateButton, setShowUpdateButton] = useState<boolean>(false);
   const images = [image1, image2, image3, image4];
   const colors = ["#6EACDA", "#E3A5C7", "#E2E2B6", "#088395", "#824D74"];
 
@@ -56,17 +60,61 @@ const UserProfile = ({ user }: UserProfileProps) => {
     setColor(getRandomColor());
   }, []);
 
+  const userId = user.id;
   const username = user?.user_name;
   const email = user?.email.split("@")[0];
 
-  // const productListing = user?.products ? user.products.length : 0;
+  // Fetch the rapps where creatorId matches the userId
+  const [rappCount, setRappCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchRappCount = async () => {
+      try {
+        const response = await axios.get(`/api/rapps`);
+        const matchingRapps = response.data.docs.filter(
+          (rapp) => rapp.creator.id === userId
+        );
+        setRappCount(matchingRapps.length);
+      } catch (err) {
+        console.error("Error fetching rapps:", err);
+        setLoading(false);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchRappCount();
+  }, [userId]);
+  
+  // useEffect(() => {
+  //   fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps`)
+  //     .then((res) => res.json())
+  //     .then((getdata) => {
+  //       if (!getdata || !getdata.docs) {
+  //         // console.error("No rapps found");
+  //         setLoading(false);
+  //       } else {
+  //         const matchingRapps = getdata.docs.filter(
+  //                   (rapp) => rapp.creator.id === userId
+  //                 );
+  //                 setRappCount(matchingRapps.length);
+  //         setLoading(false);
+  //       }
+  //     })
+  //     .catch((error) => {
+  //       console.error("Error fetching rapps:", error);
+  //       setLoading(false);
+  //     });
+  // }, []);
+
   const follower = user?.followers ? user.followers.length : 0;
   const following = user?.following ? user.following.length : 0;
   const coinBalance = user?.coinBalance ?? 0;
   const products = user?.products ? user.products.length : 0;
-  const rapps = user?.rapps ? user.rapps.length : 0;
+  //const rapps = user?.rapps ? user.rapps.length : 0;
 
-  const coverImage = user?.coverImage?.url ?? color;
+  // const coverImage = user?.coverImage?.url ?? color;
+  // setCoverImageUrl(user?.coverImage?.url);
   const profileImage = user?.profileImage?.url ?? randomImage;
 
   const facebookLink = user?.socialMediaLinks?.facebook
@@ -102,6 +150,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const handleCoverImageFileChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
+    setShowUpdateButton(true);
     const file = e.target.files?.[0] || null;
     setCoverImageFile(file);
 
@@ -119,6 +168,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const handleProfileImageFileChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
+    setShowUpdateButton(true);
     const file = e.target.files?.[0] || null;
     setProfileImageFile(file);
 
@@ -145,7 +195,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
     setSpinLoading(true);
 
     if (formData.coverImage && formData.coverImage.length > 0) {
-
       const fileFormData = new FormData();
       Array.from(formData.coverImage).forEach((file) => {
         fileFormData.append("file", file);
@@ -179,11 +228,12 @@ const UserProfile = ({ user }: UserProfileProps) => {
                 body: JSON.stringify(body),
               }
             );
-            toast.success("User Updated Successfully");
+            toast.success("Cover Image Updated Successfully");
             setTimeout(() => {
               window.location.reload();
             }, 2000);
             setSpinLoading(false);
+            setShowUpdateButton(false);
           } catch (error) {
             console.error("Error updating user profile:", error);
             toast.error("Failed to update profile image. Please try again.");
@@ -198,7 +248,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
         toast.error("Media upload failed. Please try again.");
       }
     } else if (formData.profileImage && formData.profileImage.length > 0) {
-
       const fileFormData = new FormData();
       Array.from(formData.profileImage).forEach((file) => {
         fileFormData.append("file", file);
@@ -232,11 +281,12 @@ const UserProfile = ({ user }: UserProfileProps) => {
                 body: JSON.stringify(body),
               }
             );
-            toast.success("User Updated Successfully");
+            toast.success("Profile Image Updated Successfully");
             setTimeout(() => {
               window.location.reload();
             }, 2000);
             setSpinLoading(false);
+            setShowUpdateButton(false);
           } catch (error) {
             console.error("Error updating user profile:", error);
             toast.error("Failed to update profile image. Please try again.");
@@ -253,6 +303,9 @@ const UserProfile = ({ user }: UserProfileProps) => {
     }
   };
 
+  const displaycoinBalance = Math.floor(coinBalance);
+  //const displaynumber = coinBalance.toFixed(1);
+
   const userInfo = [
     // {
     //   value: productListing,
@@ -266,18 +319,24 @@ const UserProfile = ({ user }: UserProfileProps) => {
       value: following,
       label: "Following",
     },
-   // style={{ width: '30px', height: '30px'}}
+    // style={{ width: '30px', height: '30px'}}
     {
-      value: coinBalance,
-      label: "Coin Balance",
-      image : <img src={coinImage.src} className="w-5 md:w-6 h-5 md:h-6 mt-1 md:mt-0 md:w-8 md:h-8" />,
+      value: displaycoinBalance,
+      label: "Credits",
+      image: (
+        <img
+          src={coinImage.src}
+          className="w-5 md:w-6 h-5 md:h-6 mt-1 md:mt-0 md:w-8 md:h-8"
+        />
+      ),
+      // image: <img src={coinImage.src} className="w-6 h-6 md:w-7 md:h-7" />,
     },
     {
       value: products,
       label: "Assests",
     },
     {
-      value: rapps,
+      value:  rappCount,
       label: "Rapps",
     },
   ];
@@ -292,7 +351,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
               style={{
                 backgroundImage: coverImagePreview
                   ? `url(${coverImagePreview})`
-                  : `url(${coverImage})`,
+                  : `url(${coverImageUrl})`,
                 backgroundColor: color,
                 backgroundSize: "cover",
                 backgroundPosition: "center",
@@ -341,23 +400,24 @@ const UserProfile = ({ user }: UserProfileProps) => {
                   />
                 </div>
               </div>
-              {/* {(imageType === "profileImage" || imageType === "coverImage") && ( */}
-              <div className="absolute cursor-pointer rounded-[5px] bg-white -bottom-[32px] right-[5px]">
-                <Button
-                  type="submit"
-                  className="text-[#1e1b4b] text-[12px] h-8 px-2"
-                >
-                  {spinLoading ? (
-                    <div
-                      className="loader"
-                      style={{ width: "10px", height: "10px" }}
-                    ></div>
-                  ) : (
-                    "Update Image"
-                  )}
-                </Button>
-              </div>
-              {/* // )} */}
+
+              {showUpdateButton && (
+                <div className="absolute cursor-pointer rounded-[5px] bg-white -bottom-[32px] right-[5px]">
+                  <Button
+                    type="submit"
+                    className="text-[#1e1b4b] text-[12px] h-8 px-2"
+                  >
+                    {spinLoading ? (
+                      <div
+                        className="loader"
+                        style={{ width: "10px", height: "10px" }}
+                      ></div>
+                    ) : (
+                      "Update Image"
+                    )}
+                  </Button>
+                </div>
+              )}
             </div>
           </form>
         </div>
@@ -365,7 +425,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
         {/* Name and position */}
         <div className="mt-14 flex flex-col items-center">
           <h4 className="text-xl font-bold text-navy-700 dark:text-white capitalize">
-            {username ?? email}
+            {username}
           </h4>
           <div className="flex mt-8 lg:mt-4 items-center lg:items-start lg:justify-start justify-center space-x-6 text-primary">
             <Link
@@ -416,13 +476,13 @@ const UserProfile = ({ user }: UserProfileProps) => {
             >
               <span className="sr-only"> Twitter </span>
               <svg
-                className="w-6 h-6"
-                fill="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" />
-              </svg>
+                  className="w-5 h-5"
+                  viewBox="0 0 396 396"
+                  fill="currentColor"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path d="M301.026 37.125H355.608L236.362 173.415L376.645 358.875H266.805L180.774 246.394L82.335 358.875H27.72L155.265 213.097L20.691 37.125H133.32L211.084 139.936L301.026 37.125ZM281.869 326.205H312.114L116.886 68.079H84.4305L281.869 326.205Z" />
+                </svg>
             </Link>
             <Link
               className="hover:text-indigo-500"
@@ -450,25 +510,21 @@ const UserProfile = ({ user }: UserProfileProps) => {
               target="_blank"
               rel="noreferrer"
             >
-              <span className="sr-only"> Dribbble </span>
+              <span className="sr-only"> Discord </span>
               <svg
                 className="w-6 h-6"
                 fill="currentColor"
                 viewBox="0 0 24 24"
                 aria-hidden="true"
               >
-                <path
-                  fillRule="evenodd"
-                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c5.51 0 10-4.48 10-10S17.51 2 12 2zm6.605 4.61a8.502 8.502 0 011.93 5.314c-.281-.054-3.101-.629-5.943-.271-.065-.141-.12-.293-.184-.445a25.416 25.416 0 00-.564-1.236c3.145-1.28 4.577-3.124 4.761-3.362zM12 3.475c2.17 0 4.154.813 5.662 2.148-.152.216-1.443 1.941-4.48 3.08-1.399-2.57-2.95-4.675-3.189-5A8.687 8.687 0 0112 3.475zm-3.633.803a53.896 53.896 0 013.167 4.935c-3.992 1.063-7.517 1.04-7.896 1.04a8.581 8.581 0 014.729-5.975zM3.453 12.01v-.26c.37.01 4.512.065 8.775-1.215.25.477.477.965.694 1.453-.109.033-.228.065-.336.098-4.404 1.42-6.747 5.303-6.942 5.629a8.522 8.522 0 01-2.19-5.705zM12 20.547a8.482 8.482 0 01-5.239-1.8c.152-.315 1.888-3.656 6.703-5.337.022-.01.033-.01.054-.022a35.318 35.318 0 011.823 6.475 8.4 8.4 0 01-3.341.684zm4.761-1.465c-.086-.52-.542-3.015-1.659-6.084 2.679-.423 5.022.271 5.314.369a8.468 8.468 0 01-3.655 5.715z"
-                  clipRule="evenodd"
-                />
+                <path d="M20.317 4.369a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037 13.9 13.9 0 00-.608 1.248 19.22 19.22 0 00-5.785 0 13.365 13.365 0 00-.617-1.248.077.077 0 00-.079-.037c-1.692.295-3.343.82-4.885 1.515a.064.064 0 00-.029.025C.533 9.473-.32 14.444.099 19.378a.08.08 0 00.031.056 19.982 19.982 0 005.996 3.044.078.078 0 00.084-.028 13.452 13.452 0 001.144-1.87.077.077 0 00-.041-.108 13.123 13.123 0 01-1.872-.903.078.078 0 01-.008-.13c.125-.094.25-.192.371-.291a.075.075 0 01.077-.01c3.927 1.832 8.18 1.832 12.061 0a.075.075 0 01.079.009c.122.1.247.198.372.291a.078.078 0 01-.006.13 12.62 12.62 0 01-1.873.903.077.077 0 00-.04.109c.362.654.765 1.288 1.144 1.87a.078.078 0 00.084.028 19.953 19.953 0 006.001-3.044.08.08 0 00.031-.056c.512-5.308-.883-10.258-4.452-14.984a.067.067 0 00-.03-.025zM8.02 15.331c-1.185 0-2.167-1.086-2.167-2.419 0-1.333.955-2.419 2.167-2.419 1.217 0 2.202 1.092 2.173 2.419 0 1.333-.955 2.419-2.173 2.419zm7.959 0c-1.185 0-2.167-1.086-2.167-2.419 0-1.333.955-2.419 2.167-2.419 1.217 0 2.202 1.092 2.173 2.419 0 1.333-.955 2.419-2.173 2.419z" />
               </svg>
             </Link>
           </div>
         </div>
 
         {/* Post followers */}
-       <div className="my-4 flex gap-4 md:!gap-14 justify-center text-white">
+        <div className="my-4 flex gap-4 md:!gap-14 justify-center text-white">
           {userInfo.map((info, index) => {
             return (
               <div
@@ -478,20 +534,19 @@ const UserProfile = ({ user }: UserProfileProps) => {
                 {/* <h4 className="text-2xl font-bold text-navy-700 dark:text-white">
                   {info.value}
                 </h4> */}
-                <div className="flex flex-wrap">
-                <h4 className="text-lg md:text-2xl font-bold text-navy-700 dark:text-white">
-                  {info.value}
-                </h4>
-                  {info.image && info.image} 
+                <div className="flex items-center">
+                  <h4 className="text-lg md:text-2xl font-bold text-navy-700 dark:text-white">
+                    {info.value}
+                  </h4>
+                  {info.image && info.image}
                 </div>
-                 <p className="text-xs md:text-sm font-normal text-slate-400">
+                <p className="text-xs md:text-sm font-normal text-slate-400">
                   {info.label}
-                </p> 
+                </p>
               </div>
             );
           })}
-        </div> 
-
+        </div>
       </div>
     </>
   );
