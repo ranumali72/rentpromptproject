@@ -93,10 +93,9 @@ export const HoverEffect = ({
                 </Card>
               </button>
             </DialogTrigger>
-
             {isDialogOpen && (
               <DialogContent>
-                {/* <DialogTitle> </DialogTitle> */}
+                <DialogTitle></DialogTitle>
                 <button
                   // onClick={() => setDialogOpen(false)}
                   onClick={closeDialog}
@@ -107,6 +106,7 @@ export const HoverEffect = ({
                 <CardDescription className="text-white">
                   {item.content}
                 </CardDescription>
+                <DialogDescription></DialogDescription>
               </DialogContent>
             )}
           </Dialog>
