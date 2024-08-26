@@ -135,7 +135,7 @@ const Courses: CollectionConfig = {
     },
     {
       name: "time",
-      label: "Course Timeperiod",
+      label: "Course Time Period",
       type: "select",
       defaultValue: "1 week",
       admin:{
