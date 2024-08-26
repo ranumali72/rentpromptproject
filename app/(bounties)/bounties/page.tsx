@@ -577,7 +577,7 @@ const Page = () => {
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
               <label>
-                Bounty Estimate Coins :{" "}
+                Bounty Estimate Credits :{" "}
                 <sup className="text-red-500 font-bold">*</sup>
               </label>
               <input
@@ -585,7 +585,6 @@ const Page = () => {
                 placeholder="Bounty amount in Coins"
                 type="number"
                 min={0}
-                // required
                 {...register("estimatedPrice", {
                   required: "Estimated price is required",
                   validate: (value) =>

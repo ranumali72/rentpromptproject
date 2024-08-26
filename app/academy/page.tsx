@@ -216,7 +216,7 @@ const AcademyPage = () => {
     const fetchBlogs = async () => {
       try {
         const response = await axios.get(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses`
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses?depth=2`
         );
         //console.log('Fetch response:', response);
         //console.log('Fetch response:', response.data.docs);

@@ -46,6 +46,9 @@ import { Metadata } from "next";
         },
       ],// Replace with your actual image path
     },
+    verification: {
+      google: 's_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo',
+    },
   };
 
 const page = async () => {

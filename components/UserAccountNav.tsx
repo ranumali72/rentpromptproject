@@ -15,6 +15,7 @@ import { useAuth } from "@/app/hooks/use-auth";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SpaceModal } from "@/components/SpaceModal";
+import { toast } from "sonner";
 
 const UserAccountNav = ({ user }: { user: any }) => {
   const router = useRouter();
@@ -92,14 +93,21 @@ const UserAccountNav = ({ user }: { user: any }) => {
             <p className="text-xl font-normal">
             Join discord and Provide the necessary details, such as bank account information. After entering your details, request a payout. The amount will be processed and transferred to your bank account.
             </p>
+            <p className="animate-pulse text-yellow-200 font-medium">*Minimum 500 Credits balance required for Payout!</p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
             <div className="pt-6 space-x-2 flex items-center justify-end">
               <Button variant="outline" onClick={() => setIsModalOpen(false)}>
                 Close
               </Button>
               <Link href="https://discord.com/channels/1179720072370065428/1274035992449519690"
-              target="_blank">
-                <Button variant="outline" >
+              target="_blank"
+              onClick={(e) => {
+                if (user.coinBalance < 500) {
+                  e.preventDefault(); // Prevent navigation
+                  toast.warning('You need at least 500 credits to payout.');
+                }
+              }}>
+                <Button variant="outline" disabled={user.coinBalance < 500}>
                   Join Discord
                 </Button>
               </Link>
