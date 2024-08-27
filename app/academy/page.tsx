@@ -470,7 +470,7 @@ const AcademyPage = () => {
           {/* {/-------------------------------------------------table------------------------------------------------------/} */}
 
           {course.map((course: any, index: any) => (
-            <>
+            <div key={index}>
               <div
                 className="px-0 mx-auto min-w-full py-4 rounded-lg pt-2 cursor-pointer"
                 key={index}
@@ -537,7 +537,7 @@ const AcademyPage = () => {
                   </div>
                 </div>
               </div>
-            </>
+            </div>
           ))}
 
           <h3 className=" text-center text-xl mt-24 py-2 font-bold">
