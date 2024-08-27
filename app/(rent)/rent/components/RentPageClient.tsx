@@ -3,8 +3,13 @@
 import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import RentReel from "@/components/RentReel";
+import { User } from "../../../../server/payload-types";
 
-const RentPageClient = () => {
+interface RentPageClientProps {
+  href?: string;
+  user: User| null;
+}
+const RentPageClient = ({user}: RentPageClientProps) => {
   const scrollContainerRefTopFeatured = useRef(null);
   const scrollContainerRefNewestApp = useRef(null);
 
@@ -50,6 +55,7 @@ const RentPageClient = () => {
               query={{ sort: "desc", limit: 10 }}
               filters={{ status: ["approved"] }}
               className="inline-block mr-2 w-full lg:w-72 h-48 transition-transform duration-500"
+              user={user}
             />
           </div>
         </div>
@@ -82,6 +88,7 @@ const RentPageClient = () => {
               query={{ limit: 10 }}
               filters={{ status: ["approved"] }}
               className="inline-block mr-2 w-full lg:w-72 h-48 transition-transform duration-500"
+              user={user}
             />
           </div>
         </div>
