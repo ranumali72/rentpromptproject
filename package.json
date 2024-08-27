@@ -84,7 +84,7 @@
     "next-cookies": "^2.0.3",
     "next-themes": "^0.2.1",
     "node-loader": "^2.0.0",
-    "nodemailer": "^6.9.5",
+    "nodemailer": "^6.9.8",
     "openai": "^4.19.0",
     "os-browserify": "^0.3.0",
     "payload": "^2.0.0",
@@ -116,8 +116,6 @@
     "tailwindcss-animate": "^1.0.7",
     "tsconfig-paths": "^4.2.0",
     "tslib": "^2.6.2",
-    "url": "^0.11.4",
-    "util": "^0.12.5",
     "vaul": "^0.9.0",
     "zod": "^3.22.4",
     "zustand": "^4.4.7"
