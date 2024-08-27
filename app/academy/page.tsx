@@ -316,14 +316,27 @@ const AcademyPage = () => {
   const handleConfirmPurchase = async (course: any) => {
     try {
       setLoading(true);
-      const fileName = course.pdf.filename;
+      const pdfId = typeof course.pdf === 'string' ? course.pdf : course.pdf?.id;
+      let fileName = course.pdf.filename;
       const id = course.id;
       const type = "course";
 
-      if(!fileName || fileName === 'undefined' || fileName === null && !id || id === 'undefined' && !user.id || user.id === 'undefined'){
+
+      if(fileName === 'undefined' || fileName === null){
+        try {
+          const req = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files/${pdfId}`)
+          const data = await req.json()
+          fileName = data.filename;
+        } catch (err) {
+          console.log(err)
+        }
+      }
+
+      if(!fileName || fileName === 'undefined' || fileName === null && !id || id === 'undefined'){
         toast.error("Unable to downlaod file due to some reason")
         return
       }
+      
   
       // Attempt to download the file first
       const downloadResponse = await fetch(
