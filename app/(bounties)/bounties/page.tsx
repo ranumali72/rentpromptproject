@@ -750,7 +750,7 @@ const Page = () => {
             <p className="text-white text-center">No bounties present</p>
           ) : (
             filteredBounties.slice(0, bountiesToShow).map((bounty, index) => (
-              <>
+              <div key={index}>
                 <BountyCard
                   key={index}
                   bounty={bounty}
@@ -759,7 +759,7 @@ const Page = () => {
                   bountyStatus={bountyStatus}
                   // onDelete={handleDelete}
                 />
-              </>
+              </div>
             ))
           )}
         </div>
