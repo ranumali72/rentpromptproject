@@ -55,37 +55,38 @@ const LikeAndThumbButton: React.FC<LikeAndThumbButtonProps> = ({
       toast.error('Please login to like this user');
       return;
     }
+    
     setLoading(true);
-
-    const result = await fetch(
-      `/api/users/likes-details/${userPortfolio?.id}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
-        },
-        credentials: "include",
+  
+    try {
+      const result = await fetch(
+        `/api/users/likes-details/${userPortfolio?.id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+          },
+          credentials: "include",
+        }
+      );
+  
+      if (!result.ok) {
+        console.log("Server error. Are you online?");
+        setLoading(false);
+        return;
       }
-    );
-    if (!result.ok) {
-      console.log("Server error. Are you online?");
+  
+      const body = await result.json();
+      setIsLike(body.isLikeUpdated);
+      setLikesCount(body.likes);
+    } catch (error) {
+      console.error("Error during like request:", error);
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const body = await result.json();
-    setIsLike(body.isLikeUpdated);
-    setLikesCount(body.likes);
-    setLoading(false);
   };
-
-  // if (loading)
-  //   return (
-  //     <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
-  //       <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
-  //     </div>
-  //   );
+  
 
   return (
     <div className="absolute top-[120px] sm:top-[110px] -right-0 backdrop-blur-3xl bg-white/30 flex items-center gap-2 px-2 py-1 rounded-xl flex ">

@@ -1,39 +1,19 @@
 "use client";
 import { cn } from "@/lib/utils";
-import React, { useEffect, useRef, useState } from "react";
-import {
-  Search,
-  BarChart,
-  IndianRupee,
-  Key,
-  Clock,
-  Lightbulb,
-} from "lucide-react";
+import React, { useEffect, useState } from "react";
 import { BackgroundGradientAnimation } from "@/components/ui/background-gradient-animation";
-import { CardStack } from "@/components/ui/card-stack";
 import { FlipWords } from "@/components/ui/flip-words";
 import coinImage from "../../public/img/coin-png.png";
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
-} from "@/components/ui/navigation-menu";
+import { NavigationMenuLink } from "@/components/ui/navigation-menu";
 import axios from "axios";
 import { Course, User } from "@/server/payload-types";
-import { Icons } from "@/components/Icons";
 import Container from "@/components/ui/container";
-import Link from "next/link";
 import { Download } from "lucide-react";
 import { Clock4 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { SpaceModal } from "@/components/SpaceModal";
 import Loader from "@/components/Loader";
-// import coinImage from '../public/img/coin-png.png';
 
 const words = ["Better", "Strong", "Advance", "Modern"];
 
@@ -232,21 +212,28 @@ const AcademyPage = () => {
 
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
-      .then((res) => res.json())
-      .then(async (data) => {
+    const fetchUserData = async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
+        );
+        const data = await res.json();
         if (!data) {
           setLoading(false);
         } else {
-          // console.log(data)
           setUser(data?.user);
           setLoading(false);
         }
-      });
+      } catch (error) {
+        console.error("Failed to fetch user data:", error);
+        setLoading(false);
+      }
+    };
+    fetchUserData();
   }, []);
 
-  const handleBuyNow = (course: any,event: React.MouseEvent) => {
-  event.stopPropagation();
+  const handleBuyNow = (course: any, event: React.MouseEvent) => {
+    event.stopPropagation();
     if (user) {
       if (user.coinBalance >= course.cost) {
         setSelectedCourse(course);
@@ -312,77 +299,92 @@ const AcademyPage = () => {
   //   }
   // };
 
-
   const handleConfirmPurchase = async (course: any) => {
     try {
       setLoading(true);
-      const pdfId = typeof course.pdf === 'string' ? course.pdf : course.pdf?.id;
+      const pdfId =
+        typeof course.pdf === "string" ? course.pdf : course.pdf?.id;
       let fileName = course.pdf.filename;
       const id = course.id;
       const type = "course";
 
-
-      if(fileName === 'undefined' || fileName === null){
+      if (fileName === "undefined" || fileName === null) {
         try {
-          const req = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files/${pdfId}`)
-          const data = await req.json()
+          const req = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files/${pdfId}`
+          );
+          const data = await req.json();
           fileName = data.filename;
         } catch (err) {
-          console.log(err)
+          console.log(err);
         }
       }
 
-      if(!fileName || fileName === 'undefined' || fileName === null && !id || id === 'undefined'){
-        toast.error("Unable to downlaod file due to some reason")
-        return
+      if (
+        !fileName ||
+        fileName === "undefined" ||
+        (fileName === null && !id) ||
+        id === "undefined"
+      ) {
+        toast.error("Unable to downlaod file due to some reason");
+        return;
       }
-      
-  
+
       // Attempt to download the file first
-      const downloadResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${id}/${fileName}/${user.id}`
-      );
-
-      console.log("Downloading file", downloadResponse)
+      try {
+        const downloadResponse = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${id}/${fileName}/${user.id}`
+        );
   
-      if (!downloadResponse.ok) {
-        toast.error("Failed to download file");
-        return
+        // console.log("Downloading file", downloadResponse);
+  
+        if (!downloadResponse.ok) {
+          toast.error("Failed to download file");
+          return;
+        }
+  
+        const blob = await downloadResponse.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.style.display = "none";
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+      } catch (downloadError) {
+        console.error("Error during file download:", downloadError);
+        // toast.error("Failed to download file");
+        return;
       }
   
-      const blob = await downloadResponse.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.style.display = "none";
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-    
-  
+
       // If download is successful, proceed with the purchase
-      const purchaseResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/purchaseCourse`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            courseId: course.id,
-          }),
+      try {
+        const purchaseResponse = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/purchaseCourse`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              courseId: course.id,
+            }),
+          }
+        );
+  
+        const result = await purchaseResponse.json();
+  
+        if (purchaseResponse.ok) {
+          toast.success("Course Purchase successful!");
+          setIsModalOpen(false);
+        } else {
+          console.error("Purchase error:", result.message);
+          toast.error(result.message);
         }
-      );
-  
-      const result = await purchaseResponse.json();
-  
-      if (purchaseResponse.ok) {
-        toast.success("Course Purchase successful!");
-        setIsModalOpen(false);
-      } else {
-        console.log(result.message);
-        toast.error(result.message);
+      } catch (purchaseError) {
+        console.error("Error during course purchase:", purchaseError);
       }
     } catch (error) {
       console.error("Error during course purchase:", error);
@@ -391,7 +393,6 @@ const AcademyPage = () => {
       setLoading(false);
     }
   };
-  
 
   const handleCardClick = (course: Course) => {
     setShowAllDescription(course);
@@ -532,7 +533,7 @@ const AcademyPage = () => {
                         {/* <p className="text-sm">3</p> */}
                         <button
                           className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 items-center gap-1 hidden md:flex"
-                          onClick={(e) => handleBuyNow(course,e)}
+                          onClick={(e) => handleBuyNow(course, e)}
                         >
                           <Download /> Download
                         </button>
@@ -542,7 +543,7 @@ const AcademyPage = () => {
                       <button
                         className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 flex items-center gap-1
                   md:hidden mt-2"
-                        onClick={(e) => handleBuyNow(course,e)}
+                        onClick={(e) => handleBuyNow(course, e)}
                       >
                         <Download /> Download
                       </button>

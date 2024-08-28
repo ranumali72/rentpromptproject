@@ -1,11 +1,9 @@
 // BlogSidebar component
 "use client";
 import React, { useState } from "react";
-import {  Building2, Newspaper, FolderSearch , FileSearch, BookOpenIcon, ArrowUpRight } from "lucide-react";
+import { Newspaper, FolderSearch , FileSearch, BookOpenIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";
-import SearchBar from "@/components/ui/searchbar";
-import e from "express";
 
 const menus = [
   { name: "All Blogs", id: 1, icon: Newspaper }, // Add All Blogs button

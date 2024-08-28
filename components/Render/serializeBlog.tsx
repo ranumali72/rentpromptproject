@@ -1,10 +1,7 @@
-import React, { Children, useState } from "react";
-import axios from "axios";
+import React from "react";
 import { Blog } from "@/server/payload-types";
-import { ArrowLeft } from "lucide-react";
 import RichText from "../RichText";
 import { Media } from "@/server/payload-types";
-import Images from "../Images";
 import BlogImages from "../BlogImages";
 
  //------------------------------for image render---------------------------------------

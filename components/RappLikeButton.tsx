@@ -31,29 +31,38 @@ const LikeButton = ({
       toast.error("You are not logged in.");
       return;
     }
-
+  
     setLoading(true);
-    const result = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${productId}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
+  
+    try {
+      const result = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${productId}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        }
+      );
+  
+      if (!result.ok) {
+        console.error("Error:", result.status, result.statusText);
+        setLoading(false);
+        return;
       }
-    );
-    if (!result.ok) {
-      console.error("Error:", result.status, result.statusText);
+  
+      const body = await result.json();
+      setLikes(body.likeCount);
+      setIsLike(body.isLikeUpdated);
       setLoading(false);
-      return;
+    } catch (error) {
+      console.error("Error during request:", error);
+    } finally {
+      setLoading(false);
     }
-
-    const body = await result.json();
-    setLikes(body.likeCount);
-    setIsLike(body.isLikeUpdated);
-    setLoading(false);
   };
+  
 
   return (
     <div

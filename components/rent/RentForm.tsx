@@ -28,28 +28,28 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   // const [user, setUser] = useState<string>("");
   const [imageFile, setImageFile] = useState<File | null>(null);
 
-  const handleOnSubmitImage = (e: any) => {
+  const handleOnSubmitImage = async (e: any) => {
     e.preventDefault();
-
+  
     if (!user) {
       toast.error("Please login to use this space");
       return;
     }
-
+  
     if (user?.coinBalance <= rapp.totalCost) {
       toast.error("Insufficient coin balance to Run this rapps");
       return;
     }
-
+  
     setSpinLoading(true);
-
+  
     const formData = new FormData(e.target);
     const formObject: Record<string, any> = Object.fromEntries(
       formData.entries()
     );
-
-    axios
-      .post(
+  
+    try {
+      const mediaResponse = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
         {
           file: imageFile,
@@ -59,60 +59,56 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             "Content-Type": "multipart/form-data",
           },
         }
-      )
-      .then((mediaResponse) => {
-        const imageUrl: string = mediaResponse.data.doc.url;
-
-        if (!imageUrl) {
-          toast.error("Unable to upload image.Please retry");
-
-          // throw new Error("Unable to upload image.Please retry");
+      );
+  
+      const imageUrl: string = mediaResponse.data.doc.url;
+  
+      if (!imageUrl) {
+        toast.error("Unable to upload image. Please retry.");
+      }
+  
+      const runResponse = await axios.post(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
+        {
+          obj: formObject,
+          url: imageUrl,
         }
-
-        return axios.post(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
+      );
+  
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
           {
-            obj: formObject,
-            url: imageUrl,
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              RappsId: rapp.id,
+            }),
           }
         );
-      })
-      .then(async (runResponse) => {
-        try {
-          const response = await fetch(
-            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                RappsId: rapp.id,
-              }),
-            }
-          );
-
-          const result = await response.json();
-
-          if (response.ok) {
-            toast.success("Rapp Run Successful!");
-          } else {
-            toast.error(result.message);
-
-            // throw new Error(result.message);
-          }
-        } catch (error) {
-          toast.error(`An error occurred while run the rapps`);
+  
+        const result = await response.json();
+  
+        if (response.ok) {
+          toast.success("Rapp Run Successful!");
+        } else {
+          toast.error(result.message);
         }
-        setOutput(runResponse.data);
-        setSpinLoading(false);
-      })
-      .catch((error) => {
-        console.error("Error during request:", error);
-        toast.error("An error occurred. Please try again.");
-        setSpinLoading(false);
-      });
+      } catch (error) {
+        toast.error("An error occurred while running the rapps.");
+      }
+  
+      setOutput(runResponse.data);
+    } catch (error) {
+      console.error("Error during request:", error);
+      toast.error("An error occurred. Please try again.");
+    } finally {
+      setSpinLoading(false);
+    }
   };
+  
 
   const handleOnSubmit = async (e: any) => {
     e.preventDefault();
