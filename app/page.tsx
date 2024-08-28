@@ -128,13 +128,6 @@ const Home  = async() => {
             user={user}
           /> */}
 
-
-          <RappReel
-            query={{ limit: 4 }}
-            href="/explore"
-            title=" Rapps"
-            user={user}
-          />   
 {/*         
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 border-t-2 border-indigo-600 py-6 items-center justify-between">
                 <RentReel
@@ -143,25 +136,41 @@ const Home  = async() => {
                   className="h-60 md:h-52 lg:h-56 max-w-full"
                 />
           </div> */}
-          
+
+
+          <RappReel
+            query={{ limit: 4 }}
+            href="/explore"
+            title="Brand new Rapps"
+            user={user}
+          />  
+
           <ProductReel
             query={{  limit: 4 }}
             href="/explore"
             title="Brand new Products"
             user={user}
           />
+
+          <RappReel
+            query={{sort: "likes" , limit: 4 }}
+            href="/explore"
+            title="Trending Rapps"
+            user={user}
+          />  
+
           <ProductReel
             query={{ sort: "desc" , limit: 4 }}
             href="/explore"
             title="Trending Products"
             user={user}
           />
-          <ProductReel
+          {/* <ProductReel
             query={{ sort: "price" , limit: 4 }}
             href="/explore"
             title="Popular Products"
             user={user}
-          /> 
+          />  */}
         
         </div>
         <div>
