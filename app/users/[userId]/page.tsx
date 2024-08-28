@@ -51,9 +51,11 @@ const page = async ({ params }: PageProps) => {
       creator: {
         equals: userId,
       },
+      status: {
+        equals: "approved",
+      },
     },
   });
-
   const userImage = user?.profileImage?.url;
   const followers = (user?.followers as string[])?.length ?? 0;
   const following = (user?.following as string[])?.length ?? 0;
@@ -88,15 +90,22 @@ const page = async ({ params }: PageProps) => {
               </div>
             </div>
             <div className="text-white sm:text-lg text-base font-thin">
-              {interests.length === 0 ? "None yet." : 
-              <div className="flex flex-col gap-2">
-                {interests.map((interest,i) => {
-                  return(
-                    <div key={i} className="bg-muted-foreground text-center py-1 rounded text-muted">{interest}</div>
-                  );
-                })}
-              </div>
-              } 
+              {interests.length === 0 ? (
+                "None yet."
+              ) : (
+                <div className="flex flex-col gap-2">
+                  {interests.map((interest, i) => {
+                    return (
+                      <div
+                        key={i}
+                        className="bg-muted-foreground text-center py-1 rounded text-muted"
+                      >
+                        {interest}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -108,7 +117,7 @@ const page = async ({ params }: PageProps) => {
             <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
             <div className="sm:text-3xl text-2xl font-medium">Spaces</div>
           </div>
-          {rapps.length !== 0 ? (
+          {rapps.length!==0 ? (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {rapps.map((rentproduct, i) => (
                 <RentListing

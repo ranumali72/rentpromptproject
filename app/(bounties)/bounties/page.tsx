@@ -319,57 +319,7 @@ const Page = () => {
       toast.error("Bounty Creation Failed, Please try again");
     }
   };
-  // const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
-  //   formData.user = userId;
-
-  //   try {
-  //     const userCoinBalance = user?.coinBalance ?? 0;
-  //     const estimatedPrice = parseFloat(formData.estimatedPrice);
-
-  //     if (userCoinBalance < estimatedPrice) {
-  //       toast.error("Insufficient balance. Please recharge your account.");
-  //       return;
-  //     }
-
-  //     const formDataToSend = new FormData();
-  //     formDataToSend.append("title", formData.title);
-  //     formDataToSend.append("content", formData.content);
-  //     formDataToSend.append("completionDate", formData.completionDate);
-  //     formDataToSend.append("estimatedPrice", formData.estimatedPrice);
-  //     formDataToSend.append("bountyType", formData.bountyType);
-  //     formDataToSend.append("user", formData.user);
-
-  //     formData.tags.forEach((tag) => {
-  //       formDataToSend.append("tags", tag);
-  //     });
-
-  //     // Creating the new bounty
-  //     const res = await fetch(
-  //       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
-  //       {
-  //         method: "POST",
-  //         credentials: "include",
-  //         body: formDataToSend,
-  //       }
-  //     );
-
-  //     const data = await res.json();
-
-  //     if (res.ok) {
-  //       setIsModalOpen(false);
-  //       toast.success("Bounty Created successfully");
-  //       reset();
-  //       setRupees("");
-  //       window.location.reload();
-  //     } else {
-  //       console.error("Error:", data);
-  //       toast.error(data.errors[0].message);
-  //     }
-  //   } catch (err) {
-  //     console.log(err);
-  //     toast.error("Bounty Creation Failed, Please try again");
-  //   }
-  // };
+ 
   const handleValueChange = (value: string) => {
     setBountyStatus(value);
     if (value === "myBounty") {
@@ -800,7 +750,7 @@ const Page = () => {
             <p className="text-white text-center">No bounties present</p>
           ) : (
             filteredBounties.slice(0, bountiesToShow).map((bounty, index) => (
-              <>
+              <div key={index}>
                 <BountyCard
                   key={index}
                   bounty={bounty}
@@ -809,7 +759,7 @@ const Page = () => {
                   bountyStatus={bountyStatus}
                   // onDelete={handleDelete}
                 />
-              </>
+              </div>
             ))
           )}
         </div>

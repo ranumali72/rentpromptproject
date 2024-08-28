@@ -46,27 +46,39 @@ const Courses: CollectionConfig = {
   fields: [
     {
       name: "title",
-      label: "Title of the Course",
+      label: "Course Title",
       type: "text",
       required: true,
+      admin:{
+        description: "Title of the Course",
+      },
     },
     {
       name: "description",
-      label: "Short description about the course",
+      label: "Course Description",
       type: "text", 
       required: true,
+      admin:{
+        description: "Short description about the course by which user will get clear understanding about the course.",
+      },
     },
     {
         name: "cost",
-        label: "Course Price in Joule (1 rupee = 1 joule)",
+        label: "Course Price",
         type: "number", 
         required: true,
+        admin:{
+          description: "Mention course price in Joule (1 rupee = 1 credit)",
+        },
     },
     {
       name: "level",
-      label: "Level of the course",
+      label: "Course Level",
       type: "select",
       defaultValue: "beginner",
+      admin:{
+        description: "To correctly categorize the course in level will helps learners choose the course that best fits their current skill level.",
+      },
       options: [
         {
           label: "Beginner",
@@ -87,6 +99,9 @@ const Courses: CollectionConfig = {
       label: "Course Status",
       type: "select",
       defaultValue: "pending",
+      admin:{
+        description: "Status will be approved by admin only.",
+      },
     access: {
       create: admins,
       read: () => true,
@@ -115,15 +130,22 @@ const Courses: CollectionConfig = {
        relationTo: "media",
        hasMany: true,
        admin: {
-        description: "Select Image which you want to display"
+        description: "Select Image which you want to display as thumbnail for the course."
       }
     },
     {
       name: "time",
-      label: "Mention time required to complete the course",
+      label: "Course Time Period",
       type: "select",
       defaultValue: "1 week",
+      admin:{
+        description: "Mention time required to complete the course by the leaners.",
+      },
       options: [
+        {
+          label: "1 day",
+          value: "1day",
+        },
         {
           label: "2 days",
           value: "2days",
@@ -144,6 +166,10 @@ const Courses: CollectionConfig = {
           label: "1 month",
           value: "1month",
         },
+        {
+          label: "Above 1 month",
+          value: "above 1month",
+        },
       ]
     },
     {
@@ -153,6 +179,9 @@ const Courses: CollectionConfig = {
       hasMany: true,
       options: Course_Types.map(({ label, value }) => ({ label, value })),
       required: true,
+      admin:{
+        description: "Select course type like web development, programming, data science etc.",
+      },
     },
   {
       name: 'pdf',
