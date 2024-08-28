@@ -83,7 +83,7 @@ const Page = async ({ searchParams }: PageProps) => {
               </div>
               <div className="pt-4 flex items-center justify-between mt-3">
                 <div className="flex items-center gap-1">
-                  <p className="text-lg font-semibold text-gray-100">CREDITS BALANCE:</p>
+                  <p className="text-lg font-semibold text-gray-100">CREDIT BALANCE:</p>
                   <p className="text-lg font-semibold text-gray-300">{user?.coinBalance}</p>
                   <img src={coinImage.src} alt="Coin" width={25} height={25} />
                 </div>
