@@ -1,6 +1,5 @@
-
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef } from "react";
 import {motion, useMotionTemplate, useMotionValue, useSpring} from "framer-motion";
 import { Check } from "lucide-react";
 import Script from 'next/script';

@@ -1,16 +1,10 @@
-import { Blog } from "@/server/payload-types";
 import Link from "next/link";
 import { getPayloadClient } from "@/server/get-payload";
 import RichText from "@/components/RichText";
 import { ArrowLeft } from "lucide-react";
 import { TracingBeam } from "@/components/ui/tracing-beam";
-import { twMerge } from "tailwind-merge";
-import serialize from "@/components/RichText/serialize";
 import Loader from "@/components/Loader";
-import { promises } from "dns";
 import { Metadata, ResolvingMetadata } from "next";
-import { title } from "process";
-import { log } from "console";
 
 interface PageProps {
   searchParams: {

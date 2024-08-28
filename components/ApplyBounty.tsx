@@ -197,14 +197,19 @@ const [termsError, setTermsError] = useState('');
         : [updatedApplicant];
   
       // Update the bounty with the new list of applicants
-      await axios.patch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`,
-        { applicants: newUpdatedApplicants }
-      );
-      toast.message('Applied successfully!');
-      setIsApplied(true);
-      window.location.reload();
-      // console.log("user",user.id);
+      try {
+        // Update the bounty with the new list of applicants
+        await axios.patch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`,
+          { applicants: newUpdatedApplicants }
+        );
+        toast.message('Applied successfully!');
+        setIsApplied(true);
+        window.location.reload();
+      } catch (patchError) {
+        console.error('Error updating bounty:', patchError);
+        toast.error('Failed to update bounty.');
+      }
     } 
     catch (error) {
       // console.error('Error in applying:', error);

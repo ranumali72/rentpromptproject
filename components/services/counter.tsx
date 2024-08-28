@@ -1,6 +1,5 @@
 import { Star, Heart, CheckCircle, RatIcon } from "lucide-react";
 import CounterNum from "./counternum";
-// import Image from "next/image";
 import MaxWidthWrapper from "../MaxWidthWrapper";
 
 const Counter = () => {

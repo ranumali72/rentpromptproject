@@ -9,7 +9,6 @@ import ModelType from "../ModelType";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import Name from "../Name";
-import Price from "../Price";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { toast } from "sonner";
@@ -86,18 +85,18 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
     </div>
   ));
 
-  const handleOnSubmitImage = (e: any) => {
+  const handleOnSubmitImage = async (e: any) => {
     e.preventDefault();
-
+  
     setSpinLoading(true);
-
+  
     const formData = new FormData(e.target);
     const formObject: Record<string, any> = Object.fromEntries(
       formData.entries()
     );
-
-    axios
-      .post(
+  
+    try {
+      const mediaResponse = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
         {
           file: imageFile,
@@ -107,34 +106,32 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
             "Content-Type": "multipart/form-data",
           },
         }
-      )
-      .then((mediaResponse) => {
-        const imageUrl: string = mediaResponse.data.doc.url;
-
-        if (!imageUrl) {
-          toast.error("Unable to upload image.Please retry");
-
-          // throw new Error("Unable to upload image.Please retry");
+      );
+  
+      const imageUrl: string = mediaResponse.data.doc.url;
+  
+      if (!imageUrl) {
+        toast.error("Unable to upload image. Please retry");
+        // throw new Error("Unable to upload image. Please retry");
+      }
+  
+      // Run the process with the uploaded image URL
+      const runResponse = await axios.post(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${id}`,
+        {
+          obj: formObject,
+          url: imageUrl,
         }
-
-        return axios.post(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${id}`,
-          {
-            obj: formObject,
-            url: imageUrl,
-          }
-        );
-      })
-      .then((runResponse) => {
-        setOutput(runResponse.data);
-        setSpinLoading(false);
-      })
-      .catch((error) => {
-        console.error("Error during request:", error);
-        toast.error("An error occurred. Please try again.");
-        setSpinLoading(false);
-      });
+      );
+  
+      setOutput(runResponse.data);
+    } catch (error) {
+      console.error("Error during request:", error);
+    } finally {
+      setSpinLoading(false);
+    }
   };
+  
 
   const handleOnSubmit = async (e: any) => {
     e.preventDefault();

@@ -1,9 +1,6 @@
-import { CheckCircle, CheckIcon, MoveRight } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 import MaxWidthWrapper from "../MaxWidthWrapper";
-import { Icons } from "../Icons";
-import { Description } from "@radix-ui/react-dialog";
 
 export default function WhyrentPromts() {
   const sections = [
