@@ -1,18 +1,11 @@
-
-
 "use client";
-import React, { useEffect, useRef, useState } from "react";
-import {motion, useMotionTemplate, useMotionValue, useSpring} from "framer-motion";
-import { Check } from "lucide-react";
-import Script from 'next/script';
+import React, { useEffect, useState } from "react";
 import { toast } from 'sonner'
 import coinImage from '../../public/img/coin-png.png'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs";
-import { redirect } from "next/dist/server/api-utils";
 import { useRouter } from "next/navigation";
 import { Icons } from "@/components/Icons";
 import Container from "@/components/ui/container";
-import Checkout from "../checkout/page";
 import TiltCard from "@/components/TiltCard";
 
 interface Plan {
@@ -49,39 +42,53 @@ const Pricing: React.FC = () => {
 
   // ------------------- Fetching the plans and top-up details --------------
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/prices`)
-      .then((res) => res.json())
-      .then((data) => {
+    const fetchPrices = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/prices`);
+        const data = await response.json();
+  
         if (!data) {
           setLoading(false);
-        } else {
-          // console.log("prices: ", data);
-          const isPlans = data.docs.filter((card: any) => card.isTopUp === false);
-          setPlans(isPlans);
-          // console.log("plans:", isPlans);
-
-          const isTopUp = data.docs.filter((card: any) => card.isTopUp === true);
-          setTopUp(isTopUp);
-          // console.log("topup:", isTopUp);
-          setLoading(false);
         }
-      });
-  }, []);
+  
+        const isPlans = data.docs.filter((card: any) => card.isTopUp === false);
+        setPlans(isPlans);
+  
+        const isTopUp = data.docs.filter((card: any) => card.isTopUp === true);
+        setTopUp(isTopUp);
 
+        setLoading(false);
+  
+      } catch (error) {
+        console.error("Error fetching prices:", error);
+      } finally {
+        setLoading(false); // Ensure loading is turned off regardless of success or failure
+      }
+    };
+  
+    fetchPrices();
+  }, []);
+  
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
-      .then((res) => res.json())
-      .then((data) => {
+    const fetchUserData = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
+        const data = await response.json();
+  
         if (!data) {
           setLoading(false);
-        } else {
-          // console.log(data);
-          setUser(data?.user?.id);
         }
-      });
+        setUser(data?.user?.id);
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchUserData();
   }, []);
-
+  
 
   if (loading)
     return (

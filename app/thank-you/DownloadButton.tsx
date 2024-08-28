@@ -1,8 +1,4 @@
-
-
 'use client'
-import { Icons } from '@/components/Icons';
-// components/DownloadButton.jsx
 import React, { useState } from 'react';
 import { toast } from 'sonner';
 import { Download } from 'lucide-react';
@@ -10,29 +6,32 @@ import { Download } from 'lucide-react';
 const DownloadButton = ({ productFiles, product, userId}:any) => {
   const [loading, setLoading] = useState<boolean>(false);
 
-  
-  const downloadFile = (url, filename) => {
+  const downloadFile = async (url: string, filename: string) => {
     if (loading) return; // Prevent multiple downloads at once
     setLoading(true);
-    const type = 'product'
-
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${product.id}/${filename}/${userId}`)
-      .then(response => response.blob())
-      .then(blob => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.style.display = 'none';
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        setLoading(false);
-      })
-      .catch(() => {toast('Failed to download file'), setLoading(false);});
+    const type = 'product';
+  
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${product.id}/${filename}/${userId}`);
+  
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+  
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      setLoading(false);
+    } catch (error) {
+      toast.error('Failed to download file');
+    } finally {
+      setLoading(false);
+    }
   };
-
-
+  
 
   return (
     <div>

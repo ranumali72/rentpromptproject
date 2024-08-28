@@ -1,20 +1,10 @@
 "use client"
 
 import Image from "next/image";
-import { Icons } from "../Icons";
 import MaxWidthWrapper from "../MaxWidthWrapper";
 import { Button } from "@/components/ui/button";
-import {
-  Facebook,
-  Instagram,
-  Linkedin,
-  LinkedinIcon,
-  Twitter,
-} from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-
-// import logo from "../../public/img/aitoolimg/nft-stonks-up.png"
+import { useRouter } from "next/navigation";
 
 const JoinOurCommunity = () => {
   const router = useRouter();

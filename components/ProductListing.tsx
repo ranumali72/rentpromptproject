@@ -1,6 +1,5 @@
 "use client";
 
-import { Product, User } from "@/server/payload-types";
 import { useEffect, useState } from "react";
 import { Skeleton } from "./ui/skeleton";
 import Link from "next/link";
@@ -85,33 +84,39 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
       toast.error("Please login to like this product");
       return;
     }
-
+  
     setLoading(true);
-
-    const result = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/likes/${productId}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
-        },
-        credentials: "include",
+  
+    try {
+      const result = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/likes/${productId}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+          },
+          credentials: "include",
+        }
+      );
+  
+      if (!result.ok) {
+        console.log("Server error. Are you online?", result);
+        setLoading(false);
+        return;
       }
-    );
-
-    if (!result.ok) {
-      console.log("Server error. Are you online?", result);
+  
+      const body = await result.json();
+      // console.log("body", body);
+      setLikes(body.likeCount);
+      setIsLike(body.isLikeUpdated);
+    } catch (error) {
+      console.error("Error liking product:", error);
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const body = await result.json();
-    console.log("body", body);
-    setLikes(body.likeCount);
-    setIsLike(body.isLikeUpdated);
-    setLoading(false);
   };
+  
 
   const handleLinkClick = () => {
     setbuttonLoading(true);

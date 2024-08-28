@@ -1,6 +1,6 @@
 import React from "react";
-import { extractVariablesInBrackets } from "../../app/utils/extractVariables";
 import Name from "../Name";
+
 interface Model {
   id: string;
   name: string;

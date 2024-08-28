@@ -1,22 +1,12 @@
 import Image from "next/image";
 import dummyImage from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/corousel";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
 import { MessageSquarePlus, Rocket } from "lucide-react";
 import FollowButton from "@/components/FollowButton";
 import LikeAndThumbButton from "@/components/LikeAndThumbButton";
-import Link from "next/link";
 import Loader from "@/components/Loader";
 import RentListing from "@/components/ui/rentListing";
-import { Rapp } from "@/server/payload-types";
 
 interface PageProps {
   params: {

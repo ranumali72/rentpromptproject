@@ -4,52 +4,6 @@ import React, { useState } from "react";
 import MaxWidthWrapper from "../MaxWidthWrapper";
 import { Icons } from "../Icons";
 
-// const strengths = [
-//   {
-//     title: "Rapid Prototyping and Deployment",
-//     description: "Achieve POCs in a week and MVPs in a month.",
-//   },
-//   {
-//     title: "Versatile AI Solutions",
-//     description:
-//       "Solutions range from simple chatbots to complex AI agents and workflow automation.",
-//   },
-//   {
-//     title: "Expert Community of AI Engineers",
-//     description:
-//       "Benefit from collective knowledge, collaboration, and staying updated with the latest AI advancements.",
-//   },
-//   {
-//     title: "User-Friendly Tools and Integration",
-//     description:
-//       "Easy-to-use interface and robust APIs for seamless integration into existing workflows.",
-//   },
-//   {
-//     title: "Comprehensive AI Lab",
-//     description:
-//       "Intuitive no-code app builder and a playground for experimentation and development.",
-//   },
-//   {
-//     title: "Cost-Effective Solutions",
-//     description:
-//       "Marketplace for listing and renting AI applications, significantly reducing development costs.",
-//   },
-//   {
-//     title: "Commitment to Security and Ethics",
-//     description:
-//       "Adherence to best practices in data security and responsible AI implementation.",
-//   },
-//   {
-//     title: "Tailored Consulting Services",
-//     description:
-//       "Personalized guidance in various AI applications, provided at no additional cost.",
-//   },
-//   //   {
-//   //     title: "Continuous Learning and Growth",
-//   //     description:
-//   //       "Academy resources, training programs, and learning opportunities for expanding AI knowledge and skills.",
-//   //   },
-// ];
 const strengths = [
   {
     title: "Rapid Prototyping and Deployment",

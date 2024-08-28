@@ -34,27 +34,32 @@ const LikeButton = ({
 
     setLoading(true);
 
-    const result = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/likes/${productId}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
+    try {
+      const result = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/likes/${productId}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        }
+      );
+
+      if (!result.ok) {
+        console.error("Error:", result.status, result.statusText);
+        setLoading(false);
+        return;
       }
-    );
 
-    if (!result.ok) {
-      console.error("Error:", result.status, result.statusText);
+      const body = await result.json();
+      setLikes(body.likeCount);
+      setIsLike(body.isLikeUpdated);
+    } catch (error) {
+      console.error("Error during the like request:", error);
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const body = await result.json();
-    setLikes(body.likeCount);
-    setIsLike(body.isLikeUpdated);
-    setLoading(false);
   };
 
   return (
