@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Skeleton } from "./ui/skeleton";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { PRODUCT_CATEGORIES } from "@/constants";
 import ImageSlider from "./ImageSlider";
 import Image from "next/image";
 import { Heart } from "lucide-react";
@@ -16,7 +15,6 @@ import {
   DrawerDescription,
 } from "@/components/ui/drawer";
 import { GlowingStarsBackgroundCard } from "./ui/glowing-stars";
-import BuyNowProducts from "./BuyNowProducts";
 import { toast } from "sonner";
 import Container from "./ui/container";
 import { useRouter } from "next/navigation";
@@ -63,11 +61,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
     return () => clearTimeout(timer);
   }, [index]);
 
-  if (!rapp || !isVisible) return <ProductPlaceholder />;
-
-  const label = PRODUCT_CATEGORIES.find(
-    ({ value }) => value === rapp.category
-  )?.label;
+   if (!rapp || !isVisible) return <RappPlaceholder />;
 
   const handleImageClick = (imageSrc: string) => setActiveImage(imageSrc);
 
@@ -79,7 +73,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
     e.stopPropagation();
   };
 
-  const handleLikeClick = async (productId: string) => {
+  const handleLikeClick = async (rappId: string) => {
     if (!user?.id) {
       toast.error("You are not logged in.");
       return;
@@ -87,7 +81,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
     setLoading(true);
     const result = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${productId}`,
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${rappId}`,
       {
         method: "GET",
         headers: {
@@ -162,16 +156,15 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
           <div className="flex flex-col-2 items-start gap-4 md:gap-6 justify-between mt-1 w-full">
             <div className="w-[78%]">
               <h3 className="font-medium truncate text-lg md:text-md">
-                {/* {product.name.length > 40
-                  ? product.name.substring(0, 40) + "..."
-                  : product.name} */}
                 {rapp.name}
               </h3>
             </div>
+
           </div>
           <h3 className="mt-1 font-medium truncate text-md md:text-sm">
             {rapp.description}
           </h3>
+          
         </Link>
       </GlowingStarsBackgroundCard>
 
@@ -256,7 +249,6 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                 <div className="absolute bottom-2 w-full">
                   <button
                     className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle"
-                    // href={`/rent/${rentproduct.id}`}
                     onClick={handleLinkClick}
                   >
                     {buttonLoading ? <div>Loading...</div> : "Try Now"}
@@ -271,7 +263,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
   );
 };
 
-const ProductPlaceholder = () => {
+const RappPlaceholder = () => {
   return (
     <div className="flex flex-col w-full">
       <div className="relative bg-zinc-100 aspect-square w-full overflow-hidden rounded-xl">

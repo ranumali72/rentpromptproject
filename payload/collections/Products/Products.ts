@@ -74,12 +74,12 @@ export const Products: CollectionConfig = {
     },
     {
       name: "category",
-      label: "Product Category",
+      label: "Model Category",
       type: "select",
       options: PRODUCT_CATEGORIES.map(({ label, value }) => ({ label, value })),
       required: true,
       admin:{
-        description: "Choose the category that best fits the product application.",
+        description: "Choose the model category that best fits for the application.",
      },
     },
     {
