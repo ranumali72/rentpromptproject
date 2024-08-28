@@ -7,49 +7,30 @@ const cabin = Cabin({ subsets: ["latin"] });
 import { Toaster } from "sonner";
 import Footer from "@/components/Footer";
 import SecondaryNav from "@/components/SecondaryNav";
+import Script from "next/script";
 
-<<<<<<< HEAD
-
-// export const metadata: Metadata = () =>  { 
-
-//   return {
-//     title: {
-//       default:'RentPrompts',
-//       template: "%s - RentPrompts"
-//     },
-//     description: 'One Stop Marketplace for all your generatives',
-//     Images:"/png/Chroma_Glass_codetoform00004.png",
-//     openGraph: {
-//       images: [
-//         {
-//           url: "/png/Chroma_Glass_codetoform00004.png",
-//         }
-//       ] 
-//     }
-//   }
-// };
-=======
->>>>>>> email
 export const metadata: Metadata = {
   title: {
     default: "RentPrompts - We’re RARE",
     template: "RentPrompts - %s",
   },
-  metadataBase: new URL('https://rentprompts.com'),  
+  metadataBase: new URL("https://rentprompts.com"),
   alternates: {
-    canonical: '/',
+    canonical: "/",
     languages: {
-      'en-US': '/en-US',
-      'de-DE': '/de-DE',
+      "en-US": "/en-US",
+      "de-DE": "/de-DE",
     },
   },
   description: "One Stop Marketplace for all your generatives",
-  twitter:{
-    card:"summary_large_image"
+  twitter: {
+    card: "summary_large_image",
   },
-
+  verification: {
+    google: 's_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo',
+  },
+  
 };
-
 
 export default function RootLayout({
   children,
@@ -58,13 +39,27 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
+      <Script
+        src={`https://www.googletagmanager.com/gtag/js?id=G-S8TFD37YL7`}
+        strategy="afterInteractive"
+      />
+      <Script id="G-S8TFD37YL7" strategy="afterInteractive">
+        {`
+          window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-S8TFD37YL7');
+
+        `}
+      </Script>
       <body className={cabin.className}>
         <Providers>
-            <Header/>
-            <SecondaryNav/>
-            {/* <MainMenu sidebarnav={false}/> */}
-            {children}
-            <Footer/>  
+          <Header />
+          <SecondaryNav />
+          {/* <MainMenu sidebarnav={false}/> */}
+          {children}
+          <Footer />
         </Providers>
         <Toaster position="top-center" richColors />
       </body>
