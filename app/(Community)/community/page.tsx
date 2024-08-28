@@ -22,10 +22,11 @@ import { Metadata } from "next";
     title: {
       absolute: "Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
     },
-    description:"Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
     alternates: {
       canonical: '/community',
     },
+    description:
+      "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
     openGraph: {
       title: "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
       description: "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
@@ -35,16 +36,19 @@ import { Metadata } from "next";
         },
       ],
     },
-    // twitter: {
-    //   card: "summary_large_image",
-    //   title: "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
-    //   description: "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
-    //   images: [
-    //     {
-    //       url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg" ,
-    //     },
-    //   ],// Replace with your actual image path
-    // },
+    twitter: {
+      card: "summary_large_image",
+      title: "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
+      description: "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+      images: [
+        {
+          url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg" ,
+        },
+      ],// Replace with your actual image path
+    },
+    verification: {
+      google: 's_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo',
+    },
   };
 
 const page = async () => {
@@ -60,20 +64,20 @@ const page = async () => {
     // fields: ["id", "user_name", "email", "generalInformation.profession", "role"],
   });
 
-  // if (!users || users.length === 0) return notFound();
+  if (!users || users.length === 0) return notFound();
 
-  // const filteredUsers = users.filter(
-  //   (user) => user.products && user.products.length > 0
-  // );
+  const filteredUsers = users.filter(
+    (user) => user.products && user.products.length > 0
+  );
 
-  // // Sort users by the number of products in descending order
-  // const sortedUsers = filteredUsers
-  //   .sort((a, b) => {
-  //     const aProducts = a.products ? a.products.length : 0;
-  //     const bProducts = b.products ? b.products.length : 0;
-  //     return bProducts - aProducts;
-  //   })
-  //   .slice(0, 6);
+  // Sort users by the number of products in descending order
+  const sortedUsers = filteredUsers
+    .sort((a, b) => {
+      const aProducts = a.products ? a.products.length : 0;
+      const bProducts = b.products ? b.products.length : 0;
+      return bProducts - aProducts;
+    })
+    .slice(0, 6);
 
   return (
     <Container>
@@ -88,7 +92,7 @@ const page = async () => {
       <CommunityFeatures />
 
       {/* ----------------------  CommunityMembers --------------------*/}
-{/*       {!users ? <></> : <CommunityMembers sortedUsers={sortedUsers} />} */}
+      <CommunityMembers sortedUsers={sortedUsers} />
 
       {/* ---------------------- Connect with people --------------------*/}
       <ConnectWithPeople />
@@ -103,7 +107,7 @@ const page = async () => {
       <CommunityAcademy />
 
       {/*-------------------------Events Section------------------------*/}
-{/*       <CommunityEvents /> */}
+      <CommunityEvents />
 
       {/*-------------------------Discussion Section--------------------*/}
       <CommunityDiscussion />
@@ -134,7 +138,7 @@ const page = async () => {
           <HoverBorderGradient
             containerClassName="rounded-xl"
             as="button"
-            className="dark:bg-black bg-gradient-to-r from-indigo-400 to-cyan-400 text-2xl md:text-3xl text-white dark:text-white flex items-center space-x-2 hover:bg-blue-500 px-10 py-3 hover:text-black"
+            className="dark:bg-black bg-gradient-to-r from-indigo-400 to-cyan-400 text-2xl md:text-3xl text-white dark:text-white flex items-center space-x-2 hover:bg-blue-500 px-10 py-1 py-3 hover:text-black"
           >
             <Link
               href={"https://discord.gg/kPkYbzMvN3"}
