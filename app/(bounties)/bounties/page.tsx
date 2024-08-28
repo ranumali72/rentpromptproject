@@ -125,33 +125,41 @@ const Page = () => {
 
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`)
-      .then((res) => res.json())
-      .then((getdata) => {
+    const fetchData = async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`
+        );
+        const getdata = await res.json();
+  
         if (!getdata || !getdata.docs) {
           console.error("No data or docs found");
           setLoading(false);
-        } else {
-          const approvedCards = getdata.docs.filter((card) => {
-            if (!card.status) {
-              console.warn("Card without status found", card);
-              return false;
-            }
-            return card.status === "approved";
-          });
-
-          // Sort the approved cards
-          const sortedApprovedCards = sortBounties(approvedCards);
-
-          setData(sortedApprovedCards);
-          setLoading(false);
+          return;
         }
-      })
-      .catch((error) => {
+  
+        const approvedCards = getdata.docs.filter((card) => {
+          if (!card.status) {
+            console.warn("Card without status found", card);
+            return false;
+          }
+          return card.status === "approved";
+        });
+  
+        // Sort the approved cards
+        const sortedApprovedCards = sortBounties(approvedCards);
+  
+        setData(sortedApprovedCards);
+      } catch (error) {
         console.error("Error fetching data:", error);
+      } finally {
         setLoading(false);
-      });
+      }
+    };
+  
+    fetchData();
   }, []);
+  
 
   // Function to determine if a bounty is expired or open
   const isExpired = (completionDate) => {
@@ -183,22 +191,29 @@ const Page = () => {
 
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
-      .then((res) => res.json())
-      .then(async (data) => {
+    const fetchData = async () => {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
+        const data = await res.json();
+  
         if (!data) {
           setLoading(false);
-        } else {
-          // console.log(data)
-          setUser(data?.user);
-          // console.log("USER DATA;", data.user)
-          setUserId(data?.user?.id);
-
-          setMyBounties(data?.user?.bounties || []);
-          setLoading(false);
+          return;
         }
-      });
+  
+        setUser(data?.user);
+        setUserId(data?.user?.id);
+        setMyBounties(data?.user?.bounties || []);
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+  
+    fetchData();
   }, []);
+  
 
   const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
     formData.user = userId;
@@ -254,33 +269,38 @@ const Page = () => {
               body: fileFormData,
             }
           );
-
+        
           const mediaData = await mediaRes.json();
-
+        
           if (mediaRes.ok) {
             const uploadedFilesIds = mediaData.doc.id;
             formDataToSend.append("product_files", uploadedFilesIds);
-
-            const bountyRes = await fetch(
-              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
-              {
-                method: "POST",
-                credentials: "include",
-                body: formDataToSend,
+        
+            try {
+              const bountyRes = await fetch(
+                `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
+                {
+                  method: "POST",
+                  credentials: "include",
+                  body: formDataToSend,
+                }
+              );
+        
+              const bountyData = await bountyRes.json();
+        
+              if (bountyRes.ok) {
+                setIsModalOpen(false);
+                toast.success("Bounty Created successfully and set for approval.");
+                reset();
+                setRupees("");
+                window.location.reload();
+              } else {
+                console.error("Error:", bountyData);
+                toast.error(bountyData.errors[0].message);
               }
-            );
-
-            const bountyData = await bountyRes.json();
-
-            if (bountyRes.ok) {
-              setIsModalOpen(false);
-              toast.success("Bounty Created successfully");
-              reset();
-              setRupees("");
-              window.location.reload();
-            } else {
-              console.error("Error:", bountyData);
-              toast.error(bountyData.errors[0].message);
+            } catch (bountyError) {
+              console.error("Error creating bounty:", bountyError);
+              toast.error("Failed to create bounty. Please try again.");
             }
           } else {
             console.error("Error uploading media:", mediaData);
@@ -290,86 +310,44 @@ const Page = () => {
           console.error("Media upload error:", mediaError);
           toast.error("Media upload failed. Please try again.");
         }
+        
       } else {
         // Creating the new bounty without 'product_files'
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
-          {
-            method: "POST",
-            credentials: "include",
-            body: formDataToSend,
+        try {
+          // Creating the new bounty without 'product_files'
+          const res = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
+            {
+              method: "POST",
+              credentials: "include",
+              body: formDataToSend,
+            }
+          );
+        
+          const data = await res.json();
+        
+          if (res.ok) {
+            setIsModalOpen(false);
+            toast.success("Bounty Created successfully and set for approval.");
+            reset();
+            setRupees("");
+            window.location.reload();
+          } else {
+            console.error("Error:", data);
+            toast.error(data.errors[0].message);
           }
-        );
-
-        const data = await res.json();
-
-        if (res.ok) {
-          setIsModalOpen(false);
-          toast.success("Bounty Created successfully");
-          reset();
-          setRupees("");
-          window.location.reload();
-        } else {
-          console.error("Error:", data);
-          toast.error(data.errors[0].message);
+        } catch (error) {
+          console.error("Error creating bounty:", error);
+          toast.error("Failed to create bounty. Please try again.");
         }
+        
       }
     } catch (err) {
       console.log(err);
       toast.error("Bounty Creation Failed, Please try again");
     }
   };
-  // const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
-  //   formData.user = userId;
-
-  //   try {
-  //     const userCoinBalance = user?.coinBalance ?? 0;
-  //     const estimatedPrice = parseFloat(formData.estimatedPrice);
-
-  //     if (userCoinBalance < estimatedPrice) {
-  //       toast.error("Insufficient balance. Please recharge your account.");
-  //       return;
-  //     }
-
-  //     const formDataToSend = new FormData();
-  //     formDataToSend.append("title", formData.title);
-  //     formDataToSend.append("content", formData.content);
-  //     formDataToSend.append("completionDate", formData.completionDate);
-  //     formDataToSend.append("estimatedPrice", formData.estimatedPrice);
-  //     formDataToSend.append("bountyType", formData.bountyType);
-  //     formDataToSend.append("user", formData.user);
-
-  //     formData.tags.forEach((tag) => {
-  //       formDataToSend.append("tags", tag);
-  //     });
-
-  //     // Creating the new bounty
-  //     const res = await fetch(
-  //       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
-  //       {
-  //         method: "POST",
-  //         credentials: "include",
-  //         body: formDataToSend,
-  //       }
-  //     );
-
-  //     const data = await res.json();
-
-  //     if (res.ok) {
-  //       setIsModalOpen(false);
-  //       toast.success("Bounty Created successfully");
-  //       reset();
-  //       setRupees("");
-  //       window.location.reload();
-  //     } else {
-  //       console.error("Error:", data);
-  //       toast.error(data.errors[0].message);
-  //     }
-  //   } catch (err) {
-  //     console.log(err);
-  //     toast.error("Bounty Creation Failed, Please try again");
-  //   }
-  // };
+ 
   const handleValueChange = (value: string) => {
     setBountyStatus(value);
     if (value === "myBounty") {
@@ -801,7 +779,7 @@ const Page = () => {
             <p className="text-white text-center">No bounties present</p>
           ) : (
             filteredBounties.slice(0, bountiesToShow).map((bounty, index) => (
-              <>
+              <div key={index}>
                 <BountyCard
                   key={index}
                   bounty={bounty}
@@ -810,7 +788,7 @@ const Page = () => {
                   bountyStatus={bountyStatus}
                   // onDelete={handleDelete}
                 />
-              </>
+              </div>
             ))
           )}
         </div>

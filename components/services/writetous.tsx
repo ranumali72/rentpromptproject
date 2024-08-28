@@ -1,11 +1,8 @@
 "use Client";
 import Link from "next/link";
-import { Button } from "../ui/button";
-import Image from "next/image";
 import MaxWidthWrapper from "../MaxWidthWrapper";
 import { GetInTouch } from "./getintouch";
-import { MapPin, HomeIcon, MailOpenIcon, PhoneCallIcon, BookOpen } from "lucide-react";
-
+import { MapPin, MailOpenIcon, BookOpen } from "lucide-react";
 
 const WriteToUs = () => {
   return (

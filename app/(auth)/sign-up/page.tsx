@@ -19,6 +19,7 @@ import axios from "axios";
 import { useState } from "react";
 import { Eye, EyeOff } from 'lucide-react';
 import Container from "@/components/ui/container";
+import coinImage from "../../../public/img/coin-png.png";
 
 const Page = () => {
   const {
@@ -28,8 +29,8 @@ const Page = () => {
   } = useForm<TAuthCredentialsValidator>({
     resolver: zodResolver(AuthCredentialsValidator),
   });
-  const [showPassword, setShowPassword] = useState(false); 
-
+  const [showPassword, setShowPassword] = useState(false);
+  const [isTermsAccepted, setIsTermsAccepted] = useState(false);
   const router = useRouter();
 
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
@@ -63,13 +64,25 @@ const Page = () => {
   return (
     <>
       <Container>
-      <div className="container relative flex pt-20 md:mt-5 flex-col items-center justify-center lg:px-0">
-        <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
-          <div className="flex flex-col items-center space-y-2 text-center">
-            <Icons.logo className="h-20 w-20 fill-muted-foreground" />
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Create an account
-            </h1>
+        <div className="container relative flex pt-20 md:mt-5 flex-col items-center justify-center lg:px-0">
+          <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
+            <p className="text-2xl text-center font-bold animate-pulse w-full">
+              <span>
+                Sign Up Now <br /> Get 50
+              </span>{" "}
+              <img
+                src={coinImage.src}
+                alt="Coin"
+                style={{ width: "28px", height: "28px" }}
+                className="inline mb-1"
+              />{" "}
+              <span>Credits Free</span>
+            </p>
+            <div className="flex flex-col items-center space-y-2 text-center">
+              <Icons.logo className="h-20 w-20 fill-muted-foreground" />
+              <h1 className="text-2xl font-semibold tracking-tight">
+                Create an account
+              </h1>
 
             <Link
               className={buttonVariants({
@@ -102,43 +115,63 @@ const Page = () => {
                   )}
                 </div>
 
-                <div className="grid gap-1 py-2 relative">
-                  <Label htmlFor="password">Password</Label>
-                  <Input
-                    {...register("password")}
-                    type={showPassword ? "text" : "password"}
-                    className={cn({
-                      "focus-visible:ring-red-500": errors.password,
-                    })}
-                    placeholder="Password"
-                  />
-                  <button
-                    type="button"
-                    className="absolute inset-y-0 right-0 top-5 pr-3 flex items-center text-sm leading-5"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-5 w-5 text-indigo-500" />
-                    ) : (
-                      <Eye className="h-5 w-5 text-indigo-500" />
+                  <div className="grid gap-1 py-2 relative">
+                    <Label htmlFor="password">Password</Label>
+                    <div className="relative">
+                      <Input
+                        {...register("password")}
+                        type={showPassword ? "text" : "password"}
+                        className={cn({
+                          "focus-visible:ring-red-500": errors.password,
+                        })}
+                        placeholder="Password"
+                      />
+                      <button
+                        type="button"
+                        className="absolute inset-y-0 right-0 top-1 pr-3 flex items-center text-sm leading-5"
+                        onClick={() => setShowPassword(!showPassword)}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-5 w-5 text-indigo-500" />
+                        ) : (
+                          <Eye className="h-5 w-5 text-indigo-500" />
+                        )}
+                      </button>
+                    </div>
+                    {errors?.password && (
+                      <p className="text-sm text-red-500">
+                        {errors.password.message}
+                      </p>
                     )}
-                  </button>
-                  {errors?.password && (
-                    <p className="text-sm text-red-500">
-                      {errors.password.message}
-                    </p>
-                  )}
+                  </div>
+                  <div className="flex items-center space-x-2 mt-1">
+                    <input
+                      type="checkbox"
+                      name=""
+                      id="terms"
+                      onChange={(e) => setIsTermsAccepted(e.target.checked)}
+                    />
+                    <Link href={`/privacypolicy`}>
+                      <Label
+                        htmlFor="terms"
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer "
+                      >
+                        Accept terms and conditions
+                      </Label>
+                    </Link>
+                  </div>
+                  <Button
+                    className="bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 block w-full text-white rounded-md h-10 font-medium"
+                    disabled={!isTermsAccepted}
+                  >
+                    Sign up
+                    <BottomGradient />
+                  </Button>
                 </div>
-
-                <Button className="bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 block w-full text-white rounded-md h-10 font-medium">
-                  Sign up
-                  <BottomGradient />
-                </Button>
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
         </div>
-      </div>
       </Container>
     </>
   );

@@ -1,17 +1,12 @@
-
-
 "use client";
-import React, { useEffect, useRef, useState } from "react";
-import {motion, useMotionTemplate, useMotionValue, useSpring} from "framer-motion";
-import { Check } from "lucide-react";
-import Script from 'next/script';
+import React, { useEffect, useState } from "react";
 import { toast } from 'sonner'
 import coinImage from '../../public/img/coin-png.png'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs";
-import { redirect } from "next/dist/server/api-utils";
 import { useRouter } from "next/navigation";
 import { Icons } from "@/components/Icons";
 import Container from "@/components/ui/container";
+import TiltCard from "@/components/TiltCard";
 
 interface Plan {
   id: string;
@@ -49,183 +44,53 @@ const Pricing: React.FC = () => {
 
   // ------------------- Fetching the plans and top-up details --------------
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/prices`)
-      .then((res) => res.json())
-      .then((data) => {
+    const fetchPrices = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/prices`);
+        const data = await response.json();
+  
         if (!data) {
           setLoading(false);
-        } else {
-          // console.log("prices: ", data);
-          const isPlans = data.docs.filter((card: any) => card.isTopUp === false);
-          setPlans(isPlans);
-          // console.log("plans:", isPlans);
-
-          const isTopUp = data.docs.filter((card: any) => card.isTopUp === true);
-          setTopUp(isTopUp);
-          // console.log("topup:", isTopUp);
-          setLoading(false);
         }
-      });
-  }, []);
+  
+        const isPlans = data.docs.filter((card: any) => card.isTopUp === false);
+        setPlans(isPlans);
+  
+        const isTopUp = data.docs.filter((card: any) => card.isTopUp === true);
+        setTopUp(isTopUp);
 
+        setLoading(false);
+  
+      } catch (error) {
+        console.error("Error fetching prices:", error);
+      } finally {
+        setLoading(false); // Ensure loading is turned off regardless of success or failure
+      }
+    };
+  
+    fetchPrices();
+  }, []);
+  
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
-      .then((res) => res.json())
-      .then((data) => {
+    const fetchUserData = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
+        const data = await response.json();
+  
         if (!data) {
           setLoading(false);
-        } else {
-          // console.log(data);
-          setUser(data?.user?.id);
         }
-      });
+        setUser(data?.user?.id);
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchUserData();
   }, []);
-
-
-  // -------------------------- Razorpay Handler ----------------------------------
-  const displayRazorpay = async ({ totalCoins, pricePackageId }: { totalCoins: number; pricePackageId: string }) => {
-    try {
-      const result = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`, {
-        method: "POST",
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*'
-        },
-        credentials: 'include',
-        body: JSON.stringify({
-          paymentMethod: "RAZORPAY",
-          totalCoins: totalCoins,
-          pricePackageId: pricePackageId
-        })
-      });
-
-      if (!result) {
-        console.log("Server error. Are you online?");
-        return;
-      }
-      const body = await result.json();
-      // console.log(body);
-      // console.log(process.env.RAZORPAY_KEY);
-
-      if (body.success) {
-        const { id, receipt, amount, currency, status } = body.data;
-        const options = {
-          key: process.env.RAZORPAY_KEY || 'rzp_test_1RMP8s6Ky24n7i', // need to remove hardcoded keys
-          amount: new String(amount),
-          currency: currency ? currency : "INR",
-          name: "CREX RentPrompts Pvt. Ltd.",
-          description: "Test Transaction",
-          image: "",
-          order_id: id ? id : body.data.id,
-          handler: async function (response:any) {
-            const data = {
-              orderCreationId: receipt,
-              razorpayPaymentId: response.razorpay_payment_id,
-              razorpayOrderId: response.razorpay_order_id,
-              razorpaySignature: response.razorpay_signature,
-            };
-            // console.log('data sent to razor pay ::', JSON.stringify(data));
-            toast.loading("Verifying Your Payment...");
-
-            const result = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/verify-razorpay`, {
-              method: "POST",
-              headers: {
-                'Content-Type': 'application/json',
-                'Access-Control-Allow-Origin': '*',
-                "x-razorpay-signature": data.razorpaySignature
-              },
-              credentials: 'include',
-              body: JSON.stringify(data)
-            });
-            
-            if (!result) {
-              toast.dismiss();
-              alert("Server error. Are you online?");
-              return;
-            }
-            const body = await result.json();
-            // console.log("final response: ",body);
-
-            
-            
-            if (body.data.status === "completed" && body.data.isPaid === true) {
-              toast.dismiss();
-              return router.push(`${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`)
-
-            }
-            if(body.data.status === "pending"){
-              toast.loading("Your Payment is Pending...")
-            }
-            if(body.data.status === "rejected"){
-              toast.error("Your Payment has Failed")
-            }
-          },
-          prefill: {
-            "name": "Vishal Patidar",
-            "email": "vishal@example.com",
-            "contact": "9131233767"
-          },
-          notes: {
-            "address": "Razorpay Corporate Office"
-          },
-          theme: {
-            "color": "#3399cc"
-          }
-        };
-
-        const paymentObject = new window.Razorpay(options);
-        paymentObject.open();
-      } else {
-        console.log('some error loading razor pay');
-        toast.error('Something went wrong while processing your request, Please reach out to support team. ');
-      }
-
-    } catch (err: any) {
-      console.log(err);
-      toast.error('Something went wrong while processing your request, Please reach out to support team.');
-    } finally {
-      //console.log("inside final");
-      setLoading(false);
-    }
-  };
-
-  // -------------------------- PhonePe Handler ----------------------------------
-  const handlePhonePe = async ({ totalCoins, pricePackageId }: { totalCoins: number; pricePackageId: string }) => {
-    if (pricePackageId === '6672b7713e006fe4c6411256') {
-      router.push('/services#write-to-us');
-    }
-    else {
-    const result = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`, {
-      method: "POST",
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*'
-      },
-      credentials: 'include',
-      body: JSON.stringify({
-        paymentMethod: "PHONEPE",
-        totalCoins: totalCoins,
-        pricePackageId: pricePackageId
-      })
-    });
-
-    if (!result) {
-      console.log("Server error. Are you online?");
-      return;
-    }
-    const body = await result.json();
-    
-    // console.log(body);
-
-    if(body.success){
-      const {OrderId, Url} = body.data;
-
-      return router.push(Url);// redirect to phonepe modal
-    }
-    setLoading(false);
-  }
-  };
+  
 
   if (loading)
     return (

@@ -9,17 +9,15 @@ import {
   DrawerTitle,
   DrawerDescription,
 } from "@/components/ui/drawer";
-import Link from "next/link";
 import { Skeleton } from "./skeleton";
 import { Rapp } from "@/server/payload-types";
-import RentProduct from "../RentProducts";
 import coinImage from "../../public/img/coin-png.png";
 import Container from "./container";
 import { Heart } from "lucide-react";
 import { User } from "payload/dist/auth";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import { CreateSessionOutputFilterSensitiveLog } from "@aws-sdk/client-s3";
+import Link from "next/link";
 
 interface RentListingProps {
   rentproduct: Rapp | any;
@@ -44,17 +42,26 @@ const RentListing = ({
   const router = useRouter();
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
-      .then((res) => res.json())
-      .then((data) => {
+    const fetchData = async () => {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
+        const data = await res.json();
+  
         if (!data) {
           setLoading(false);
         } else {
           // console.log(data);
           setUser(data?.user);
         }
-      });
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+        setLoading(false); // Ensure loading state is updated even on error
+      }
+    };
+  
+    fetchData();
   }, []);
+  
 
   useEffect(() => {
     if (rentproduct?.likes && user?.id) {
@@ -100,35 +107,40 @@ const RentListing = ({
   const toggleDescription = () =>
     setIsDescriptionExpanded(!isDescriptionExpanded);
 
-  const handleLikeClick = async (rentproductId: string) => {
-    if (!user?.id) {
-      toast.error("You are not logged in.");
-      return;
-    }
-
-    const result = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${rentproductId}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
-        },
-        credentials: "include",
+    const handleLikeClick = async (rentproductId: string) => {
+      if (!user?.id) {
+        toast.error("You are not logged in.");
+        return;
       }
-    );
-
-    if (!result.ok) {
-      console.log("Server error. Are you online?");
-      return;
-    }
-
-    const body = await result.json();
-    setLikes(body.likeCount);
-    setIsLike(body.isLikeUpdated);
-    // console.log(body.likeCount);
-    // console.log(body.isLikeUpdated);
-  };
+    
+      try {
+        const result = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${rentproductId}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": "*",
+            },
+            credentials: "include",
+          }
+        );
+    
+        if (!result.ok) {
+          console.log("Server error. Are you online?");
+          return;
+        }
+    
+        const body = await result.json();
+        setLikes(body.likeCount);
+        setIsLike(body.isLikeUpdated);
+        // console.log(body.likeCount);
+        // console.log(body.isLikeUpdated);
+      } catch (error) {
+        console.error("Error liking rent product:", error);
+      }
+    };
+    
 
   const handleLinkClick = () => {
     setbuttonLoading(true);
@@ -229,7 +241,9 @@ const RentListing = ({
                     {isDescriptionExpanded ? " Show less" : " Show more"}
                   </span>
                 </DrawerDescription>
-                <p className="my-2">{rentproduct?.user}</p>
+                <Link href={`/users/${rentproduct?.userId}`}>
+                  <p className="my-2">@{rentproduct?.user}</p>
+                </Link>
                 <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-20">
                   <p className="text-xl font-bold">{rentproduct.totalCost}</p>
                   <img

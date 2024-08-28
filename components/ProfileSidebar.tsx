@@ -1,9 +1,7 @@
 "use client";
 import { cn } from "@/lib/utils";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Spacelist } from "@/app/(profile)/data/spacelists";
-import { useState } from "react";
-import { Menu } from "lucide-react";
+import { useState , useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Button } from "./ui/button";
 import Link from "next/link";

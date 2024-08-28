@@ -1,6 +1,5 @@
 "use client";
 import { useState, useEffect } from "react";
-import axios from "axios";
 import { User } from "@/server/payload-types";
 import { toast } from "sonner";
 import Link from "next/link";

@@ -1,12 +1,10 @@
 "use client";
-import { cn } from "@/lib/utils";
 import React, { useState } from "react";
 import { BentoGrid, BentoGridItem } from "../ui/bento-grid";
 import Image from "next/image";
-import Im from "../../public/img/2.png";
 import MaxWidthWrapper from "../MaxWidthWrapper";
 import { Dialog, DialogContent, DialogTrigger } from "@radix-ui/react-dialog";
-import { Card, CardDescription } from "../ui/card";
+import { CardDescription } from "../ui/card";
 import { X } from "lucide-react";
 interface MenuItemProps {
   recentProject: boolean;

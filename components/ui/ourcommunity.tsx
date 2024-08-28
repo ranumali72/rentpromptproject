@@ -1,20 +1,10 @@
 "use client"
 
 import Image from "next/image";
-import { Icons } from "../Icons";
 import MaxWidthWrapper from "../MaxWidthWrapper";
 import { Button } from "@/components/ui/button";
-import {
-  Facebook,
-  Instagram,
-  Linkedin,
-  LinkedinIcon,
-  Twitter,
-} from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-
-// import logo from "../../public/img/aitoolimg/nft-stonks-up.png"
+import { useRouter } from "next/navigation";
 
 const JoinOurCommunity = () => {
   const router = useRouter();
@@ -66,7 +56,7 @@ const JoinOurCommunity = () => {
                 </h3>
                 <p className="text-base mt-2">Connect with us on discord</p>
 
-                <Link href={"https://discord.gg/kPkYbzMvN3"}>
+                <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank">
                 <Button
                   size="sm"
                   className="bg-gradient-to-r from-blue-600 to-violet-600 text-white hover:text-white hover:-translate-y-1 scale-105 py-4 px-5 text-md mt-2 rounded transition-transform duration-300"

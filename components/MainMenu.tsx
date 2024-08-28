@@ -1,9 +1,4 @@
 'use client'
-
-import Link from 'next/link'
-import MaxWidthWrapper from './MaxWidthWrapper'
-import Container from "@/components/ui/container";
-
 import { PRODUCT_CATEGORIES } from '@/constants'
 import { useOnClickOutside } from '@/app/hooks/use-onclick-out';
 import { useEffect, useRef, useState } from 'react'

@@ -1,11 +1,8 @@
 import { getServerSideUser } from '@/lib/payload-utils'
-import Image from 'next/image'
 import { cookies } from 'next/headers'
 import { getPayloadClient } from '@/server/get-payload'
-import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import DownloadButton from '../thank-you/DownloadButton' // Adjust the import path
-import coinImage from '../../public/img/coin-png.png'
+import DownloadButton from '../thank-you/DownloadButton'
 import Loader from '@/components/Loader'
 
 interface PageProps {

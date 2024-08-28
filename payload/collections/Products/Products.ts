@@ -36,29 +36,41 @@ export const Products: CollectionConfig = {
   fields: [
     {
       name: "name",
-      label: "Name the prompts or assets",
+      label: "Product Name",
       type: "text",
       required: true,
+      admin: {
+        description: "This will be the title of the product.",
+      },
     },
     {
       name: "description",
       type: "textarea",
-      label: "Prompt details",
+      label: "Product Description",
+      admin: {
+        description: "Highlight what makes your product unique and valuable to potential buyers. A thorough and engaging description can help boost your sales.",
+      },
     },
     {
       name: "price",
-      label: "Price in Joule (1 rupee = 1 joule)",
+      label: "Product Price",
       min: 0,
       max: 100,
       type: "number",
       required: true,
+      admin: {
+        description: "Price in Joule (1 rupee = 1 credit)",
+      },
     },
     {
       name: "product_type",
-      label: "Product type",
+      label: "Product Type",
       type: "select",
       options: Product_Type.map(({ label, value }) => ({ label, value })),
       required: true,
+      admin:{
+         description: "Select the type for the product.",
+      },
     },
     {
       name: "category",
@@ -66,10 +78,13 @@ export const Products: CollectionConfig = {
       type: "select",
       options: PRODUCT_CATEGORIES.map(({ label, value }) => ({ label, value })),
       required: true,
+      admin:{
+        description: "Choose the category that best fits the product application.",
+     },
     },
     {
       name: "product_files",
-      label: "Product file(s)",
+      label: "Product File(s)",
       type: "relationship",
       required: true,
       relationTo: "product_files",
@@ -84,6 +99,9 @@ export const Products: CollectionConfig = {
         create: admins,
         read: () => true,
         update: admins,
+      },
+      admin:{
+          description:"Product status will be approved by admin only.",
       },
       options: [
         {
@@ -143,6 +161,9 @@ export const Products: CollectionConfig = {
           required: true,
         },
       ],
+      admin: {
+        description: "Atleast one image is required.",
+      },
     },
     {
       name: "affiliated_with",

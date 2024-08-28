@@ -1,11 +1,8 @@
-// NavIteams.tsx
 
-import Cart from "./Cart";
 import UserAccountNav from './UserAccountNav'
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers"
-import { Button, buttonVariants } from "@/components/ui/button";
-
+import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
 import NavLoginButton from "./NavLoginButton"; 
 

@@ -1,30 +1,8 @@
 "use Client";
-import Image from "next/image";
-import { Navigation, Pagination, A11y, Autoplay } from "swiper/modules";
-
-import { Swiper, SwiperSlide } from "swiper/react";
-
-// Import Swiper styles
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/scrollbar";
-import { useEffect, useState } from "react";
-// import { A11y, Pagination } from "swiper/modules";
-// import { cn, formatPrice } from "@/lib/utils";
-// import { ChevronLeft, ChevronRight } from "lucide-react";
-import { url } from "inspector";
-import {
-  ArrowBigRight,
-  ArrowRight,
-  ArrowRightIcon,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import Link from "next/link";
-import MaxWidthWrapper from "../MaxWidthWrapper";
-// import { Scrollbar } from "@radix-ui/react-scroll-area";
 
 const urls = [
   {

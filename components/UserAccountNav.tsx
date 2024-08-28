@@ -1,6 +1,5 @@
 "use client";
 
-import { User } from "@/server/payload-types";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {

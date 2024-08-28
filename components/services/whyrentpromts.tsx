@@ -1,9 +1,6 @@
-import { CheckCircle, CheckIcon, MoveRight } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 import MaxWidthWrapper from "../MaxWidthWrapper";
-import { Icons } from "../Icons";
-import { Description } from "@radix-ui/react-dialog";
 
 export default function WhyrentPromts() {
   const sections = [
@@ -67,11 +64,11 @@ export default function WhyrentPromts() {
                               <svg
                                 fill="none"
                                 height="24"
-                                shape-rendering="geometricPrecision"
+                                shapeRendering="geometricPrecision"
                                 stroke="currentColor"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="1.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="1.5"
                                 viewBox="0 0 24 24"
                                 width="24"
                              

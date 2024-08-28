@@ -1,17 +1,14 @@
 import "./globals.css";
-import { ThemeProvider } from "next-themes";
 import Header from "@/components/Header";
 import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
-import MainMenu from "@/components/MainMenu";
 import Providers from "@/components/Providers";
 const cabin = Cabin({ subsets: ["latin"] });
 import { Toaster } from "sonner";
 import Footer from "@/components/Footer";
-import { usePathname } from "next/navigation";
-import MetadataComponent from "@/components/MetadataComponent";
 import SecondaryNav from "@/components/SecondaryNav";
 
+<<<<<<< HEAD
 
 // export const metadata: Metadata = () =>  { 
 
@@ -31,6 +28,8 @@ import SecondaryNav from "@/components/SecondaryNav";
 //     }
 //   }
 // };
+=======
+>>>>>>> email
 export const metadata: Metadata = {
   title: {
     default: "RentPrompts - We’re RARE",

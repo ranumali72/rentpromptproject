@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
-import { useTheme } from "next-themes";
 import Container from "@/components/ui/container";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Moon, ShoppingCart, Sun, Search, ChevronDown, ChevronUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { Menu } from "lucide-react";
 import NavIteams from "./NavItems";
-import SearchBar from "./ui/searchbar";
-import MainMenu from "./MainMenu";
 import ProfileSidebar from "./ProfileSidebar";
 import BlogSidebar from "./BlogSidebar";
 import { spacelists } from "@/app/(profile)/data/spacelists";
 import SearchWrapper from "./SearchWrapper";
-import * as Collapsible from '@radix-ui/react-collapsible';
 
 const arr = [
   { name: "bounties", path: "/bounties" },

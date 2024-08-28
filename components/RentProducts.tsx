@@ -25,14 +25,19 @@ const RentProduct = (props: ProductReelProps) => {
 
   useEffect(() => {
     const fetchProducts = async () => {
-      const { data } = await axios.get(
-        `/api2/products`
-      );
-      setData(data);
-      setIsLoading(false);
+      try {
+        const { data } = await axios.get(`/api2/products`);
+        setData(data);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      } finally {
+        setIsLoading(false);
+      }
     };
+  
     fetchProducts();
   }, []);
+  
   // const { data: queryResults, isLoading } =
   //   trpc.getInfiniteProducts.useInfiniteQuery(
   //     {

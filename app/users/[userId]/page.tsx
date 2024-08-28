@@ -17,7 +17,6 @@ import RentReelNew from "@/components/RentReelNew";
 import Link from "next/link";
 import Loader from "@/components/Loader";
 import RentListing from "@/components/ui/rentListing";
-import { Rapp } from "@/server/payload-types";
 
 interface PageProps {
   params: {
@@ -79,15 +78,22 @@ const page = async ({ params }: PageProps) => {
               </div>
             </div>
             <div className="text-white sm:text-lg text-base font-thin">
-              {interests.length === 0 ? "None yet." : 
-              <div className="flex flex-col gap-2">
-                {interests.map((interest,i) => {
-                  return(
-                    <div key={i} className="bg-muted-foreground text-center py-1 rounded text-muted">{interest}</div>
-                  );
-                })}
-              </div>
-              } 
+              {interests.length === 0 ? (
+                "None yet."
+              ) : (
+                <div className="flex flex-col gap-2">
+                  {interests.map((interest, i) => {
+                    return (
+                      <div
+                        key={i}
+                        className="bg-muted-foreground text-center py-1 rounded text-muted"
+                      >
+                        {interest}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         </div>
