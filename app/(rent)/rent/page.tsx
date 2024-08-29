@@ -40,8 +40,10 @@ const RentPage =async () => {
               Rent your Generative Spaces
             </h2>
             <p className="text-white text-lg md:text-2xl max-w-xl mt-6 text-center">
-              We will help you to rent your prompts
+              Create and monetize AI apps with ease 
             </p>
+            <p className="text-white text-lg md:text-2xl max-w-xl mt-6 text-center"> 
+            No coding required !</p>
             <div className="flex flex-row items-center gap-4 mt-6">
               <button className="text-sm font-extrabold text-primary-muted md:block bg-white border border-transparent text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
                 <Link href="/explore">Explore</Link>

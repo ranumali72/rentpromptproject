@@ -225,32 +225,12 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
               children.imageinput ? handleOnSubmitImage : handleOnSubmit
             }
           >
-            {systemPrompt.length > 0 ? (
-              <div>
-                <Label className="block text-lg font-medium ml-1 mb-1">
-                  {"System Variables"}:
-                </Label>
+         
+
                 <div className="bg-indigo-600 px-4">{systemPrompt}</div>
-              </div>
-            ) : null}
-
-            {userPrompt.length > 0 ? (
-              <div>
-                <Label className="block text-lg font-medium ml-1 mb-1">
-                  {"User Variables"}:
-                </Label>
                 <div className="bg-indigo-600 px-4">{userPrompt}</div>
-              </div>
-            ) : null}
-
-            {negativePrompt.length > 0 ? (
-              <div>
-                <Label className="block text-lg font-medium ml-1 mb-1">
-                  {"User Variables"}:
-                </Label>
                 <div className="bg-indigo-600 px-4">{negativePrompt}</div>
-              </div>
-            ) : null}
+             
 
             {children.imageinput ? (
               <div className="mb-4 px-4">
