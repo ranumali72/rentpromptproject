@@ -7,10 +7,8 @@ import { toast } from 'sonner'
 import coinImage from '../public/img/coin-png.png'
 import { useRouter } from "next/navigation";
 
-
-
-const ROTATION_RANGE = 32.5;
-const HALF_ROTATION_RANGE = 32.5 / 2;
+const ROTATION_RANGE = 20;
+const HALF_ROTATION_RANGE = 25 / 2;
 
 interface Plan {
     id: string;
