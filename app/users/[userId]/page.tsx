@@ -81,7 +81,7 @@ const page = async ({ params }: PageProps) => {
           <div className="flex flex-col gap-6">
             <div className="flex gap-2 items-center">
               {/* <MessageSquarePlus className="w-5 h-5 sm:w-6 sm:h-6" /> */}
-              <div className="text-white text-xl sm:text-3xl font-medium">
+              <div className="text-white text-xl sm:text-2xl font-medium">
                 Interests
               </div>
             </div>
@@ -106,27 +106,17 @@ const page = async ({ params }: PageProps) => {
           </div>
 
           <div className="flex flex-col gap-4">
-            <div className="text-white text-xl sm:text-3xl font-medium">
-              About
-            </div>
-            <div className="flex flex-col gap-2">
-              {profession !== "" && <div>{profession}</div>}
-              {experience !== "" && <div>{experience}</div>}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-4">
-            <div className="text-white text-xl sm:text-3xl font-medium">
+            <div className="text-white text-xl sm:text-2xl font-medium">
               Skills
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="">
               {skills !== "" && (
                 <div>
                   {skills.map((skill, i) => {
                     return (
                       <div
                         key={i}
-                        className="bg-muted-foreground text-center p-1 rounded text-muted"
+                        className="bg-muted-foreground text-lg text-center px-1 rounded text-muted mb-2"
                       >
                         {skill}
                       </div>
@@ -136,6 +126,18 @@ const page = async ({ params }: PageProps) => {
               )}
             </div>
           </div>
+
+          <div className="flex flex-col gap-4">
+            <div className="text-white text-xl sm:text-2xl font-medium">
+              About
+            </div>
+            <div className="flex flex-col gap-2">
+              {profession !== "" && <div>{profession}</div>}
+              {experience !== "" && <div>{experience}</div>}
+            </div>
+          </div>
+
+          
 
           {/* {profession !== "" && (
             <div className="flex flex-col gap-4">
