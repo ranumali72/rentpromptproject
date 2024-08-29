@@ -76,21 +76,23 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
     }
   
     setLoading(true);
-    const result = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${rappId}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
-        },
-        credentials: "include",
- 
+    try {
+      const result = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${rappId}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+          },
+          credentials: "include",
+        }
+      );
+  
       if (!result.ok) {
         console.error("Error:", result.status, result.statusText);
         setLoading(false);
         return;
-
       }
   
       const body = await result.json();
@@ -108,7 +110,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
     setbuttonLoading(true);
     router.push(`/rent/${rapp.id}`);
   };
-
+  
   return (
     <>
       <GlowingStarsBackgroundCard>
