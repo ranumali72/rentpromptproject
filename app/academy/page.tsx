@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { SpaceModal } from "@/components/SpaceModal";
 import Loader from "@/components/Loader";
+import { SignalMedium } from 'lucide-react';
 
 const words = ["Better", "Strong", "Advance", "Modern"];
 
@@ -246,153 +247,87 @@ const AcademyPage = () => {
     }
   };
 
-  // const handleConfirmPurchase = async (course: any) => {
-  //   try {
-  //     const response = await fetch(
-  //       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/purchaseCourse`,
-  //       {
-  //         method: "POST",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //         },
-  //         body: JSON.stringify({
-  //           courseId: course.id,
-  //         }),
-  //       }
-  //     );
-  //     const result = await response.json();
-  //     if (response.ok) {
-  //       setIsModalOpen(false);
-
-  //       setLoading(true);
-  //       const fileName = course.pdf.filename;
-  //       const id = course.id;
-  //       const type = "course";
-
-  //       fetch(
-  //         `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${id}/${fileName}/${user.id}`
-  //       )
-  //         .then((response) => response.blob())
-  //         .then((blob) => {
-  //           const url = window.URL.createObjectURL(blob);
-  //           const a = document.createElement("a");
-  //           a.style.display = "none";
-  //           a.href = url;
-  //           a.download = fileName;
-  //           document.body.appendChild(a);
-  //           a.click();
-  //           window.URL.revokeObjectURL(url);
-  //           toast.success("Course Purchase successful!");
-  //           setLoading(false);
-  //         })
-  //         .catch(() => {
-  //           toast("Failed to download file"), setLoading(false);
-  //         });
-  //     } else {
-  //       console.log(result.message);
-  //       toast.error(result.message);
-
-  //       // throw new Error(result.message);
-  //     }
-  //   } catch (error) {
-  //     toast.error(`An error occurred while purchasing the product`);
-  //   }
-  // };
-
   const handleConfirmPurchase = async (course: any) => {
     try {
-      setLoading(true);
-      const pdfId =
-        typeof course.pdf === "string" ? course.pdf : course.pdf?.id;
-      let fileName = course.pdf.filename;
-      const id = course.id;
-      const type = "course";
-
-      if (fileName === "undefined" || fileName === null) {
-        try {
-          const req = await fetch(
-            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files/${pdfId}`
-          );
-          const data = await req.json();
-          fileName = data.filename;
-        } catch (err) {
-          console.log(err);
+      toast.loading("Downloading...")
+      setIsModalOpen(false);
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/purchaseCourse`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            courseId: course.id,
+          }),
         }
-      }
+      );
+      const result = await response.json();
+      if (response.ok) {
+       
 
-      if (
-        !fileName ||
-        fileName === "undefined" ||
-        (fileName === null && !id) ||
-        id === "undefined"
-      ) {
-        toast.error("Unable to downlaod file due to some reason");
-        return;
-      }
+        setLoading(true);
+        
+        const pdfId = typeof course.pdf === "string" ? course.pdf : course.pdf?.id;
+        let fileName = course.pdf.filename;
+        const id = course.id;
+        const type = "course";
 
-      // Attempt to download the file first
-      try {
-        const downloadResponse = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${id}/${fileName}/${user.id}`
-        );
-  
-        // console.log("Downloading file", downloadResponse);
-  
-        if (!downloadResponse.ok) {
-          toast.error("Failed to download file");
+        if (fileName === "undefined" || fileName === null) {
+          try {
+            const req = await fetch(
+              `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files/${pdfId}`
+            );
+            const data = await req.json();
+            fileName = data.filename;
+          } catch (err) {
+            console.log(err);
+          }
+        }
+
+        if (
+          !fileName ||
+          fileName === "undefined" ||
+          (fileName === null && !id) ||
+          id === "undefined"
+        ) {
+          toast.error("Unable to downlaod file due to some reason");
           return;
         }
-  
-        const blob = await downloadResponse.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.style.display = "none";
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-      } catch (downloadError) {
-        console.error("Error during file download:", downloadError);
-        // toast.error("Failed to download file");
-        return;
-      }
-  
 
-      // If download is successful, proceed with the purchase
-      try {
-        const purchaseResponse = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/purchaseCourse`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              courseId: course.id,
-            }),
-          }
-        );
-  
-        const result = await purchaseResponse.json();
-  
-        if (purchaseResponse.ok) {
-          toast.success("Course Purchase successful!");
-          setIsModalOpen(false);
-        } else {
-          console.error("Purchase error:", result.message);
-          toast.error(result.message);
-        }
-      } catch (purchaseError) {
-        console.error("Error during course purchase:", purchaseError);
+        fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${id}/${fileName}/${user.id}`
+        )
+          .then((response) => response.blob())
+          .then((blob) => {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.style.display = "none";
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            toast.dismiss();
+            toast.success("Course Purchase successful!");
+            setLoading(false);
+            
+          })
+          .catch(() => {
+            toast("Failed to download file"), setLoading(false);
+          });
+      } else {
+        console.log(result.message);
+        toast.error(result.message);
+
+        // throw new Error(result.message);
       }
     } catch (error) {
-      console.error("Error during course purchase:", error);
-      toast.error("An error occurred while purchasing the Course");
-    } finally {
-      setLoading(false);
+      toast.error(`An error occurred while purchasing the product`);
     }
   };
+
 
   const handleCardClick = (course: Course) => {
     setShowAllDescription(course);
@@ -415,70 +350,6 @@ const AcademyPage = () => {
         </BackgroundGradientAnimation>
 
         <div className="w-11/12 mx-auto md:max-w-3xl lg:max-w-6xl justify-center">
-          {/*
-          <div className="pt-10">
-            <h1 className="font-bold text-xl">Courses Available</h1>
-            <hr className="border border-white my-2" />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-20 gap-5 pt-8">
-            {CARDS.map((CARD, index) => (
-              <div key={index} className="flex justify-center">
-                <CardStack items={CARDS} />
-              </div>
-            ))}
-          </div> */}
-
-          {/* <div className="pt-20">
-            {" "}
-            <div>
-              <h1 className="py-4 font-bold text-xl">View all Courses</h1>
-            </div>
-            <NavigationMenu>
-              <NavigationMenuList>
-                <NavigationMenuItem>
-                  <NavigationMenuTrigger>Beginner</NavigationMenuTrigger>
-                  <NavigationMenuContent>
-                    <ul className="grid grid-cols-2 md:grid-cols-3 w-auto gap-3 p-4 md:w-[500px]  lg:w-[600px] ">
-                      {Beginner.map((Beginner) => (
-                        <ListItem
-                          key={Beginner.title}
-                          title={Beginner.title}
-                        ></ListItem>
-                      ))}
-                    </ul>
-                  </NavigationMenuContent>
-                </NavigationMenuItem>
-                <NavigationMenuItem>
-                  <NavigationMenuTrigger>Intermediate</NavigationMenuTrigger>
-                  <NavigationMenuContent>
-                    <ul className="grid grid-cols-2 md:grid-cols-3 w-auto gap-3 p-4 md:w-[500px]  lg:w-[600px] ">
-                      {Intermediate.map((Intermediate) => (
-                        <ListItem
-                          key={Intermediate.title}
-                          title={Intermediate.title}
-                        ></ListItem>
-                      ))}
-                    </ul>
-                  </NavigationMenuContent>
-                </NavigationMenuItem>
-                <NavigationMenuItem>
-                  <NavigationMenuTrigger>Advance</NavigationMenuTrigger>
-                  <NavigationMenuContent>
-                    <ul className="grid grid-cols-2 md:grid-cols-2 w-[500px] gap-3 p-4">
-                      {Advance.map((Advance) => (
-                        <ListItem
-                          key={Advance.title}
-                          title={Advance.title}
-                        ></ListItem>
-                      ))}
-                    </ul>
-                  </NavigationMenuContent>
-                </NavigationMenuItem>
-              </NavigationMenuList>
-            </NavigationMenu>
-          </div> 
-          */}
 
           {/* <hr className="border border-white mb-7" /> */}
           {/* {/-------------------------------------------------table------------------------------------------------------/} */}
@@ -495,14 +366,14 @@ const AcademyPage = () => {
               hover:shadow-lg transition duration-200 shadow-input bg-gradient-to-br  border border-transparent hover:scale-[1.06]
               "
                 >
-                  <div className=" flex flex-col justify-between p-6 gap-1">
+                  <div className=" flex flex-col justify-between p-4 md:p-6 gap-1">
                     <div className="flex justify-between">
                       <div className="flex items-center">
-                        <p className="text-4xl font-bold">{course.cost}</p>
+                        <p className="text-5xl font-extrabold">{course.cost}</p>
                         <img
                           src={coinImage.src}
                           alt="Coin"
-                          style={{ width: "28px", height: "35px" }}
+                          style={{ width: '46px', height: '52px' }}
                         />
                       </div>
                       <div className="flex justify-end gap-5 items-center">
@@ -511,7 +382,7 @@ const AcademyPage = () => {
                           <p className="text-sm">{course.time}</p>
                         </div>
 
-                        <p className="">{course.level}</p>
+                        <p className="flex gap-1 items-center"><SignalMedium size={28} className="mb-2 -mr-2"/>{course.level}</p>
                       </div>
                     </div>
 
