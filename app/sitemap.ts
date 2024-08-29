@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogs: any = await payload.find({
     collection: "blogs",
   });
-  
+
   const getBlogsDetailsUrl = blogs?.docs?.map((blogs: any) => {
     return {
       // url: `http://localhost:3000/blog/slug?id=${blogs.id}`,
@@ -23,17 +23,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const rapps: any = await payload.find({
     collection: "rapps",
+    where: {
+      private: {
+        equals: false,
+      },
+    },
   });
- const getRappsDetailsUrl = rapps?.docs?.map((rapps:any)=>{
-    return{
-    //   url: `http://localhost:3000/rent/${rapps.id}`,
+  const getRappsDetailsUrl = rapps?.docs?.map((rapps: any) => {
+    return {
+      //   url: `http://localhost:3000/rent/${rapps.id}`,
 
       url: `${url}/rent/${rapps.id}`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.5,
-    }
- })
+    };
+  });
   return [
     {
       url: url,

@@ -91,6 +91,9 @@ const rapps = async (req: Request, res: Response) => {
       status: {
         equals: "approved",
       },
+      private: {
+        equals: false,
+      },
       ...parsedQueryOpts,
     },
     sort,
@@ -99,7 +102,7 @@ const rapps = async (req: Request, res: Response) => {
     page,
   });
 
-  const Rapps = items.map((rapp:any) => {
+  const Rapps = items.map((rapp: any) => {
     return {
       likes: rapp.likes,
       images: rapp.images,
@@ -108,7 +111,7 @@ const rapps = async (req: Request, res: Response) => {
       id: rapp.id,
       description: rapp.description,
       price: rapp.price,
-      totalCost:rapp.totalCost,
+      totalCost: rapp.totalCost,
       user: rapp.creator.user_name,
       userId: rapp.creator.id,
     };
