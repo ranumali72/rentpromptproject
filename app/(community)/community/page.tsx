@@ -61,7 +61,6 @@ const page = async () => {
         not_equals: null,
       },
     },
-    // fields: ["id", "user_name", "email", "generalInformation.profession", "role"],
   });
 
   if (!users || users.length === 0) return notFound();
@@ -92,7 +91,7 @@ const page = async () => {
       <CommunityFeatures />
 
       {/* ----------------------  CommunityMembers --------------------*/}
-      <CommunityMembers sortedUsers={sortedUsers} />
+      {/* <CommunityMembers sortedUsers={sortedUsers} /> */}
 
       {/* ---------------------- Connect with people --------------------*/}
       <ConnectWithPeople />
