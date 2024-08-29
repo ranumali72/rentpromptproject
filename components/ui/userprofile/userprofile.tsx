@@ -71,11 +71,9 @@ const UserProfile = ({ user }: UserProfileProps) => {
   useEffect(() => {
     const fetchRappCount = async () => {
       try {
-        const response = await axios.get(`/api/rapps`);
-        const matchingRapps = response.data.docs.filter(
-          (rapp) => rapp.creator.id === userId
-        );
-        setRappCount(matchingRapps.length);
+        const { data } = await axios.get(`/api/users/getRappCount/${userId}`);
+        const count = data.count.totalDocs;
+        setRappCount(count);
       } catch (err) {
         console.error("Error fetching rapps:", err);
         setLoading(false);
@@ -85,7 +83,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
     };
     fetchRappCount();
   }, [userId]);
-  
+
   // useEffect(() => {
   //   fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps`)
   //     .then((res) => res.json())
@@ -336,7 +334,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
       label: "Assests",
     },
     {
-      value:  rappCount,
+      value: rappCount,
       label: "Rapps",
     },
   ];
@@ -476,13 +474,13 @@ const UserProfile = ({ user }: UserProfileProps) => {
             >
               <span className="sr-only"> Twitter </span>
               <svg
-                  className="w-5 h-5"
-                  viewBox="0 0 396 396"
-                  fill="currentColor"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path d="M301.026 37.125H355.608L236.362 173.415L376.645 358.875H266.805L180.774 246.394L82.335 358.875H27.72L155.265 213.097L20.691 37.125H133.32L211.084 139.936L301.026 37.125ZM281.869 326.205H312.114L116.886 68.079H84.4305L281.869 326.205Z" />
-                </svg>
+                className="w-5 h-5"
+                viewBox="0 0 396 396"
+                fill="currentColor"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M301.026 37.125H355.608L236.362 173.415L376.645 358.875H266.805L180.774 246.394L82.335 358.875H27.72L155.265 213.097L20.691 37.125H133.32L211.084 139.936L301.026 37.125ZM281.869 326.205H312.114L116.886 68.079H84.4305L281.869 326.205Z" />
+              </svg>
             </Link>
             <Link
               className="hover:text-indigo-500"

@@ -7,6 +7,7 @@ import { publicProfile } from "./endpoints/publicProfile";
 import { followDetails } from "../../endpoints/follow-details";
 import { likesDetails } from "../../endpoints/likes-details";
 import Dashboard from "@/payload/components/views/Dashboard";
+import { rappCount } from "./endpoints/rappCount";
 
 const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   if (user && user.role === "admin") return true;
@@ -17,7 +18,6 @@ const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
 };
 
 const setDefaultUsername: FieldHook = ({ value, data, originalDoc }) => {
- 
   if (!value || value.trim() === "") {
     const email = data?.email || originalDoc?.email;
     if (email) {
@@ -25,7 +25,7 @@ const setDefaultUsername: FieldHook = ({ value, data, originalDoc }) => {
       return username;
     }
   }
-  return value; 
+  return value;
 };
 
 // TODO: finish this function
@@ -73,6 +73,11 @@ export const Users: CollectionConfig = {
       path: "/:userID/details",
       method: "get",
       handler: publicProfile,
+    },
+    {
+      path: "/getRappCount/:userID",
+      method: "get",
+      handler: rappCount,
     },
   ],
   fields: [
@@ -148,8 +153,8 @@ export const Users: CollectionConfig = {
       hasMany: true,
     },
     {
-      name: 'bounties',
-      label: 'Bounties',
+      name: "bounties",
+      label: "Bounties",
       admin: {
         condition: () => false,
       },
@@ -172,7 +177,7 @@ export const Users: CollectionConfig = {
       hasMany: true,
       admin: {
         hidden: true,
-      }
+      },
     },
     {
       // TODO: we have to add default images in this
@@ -207,8 +212,8 @@ export const Users: CollectionConfig = {
           label: "Skills",
         },
         {
-          name: 'gender',
-          type: 'select',
+          name: "gender",
+          type: "select",
           label: "Gender",
           hasMany: true,
           options: [

@@ -44,6 +44,9 @@ const page = async ({ params }: PageProps) => {
       status: {
         equals: "approved",
       },
+      private: {
+        equals: false,
+      },
     },
   });
   const userImage = user?.profileImage?.url;
@@ -112,7 +115,7 @@ const page = async ({ params }: PageProps) => {
                 </div>
               </div>
               <div className="text-white sm:text-lg text-base font-thin">
-              <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {skills.map((skill, i) => {
                     return (
                       <div
