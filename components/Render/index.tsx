@@ -1,7 +1,6 @@
 import React from 'react'
 import SerializeRapp from './serializeRapp'
 import serializeModel from './serializeModel'
-import RichText from '../RichText'
 import SerializeBlog from './serializeBlog'
 
 export const RenderRapp: React.FC<{ content: any; id: string }> = ({ content, id }) => {

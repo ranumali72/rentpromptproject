@@ -8,18 +8,21 @@ import Link from "next/link";
 const GetStarted = () => {
   const [user, setUser] = useState<User | null>(null);
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
-      .then((res) => res.json())
-      .then(async (data) => {
-        if (!data) {
-          //   setLoading(false);
-        } else {
+    const fetchUserData = async () => {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
+        const data = await res.json();
+        if (data) {
           setUser(data?.user);
-          // console.log("USER DATA;", data.user);
-          //   setLoading(false);
         }
-      });
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+      } 
+    };
+  
+    fetchUserData();
   }, []);
+  
   return (
     <>
       <Button

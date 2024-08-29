@@ -1,23 +1,10 @@
 "use client";
-import { Button } from "@/components/ui/button";
-
 import Link from "next/link";
 import { Icons } from "../Icons";
 import Image from "next/image";
-import { motion, useMotionValue } from "framer-motion";
-
-
-import { ImagesSlider } from "../ui/serviceslider";
-import { CardPattern, generateRandomString } from "../ui/evervault-card";
-import BlurryBlob from "@/components/animata/background/blurry-blob";
-// import { ImagesSlider } from "../ui/images-slider";
 
 const ServiceBanner = () => {
-  // const images = [
-  //   "/img/bg-services2.jpg",
-  //   "/img/bg-services3.jpg",
-  //   "/img/bg-services4.jpg",
-  // ]
+  
   return (
     <>
       <div className="flex md:mt-20 bg-white justify-center md:justify-between md:rounded-xl rounded-b-xl h-60 md:h-96">

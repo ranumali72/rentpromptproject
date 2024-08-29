@@ -1,7 +1,5 @@
 // components/Counter.js
 "use client";
-
-// components/Counter.js
 import { useState, useEffect } from "react";
 
 interface CounterNumProps {

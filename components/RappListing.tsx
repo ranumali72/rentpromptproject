@@ -1,5 +1,4 @@
 "use client";
-import { Rapp, User } from "@/server/payload-types";
 import { useEffect, useState } from "react";
 import { Skeleton } from "./ui/skeleton";
 import Link from "next/link";
@@ -18,9 +17,6 @@ import { GlowingStarsBackgroundCard } from "./ui/glowing-stars";
 import { toast } from "sonner";
 import Container from "./ui/container";
 import { useRouter } from "next/navigation";
-import { Button } from "./ui/button";
-import axios from "axios";
-import { query } from "express";
 
 interface RappListingProps {
   rapp: any | null;
@@ -78,7 +74,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
       toast.error("You are not logged in.");
       return;
     }
-
+  
     setLoading(true);
     const result = await fetch(
       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${rappId}`,
@@ -89,20 +85,25 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
           "Access-Control-Allow-Origin": "*",
         },
         credentials: "include",
+ 
+      if (!result.ok) {
+        console.error("Error:", result.status, result.statusText);
+        setLoading(false);
+        return;
+
       }
-    );
-    if (!result.ok) {
-      console.error("Error:", result.status, result.statusText);
+  
+      const body = await result.json();
+      setLikes(body.likeCount);
+      setIsLike(body.isLikeUpdated);
       setLoading(false);
-      return;
+    } catch (error) {
+      console.error("Error fetching like data:", error);
+    } finally {
+      setLoading(false);
     }
-
-    const body = await result.json();
-    setLikes(body.likeCount);
-    setIsLike(body.isLikeUpdated);
-    setLoading(false);
   };
-
+  
   const handleLinkClick = () => {
     setbuttonLoading(true);
     router.push(`/rent/${rapp.id}`);

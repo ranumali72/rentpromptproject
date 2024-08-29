@@ -1,12 +1,3 @@
-import RentProduct from "@/components/RentProducts";
-import DropdownCategory from "@/components/ui/dropdownCategory";
-import FilterSearch from "@/components/ui/filterSearch";
-import { rentCardData } from "@/constants";
-import RentListing from "@/components/ui/rentListing";
-import { getPayloadClient } from "@/server/get-payload";
-import { Rapp } from "@/server/payload-types";
-import { TQueryValidator } from "@/lib/validators/query-validator";
-import RentReel from "@/components/RentReel";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { Metadata } from "next";
@@ -14,12 +5,6 @@ import RentPageClient from "./components/RentPageClient";
 import { Vortex } from "@/components/ui/vortex";
 import Link from "next/link";
 import fetchUser from "@/app/(explore)/explore/fetchUser";
-const categories = [
-  { id: 0, name: "Image Generation", url: "#" },
-  { id: 1, name: "Video Generation", url: "#" },
-  { id: 2, name: "Music Generation", url: "#" },
-  { id: 3, name: "3D Generation", url: "#" },
-];
 
 
 export const metadata: Metadata = {

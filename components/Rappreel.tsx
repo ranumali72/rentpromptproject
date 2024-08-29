@@ -3,12 +3,9 @@
 import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Rapp , User} from "@/server/payload-types";
 import Link from "next/link";
-// import ProductListing from "./ProductListing";
 import { useEffect, useState } from "react";
 import axios from "axios";
-import RentReel from "@/components/RentReel";
 import RappListing from "./RappListing";
-import RentListing from "./ui/rentListing";
 
 interface RappReelProps {
   title: string
@@ -29,27 +26,25 @@ const RappReel = (props: RappReelProps) => {
 
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
-    // fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
-    //   .then((res) => res.json())
-    //   .then((data) => {
-    //     if (!data) {
-    //       throw new Error("Invalid User Data");
-    //     } else {
-    //       // console.log(data)
-    //       setUser(data?.user);
-    //     }
-    //   });
-    setIsLoading(true);
     const fetchProducts = async () => {
-      const result = await axios.post(
-        `/api2/rapps`,
-        { query, limit: query.limit }
-      );
-      setData(result.data);
-      setIsLoading(false);
+      try {
+        setIsLoading(true);
+  
+        const result = await axios.post(
+          `/api2/rapps`,
+          { query, limit: query.limit }
+        );
+  
+        setData(result.data);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      } finally {
+        setIsLoading(false);
+      }
     };
     fetchProducts();
   }, []);
+  
   const rapps = data ? data?.items : [];
 
   let map: (Rapp | null)[] = [];

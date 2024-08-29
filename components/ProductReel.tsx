@@ -28,27 +28,26 @@ const ProductReel = (props: ProductReelProps) => {
 
   //----------------- Fetching Logged in User -----------------
   useEffect(() => {
-    // fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
-    //   .then((res) => res.json())
-    //   .then((data) => {
-    //     if (!data) {
-    //       throw new Error("Invalid User Data");
-    //     } else {
-    //       // console.log(data)
-    //       setUser(data?.user);
-    //     }
-    //   });
     setIsLoading(true);
+  
     const fetchProducts = async () => {
-      const result = await axios.post(
-        `/api2/products`,
-        { query, limit: query.limit }
-      );
-      setData(result.data);
-      setIsLoading(false);
+      try {
+        const result = await axios.post(
+          `/api2/products`,
+          { query, limit: query.limit }
+        );
+        setData(result.data);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      } finally {
+        setIsLoading(false);
+      }
     };
+  
     fetchProducts();
-  }, []);
+  }, []); // Ensure to add `query` as a dependency if it's used inside useEffect
+  
+
   const products = data ? data?.items : [];
 
   let map: (Product | null)[] = [];

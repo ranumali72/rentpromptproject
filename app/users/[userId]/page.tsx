@@ -1,22 +1,12 @@
 import Image from "next/image";
 import dummyImage from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/corousel";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
-import { MessageSquarePlus, Rocket } from "lucide-react";
+import { MessageSquarePlus, Rocket, Dot } from "lucide-react";
 import FollowButton from "@/components/FollowButton";
 import LikeAndThumbButton from "@/components/LikeAndThumbButton";
-import Link from "next/link";
 import Loader from "@/components/Loader";
 import RentListing from "@/components/ui/rentListing";
-import { Rapp } from "@/server/payload-types";
 
 interface PageProps {
   params: {
@@ -61,6 +51,9 @@ const page = async ({ params }: PageProps) => {
   const following = (user?.following as string[])?.length ?? 0;
   const likes = (user?.likes as string[])?.length ?? 0;
   const interests = user?.generalInformation?.interests?.split(",") ?? [];
+  const skills = user?.generalInformation?.skills?.split(",") ?? [];
+  const profession = user?.generalInformation?.profession ?? "";
+  const experience = user?.generalInformation?.workExperience ?? "";
 
   return (
     <>
@@ -81,10 +74,63 @@ const page = async ({ params }: PageProps) => {
       </div>
 
       <div className="sm:flex sm:gap-5 mt-12 md:mt-16 px-4 sm:px-6 lg:px-12 mb-96">
-        <div className="flex flex-col gap-14 w-auto">
+        <div className="flex flex-col gap-8 w-auto">
+          {profession !== "" && (
+            <div className="flex flex-col gap-4">
+              <div className="flex gap-2 items-center">
+                {/* <Dot className="w-5 h-5 sm:w-6 sm:h-6" /> */}
+                <div className="text-white text-2xl sm:text-3xl font-medium">
+                  Profession
+                </div>
+              </div>
+              <div className="text-muted-foreground sm:text-lg text-base font-thin">
+                {profession}
+              </div>
+            </div>
+          )}
+
+          {experience !== "" && (
+            <div className="flex flex-col gap-4">
+              <div className="flex gap-2 items-center">
+                {/* <Dot className="w-5 h-5 sm:w-6 sm:h-6" /> */}
+                <div className="text-white text-2xl sm:text-3xl font-medium">
+                  Work Experience
+                </div>
+              </div>
+              <div className="text-muted-foreground sm:text-lg text-base font-thin">
+                {experience}
+              </div>
+            </div>
+          )}
+
+          {skills !== "" && (
+            <div className="flex flex-col gap-4">
+              <div className="flex gap-2 items-center">
+                {/* <Dot className="w-5 h-5 sm:w-6 sm:h-6" /> */}
+                <div className="text-white text-2xl sm:text-3xl font-medium">
+                  Skills
+                </div>
+              </div>
+              <div className="text-white sm:text-lg text-base font-thin">
+              <div className="grid grid-cols-2 gap-2">
+                  {skills.map((skill, i) => {
+                    return (
+                      <div
+                        key={i}
+                        className="bg-muted-foreground text-center p-1 rounded text-muted"
+                      >
+                        {skill}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="flex flex-col gap-6">
             <div className="flex gap-2 items-center">
-              <MessageSquarePlus className="w-5 h-5 sm:w-6 sm:h-6" />
+              {/* <MessageSquarePlus className="w-5 h-5 sm:w-6 sm:h-6" /> */}
               <div className="text-white text-2xl sm:text-3xl font-medium">
                 Interests
               </div>
@@ -93,12 +139,12 @@ const page = async ({ params }: PageProps) => {
               {interests.length === 0 ? (
                 "None yet."
               ) : (
-                <div className="flex flex-col gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {interests.map((interest, i) => {
                     return (
                       <div
                         key={i}
-                        className="bg-muted-foreground text-center py-1 rounded text-muted"
+                        className="bg-muted-foreground text-center p-1 rounded text-muted"
                       >
                         {interest}
                       </div>
@@ -117,7 +163,7 @@ const page = async ({ params }: PageProps) => {
             <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
             <div className="sm:text-3xl text-2xl font-medium">Spaces</div>
           </div>
-          {rapps.length!==0 ? (
+          {rapps.length !== 0 ? (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {rapps.map((rentproduct, i) => (
                 <RentListing

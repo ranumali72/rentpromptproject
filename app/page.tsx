@@ -1,35 +1,20 @@
 import Container from "@/components/ui/container";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import ProductList from "@/components/ProductList";
-import { ThemeProvider } from "@/components/ThemeProvider";
-import Header from "@/components/Header";
 import ProductReel from "@/components/ProductReel";
 import Link from "next/link";
-import {
-  GlowingStarsBackground,
-  Illustration,
-} from "@/components/ui/glowing-stars";
+import { Illustration } from "@/components/ui/glowing-stars";
 import { ParallaxScroll } from "@/components/ui/parallax-scroll";
-import CarouselCard from "@/components/ui/carouselcard";
-import { LayoutGrid } from "@/components/ui/layoutgrid";
 import { LayoutGridDemo } from "@/components/ui/layoutgridelem";
 import { homeImages } from "@/constants";
-
-
 import WhoWeAre from "../components/ui/whoweare";
-import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import { CustomTools } from "@/components/ui/custTool";
 import JoinOurCommunity from "@/components/ui/ourcommunity";
 import { Metadata } from "next";
 import GetStarted from "@/components/GetStarted";
-
 import Loader from "@/components/Loader";
-import { ContainerScroll } from "@/components/ui/container-scroll-animation";
 import { cookies } from "next/headers"
 import { getServerSideUser } from "../lib/payload-utils";
 import RappReel from "@/components/Rappreel";
-import RentReel from "@/components/RentReel";
 
 export const metadata: Metadata = {
   // title: "Services",
@@ -143,13 +128,6 @@ const Home  = async() => {
             user={user}
           /> */}
 
-
-          <RappReel
-            query={{ limit: 4 }}
-            href="/explore"
-            title=" Rapps"
-            user={user}
-          />   
 {/*         
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 border-t-2 border-indigo-600 py-6 items-center justify-between">
                 <RentReel
@@ -158,25 +136,41 @@ const Home  = async() => {
                   className="h-60 md:h-52 lg:h-56 max-w-full"
                 />
           </div> */}
-          
+
+
+          <RappReel
+            query={{ limit: 4 }}
+            href="/explore"
+            title="Brand new Rapps"
+            user={user}
+          />  
+
           <ProductReel
             query={{  limit: 4 }}
             href="/explore"
             title="Brand new Products"
             user={user}
           />
+
+          <RappReel
+            query={{sort: "likes" , limit: 4 }}
+            href="/explore"
+            title="Trending Rapps"
+            user={user}
+          />  
+
           <ProductReel
             query={{ sort: "desc" , limit: 4 }}
             href="/explore"
             title="Trending Products"
             user={user}
           />
-          <ProductReel
+          {/* <ProductReel
             query={{ sort: "price" , limit: 4 }}
             href="/explore"
             title="Popular Products"
             user={user}
-          /> 
+          />  */}
         
         </div>
         <div>
