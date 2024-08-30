@@ -1,50 +1,36 @@
-
-import UserAccountNav from './UserAccountNav'
+import UserAccountNav from './UserAccountNav';
 import { getServerSideUser } from "@/lib/payload-utils";
-import { cookies } from "next/headers"
+import { cookies } from "next/headers";
 import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
-import NavLoginButton from "./NavLoginButton"; 
+import NavLoginButtonWrapper from "./NavLoginButtonWrapper"; // Import the new client-side wrapper
 
-const NavIteams =async () => {
-    const nextCookies = cookies()
-    const { user } = await getServerSideUser(nextCookies)  
-    
-    return (
-        <div className="flex md:ml-2 space-x-2 items-center md:mr-0">
-            {user ? null : (
-              <NavLoginButton />
- )}
+const NavIteams = async () => {
+  const nextCookies = cookies();
+  const { user } = await getServerSideUser(nextCookies);
 
-            
-              <Link
-                href='/sell'
-                target="_blank"
-                className={buttonVariants({
-                  variant: 'default',
-                })}>
-                <p className="text-base">Sell</p>
-              </Link>
-            
+  return (
+    <div className="flex md:ml-2 space-x-2 items-center md:mr-0">
+      {!user && (
+        <NavLoginButtonWrapper />
+      )}
 
-            {/* {user ? <Cart/>: null}  */}
+      <Link
+        href='/sell'
+        target="_blank"
+        className={buttonVariants({
+          variant: 'default',
+        })}>
+        <p className="text-base">Sell</p>
+      </Link>
 
-            <div className="pl-2">
-              {user ? (<UserAccountNav user={user} />): (
-              null )}  
-            </div>
-              
-             
-            {/* <Link href="/profile">
-              <Avatar>
-                <AvatarImage src="https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain" />
-                <AvatarFallback>CN</AvatarFallback>
-              </Avatar>
-            </Link> */}
-             
-            
-          </div>
-    )
-  }
-  
-  export default NavIteams
+      <div className="pl-2">
+        {user ? (<UserAccountNav user={user} />) : (
+          null
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default NavIteams;
