@@ -4,6 +4,7 @@ import { getPayloadClient } from '@/server/get-payload'
 import Link from 'next/link'
 import DownloadButton from '../thank-you/DownloadButton'
 import Loader from '@/components/Loader'
+import PurchaseCourse from '@/components/PurchaseCourse'
 
 interface PageProps {
   searchParams: {
@@ -27,6 +28,9 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
       purchaseType: {
         equals: 'assets',
       },
+      // purchaseType: {
+      //   equals: 'course',
+      // },
     },
   })
 
@@ -43,7 +47,7 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
       <div className='container mx-auto px-6'>
         <div className='text-center'>
           <h1 className='mt-3 md:mt-10 text-4xl font-bold tracking-tight sm:text-5xl'>
-          Your Purchases Assets
+           Product Purchases 
           </h1>
         </div>
 
@@ -99,18 +103,25 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
             <span className="font-bold">Purchase ID:</span> {purchase.id}
           </p>
           <p className="text-gray-200">
-            <span className="font-bold">Product Name:</span> {purchase.product.name}
+           <span className="font-bold">Product Name:</span> {purchase.product.name}
           </p>
 
           <DownloadButton
             productFiles={purchase.product.product_files}
             product={purchase.product}
             userId={user.id}
+            type="product"
           />
         </div>
       </div>
     ))}
   </div>
+
+  {/* course purchase component*/}
+  <PurchaseCourse />
+
+
+
   <div className="mt-12 text-right">
     <Link href="/" className="text-sm font-medium text-blue-500 hover:text-blue-600 transition">
       Continue Shopping →

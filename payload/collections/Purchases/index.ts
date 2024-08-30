@@ -1,7 +1,6 @@
-
-
 import { purchaseBounty } from '../../endpoints/purchaseBounty';
 import { purchaseProduct } from '../../endpoints/purchaseProduct';
+import { purchaseCourse } from  '../../endpoints/purchaseCourse';
 import type { CollectionConfig } from 'payload/types';
 import readAccess from './access/readAccess';
 import { adminsOrLoggedIn } from '../../../payload/access/adminsOrLoggedIn';
@@ -12,7 +11,7 @@ export const Purchases: CollectionConfig = {
   admin: {
     useAsTitle: 'purchaseType',
     group: "User",
-    defaultColumns: ["purchaseType", "product", "bounty"]
+    defaultColumns: ["purchaseType", "product", "bounty" , "course"]
   },
   access: {
     read: readAccess,
@@ -30,6 +29,11 @@ export const Purchases: CollectionConfig = {
       path: '/purchaseBounty',
       method: 'post',
       handler: purchaseBounty,
+    },
+    {
+      path: '/purchasecourse',
+      method: 'post',
+      handler: purchaseCourse,
     }
   ],
   fields: [

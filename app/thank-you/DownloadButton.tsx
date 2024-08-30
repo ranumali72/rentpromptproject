@@ -3,15 +3,14 @@ import React, { useState } from 'react';
 import { toast } from 'sonner';
 import { Download } from 'lucide-react';
 
-const DownloadButton = ({ productFiles, product, userId}:any) => {
+const DownloadButton = ({ productFiles, product, userId , type}:any) => {
   const [loading, setLoading] = useState<boolean>(false);
 
   const downloadFile = async (url: string, filename: string) => {
     if (loading) return; // Prevent multiple downloads at once
     toast.loading("Downloading...")
     setLoading(true);
-    const type = 'product';
-  
+
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${product.id}/${filename}/${userId}`);
   
