@@ -70,7 +70,7 @@ const signIn = async (req: Request, res: Response) => {
     });
 
     return res
-      .status(20)
+      .status(200)
       .send({ success: true, message: "Logged in successfully" });
   } catch (err) {
     return res.status(401).send({ success: false, message: err.message });
