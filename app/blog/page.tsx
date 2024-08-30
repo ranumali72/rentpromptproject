@@ -149,7 +149,7 @@ const App = () => {
           <BlogSidebar onFilterChange={handleFilter} />
         </div>
           <div className="w-full">
-            <div className="w-full md:w-[50%]">
+            <div className="w-full md:w-[50%] hidden md:block">
               <SearchBar mainheader={false} onSearch={handleSearch} />
             </div>
             
