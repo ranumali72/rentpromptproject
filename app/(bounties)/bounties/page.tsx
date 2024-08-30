@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { BackgroundBeams } from "@/components/ui/background-beams";
-import { Plus, ChevronDown, ChevronUp } from "lucide-react";
+import { Plus, ChevronDown } from "lucide-react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { SpaceModal } from "@/components/SpaceModal";
 import {
@@ -20,43 +20,6 @@ import Image from "next/image";
 import { Icons } from "@/components/Icons";
 import Container from "@/components/ui/container";
 
-interface Bounty {
-  id: string;
-  estimatedPrice: string;
-  rupees_price: string;
-  due_date: string;
-  status: string;
-  title: string;
-  content: string;
-  creator: string;
-  createdAt: string;
-  No_of_applicants: string;
-  image: string;
-  completionDate: string;
-  bountyType: string;
-  tags: string[];
-}
-
-interface FormData {
-  title: string;
-  content: string;
-  completionDate: string;
-  estimatedPrice: string;
-  bountyType: string;
-  user: string;
-  images: FileList;
-  product_files: FileList;
-  tags: string[];
-  termsAccepted: Boolean;
-}
-
-type User = {
-  id: string;
-  user: User | null;
-  bounties: string[];
-  coinBalance: number;
-};
-
 const Page = () => {
   const [data, setData] = useState<Bounty[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -73,13 +36,12 @@ const Page = () => {
   const [filteredBounties, setFilteredBounties] = useState<Bounty[]>([]);
   const [bountiesToShow, setBountiesToShow] = useState(6);
   const [currentBounty, setCurrentBounty] = useState<Bounty | null>(null);
-
-  const [isSelectOpen, setIsSelectOpen] = useState("");
-
   const [termsAccepted, setTermsAccepted] = useState(false);
+
   const handleTermsClick = () => {
     setTermsAccepted((prevState) => !prevState);
   };
+
   const handleShowMore = () => {
     setBountiesToShow((prev) => prev + 6);
   };
@@ -93,37 +55,7 @@ const Page = () => {
     watch,
   } = useForm<FormData>();
   const today = new Date().toISOString().split("T")[0];
-
-  //old code
-  //   useEffect(() => {
-  //     fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`)
-  //         .then((res) => res.json())
-  //         .then((getdata) => {
-  //             if (!getdata || !getdata.docs) {
-  //                 console.error("No data or docs found");
-  //                 setLoading(false);
-  //             } else {
-  //                 // console.log("bounties", getdata)
-  //                 const approvedCards = getdata.docs.filter((card: any) => {
-  //                     if (!card.status)
-  //                     {
-  //                         console.warn("Card without status found", card);
-  //                         return false;
-  //                     }
-  //                     return card.status === "approved";
-  //                 });
-  //                 // console.log("approved cards:", approvedCards);
-  //                 setData(approvedCards);
-  //                 setLoading(false);
-  //             }
-  //         })
-  //         .catch((error) => {
-  //             console.error("Error fetching data:", error);
-  //             setLoading(false);
-  //         });
-  // }, []);
-
-
+  
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -131,13 +63,13 @@ const Page = () => {
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`
         );
         const getdata = await res.json();
-  
+
         if (!getdata || !getdata.docs) {
           console.error("No data or docs found");
           setLoading(false);
           return;
         }
-  
+
         const approvedCards = getdata.docs.filter((card) => {
           if (!card.status) {
             console.warn("Card without status found", card);
@@ -145,10 +77,10 @@ const Page = () => {
           }
           return card.status === "approved";
         });
-  
+
         // Sort the approved cards
         const sortedApprovedCards = sortBounties(approvedCards);
-  
+
         setData(sortedApprovedCards);
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -156,10 +88,9 @@ const Page = () => {
         setLoading(false);
       }
     };
-  
+
     fetchData();
   }, []);
-  
 
   // Function to determine if a bounty is expired or open
   const isExpired = (completionDate) => {
@@ -193,14 +124,16 @@ const Page = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
+        );
         const data = await res.json();
-  
+
         if (!data) {
           setLoading(false);
           return;
         }
-  
+
         setUser(data?.user);
         setUserId(data?.user?.id);
         setMyBounties(data?.user?.bounties || []);
@@ -210,10 +143,9 @@ const Page = () => {
         setLoading(false);
       }
     };
-  
+
     fetchData();
   }, []);
-  
 
   const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
     formData.user = userId;
@@ -235,21 +167,9 @@ const Page = () => {
       formDataToSend.append("bountyType", formData.bountyType);
       formDataToSend.append("user", formData.user);
 
-
-      // if (formData.images && formData.images.length > 0) {
-      //   // Append each image to formDataToSend
-      //   for (let i = 0; i < formData.images.length; i++) {
-      //     formDataToSend.append('images', formData.images[i]);
-      //   }
-      // } else {
-      //   console.log('No images found in formData');
-      // }
-
-
       formData.tags.forEach((tag) => {
         formDataToSend.append("tags", tag);
       });
-
 
       // Check if the form contains 'product_files'
       if (formData.product_files && formData.product_files.length > 0) {
@@ -269,13 +189,13 @@ const Page = () => {
               body: fileFormData,
             }
           );
-        
+
           const mediaData = await mediaRes.json();
-        
+
           if (mediaRes.ok) {
             const uploadedFilesIds = mediaData.doc.id;
             formDataToSend.append("product_files", uploadedFilesIds);
-        
+
             try {
               const bountyRes = await fetch(
                 `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
@@ -285,12 +205,14 @@ const Page = () => {
                   body: formDataToSend,
                 }
               );
-        
+
               const bountyData = await bountyRes.json();
-        
+
               if (bountyRes.ok) {
                 setIsModalOpen(false);
-                toast.success("Bounty Created successfully and set for approval.");
+                toast.success(
+                  "Bounty Created successfully and set for approval."
+                );
                 reset();
                 setRupees("");
                 window.location.reload();
@@ -310,11 +232,9 @@ const Page = () => {
           console.error("Media upload error:", mediaError);
           toast.error("Media upload failed. Please try again.");
         }
-        
       } else {
         // Creating the new bounty without 'product_files'
         try {
-          // Creating the new bounty without 'product_files'
           const res = await fetch(
             `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
             {
@@ -323,9 +243,9 @@ const Page = () => {
               body: formDataToSend,
             }
           );
-        
+
           const data = await res.json();
-        
+
           if (res.ok) {
             setIsModalOpen(false);
             toast.success("Bounty Created successfully and set for approval.");
@@ -340,19 +260,17 @@ const Page = () => {
           console.error("Error creating bounty:", error);
           toast.error("Failed to create bounty. Please try again.");
         }
-        
       }
     } catch (err) {
       console.log(err);
       toast.error("Bounty Creation Failed, Please try again");
     }
   };
- 
+
   const handleValueChange = (value: string) => {
     setBountyStatus(value);
     if (value === "myBounty") {
       setFilteredBounties(myBounties);
-      // console.log("my bounties:", myBounties)
     } else {
       setFilteredBounties(data);
     }
@@ -497,7 +415,6 @@ const Page = () => {
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 placeholder="Name your bounty"
                 type="text"
-                // required
                 {...register("title", {
                   required: "Title is required",
                   minLength: {
@@ -507,7 +424,9 @@ const Page = () => {
                 })}
               />
               {errors.title && (
-                <p className="text-yellow-300 text-sm">{errors.title.message}</p>
+                <p className="text-yellow-300 text-sm">
+                  {errors.title.message}
+                </p>
               )}
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
@@ -518,7 +437,6 @@ const Page = () => {
               <textarea
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 placeholder="Your bounty description"
-                // required
                 rows={5}
                 {...register("content", {
                   required: "Description is required",
@@ -529,7 +447,9 @@ const Page = () => {
                 })}
               />
               {errors.content && (
-                <p className="text-yellow-300 text-sm">{errors.content.message}</p>
+                <p className="text-yellow-300 text-sm">
+                  {errors.content.message}
+                </p>
               )}
             </div>
             <div className="py-2 col-span-12 lg:col-span-10">
@@ -541,7 +461,6 @@ const Page = () => {
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 placeholder="Bounty completion date"
                 type="date"
-                // required
                 min={today}
                 {...register("completionDate", {
                   required: "Completion date is required",
@@ -595,9 +514,7 @@ const Page = () => {
                 })}
                 onValueChange={(value) => {
                   setValue("bountyType", value);
-                  // console.log("Selected model Type:", value);
                 }}
-                // required
               >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select Bounty Type" />
@@ -632,20 +549,11 @@ const Page = () => {
                 })}
               />
               {errors.product_files && (
-                <p className="text-yellow-300">{errors.product_files.message}</p>
+                <p className="text-yellow-300">
+                  {errors.product_files.message}
+                </p>
               )}
             </div>
-
-            {/* <div className="py-2 col-span-12 lg:col-span-10">
-              <label>Related Images :</label>
-              <input
-                className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
-                placeholder="Name your bounty"
-                type="file"
-                multiple
-                {...register("images")}
-              />
-            </div> */}
 
             <div className="py-2 col-span-12 lg:col-span-10">
               <label>
@@ -655,9 +563,8 @@ const Page = () => {
                 className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                 {...register("tags", {
                   required: "At least one tag is required",
-                })} // Register the field
-                multiple // Enable multiple selection
-                // required
+                })}
+                multiple
               >
                 {/* Map through tagOptions to generate option elements */}
                 {tagOptions.map((option, index) => (
@@ -670,7 +577,7 @@ const Page = () => {
                 <p className="text-yellow-300">{errors.tags.message}</p>
               )}
             </div>
-            
+
             <div className=" py-2">
               <label
                 htmlFor="termsAccepted"
@@ -680,23 +587,24 @@ const Page = () => {
                   type="checkbox"
                   id="termsAccepted"
                   name="termsAccepted"
-                  // checked={formData.termsAccepted}
-                  //onChange={handleChange}
-                  //  required
                   {...register("termsAccepted", {
                     required: "You must accept the terms and conditions",
                   })}
                   className="h-4 w-4"
                 />
-                <label onClick={handleTermsClick}><Link
-              href={"/bountytandc"}
-              className=" hover:text-blue-500"
-              target="_blank"
-            >
-              Accept Terms and Conditions
-            </Link></label>
+                <label onClick={handleTermsClick}>
+                  <Link
+                    href={"/bountytandc"}
+                    className=" hover:text-blue-500"
+                    target="_blank"
+                  >
+                    Accept Terms and Conditions
+                  </Link>
+                </label>
                 {errors.termsAccepted && (
-                  <p className="text-yellow-300">{errors.termsAccepted.message}</p>
+                  <p className="text-yellow-300">
+                    {errors.termsAccepted.message}
+                  </p>
                 )}
               </label>
             </div>
@@ -785,7 +693,6 @@ const Page = () => {
                   index={index}
                   user={user}
                   bountyStatus={bountyStatus}
-                  // onDelete={handleDelete}
                 />
               </div>
             ))
