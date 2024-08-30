@@ -51,48 +51,6 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
           </h1>
         </div>
 
-        {/* <div className='mt-12 text-xl font-medium'>
-          {purchases.map((purchase: any) => (
-            <div key={purchase.id} className='md:w-9/12 mx-auto bg-indigo-700 p-6 rounded-lg shadow-lg mb-6'>
-              <div className='space-y-4'>
-                <p>Purchase ID: <span className='text-gray-300'>{purchase.id}</span></p>
-                <p>Product Name: <span className='text-gray-300'>{purchase.product.name}</span></p>
-                {/* <div className='mt-6'>
-                  <h2 className='text-lg font-bold text-gray-200'>Purchased Assets:</h2>
-                  <ul className='mt-4 flex flex-wrap gap-4'>
-                  {purchase.product.images && purchase.product.images.length > 0 ? (
-                    purchase.product.images.map((image: any, index: number) => {
-                      const imageUrl = image.image.url;
-                      return (
-                        <li key={index} className='flex space-x-6 py-6'>
-                          <div className='relative h-32 w-32'>
-                            <Image
-                              fill
-                              src={imageUrl}
-                              alt={`${purchase.product.name} image ${index + 1}`}
-                              className='rounded-md bg-gray-100 object-cover object-center'
-                            />
-                          </div>
-                        </li>
-                      );
-                    })
-                  ) : (
-                    <li>No images available</li>
-                  )}
-                  </ul>
-                </div> */}
-
-                {/* <DownloadButton  productFiles={purchase.product.product_files} product={purchase.product} userId={user.id}/>
-              </div>
-            </div>
-          ))}
-          <div className='mt-12 text-right'>
-            <Link href='/' className='text-sm font-medium text-blue-400 hover:text-blue-500 transition'>
-              Continue Shopping →
-            </Link>
-          </div>
-        </div> */} 
-
 
 <div className="mt-12 text-xl font-normal">
   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

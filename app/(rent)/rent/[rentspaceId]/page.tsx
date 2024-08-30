@@ -131,7 +131,7 @@ const Page = async ({ params }: PageProps) => {
               className="h-60 lg:h-96 object-cover rounded mr-3 mb-3 w-full"
             />
             <div>
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-start md:items-center mb-3 flex-col-reverse md:flex-row gap-2">
                 <h1 className="text-3xl font-bold">{rapp.name}</h1>
                 <LikeButton
                   productId={rapp.id}
