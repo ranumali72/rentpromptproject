@@ -8,6 +8,7 @@ const DownloadButton = ({ productFiles, product, userId}:any) => {
 
   const downloadFile = async (url: string, filename: string) => {
     if (loading) return; // Prevent multiple downloads at once
+    toast.loading("Downloading...")
     setLoading(true);
     const type = 'product';
   
@@ -24,6 +25,8 @@ const DownloadButton = ({ productFiles, product, userId}:any) => {
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
+      toast.dismiss();
+      toast.success("Download Successfully")
       setLoading(false);
     } catch (error) {
       toast.error('Failed to download file');
