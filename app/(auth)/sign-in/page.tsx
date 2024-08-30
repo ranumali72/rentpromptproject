@@ -160,7 +160,7 @@ const Page = () => {
 
               <div className="relative">
                 <div
-                  aria-hiuserdden="true"
+                  aria-hidden="true"
                   className="absolute inset-0 flex items-center"
                 >
                   <span className="w-full border-t" />
