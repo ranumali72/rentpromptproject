@@ -7,9 +7,9 @@ const create = async (req: Request, res: Response) => {
   const payload = await getPayloadClient();
 
   if (!email || !password) {
-    return res.send({
+    return res.status(400).send({
       success: false,
-      error: "email or password not received",
+      message: "Email or Password not received",
     });
   }
 
@@ -24,7 +24,10 @@ const create = async (req: Request, res: Response) => {
       },
     });
 
-    if (users.length !== 0) return res.json({ code: "CONFLICT" });
+    if (users.length !== 0)
+      return res
+        .status(400)
+        .send({ success: false, message: "User already exists" });
 
     await payload.create({
       collection: "users",
@@ -39,9 +42,9 @@ const create = async (req: Request, res: Response) => {
       },
     });
 
-    return res.json({ success: true, sentToEmail: email });
+    return res.status(200).send({ success: true, message: "User created" });
   } catch (e) {
-    return res.json({ success: false, error: e.message });
+    return res.status(400).send({ success: false, message: e.message });
   }
 };
 
@@ -50,9 +53,9 @@ const signIn = async (req: Request, res: Response) => {
   const payload = await getPayloadClient();
 
   if (!email || !password) {
-    return res.send({
+    return res.status(400).send({
       success: false,
-      error: "email or password not received",
+      message: "Email or Password not received",
     });
   }
 
@@ -66,9 +69,11 @@ const signIn = async (req: Request, res: Response) => {
       res,
     });
 
-    return res.json({ success: true });
+    return res
+      .status(20)
+      .send({ success: true, message: "Logged in successfully" });
   } catch (err) {
-    return res.json({ code: "UNAUTHORIZED", error: err.message });
+    return res.status(401).send({ success: false, message: err.message });
   }
 };
 
@@ -82,9 +87,10 @@ const verifyEmail = async (req: Request, res: Response) => {
     token,
   });
 
-  if (!isVerified) return res.json({ code: "UNAUTHORIZED" });
+  if (!isVerified)
+    return res.status(401).send({ success: false, message: "UNAUTHORIZED" });
 
-  return res.json({ success: true });
+  return res.status(200).send({ success: true, message: "Email Verified" });
 };
 
 router.post("/create", create);

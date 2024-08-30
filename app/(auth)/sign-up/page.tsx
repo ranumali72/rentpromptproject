@@ -35,16 +35,20 @@ const Page = () => {
 
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
     try {
-      const { data } = await axios.post(`/api2/user/create`, {
-        email,
-        password,
-      });
-      if (data?.code === "CONFLICT") {
+      const { data }: { data: CustomEndPointResponse } = await axios.post(
+        `/api2/user/create`,
+        {
+          email,
+          password,
+        }
+      );
+      if (data.success === false) {
         toast.error("This email is already in use.");
         return;
       }
-      toast.success(`Verification email sent to ${data.sentToEmail}.`);
-      router.push("/verify-email?to=" + data.sentToEmail);
+      
+      toast.success(`Verification email sent to ${email}.`);
+      router.push("/verify-email?to=" + email);
       router.push("/sign-in");
     } catch (e) {
       console.log("Error:", e);
@@ -104,7 +108,7 @@ const Page = () => {
                     <Input
                       {...register("email")}
                       className={cn({
-                        "focus-visible:ring-red-500": errors.email,
+                        "focus-visible:ring-red-500": errors?.email,
                       })}
                       placeholder="you@example.com"
                     />
@@ -122,7 +126,7 @@ const Page = () => {
                         {...register("password")}
                         type={showPassword ? "text" : "password"}
                         className={cn({
-                          "focus-visible:ring-red-500": errors.password,
+                          "focus-visible:ring-red-500": errors?.password,
                         })}
                         placeholder="Password"
                       />
