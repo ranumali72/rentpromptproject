@@ -42,7 +42,6 @@ export const Users: CollectionConfig = {
     useAsTitle: "user_name",
     defaultColumns: ["user_name", "email", "coinBalance"],
   },
-  //auth: true,
   auth: {
         verify: {
           generateEmailHTML: ({ token }) => {
