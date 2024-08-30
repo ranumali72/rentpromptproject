@@ -12,6 +12,7 @@ import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Link from "next/link";
 import LikeButton from "@/components/RappLikeButton";
+import axios from "axios";
 
 // import { Metadata } from "next";
 interface PageProps {
@@ -31,13 +32,19 @@ export async function generateMetadata(
   const payload = await getPayloadClient();
   const previousImage = (await parent).openGraph?.images || [];
 
-  const rapps: any = await payload.findByID({
-    collection: "rapps",
-    id: rentspaceId,
-  });
-//  console.log('====================================');
-//  console.log(rapps);
-//  console.log('====================================');
+  // const rapps: any = await payload.findByID({
+  //   collection: "rapps",
+  //   id: rentspaceId,
+  // });
+
+  const { data: rapps } = await axios.get(
+    `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/api3/rapps/${rentspaceId}`
+  );
+
+  if (!rapps) return notFound();
+  //  console.log('====================================');
+  // console.log("api3 rapps", rapps);
+  //  console.log('====================================');
   const img = rapps.images[0]?.image?.url;
   const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/rent/${rapps.id}`;
   const rappsimg = img ? img : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
@@ -65,7 +72,6 @@ export async function generateMetadata(
   };
 }
 
-
 const Page = async ({ params }: PageProps) => {
   const { rentspaceId } = params;
 
@@ -88,7 +94,6 @@ const Page = async ({ params }: PageProps) => {
   const [rapp]: any = rapps;
 
   // console.log("rapps:",rapp )
-
 
   if (!rapp) return notFound();
 
@@ -139,7 +144,7 @@ const Page = async ({ params }: PageProps) => {
             </div>
           </div>
           <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded px-1 text-lg font-bold">
-           <Price price={total_cost} />   
+            <Price price={total_cost} />
             &nbsp;
             {/* <img
               src={coinImage.src}

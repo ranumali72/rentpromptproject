@@ -10,6 +10,7 @@ import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import { admins } from "../../access/admins";
 import ComputationCost from "./components/computeCost";
 import Commission from "./components/commision";
+import { extractVariablesInBrackets } from "../../../app/utils/extractVariables";
 
 export const Rapps: CollectionConfig = {
   slug: "rapps",
@@ -39,6 +40,35 @@ export const Rapps: CollectionConfig = {
       path: "/rappsLikes/:rentproductId",
       method: "get",
       handler: rappsLikes,
+    },
+    {
+      path: "/api3/rapps/:rentspaceId",
+      method: "get",
+      handler: async (req, res) => {
+        const rentproductId = req.params.rentspaceId;
+        const rapp: any = await req.payload.findByID({
+          collection: "rapps",
+          id: rentproductId,
+        });
+
+        // console.log("rapp from api3", rapp);
+        const systemVariables = extractVariablesInBrackets(rapp.systemprompt);
+        const userVariables = extractVariablesInBrackets(rapp.userprompt);
+        res.json({
+          likes: rapp.likes,
+          images: rapp.images,
+          name: rapp.name,
+          modelType: rapp.modelType,
+          id: rapp.id,
+          description: rapp.description,
+          price: rapp.price,
+          totalCost: rapp.totalCost,
+          user: rapp.creator.user_name,
+          userId: rapp.creator.id,
+          systemVariables,
+          userVariables,
+        });
+      },
     },
   ],
 

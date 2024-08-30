@@ -24,16 +24,12 @@ const UserAccountNav = ({ user }: { user: any }) => {
   const profileImage = user?.profileImage?.url ??  `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`
   const { signOut } = useAuth();
 
-  useEffect(() => {
-    setCurrentPath(window.location.pathname);
-  }, []);
-  
-  //after signout, it returns to the previous path
+  // After sign-out, it returns to the previous path
   const handleSignOut = async () => {
+    const currentPath = window.location.pathname + window.location.search; // Include the search parameters
     await signOut();
-    router.push(`/sign-in?from=${encodeURIComponent(currentPath || '/')}`);
+    router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
   };
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild className="overflow-visible">

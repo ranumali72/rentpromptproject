@@ -9,21 +9,24 @@ import {
   DrawerTitle,
   DrawerDescription,
 } from "@/components/ui/drawer";
+import Link from "next/link";
 import { Skeleton } from "./skeleton";
 import { Rapp } from "@/server/payload-types";
+import RentProduct from "../RentProducts";
 import coinImage from "../../public/img/coin-png.png";
 import Container from "./container";
 import { Heart } from "lucide-react";
-import { User } from "payload/dist/auth";
+import { User } from "../../server/payload-types";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { CreateSessionOutputFilterSensitiveLog } from "@aws-sdk/client-s3";
 
 interface RentListingProps {
   rentproduct: Rapp | any;
   index: number;
   className?: string;
   component?: string;
+  user?: User;
 }
 
 const RentListing = ({
@@ -31,38 +34,29 @@ const RentListing = ({
   index,
   className,
   component,
+  user,
 }: RentListingProps) => {
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
-  const [user, setUser] = useState<User>();
+  // const [user, setUser] = useState<User>();
   const [likes, setLikes] = useState(rentproduct?.likes?.length ?? 0);
   const [isLike, setIsLike] = useState(false);
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
   const router = useRouter();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
-        const data = await res.json();
-  
-        if (!data) {
-          setLoading(false);
-        } else {
-          // console.log(data);
-          setUser(data?.user);
-        }
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-        setLoading(false); // Ensure loading state is updated even on error
-      }
-    };
-  
-    fetchData();
-  }, []);
-  
-
+  // useEffect(() => {
+  //   fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
+  //     .then((res) => res.json())
+  //     .then((data) => {
+  //       if (!data) {
+  //         setLoading(false);
+  //       } else {
+  //         // console.log(data);
+  //         setUser(data?.user);
+  //       }
+  //     });
+  // }, []);
   useEffect(() => {
     if (rentproduct?.likes && user?.id) {
       setIsLike(
@@ -107,46 +101,40 @@ const RentListing = ({
   const toggleDescription = () =>
     setIsDescriptionExpanded(!isDescriptionExpanded);
 
-    const handleLikeClick = async (rentproductId: string) => {
-      if (!user?.id) {
-        toast.error("You are not logged in.");
-        return;
+  const handleLikeClick = async (rentproductId: string) => {
+    if (!user?.id) {
+      toast.error("You are not logged in.");
+      return;
+    }
+
+    const result = await fetch(
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${rentproductId}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+        },
+        credentials: "include",
       }
-    
-      try {
-        const result = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${rentproductId}`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": "*",
-            },
-            credentials: "include",
-          }
-        );
-    
-        if (!result.ok) {
-          console.log("Server error. Are you online?");
-          return;
-        }
-    
-        const body = await result.json();
-        setLikes(body.likeCount);
-        setIsLike(body.isLikeUpdated);
-        // console.log(body.likeCount);
-        // console.log(body.isLikeUpdated);
-      } catch (error) {
-        console.error("Error liking rent product:", error);
-      }
-    };
-    
+    );
+
+    if (!result.ok) {
+      console.log("Server error. Are you online?");
+      return;
+    }
+
+    const body = await result.json();
+    setLikes(body.likeCount);
+    setIsLike(body.isLikeUpdated);
+    // console.log(body.likeCount);
+    // console.log(body.isLikeUpdated);
+  };
 
   const handleLinkClick = () => {
     setbuttonLoading(true);
     router.push(`/rent/${rentproduct.id}`);
   };
-
 
   return (
     <>
@@ -169,7 +157,7 @@ const RentListing = ({
           />
           <div className="text-white absolute bg-indigo-500 bg-black/[0.4] p-2 backdrop-blur-md w-full h-10 bottom-0 left-0 z-20">
             <div className="flex flex-row gap-2">
-              <p className="font-bold text-md">{rentproduct.name}</p>
+              <p className="font-bold text-md truncate">{rentproduct.name}</p>
             </div>
           </div>
           <div className="absolute top-2 left-2 bg-indigo-500 px-2 py-1 rounded text-xs">
@@ -212,7 +200,7 @@ const RentListing = ({
               </div>
               <div className=" md:w-1/2 flex-grow relative">
                 <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
-                  <DrawerTitle className="text-xl mb-1">
+                  <DrawerTitle className="text-xl mb-1 truncate">
                     {rentproduct.name}
                   </DrawerTitle>
                   <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
@@ -241,8 +229,8 @@ const RentListing = ({
                     {isDescriptionExpanded ? " Show less" : " Show more"}
                   </span>
                 </DrawerDescription>
-                <Link href={`/users/${rentproduct?.userId}`}>
-                  <p className="my-2">@{rentproduct?.user}</p>
+                <Link href={`/users/${rentproduct?.creator?.id}`}>
+                  <p className="my-2">@{rentproduct?.creator?.user_name}</p>
                 </Link>
                 <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-20">
                   <p className="text-xl font-bold">{rentproduct.totalCost}</p>
@@ -258,7 +246,7 @@ const RentListing = ({
                     // href={`/rent/${rentproduct.id}`}
                     onClick={handleLinkClick}
                   >
-                    {buttonLoading ? <div>Loading...</div> : 'Try Now'}
+                    {buttonLoading ? <div>Loading...</div> : "Try Now"}
                   </button>
                 </div>
               </div>
