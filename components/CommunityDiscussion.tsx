@@ -31,11 +31,12 @@ const CommunityDiscussion = () => {
           <div className="text-white text-3xl md:text-4xl font-medium">
             Discussion
           </div>
-          
-            <button className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-2 px-4 rounded-full">
-            <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank">Start a discussion →</Link>
-            </button>
-         
+
+          <button className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-2 px-4 rounded-full">
+            <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank">
+              Start a discussion →
+            </Link>
+          </button>
         </div>
 
         <div className="rounded-lg grid md:gap-6 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">

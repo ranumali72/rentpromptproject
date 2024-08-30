@@ -1,7 +1,5 @@
 "use client";
-
 import { Spotlight } from "@/components/ui/Spotlight";
-import { TypewriterEffectSmooth } from "@/components/ui/typewriter-effect";
 import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
 import Link from "next/link";
 
@@ -16,7 +14,9 @@ const CommunityHeroSec = () => {
           />
           <div className="gap-2 sm:p-4 max-w-7xl  mx-auto relative z-10  w-full pt-10 md:pt-20 md:pt-0 flex flex-col justify-center items-center">
             <h1 className="text-3xl md:text-5xl font-bold text-center bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
-              Unite With The <span className="text-muted-foreground">Community</span> of AI Enthusiasts.
+              Unite With The{" "}
+              <span className="text-muted-foreground">Community</span> of AI
+              Enthusiasts.
             </h1>
             <div className="text-sm sm:text-base text-center mt-4">
               Immerse yourself in a dynamic environment of innovation and

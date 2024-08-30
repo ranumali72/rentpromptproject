@@ -1,6 +1,11 @@
-"use client";
-
-import { Newspaper, Trophy, GraduationCap, Award, MessagesSquare, ExternalLink } from "lucide-react";
+import {
+  Newspaper,
+  Trophy,
+  GraduationCap,
+  Award,
+  MessagesSquare,
+  ExternalLink,
+} from "lucide-react";
 import Link from "next/link";
 
 const links = [

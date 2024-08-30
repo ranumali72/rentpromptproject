@@ -68,29 +68,35 @@ const CommunityAcademy = () => {
 
         <div className="grid gap-3 md:gap-6 lg:grid-cols-3 md:grid-cols-2 grid-cols-1">
           {cardsData.map((card, index) => (
-            <div key={index} className="relative flex flex-col justify-center overflow-hidden">
             <div
-                className="group flex relative cursor-pointer overflow-hidden bg-indigo-600 px-6 md:px-3 pt-6 pb-8 h-72 md:h-80 shadow-xl ring-1 ring-gray-900/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl sm:mx-auto sm:max-w-sm sm:rounded-lg sm:px-10 justify-center my-auto">
+              key={index}
+              className="relative flex flex-col justify-center overflow-hidden"
+            >
+              <div className="group flex relative cursor-pointer overflow-hidden bg-indigo-600 px-6 md:px-3 pt-6 pb-8 h-72 md:h-80 shadow-xl ring-1 ring-gray-900/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl sm:mx-auto sm:max-w-sm sm:rounded-lg sm:px-10 justify-center my-auto">
                 <span className="absolute top-6 z-0 h-20 w-20 rounded-full bg-indigo-950 transition-all duration-300 group-hover:scale-[10]"></span>
                 <div className="flex flex-col items-center relative z-10 max-w-md">
-                    <div className="grid h-20 w-20 place-items-center p-2 rounded-full bg-indigo-950 transition-all duration-300 group-hover:bg-indigo-600">
-                    <div className="">{card.icon}</div></div>
-                    <div className="mt-2 font-bold text-center text-white text-xl font-dmserif">
-                       {card.content}
-                     </div>
-                    <div
-                        className="space-y-6 pt-2 text-center leading-7 text-white/90 transition-all duration-300 group-hover:text-gray-300">
-                        <p className="h-fit text-sm lg:text-md">{card.description}</p>
-                    </div>
-                    <div className="pt-5 absolute bottom-0 text-base font-semibold">
-
-                            <Link href="/academy" className="text-indigo-950 transition-all duration-300 group-hover:text-white">See more
-                                &rarr;
-                            </Link>
-                    </div>
+                  <div className="grid h-20 w-20 place-items-center p-2 rounded-full bg-indigo-950 transition-all duration-300 group-hover:bg-indigo-600">
+                    <div className="">{card.icon}</div>
+                  </div>
+                  <div className="mt-2 font-bold text-center text-white text-xl font-dmserif">
+                    {card.content}
+                  </div>
+                  <div className="space-y-6 pt-2 text-center leading-7 text-white/90 transition-all duration-300 group-hover:text-gray-300">
+                    <p className="h-fit text-sm lg:text-md">
+                      {card.description}
+                    </p>
+                  </div>
+                  <div className="pt-5 absolute bottom-0 text-base font-semibold">
+                    <Link
+                      href="/academy"
+                      className="text-indigo-950 transition-all duration-300 group-hover:text-white"
+                    >
+                      See more &rarr;
+                    </Link>
+                  </div>
                 </div>
+              </div>
             </div>
-        </div>
           ))}
         </div>
       </div>
