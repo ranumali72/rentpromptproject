@@ -1,12 +1,25 @@
 import type { InitOptions } from "payload/config";
 import payload, { Payload } from "payload";
-// dotenv.config({
-//   path: path.resolve(__dirname, "../.env.production"),
-// });
+import nodemailer from "nodemailer";
 
 interface Args {
   initOptions?: Partial<InitOptions>;
 }
+
+
+// dotenv.config({
+//   path: path.resolve(__dirname, "../.env.production"),
+// });
+// console.log("config in get-payload", dotenv.config());
+const transporter = nodemailer.createTransport({
+  host: "smtp.resend.com",
+  secure: true,
+  port: 465,
+  auth: {
+    user:"resend",
+    pass:"re_g6hutZCM_HW51dVW2cA23c1qRs9fZD8dp",
+  },
+});
 
 let cached = (global as any).payload;
 if (!cached) {
@@ -29,11 +42,11 @@ export const getPayloadClient = async ({
 
   if (!cached.promise) {
     cached.promise = payload.init({
-      // email: {
-      //   // transport: transporter,
-      //   fromAddress: 'business@rentprompts.com',
-      //   fromName: 'RentPrompts',
-      // },
+      email: {
+        transport: transporter,
+        fromAddress: 'business@rentprompts.com',
+        fromName: 'RentPrompts',
+      },
       secret: process.env.PAYLOAD_SECRET,
       local: initOptions?.express ? false : true,
       ...(initOptions || {}),

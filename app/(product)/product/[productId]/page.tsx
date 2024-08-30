@@ -8,8 +8,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import Image from "next/image";
-//import userIcon from "@/media/6c4457344663501.647c92db82cef-1.jpg";
-import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg"
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import coinImage from "../../../../public/img/coin-png.png";
 import { Product, User } from "@/server/payload-types";
@@ -170,37 +169,38 @@ const Page = async ({ params }: PageProps) => {
                     </div>
                     {/* {JSON.stringify(product?.user?.id)} */}
 
-                    <div className="flex mt-4 justify-between items-center">
-                      <div className="flex items-center">
-                        <div className="rounded-full w-10 h-10 overflow-hidden">
-                          <Image
-                            className="h-auto w-10 rounded-full"
-                            src={userImage ?? userIcon}
-                            alt=""
-                            width={40}
-                            height={40}
-                          />
-                        </div>
-                        <Link
-                          className="text-white ml-2 text-base md:text-xl"
-                          href={`/users/${userId}`}
-                        >
-                          {userName ?? userEmailName}
-                        </Link>
-                      </div>
-                      <div className="flex items-center flex-col">
-                        <div className="flex gap-[2px]">
-                          <Check
-                            aria-hidden="true"
-                            className="h-5 w-5 md:h-7 md:w-5 flex-shrink-0 text-green-500 font-semibold"
-                            style={{ strokeWidth: "5" }}
-                          />
-                          <p className=" text-sm md:text-lg text-white">
-                            Verified
-                          </p>
-                        </div>
-                      </div>
+                <div className="flex mt-4 justify-between items-center">
+                  <div className="flex items-center">
+                    <div className="rounded-full w-10 h-10 overflow-hidden">
+                      <Image
+                        className="h-auto w-10 rounded-full"
+                        src={userImage ??  "/png/avatar/2.png"}
+                        alt=""
+                        width={40}
+                        height={40}
+                      />
                     </div>
+                    <Link
+                      className="text-white ml-2 text-base md:text-xl"
+                      href={`/users/${userId}`}
+                    >
+                      {userName ?? userEmailName}
+                    </Link>
+                  </div>
+                  <div className="flex items-center flex-col">
+                    
+                    
+                    <div className="flex gap-[2px]">
+                    
+                    <Check
+                      aria-hidden="true"
+                      className="h-5 w-5 md:h-7 md:w-5 flex-shrink-0 text-green-500 font-semibold"
+                      style={{ strokeWidth: '5' }}
+                    />
+                    <p className=" text-sm md:text-lg text-white">Verified</p>
+                    </div>
+                  </div>
+                </div>
 
                     <section className="mt-4">
                       <div className="mt-4 space-y-4 text-base text-white">

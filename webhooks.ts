@@ -11,7 +11,7 @@ import dotenv from 'dotenv'
 
 dotenv.config()
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// const resend = new Resend(process.env.PAYLOAD_PUBLIC_RESEND_API_KEY);
 const router = express.Router();
 
 export type WebhookRequest = IncomingMessage & {
@@ -95,22 +95,22 @@ const stripeWebhookHandler = async (
     });
 
     // send receipt
-    try {
-      const data = await resend.emails.send({
-        from: "RentPrompts <hello@rentprompts.com>",
-        to: [user.email as string],
-        subject: "Thanks for your order! This is your receipt.",
-        html: ReceiptEmailHtml({
-          date: new Date(),
-          email: user.email as string,
-          orderId: session.metadata.orderId,
-          products: order.products as Product[],
-        }),
-      });
-      res.status(200).json({ data });
-    } catch (error) {
-      res.status(500).json({ error });
-    }
+    // try {
+    //   const data = await resend.emails.send({
+    //     from: "RentPrompts <hello@rentprompts.com>",
+    //     to: [user.email as string],
+    //     subject: "Thanks for your order! This is your receipt.",
+    //     html: ReceiptEmailHtml({
+    //       date: new Date(),
+    //       email: user.email as string,
+    //       orderId: session.metadata.orderId,
+    //       products: order.products as Product[],
+    //     }),
+    //   });
+    //   res.status(200).json({ data });
+    // } catch (error) {
+    //   res.status(500).json({ error });
+    // }
   }
   return res.status(200).send();
 };

@@ -106,6 +106,21 @@ export default buildConfig({
         ...config,
         resolve: {
           ...config.resolve,
+          fallback: {
+            "fs": false,
+            "url": require.resolve("url/"),
+            "zlib": require.resolve("browserify-zlib"),
+            "net": false,
+            "util": require.resolve("util/"),
+            "dns": false,
+            "os": require.resolve("os-browserify/browser"),
+            "tls": false,
+            "child_process": false,
+            "assert": false,
+            "crypto": false,
+            "http": false,
+            "https": false,
+          },
           alias: {
             ...config.resolve?.alias,
             dotenv: path.resolve(__dirname, "./dotenv"),
@@ -216,4 +231,3 @@ export default buildConfig({
     }),
   ],
 });
-

@@ -66,6 +66,7 @@ const SerializeBlog = (children: Blog, id: string): React.ReactNode => {
             {children.title}
           </h1>
           <div className="py-4">
+
              <BlogImages image={children.images[0]} />
 
             </div>

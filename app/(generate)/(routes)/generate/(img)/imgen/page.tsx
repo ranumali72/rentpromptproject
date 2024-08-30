@@ -63,9 +63,9 @@ const Imgen = () => {
     <>
     <Loader />
     <Container>
-    <div className="flex md:mt-16  flex-col w-11/12 mx-auto">
+    <div className="flex md:mt-16 flex-col w-11/12 mx-auto">
             <SpacesHeading
-                title="FLUX.1-schnell"
+                title="Stable Diffusion-XL"
                 description="Our most advanced image generating model."
                 icon={ImageIcon}
                 iconColor="text-green-500"
@@ -73,7 +73,7 @@ const Imgen = () => {
             <div className="h-screen">
             <iframe
               ref={iframeRef}
-              src=" https://nymbo-flux-1-schnell.hf.space/?__theme=dark"
+              src="https://google-sdxl.hf.space/?__theme=dark"
               className="container resize-y h-full space-iframe flex-grow overflow-hidden outline-none bg-transparent" 
               scrolling="no"
             /> 
