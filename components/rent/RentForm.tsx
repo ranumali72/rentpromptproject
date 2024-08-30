@@ -74,6 +74,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           url: imageUrl,
         }
       );
+
+      if(runResponse.data.includes('"title":"Unauthenticated"') || runResponse.data.includes('"status":401') || runResponse.data.includes('"status":422') || runResponse.data.includes('"status":400') || runResponse.data.includes('"status":429')){
+        toast.error("Technical Issue, please try again later");
+        setSpinLoading(false);
+        return;
+      }
   
       try {
         const response = await fetch(
@@ -135,7 +141,13 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         }
       );
 
-      if (!res.data.includes('"status":422')) {
+
+      if(res.data.includes('"title":"Unauthenticated"') || res.data.includes('"status":401') || res.data.includes('"status":422') || res.data.includes('"status":400') || res.data.includes('"status":429')){
+        toast.error("Technical Issue, please try again later");
+        setSpinLoading(false);
+        return;
+      }
+
         try {
           const response = await fetch(
             `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
@@ -162,10 +174,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         } catch (error) {
           toast.error(`An error occurred while run the rapp`);
         }
-      } else {
-        console.log("Purchase API error:");
-        toast.error("Technical issue: Please try again later.");
-      }
+      
       setOutput(res.data);
       setSpinLoading(false);
     } catch (error) {
@@ -346,7 +355,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             type="submit"
             className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded w-fit mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
           >
-            {spinLoading ? <div className="loader"></div> : <div>Run</div>}
+            {spinLoading ? <div>Running...</div> : <div>Run</div>}
           </button>
           {/* <RunRapp rentproduct={rapp}/> */}
         </div>

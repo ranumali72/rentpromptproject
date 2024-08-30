@@ -17,7 +17,6 @@ const PurchasesPage = async (  ) => {
 
   const { docs: purchases }: any = await payload.find({
     collection: 'purchases',
-    depth: 3,
     where: {
       user: {
         equals: user.id,
