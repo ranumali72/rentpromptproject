@@ -233,11 +233,11 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   </span>
                 </DrawerDescription>
                 <div className="flex flex-col gap-2">
-                  <p className="text-lg font-bold">{rapp.creator.user_name}</p>
+                  {/* <p className="text-lg font-bold">{rapp?.creator?.user_name}</p> */}
                 </div>
                 <DrawerTitle className="mb-3">
-                  <Link href={`/users/${rapp?.creator?.userId}`}>
-                    @ {rapp?.user}
+                  <Link href={`/users/${rapp?.creator?.id}`}>
+                    @ {rapp?.creator?.user_name}
                   </Link>
                 </DrawerTitle>
 
