@@ -1,5 +1,3 @@
-
-
 import { PayloadRequest } from 'payload/types';
 import { getPayloadClient } from '../../server/get-payload';
 import { Purchase, User} from '../../server/payload-types';

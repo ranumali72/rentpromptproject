@@ -15,7 +15,6 @@ export const downloadFiles = async (req: PayloadRequest, res: Response) => {
  const userId = req.params.userId;
  const type = req.params.type;
 
-
  try{
 
   const payload = await getPayloadClient();
@@ -50,7 +49,7 @@ export const downloadFiles = async (req: PayloadRequest, res: Response) => {
     return res.status(400).send('Invalid type parameter');
   }
 
-
+ 
   if (!purchasedIds.includes(id)) {
     return false;
   }
