@@ -9,7 +9,7 @@ import remarkGfm from "remark-gfm";
 import { Copy, Download } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { extractVariablesInBrackets } from "@/app/utils/extractVariables";
+import { extractVariablesInBrackets } from "../../app/utils/extractVariables";
 import coinImage from "../../public/img/coin-png.png";
 
 import RunRapp from "./RunRapp";

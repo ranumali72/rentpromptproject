@@ -101,7 +101,6 @@ const rapps = async (req: Request, res: Response) => {
     limit,
     page,
   });
-
   const Rapps = items.map((rapp: any) => {
     return {
       likes: rapp.likes,
@@ -112,8 +111,10 @@ const rapps = async (req: Request, res: Response) => {
       description: rapp.description,
       price: rapp.price,
       totalCost: rapp.totalCost,
-      user: rapp.creator.user_name,
-      userId: rapp.creator.id,
+      creator:{
+      user_name: rapp.creator.user_name,
+      id: rapp.creator.id,
+      }
     };
   });
   // console.log(Rapps,"Rapps");

@@ -4,7 +4,6 @@ import { Bounty, Purchase } from "@/server/payload-types";
 import CustomError from "../access/customError";
 import { toast } from "sonner";
 
-
 export const purchaseBounty: any = async ({
   req,
   doc,
@@ -15,17 +14,16 @@ export const purchaseBounty: any = async ({
   doc: Bounty;
   res: any;
   operation: string;
-}): Promise<any> => {
+}): Promise<Bounty> => {
   const { user } = req;
   const userId = user?.id;
 
   const bounty: any = doc as Bounty;
-
+  let payload: any;
   if (req.method === "POST" && operation === "create") {
     try {
-      const payload = await getPayloadClient();
+      payload = await getPayloadClient();
 
-      // Get the user
       const user: any = await payload.findByID({
         collection: "users",
         id: userId,
@@ -103,7 +101,7 @@ export const purchaseBounty: any = async ({
     // res.setHeader('Allow', ['POST']);
     // res.status(405).end(`Method ${req.method} Not Allowed`);
     if (req.method === "PATCH" && operation === "update") {
-      return true;
+      return bounty;
     } else {
       // toast.error("Bounty Creation Failed")
 

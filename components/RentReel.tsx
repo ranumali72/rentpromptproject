@@ -73,7 +73,7 @@ const RentReel: React.FC<RentReelProps> = ({
           rentproduct={rentproduct}
           index={i}
           className={classes}
-          // user={user}
+          user={user}
         />
       ))}
     </>
