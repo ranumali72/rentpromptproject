@@ -151,7 +151,7 @@ const Header = () => {
                       playlists={spacelists}
                       className="bg-card"
                     />
-                    <BlogSidebar className="bg-card" />
+                    {/* <BlogSidebar className="bg-card" /> */}
                   </div>
                 </SheetContent>
               </Sheet>
