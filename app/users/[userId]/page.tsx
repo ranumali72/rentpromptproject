@@ -78,25 +78,86 @@ const page = async ({ params }: PageProps) => {
 
       <div className="sm:flex sm:gap-5 mt-12 md:mt-16 px-4 sm:px-6 lg:px-12 mb-96">
         <div className="flex flex-col gap-8 w-auto">
-          {profession !== "" && (
+          <div className="flex flex-col gap-6">
+            <div className="flex gap-2 items-center">
+              {/* <MessageSquarePlus className="w-5 h-5 sm:w-6 sm:h-6" /> */}
+              <div className="text-white text-xl sm:text-2xl font-medium">
+                Interests
+              </div>
+            </div>
+            <div className="text-white sm:text-lg text-base font-thin">
+              {interests.length === 0 ? (
+                "None yet."
+              ) : (
+                <div className="">
+                  {interests.map((interest, i) => {
+                    return (
+                      <div
+                        key={i}
+                        className="bg-muted-foreground text-center px-1 rounded text-muted mb-2"
+                      >
+                        {interest}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <div className="text-white text-xl sm:text-2xl font-medium">
+              Skills
+            </div>
+            <div className="">
+              {skills !== "" && (
+                <div>
+                  {skills.map((skill, i) => {
+                    return (
+                      <div
+                        key={i}
+                        className="bg-muted-foreground text-lg text-center px-1 rounded text-muted mb-2"
+                      >
+                        {skill}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <div className="text-white text-xl sm:text-2xl font-medium">
+              About
+            </div>
+            <div className="flex flex-col gap-2">
+              {profession !== "" && <div>{profession}</div>}
+              {experience !== "" && <div>{experience}</div>}
+            </div>
+          </div>
+
+          
+
+          {/* {profession !== "" && (
             <div className="flex flex-col gap-4">
               <div className="flex gap-2 items-center">
                 {/* <Dot className="w-5 h-5 sm:w-6 sm:h-6" /> */}
-                <div className="text-white text-2xl sm:text-3xl font-medium">
+          {/* <div className="text-white text-2xl sm:text-3xl font-medium">
                   Profession
                 </div>
               </div>
               <div className="text-muted-foreground sm:text-lg text-base font-thin">
                 {profession}
               </div>
-            </div>
-          )}
+            </div> */}
+          {/* )} */}
 
-          {experience !== "" && (
+          {/* {experience !== "" && (
             <div className="flex flex-col gap-4">
               <div className="flex gap-2 items-center">
                 {/* <Dot className="w-5 h-5 sm:w-6 sm:h-6" /> */}
-                <div className="text-white text-2xl sm:text-3xl font-medium">
+          {/* <div className="text-white text-2xl sm:text-3xl font-medium">
                   Work Experience
                 </div>
               </div>
@@ -104,13 +165,13 @@ const page = async ({ params }: PageProps) => {
                 {experience}
               </div>
             </div>
-          )}
+          )} */}
 
-          {skills !== "" && (
+          {/* {skills !== "" && (
             <div className="flex flex-col gap-4">
               <div className="flex gap-2 items-center">
                 {/* <Dot className="w-5 h-5 sm:w-6 sm:h-6" /> */}
-                <div className="text-white text-2xl sm:text-3xl font-medium">
+          {/* <div className="text-white text-2xl sm:text-3xl font-medium">
                   Skills
                 </div>
               </div>
@@ -128,35 +189,8 @@ const page = async ({ params }: PageProps) => {
                   })}
                 </div>
               </div>
-            </div>
-          )}
-
-          <div className="flex flex-col gap-6">
-            <div className="flex gap-2 items-center">
-              {/* <MessageSquarePlus className="w-5 h-5 sm:w-6 sm:h-6" /> */}
-              <div className="text-white text-2xl sm:text-3xl font-medium">
-                Interests
-              </div>
-            </div>
-            <div className="text-white sm:text-lg text-base font-thin">
-              {interests.length === 0 ? (
-                "None yet."
-              ) : (
-                <div className="grid grid-cols-2 gap-2">
-                  {interests.map((interest, i) => {
-                    return (
-                      <div
-                        key={i}
-                        className="bg-muted-foreground text-center p-1 rounded text-muted"
-                      >
-                        {interest}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
+            </div> */}
+          {/* )} */}
         </div>
 
         <div className="bg-gradient-to-t from-transparent via-neutral-300 dark:via-neutral-700 to-transparent md:mx-8 sm:mx-2 w-[1px]" />

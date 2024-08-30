@@ -3,25 +3,37 @@ import { CollectionConfig } from "payload/types";
 export const Media: CollectionConfig = {
   slug: "media",
   access: {
+    // read: () => true,
     read: async ({ req }) => {
       const { user } = req;
 
-      // Allow admins to see all media files
-      if (user && user.role === "admin") {
+      if (!user) {
+        // If user is not logged in, show all images
         return true;
       }
+    
+      const url = req.headers.referer || "";
+      const isDashboard = url.includes("/sell/collections");
+    
 
-      // Allow users to see only their own media files
-      if (user) {
-        return {
-          user: {
-            equals: user.id,
-          },
-        };
+      // Allow admins to see all media files
+
+      if(isDashboard){
+        if (user && user.role === "admin") {
+          return true;
+        }
+  
+        // Allow users to see only their own media files
+        if (user) {
+          return {
+            user: {
+              equals: user.id,
+            },
+          };
+        }
       }
-
-      // If no user is logged in, deny access
-      return false;
+      
+      return true;
     },
   },
   admin: {
