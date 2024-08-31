@@ -21,13 +21,13 @@ const initialFilters = [
       { label: "Three D", value: "3d", checked: false },
     ],
   },
-  {
-    title: "Price",
-    options: [
-      { label: "Free", value: "free", checked: false },
-      { label: "Paid", value: "paid", checked: false },
-    ],
-  },
+  // {
+  //   title: "Price",
+  //   options: [
+  //     { label: "Free", value: "free", checked: false },
+  //     { label: "Paid", value: "paid", checked: false },
+  //   ],
+  // },
 ];
 interface RentPlaceProps {
     user: any;
