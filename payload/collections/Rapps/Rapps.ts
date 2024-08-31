@@ -42,7 +42,7 @@ export const Rapps: CollectionConfig = {
       handler: rappsLikes,
     },
     {
-      path: "/api3/rapps/:rentspaceId",
+      path: "/getRapp/:rentspaceId",
       method: "get",
       handler: async (req, res) => {
         const rentproductId = req.params.rentspaceId;
@@ -50,23 +50,30 @@ export const Rapps: CollectionConfig = {
           collection: "rapps",
           id: rentproductId,
         });
-
-        // console.log("rapp from api3", rapp);
+        // console.log(rapp);
         const systemVariables = extractVariablesInBrackets(rapp.systemprompt);
-        const userVariables = extractVariablesInBrackets(rapp.userprompt);
+        const userVariables = extractVariablesInBrackets(rapp.prompt);
+        const negativeVariables = extractVariablesInBrackets(
+          rapp.negativeprompt
+        );
         res.json({
           likes: rapp.likes,
           images: rapp.images,
           name: rapp.name,
           modelType: rapp.modelType,
+          modelName: rapp.model?.name,
           id: rapp.id,
           description: rapp.description,
           price: rapp.price,
           totalCost: rapp.totalCost,
           user: rapp.creator.user_name,
           userId: rapp.creator.id,
-          systemVariables,
-          userVariables,
+          systemVariables: systemVariables,
+          userVariables: userVariables,
+          negativeVariables: negativeVariables,
+          creatorName: rapp.creator.user_name,
+          creatorId: rapp.creator.id,
+          imageinput: rapp.imageinput,
         });
       },
     },

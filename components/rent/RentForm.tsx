@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
@@ -9,11 +9,7 @@ import remarkGfm from "remark-gfm";
 import { Copy, Download } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { extractVariablesInBrackets } from "../../app/utils/extractVariables";
 import coinImage from "../../public/img/coin-png.png";
-
-import RunRapp from "./RunRapp";
-import { Icons } from "../Icons";
 import { User } from "@/server/payload-types";
 
 interface RentFormProps {
@@ -23,51 +19,52 @@ interface RentFormProps {
 
 const RentForm = ({ rapp, user }: RentFormProps) => {
   const [output, setOutput] = useState<string | undefined>();
-  const [loading, setLoading] = useState<boolean>(true);
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
-  // const [user, setUser] = useState<string>("");
   const [imageFile, setImageFile] = useState<File | null>(null);
 
-  const handleOnSubmitImage = async (e: any) => {
+  const handleOnSubmit = async (e: any) => {
     e.preventDefault();
-  
+
     if (!user) {
       toast.error("Please login to use this space");
       return;
     }
-  
-    if (user?.coinBalance <= rapp.totalCost) {
+
+    if (user.coinBalance <= rapp.totalCost) {
       toast.error("Insufficient coin balance to Run this rapps");
       return;
     }
-  
-    setSpinLoading(true);
-  
-    const formData = new FormData(e.target);
-    const formObject: Record<string, any> = Object.fromEntries(
-      formData.entries()
-    );
-  
+
     try {
-      const mediaResponse = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
-        {
-          file: imageFile,
-        },
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
+      setSpinLoading(true);
+      var imageUrl;
+      if (rapp.imageinput) {
+        const mediaResponse = await axios.post(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+          {
+            file: imageFile,
           },
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+
+        imageUrl = mediaResponse.data.doc.url;
+
+        if (!imageUrl) {
+          toast.error("Unable to upload image. Please retry.");
+          return;
         }
-      );
-  
-      const imageUrl: string = mediaResponse.data.doc.url;
-  
-      if (!imageUrl) {
-        toast.error("Unable to upload image. Please retry.");
       }
-  
-      const runResponse = await axios.post(
+
+      const formData = new FormData(e.target);
+      const formObject: Record<string, any> = Object.fromEntries(
+        formData.entries()
+      );
+
+      const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
         {
           obj: formObject,
@@ -75,110 +72,44 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         }
       );
 
-      if(runResponse.data.includes('"title":"Unauthenticated"') || runResponse.data.includes('"status":401') || runResponse.data.includes('"status":422') || runResponse.data.includes('"status":400') || runResponse.data.includes('"status":429')){
-        toast.error("Technical Issue, please try again later");
-        setSpinLoading(false);
+      if (runResponse.success === false) {
+        toast.error(runResponse.message);
         return;
       }
-  
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              RappsId: rapp.id,
-            }),
-          }
-        );
-  
-        const result = await response.json();
-  
-        if (response.ok) {
-          toast.success("Rapp Run Successful!");
-        } else {
-          toast.error(result.message);
-        }
-      } catch (error) {
-        toast.error("An error occurred while running the rapps.");
-      }
-  
-      setOutput(runResponse.data);
-    } catch (error) {
-      console.error("Error during request:", error);
-      toast.error("An error occurred. Please try again.");
-    } finally {
-      setSpinLoading(false);
-    }
-  };
-  
 
-  const handleOnSubmit = async (e: any) => {
-    e.preventDefault();
-    if (!user) {
-      toast.error("Please login to use this space");
-      return;
-    }
-
-    if (user?.coinBalance <= rapp.totalCost) {
-      toast.error("Insufficient coin balance to Run this rapps");
-      return;
-    }
-
-    setSpinLoading(true);
-    const formData = new FormData(e.target);
-    const formObject: Record<string, any> = Object.fromEntries(
-      formData.entries()
-    );
-    try {
-      const res = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
         {
-          obj: formObject,
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            RappsId: rapp.id,
+          }),
         }
       );
 
+      const result = await response.json();
 
-      if(res.data.includes('"title":"Unauthenticated"') || res.data.includes('"status":401') || res.data.includes('"status":422') || res.data.includes('"status":400') || res.data.includes('"status":429')){
-        toast.error("Technical Issue, please try again later");
-        setSpinLoading(false);
-        return;
+      if (response.ok) {
+        toast.success("Rapp Run Successful!");
+      } else {
+        toast.error(result.message);
       }
 
-        try {
-          const response = await fetch(
-            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                RappsId: rapp.id,
-              }),
-            }
-          );
-
-          const result = await response.json();
-
-          if (response.ok) {
-            toast.success("Rapp Run Successful!");
-          } else {
-            toast.error(result.message);
-
-            // throw new Error(result.message);
-          }
-        } catch (error) {
-          toast.error(`An error occurred while run the rapp`);
-        }
-      
-      setOutput(res.data);
-      setSpinLoading(false);
+      setOutput(runResponse.output);
     } catch (error) {
-      console.log(error);
+      console.log("Error caught in catch block:", error); // Check if it enters here
+
+      if (error.response) {
+        console.log("Response error:", error.response); // Log error response details
+        toast.error(error.response.data.message);
+      } else {
+        console.error("Error during request:", error);
+        toast.error("An error occurred. Please try again.");
+      }
+    } finally {
       setSpinLoading(false);
     }
   };
@@ -228,7 +159,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     setImageFile(e.target.files?.[0] || null);
   };
 
-  const prompt = extractVariablesInBrackets(rapp.prompt).map((variable, i) => (
+  const systemPrompt = rapp.systemVariables.map((variable, i) => (
     <div key={i} className="mb-4">
       <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>
       <Input
@@ -239,30 +170,41 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         required={true}
       />
     </div>
-  )); // if (loading)
-
-  // if (loading)
-  //   return (
-  //     <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
-  //       <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
-  //     </div>
-  //   );
-
-  const computation_cost = rapp.model.cost;
-  const commission_cost = rapp.model.commision;
-  const rapp_cost = rapp.price;
-  const total_cost = computation_cost + commission_cost + rapp_cost;
+  ));
+  const userPrompt = rapp.userVariables.map((variable, i) => (
+    <div key={i} className="mb-4">
+      <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>
+      <Input
+        type="text"
+        name={variable}
+        className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+        placeholder="Enter keyword"
+        required={true}
+      />
+    </div>
+  ));
+  const negativePrompt = rapp.negativeVariables.map((variable, i) => (
+    <div key={i} className="mb-4">
+      <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>
+      <Input
+        type="text"
+        name={variable}
+        className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+        placeholder="Enter keyword"
+        required={true}
+      />
+    </div>
+  ));
 
   return (
     <div>
       <div className="flex justify-between items-center mb-2 px-4">
         <h2 className="text-xl font-bold">Try this Rapp</h2>
       </div>
-      <form
-        className="flex flex-col"
-        onSubmit={rapp.imageinput ? handleOnSubmitImage : handleOnSubmit}
-      >
-        <div className="bg-indigo-600 px-4">{prompt}</div>
+      <form className="flex flex-col" onSubmit={handleOnSubmit}>
+        <div className="bg-indigo-600 px-4">{systemPrompt}</div>
+        <div className="bg-indigo-600 px-4">{userPrompt}</div>
+        <div className="bg-indigo-600 px-4">{negativePrompt}</div>
 
         {rapp.imageinput ? (
           <div className="mb-4 px-4">
@@ -330,9 +272,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
               </div>
             ) : (
               <p className="text-2xl font-bold text-center mt-28 animate-pulse">
-                {/* The Rapp Price {" "} */}
                 Running this rapp will deduct {"  "}
-                {total_cost}
+                {rapp.totalCost}
                 <img
                   src={coinImage.src}
                   alt="Coin"
@@ -343,8 +284,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     margin: "0px 4px 4px 2px",
                   }}
                 />
-                {/* will be deducted from your account for
-                      this Run. */}
                 from your account.
               </p>
             )}
@@ -357,23 +296,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           >
             {spinLoading ? <div>Running...</div> : <div>Run</div>}
           </button>
-          {/* <RunRapp rentproduct={rapp}/> */}
         </div>
       </form>
-
-      {/* {output && (
-        <div className="">
-          <h2 className="text-lg mt-4 mb-2">Output Section:</h2>
-          {rapp.modelType === "text" ? (
-            <div className="bg-indigo-500 px-4 py-3 text-sm rounded-lg">{output}</div>
-          ) : null}
-          {rapp.modelType === "image" ? (
-            <div className="bg-indigo-500 rounded-lg">
-              <img src={output} alt="" className="rounded-lg"/>
-            </div>
-          ) : null}
-        </div>
-      )} */}
     </div>
   );
 };

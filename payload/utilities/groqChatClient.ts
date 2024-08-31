@@ -15,24 +15,23 @@ interface args {
 }
 
 export default async function invokeModel(arg: args) {
-  // console.log("groq", arg);
-  const { userPrompt, systemPrompt, settings } = arg;
-
-  const model = new ChatGroq(settings);
-
-  const prompt = ChatPromptTemplate.fromMessages([
-    ["system", `${systemPrompt}`],
-    ["human", "{input}"],
-  ]);
-
-  const chain = prompt.pipe(model);
   try {
+    const { userPrompt, systemPrompt, settings } = arg;
+
+    const model = new ChatGroq(settings);
+
+    const prompt = ChatPromptTemplate.fromMessages([
+      ["system", `${systemPrompt}`],
+      ["human", "{input}"],
+    ]);
+
+    const chain = prompt.pipe(model);
     const response = await chain.invoke({
       input: userPrompt,
     });
     return response.content;
-  } catch (e) {
-    console.log(e);
-    return e.message;
+  } catch (error) {
+    console.log("GroqChatClient", error);
+    throw new Error(`Error in Model, Contact admin`);
   }
 }
