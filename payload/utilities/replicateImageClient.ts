@@ -34,32 +34,31 @@ interface args {
 }
 
 export default async function one(arg: args) {
-  // console.log("replicateImage", arg);
-  const { userPrompt, negativePrompt, settings } = arg;
-
-  const replicate = new Replicate({ auth: settings.apiKey });
-  const input = {
-    width: 768,
-    height: 768,
-    prompt: userPrompt,
-    negative_prompt: negativePrompt,
-    cfg: settings.cfg,
-    seed: settings.seed,
-    steps: settings.steps,
-    aspect_ratio: settings.aspect_ratio,
-    output_format: settings.output_format,
-    output_quality: settings.output_quality,
-    prompt_strength: settings.prompt_strength,
-    image: settings.image,
-  };
-
   try {
+    const { userPrompt, negativePrompt, settings } = arg;
+
+    const replicate = new Replicate({ auth: settings.apiKey });
+    const input = {
+      width: 768,
+      height: 768,
+      prompt: userPrompt,
+      negative_prompt: negativePrompt,
+      cfg: settings.cfg,
+      seed: settings.seed,
+      steps: settings.steps,
+      aspect_ratio: settings.aspect_ratio,
+      output_format: settings.output_format,
+      output_quality: settings.output_quality,
+      prompt_strength: settings.prompt_strength,
+      image: settings.image,
+    };
+
     const output = await replicate.run(settings.model, {
       input: input,
     });
     return output;
-  } catch (e) {
-    console.log(e);
-    return e.message;
+  } catch (error) {
+    console.log("ReplicateImageClient", error);
+    throw new Error(`Error in Model, Contact admin`);
   }
 }

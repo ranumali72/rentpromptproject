@@ -124,7 +124,7 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
         }
       );
   
-      setOutput(runResponse.data);
+      setOutput(runResponse.data.output);
     } catch (error) {
       console.error("Error during request:", error);
     } finally {
@@ -148,7 +148,7 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
           obj: formObject,
         }
       );
-      setOutput(res.data);
+      setOutput(res.data.output);
       setSpinLoading(false);
     } catch (error) {
       console.log(error);

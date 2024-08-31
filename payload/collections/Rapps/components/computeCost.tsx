@@ -16,7 +16,6 @@ const ComputationCost: React.FC<Props> = ({ path }) => {
 
   const func = async () => {
     const { data } = await axios.get(`/api/models/${model.value}`);
-    console.log("modelData", data);
     return data;
   };
 

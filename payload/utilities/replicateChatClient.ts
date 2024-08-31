@@ -19,32 +19,31 @@ interface args {
 }
 
 export default async function name(arg: args) {
-  // console.log("replicatechat", arg);
-  const { userPrompt, systemPrompt, settings } = arg;
-
-  const replicate = new Replicate({ auth: settings.apiKey });
-  const input = {
-    system_prompt: systemPrompt,
-    prompt: userPrompt,
-    seed: settings.seed,
-    top_k: settings.top_k,
-    top_p: settings.top_p,
-    temperature: settings.temperature,
-    length_penalty: settings.length_penalty,
-    max_new_tokens: settings.maxTokens,
-    min_new_tokens: settings.minTokens,
-    stop_sequences: settings.stopSequences,
-    presense_penalty: settings.presense_penalty,
-  };
-
   try {
+    const { userPrompt, systemPrompt, settings } = arg;
+
+    const replicate = new Replicate({ auth: settings.apiKey });
+    const input = {
+      system_prompt: systemPrompt,
+      prompt: userPrompt,
+      seed: settings.seed,
+      top_k: settings.top_k,
+      top_p: settings.top_p,
+      temperature: settings.temperature,
+      length_penalty: settings.length_penalty,
+      max_new_tokens: settings.maxTokens,
+      min_new_tokens: settings.minTokens,
+      stop_sequences: settings.stopSequences,
+      presense_penalty: settings.presense_penalty,
+    };
+
     const output = await replicate.run(settings.model, {
       input: input,
     });
 
     return output;
-  } catch (e) {
-    console.log(e);
-    return e.message;
+  } catch (error) {
+    console.log("ReplicateChatClient", error);
+    throw new Error(`Error in Model, Contact admin`);
   }
 }
