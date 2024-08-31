@@ -18,6 +18,10 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
   const { user }: { user: any } = await getServerSideUser(nextCookies)
   const payload = await getPayloadClient()
 
+  if(!user){
+    return <div className='mt-28 text-2xl text-center font-semibold'>Can&apos;t Access Without Login</div>
+  }
+
   const { docs: purchases }: any = await payload.find({
     collection: 'purchases',
     depth: 2,
