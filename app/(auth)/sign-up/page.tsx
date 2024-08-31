@@ -72,13 +72,13 @@ const Page = () => {
           <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
             <p className="text-2xl text-center font-bold animate-pulse w-full">
               <span>
-                Sign Up Now <br /> Get 50
+                Sign Up Now <br /> Get 25
               </span>{" "}
               <img
                 src={coinImage.src}
                 alt="Coin"
                 style={{ width: "28px", height: "28px" }}
-                className="inline mb-1"
+                className="inline mb-1 -ml-1"
               />{" "}
               <span>Credits Free</span>
             </p>
@@ -158,9 +158,9 @@ const Page = () => {
                     <Link href={`/privacypolicy`}>
                       <Label
                         htmlFor="terms"
-                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer "
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer hover:text-blue-500"
                       >
-                        Accept terms and conditions
+                        Accept Terms and Conditions
                       </Label>
                     </Link>
                   </div>

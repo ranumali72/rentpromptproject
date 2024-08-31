@@ -378,7 +378,7 @@ const Page = () => {
               }
             }}
           >
-            <p>Create a Bounty</p>
+            Create a Bounty
             <Plus size={20} />
           </Button>
 
@@ -705,7 +705,7 @@ const Page = () => {
               className="hover:text-indigo-500 flex justify-center items-center gap-1 w-fit"
               onClick={handleShowMore}
             >
-              <p>Show More</p>
+              Show More
               <ChevronDown />
             </button>
           )}

@@ -458,7 +458,7 @@ const AcademyPage = () => {
                   margin: "0px 4px 4px 2px",
                 }}
               />
-              will be deducted from your account for this purchase.
+              Credits will be deducted from your account for this purchase.
             </p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
             <div className="pt-6 space-x-2 flex items-center justify-end">

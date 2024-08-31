@@ -298,7 +298,7 @@ const [termsError, setTermsError] = useState('');
       </div>
       <div className="mb-4 flex flex-wrap">
         <label htmlFor="linkedInId" className=" block text-white font-normal mb-1">
-          LinkedIn ID :
+          LinkedIn ID : <sup className="text-red-500 font-bold">*</sup>
         </label>
         <input
           type="text"
