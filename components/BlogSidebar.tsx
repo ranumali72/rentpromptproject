@@ -52,7 +52,7 @@ const BlogSidebar = ({ className, onFilterChange = () => {} }: { className?: str
           className="bg-transparent border border-white text-white py-2 px-4 rounded w-fit text-sm"
         >
           {menus.map((menu, i) => (
-            <option
+            <option className=" bg-indigo-800"
              key={menu.id} value={menu.name}>
               {menu.name}
             </option>

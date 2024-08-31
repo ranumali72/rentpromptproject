@@ -56,6 +56,8 @@ export const ConnectWithPeople = () => {
           <div className="w-full" key={index}>
             <Link
               href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex md:items-center justify-between py-4 px-5 hover:bg-primary-foreground"
             >
               <div className="flex flex-col md:items-center md:flex-row gap-2 md:gap-5">
