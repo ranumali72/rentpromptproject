@@ -18,72 +18,6 @@ import { SignalMedium } from 'lucide-react';
 
 const words = ["Better", "Strong", "Advance", "Modern"];
 
-const Highlight = ({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) => {
-  return (
-    <span
-      className={cn(
-        "font-bold bg-indigo-400 text-indigo-800 dark:bg-emerald-700/[0.2] dark:text-emerald-500 border border-white px-1 py-0.5",
-        className
-      )}
-    >
-      {children}
-    </span>
-  );
-};
-
-const components: { title: string }[] = [
-  {
-    title: "Web Development",
-  },
-  {
-    title: "React",
-  },
-  {
-    title: "Python",
-  },
-  {
-    title: "Data Structure",
-  },
-  {
-    title: "Machine Learning",
-  },
-  {
-    title: "Prompt Eng",
-  },
-];
-
-const Beginner: { title: string }[] = [
-  {
-    title: "Basics of DL",
-  },
-  {
-    title: "Basics of Prompt Eng",
-  },
-];
-
-const Intermediate: { title: string }[] = [
-  {
-    title: "AI Assistants / Agents",
-  },
-  {
-    title: "Agent Graph",
-  },
-];
-
-const Advance: { title: string }[] = [
-  {
-    title: "Advance Prompt Eng",
-  },
-  {
-    title: "RAG",
-  },
-];
 
 const ListItem = React.forwardRef<
   React.ElementRef<"a">,
@@ -111,74 +45,7 @@ const ListItem = React.forwardRef<
 });
 ListItem.displayName = "ListItem";
 
-const CARDS = [
-  {
-    id: 0,
-    name: "514+ enrolled",
-    designation: "Beginner",
-    image: "/img/course1.png",
-    title: "Basics of",
-    content: (
-      <p>
-        <Highlight>Prompt Engg</Highlight>
-      </p>
-    ),
-  },
-  {
-    id: 1,
-    name: "214+ enrolled",
-    designation: "Intermediate",
-    image: "/img/course3.jpg",
-    title: "Introduction of",
-    content: (
-      <p>
-        <Highlight> Deep Learning</Highlight>
-      </p>
-    ),
-  },
-  {
-    id: 2,
-    name: "121+ enrolled",
-    designation: "Advance",
-    image: "/img/ml.jpg",
-    title: "Algorithms of",
-    content: (
-      <p>
-        <Highlight>Machine Learning</Highlight>
-      </p>
-    ),
-  },
-];
 
-const data = [
-  {
-    title: "Introduction to Propmt Eng",
-    description:
-      '"Learn to create Deep Learning models in Python from two Machine Learning, Data Science experts. Code templates included."',
-    price: "$100",
-    participants: 50,
-    time: "20 mins",
-    level: "Beginner",
-  },
-  {
-    title: "Basic Introduction to Git and Git hub",
-    description:
-      '"Learn to create Deep Learning models in Python from two Machine Learning, Data Science experts. Code templates included."',
-    price: "$150",
-    participants: 75,
-    time: "45 mins",
-    level: "Beginner",
-  },
-  {
-    title: "How to write a propmt easily",
-    description:
-      '"Learn to create Deep Learning models in Python from two Machine Learning, Data Science experts. Code templates included."',
-    price: "$200",
-    participants: 100,
-    time: "50 mins",
-    level: "Beginner",
-  },
-];
 
 const AcademyPage = () => {
   //--------------------fetching data -----------------------------
@@ -240,10 +107,10 @@ const AcademyPage = () => {
         setSelectedCourse(course);
         setIsModalOpen(true);
       } else {
-        toast.error("Insufficient coin balance to buy the product");
+        toast.error("Insufficient coin balance to buy the course");
       }
     } else {
-      toast.error("Please login to Buy Product");
+      toast.error("Please login to Buy Course");
     }
   };
 
@@ -324,7 +191,7 @@ const AcademyPage = () => {
         // throw new Error(result.message);
       }
     } catch (error) {
-      toast.error(`An error occurred while purchasing the product`);
+      toast.error(`An error occurred while purchasing the Course`);
     }
   };
 

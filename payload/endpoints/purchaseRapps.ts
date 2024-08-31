@@ -12,6 +12,7 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
 
 
   if (req.method === 'POST') {
+
     const { RappsId } = req.body;
 
     try {
@@ -45,9 +46,7 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
         return res.status(404).json({ message: 'User not found' });
       }
 
-
       if(isDashboard || user.id === rapps?.creator?.id){
-
 
         const totalPrice = rapps.computationcost + rapps.commission;
 
@@ -55,34 +54,35 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
           return res.status(400).json({ message: 'Insufficient balance, Please recharge' });
         }
 
-        // updating rapps owner account
-        try{
-          const updateRappsUser = await payload.update({
-            collection: 'users',
-            id: rapps?.creator?.id,
-            data: {
-              coinBalance: rapps?.creator?.coinBalance - totalPrice,  // add the estimated price of rapps to rapp owner account
-            },
-          });
+        
+          try{
+            const updateRappsUser = await payload.update({
+              collection: 'users',
+              id: user.id,
+              data: {
+                coinBalance: user.coinBalance - totalPrice,  // add the estimated price of rapps to rapp owner account
+              },
+            });
+  
+          }catch(error){
+            console.log("getting error while updating the user/admin account")
+          }
+  
+          // updating wallet
+          try{
+            const updateAdminWallet = await payload.update({
+              collection : 'wallet',
+              id: walletInfo.id,
+              data: {
+                totalComputeCostReceived: walletInfo.totalComputeCostReceived + rapps.computationcost,
+                totalCommisionReceived: walletInfo.totalCommisionReceived + rapps.commission,
+              }
+            })
+            return res.status(200).json({ message: 'rapp run successful' });
+          }catch(error){
+            console.log("getting error while updating the wallet info")
+          }
 
-        }catch(error){
-          console.log("getting error while updating the rapps owner account")
-        }
-
-        // updating wallet
-        try{
-          const updateAdminWallet = await payload.update({
-            collection : 'wallet',
-            id: walletInfo.id,
-            data: {
-              totalComputeCostReceived: walletInfo.totalComputeCostReceived + rapps.computationcost,
-              totalCommisionReceived: walletInfo.totalCommisionReceived + rapps.commission,
-            }
-          })
-          return res.status(200).json({ message: 'rapp cycle run successfull' });
-        }catch(error){
-          console.log("getting error while updating the wallet info")
-        }
       }
       else{
 
