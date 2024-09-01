@@ -55,7 +55,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
         createdBy: user.id,
       },
     });
-    // payload.logger.info(`initpayment :: ${JSON.stringify(initpayment)}`)
+    payload.logger.info(`initpayment :: ${JSON.stringify(initpayment)}`)
     // create a draft or init order
     const order = await payload.create({
       collection: "orders",
@@ -72,14 +72,14 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
         createdBy: user.email,
       },
     });
-    // payload.logger.info(`draft order :: ${JSON.stringify(order)}`)
+    payload.logger.info(`draft order :: ${JSON.stringify(order)}`)
     // create payment intent
     const currency = "INR";
     switch (paymentMethod) {
       case "RAZORPAY":
         const response = await createRazorPayIntent(total, currency, order.id);
         // update order with order id from razor pay
-        // payload.logger.info(`razorpay order :: ${JSON.stringify(response)}`);
+        payload.logger.info(`razorpay order :: ${JSON.stringify(response)}`);
         await payload.update({
           collection: "orders",
           id: order.id,
@@ -107,7 +107,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
         });
         // update order with order id from razor pay
 
-        // payload.logger.info(`phonepe order :: ${JSON.stringify(phoneperes)}`);
+        payload.logger.info(`phonepe order :: ${JSON.stringify(phoneperes)}`);
         if (phoneperes.success) {
           // update order and payment
           await payload.update({
@@ -118,7 +118,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
               payload: phoneperes,
             },
           });
-          // console.log("phonepay responose:", phoneperes)
+          console.log("phonepay responose:", phoneperes)
           // return res.redirect(phoneperes?.data?.instrumentResponse?.redirectInfo?.url);
           return res.status(201).json({
             success: true,
@@ -138,7 +138,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
         });
     }
   } catch (error) {
-    // console.error("[BUYCOINS_ERROR]", error);
+    console.error("[BUYCOINS_ERROR]", error);
     toast.error("Error initiating payment, Please reach out to support")
     // TODO: Update the status of the document created in payment with status 'error'
     return res.status(500).json({
