@@ -126,7 +126,7 @@ const page = () => {
 
           <ul className="list-disc pl-14 mb-4">
             <li>
-            User can request for payout with minimum 500 coins.
+            User can request for payout with minimum 500 credits.
 
             </li>
             <li>
