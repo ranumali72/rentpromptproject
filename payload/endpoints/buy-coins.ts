@@ -72,7 +72,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
         createdBy: user.email,
       },
     });
-    payload.logger.info(`draft order :: ${JSON.stringify(order)}`)
+    // payload.logger.info(`draft order :: ${JSON.stringify(order)}`)
     // create payment intent
     const currency = "INR";
     switch (paymentMethod) {
