@@ -12,9 +12,9 @@ export const verifyRazorPay: PayloadHandler = async (
     try {
         // console.log("inside verify razorpay")
         const { user, body, payload } = req;
-        // payload.logger.info(`request payment and order :: ${body.razorpayPaymentId}|${body.razorpayOrderId}|${body.orderCreationId}`)
-
-        const shasum = crypto.createHmac("sha256", 'rzp_test_1RMP8s6Ky24n7i');
+        payload.logger.info(`request payment and order :: ${body.razorpayPaymentId}|${body.razorpayOrderId}|${body.orderCreationId}`)
+        payload.logger.info(`access :: ${process.env.RAZORPAY_KEY}`)
+        const shasum = crypto.createHmac("sha256", process.env.RAZORPAY_KEY);
         
         shasum.update(`${body.razorpayOrderId}|${body.razorpayPaymentId}`);
        
@@ -54,7 +54,7 @@ export const verifyRazorPay: PayloadHandler = async (
             const verifyRes = await checkStatusRazorPayIntent(body.razorpayPaymentId)
 
             
-            // console.log('Response verify ::', verifyRes)
+            console.log('Response verify ::', verifyRes)
             if (verifyRes.status === 'captured') {
                 const order:any = await payload.update({
                     collection: "orders",
@@ -83,7 +83,7 @@ export const verifyRazorPay: PayloadHandler = async (
                     }
                 })
 
-                // console.log("updated coin balance : ", updatedCoinBalance)
+                console.log("updated coin balance : ", updatedCoinBalance)
                 return res.status(200).json({ success: true, data: {OrderId: order.id, coinBalance: updatedCoinBalance.coinBalance, status: order.status, isPaid: order._isPaid, paymentMethod: order.paymentMethod, PurchasedCoins: order.totalCoins} });
             } else {
                 const order = await payload.update({
@@ -109,7 +109,7 @@ export const verifyRazorPay: PayloadHandler = async (
         
         
     } catch (error) {
-        console.error("[VERIFY_ERROR]", error);
+        console.log("[VERIFY_ERROR]", error);
         
         return res.status(500).json({ error: `Error creating order: ${error}` });
     }
