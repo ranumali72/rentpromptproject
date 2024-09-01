@@ -39,7 +39,14 @@ const RentPlace: React.FC<RentPlaceProps> = ({user}) => {
   const [filterCriteria, setFilterCriteria] = useState<{ [key: string]: string[] }>({});
 //   const [user, setUser] = useState();
   const [callCount, setCallCount] = useState(0);
-
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const displayProductsParam = params.get('displayProducts');
+    if (displayProductsParam === 'true') {
+      setDisplayProducts(true);
+    }
+  }, [window.location.search]);
+  
 
   const handleClearFilters = () => {
     setFilters(initialFilters);
