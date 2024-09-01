@@ -59,7 +59,7 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
 
       if (response.ok) {
         setIsModalOpen(false);
-        toast.success("Product Purchase Successful!");
+        toast.success("Product Purchase Successful and Credits have been deducted.");
         if (!router.push) {
           toast.loading("Loading...!");
         } else {

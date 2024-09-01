@@ -10,9 +10,6 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
     const url = req.headers.referer || "";
     const isDashboard = url.includes("/sell/collections/rapps");
 
-
-  if (req.method === 'POST') {
-
     const { RappsId } = req.body;
 
     try {
@@ -151,8 +148,5 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
       console.error('Purchase error:', error);
       return res.status(500).json({ message: 'Internal server error' });
     }
-  } else {
-    res.setHeader('Allow', ['POST']);
-    res.status(405).end(`Method ${req.method} Not Allowed`);
-  }
+  
 };

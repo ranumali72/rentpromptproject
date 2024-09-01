@@ -177,7 +177,7 @@ const AcademyPage = () => {
             a.click();
             window.URL.revokeObjectURL(url);
             toast.dismiss();
-            toast.success("Course Purchase successful!");
+            toast.success("Course Purchase Successful and Credits have been deducted.");
             setLoading(false);
             
           })

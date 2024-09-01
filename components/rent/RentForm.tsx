@@ -37,6 +37,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
     try {
       setSpinLoading(true);
+      toast.loading("Running...")
       var imageUrl;
       if (rapp.imageinput) {
         const mediaResponse = await axios.post(
@@ -91,9 +92,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       );
 
       const result = await response.json();
+      toast.dismiss();
 
       if (response.ok) {
-        toast.success("Rapp Run Successful!");
+        toast.success("Rapp Run Successful and Credits have been deducted.");
       } else {
         toast.error(result.message);
       }

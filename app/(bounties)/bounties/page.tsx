@@ -248,7 +248,7 @@ const Page = () => {
 
           if (res.ok) {
             setIsModalOpen(false);
-            toast.success("Bounty Created successfully and set for approval.");
+            toast.success("Bounty Created Successfully and Set for approval.");
             reset();
             setRupees("");
             window.location.reload();
