@@ -6,7 +6,7 @@ import NavLoginButton from "./NavLoginButton";
 const NavLoginButtonWrapper = () => {
   const pathname = usePathname(); 
 
-  if (pathname === "/sign-in") {
+  if (pathname === "/sign-in" ) {
     return null; 
   }
 
