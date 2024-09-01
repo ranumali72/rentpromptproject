@@ -38,7 +38,8 @@ const WriteToUs = () => {
                             Mail
                           </span>
                         </h2>
-                        <span className="text-sm text-muted-foreground">
+                        <span className="text-sm text-muted-foreground break-words overflow-wrap break-word"
+                         style={{ wordBreak: "break-word" }}>
                           business@rentprompts.com
                         </span>
                       </div>

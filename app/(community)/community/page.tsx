@@ -29,7 +29,8 @@ export const metadata: Metadata = {
       "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
     description:
       "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
-    images: [
+      url: "/community",
+      images: [
       {
         url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
       },

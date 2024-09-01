@@ -12,7 +12,7 @@ import JoinOurCommunity from "@/components/ui/ourcommunity";
 import { Metadata } from "next";
 import GetStarted from "@/components/GetStarted";
 import Loader from "@/components/Loader";
-import { cookies } from "next/headers"
+import { cookies } from "next/headers";
 import { getServerSideUser } from "../lib/payload-utils";
 import RappReel from "@/components/Rappreel";
 
@@ -22,26 +22,32 @@ export const metadata: Metadata = {
     absolute: "RentPrompts - We’re RARE",
   },
   alternates: {
-    canonical: '/',
-    
+    canonical: "/",
   },
   description: "One Stop Marketplace for Generative AI",
   openGraph: {
+    title: "RentPrompts - We’re RARE",
+    description: "One Stop Marketplace for all your generatives",
+    url: "/",
+    siteName: "Rentprompt.com",
     images: [
       {
-        url:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png" ,
+        url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png",
       },
     ],
   },
+  twitter: {
+    card: "summary_large_image",
+  },
   verification: {
-    google: 's_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo',
+    google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
   },
 };
 
-const Home  = async() => {
-  const nextCookies = cookies()
-  const { user } = await getServerSideUser(nextCookies)
-  
+const Home = async () => {
+  const nextCookies = cookies();
+  const { user } = await getServerSideUser(nextCookies);
+
   const image = "/png/Dashboard.png";
 
   return (
@@ -54,24 +60,22 @@ const Home  = async() => {
             <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
               <div className="md:pl-10">
                 <h1 className="text-4xl pt-4 font-bold md:text-7xl max-w-[560px] tracking-normal md:leading-[78px] justify text-primary sm:text-5xl">
-                One Stop Marketplace for Generative AI
+                  One Stop Marketplace for Generative AI
                 </h1>
                 <p className="mt-6 text-xl leading-8 text-gray-300 dark:text-gray-400">
                   Create, Explore, Sell & Rent Your Prompts
                 </p>
                 <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
                   <GetStarted />
-                    <Button
-                      size="sm"
-                      className=" py-7 text-sm lg:text-xl font-extrabold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
-                    >
-                      <Link href="/community">Learn more →</Link>
-                    </Button>
-                  
+                  <Button
+                    size="sm"
+                    className=" py-7 text-sm lg:text-xl font-extrabold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+                  >
+                    <Link href="/community">Learn more →</Link>
+                  </Button>
                 </div>
               </div>
               <LayoutGridDemo />
-             
             </div>
           </div>
           {/* <ContainerScroll
@@ -88,7 +92,7 @@ const Home  = async() => {
                   draggable={false}
                 />
           </ContainerScroll> */}
-          <div className="absolute top-10 -z-10 left-0 right-0 md:top-32 w-full" >
+          <div className="absolute top-10 -z-10 left-0 right-0 md:top-32 w-full">
             <Illustration mouseEnter={false} />
           </div>
           <div
@@ -108,7 +112,6 @@ const Home  = async() => {
           <CustomTools />
         </div>
         <div className="flex relative flex-col gap-y-16 md:gap-y-0   sm:px-6 lg:px-8">
-          
           {/* <ProductReel
             query={{  sort: "desc", limit: 4 }}
             href="/explore"
@@ -128,7 +131,7 @@ const Home  = async() => {
             user={user}
           /> */}
 
-{/*         
+          {/*         
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 border-t-2 border-indigo-600 py-6 items-center justify-between">
                 <RentReel
                   href=""
@@ -137,30 +140,29 @@ const Home  = async() => {
                 />
           </div> */}
 
-
           <RappReel
             query={{ limit: 4 }}
             href="/explore"
             title="Brand new Rapps"
             user={user}
-          />  
+          />
 
           <ProductReel
-            query={{  limit: 4 }}
+            query={{ limit: 4 }}
             href="/explore"
             title="Brand new Products"
             user={user}
           />
 
           <RappReel
-            query={{sort: "likes" , limit: 4 }}
+            query={{ sort: "likes", limit: 4 }}
             href="/explore"
             title="Trending Rapps"
             user={user}
-          />  
+          />
 
           <ProductReel
-            query={{ sort: "desc" , limit: 4 }}
+            query={{ sort: "desc", limit: 4 }}
             href="/explore"
             title="Trending Products"
             user={user}
@@ -171,7 +173,6 @@ const Home  = async() => {
             title="Popular Products"
             user={user}
           />  */}
-        
         </div>
         <div>
           <h1 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
@@ -180,10 +181,10 @@ const Home  = async() => {
           <ParallaxScroll images={homeImages} />
         </div>
         <WhoWeAre />
-      <JoinOurCommunity />
+        <JoinOurCommunity />
       </div>
     </Container>
   );
-}
+};
 
 export default Home;
