@@ -12,6 +12,7 @@ import Name from "../Name";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { toast } from "sonner";
+import coinImage from "../../public/img/coin-png.png";
 import { Copy, Download, Play } from "lucide-react";
 import Skeleton from "../Skeleton/index";
 
@@ -27,9 +28,13 @@ interface Rapp {
   negativeprompt: string;
   model: { name: string } | null;
   imageinput: boolean;
+  totalCost: number;
+  creator: any;
+  computationcost: number;
+  commission: number;
 }
 
-const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
+const SerializeRapp = (children: Rapp, user: any): React.ReactNode => {
   const [output, setOutput] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -37,7 +42,6 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
   if (!children) {
     return null;
   }
-
   const systemPrompt = extractVariablesInBrackets(children.systemprompt).map(
     (variable, i) => (
       <div key={i} className="mb-4">
@@ -85,74 +89,83 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
     </div>
   ));
 
-  const handleOnSubmitImage = async (e: any) => {
-    e.preventDefault();
-  
-    setSpinLoading(true);
-  
-    const formData = new FormData(e.target);
-    const formObject: Record<string, any> = Object.fromEntries(
-      formData.entries()
-    );
-  
-    try {
-      const mediaResponse = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
-        {
-          file: imageFile,
-        },
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-  
-      const imageUrl: string = mediaResponse.data.doc.url;
-  
-      if (!imageUrl) {
-        toast.error("Unable to upload image. Please retry");
-        // throw new Error("Unable to upload image. Please retry");
-      }
-  
-      // Run the process with the uploaded image URL
-      const runResponse = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${id}`,
-        {
-          obj: formObject,
-          url: imageUrl,
-        }
-      );
-  
-      setOutput(runResponse.data.output);
-    } catch (error) {
-      console.error("Error during request:", error);
-    } finally {
-      setSpinLoading(false);
-    }
-  };
-  
-
   const handleOnSubmit = async (e: any) => {
     e.preventDefault();
 
-    setSpinLoading(true);
-    const formData = new FormData(e.target);
-    const formObject: Record<string, any> = Object.fromEntries(
-      formData.entries()
-    );
+    if (!user) {
+      toast.error("Please login to use this space");
+      return;
+    }
+
+    if (user.coinBalance <= children.totalCost) {
+      toast.error("Insufficient coin balance to Run this rapps");
+      return;
+    }
+
     try {
-      const res = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${id}`,
+      setSpinLoading(true);
+      toast.loading("Running...");
+      if (children.imageinput) {
+        if (!imageFile) {
+          toast.error("Unable to upload image. Please retry.");
+          return;
+        }
+      }
+
+      const formData = new FormData(e.target);
+      const formObject: Record<string, any> = Object.fromEntries(
+        formData.entries()
+      );
+      
+      const { data: runResponse } = await axios.post(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${children.id}`,
         {
           obj: formObject,
+          url: imageFile,
         }
       );
-      setOutput(res.data.output);
-      setSpinLoading(false);
+
+      if (runResponse.success === false) {
+        toast.error(runResponse.message);
+        return;
+      }
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            RappsId: children.id,
+          }),
+        }
+      );
+      
+      const result = await response.json();
+      toast.dismiss();
+      
+      if (response.ok) {
+        toast.success("Rapp Run Successful and Credits have been deducted.");
+      } else {
+        toast.error(result.message);
+      }
+      
+      setOutput(runResponse.output);
     } catch (error) {
-      console.log(error);
+      console.log("Error caught in catch block:", error); // Check if it enters here
+      
+      if (error.response) {
+        console.log("Response error:", error.response); // Log error response details
+        toast.error(error.response.data.message);
+      } else {
+        console.error("Error during request:", error);
+        toast.error("An error occurred. Please try again.");
+      }
+    } finally {
       setSpinLoading(false);
+      toast.dismiss();
     }
   };
 
@@ -210,27 +223,21 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
         </div>
         <div className="flex items-center mb-4">
           <ModelType modelType={children.modelType} />
-          <Model model={children.model?.name || "Unknown ID"} />
+          <Model model={children.model?.name || "Model Name"} />
         </div>
-        {children.images && <Skeleton image={children.images} />}
+        {children.images && (
+          <Skeleton image={children.images} user={children.creator} />
+        )}
       </div>
       <div>
         <div className="bg-indigo-600 h-fit min-h-96 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg">
           <div className="flex justify-between items-center mb-2 px-4">
             <h2 className="text-xl font-bold">Try this Rapp</h2>
           </div>
-          <form
-            className="flex flex-col"
-            onSubmit={
-              children.imageinput ? handleOnSubmitImage : handleOnSubmit
-            }
-          >
-         
-
-                <div className="bg-indigo-600 px-4">{systemPrompt}</div>
-                <div className="bg-indigo-600 px-4">{userPrompt}</div>
-                <div className="bg-indigo-600 px-4">{negativePrompt}</div>
-             
+          <form className="flex flex-col" onSubmit={handleOnSubmit}>
+            <div className="bg-indigo-600 px-4">{systemPrompt}</div>
+            <div className="bg-indigo-600 px-4">{userPrompt}</div>
+            <div className="bg-indigo-600 px-4">{negativePrompt}</div>
 
             {children.imageinput ? (
               <div className="mb-4 px-4">
@@ -251,7 +258,7 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
 
             <div className="bg-indigo-800 px-4 py-4 min-h-80 h-fit rounded">
               <div className="">
-                {output && (
+                {output ? (
                   <div>
                     {children.modelType === "text" ? (
                       <div className="text-sm rounded-lg h-fit relative">
@@ -298,6 +305,22 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
                       </div>
                     ) : null}
                   </div>
+                ) : (
+                  <p className="text-2xl font-bold text-center mt-28 animate-pulse">
+                    Running this rapp will deduct {"  "}
+                    {children.commission + children.computationcost}
+                    <img
+                      src={coinImage.src}
+                      alt="Coin"
+                      style={{
+                        width: "25px",
+                        height: "27px",
+                        display: "inline",
+                        margin: "0px 4px 4px 2px",
+                      }}
+                    />
+                    from your account.
+                  </p>
                 )}
               </div>
             </div>
@@ -308,7 +331,6 @@ const SerializeRapp = (children: Rapp, id: string): React.ReactNode => {
               >
                 {spinLoading ? <div className="loader"></div> : <div>Run</div>}
               </button>
-              {/* <RunRapp rentproduct={rapp}/> */}
             </div>
           </form>
         </div>
