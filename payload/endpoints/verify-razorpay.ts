@@ -16,11 +16,10 @@ export const verifyRazorPay: PayloadHandler = async (
         console.log('access ::', process.env.RAZORPAY_KEY)
         const shasum = crypto.createHmac("sha256", process.env.RAZORPAY_KEY);
         
-        shasum.update(`${body.razorpayOrderId}|${body.razorpayPaymentId}`);
+        shasum.update(body.razorpayOrderId + "|" + body.razorpayPaymentId);
        
         const digest = shasum.digest("hex");
         
-       
         console.log('signature :: ', req.headers["x-razorpay-signature"])
         console.log('digest :: ', digest);
 
