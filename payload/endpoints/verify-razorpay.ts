@@ -12,7 +12,7 @@ export const verifyRazorPay: PayloadHandler = async (
     try {
         // console.log("inside verify razorpay")
         const { user, body, payload } = req;
-        payload.logger.info(`request payment and order :: ${body.razorpayPaymentId}|${body.razorpayOrderId}|${body.orderCreationId}`)
+        // payload.logger.info(`request payment and order :: ${body.razorpayPaymentId}|${body.razorpayOrderId}|${body.orderCreationId}`)
         payload.logger.info(`access :: ${process.env.RAZORPAY_KEY}`)
         const shasum = crypto.createHmac("sha256", process.env.RAZORPAY_KEY);
         
