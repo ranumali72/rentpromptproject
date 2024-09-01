@@ -141,7 +141,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
     }
   } catch (error) {
     console.log("[BUYCOINS_ERROR]", error);
-    payload.logger.info(`razorpay order id :: ${JSON.stringify(error)}`);
+    // payload.logger.info(`razorpay order id :: ${JSON.stringify(error)}`);
     toast.error("Error initiating payment, Please reach out to support")
     // TODO: Update the status of the document created in payment with status 'error'
     return res.status(500).json({
