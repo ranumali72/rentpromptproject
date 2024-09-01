@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { fetchPage } from "../../api/live-preview/fetchPage";
-import { RappTemplate, ModelTemplate , BlogsTemplate} from "./page.client";
+import { cookies } from "next/headers";
+import { getServerSideUser } from "@/lib/payload-utils";
+import { RappTemplate, ModelTemplate, BlogsTemplate } from "./page.client";
 
 interface PageParams {
   params: { slug: string };
@@ -15,9 +17,10 @@ export default async function Page({
   if (page === null) {
     return notFound();
   }
+  const nextCookies = cookies();
+  const { user } = await getServerSideUser(nextCookies);
 
-  if (slug === 'rapps') return <RappTemplate page={page} id={id} />
-  if (slug === 'models') return <ModelTemplate page={page} id={id} />
-  if (slug === 'blogs') return <BlogsTemplate page={page} id={id} />
-
+  if (slug === "rapps") return <RappTemplate page={page} user={user} />;
+  if (slug === "models") return <ModelTemplate page={page} id={id} />;
+  if (slug === "blogs") return <BlogsTemplate page={page} id={id} />;
 }

@@ -1,24 +1,27 @@
-import React from 'react'
-import SerializeRapp from './serializeRapp'
-import serializeModel from './serializeModel'
-import SerializeBlog from './serializeBlog'
+import React from "react";
+import SerializeRapp from "./serializeRapp";
+import serializeModel from "./serializeModel";
+import SerializeBlog from "./serializeBlog";
 
-export const RenderRapp: React.FC<{ content: any; id: string }> = ({ content, id }) => {
+export const RenderRapp: React.FC<{ content: any; user: any }> = ({
+  content,
+  user,
+}) => {
   if (!content) {
-    return null
+    return null;
   }
-  return <div id="root">{SerializeRapp(content, id)}</div>
-}
+  return <div id="root">{SerializeRapp(content, user)}</div>;
+};
 export const RenderModel: React.FC<{ content: any }> = ({ content }) => {
   if (!content) {
-    return null
+    return null;
   }
-  return <div>{serializeModel(content)}</div>
-}
-export const RenderBlog: React.FC<{ content: any , id }> = ({ content , id}) => {
+  return <div>{serializeModel(content)}</div>;
+};
+export const RenderBlog: React.FC<{ content: any; id }> = ({ content, id }) => {
   if (!content) {
-    return null
+    return null;
   }
-   return <div id="root">{SerializeBlog(content , id)}</div>
+  return <div id="root">{SerializeBlog(content, id)}</div>;
   //return <RichText content={content?.richText}  className='px-12' />
-}
+};
