@@ -101,7 +101,7 @@ const Checkout = () => {
 
               if (!result.ok) {
                 toast.dismiss();
-                alert("Server error. Are you online?");
+                toast.error("Your request is not legit");
                 return;
               }
 
