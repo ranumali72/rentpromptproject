@@ -22,7 +22,7 @@ export const verifyRazorPay: PayloadHandler = async (
         
        
         console.log('signature :: ', req.headers["x-razorpay-signature"])
-        console.log('digest', req.headers["x-razorpay-signature"]);
+        console.log('digest :: ', digest);
 
         if(process.env.PAYMENT_MODE === 'prod'){
             if (digest !== req.headers["x-razorpay-signature"]){
