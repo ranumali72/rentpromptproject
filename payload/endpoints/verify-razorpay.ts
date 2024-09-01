@@ -13,7 +13,7 @@ export const verifyRazorPay: PayloadHandler = async (
         // console.log("inside verify razorpay")
         const { user, body, payload } = req;
         // payload.logger.info(`request payment and order :: ${body.razorpayPaymentId}|${body.razorpayOrderId}|${body.orderCreationId}`)
-        payload.logger.info(`access :: ${process.env.RAZORPAY_KEY}`)
+        console.log('access ::', process.env.RAZORPAY_KEY)
         const shasum = crypto.createHmac("sha256", process.env.RAZORPAY_KEY);
         
         shasum.update(`${body.razorpayOrderId}|${body.razorpayPaymentId}`);
@@ -21,8 +21,8 @@ export const verifyRazorPay: PayloadHandler = async (
         const digest = shasum.digest("hex");
         
        
-        // console.log('signature :: ', req.headers["x-razorpay-signature"])
-        // console.log(digest, req.headers["x-razorpay-signature"]);
+        console.log('signature :: ', req.headers["x-razorpay-signature"])
+        console.log('digest', req.headers["x-razorpay-signature"]);
 
         if(process.env.PAYMENT_MODE === 'prod'){
             if (digest !== req.headers["x-razorpay-signature"]){
