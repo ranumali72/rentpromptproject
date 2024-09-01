@@ -20,7 +20,7 @@ interface RentFormProps {
 const RentForm = ({ rapp, user }: RentFormProps) => {
   const [output, setOutput] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageFile, setImageFile] = useState<String | null>(null);
 
   const handleOnSubmit = async (e: any) => {
     e.preventDefault();
@@ -37,24 +37,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
     try {
       setSpinLoading(true);
-      toast.loading("Running...")
-      var imageUrl;
+      toast.loading("Running...");
       if (rapp.imageinput) {
-        const mediaResponse = await axios.post(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
-          {
-            file: imageFile,
-          },
-          {
-            headers: {
-              "Content-Type": "multipart/form-data",
-            },
-          }
-        );
 
-        imageUrl = mediaResponse.data.doc.url;
-
-        if (!imageUrl) {
+        if (!imageFile) {
           toast.error("Unable to upload image. Please retry.");
           return;
         }
@@ -69,7 +55,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
         {
           obj: formObject,
-          url: imageUrl,
+          url: imageFile,
         }
       );
 
@@ -158,7 +144,18 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   };
 
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setImageFile(e.target.files?.[0] || null);
+    e.preventDefault();
+    const file = e.target.files?.[0] || null;
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        setImageFile(base64String);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setImageFile(null);
+    }
   };
 
   const systemPrompt = rapp.systemVariables.map((variable, i) => (
