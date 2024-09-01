@@ -17,7 +17,7 @@ const JoinOurCommunity = () => {
     <>
       <MaxWidthWrapper className="px-0 md:px-10">
         <div className="relative  h-auto ">
-          <div className="mx-auto pt-[50px] pb-8 px-0 sm:pb-5 md:grid lg:grid-cols-2 md:gap-x-8">
+          <div className="mx-auto pt-[50px] pb-8 px-0 sm:pb-5 md:grid lg:grid-cols-2 md:gap-x-8 md:gap-y-6">
             <div className="relative md:self-center h-full z-10 flex flex-col justify-center items-center bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all ">
               <div className="absolute inset-0 flex justify-center items-center rounded">
                 <Image
@@ -59,7 +59,6 @@ const JoinOurCommunity = () => {
                 <Button
                   size="sm"
                   className="bg-gradient-to-r from-blue-600 to-violet-600 text-white hover:text-white hover:-translate-y-1 scale-105 py-4 px-5 text-md mt-2 rounded transition-transform duration-300"
-                  onClick={ViewServices}
                 >
                   Join Us
                 </Button>
