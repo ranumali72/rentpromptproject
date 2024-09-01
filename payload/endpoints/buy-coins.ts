@@ -87,6 +87,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
             razorPayOrderId: response.id,
           },
         });
+        payload.logger.info(`razorpay order id :: ${response.id}`);
         await payload.update({
           collection: "paymentdetails",
           id: initpayment.id,
@@ -95,6 +96,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
             payload: response,
           },
         });
+        payload.logger.info(`payment details updated`);
         return res
           .status(201)
           .json({ success: true, rentpromptOderId: order.id, data: response });
@@ -138,7 +140,8 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
         });
     }
   } catch (error) {
-    console.error("[BUYCOINS_ERROR]", error);
+    console.log("[BUYCOINS_ERROR]", error);
+    payload.logger.info(`razorpay order id :: ${JSON.stringify(error)}`);
     toast.error("Error initiating payment, Please reach out to support")
     // TODO: Update the status of the document created in payment with status 'error'
     return res.status(500).json({
