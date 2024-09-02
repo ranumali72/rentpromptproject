@@ -18,6 +18,8 @@ const Checkout = () => {
   const packageTax = searchParams.get("packageTax");
   const totalPaidAmount = searchParams.get("totalPaidAmount");
   const receivedCoins = searchParams.get("receivedCoins");
+  const userName = searchParams.get("userName");
+  const userEmail = searchParams.get("userEmail");
   // Sample order details
   // const orderDetails = {
   //   packageId: 'PKG12345',
@@ -64,12 +66,11 @@ const Checkout = () => {
       if (body.success) {
         const { id, receipt, amount, currency, status } = body.data;
         const options = {
-          key: process.env.NEXT_PUBLIC_RAZORPAY_KEY || "rzp_test_1RMP8s6Ky24n7i", // need to remove hardcoded keys
+          key: process.env.RAZORPAY_KEY, // need to remove hardcoded keys
           amount: new String(amount),
           currency: currency ? currency : "INR",
-          name: "CREX RentPrompts Pvt. Ltd.",
-          description: "Test Transaction",
-          image: "./public/phonepe logo.png",
+          name: "RentPrompts Pvt. Ltd.",
+          description: "User purchase of credits for generative AI and Cloud Infra services",
           order_id: id ? id : body.data.id,
           handler: async function (response: any) {
             const data = {
@@ -99,14 +100,16 @@ const Checkout = () => {
                 }
               );
 
-              if (!result.ok) {
-                toast.dismiss();
-                toast.error("Your request is not legit");
-                return;
-              }
-
               const body = await result.json();
               // console.log("final response: ", body);
+
+              if (!result.ok) {
+                toast.dismiss();
+                toast.warning("Your Payment is Pending...")
+                return router.push(
+                  `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
+                );
+              }
 
               if (
                 body.data.status === "completed" &&
@@ -120,19 +123,22 @@ const Checkout = () => {
 
               if (body.data.status === "pending") {
                 toast.loading("Your Payment is Pending...");
+                return router.push(
+                  `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
+                );
               }
 
               if (body.data.status === "rejected") {
-                toast.error("Your Payment has Failed");
+                toast.error("Your Payment has been Failed, Please try again later");
               }
             } catch (error) {
               console.error("Error verifying payment:", error);
             }
           },
           prefill: {
-            name: "Vishal Patidar",
-            email: "vishal@example.com",
-            contact: "9131233767",
+            name: userName,
+            email:userEmail,
+            // contact: "9131233767",
           },
           notes: {
             address: "Razorpay Corporate Office",
