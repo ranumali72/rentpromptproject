@@ -202,6 +202,8 @@ const Footer = () => {
                 <Link
                   className="hover:text-indigo-500 text-center"
                   href="/sell"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
                   {" "}
                   Sell{" "}

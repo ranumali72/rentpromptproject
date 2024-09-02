@@ -1,7 +1,12 @@
 "use client";
 
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface ModalProps {
   title: string;
@@ -16,7 +21,7 @@ export const SpaceModal: React.FC<ModalProps> = ({
   description,
   isOpen,
   onClose,
-  children
+  children,
 }) => {
   const onChange = (open: boolean) => {
     if (!open) {
@@ -24,19 +29,15 @@ export const SpaceModal: React.FC<ModalProps> = ({
     }
   };
 
-  return ( 
+  return (
     <div>
       <Dialog open={isOpen} onOpenChange={onChange}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>
-              {description}
-            </DialogDescription>
+            <DialogDescription>{description}</DialogDescription>
           </DialogHeader>
-          <div>
-            {children}
-          </div>
+          <div>{children}</div>
         </DialogContent>
       </Dialog>
     </div>

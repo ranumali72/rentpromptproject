@@ -119,7 +119,7 @@ const Page = async ({ params }: PageProps) => {
             <Image
               width="500"
               height="500"
-              src="/img/prompt6.png"
+              src={rapp?.creator?.profileImage?.url}
               alt="User Avatar"
               className="w-10 h-10 rounded-full mr-2"
             />

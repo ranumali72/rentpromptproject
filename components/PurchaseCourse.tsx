@@ -1,91 +1,140 @@
-import React, { useState } from 'react';
-import { getServerSideUser } from '@/lib/payload-utils'
-import { cookies } from 'next/headers'
-import { getPayloadClient } from '@/server/get-payload'
-import Link from 'next/link'
-import DownloadButton from '@/app/thank-you/DownloadButton'
-import Loader from '@/components/Loader'
-
+"use client";
+import React, { useState } from "react";
+import DownloadButton from "@/app/thank-you/DownloadButton";
+import Loader from "@/components/Loader";
 import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { Purchase } from "@/server/payload-types";
+import { SpaceModal } from "@/components/SpaceModal";
+import { Button } from "@/components/ui/button";
 
-const PurchasesPage = async (  ) => {
-  const nextCookies = cookies()
+const PurchasesPage = ({ user, purchases }: any) => {
+  const [showAlldescription, setShowAllDescription] = useState(null);
+  const scrollContainerRefTopFeatured = useRef(null);
+  const scrollContainerRefNewestApp = useRef(null);
 
-  const { user }: { user: any } = await getServerSideUser(nextCookies)
-  const payload = await getPayloadClient()
+  const scrollLeft = (ref) => {
+    if (ref.current) {
+      ref.current.scrollBy({ left: -300, behavior: "smooth" });
+    }
+  };
 
-  const { docs: purchases }: any = await payload.find({
-    collection: 'purchases',
-    where: {
-      user: {
-        equals: user.id,
-      },
-      purchaseType: {
-        equals: 'course',
-      },
-    },
-  })
+  const scrollRight = (ref) => {
+    if (ref.current) {
+      ref.current.scrollBy({ left: 300, behavior: "smooth" });
+    }
+  };
 
-  //console.log("purchase data", purchases);
-
-  if (!purchases || purchases.length === 0) {
-    return (
-      <div className='text-center mt-20 md:mt-[150px]'>No Purchases Available</div>
-    )
-  }
+  const handleCardClick = (purchase: Purchase) => {
+    setShowAllDescription(purchase);
+  };
 
   return (
     <>
-    <Loader />
-    <main className='relative lg:min-h-full text-white py-16'>
-      <div className='container mx-auto px-6'>
-        <div className='text-center'>
-          <h1 className='mt-3 md:mt-10 text-4xl font-bold tracking-tight sm:text-5xl'>
-            Course Purchases
-          </h1>
+      <Loader />
+      <div className="mx-auto lg:px-6 pb-16 pt-16 md:pt-0">
+        <h1 className="md:mt-10 text-4xl font-bold tracking-tight sm:text-5xl text-center">
+          Course Purchases
+        </h1>
+
+        {!purchases ||
+          (purchases.length === 0 ? (
+            <div className="text-center mt-20">
+              No Purchases Available
+            </div>
+          ) : 
+          <>
+          <div className="relative px-4 md:px-8 mt-12 text-lg font-normal">
+          <button
+            onClick={() => scrollLeft(scrollContainerRefTopFeatured)}
+            className="absolute left-5 md:-left-3 top-1/2 transform -translate-y-1/2 bg-gray-300 p-2 sm:p-3 rounded-full z-10 hover:bg-gray-400 transition-transform transition-colors duration-300 ease-in-out active:scale-90"
+            aria-label="Scroll left"
+          >
+            <ChevronLeft className="h-4 w-4 text-indigo-700" />
+          </button>
+          <button
+            onClick={() => scrollRight(scrollContainerRefTopFeatured)}
+            className="absolute right-5 md:-right-3 top-1/2 transform -translate-y-1/2 bg-gray-300 p-2 sm:p-3 rounded-full z-10 hover:bg-gray-400 transition-transform transition-colors duration-300 ease-in-out active:scale-90"
+            aria-label="Scroll right"
+          >
+            <ChevronRight className="h-4 w-4 text-indigo-700" />
+          </button>
+          <div
+            ref={scrollContainerRefTopFeatured}
+            className="overflow-x-auto no-scrollbar whitespace-nowrap py-6"
+          >
+            {purchases.map((purchase: any) => (
+              <div className="inline-block mr-2 w-full sm:w-[25rem] transition-transform duration-500" key={purchase.id}>
+                <div
+                  className="bg-indigo-700 border border-gray-200 p-6 rounded-lg shadow-lg cursor-pointer"
+                  onClick={() => handleCardClick(purchase)}
+                >
+                  <div className="space-y-4">
+                    <p className="text-gray-200">
+                      <span className="font-bold">Purchase ID:</span>{" "}
+                      {purchase.id}
+                    </p>
+                    <p className="text-gray-200">
+                      <span className="font-bold">Course Name:</span>{" "}
+                      {purchase.course.title.length > 30
+                        ? purchase.course.title.substring(0, 30) + "..."
+                        : purchase.course.title}
+                    </p>
+
+                    <DownloadButton
+                      productFiles={purchase.course.pdf}
+                      product={purchase.course}
+                      userId={user.id}
+                      type="course"
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
-      
-<div className="mt-12 text-lg font-normal">
-  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-    {purchases.map((purchase: any) => (
-      <div key={purchase.id} className="bg-indigo-700 border border-gray-200 p-6 rounded-lg shadow-lg">
-        <div className="space-y-4">
-          <p className="text-gray-200">
-            <span className="font-bold">Purchase ID:</span> {purchase.id}
-          </p>
-          <p className="text-gray-200">
-           <span className="font-bold">Product Name:</span> {purchase.course.title}
-          </p>
-
-          <DownloadButton
-            productFiles={purchase.course.pdf}
-            product={purchase.course}
-            type="course"
-            userId={user.id}
-          />
-
+        <div className="mt-8 text-right px-4 md:px-8">
+          <Link
+            href="/academy"
+            className="text-sm font-medium text-blue-500 hover:text-blue-600 transition"
+          >
+            Continue Shopping →
+          </Link>
         </div>
-      </div>
-    ))}
-  </div>
-</div>
-
+          </>
+          )}
 
         
       </div>
-    </main>
+      {showAlldescription && (
+        <SpaceModal
+          title=""
+          description=""
+          isOpen={true}
+          onClose={() => {
+            setShowAllDescription(null); // Close the modal by setting the state to null
+          }}
+        >
+          <div className="space-y-3 py-2 pb-2">
+            <p className="text-2xl font-bold">
+              {showAlldescription?.course?.title}
+            </p>
+            <p className="text-lg">{showAlldescription?.course?.description}</p>
+            <div className="pt-6 space-x-2 flex items-center justify-end">
+              <Button
+                variant="outline"
+                onClick={() => setShowAllDescription(null)}
+              >
+                Close
+              </Button>
+            </div>
+          </div>
+        </SpaceModal>
+      )}
     </>
-  )
-}
+  );
+};
 
-export default PurchasesPage
-
-
-
-
-
-
-
-
+export default PurchasesPage;

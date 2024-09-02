@@ -31,7 +31,7 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
       if (user.coinBalance >= product.price) {
         setIsModalOpen(true);
       } else {
-        toast.error("Insufficient coin balance to buy the product");
+        toast.error("Insufficient Credits to buy the product");
       }
     } else {
       toast.error("Please login to Buy Product");

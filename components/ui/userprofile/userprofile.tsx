@@ -84,32 +84,10 @@ const UserProfile = ({ user }: UserProfileProps) => {
     fetchRappCount();
   }, [userId]);
 
-  // useEffect(() => {
-  //   fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps`)
-  //     .then((res) => res.json())
-  //     .then((getdata) => {
-  //       if (!getdata || !getdata.docs) {
-  //         // console.error("No rapps found");
-  //         setLoading(false);
-  //       } else {
-  //         const matchingRapps = getdata.docs.filter(
-  //                   (rapp) => rapp.creator.id === userId
-  //                 );
-  //                 setRappCount(matchingRapps.length);
-  //         setLoading(false);
-  //       }
-  //     })
-  //     .catch((error) => {
-  //       console.error("Error fetching rapps:", error);
-  //       setLoading(false);
-  //     });
-  // }, []);
-
   const follower = user?.followers ? user.followers.length : 0;
   const following = user?.following ? user.following.length : 0;
   const coinBalance = user?.coinBalance ?? 0;
   const products = user?.products ? user.products.length : 0;
-  //const rapps = user?.rapps ? user.rapps.length : 0;
 
   // const coverImage = user?.coverImage?.url ?? color;
   // setCoverImageUrl(user?.coverImage?.url);
@@ -302,13 +280,8 @@ const UserProfile = ({ user }: UserProfileProps) => {
   };
 
   const displaycoinBalance = Math.floor(coinBalance);
-  //const displaynumber = coinBalance.toFixed(1);
 
   const userInfo = [
-    // {
-    //   value: productListing,
-    //   label: "Products",
-    // },
     {
       value: follower,
       label: "Followers",
@@ -317,7 +290,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
       value: following,
       label: "Following",
     },
-    // style={{ width: '30px', height: '30px'}}
     {
       value: displaycoinBalance,
       label: "Credits",
@@ -327,7 +299,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
           className="w-5 md:w-6 h-5 md:h-6 mt-1 md:mt-0 md:w-8 md:h-8"
         />
       ),
-      // image: <img src={coinImage.src} className="w-6 h-6 md:w-7 md:h-7" />,
     },
     {
       value: products,

@@ -35,7 +35,7 @@ const Counter = () => {
   return (
     <>
       <MaxWidthWrapper>
-        <div className="relative font-inter antialiased mt-[100px]">
+        <div className="relative font-inter antialiased mt-[50px]">
           <main className="relative flex flex-col justify-center overflow-hidden">
             <div className="mb-8 text-center">
               <h1 className="text-3xl mb-5 font-bold tracking-tight sm:text-3xl">
