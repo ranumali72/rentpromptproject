@@ -31,7 +31,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     }
 
     if (user.coinBalance <= rapp.totalCost) {
-      toast.error("Insufficient coin balance to Run this rapps");
+      toast.error("Insufficient Credits to Run this rapps");
       return;
     }
 
