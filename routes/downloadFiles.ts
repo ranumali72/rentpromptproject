@@ -14,6 +14,7 @@ export const downloadFiles = async (req: PayloadRequest, res: Response) => {
  const fileName = req.params.fileName;
  const userId = req.params.userId;
  const type = req.params.type;
+ 
 
  try{
 
@@ -72,12 +73,9 @@ export const downloadFiles = async (req: PayloadRequest, res: Response) => {
 
 } catch (error) {
   console.error("Error getting file from R2:", error);
+  return res.status(403).json("Getting error while downloading file")
 }
 
 };
-
-
-
-
 
 
