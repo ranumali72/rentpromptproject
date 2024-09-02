@@ -79,7 +79,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
       case "RAZORPAY":
         const response = await createRazorPayIntent(total, currency, order.id);
         // update order with order id from razor pay
-        payload.logger.info(`razorpay order :: ${JSON.stringify(response)}`);
+        // payload.logger.info(`razorpay order :: ${JSON.stringify(response)}`);
         await payload.update({
           collection: "orders",
           id: order.id,
@@ -101,6 +101,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
           .status(201)
           .json({ success: true, rentpromptOderId: order.id, data: response });
       // break
+
       case "PHONEPE":
         const phoneperes = await createPhonePePayIntent({
           total,
@@ -109,7 +110,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
         });
         // update order with order id from razor pay
 
-        payload.logger.info(`phonepe order :: ${JSON.stringify(phoneperes)}`);
+        // payload.logger.info(`phonepe order :: ${JSON.stringify(phoneperes)}`);
         if (phoneperes.success) {
           // update order and payment
           await payload.update({
@@ -120,7 +121,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
               payload: phoneperes,
             },
           });
-          console.log("phonepay responose:", phoneperes)
+          // console.log("phonepay responose:", phoneperes)
           // return res.redirect(phoneperes?.data?.instrumentResponse?.redirectInfo?.url);
           return res.status(201).json({
             success: true,

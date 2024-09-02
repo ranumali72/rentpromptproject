@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Icons } from "@/components/Icons";
 import Container from "@/components/ui/container";
 import TiltCard from "@/components/TiltCard";
+import { User } from "@/server/payload-types";
 
 interface Plan {
   id: string;
@@ -34,7 +35,7 @@ declare global {
 
 
 const Pricing: React.FC = () => {
-  const [user, setUser] = useState<string>("");
+  const [user, setUser] = useState<any>();
   const [loading, setLoading] = useState<boolean>(true);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [topUp, setTopUp] = useState<TopUp[]>([]);
@@ -79,7 +80,7 @@ const Pricing: React.FC = () => {
         if (!data) {
           setLoading(false);
         }
-        setUser(data?.user?.id);
+        setUser(data?.user);
       } catch (error) {
         console.error("Error fetching user data:", error);
       } finally {
@@ -107,6 +108,7 @@ const Pricing: React.FC = () => {
           const totalTax = (((topUp?.tax) ? (topUp?.tax) : 18) / 100) * totalBasePrice; // configure tax
           const total = totalBasePrice + totalTax;
           const receivedCoins = Math.round(topUp.numberOfCoins + (topUp.numberOfCoins * topUp.discount)/100)
+
         
           const params = new URLSearchParams({
             packageId: topUp.id,
@@ -115,6 +117,8 @@ const Pricing: React.FC = () => {
             packageTax: totalTax.toFixed(2).toString(),
             totalPaidAmount: total.toFixed(2).toString(),
             receivedCoins: receivedCoins.toString(),
+            userName: user.user_name,
+            userEmail: user.email,
           });
           router.push(`/checkout?${params.toString()}`);
         

@@ -13,8 +13,8 @@ export const verifyRazorPay: PayloadHandler = async (
         // console.log("inside verify razorpay")
         const { user, body, payload } = req;
         // payload.logger.info(`request payment and order :: ${body.razorpayPaymentId}|${body.razorpayOrderId}|${body.orderCreationId}`)
-        console.log('access ::', process.env.RAZORPAY_KEY)
-        const shasum = crypto.createHmac("sha256", process.env.RAZORPAY_KEY);
+        // console.log('access ::', process.env.RAZORPAY_SECRET)
+        const shasum = crypto.createHmac("sha256", process.env.RAZORPAY_SECRET);
         
         shasum.update(body.razorpayOrderId + "|" + body.razorpayPaymentId);
        
@@ -25,7 +25,7 @@ export const verifyRazorPay: PayloadHandler = async (
 
         if(process.env.PAYMENT_MODE === 'prod'){
             if (digest !== req.headers["x-razorpay-signature"]){
-                console.log('request is not legit')
+                console.log('request is not legit there')
                 const order = await payload.update({
                     collection: "orders",
                     id: body.orderCreationId,

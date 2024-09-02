@@ -13,7 +13,7 @@ interface PageProps {
 }
 
 const Page = async ({ searchParams }: PageProps) => {
-  const orderId = searchParams.orderId
+  const orderId = searchParams.orderId;
   const nextCookies = cookies()
 
   const { user } = await getServerSideUser(nextCookies)
@@ -34,7 +34,7 @@ const Page = async ({ searchParams }: PageProps) => {
   if (!order) return notFound()
 
   if (!user) {
-    return redirect(`/sign-in?origin=payment-success?orderId=${order.id}`)
+    return redirect(`/sign-in?origin=payment-success?orderId=${order.id}?orderStatus=${order.status}`)
   }
 
   return (
@@ -43,14 +43,23 @@ const Page = async ({ searchParams }: PageProps) => {
     <main className="relative lg:min-h-full text-white py-16 md:mt-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-          <p className="text-lg font-medium text-green-400 animate-pulse">
-            Payment Successful
+          <p className={`text-lg font-medium ${order.status === 'completed' ? 'text-green-400' : order.status === 'pending' ? 'text-yellow-200' : 'text-yellow-200' }  animate-pulse`}>
+          {
+            order.status === 'completed' 
+              ? "Payment Successful" 
+              : order.status === 'pending'
+                ? "Payment Pending"
+                : "Payment Initiated"
+          }
           </p>
-          <h1 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-gray-100">
+          {
+            order.status === 'completed' ? <h1 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-gray-100">
             Thanks for Purchasing Credits
-          </h1>
+          </h1> : order.status === 'pending' ? "" : ""
+          }
+          
           <p className="mt-2 text-base sm:text-lg text-gray-300">
-            Your order was processed, and the purchased credits have been added to your Credit Balance. You can view your order in the dashboard.
+          {order.status === 'completed' ? "Your order was processed, and the purchased credits have been added to your Credit Balance. You can view your order in the dashboard." : order.status === 'pending' ? <>Your order is pending, please reach out to the support team.  <a href="/support" className='border-gray-300 font-bold underline'>Click Here</a></> : "Your order has initiated"}
           </p>
         </div>
 
@@ -58,11 +67,13 @@ const Page = async ({ searchParams }: PageProps) => {
           <div className="bg-indigo-700 p-4 sm:p-6 lg:p-8 rounded-lg shadow-lg mx-auto max-w-lg">
             <div className="space-y-4">
               <p className="text-lg font-semibold text-yellow-300">
-                Payment of ₹{order.totalBasePrice} to RentPrompts Successful
+                Payment of ₹{order.totalBasePrice} to RentPrompts {order.status === 'completed' ? "Successful" : order.status === 
+                'pending' ? "Pending" : "Initiated"}
               </p>
-              <p className="text-lg font-semibold text-yellow-300 flex items-center gap-1">
+              {order.status === 'completed' ? <p className="text-lg font-semibold text-yellow-300 flex items-center gap-1">
                 You Got {order.totalCoins} <img src={coinImage.src} alt="Coin" width={20} height={20} />
-              </p>
+              </p> : ""}
+              
               <div className="border-t border-indigo-500 mt-2 pt-2">
                 {[
                   { label: 'Order ID:', value: order.id },
