@@ -27,11 +27,7 @@ const Page = async (args) => {
   });
 
   if (!bounty) {
-    return (
-      <div>
-        Bounty not found;
-      </div>
-    );
+    return <div>Bounty not found;</div>;
   }
 
   //opn/close bounty code
@@ -90,7 +86,14 @@ const Page = async (args) => {
             {bounty.title as string}
           </h1>
         </div>
-
+        <div className="mt-2 space-x-2">
+          <span className="px-4 py-1 rounded-lg bg-indigo-700 text-white">
+            {bounty.bountyType}
+          </span>
+          <span className="px-4 py-1 rounded-lg bg-indigo-700 text-white">
+            {bounty.tags}
+          </span>
+        </div>
         <div className="flex flex-col md:flex-row md:justify-between md:items-center py-4 gap-1 md:space-y-0 md:space-x-4">
           <div className="flex gap-1 items-center">
             <UserCircleIcon size={25} />
@@ -138,7 +141,9 @@ const Page = async (args) => {
             </button>
 
             <BountyShareButton />
-            <div className="text-lg text-indigo-200">{isExpired ? " " : ``}</div>
+            <div className="text-lg text-indigo-200">
+              {isExpired ? " " : ``}
+            </div>
             {!isExpired ? (
               <ApplyBounty
                 bounty={bounty}
@@ -190,7 +195,7 @@ const Page = async (args) => {
             <div className="text-indigo-200 md:-mt-2">
               <ReactMarkdown>{bounty.content as string}</ReactMarkdown>
             </div>
-            <h3 className=" font-bold">Type: {bounty.bountyType as string} </h3>
+            {/* <h3 className=" font-bold">Type: {bounty.bountyType as string} </h3> */}
           </div>
         </div>
       </div>
