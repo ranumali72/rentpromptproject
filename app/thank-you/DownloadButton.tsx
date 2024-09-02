@@ -13,7 +13,7 @@ const DownloadButton = ({ productFiles, product, userId , type}:any) => {
 
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api2/downloadFile/${type}/${product.id}/${filename}/${userId}`);
-  
+
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
   
@@ -28,8 +28,10 @@ const DownloadButton = ({ productFiles, product, userId , type}:any) => {
       toast.success("Download Successfully")
       setLoading(false);
     } catch (error) {
+      toast.dismiss();
       toast.error('Failed to download file');
     } finally {
+      toast.dismiss();
       setLoading(false);
     }
   };

@@ -65,9 +65,8 @@ const PurchasesPage = ({ user, purchases }: any) => {
             className="overflow-x-auto no-scrollbar whitespace-nowrap py-6"
           >
             {purchases.map((purchase: any) => (
-              <div className="inline-block mr-2 w-full sm:w-[25rem] transition-transform duration-500">
+              <div className="inline-block mr-2 w-full sm:w-[25rem] transition-transform duration-500" key={purchase.id}>
                 <div
-                  key={purchase.id}
                   className="bg-indigo-700 border border-gray-200 p-6 rounded-lg shadow-lg cursor-pointer"
                   onClick={() => handleCardClick(purchase)}
                 >
