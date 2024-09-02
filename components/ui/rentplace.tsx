@@ -114,8 +114,20 @@ const RentPlace: React.FC<RentPlaceProps> = ({user}) => {
   };
 
   const handleToggleDisplay = () => {
+    const params = new URLSearchParams(window.location.search);
+  
+    if (displayProducts) {
+      params.delete("displayProducts");
+    } else {
+      params.set("displayProducts", "true");
+    }
+  
+    const newUrl = `${window.location.pathname}?${params.toString()}`;
+    window.history.replaceState({}, '', newUrl);
+  
     setDisplayProducts(!displayProducts);
   };
+  
 
   return (
     <Container>
