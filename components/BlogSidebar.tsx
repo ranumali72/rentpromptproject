@@ -10,12 +10,8 @@ const BlogSidebar = ({ className, onFilterChange = () => {} }: { className?: str
   const [selectedTags, setSelectedTags] = useState<string>("");
 
   const handleFilter = (tag: string) => {
-    console.log("first",tag)
     setSelectedTags(tag);
-    console.log("first set",tag)
     onFilterChange(tag); 
-    console.log("first set",tag)
-
   };
 
   const [searchQuery, setSearchQuery] = useState<string>("");
