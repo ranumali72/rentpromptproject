@@ -33,19 +33,19 @@ const BlogSidebar = ({ className, onFilterChange = () => {} }: { className?: str
   };
 
   return (
-    <div className={cn(`pb-8 mr-4 ${className} ${pathname === "/blog" ? "block" : "hidden lg:block"}`)}>
+    <div className={cn(`pb-8 md:mr-4 ${className} ${pathname === "/blog" ? "block" : "hidden lg:block"}`)}>
     {/* <h1 className="text-xl hidden md:block mt-2 mb-1 font-semibold">
         Blog
       </h1>     */}
       {/* mobile */}
-      <div className="md:hidden flex justify-center gap-3">
+      <div className="md:hidden flex justify-center gap-2">
       <div className="w-full md:w-[50%] md:hidden">
               <SearchBar mainheader={false} onSearch={handleSearch} />
             </div>
         <select 
           value={selectedMenu}
           onChange={handleSelectChange}
-          className="bg-transparent border border-white text-white py-2 px-4 rounded w-fit text-sm"
+          className="bg-transparent border border-white text-white py-2 pl-2 rounded w-fit text-sm"
         >
           {menus.map((menu, i) => (
             <option className=" bg-indigo-800"

@@ -107,7 +107,7 @@ const AcademyPage = () => {
         setSelectedCourse(course);
         setIsModalOpen(true);
       } else {
-        toast.error("Insufficient coin balance to buy the course");
+        toast.error("Insufficient Credits to buy the course");
       }
     } else {
       toast.error("Please login to Buy Course");

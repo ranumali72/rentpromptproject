@@ -27,7 +27,7 @@ const SearchBar = ({ mainheader, onSearch }: MenuItemProps) => {
           <input
             type="search"
             id="default-search"
-            className="block w-full py-2 px-9 text-sm text-white bg-transparent focus:outline-none"
+            className="block w-full py-2 pl-9 pr-2 text-sm text-white bg-transparent focus:outline-none"
             placeholder="Search..."
             onChange={handleSearch}
           />
