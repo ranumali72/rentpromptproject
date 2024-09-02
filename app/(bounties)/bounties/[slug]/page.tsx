@@ -29,7 +29,7 @@ const Page = async (args) => {
   if (!bounty) {
     return (
       <div>
-        <p>Bounty not found</p>;
+        Bounty not found;
       </div>
     );
   }
@@ -72,7 +72,7 @@ const Page = async (args) => {
           <button className="text-indigo-200 px-2 bg-indigo-700 py-2 my-4 rounded-lg shadow shadow-indigo-900">
             <div className="flex items-center text-md font-bold">
               <ArrowLeft />
-              <p className="">Back to All Bounties</p>
+              Back to All Bounties
             </div>
           </button>
         </Link>
@@ -138,7 +138,7 @@ const Page = async (args) => {
             </button>
 
             <BountyShareButton />
-            <p className="text-lg text-indigo-200">{isExpired ? " " : ``}</p>
+            <div className="text-lg text-indigo-200">{isExpired ? " " : ``}</div>
             {!isExpired ? (
               <ApplyBounty
                 bounty={bounty}
@@ -170,14 +170,14 @@ const Page = async (args) => {
               <div className="py-2">
                 <h1 className="text-lg font-bold pb-1">TIME</h1>
                 <div className="flex flex-wrap justify-center ">
-                  <p className="text-lg text-indigo-200">
+                  <div className="text-lg text-indigo-200">
                     {isExpired ? "Expired" : ``}
-                  </p>
+                  </div>
                   {!isExpired && (
-                    <p className="text-lg text-indigo-200">
+                    <div className="text-lg text-indigo-200">
                       {" "}
                       {daysLeft} Days Left
-                    </p>
+                    </div>
                   )}
                 </div>
               </div>
@@ -187,9 +187,9 @@ const Page = async (args) => {
           <div className="border border-cyan-200 rounded-lg p-3 md:p-6 flex flex-col gap-2 md:gap-4  w-full my-4 bg-indigo-900 to-indigo-700">
             <h1 className="text-xl font-bold ">BOUNTY DESCRIPTION</h1>
             <h3 className=" font-bold">Requirements:</h3>
-            <p className="text-indigo-200 md:-mt-2">
+            <div className="text-indigo-200 md:-mt-2">
               <ReactMarkdown>{bounty.content as string}</ReactMarkdown>
-            </p>
+            </div>
             <h3 className=" font-bold">Type: {bounty.bountyType as string} </h3>
           </div>
         </div>

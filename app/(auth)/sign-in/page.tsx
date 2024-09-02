@@ -52,7 +52,7 @@ const Page = () => {
         toast.error("Invalid email or password.");
         return;
       }
-      toast.success("Signed in successfully");
+      toast.success("Signed in Successfully");
 
       //NOTE refresh then push
       router.refresh();

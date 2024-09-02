@@ -15,43 +15,39 @@ export default async function invokeModel({
   prompt,
   image,
 }: args) {
-  const chat = new ChatOpenAI({
-    // model: "gpt-4o-mini-2024-07-18",
-    model: model,
-    // maxTokens: 1024,
-    maxTokens: maxTokens,
-    // apiKey: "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",
-    apiKey: apiKey,
-  });
-  const textContent = {
-    type: "text",
-    // text: "what's in this image",
-    text: prompt,
-  };
-  const imageContent = {
-    type: "image_url",
-    image_url: {
-      url: image,
-    },
-  };
-
-  let message;
-  if (image) {
-    message = new HumanMessage({
-      content: [textContent, imageContent],
-    });
-  } else {
-    message = new HumanMessage({
-      content: [textContent],
-    });
-  }
-
   try {
+    const chat = new ChatOpenAI({
+      model: model,
+      maxTokens: maxTokens,
+      apiKey: apiKey,
+    });
+
+    const textContent = {
+      type: "text",
+      text: prompt,
+    };
+    const imageContent = {
+      type: "image_url",
+      image_url: {
+        url: image,
+      },
+    };
+
+    let message;
+    if (image) {
+      message = new HumanMessage({
+        content: [textContent, imageContent],
+      });
+    } else {
+      message = new HumanMessage({
+        content: [textContent],
+      });
+    }
+
     const res = await chat.invoke([message]);
-    // console.log(res.content);
     return res.content;
-  } catch (e) {
-    console.log(e);
-    return e.message;
+  } catch (error) {
+    console.log("OpenAIClient", error);
+    throw new Error(`Error in Model, Contact admin`);
   }
 }

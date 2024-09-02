@@ -64,7 +64,7 @@ const Checkout = () => {
       if (body.success) {
         const { id, receipt, amount, currency, status } = body.data;
         const options = {
-          key: process.env.RAZORPAY_KEY || "rzp_test_1RMP8s6Ky24n7i", // need to remove hardcoded keys
+          key: process.env.NEXT_PUBLIC_RAZORPAY_KEY || "rzp_test_1RMP8s6Ky24n7i", // need to remove hardcoded keys
           amount: new String(amount),
           currency: currency ? currency : "INR",
           name: "CREX RentPrompts Pvt. Ltd.",
@@ -101,7 +101,7 @@ const Checkout = () => {
 
               if (!result.ok) {
                 toast.dismiss();
-                alert("Server error. Are you online?");
+                toast.error("Your request is not legit");
                 return;
               }
 

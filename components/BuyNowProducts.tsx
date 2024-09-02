@@ -40,6 +40,7 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
 
   const handleConfirmPurchase = async () => {
     try {
+      toast.loading("Purchasing...");
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchases/purchaseProduct`,
         {
@@ -54,10 +55,11 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
       );
 
       const result = await response.json();
+      toast.dismiss();
 
       if (response.ok) {
         setIsModalOpen(false);
-        toast.success("Product Purchase successful!");
+        toast.success("Product Purchase Successful and Credits have been deducted.");
         if (!router.push) {
           toast.loading("Loading...!");
         } else {
@@ -95,7 +97,7 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
         >
           <div className="space-y-3 py-2 pb-2">
             <p className="text-2xl font-bold">
-              The amount of {product.price}
+              The Assets Price of {product.price}
               <img
                 src={coinImage.src}
                 alt="Coin"
@@ -106,7 +108,7 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
                   margin: "0px 4px 4px 2px",
                 }}
               />
-              will be deducted from your account for this purchase.
+              Credits will be deducted from your account for this purchase.
             </p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
             <div className="pt-6 space-x-2 flex items-center justify-end">

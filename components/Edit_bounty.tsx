@@ -78,15 +78,6 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
       formDataToSend.append("completionDate", formData.completionDate);
       formDataToSend.append("bountyType", formData.bountyType);
 
-      // if (formData.images && formData.images.length > 0) {
-      //   console.log('Images:', formData.images);
-      //   for (let i = 0; i < formData.images.length; i++) {
-      //     formDataToSend.append('images', formData.images[i]);
-      //   }
-      // } else {
-      //   console.log('No images found in formData');
-      // }
-
       formData.tags.forEach((tag: string) => {
         formDataToSend.append("tags", tag);
       });
@@ -101,9 +92,9 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
       );
 
       const data = await req.json();
-      // console.log("daaaaata:", data);
+      console.log("daaaaata:>>>>>>>>>>>>>>>>>>", data);
 
-      if (data.doc === true) {
+      if (data.message === 'Updated successfully.') {
         setIsModalOpen(false);
         toast.success("Bounty Updated Successfully");
         reset();

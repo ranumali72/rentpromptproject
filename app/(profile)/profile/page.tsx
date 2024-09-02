@@ -49,7 +49,7 @@ export default function ProfilePage() {
         <Icons.logo className="w-[15%] md:w-[10%] lg:w-[5%] fill-white animate-pulse" />
       </div>
     );
-  if (!user) return <div className="text-center">No user data found</div>;
+  if (!user) return <div className='mt-28 text-2xl text-center font-semibold'>Can&apos;t Access Without Login</div>
 
   return (
     <>

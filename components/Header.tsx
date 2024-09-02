@@ -62,10 +62,10 @@ const Header = () => {
                 <SheetContent side="left" className="w-[300px] sm:w-[400px]">
                   <SheetClose asChild>
                     <Link href="/" className="flex">
-                      <Icons.logo className="h-8 w-auto fill-primary" />
-                      <h1 className="text-xl ml-2 italic font-semibold">
+                      <Icons.betalogo className="h-8 w-auto fill-primary" />
+                      {/* <h1 className="text-xl ml-2 italic font-semibold">
                         RENTPROMPTS
-                      </h1>
+                      </h1> */}
                     </Link>
                   </SheetClose>
                   <div className="mt-4">
@@ -151,15 +151,16 @@ const Header = () => {
                       playlists={spacelists}
                       className="bg-card"
                     />
-                    <BlogSidebar className="bg-card" />
+                    {/* <BlogSidebar className="bg-card" /> */}
                   </div>
                 </SheetContent>
               </Sheet>
               <Link href="/" className="flex ml-4 md:mx-6 lg:ml-0">
-                <Icons.logo className="h-8 w-auto fill-primary" />
-                <h1 className="text-xl ml-2 italic font-semibold hidden lg:block">
+                <Icons.betalogo className="hidden lg:block h-8 w-auto fill-primary" />
+                <Icons.logo className="lg:hidden h-8 w-auto fill-primary" />
+                {/* <h1 className="text-xl ml-2 italic font-semibold hidden lg:block">
                   RENTPROMPTS
-                </h1>
+                </h1> */}
               </Link>
             </div>
             <div className="hidden md:block w-full justify-center mx-6 max-w-96">

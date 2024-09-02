@@ -127,6 +127,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
           <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
 
           <div className="flex items-start gap-4 md:gap-8 justify-between mt-4">
+            <div className="flex items-center gap-1">
             <Heart
               className={`cursor-pointer ${
                 isLike ? "text-red-500 fill-red-500" : ""
@@ -137,6 +138,8 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                 handleLikeClick(rapp?.id);
               }}
             />
+            <p className="font-bold">{likes}</p>
+            </div>
             <div className="flex gap-1 ">
               {/* <p className="px-2 pb-1 text-sm rounded bg-pink-500 text-white">
               {label}
@@ -233,11 +236,11 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   </span>
                 </DrawerDescription>
                 <div className="flex flex-col gap-2">
-                  <p className="text-lg font-bold">{rapp.creator}</p>
+                  {/* <p className="text-lg font-bold">{rapp?.creator?.user_name}</p> */}
                 </div>
                 <DrawerTitle className="mb-3">
-                  <Link href={`/users/${rapp?.userId}`}>
-                    @ {rapp?.user}
+                  <Link href={`/users/${rapp?.creator?.id}`}>
+                    @ {rapp?.creator?.user_name}
                   </Link>
                 </DrawerTitle>
 

@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -30,6 +31,7 @@ type Tags =
   | "All Blogs"
   | "";
 
+
 const App = () => {
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,12 +43,12 @@ const App = () => {
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const response = await axios.get( `/api/blogs`);
+        const response = await axios.get(`/api/blogs`);
         setBlogs(response.data.docs);
+        console.log("response ")
         setFilteredBlogs(response.data.docs);
         setLoading(false);
       } catch (err) {
-        // setError(err.message);
         setLoading(false);
       }
     };
@@ -64,15 +66,6 @@ const App = () => {
     }
   }, [selectedTags, blogs]);
 
-  // useEffect(() => {
-  //   if (searchQuery) {
-  //     setFilteredBlogs(
-  //       filteredBlogs.filter((blog) =>
-  //         blog.title.toLowerCase().includes(searchQuery)
-  //       )
-  //     );
-  //   }
-  // }, [searchQuery, filteredBlogs]);
   useEffect(() => {
     const filtered = blogs.filter(blog => 
       blog.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -82,8 +75,11 @@ const App = () => {
   }, [searchQuery, blogs]);
 
   const handleFilter = (Tags: Tags) => {
+    console.log("page", Tags)
     setSelectedTags(Tags);
   };
+
+  
 
   if (loading) {
     return <div className="fixed flex inset-0 items-center justify-center bg-black/[0.2] p-2 backdrop-blur-md z-50 ">
@@ -148,24 +144,21 @@ const App = () => {
       </AuroraBackground>
       
       <Container>
-      <div className="container flex lg:space-x-12 sm:space-x-2">
-        <div className="hidden lg:block mt-3">
+      <div className="container md:flex lg:space-x-12 sm:space-x-2">
+        <div className="mt-3">
           <BlogSidebar onFilterChange={handleFilter} />
         </div>
-        {/* <div className="flex flex-col"> */}
           <div className="w-full">
-            <div className="w-full lg:w-[50%]">
+            <div className="w-full md:w-[50%] hidden md:block">
               <SearchBar mainheader={false} onSearch={handleSearch} />
             </div>
             
             <hr className=" my-4" />
-          {/* </div> */}
 
           {filteredBlogs.length > 0 ? (
           <div className="grid grid-cols-1 gap-8 lg:mx-0 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 ">
             {filteredBlogs.map((blog, index) => (
               <CardContainer key={blog.id} className="inter-var">
-                <Link href={`/blog/slug?id=${blog.id}`}>
                 <CardBody>
                     <article
                       className={`flex flex-col justify-between border border-white hover:border-violet-500 rounded-2xl md:max-w-xl sm:w-sm ${
@@ -195,21 +188,19 @@ const App = () => {
                         </div>
                       </CardItem>
                       <CardItem>
+                      <Link href={`/blog/slug?id=${blog.id}`}>
                         <div className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline mt-4 px-6">
-                          {/* <Button className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline 
-                          hover:text-black"> */}
-                            {/* {blog.title} */}
                            {`${blog.title.substring(
                             0,
                             30
                           )}...`}
                         </div>
+                      </Link>
+
                       </CardItem>
                       <CardItem>
                         <div className="font-semibold px-6 text-indigo-400 py-2">
-                          {/* </Button> */}
                           <ReactMarkdown className="font-normal text-sm text-indigo-600">
-                          {/* <h2 className="font-normal text-sm text-indigo-600"> */}
                             {`${blog.content.substring(
                             0,
                             155
@@ -227,7 +218,6 @@ const App = () => {
                       </CardItem>
                     </article>
                 </CardBody>
-                </Link>
               </CardContainer>
               
             ))}
