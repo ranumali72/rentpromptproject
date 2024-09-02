@@ -142,65 +142,12 @@ const page = async ({ params }: PageProps) => {
                 ) : (
                   <>
                     <div>{profession}</div>
-                    <div>{experience}</div>
+                    <div>{experience} years experienced</div>
                   </>
                 )}
               </div>
             </div>
           </div>
-
-          {/* {profession !== "" && (
-            <div className="flex flex-col gap-4">
-              <div className="flex gap-2 items-center">
-                {/* <Dot className="w-5 h-5 sm:w-6 sm:h-6" /> */}
-          {/* <div className="text-white text-2xl sm:text-3xl font-medium">
-                  Profession
-                </div>
-              </div>
-              <div className="text-muted-foreground sm:text-lg text-base font-thin">
-                {profession}
-              </div>
-            </div> */}
-          {/* )} */}
-
-          {/* {experience !== "" && (
-            <div className="flex flex-col gap-4">
-              <div className="flex gap-2 items-center">
-                {/* <Dot className="w-5 h-5 sm:w-6 sm:h-6" /> */}
-          {/* <div className="text-white text-2xl sm:text-3xl font-medium">
-                  Work Experience
-                </div>
-              </div>
-              <div className="text-muted-foreground sm:text-lg text-base font-thin">
-                {experience}
-              </div>
-            </div>
-          )} */}
-
-          {/* {skills !== "" && (
-            <div className="flex flex-col gap-4">
-              <div className="flex gap-2 items-center">
-                {/* <Dot className="w-5 h-5 sm:w-6 sm:h-6" /> */}
-          {/* <div className="text-white text-2xl sm:text-3xl font-medium">
-                  Skills
-                </div>
-              </div>
-              <div className="text-white sm:text-lg text-base font-thin">
-                <div className="grid grid-cols-2 gap-2">
-                  {skills.map((skill, i) => {
-                    return (
-                      <div
-                        key={i}
-                        className="bg-muted-foreground text-center p-1 rounded text-muted"
-                      >
-                        {skill}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div> */}
-          {/* )} */}
         </div>
 
         <div className="bg-gradient-to-t from-transparent via-neutral-300 dark:via-neutral-700 to-transparent md:mx-8 sm:mx-2 w-[1px]" />
