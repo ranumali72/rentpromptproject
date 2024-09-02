@@ -92,9 +92,9 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
               )}
             </div>
 
-            <p className="mt-2 text-base text-slate-400">
+            {/* <p className="mt-2 text-base text-slate-400">
               Write a short introduction about yourself.
-            </p>
+            </p> */}
           </div>
           {/* Cards */}
 
@@ -172,7 +172,9 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
               <input
                 className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
                 placeholder="Work Experience"
-                type="text"
+                type="number"
+                min="0"
+                max="100"
                 readOnly={!isEdit}
                 {...register("workExperience")}
               />

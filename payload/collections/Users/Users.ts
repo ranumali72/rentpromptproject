@@ -240,7 +240,7 @@ export const Users: CollectionConfig = {
         },
         {
           name: "workExperience",
-          type: "text",
+          type: "number",
           label: "Work Experience",
         },
         {
