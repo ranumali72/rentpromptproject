@@ -27,7 +27,7 @@ const Page = async (args) => {
   });
 
   if (!bounty) {
-    return <div>Bounty not found;</div>;
+    return <div>Bounty not found</div>;
   }
 
   //opn/close bounty code
