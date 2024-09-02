@@ -40,13 +40,14 @@ const RentPlace: React.FC<RentPlaceProps> = ({user}) => {
 //   const [user, setUser] = useState();
   const [callCount, setCallCount] = useState(0);
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const displayProductsParam = params.get('displayProducts');
-    if (displayProductsParam === 'true') {
-      setDisplayProducts(true);
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const displayProductsParam = params.get('displayProducts');
+      if (displayProductsParam === 'true') {
+        setDisplayProducts(true);
+      }
     }
-  }, [window.location.search]);
-  
+  }, []);
 
   const handleClearFilters = () => {
     setFilters(initialFilters);
@@ -114,20 +115,23 @@ const RentPlace: React.FC<RentPlaceProps> = ({user}) => {
   };
 
   const handleToggleDisplay = () => {
-    const params = new URLSearchParams(window.location.search);
-  
-    if (displayProducts) {
-      params.delete("displayProducts");
-    } else {
-      params.set("displayProducts", "true");
-    }
-  
-    const newUrl = `${window.location.pathname}?${params.toString()}`;
-    window.history.replaceState({}, '', newUrl);
-  
-    setDisplayProducts(!displayProducts);
+    setDisplayProducts((prevDisplayProducts) => {
+      const newDisplayProducts = !prevDisplayProducts;
+
+      // Update the URL without refreshing the page
+      if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href);
+        if (newDisplayProducts) {
+          url.searchParams.set('displayProducts', 'true');
+        } else {
+          url.searchParams.delete('displayProducts');
+        }
+        window.history.replaceState({}, '', url.toString());
+      }
+
+      return newDisplayProducts;
+    });
   };
-  
 
   return (
     <Container>
