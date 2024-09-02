@@ -19,7 +19,6 @@ export async function generateMetadata(
   const payload = await getPayloadClient();
   const previousImage = (await parent).openGraph?.images || [];
 
-
   const blog: any = await payload.findByID({
     collection: "blogs",
     id: id,
@@ -27,15 +26,15 @@ export async function generateMetadata(
 
   const img = blog.images[0]?.image?.url;
   const blogUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/blog/slug?id=${blog.id}`;
-  const blogimg = img ? img : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
-// console.log('====================================');
-// console.log(blog);
-// console.log('====================================');
+  const blogimg = img
+    ? img
+    : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
+
   return {
     title: blog.title,
     description: blog?.content,
-    alternates:{
-      canonical:`/blog/slug?id=${blog.id}`,
+    alternates: {
+      canonical: `/blog/slug?id=${blog.id}`,
     },
     openGraph: {
       title: blog.title,
@@ -45,7 +44,7 @@ export async function generateMetadata(
       images: [blogimg],
     },
     verification: {
-      google: 's_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo',
+      google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
     },
   };
 }
@@ -69,9 +68,9 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
             <button className="text-indigo-200 px-2 bg-indigo-700 py-2 my-4 rounded-lg shadow shadow-indigo-900">
               <div className="flex items-center text-md font-bold">
                 <ArrowLeft />
-                <p className="">
+                <button className="">
                   <Link href="/blog">Back to Blogs</Link>
-                </p>
+                </button>
               </div>
             </button>
 
@@ -92,15 +91,13 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
             {blog.title}
           </h1>
           <div className="py-4">
-              <img
-                alt={blog.title}
-                src={blog.images[0]?.image?.url}
-                className=' w-full h-[50vh] object-cover rounded-lg shadow-md'
-              />
-            </div>
-          <RichText content={blog?.richText} /> 
-          
-
+            <img
+              alt={blog.title}
+              src={blog.images[0]?.image?.url}
+              className=" w-full h-[50vh] object-cover rounded-lg shadow-md"
+            />
+          </div>
+          <RichText content={blog?.richText} />
         </TracingBeam>
       </div>
     </>

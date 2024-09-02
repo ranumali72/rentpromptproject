@@ -59,7 +59,7 @@ const ProductReel = (props: ProductReelProps) => {
   }
 
   return (
-    <section className="md:py-8">
+    <section className="md:py-1">
       <div className="flex mb-4 justify-between items-center">
         <div className="max-w-2xl lg:max-w-4xl lg:px-0">
           {title ? (
