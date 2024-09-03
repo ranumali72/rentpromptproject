@@ -83,30 +83,9 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
               <p>Purchase ID: <span className='text-gray-300'>{purchase.id}</span></p>
               <p>Product Name: <span className='text-gray-300'>{purchase.product.name}</span></p>
               <p className='flex items-center gap-1'>
-                Remaining Credits: <span className='text-gray-300'>{purchase.user.coinBalance}</span> 
+                Remaining Credits: <span className='text-gray-300'>{purchase.user.coinBalance.toFixed(2)}</span> 
                 <Image src={coinImage} alt="Coin" width={23} height={23} />
               </p>
-
-              {/* <div className='mt-6'>
-                <h2 className='text-lg font-bold text-gray-200'>Purchased Assets:</h2>
-                <ul className='mt-4 flex flex-wrap gap-4'>
-                  {product.images.map((image: any, index: number) => {
-                    const imageUrl = image.image.url
-                    return (
-                      <li key={index} className='flex space-x-6 py-6'>
-                        <div className='relative h-32 w-32'>
-                          <Image
-                            fill
-                            src={imageUrl}
-                            alt={`${product.name} image ${index + 1}`}
-                            className='rounded-md bg-gray-100 object-cover object-center'
-                          />
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div> */}
 
               <DownloadButton productFiles={product.product_files} product={product} userId={user.id}/>
 
