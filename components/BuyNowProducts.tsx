@@ -60,16 +60,12 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
       if (response.ok) {
         setIsModalOpen(false);
         toast.success("Product Purchase Successful and Credits have been deducted.");
-        if (!router.push) {
-          toast.loading("Loading...!");
-        } else {
-          toast.dismiss();
           router.push(
             `${process.env.NEXT_PUBLIC_SERVER_URL}/thank-you?purchaseId=${result.purchase.id}`
           );
-        }
       } else {
         // throw new Error(result.message);
+        toast.dismiss();
         toast.error(result.message);
       }
     } catch (error) {
