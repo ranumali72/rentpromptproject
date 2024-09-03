@@ -10,6 +10,7 @@ import { getServerSideUser } from "../../../../lib/payload-utils";
 import Link from "next/link";
 import LikeButton from "@/components/RappLikeButton";
 import axios from "axios";
+import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 
 interface PageProps {
   params: {
@@ -77,6 +78,8 @@ const Page = async ({ params }: PageProps) => {
     (like: any) => like.user?.id === user?.id
   );
 
+  const Profile = (rapp.creatorProfile as any)?.url;
+
   return (
     <Container>
       <Loader />
@@ -119,7 +122,8 @@ const Page = async ({ params }: PageProps) => {
             <Image
               width="500"
               height="500"
-              src={rapp?.creator?.profileImage?.url}
+              // src={rapp?.creator?.profileImage?.url}
+              src={Profile ?? userIcon}
               alt="User Avatar"
               className="w-10 h-10 rounded-full mr-2"
             />

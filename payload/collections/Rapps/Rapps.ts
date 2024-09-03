@@ -49,6 +49,7 @@ export const Rapps: CollectionConfig = {
         const rapp: any = await req.payload.findByID({
           collection: "rapps",
           id: rentproductId,
+          depth: 2,
         });
         // console.log(rapp);
         const systemVariables = extractVariablesInBrackets(rapp.systemprompt);
@@ -73,6 +74,7 @@ export const Rapps: CollectionConfig = {
           negativeVariables: negativeVariables,
           creatorName: rapp.creator.user_name,
           creatorId: rapp.creator.id,
+          creatorProfile:rapp.creator.profileImage,
           imageinput: rapp.imageinput,
         });
       },
