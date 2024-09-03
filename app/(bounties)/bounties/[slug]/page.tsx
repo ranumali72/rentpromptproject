@@ -57,9 +57,7 @@ const Page = async (args) => {
   const Expired = (date) => {
     return currentDate > completionDate;
   };
-
   const applicant = bounty.applicants as string;
-
   return (
     <>
       <Loader />
@@ -87,16 +85,29 @@ const Page = async (args) => {
           </h1>
         </div>
         <div className="mt-2 space-x-2">
-          <span className="px-4 py-1 rounded-lg bg-indigo-700 text-white">
+          <span className="px-4 py-1 rounded-lg text-indigo-700 bg-white">
             {bounty.bountyType}
           </span>
-          <span className="px-4 py-1 rounded-lg bg-indigo-700 text-white">
-            {bounty.tags}
+          <span className="px-4 py-1 rounded-lg text-indigo-700 bg-white">
+            {bounty.tags.map((item, index) => (
+              <span key={item}>
+                {item}
+                {index < bounty.tags.length - 1 && "-"}
+              </span>
+            ))}
           </span>
         </div>
         <div className="flex flex-col md:flex-row md:justify-between md:items-center py-4 gap-1 md:space-y-0 md:space-x-4">
           <div className="flex gap-1 items-center">
-            <UserCircleIcon size={25} />
+            {userImage ? (
+              <img
+                src={userImage}
+                alt={`${userName}'s Profile`}
+                className="w-16 h-16 md:w-8 md:h-8 rounded-full"
+              />
+            ) : (
+              <UserCircleIcon size={25} />
+            )}
 
             <Link href={`/users/${bounty?.user?.id}`}>
               <p className="text-lg md:text-lg text-gray-300 font-bold">
