@@ -1,6 +1,7 @@
 import type { CollectionConfig } from "payload/types";
 import { anyone } from "../../access/anyone";
 import { admins } from "../../access/admins";
+import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 
 export const Wallet: CollectionConfig = {
   slug: "wallet",
@@ -11,9 +12,9 @@ export const Wallet: CollectionConfig = {
     hidden: ({ user }) => user.role !== "admin",
   },
   access: {
-    read: anyone,
-    create: admins,
-    update: admins,
+    read: adminsOrLoggedIn,
+    create: adminsOrLoggedIn,
+    update: adminsOrLoggedIn,
     delete: admins,
   },
   fields: [

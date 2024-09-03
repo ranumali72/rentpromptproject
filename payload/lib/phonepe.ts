@@ -4,9 +4,9 @@ import axios from "axios";
 import { generateChecksum } from "../utilities/generateChecksum";
 
 export const createPhonePePayIntent = async ({total, orderId, user}:any): Promise<any> => {
-  console.log("I'm inside the createPhonePayIntent")
-  console.log("M ID env :: ", process.env.PHONEPE_MERCHANT_ID)
-  console.log(" MUID env :: ", process.env.MUID)
+  // console.log("I'm inside the createPhonePayIntent")
+  // console.log("M ID env :: ", process.env.PHONEPE_MERCHANT_ID)
+  // console.log(" MUID env :: ", process.env.MUID)
   const data = {
     merchantId: process.env.PHONEPE_MERCHANT_ID,
     merchantTransactionId: orderId,
@@ -23,10 +23,10 @@ export const createPhonePePayIntent = async ({total, orderId, user}:any): Promis
   const { checksum, payloadMain } = generateChecksum(data);
   
 
-  console.log(`checksum, payload main :: ${checksum}, ${payloadMain}`);
+  // console.log(`checksum, payload main :: ${checksum}, ${payloadMain}`);
 
   const URL = `${process.env.PHONEPE_HOST}/pg/v1/pay`;
-  console.log(`url :: ${URL}`);
+  // console.log(`url :: ${URL}`);
   const options = {
     method: "POST",
     url: URL,
@@ -44,7 +44,7 @@ export const createPhonePePayIntent = async ({total, orderId, user}:any): Promis
 
   const response = await axios.request(options);
   // console.log("==============================================================")
-  console.log('final resp ::', response)
+  // console.log('final resp ::', response)
   // console.log("================================================================")
   return response.data;
 };

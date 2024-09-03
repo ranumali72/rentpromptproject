@@ -55,7 +55,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
         createdBy: user.id,
       },
     });
-    payload.logger.info(`initpayment :: ${JSON.stringify(initpayment)}`)
+    // payload.logger.info(`initpayment :: ${JSON.stringify(initpayment)}`)
     // create a draft or init order
     const order = await payload.create({
       collection: "orders",
