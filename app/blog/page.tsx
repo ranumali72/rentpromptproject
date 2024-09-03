@@ -144,12 +144,17 @@ const App = () => {
       
       <Container>
       <div className="container md:flex lg:space-x-12 sm:space-x-2">
-        <div className="mt-3">
+        <div className="mt-3 hidden md:block">
           <BlogSidebar onFilterChange={handleFilter} />
         </div>
           <div className="w-full">
-            <div className="w-full md:w-[50%] hidden md:block">
+            <div className="flex flex-row gap-2">
+            <div className="w-full md:w-[50%]">
               <SearchBar mainheader={false} onSearch={handleSearch} />
+            </div>
+            <div className="">
+          <BlogSidebar onFilterChange={handleFilter} className="md:hidden"/>
+        </div>
             </div>
             
             <hr className=" my-4" />
