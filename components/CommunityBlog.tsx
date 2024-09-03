@@ -69,6 +69,7 @@ const CommunityBlog = () => {
                     bgColors[index % bgColors.length]
                   }`}
                 >
+                  <Link href={`/blog/slug?id=${blog.id}`}>
                   <CardItem>
                     <div className="flex flex-wrap px-6 py-4 justify-between md:space-x-2 sm:justify-between">
                       <h1 className="text-sm text-indigo-800 font-bold">
@@ -95,10 +96,8 @@ const CommunityBlog = () => {
                     </div>
                   </CardItem>
                   <CardItem>
-                    <div className="font-bold text-lg bg-transparent mx-4 md:text-sm lg:text-lg text-indigo-900 text-center  mt-4">
-                      <Link href={`/blog/slug?id=${blog.id}`}>
+                    <div className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 px-6 mt-4">
                         {`${blog.title.substring(0, 25)}...`}
-                      </Link>
                     </div>
                   </CardItem>
                   <CardItem>
@@ -117,6 +116,7 @@ const CommunityBlog = () => {
                       </p>
                     </div>
                   </CardItem>
+                  </Link>
                 </article>
               </CardBody>
             </CardContainer>

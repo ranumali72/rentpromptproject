@@ -33,27 +33,39 @@ export const Bounties: CollectionConfig = {
   fields: [
     {
       name: "title",
-      label: "Title of the Bounty",
+      label: "Bounty Title",
       type: "text",
       required: true,
+      admin:{
+        description:"Mention the title for the bounty."
+      }
     },
     {
       name: "content", // required
       type: "textarea", // required
-      label: "Mention requirements for this Bounty.",
+      label: "Bounty Requirements.",
       required: true,
+      admin:{
+        description:"Provide a detailed description of the requirements and criteria needed to complete the bounty."
+      }
     },
     {
-      name: "completionDate", // required
+      name: "CompletionDate", // required
       type: "date", // required
       label: "Completion Date",
       required: true,
+      admin: {
+        description :"Specify the deadline by which the bounty must be completed."
+      }
     },
     {
       name: "status",
-      label: "Bounty Status (Approved by admin only) ",
+      label: "Bounty Status",
       type: "select",
       defaultValue: "pending",
+      admin:{
+        description:"Status will be approved by admin only."
+      },
       access: {
         create: admins,
         read: () => true,
@@ -76,7 +88,7 @@ export const Bounties: CollectionConfig = {
     },
     {
       name: "estimatedPrice",
-      label: "Price in Joule ",
+      label: "Bounty Price",
       type: "number",
       min: 0,
       required: true,
@@ -86,7 +98,7 @@ export const Bounties: CollectionConfig = {
         update: admins,
       },
       admin :{
-      description :" (1 rupee = 1 joule) ",
+        description: "Price in credit (1 rupee = 1 credit)",
       },
     },
     {
@@ -96,6 +108,9 @@ export const Bounties: CollectionConfig = {
       defaultValue: "AI",
       options: Bounty_Type.map(({ label, value }) => ({ label, value })),
       required: true,
+      admin:{
+        description:"Mention the category or field the bounty is related to."
+      }
     },
     {
       name: "product_files",
@@ -112,6 +127,9 @@ export const Bounties: CollectionConfig = {
       hasMany: true,
       options: BOUNTY_TAGS.map(({ label, value }) => ({ label, value })),
       required: false,
+      admin:{
+        description:"Add tag for the bounty based on its type. You can also select multiple tags."
+      }
     },
     {
       name: "user",
