@@ -84,7 +84,7 @@ const Page = async (args) => {
             {bounty.title as string}
           </h1>
         </div>
-        <div className="mt-2 space-x-2">
+        <div className="my-2 mb-2 space-x-2">
           <span className="px-4 py-1 rounded-lg text-indigo-700 bg-white">
             {bounty.bountyType}
           </span>
