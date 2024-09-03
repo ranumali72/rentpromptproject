@@ -81,7 +81,7 @@ const OurStrengths = () => {
          
          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
             {/* First Box */}
-            <div className="rounded-lg flex flex-col gap-2">
+            <div className="rounded-lg grid grid-row-4 gap-2">
               {firstBoxItems.map((item, index) => (
                 <div
                   key={index}
@@ -115,7 +115,7 @@ const OurStrengths = () => {
           </div>
 
           {/* Third Box */}
-          <div className="px-0 rounded-lg flex flex-col gap-2">
+          <div className="rounded-lg grid grid-row-4 gap-2">
             {thirdBoxItems.map((item, index) => (
               <div
                 key={index}

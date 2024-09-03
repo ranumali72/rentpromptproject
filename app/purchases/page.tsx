@@ -1,8 +1,6 @@
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
 import { getPayloadClient } from "@/server/get-payload";
-import Link from "next/link";
-import DownloadButton from "../thank-you/DownloadButton";
 import Loader from "@/components/Loader";
 import PurchaseCourse from "@/components/PurchaseCourse";
 import PurchaseProduct from "@/components/PurchaseProduct";

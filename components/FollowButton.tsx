@@ -5,13 +5,15 @@ import { toast } from "sonner";
 import Link from "next/link";
 
 interface FollowButtonProps {
-  user: User;
+  userPortfolio: User;
+  loginUser: User;
   followers: number;
   following: number;
 }
 
 const FollowButton: React.FC<FollowButtonProps> = ({
-  user,
+  userPortfolio,
+  loginUser,
   followers,
   following,
 }) => {
@@ -21,72 +23,58 @@ const FollowButton: React.FC<FollowButtonProps> = ({
   const [followersCount, setFollowersCount] = useState(followers);
   const [followingCount, setFollowingCount] = useState(following);
 
-  const userId = user?.id;
-  const userName = user?.user_name;
-  const userEmail = user?.email?.split("@")[0];
+  const userId = userPortfolio?.id;
+  const userName = userPortfolio?.user_name;
+  const userEmail = userPortfolio?.email?.split("@")[0];
 
-  const facebookLink = user?.socialMediaLinks?.facebook
-    ? user.socialMediaLinks.facebook.startsWith("http")
-      ? user.socialMediaLinks.facebook
-      : `https://${user.socialMediaLinks.facebook}`
+  const facebookLink = userPortfolio?.socialMediaLinks?.facebook
+    ? userPortfolio.socialMediaLinks.facebook.startsWith("http")
+      ? userPortfolio.socialMediaLinks.facebook
+      : `https://${userPortfolio.socialMediaLinks.facebook}`
     : "";
 
-  const instagramLink = user?.socialMediaLinks?.instagram
-    ? user.socialMediaLinks.instagram.startsWith("http")
-      ? user.socialMediaLinks.instagram
-      : `https://${user.socialMediaLinks.instagram}`
+  const instagramLink = userPortfolio?.socialMediaLinks?.instagram
+    ? userPortfolio.socialMediaLinks.instagram.startsWith("http")
+      ? userPortfolio.socialMediaLinks.instagram
+      : `https://${userPortfolio.socialMediaLinks.instagram}`
     : "";
 
-  const twitterLink = user?.socialMediaLinks?.twitter
-    ? user.socialMediaLinks.twitter.startsWith("http")
-      ? user.socialMediaLinks.twitter
-      : `https://${user.socialMediaLinks.twitter}`
+  const twitterLink = userPortfolio?.socialMediaLinks?.twitter
+    ? userPortfolio.socialMediaLinks.twitter.startsWith("http")
+      ? userPortfolio.socialMediaLinks.twitter
+      : `https://${userPortfolio.socialMediaLinks.twitter}`
     : "";
 
-  const githubLink = user?.socialMediaLinks?.github
-    ? user.socialMediaLinks.github.startsWith("http")
-      ? user.socialMediaLinks.github
-      : `https://${user.socialMediaLinks.github}`
+  const githubLink = userPortfolio?.socialMediaLinks?.github
+    ? userPortfolio.socialMediaLinks.github.startsWith("http")
+      ? userPortfolio.socialMediaLinks.github
+      : `https://${userPortfolio.socialMediaLinks.github}`
     : "";
 
-  const discordLink = user?.socialMediaLinks?.discord
-    ? user.socialMediaLinks.discord.startsWith("http")
-      ? user.socialMediaLinks.discord
-      : `https://${user.socialMediaLinks.discord}`
+  const discordLink = userPortfolio?.socialMediaLinks?.discord
+    ? userPortfolio.socialMediaLinks.discord.startsWith("http")
+      ? userPortfolio.socialMediaLinks.discord
+      : `https://${userPortfolio.socialMediaLinks.discord}`
     : "";
 
   useEffect(() => {
-    const fetchLoggedInUser = async () => {
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
-        );
-        const data = await res.json();
-        if (!data) {
-          setLoading(false);
-          setIsFollowing(false);
-        } else {
-          // console.log("LoggedInUser>>>>>>>>>", data.user);
-          setLoggedInUser(data.user);
-
-          const following = data.user.following?.map(
-            (followedUser: any) => followedUser?.user?.id
-          );
-          // console.log("following>>>>>>>>>", following);
-          setIsFollowing(following?.includes(userId));
-          setLoading(false);
-        }
-      } catch (error) {
-        console.error("Error fetching logged-in user", error);
+    const fetchFollowers = () => {
+      if (!loginUser) {
+        setIsFollowing(false);
         setLoading(false);
       }
+      const following = loginUser?.following?.map(
+        (followedUser: any) => followedUser?.user?.id
+      );
+      setIsFollowing(following?.includes(userId));
+      setLoading(false);
     };
 
-    fetchLoggedInUser();
+    fetchFollowers();
   }, [userId]);
 
   const handleFollow = async () => {
-    if (!loggedInUser) {
+    if (!loginUser) {
       toast.error("You are not logged in.");
       return;
     }

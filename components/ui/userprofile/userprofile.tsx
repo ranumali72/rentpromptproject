@@ -377,10 +377,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
                     className="text-[#1e1b4b] text-[12px] h-8 px-2"
                   >
                     {spinLoading ? (
-                      <div
-                        className="loader"
-                        style={{ width: "10px", height: "10px" }}
-                      ></div>
+                      "Updating Image..."
                     ) : (
                       "Update Image"
                     )}
