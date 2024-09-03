@@ -59,7 +59,7 @@ const Page = async ({ searchParams }: PageProps) => {
           }
           
           <p className="mt-2 text-base sm:text-lg text-gray-300">
-          {order.status === 'completed' ? "Your order was processed, and the purchased credits have been added to your Credit Balance. You can view your order in the dashboard." : order.status === 'pending' ? <>Your order is pending, please reach out to the support team.  <a href="/support" className='border-gray-300 font-bold underline'>Click Here</a></> : "Your order has initiated"}
+          {order.status === 'completed' ? "Your order was processed, and the purchased credits have been added to your Credit Balance. You can view your order in the dashboard." : order.status === 'pending' ? <>Your order is pending, please reach out to the support team.  <a href="https://discordapp.com/channels/1179720072370065428/1280188340108525661" target='_blank' className='border-gray-300 font-bold underline'>Click Here</a></> : "Your order has initiated"}
           </p>
         </div>
 
