@@ -106,7 +106,12 @@ const Page = async (args) => {
                 className="w-16 h-16 md:w-8 md:h-8 rounded-full"
               />
             ) : (
-              <UserCircleIcon size={25} />
+      <img
+                src={"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png"}
+                alt={`${userName}'s Profile`}
+                className="w-16 h-16 md:w-8 md:h-8 rounded-full"
+              />
+             
             )}
 
             <Link href={`/users/${bounty?.user?.id}`}>
