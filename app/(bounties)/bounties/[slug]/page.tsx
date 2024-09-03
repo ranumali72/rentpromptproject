@@ -85,14 +85,14 @@ const Page = async (args) => {
           </h1>
         </div>
         <div className="my-2 mb-2 space-x-2">
-          <span className="px-4 py-1 rounded-lg text-indigo-700 bg-white">
+          <span className="px-3 py-1 rounded-lg text-indigo-700 bg-white">
             {bounty.bountyType}
           </span>
-          <span className="px-4 py-1 rounded-lg text-indigo-700 bg-white">
+          <span className="space-x-2">
             {bounty.tags.map((item, index) => (
-              <span key={item}>
+              <span key={item} className="px-3 py-1 rounded-lg text-indigo-700 bg-white space-x-2">
                 {item}
-                {index < bounty.tags.length - 1 && "-"}
+                {index < bounty.tags.length - 1}
               </span>
             ))}
           </span>
@@ -103,13 +103,13 @@ const Page = async (args) => {
               <img
                 src={userImage}
                 alt={`${userName}'s Profile`}
-                className="w-16 h-16 md:w-8 md:h-8 rounded-full"
+                className="w-8 h-8 md:w-10 md:h-10 rounded-full"
               />
             ) : (
       <img
                 src={"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png"}
                 alt={`${userName}'s Profile`}
-                className="w-16 h-16 md:w-8 md:h-8 rounded-full"
+                className="w-8 h-8 md:w-10 md:h-10 rounded-full"
               />
              
             )}
