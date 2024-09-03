@@ -42,6 +42,21 @@ export const Rapps: CollectionConfig = {
       handler: rappsLikes,
     },
     {
+      path: "/livepreview/:id",
+      method: "get",
+      handler: async (req, res) => {
+        const id = req.params.id;
+        const rapp = await req.payload.findByID({ collection: "rapps", id });
+
+        res.send({
+          images: rapp.images,
+          name: rapp.name,
+          description: rapp.description,
+          modelType: rapp.modelType,
+        });
+      },
+    },
+    {
       path: "/getRapp/:rentspaceId",
       method: "get",
       handler: async (req, res) => {
