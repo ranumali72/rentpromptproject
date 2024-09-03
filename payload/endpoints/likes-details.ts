@@ -6,6 +6,7 @@ export const likesDetails: PayloadHandler = async (
   res
 ) => {
   try {
+
     const { userId } = req.params;
     const { payload, user } = req;
     const loggedInUserId = user?.id;
@@ -15,7 +16,7 @@ export const likesDetails: PayloadHandler = async (
         .status(404)
         .json({ success: false, message: "You have to loggedIn first" });
     }
-
+    
     const userPortfolio: any = await payload.findByID({
       collection: "users",
       id: userId,
@@ -35,7 +36,7 @@ export const likesDetails: PayloadHandler = async (
       const updatedLikesArray = updatedLikes?.map((id) => {
         return { user: id };
       });
-
+      
       const updatedUserPortfolio: any = await payload.update({
         collection: "users",
         id: userId,
