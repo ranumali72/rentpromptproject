@@ -89,6 +89,14 @@ const Pricing: React.FC = () => {
     };
     fetchUserData();
   }, []);
+
+  if (!user) {
+    return (
+      <div className="mt-28 text-2xl text-center font-semibold">
+        Can&apos;t Access Without Login
+      </div>
+    );
+  }
   
 
   if (loading)
