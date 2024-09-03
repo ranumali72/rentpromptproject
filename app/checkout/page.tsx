@@ -175,7 +175,7 @@ const Checkout = () => {
     totalCoins: string;
     pricePackageId: string;
   }) => {
-    if (pricePackageId === "6672b7713e006fe4c6411256") {
+    if (packageName === "Enterprice") {
       router.push("/services#write-to-us");
     } else {
       try {
