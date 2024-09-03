@@ -107,9 +107,9 @@ const OurStrengths = () => {
             <Image
                 width={400}
                 height={300}
-                src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Background.png"
+                src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Image.png"
                 alt="Example"
-                className="object-cover -hue-rotate-60 saturate-200 h-full w-full rounded-lg"
+                className="object-cover h-full w-full mix-blend-luminosity opacity-50 rounded-lg"
               />
             
           </div>
