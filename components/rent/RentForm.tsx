@@ -88,6 +88,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       setOutput(runResponse.output);
     } catch (error) {
+      toast.dismiss();
       console.log("Error caught in catch block:", error); // Check if it enters here
 
       if (error.response) {
@@ -98,6 +99,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         toast.error("An error occurred. Please try again.");
       }
     } finally {
+      toast.dismiss();
       setSpinLoading(false);
     }
   };

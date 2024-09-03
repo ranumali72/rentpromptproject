@@ -5,6 +5,9 @@ import { ArrowLeft } from "lucide-react";
 import { TracingBeam } from "@/components/ui/tracing-beam";
 import Loader from "@/components/Loader";
 import { Metadata, ResolvingMetadata } from "next";
+import Image from "next/image";
+import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+import { User } from "@/server/payload-types";
 
 interface PageProps {
   searchParams: {
@@ -26,10 +29,10 @@ export async function generateMetadata(
 
   const img = blog.images[0]?.image?.url;
   const blogUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/blog/slug?id=${blog.id}`;
-  const blogimg = img
-    ? img
-    : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
-
+  const blogimg = img ? img : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
+  // console.log('====================================');
+  // console.log(blog);
+  // console.log('====================================');
   return {
     title: blog.title,
     description: blog?.content,
@@ -59,45 +62,72 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
     return <p>Blog not found</p>;
   }
 
+  const userName = (blog?.user as User).user_name;
+  const userEmailName = (blog?.user as User)?.email?.split("@")[0];
+  const userId = (blog?.user as User)?.id;
+  const userImage = (blog?.user as any)?.profileImage?.url;
+
   return (
     <>
       <Loader />
       <div className="w-11/12 md:w-9/12 mx-auto justify-center pt-8 md:mt-20">
         <TracingBeam className="">
-          <div className="md:flex md:flex-wrap justify-between items-center">
-            <button className="text-indigo-200 px-2 bg-indigo-700 py-2 my-4 rounded-lg shadow shadow-indigo-900">
+        <div className="md:flex md:flex-wrap justify-between items-center">
+         
+          <Link href="/blog">
+            <button className="text-indigo-200 px-2 bg-indigo-700 py-2 my-2 rounded-lg shadow shadow-indigo-900">
               <div className="flex items-center text-md font-bold">
                 <ArrowLeft />
-                <button className="">
-                  <Link href="/blog">Back to Blogs</Link>
-                </button>
+                   <span>Back to Blogs</span>
               </div>
             </button>
+            </Link> 
 
-            <div className="flex gap-2 text-sm md:text-lg text-indigo-200 font-bold">
-              <p>{blog.time} min read</p>
+         <div className="flex md:justify-end mt-4 md:mt-0 items-center">
+            <div className="rounded-full w-10 h-10 overflow-hidden">
+              <Image
+                className="h-auto w-10 rounded-full"
+                src={userImage ?? userIcon}
+                alt=""
+                width={40}
+                height={40}
+              />
+            </div>
+            <Link
+              className="text-sm md:text-lg text-white font-bold ml-2"
+              href={`/users/${userId}`}
+            >
+              {userName ?? userEmailName}
+            </Link>
+          </div> 
+
+          </div>
+
+          <div className="flex md:justify-end gap-2 text-sm md:text-lg text-indigo-200 font-bold">
+              <h3>{blog.time} min read</h3>
               <span> | </span>
-              <p>
+              <h3>
                 {new Date(blog.createdAt).toLocaleDateString("en-US", {
                   year: "numeric",
                   month: "long",
                   day: "numeric",
                 })}
-              </p>
-            </div>
+              </h3>
           </div>
 
-          <h1 className="text-xl md:text-5xl font-bold text-white mb-4 pt-12 ">
+          <div className="text-xl md:text-5xl font-bold text-white mb-4 pt-12 ">
             {blog.title}
-          </h1>
+          </div>
           <div className="py-4">
             <img
               alt={blog.title}
               src={blog.images[0]?.image?.url}
-              className=" w-full h-[50vh] object-cover rounded-lg shadow-md"
+              className=' w-full h-[50vh] object-cover rounded-lg shadow-md'
             />
           </div>
           <RichText content={blog?.richText} />
+
+
         </TracingBeam>
       </div>
     </>
@@ -105,3 +135,7 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
 };
 
 export default BlogDetails;
+
+
+
+
