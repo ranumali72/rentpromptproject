@@ -87,7 +87,7 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
                 <Image src={coinImage} alt="Coin" width={23} height={23} />
               </p>
 
-              <DownloadButton productFiles={product.product_files} product={product} userId={user.id}/>
+              <DownloadButton productFiles={product.product_files} product={product} userId={user.id} type="product"/>
 
               <div className='mt-12 text-right'>
                 <Link href='/' className='text-sm font-medium text-blue-400 hover:text-blue-500 transition'>
