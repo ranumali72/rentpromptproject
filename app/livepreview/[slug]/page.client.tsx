@@ -11,7 +11,8 @@ import Loader from "@/components/Loader";
 export const RappTemplate: React.FC<{
   page: Rapp | null | undefined;
   user: any;
-}> = ({ page, user }) => {
+  id: string;
+}> = ({ page, user, id }) => {
   const { data } = useLivePreview({
     serverURL: process.env.NEXT_PUBLIC_SERVER_URL || "",
     depth: 2,
@@ -21,7 +22,7 @@ export const RappTemplate: React.FC<{
   return (
     <main>
       <Loader />
-      <RenderRapp content={data} user={user} />
+      <RenderRapp content={data} user={user} id={id} />
     </main>
   );
 };
