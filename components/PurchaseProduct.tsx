@@ -66,28 +66,32 @@ const PurchaseProduct = ({ user, purchases }: any) => {
                   {purchases.map((purchase: any) => (
                     <div className="inline-block mr-2 w-full sm:w-[25rem] transition-transform duration-500" key={purchase.id}>
                       <div
-                        
-                        className="bg-indigo-700 border border-gray-200 p-6 rounded-lg shadow-lg cursor-pointer"
+                        key={purchase.id}
+                        className="bg-indigo-700 border border-gray-200 p-2 sm:p-6 rounded-lg shadow-lg cursor-pointer"
                         onClick={() => handleCardClick(purchase)}
                       >
                         <div className="space-y-4">
                           <p className="text-gray-200">
                             <span className="font-bold">Purchase ID:</span>{" "}
-                            {purchase.id}
+                            {purchase.id.length > 18
+                            ? purchase.id.substring(0, 18) + "..."
+                            : purchase.id}
                           </p>
                           <p className="text-gray-200">
                             <span className="font-bold">Product Name:</span>{" "}
-                            {purchase.product.name.length > 30
-                              ? purchase.product.name.substring(0, 30) + "..."
+                            {purchase.product.name.length > 20
+                              ? purchase.product.name.substring(0, 20) + "..."
                               : purchase.product.name}
                           </p>
 
-                          <DownloadButton
-                            productFiles={purchase.product.product_files}
-                            product={purchase.product}
-                            userId={user.id}
-                            type="product"
-                          />
+                          <div className="w-max" onClick={(e) => e.stopPropagation()}>
+                            <DownloadButton
+                              productFiles={purchase.product.product_files}
+                              product={purchase.product}
+                              userId={user.id}
+                              type="product"
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>

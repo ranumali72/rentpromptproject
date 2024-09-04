@@ -7,6 +7,8 @@ import FollowButton from "@/components/FollowButton";
 import LikeAndThumbButton from "@/components/LikeAndThumbButton";
 import Loader from "@/components/Loader";
 import RentListing from "@/components/ui/rentListing";
+import { getServerSideUser } from "@/lib/payload-utils";
+import { cookies } from "next/headers";
 
 interface PageProps {
   params: {
@@ -15,12 +17,13 @@ interface PageProps {
 }
 
 const page = async ({ params }: PageProps) => {
+  const nextCookies = cookies();
+  const { user } = await getServerSideUser(nextCookies);
+
   const { userId } = params;
 
   const payload = await getPayloadClient();
-
-  // Fetch the user data
-  const { docs: users }: any = await payload.find({
+  const { docs: portfolioUsers }: any = await payload.find({
     collection: "users",
     limit: 1,
     where: {
@@ -29,10 +32,9 @@ const page = async ({ params }: PageProps) => {
       },
     },
   });
+  const [portfolioUser] = portfolioUsers;
 
-  const [user] = users;
-
-  if (!user) return notFound();
+  if (!portfolioUser) return notFound();
 
   //fetching rapps for rapp count
   const { docs: rapps }: any = await payload.find({
@@ -49,16 +51,16 @@ const page = async ({ params }: PageProps) => {
       },
     },
   });
-  const userImage = user?.profileImage?.url;
-  const followers = (user?.followers as string[])?.length ?? 0;
-  const following = (user?.following as string[])?.length ?? 0;
-  const likes = (user?.likes as string[])?.length ?? 0;
-  const interests = user?.genInfo?.interests
-    ? user.genInfo.interests.split(",")
+  const userImage = portfolioUser?.profileImage?.url;
+  const followers = (portfolioUser?.followers as string[])?.length ?? 0;
+  const following = (portfolioUser?.following as string[])?.length ?? 0;
+  const likes = (portfolioUser?.likes as string[])?.length ?? 0;
+  const interests = portfolioUser?.genInfo?.interests
+    ? portfolioUser.genInfo.interests.split(",")
     : [];
-  const skills = user?.genInfo?.skills ? user?.genInfo.skills.split(",") : [];
-  const profession = user?.genInfo?.profession ?? "";
-  const experience = user?.genInfo?.workExperience ?? "";
+  const skills = portfolioUser?.genInfo?.skills ? portfolioUser?.genInfo.skills.split(",") : [];
+  const profession = portfolioUser?.genInfo?.profession ?? "";
+  const experience = portfolioUser?.genInfo?.workExperience ?? "";
 
   return (
     <>
@@ -72,10 +74,9 @@ const page = async ({ params }: PageProps) => {
             width={100}
             height={100}
           />
-          <LikeAndThumbButton userPortfolio={user} likes={likes} />
+          <LikeAndThumbButton userPortfolio={portfolioUser} loginUser={user} likes={likes} />
         </div>
-        <FollowButton user={user} followers={followers} following={following} />
-        {/* <div>{JSON.stringify(interests)}</div> */}
+        <FollowButton userPortfolio={portfolioUser} loginUser={user} followers={followers} following={following} />
       </div>
 
       <div className="sm:flex sm:gap-5 mt-12 md:mt-16 px-4 sm:px-6 lg:px-12 mb-96">
@@ -114,16 +115,14 @@ const page = async ({ params }: PageProps) => {
                 "None yet."
               ) : (
                 <div>
-                  {skills.map((skill, i) => {
-                    return (
+                  {skills.map((skill, i) => (
                       <div
                         key={i}
-                        className="bg-muted-foreground text-lg text-center px-1 rounded text-muted mb-2"
+                        className="bg-muted-foreground text-center px-1 rounded text-muted mb-2"
                       >
                         {skill}
                       </div>
-                    );
-                  })}
+                    ))}
                 </div>
               )}
             </div>
@@ -141,7 +140,7 @@ const page = async ({ params }: PageProps) => {
                   </div>
                 ) : (
                   <>
-                    <div>{profession}</div>
+                    <div>Working as {profession}</div>
                     <div>{experience} years experienced</div>
                   </>
                 )}

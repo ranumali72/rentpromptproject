@@ -159,6 +159,9 @@ const page = () => {
               Bounties must not contain any offensive, illegal, or harmful
               content.
             </li>
+            <li>Once bounty is created and any user applies for bounty, user will not be able to delete that bounty .
+            </li>
+            <li>User has to request admin for bounty deletion and admin Decision will be final.</li>
           </ul>
 
           <h2 className="text-xl font-semibold mb-2 pl-4">

@@ -42,6 +42,21 @@ export const Rapps: CollectionConfig = {
       handler: rappsLikes,
     },
     {
+      path: "/livepreview/:id",
+      method: "get",
+      handler: async (req, res) => {
+        const id = req.params.id;
+        const rapp = await req.payload.findByID({ collection: "rapps", id });
+
+        res.send({
+          images: rapp.images,
+          name: rapp.name,
+          description: rapp.description,
+          modelType: rapp.modelType,
+        });
+      },
+    },
+    {
       path: "/getRapp/:rentspaceId",
       method: "get",
       handler: async (req, res) => {
@@ -49,6 +64,7 @@ export const Rapps: CollectionConfig = {
         const rapp: any = await req.payload.findByID({
           collection: "rapps",
           id: rentproductId,
+          depth: 2,
         });
         // console.log(rapp);
         const systemVariables = extractVariablesInBrackets(rapp.systemprompt);
@@ -73,6 +89,7 @@ export const Rapps: CollectionConfig = {
           negativeVariables: negativeVariables,
           creatorName: rapp.creator.user_name,
           creatorId: rapp.creator.id,
+          creatorProfile:rapp.creator.profileImage,
           imageinput: rapp.imageinput,
         });
       },
