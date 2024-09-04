@@ -109,8 +109,26 @@ const SerializeRapp = (
     try {
       setSpinLoading(true);
       toast.loading("Running...");
+      let imageUrl = null;
       if (children.imageinput) {
-        if (!imageFile) {
+        const res = await axios.post(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+          {
+            file: imageFile,
+          },
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+        imageUrl = res.data.doc.url;
+
+        // if (!imageFile) {
+        //   toast.error("Unable to upload image. Please retry.");
+        //   return;
+        // }
+        if (!imageUrl) {
           toast.error("Unable to upload image. Please retry.");
           return;
         }
@@ -125,7 +143,7 @@ const SerializeRapp = (
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${id}`,
         {
           obj: formObject,
-          url: imageFile,
+          url: imageUrl,
         }
       );
 
