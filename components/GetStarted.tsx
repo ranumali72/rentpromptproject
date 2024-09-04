@@ -10,27 +10,31 @@ const GetStarted = () => {
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
+        );
         const data = await res.json();
         if (data) {
           setUser(data?.user);
         }
       } catch (error) {
         console.error("Error fetching user data:", error);
-      } 
+      }
     };
-  
+
     fetchUserData();
   }, []);
-  
+
   return (
     <>
-      <Button
-        size="sm"
-        className=" py-7 px-5 text-sm lg:text-xl lg:mr-6 font-extrabold text-primary-muted bg-white text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
-      >
-        <Link href={!user ? "/sign-in" : "/rent"}>Get started</Link>
-      </Button>
+      <Link href={!user ? "/sign-in" : "/rent"}>
+        <Button
+          size="sm"
+          className=" py-7 px-5 text-sm lg:text-xl lg:mr-6 font-extrabold text-primary-muted bg-white text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+        >
+          Get started
+        </Button>
+      </Link>
     </>
   );
 };
