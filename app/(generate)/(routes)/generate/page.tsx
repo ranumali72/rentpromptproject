@@ -25,7 +25,23 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/generate',
   },
-  
+  keywords: [
+    "AI content generation",
+    "Automated creative tools",
+    "AI-driven media creation",
+    "Generative AI labs",
+    "Text and image generation",
+    "AI video production",
+    "Music generation AI",
+    "3D model generation",
+    "AI-powered creation",
+    "Innovative content tools",
+    "Next-gen AI tools",
+    "Creative AI solutions",
+    "AI lab for creators",
+    "Effortless AI content",
+    "Advanced generative tools"
+  ],
   openGraph: {
     title: "Generate",
     description:  "Discover AI-powered generation AI labs at RentPrompts. Generate text, images, videos, music, and 3D models effortlessly with our advanced generation tools. We’re RARE.",

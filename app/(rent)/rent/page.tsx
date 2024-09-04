@@ -13,6 +13,23 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/rent",
   },
+  keywords: [
+    "Top rental AI apps",
+    "Best rental solutions",
+    "AI-powered rental apps",
+    "Featured rental apps",
+    "Latest rental technology",
+    "Innovative rental solutions",
+    "Top rental platforms",
+    "AI-driven rental services",
+    "Rentals with AI",
+    "Leading rental apps",
+    "RentPrompts rental apps",
+    "AI rental marketplace",
+    "Find rental apps",
+    "Smart rental solutions",
+    "Top-rated rental apps",
+  ],
   openGraph: {
     title: "Explore Top Rental Gen AI Apps",
     description:

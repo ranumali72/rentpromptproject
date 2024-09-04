@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   title: {
     absolute: "RentPrompts - We’re RARE",
   },
+  keywords: ["Generative AI", "AI Marketplace", "RentPrompts", "AI Tools", "AI Services", "Creative AI", "AI Prompt Marketplace"],
   alternates: {
     canonical: "/",
   },
@@ -41,6 +42,10 @@ export const metadata: Metadata = {
   },
   verification: {
     google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
