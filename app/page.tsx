@@ -67,12 +67,14 @@ const Home = async () => {
                 </p>
                 <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
                   <GetStarted />
-                  <Button
-                    size="sm"
-                    className=" py-7 text-sm lg:text-xl font-extrabold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
-                  >
-                    <Link href="/community">Learn more →</Link>
-                  </Button>
+                  <Link href="/community">
+                    <Button
+                      size="sm"
+                      className=" py-7 text-sm lg:text-xl font-extrabold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+                    >
+                      Learn more →
+                    </Button>
+                  </Link>
                 </div>
               </div>
               <LayoutGridDemo />
