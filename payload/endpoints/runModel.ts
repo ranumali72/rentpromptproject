@@ -100,6 +100,6 @@ export const handler: PayloadHandler = async (req, res) => {
     });
   } catch (error) {
     console.log("Error in runModel", error);
-    res.status(500).send({ success: false, message: "Internal server error" });
+    res.status(500).send({ success: false, message: error.message });
   }
 };
