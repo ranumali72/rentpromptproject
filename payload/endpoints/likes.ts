@@ -1,0 +1,56 @@
+import { PayloadRequest } from "payload/types";
+import { PayloadHandler } from "payload/config";
+
+export const likes: PayloadHandler = async (req: PayloadRequest, res) => {
+  const { productId } = req.params;
+  const { payload, user } = req;
+  const loggedInUserId = user?.id;
+
+  if (!user) {
+    return res.status(401).json({ error: "User not authenticated" });
+  }
+
+  if (!loggedInUserId || !productId) {
+    return res.status(400).json({ error: "Missing user or product ID" });
+  }
+
+  try {
+    const product = await payload.findByID({
+      collection: "products",
+      id: productId,
+      depth: 2,
+    });
+    if (!product) {
+      return res.status(404).json({ error: "Product not found" });
+    }
+
+    // console.log("Product fetched:", product);
+
+    // Normalized likes to an array of user IDs
+    const allLikes = product?.likes
+      ? (product?.likes as Array<{ user?: { id: string }; id: string }>).map((like: any) => like?.user?.id || like.id)
+      : [];
+    
+    const hasLiked = allLikes?.includes(loggedInUserId);
+
+    const updatedLikeIds = hasLiked
+      ? allLikes?.filter((id: string) => id !== loggedInUserId)
+      : [...allLikes, loggedInUserId];
+
+    const updatedLikesArray = updatedLikeIds?.map((id) => ({ user: id }));
+
+    const updatedProduct = await payload.update({
+      collection: "products",
+      id: productId,
+      data: { likes: updatedLikesArray },
+    });
+
+    const likeCount = (updatedProduct?.likes as Array<{ user: { id: string } }>)?.length;
+    const isLikeUpdated = !hasLiked;
+
+    return res.status(200).json({ success: true, likeCount, isLikeUpdated });
+  } catch (error) {
+    console.error("Error updating likes:", error);
+    return res.status(500).json({ message: error.message });
+  }
+};

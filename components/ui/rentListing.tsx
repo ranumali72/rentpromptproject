@@ -1,0 +1,271 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Image from "next/image";
+import { cn } from "@/lib/utils";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerTitle,
+  DrawerDescription,
+} from "@/components/ui/drawer";
+import Link from "next/link";
+import { Skeleton } from "./skeleton";
+import { Rapp } from "@/server/payload-types";
+import RentProduct from "../RentProducts";
+import coinImage from "../../public/img/coin-png.png";
+import Container from "./container";
+import { Heart } from "lucide-react";
+import { User } from "../../server/payload-types";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import { CreateSessionOutputFilterSensitiveLog } from "@aws-sdk/client-s3";
+
+interface RentListingProps {
+  rentproduct: Rapp | any;
+  index: number;
+  className?: string;
+  component?: string;
+  user?: User;
+}
+
+const RentListing = ({
+  rentproduct,
+  index,
+  className,
+  component,
+  user,
+}: RentListingProps) => {
+  const [isVisible, setIsVisible] = useState<boolean>(false);
+  const [isSuccess, setIsSuccess] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
+  // const [user, setUser] = useState<User>();
+  const [likes, setLikes] = useState(rentproduct?.likes?.length ?? 0);
+  const [isLike, setIsLike] = useState(false);
+  const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
+  const router = useRouter();
+
+  // useEffect(() => {
+  //   fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
+  //     .then((res) => res.json())
+  //     .then((data) => {
+  //       if (!data) {
+  //         setLoading(false);
+  //       } else {
+  //         // console.log(data);
+  //         setUser(data?.user);
+  //       }
+  //     });
+  // }, []);
+  useEffect(() => {
+    if (rentproduct?.likes && user?.id) {
+      setIsLike(
+        rentproduct.likes.some((like: any) => like?.user?.id === user.id)
+      );
+    }
+
+    if (rentproduct?.likes) {
+      setLikes(rentproduct.likes.length);
+    }
+    // console.log("rentproduct", rentproduct);
+  }, [rentproduct, user]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setIsSuccess(false);
+    }, 2000);
+
+    return () => clearTimeout(timeout);
+  }, [isSuccess]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsVisible(true);
+    }, index * 75);
+
+    return () => clearTimeout(timer);
+  }, [index]);
+
+  const validUrls = rentproduct?.images
+    .map(({ image }) => (typeof image === "string" ? image : image.url))
+    .filter(Boolean) as string[];
+
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [activeImage, setActiveImage] = useState(validUrls ? validUrls[0] : "");
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+
+  const handleImageClick = (imageSrc: string) => setActiveImage(imageSrc);
+
+  if (!rentproduct || !isVisible) return <ProductPlaceholder />;
+
+  const toggleDescription = () =>
+    setIsDescriptionExpanded(!isDescriptionExpanded);
+
+  const handleLikeClick = async (rentproductId: string) => {
+    if (!user?.id) {
+      toast.error("You are not logged in.");
+      return;
+    }
+
+    const result = await fetch(
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${rentproductId}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+        },
+        credentials: "include",
+      }
+    );
+
+    if (!result.ok) {
+      console.log("Server error. Are you online?");
+      return;
+    }
+
+    const body = await result.json();
+    setLikes(body.likeCount);
+    setIsLike(body.isLikeUpdated);
+    // console.log(body.likeCount);
+    // console.log(body.isLikeUpdated);
+  };
+
+  const handleLinkClick = () => {
+    setbuttonLoading(true);
+    router.push(`/rent/${rentproduct.id}`);
+  };
+
+  return (
+    <>
+      <div
+        className={cn(
+          `w-auto ${
+            component === "userPortfolio" ? "" : "max-w-96"
+          } bg-transparent rounded-lg overflow-hidden relative cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out`,
+          className
+        )}
+        onClick={() => setIsDrawerOpen(true)}
+      >
+        <div className="h-full aspect-ratio-3/2">
+          <Image
+            alt="image"
+            className="h-full w-full object-cover object-center"
+            width="1000"
+            height="1000"
+            src={validUrls[0]}
+          />
+          <div className="text-white absolute bg-indigo-500 bg-black/[0.4] p-2 backdrop-blur-md w-full h-10 bottom-0 left-0 z-20">
+            <div className="flex flex-row gap-2">
+              <p className="font-bold text-md truncate">{rentproduct.name}</p>
+            </div>
+          </div>
+          <div className="absolute top-2 left-2 bg-indigo-500 px-2 py-1 rounded text-xs">
+            {rentproduct.modelType}
+          </div>
+          {/* <div className="absolute top-2 right-2 bg-indigo-500 px-2 py-1 rounded text-xs">
+            4.0 ★
+          </div> */}
+        </div>
+      </div>
+      <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
+        <DrawerContent className="max-h-screen py-4 justify-between">
+          <Container>
+            <div className="flex flex-col md:flex md:flex-row mx-4 gap-2">
+              <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2">
+                <Image
+                  src={validUrls[0]}
+                  className="h-60 md:h-60 lg:h-60 object-cover object-center rounded-lg"
+                  height="400"
+                  width="400"
+                  alt="thumbnail"
+                />
+                <div className="md:grid flex  md:grid-cols-2 overflow-x-scroll whitespace-nowrap gap-2 md:w-fit no-scrollbar">
+                  {validUrls.slice(1).map((imageSrc, index) => (
+                    <div key={index} onClick={() => handleImageClick(imageSrc)}>
+                      <Image
+                        src={imageSrc}
+                        className={`w-28 h-28 object-cover object-center rounded-lg ${
+                          activeImage === imageSrc
+                            ? "border-2 border-indigo-500"
+                            : ""
+                        }`}
+                        height="100"
+                        width="100"
+                        alt="thumbnail"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className=" md:w-1/2 flex-grow relative">
+                <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
+                  <DrawerTitle className="text-xl mb-1 truncate">
+                    {rentproduct.name}
+                  </DrawerTitle>
+                  <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
+                    <Heart
+                      className={`cursor-pointer ${
+                        isLike ? "text-red-500 fill-red-500" : ""
+                      }`}
+                      onClick={(e) => {
+                        // e.preventDefault();
+                        // e.stopPropagation();
+                        handleLikeClick(rentproduct.id);
+                      }}
+                    />
+                    <p className="font-bold">{likes}</p>
+                  </div>
+                </div>
+                {/* <DrawerTitle className="mb-1">{rentproduct?.name}</DrawerTitle> */}
+                <DrawerDescription className="mb-1">
+                  {isDescriptionExpanded
+                    ? rentproduct.description
+                    : `${rentproduct.description?.substring(0, 100)}...`}
+                  <span
+                    className="text-indigo-500 cursor-pointer"
+                    onClick={toggleDescription}
+                  >
+                    {isDescriptionExpanded ? " Show less" : " Show more"}
+                  </span>
+                </DrawerDescription>
+                <Link href={`/users/${rentproduct?.creator?.id}`}>
+                  <p className="my-2">@{rentproduct?.creator?.user_name}</p>
+                </Link>
+                <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-16">
+                  <p className="text-xl font-bold">{rentproduct.totalCost}</p>
+                  <img
+                    src={coinImage.src}
+                    alt="Coin"
+                    style={{ width: "23px", height: "23px" }}
+                  />
+                </div>
+                <div className="absolute bottom-2 w-full">
+                  <button
+                    className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle"
+                    // href={`/rent/${rentproduct.id}`}
+                    onClick={handleLinkClick}
+                  >
+                    {buttonLoading ? <div>Loading...</div> : "Try Now"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </Container>
+        </DrawerContent>
+      </Drawer>
+    </>
+  );
+};
+
+export default RentListing;
+
+const ProductPlaceholder = () => {
+  return (
+    <div className="flex flex-col w-full">
+      <div className="relative bg-zinc-100 aspect-video w-full overflow-hidden rounded-xl">
+        <Skeleton className="h-full w-full" />
+      </div>
+    </div>
+  );
+};

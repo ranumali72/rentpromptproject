@@ -1,0 +1,242 @@
+import { CollectionConfig } from "payload/types";
+import { modelType } from "../../fields/modelType";
+import { listing } from "../../fields/list";
+import { textGroqSettings } from "../../fields/settings/textGroqSettings";
+import { textReplicateSettings } from "../../fields/settings/textReplicateSettings";
+import { imageReplicateSettings } from "../../fields/settings/imageReplicateSettings";
+import { rappsLikes } from "../../endpoints/rappsLikes";
+import readAccess from "./access/readAccess";
+import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
+import { admins } from "../../access/admins";
+import ComputationCost from "./components/computeCost";
+import Commission from "./components/commision";
+import { extractVariablesInBrackets } from "../../../app/utils/extractVariables";
+
+export const Rapps: CollectionConfig = {
+  slug: "rapps",
+  // versions: {
+  //   drafts: {
+  //     autosave: true,
+  //   },
+  // },
+  admin: {
+    useAsTitle: "name",
+    group: "Listing",
+    livePreview: {
+      url: ({ data, documentInfo }) => {
+        return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/livepreview/${documentInfo.slug}?id=${data.id}`;
+      },
+    },
+    defaultColumns: ["name", "description"],
+  },
+  access: {
+    create: adminsOrLoggedIn,
+    read: readAccess,
+    update: adminsOrLoggedIn,
+    delete: adminsOrLoggedIn,
+  },
+  endpoints: [
+    {
+      path: "/rappsLikes/:rentproductId",
+      method: "get",
+      handler: rappsLikes,
+    },
+    {
+      path: "/livepreview/:id",
+      method: "get",
+      handler: async (req, res) => {
+        const id = req.params.id;
+        const rapp = await req.payload.findByID({ collection: "rapps", id });
+
+        res.send({
+          images: rapp.images,
+          name: rapp.name,
+          description: rapp.description,
+          modelType: rapp.modelType,
+        });
+      },
+    },
+    {
+      path: "/getRapp/:rentspaceId",
+      method: "get",
+      handler: async (req, res) => {
+        const rentproductId = req.params.rentspaceId;
+        const rapp: any = await req.payload.findByID({
+          collection: "rapps",
+          id: rentproductId,
+          depth: 2,
+        });
+        // console.log(rapp);
+        const systemVariables = extractVariablesInBrackets(rapp.systemprompt);
+        const userVariables = extractVariablesInBrackets(rapp.prompt);
+        const negativeVariables = extractVariablesInBrackets(
+          rapp.negativeprompt
+        );
+        res.json({
+          likes: rapp.likes,
+          images: rapp.images,
+          name: rapp.name,
+          modelType: rapp.modelType,
+          modelName: rapp.model?.name,
+          id: rapp.id,
+          description: rapp.description,
+          price: rapp.price,
+          totalCost: rapp.totalCost,
+          user: rapp.creator.user_name,
+          userId: rapp.creator.id,
+          systemVariables: systemVariables,
+          userVariables: userVariables,
+          negativeVariables: negativeVariables,
+          creatorName: rapp.creator.user_name,
+          creatorId: rapp.creator.id,
+          creatorProfile:rapp.creator.profileImage,
+          imageinput: rapp.imageinput,
+        });
+      },
+    },
+  ],
+
+  fields: [
+    modelType,
+    // model
+    {
+      type: "relationship",
+      relationTo: "models",
+      name: "model",
+      label: "Generation Model",
+      required: true,
+      admin: {
+        allowCreate: false,
+        description: "Select the AI model",
+      },
+      filterOptions: ({ data }) => {
+        return {
+          type: {
+            equals: data.modelType,
+          },
+        };
+      },
+    },
+    {
+      type: "number",
+      name: "computationcost",
+      label: "Computation Cost",
+      defaultValue: 0,
+      admin: {
+        components: {
+          Field: ComputationCost,
+        },
+      },
+      // validate: (val) => {
+      //   console.log("val", val);
+      //   return true;
+      // },
+    },
+    {
+      type: "number",
+      name: "commission",
+      label: "Commision",
+      admin: {
+        components: {
+          Field: Commission,
+        },
+      },
+      // validate: (val) => {
+      //   console.log("val", val);
+      //   return true;
+      // },
+    },
+    // systemprompt
+    {
+      name: "systemprompt",
+      type: "textarea",
+      label: "System Prompt",
+      admin: {
+        placeholder: "give instructions to the model",
+        description: "Set context for the model",
+        condition: (data) => data.modelType === "text",
+      },
+      required: true,
+    },
+    // prompt
+    {
+      type: "textarea",
+      name: "prompt",
+      label: "User Prompt",
+      required: true,
+      admin: {
+        placeholder:
+          "a cute minimalistic simple [hedgehog] side profile Clipart",
+        description: "Put any variables in [square brackets]",
+      },
+    },
+    // negativeprompt
+    {
+      type: "textarea",
+      name: "negativeprompt",
+      label: "Negative Prompt",
+      required: true,
+      admin: {
+        placeholder: "give negative prompt",
+        description: "Add something to neglect",
+        condition: (data) => data.modelType === "image",
+      },
+    },
+    {
+      name: "status",
+      label: "Rapps Status",
+      type: "select",
+      defaultValue: "pending",
+      required: true,
+      access: {
+        create: admins,
+        read: () => true,
+        update: admins,
+      },
+      options: [
+        {
+          label: "Pending verification",
+          value: "pending",
+        },
+        {
+          label: "Approved",
+          value: "approved",
+        },
+        {
+          label: "Denied",
+          value: "denied",
+        },
+      ],
+    },
+    {
+      type: "checkbox",
+      name: "imageinput",
+      label: "Allow user to send image as Input",
+      admin: {
+        description: "User will be able to give image as input to your Rapp",
+        // condition: (data) => data.modelType === "image",
+      },
+      defaultValue: false,
+      required: true,
+    },
+    {
+      name: "likes",
+      type: "array",
+      admin: {
+        hidden: true,
+      },
+      fields: [
+        {
+          name: "user",
+          type: "relationship",
+          relationTo: "users",
+          required: true,
+        },
+      ],
+    },
+    // textGroqSettings,
+    textReplicateSettings,
+    imageReplicateSettings,
+    ...listing,
+  ],
+};
