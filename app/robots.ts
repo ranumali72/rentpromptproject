@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/private'],
     },
-    sitemap: `https://rentprompts.com/robots.txt/sitemap.xml`,
+    sitemap: `https://rentprompts.com/sitemap.xml`,
   }
 }
