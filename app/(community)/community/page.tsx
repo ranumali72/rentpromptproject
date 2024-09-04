@@ -22,6 +22,23 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/community",
   },
+  keywords: [
+    "Builder community", 
+    "RentPrompts community", 
+    "AI builder profiles", 
+    "Bounties for AI projects", 
+    "AI blog", 
+    "AI academy", 
+    "AI events", 
+    "AI discussions", 
+    "Join AI community", 
+    "AI networking", 
+    "AI learning platform", 
+    "AI-driven community", 
+    "Connect with AI builders", 
+    "AI community events", 
+    "AI education"
+  ],
   description:
     "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
   openGraph: {
@@ -51,6 +68,7 @@ export const metadata: Metadata = {
   verification: {
     google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
   },
+  
 };
 
 const page = async () => {
