@@ -34,7 +34,11 @@ interface Rapp {
   commission: number;
 }
 
-const SerializeRapp = (children: Rapp, user: any): React.ReactNode => {
+const SerializeRapp = (
+  children: Rapp,
+  user: any,
+  id: string
+): React.ReactNode => {
   const [output, setOutput] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -116,9 +120,9 @@ const SerializeRapp = (children: Rapp, user: any): React.ReactNode => {
       const formObject: Record<string, any> = Object.fromEntries(
         formData.entries()
       );
-      
+
       const { data: runResponse } = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${children.id}`,
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${id}`,
         {
           obj: formObject,
           url: imageFile,
@@ -127,6 +131,7 @@ const SerializeRapp = (children: Rapp, user: any): React.ReactNode => {
 
       if (runResponse.success === false) {
         toast.error(runResponse.message);
+        console.log("runresponse", runResponse);
         return;
       }
 
@@ -138,24 +143,25 @@ const SerializeRapp = (children: Rapp, user: any): React.ReactNode => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            RappsId: children.id,
+            RappsId: id,
           }),
         }
       );
-      
+
       const result = await response.json();
       toast.dismiss();
-      
+
       if (response.ok) {
         toast.success("Rapp Run Successful and Credits have been deducted.");
       } else {
+        console.log("second", result);
         toast.error(result.message);
       }
-      
+
       setOutput(runResponse.output);
     } catch (error) {
       console.log("Error caught in catch block:", error); // Check if it enters here
-      
+
       if (error.response) {
         console.log("Response error:", error.response); // Log error response details
         toast.error(error.response.data.message);

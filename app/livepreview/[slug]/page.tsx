@@ -19,7 +19,7 @@ export default async function Page({
 
   if (slug === "rapps") {
     const rapp = await fetchRapp(id);
-    return <RappTemplate page={rapp} user={user} />;
+    return <RappTemplate page={rapp} user={user} id={id} />;
   }
 
   const page = await fetchPage(slug, id);
