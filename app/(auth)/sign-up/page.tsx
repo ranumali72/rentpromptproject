@@ -43,10 +43,10 @@ const Page = () => {
         }
       );
       if (data.success === false) {
-        toast.error("This email is already in use.");
+        toast.error(data.message);
         return;
       }
-      
+
       toast.success(`Verification email sent to ${email}.`);
       router.push("/verify-email?to=" + email);
       router.push("/sign-in");
