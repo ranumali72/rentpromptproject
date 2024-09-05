@@ -170,7 +170,7 @@ const forgotPassword = async (req: Request, res: Response) => {
     // Send the password reset email
     const resetLink = `${process.env.NEXT_PUBLIC_SERVER_URL}/reset-password?token=${resetToken}`;
     await payload.sendEmail({
-      from: "business@rentprompts.com",
+      from: "RentPrompts <business@rentprompts.com>",
       to: email,
       subject: "Password Reset Request",
       html: `Click <a href="${resetLink}">here</a> to reset your password.`,
