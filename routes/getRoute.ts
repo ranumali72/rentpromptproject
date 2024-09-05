@@ -6,17 +6,43 @@ const router = express.Router();
 
 const products = async (req: Request, res: Response) => {
   const { query, cursor } = req.body;
-  const { sort, limit, ...queryOpts } = query;
+  const { sort, limit,filters, ...queryOpts } = query;
 
   const payload = await getPayloadClient();
 
   const parsedQueryOpts: Record<string, any> = {};
 
   Object.entries(queryOpts).forEach(([key, value]) => {
-    parsedQueryOpts[key] = {
-      equals: value,
-    };
+    if (key in products) { // Ensure key exists in schema
+      parsedQueryOpts[key] = {
+        equals: value,
+      };
+    } else {
+      console.error(`Invalid query field: ${key}`);
+    }
   });
+
+  if (filters) {
+    Object.entries(filters).forEach(([key, values]: [string, any]) => {
+      if (key === "name") {
+        parsedQueryOpts[key] = {
+          contains: values[0],
+        };
+      } else if (key === "category") {
+        parsedQueryOpts["category"] = {
+          in: values,
+        };
+      } else if (key === "status") {
+        parsedQueryOpts[key] = {
+          equals: values[0],
+        };
+      } else {
+        parsedQueryOpts[key] = {
+          in: values,
+        };
+      }
+    });
+  }
 
   const page = cursor || 1;
 

@@ -8,10 +8,16 @@ import openAIModelCall from "../utilities/openaiModel";
 export const handler: PayloadHandler = async (req, res) => {
   const { obj, url }: { obj: any; url: string | null } = req.body;
   const payload = req.payload;
+  // console.log("payload", payload);
   const id = req.params.id;
 
+  // console.log("url", url);
   if (!id) {
     return res.status(400).send({ success: false, message: "Missing id" });
+  }
+  let image = null
+  if (url) {
+    image = url
   }
 
   try {
@@ -63,7 +69,7 @@ export const handler: PayloadHandler = async (req, res) => {
       } else if (rapp.model.provider.text === "openai") {
         modelOutput = await openAIModelCall({
           apiKey: rapp.model.keys.textopenai?.testapikey ?? "",
-          image: url,
+          image: image,
           maxTokens: 1024,
           model: rapp.model.keys.textopenai?.testname ?? "",
           prompt: filledString,
@@ -87,7 +93,7 @@ export const handler: PayloadHandler = async (req, res) => {
             prompt_strength: rapp.imagereplicatesettings?.prompt_strength,
             seed: rapp.imagereplicatesettings?.seed,
             steps: rapp.imagereplicatesettings?.steps,
-            image: url,
+            image: image,
           },
         });
       }

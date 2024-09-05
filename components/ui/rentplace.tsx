@@ -1,5 +1,4 @@
 "use client";
-
 import { useEffect, useState } from "react";
 import Container from "@/components/ui/container";
 import { BackgroundBeams } from "@/components/ui/background-beams";
@@ -9,51 +8,67 @@ import RentReel from "@/components/RentReel";
 import FilterComponent from "@/components/ui/filterComponent";
 import Loader from "@/components/Loader";
 
-const initialFilters = [
-  {
-    title: "Model Type",
-    options: [
-      { label: "All", value: "all", checked: true },
-      { label: "Text", value: "text", checked: false },
-      { label: "Music", value: "music", checked: false },
-      { label: "Video", value: "video", checked: false },
-      { label: "Image", value: "image", checked: false },
-      { label: "Three D", value: "3d", checked: false },
-    ],
-  },
-  // {
-  //   title: "Price",
-  //   options: [
-  //     { label: "Free", value: "free", checked: false },
-  //     { label: "Paid", value: "paid", checked: false },
-  //   ],
-  // },
-];
+const initialFilters = {
+  all: [
+    {
+      title: "Model Type",
+      options: [
+        { label: "All", value: "all", checked: true },
+        { label: "Text", value: "text", checked: false },
+        { label: "Music", value: "music", checked: false },
+        { label: "Video", value: "video", checked: false },
+        { label: "Image", value: "image", checked: false },
+        { label: "Three D", value: "3d", checked: false },
+        { label: "GPT", value: "gpt", checked: false },
+      ],
+    },
+    
+  ],
+  productsOnly: [
+    {
+      title: "products",
+      options: [
+        { label: "All", value: "all", checked: true },
+        { label: "image", value: "image", checked: false },
+        { label: "gpt", value: "gpt", checked: false },
+      ],
+    }
+  ]
+};
+
 interface RentPlaceProps {
     user: any;
   }
 
-const RentPlace: React.FC<RentPlaceProps> = ({user}) => {
-  const [filters, setFilters] = useState(initialFilters);
+const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
+  const [filters, setFilters] = useState(initialFilters.productsOnly);
   const [displayProducts, setDisplayProducts] = useState(false); // Default to Rapps
-  const [filterCriteria, setFilterCriteria] = useState<{ [key: string]: string[] }>({});
-//   const [user, setUser] = useState();
-  const [callCount, setCallCount] = useState(0);
+  const [rentReelFilterCriteria, setRentReelFilterCriteria] = useState<{
+    [key: string]: string[];
+  }>({});
+  const [productReelFilterCriteria, setProductReelFilterCriteria] = useState<{
+    [key: string]: string[];
+  }>({});
+
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
-      const displayProductsParam = params.get('displayProducts');
-      if (displayProductsParam === 'true') {
+      const displayProductsParam = params.get("displayProducts");
+      if (displayProductsParam === "true") {
         setDisplayProducts(true);
+        setFilters(initialFilters.productsOnly);
+      } else {
+        setDisplayProducts(false);
+        setFilters(initialFilters.all);
       }
     }
   }, []);
 
   const handleClearFilters = () => {
-    setFilters(initialFilters);
-    setFilterCriteria({});
+    setFilters(displayProducts ? initialFilters.productsOnly : initialFilters.all);
+    setRentReelFilterCriteria({});
+    setProductReelFilterCriteria({});
   };
-
 //   useEffect(() => {
 //     if (callCount >= 3) return; // Prevent further API calls after 3 attempts
 
@@ -84,6 +99,9 @@ const RentPlace: React.FC<RentPlaceProps> = ({user}) => {
             if (option.value === optionValue) {
               return { ...option, checked };
             }
+            if (sectionTitle === "products" && option.value === "all") {
+              return { ...option, checked: false };
+            }
             if (sectionTitle === "Model Type" && option.value === "all") {
               return { ...option, checked: false };
             }
@@ -96,37 +114,50 @@ const RentPlace: React.FC<RentPlaceProps> = ({user}) => {
 
     setFilters(updatedFilters);
 
-    const newFilterCriteria: { [key: string]: string[] } = {};
+    const newRentReelFilterCriteria: { [key: string]: string[] } = {};
+    const newProductReelFilterCriteria: { [key: string]: string[] } = {};
 
     updatedFilters.forEach((section) => {
-      const activeOptions = section.options
-        .filter((option) => option.checked)
-        .map((option) => option.value);
-      if (activeOptions.length > 0 && activeOptions[0] !== "all") {
-        newFilterCriteria[section.title.toLowerCase().replace(" ", "")] = activeOptions;
+      if (section.title === "Model Type") {
+        const activeOptions = section.options
+          .filter((option) => option.checked)
+          .map((option) => option.value);
+        if (activeOptions.length > 0 && activeOptions[0] !== "all") {
+          newRentReelFilterCriteria["modeltype"] = activeOptions;
+        }
+      } else if (section.title === "products") {
+        const activeOptions = section.options
+          .filter((option) => option.checked)
+          .map((option) => option.value);
+        if (activeOptions.length > 0) {
+          newProductReelFilterCriteria["category"] = activeOptions;
+        }
       }
     });
 
-    setFilterCriteria(newFilterCriteria);
+    setRentReelFilterCriteria(newRentReelFilterCriteria);
+    setProductReelFilterCriteria(newProductReelFilterCriteria);
   };
 
   const handleSearch = (query: string) => {
-    setFilterCriteria({ ...filterCriteria, name: [query.toLowerCase()] });
+    setRentReelFilterCriteria({ ...rentReelFilterCriteria, name: [query.toLowerCase()] });
+    setProductReelFilterCriteria({ ...productReelFilterCriteria, name: [query.toLowerCase()] });
   };
 
   const handleToggleDisplay = () => {
     setDisplayProducts((prevDisplayProducts) => {
       const newDisplayProducts = !prevDisplayProducts;
 
-      // Update the URL without refreshing the page
-      if (typeof window !== 'undefined') {
+      if (typeof window !== "undefined") {
         const url = new URL(window.location.href);
         if (newDisplayProducts) {
-          url.searchParams.set('displayProducts', 'true');
+          url.searchParams.set("displayProducts", "true");
+          setFilters(initialFilters.productsOnly);
         } else {
-          url.searchParams.delete('displayProducts');
+          url.searchParams.delete("displayProducts");
+          setFilters(initialFilters.all);
         }
-        window.history.replaceState({}, '', url.toString());
+        window.history.replaceState({}, "", url.toString());
       }
 
       return newDisplayProducts;
@@ -171,18 +202,19 @@ const RentPlace: React.FC<RentPlaceProps> = ({user}) => {
                 onToggleDisplay={handleToggleDisplay}
               />
             </div>
-            </div>
-            {displayProducts ? (
-              <ProductReel query={{}} title="" user={user}/>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 border-t-2 border-indigo-600 py-6 items-center justify-between">
-                <RentReel
-                  href=""
-                  query={{}}
-                  filters={filterCriteria}
-                  className="h-60 md:h-52 lg:h-56 max-w-full"
-                  user={user}
-                  
+          </div>
+          {displayProducts ? (
+              <ProductReel query={{}} filters={productReelFilterCriteria}  title="" user={user}/>
+
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 border-t-2 border-indigo-600 py-6 items-center justify-between">
+              <RentReel
+                href=""
+                query={{}}
+                filters={rentReelFilterCriteria} 
+                className="h-60 md:h-52 lg:h-56 max-w-full"
+                user={user}
+                   
                 />
               </div>
             )}
@@ -193,5 +225,3 @@ const RentPlace: React.FC<RentPlaceProps> = ({user}) => {
 };
 
 export default RentPlace;
-
-
