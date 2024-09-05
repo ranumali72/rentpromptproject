@@ -11,7 +11,7 @@ const Images = ({image}:props) => {
       className="w-96 h-60 object-cover rounded-lg mr-3 mb-4"
         width="250"
         height="250"
-        src= {image?.image?.url ? image?.image?.url : "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/DummyRapps.png"}
+        src= {image?.image?.url ? image?.image?.url : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"}
         alt="image"
       />
     </div>

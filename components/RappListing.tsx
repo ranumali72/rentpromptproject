@@ -31,7 +31,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [activeImage, setActiveImage] = useState(validUrls ? validUrls[0] : "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/DummyRapps.png");
+  const [activeImage, setActiveImage] = useState(validUrls ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png");
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [likes, setLikes] = useState(rapp?.likes?.length ?? 0);
   const [isLike, setIsLike] = useState(false);
@@ -180,7 +180,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
             <div className="flex flex-col md:flex md:flex-row mx-4 gap-2">
               <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2">
                 <Image
-                  src={validUrls[0] ? validUrls[0] : "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/DummyRapps.png"}
+                  src={validUrls[0] ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"}
                   className="h-60 md:h-60 lg:h-60 object-cover object-center rounded-lg"
                   height="400"
                   width="400"
