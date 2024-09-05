@@ -71,12 +71,14 @@ const PurchasesPage = ({ user, purchases }: any) => {
                         <div className="space-y-4">
                           <p className="text-gray-200">
                             <span className="font-bold">Purchase ID:</span>{" "}
-                            {purchase.id}
+                            {purchase.id.length > 18
+                            ? purchase.id.substring(0, 18) + "..."
+                            : purchase.id}
                           </p>
                           <p className="text-gray-200">
                             <span className="font-bold">Course Name:</span>{" "}
-                            {purchase.course.title.length > 30
-                              ? purchase.course.title.substring(0, 30) + "..."
+                            {purchase.course.title.length > 20
+                              ? purchase.course.title.substring(0, 20) + "..."
                               : purchase.course.title}
                           </p>
 

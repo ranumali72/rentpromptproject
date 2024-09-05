@@ -9,6 +9,7 @@ import { likesDetails } from "../../endpoints/likes-details";
 import Dashboard from "@/payload/components/views/Dashboard";
 import { PrimaryActionEmailHtml } from "../../../components/emails/PrimaryActionEmail";
 import { rappCount } from "./endpoints/rappCount";
+import { productCount } from "./endpoints/productCount";
 
 const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   if (user && user.role === "admin") return true;
@@ -90,6 +91,11 @@ export const Users: CollectionConfig = {
       path: "/getRappCount/:userID",
       method: "get",
       handler: rappCount,
+    },
+    {
+      path: "/getProductCount/:userID",
+      method: "get",
+      handler: productCount,
     },
   ],
   fields: [
