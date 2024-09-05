@@ -125,7 +125,7 @@ const Page = async ({ params }: PageProps) => {
               // src={rapp?.creator?.profileImage?.url}
               src={Profile ?? userIcon}
               alt="User Avatar"
-              className="w-10 h-10 rounded-full mr-2"
+              className="w-10 h-10 rounded-full mr-2 object-cover"
             />
             <Link
               href={`/users/${rapp.creatorId}`}

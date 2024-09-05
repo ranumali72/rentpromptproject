@@ -86,7 +86,7 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
          <div className="flex md:justify-end mt-4 md:mt-0 items-center">
             <div className="rounded-full w-10 h-10 overflow-hidden">
               <Image
-                className="h-auto w-10 rounded-full"
+                className="h-full w-full rounded-full object-cover"
                 src={userImage ?? userIcon}
                 alt=""
                 width={40}
