@@ -7,7 +7,7 @@ const create = async (req: Request, res: Response) => {
   const payload = await getPayloadClient();
 
   if (!email || !password) {
-    return res.status(400).send({
+    return res.status(200).send({
       success: false,
       message: "Email or Password not received",
     });
@@ -26,7 +26,7 @@ const create = async (req: Request, res: Response) => {
 
     if (users.length !== 0)
       return res
-        .status(400)
+        .status(200)
         .send({ success: false, message: "User already exists" });
 
     await payload.create({
@@ -42,9 +42,12 @@ const create = async (req: Request, res: Response) => {
       },
     });
 
-    return res.status(200).send({ success: true, message: "User created" });
+    return res.status(201).send({ success: true, message: "User created" });
   } catch (e) {
-    return res.status(400).send({ success: false, message: e.message });
+    console.log("Error in create userRoute.ts", e.message);
+    return res
+      .status(500)
+      .send({ success: false, message: "Internal Server Error" });
   }
 };
 
@@ -53,14 +56,14 @@ const signIn = async (req: Request, res: Response) => {
   const payload = await getPayloadClient();
 
   if (!email || !password) {
-    return res.status(400).send({
+    return res.status(200).send({
       success: false,
       message: "Email or Password not received",
     });
   }
 
   try {
-    await payload.login({
+    const hel = await payload.login({
       collection: "users",
       data: {
         email,
@@ -73,7 +76,7 @@ const signIn = async (req: Request, res: Response) => {
       .status(200)
       .send({ success: true, message: "Logged in successfully" });
   } catch (err) {
-    return res.status(401).send({ success: false, message: err.message });
+    return res.status(500).send({ success: false, message: err.message });
   }
 };
 
