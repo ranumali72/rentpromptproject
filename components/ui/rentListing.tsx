@@ -153,7 +153,7 @@ const RentListing = ({
             className="h-full w-full object-cover object-center"
             width="1000"
             height="1000"
-            src={validUrls[0]}
+            src={validUrls[0] ? validUrls[0] : "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/DummyRapps.png"}
           />
           <div className="text-white absolute bg-indigo-500 bg-black/[0.4] p-2 backdrop-blur-md w-full h-10 bottom-0 left-0 z-20">
             <div className="flex flex-row gap-2">
@@ -174,7 +174,7 @@ const RentListing = ({
             <div className="flex flex-col md:flex md:flex-row mx-4 gap-2">
               <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2">
                 <Image
-                  src={validUrls[0]}
+                  src={validUrls[0] ? validUrls[0] : "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/DummyRapps.png"}
                   className="h-60 md:h-60 lg:h-60 object-cover object-center rounded-lg"
                   height="400"
                   width="400"
