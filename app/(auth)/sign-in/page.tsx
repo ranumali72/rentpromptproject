@@ -69,7 +69,7 @@ const Page = () => {
     } catch (e) {
       setIsLoading(false);
       console.log(e.message);
-      toast.error("Something went wrong. Please try again.");
+      toast.error(e.response.data.message);
     }
   };
 

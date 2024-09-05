@@ -23,17 +23,19 @@ export const metadata: Metadata = {
     },
   },
   description: "One Stop Marketplace for all your generatives",
- 
-  twitter: {
+    twitter: {
     card: "summary_large_image",
     title: "RentPrompts - We’re RARE",
     description: "One Stop Marketplace for all your generatives",
     creator: "https://rentprompts.com/",
   },
   verification: {
-    google: 's_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo',
+    google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
   },
-  
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({
