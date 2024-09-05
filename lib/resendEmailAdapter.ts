@@ -7,7 +7,7 @@ const resendTransport = {
     const { to, subject, html } = options;
     try {
       const data = await resend.emails.send({
-        from: 'business@rentprompts.com',
+        from: 'RentPrompts <business@rentprompts.com>',
         to: to,
         subject: subject,
         html: html,
