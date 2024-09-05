@@ -214,6 +214,6 @@ router.post("/create", create);
 router.post("/verify-email/:token", verifyEmail);
 router.post("/signin", signIn);
 router.post("/forgot-password", forgotPassword);
-router.post("/reset-password", resetPassword);
+// router.post("/reset-password", resetPassword);
 
 export default router;
