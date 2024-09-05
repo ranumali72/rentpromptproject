@@ -19,8 +19,8 @@ const initialFilters = {
         { label: "Video", value: "video", checked: false },
         { label: "Image", value: "image", checked: false },
         { label: "Three D", value: "3d", checked: false },
-        { label: "GPT", value: "gpt", checked: false },
       ],
+
     },
     
   ],
@@ -29,8 +29,8 @@ const initialFilters = {
       title: "products",
       options: [
         { label: "All", value: "all", checked: true },
-        { label: "image", value: "image", checked: false },
-        { label: "gpt", value: "gpt", checked: false },
+        { label: "Image", value: "image", checked: false },
+        { label: "GPT", value: "gpt", checked: false },
       ],
     }
   ]
