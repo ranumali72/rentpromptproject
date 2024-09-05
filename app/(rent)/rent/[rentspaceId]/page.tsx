@@ -89,7 +89,7 @@ const Page = async ({ params }: PageProps) => {
             <Image
               width="500"
               height="500"
-              src={validUrls[0]}
+              src={validUrls[0] ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"}
               alt="App Icon"
               className="h-60 lg:h-96 object-cover rounded mr-3 mb-3 w-full"
             />
