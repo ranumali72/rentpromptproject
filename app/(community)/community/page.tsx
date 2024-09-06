@@ -66,12 +66,12 @@ export const metadata: Metadata = {
     "AI Innovation Hub"
   ],
   description:
-    "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+    "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewared on solving AI bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
   openGraph: {
     title:
-      "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
+      "Join the RentPrompts Community - Top Gen AI Engineers Profiles, Bounties, Blog, Academy, Events, and Discussions",
     description:
-      "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+      "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewared on solving AI bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
       url: "/community",
       images: [
       {
@@ -82,9 +82,9 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title:
-      "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
+      "Join the RentPrompts Community - Gen AI Engineers Profiles, Bounties, Blog, Academy, Events, and Discussions",
     description:
-      "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+      "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewared on solving AI bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
     images: [
       {
         url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
