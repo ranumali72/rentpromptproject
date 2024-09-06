@@ -23,13 +23,13 @@ export const metadata: Metadata = {
   },
   keywords: ["Generative AI", "AI Marketplace", "RentPrompts", "AI Tools", "AI Services", "Creative AI", "AI Prompt Marketplace"],
   alternates: {
-    canonical: "https://rentprompt.com/",
+    canonical: "/",
   },
   description: "One Stop Marketplace for Generative AI",
   openGraph: {
     title: "RentPrompts - We’re RARE",
     description: "One Stop Marketplace for Generative AI",
-    url: "https://rentprompt.com/",
+    url: "/",
     siteName: "RentPrompt",
     images: [
       {
