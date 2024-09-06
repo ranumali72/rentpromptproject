@@ -162,14 +162,14 @@ const Home = async () => {
           />
 
           <RappReel
-            query={{ sort: "likes", limit: 4 }}
+            query={{ sort: "-likes", limit: 4 }}
             href="/explore"
             title="Trending Rapps"
             user={user}
           />
 
           <ProductReel
-            query={{ sort: "desc", limit: 4 }}
+            query={{ sort: "-likes", limit: 4 }}
             href="/explore"
             title="Trending Products"
             user={user}
