@@ -127,7 +127,7 @@ const Page = async (args) => {
               ) : (
                 <p className="text-lg md:text-lg text-gray-300 font-bold">
                   {" "}
-                  {bounty?.user?.userName}
+                  {userName}
                 </p>
               )}
             </Link>
