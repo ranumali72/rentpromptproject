@@ -22,11 +22,11 @@ export const metadata: Metadata = {
       "de-DE": "/de-DE",
     },
   },
-  description: "One Stop Marketplace for all your generatives",
+  description: "One Stop Marketplace for Generative AI",
     twitter: {
     card: "summary_large_image",
     title: "RentPrompts - We’re RARE",
-    description: "One Stop Marketplace for all your generatives",
+    description: "One Stop Marketplace for Generative AI",
     creator: "https://rentprompts.com/",
   },
   verification: {
