@@ -90,7 +90,10 @@ const Page = async (args) => {
           </span>
           <span className="space-x-2">
             {bounty.tags.map((item, index) => (
-              <span key={item} className="px-3 py-1 rounded-lg text-indigo-700 bg-white space-x-2">
+              <span
+                key={item}
+                className="px-3 py-1 rounded-lg text-indigo-700 bg-white space-x-2"
+              >
                 {item}
                 {index < bounty.tags.length - 1}
               </span>
@@ -106,19 +109,27 @@ const Page = async (args) => {
                 className="w-8 h-8 md:w-10 md:h-10 rounded-full"
               />
             ) : (
-      <img
-                src={"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png"}
+              <img
+                src={
+                  "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png"
+                }
                 alt={`${userName}'s Profile`}
                 className="w-8 h-8 md:w-10 md:h-10 rounded-full"
               />
-             
             )}
 
             <Link href={`/users/${bounty?.user?.id}`}>
-              <p className="text-lg md:text-lg text-gray-300 font-bold">
-                {" "}
-                {userName}
-              </p>
+              {bounty?.user?.user_name ? (
+                <p className="text-lg md:text-lg text-gray-300 font-bold">
+                  {" "}
+                  {bounty?.user?.user_name}
+                </p>
+              ) : (
+                <p className="text-lg md:text-lg text-gray-300 font-bold">
+                  {" "}
+                  {bounty?.user?.userName}
+                </p>
+              )}
             </Link>
           </div>
           <ul>
