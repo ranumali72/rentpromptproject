@@ -32,7 +32,7 @@ const ForgotPasswordPage = () => {
       setIsLoading(false);
       if (data?.success) {
         toast.success("Password reset email sent. Please check your inbox.");
-        router.push("/sign-in");
+        // router.push("/sign-in");
       } else {
         toast.error("Failed to send password reset email. Please try again.");
       }

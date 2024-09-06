@@ -53,6 +53,25 @@ export const Users: CollectionConfig = {
             })
           },
         },
+
+        forgotPassword: {
+          generateEmailHTML: ({ token, user }) => {
+            return `<div style="font-family: 'Helvetica', sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: linear-gradient(135deg, #3730a3, #9d50bb);  color: #ffffff;">
+            <h1 style="color: #ffffff; text-align: center;">Forgot Your Password?</h1>
+            <p style="color: #f4f4f4; text-align: center; font-size: 16px; line-height: 1.6;">No worries! You can reset your password with a single click. Just hit the button below and follow the instructions.</p>
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${process.env.NEXT_PUBLIC_SERVER_URL}/reset-password?token=${token}" style="display: inline-block; padding: 15px 30px; background-color: #ff5e57; color: #ffffff; font-size: 18px; font-weight: bold; text-decoration: none; border-radius: 50px; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);">Reset My Password</a>
+            </div>
+            <p style="color: #d1d1d1; text-align: center; font-size: 14px; margin-top: 20px;">If you didn’t request this, feel free to ignore this email.</p>
+            <div style="text-align: center; margin-top: 40px;">
+              <hr style="border: 0; height: 1px; background-color: #ffffff33; margin: 20px 0;" />
+              <p style="font-size: 12px; color: #e0e0e0;">Having trouble? <a href="mailto:support@rentprompts.com" style="color: #ff5e57; text-decoration: none;">Contact Support</a></p>
+              <p style="color: #ccc; font-size: 12px;">© 2024 RentPrompts. All rights reserved.</p>
+            </div>
+          </div> `;
+          },
+          generateEmailSubject: () => 'Your Password Reset Request',
+        },
       },
 
   access: {
