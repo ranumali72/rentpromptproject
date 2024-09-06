@@ -29,9 +29,9 @@ export const metadata: Metadata = {
   description: "One Stop Marketplace for Generative AI",
   openGraph: {
     title: "RentPrompts - We’re RARE",
-    description: "One Stop Marketplace for all your generatives",
+    description: "One Stop Marketplace for Generative AI",
     url: "/",
-    siteName: "Rentprompt.com",
+    siteName: "RentPrompts",
     images: [
       {
         url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png",
@@ -164,14 +164,14 @@ const Home = async () => {
           />
 
           <RappReel
-            query={{ sort: "likes", limit: 4 }}
+            query={{ sort: "-likes", limit: 4 }}
             href="/explore"
             title="Trending Rapps"
             user={user}
           />
 
           <ProductReel
-            query={{ sort: "desc", limit: 4 }}
+            query={{ sort: "-likes", limit: 4 }}
             href="/explore"
             title="Trending Products"
             user={user}

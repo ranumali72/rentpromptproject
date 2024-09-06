@@ -9,6 +9,7 @@ import Loader from "@/components/Loader";
 import RentListing from "@/components/ui/rentListing";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
+import ProductListing from "@/components/ProductListing";
 
 interface PageProps {
   params: {
@@ -51,6 +52,20 @@ const page = async ({ params }: PageProps) => {
       },
     },
   });
+
+  //fetching products 
+    const { docs: products }: any = await payload.find({
+      collection: "products",
+      where: {
+        user: {
+          equals: userId,
+        },
+        approvedForSale:{
+          equals: "approved",
+        },
+      },
+    });
+
   const userImage = portfolioUser?.profileImage?.url;
   const followers = (portfolioUser?.followers as string[])?.length ?? 0;
   const following = (portfolioUser?.following as string[])?.length ?? 0;
@@ -154,7 +169,7 @@ const page = async ({ params }: PageProps) => {
         <div className="flex flex-col gap-6 mt-10 sm:mt-0">
           <div className="flex gap-2 items-center">
             <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
-            <div className="sm:text-3xl text-2xl font-medium">Spaces</div>
+            <div className="sm:text-3xl text-2xl font-medium">Rapps</div>
           </div>
           {rapps.length !== 0 ? (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -171,8 +186,45 @@ const page = async ({ params }: PageProps) => {
           ) : (
             "No spaces yet."
           )}
+
+        {/* displaying products*/}
+         <div className="flex gap-2 items-center">
+            <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
+            <div className="sm:text-3xl text-2xl font-medium">Products</div>
+          </div>
+          {products.length !== 0 ? (
+            // <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-60 md:h-52 lg:h-56 max-w-full">
+            // {products.map((product, i) => (
+            //   <ProductListing
+            //     key={`product-${i}`}
+            //     product={product}
+            //     index={i}
+            //     user={user}
+            //   />
+            // ))}
+            // </div>
+               <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
+            {products.map((product, i) => (
+              <ProductListing
+                key={`product-${i}`}
+                product={product}
+                index={i}
+                user={user}
+              />
+            ))}
+          </div>
+          ) : (
+            "No product yet."
+          )}
+
+
         </div>
-      </div>
+        
+
+
+
+</div>
+
     </>
   );
 };

@@ -191,6 +191,7 @@ export default buildConfig({
     "https://api.phonepe.com/apis/hermes/pg/v1/pay",
     "https://api.phonepe.com/apis/hermes",
     "https://checkout.razorpay.com",
+    "https://www.rentprompts.com/*",
     process.env.PAYLOAD_PUBLIC_SERVER_URL || "http://localhost:3000/*",
   ].filter(Boolean),
   csrf: [
@@ -201,6 +202,7 @@ export default buildConfig({
     "https://api.phonepe.com/apis/hermes/pg/v1/pay",
     "https://api.phonepe.com/apis/hermes",
     "https://checkout.razorpay.com/v1/checkout.js",
+    "https://www.rentprompts.com/*",
     process.env.PAYLOAD_PUBLIC_SERVER_URL || "http://localhost:3000/*",
   ].filter(Boolean),
   plugins: [
