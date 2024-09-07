@@ -10,6 +10,8 @@ import Loader from "@/components/Loader";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
 
 const Page = async (args) => {
   const {
@@ -220,9 +222,20 @@ const Page = async (args) => {
             <h1 className="text-xl font-bold ">BOUNTY DESCRIPTION</h1>
             <h3 className=" font-bold">Requirements:</h3>
             <div className="text-indigo-200 md:-mt-2">
-              <ReactMarkdown>{bounty.content as string}</ReactMarkdown>
+              <ReactMarkdown
+                components={{
+                  a: ({ href, children }) => (
+                    <a href={href} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
+                      {children}
+                    </a>
+                  ),
+                }}
+                remarkPlugins={[remarkGfm]}
+                rehypePlugins={[rehypeRaw]}
+              >
+                {bounty.content}
+              </ReactMarkdown>
             </div>
-            {/* <h3 className=" font-bold">Type: {bounty.bountyType as string} </h3> */}
           </div>
         </div>
       </div>
