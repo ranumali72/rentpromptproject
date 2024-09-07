@@ -172,13 +172,13 @@ const RentListing = ({
         </div>
       </div>
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-        <DrawerContent className="max-h-[75vh] py-4 justify-between">
+        <DrawerContent className="max-h-[80vh] md:max-h-[70vh] py-2 justify-between">
           <Container>
             <div className="flex flex-col md:flex md:flex-row mx-4 gap-2">
               <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2">
                 <Image
                   src={validUrls[0] ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"}
-                  className="h-60 md:h-60 lg:h-60 object-cover object-center rounded-lg"
+                  className="h-40 md:h-60 lg:h-60 object-cover object-center rounded-lg"
                   height="400"
                   width="400"
                   alt="thumbnail"
@@ -188,7 +188,7 @@ const RentListing = ({
                     <div key={index} onClick={() => handleImageClick(imageSrc)}>
                       <Image
                         src={imageSrc}
-                        className={`w-28 h-28 object-cover object-center rounded-lg ${
+                        className={`w-24 h-20 md:w-28 md:h-28 object-cover object-center rounded-lg ${
                           activeImage === imageSrc
                             ? "border-2 border-indigo-500"
                             : ""
