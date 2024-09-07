@@ -204,13 +204,13 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             </div>
           </div>
           {displayProducts ? (
-              <ProductReel query={{}} filters={productReelFilterCriteria}  title="" user={user}/>
+              <ProductReel query={{limit:0}} filters={productReelFilterCriteria}  title="" user={user}/>
 
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 border-t-2 border-indigo-600 py-6 items-center justify-between">
               <RentReel
                 href=""
-                query={{}}
+                query={{limit:0}}
                 filters={rentReelFilterCriteria} 
                 className="h-60 md:h-52 lg:h-56 max-w-full"
                 user={user}
