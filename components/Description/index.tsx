@@ -1,14 +1,16 @@
 import React from 'react'
+import DescriptionToggle from '../DescriptionToggle';
 
 interface props {
   description: string
 }
-const Description = ({ description }: props) => {
+const Description = ({ description }) => {
   return (
     <div>
-      <p className="text-zinc-300 mb-4">{description}</p>
+      <DescriptionToggle description={description} />
     </div>
-  )
-}
+  );
+};
+
 
 export default Description
