@@ -98,7 +98,7 @@ export const Users: CollectionConfig = {
     {
       name: "coinBalance",
       type: "number",
-      label: "Coins Balance",
+      label: "Credit Balance",
       required: true,
       defaultValue: 0,
       access: {

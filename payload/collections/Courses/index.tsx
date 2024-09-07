@@ -56,10 +56,10 @@ const Courses: CollectionConfig = {
     {
       name: "description",
       label: "Course Description",
-      type: "text", 
+      type: "textarea", 
       required: true,
       admin:{
-        description: "Short description about the course by which user will get clear understanding about the course.",
+        description: "Short description about the course by which user will get clear understanding about the course, also can use markup for increase readability.",
       },
     },
     {
