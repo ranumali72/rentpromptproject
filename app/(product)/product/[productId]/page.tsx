@@ -19,10 +19,7 @@ import Loader from "@/components/Loader";
 import Container from "@/components/ui/container";
 import { Metadata, ResolvingMetadata } from "next";
 import ProductLikeButton from '@/components/ProductLikeButton'
-
-import remarkGfm from "remark-gfm";
-import rehypeRaw from "rehype-raw";
-import ReactMarkdown from "react-markdown";
+import DescriptionToggle from "../../../../components/DescriptionToggle";
 
 interface PageProps {
   params: {
@@ -182,26 +179,7 @@ const Page = async ({ params }: PageProps) => {
                     </div>
 
                     <section className="mt-4">
-                      <div className="mt-4 space-y-4 text-base text-white">
-                        <ReactMarkdown
-                          components={{
-                            a: ({ href, children }) => (
-                              <a
-                                href={href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-blue-500 hover:underline"
-                              >
-                                {children}
-                              </a>
-                            ),
-                          }}
-                          remarkPlugins={[remarkGfm]}
-                          rehypePlugins={[rehypeRaw]}
-                        >
-                          {product.description}
-                        </ReactMarkdown>
-                      </div>
+                      <DescriptionToggle description={product.description} />
                     </section>
 
                     <div className="mt-4">
