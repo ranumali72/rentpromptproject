@@ -8,6 +8,7 @@ export const RappsPurchase: CollectionConfig = {
   slug: 'rappsPurchase',
   admin: {
     group: "User",
+    useAsTitle: "rapps", 
     defaultColumns: [ "rapps"]
   },
   access: {
