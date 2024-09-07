@@ -11,6 +11,9 @@ import Link from "next/link";
 import LikeButton from "@/components/RappLikeButton";
 import axios from "axios";
 import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
 
 interface PageProps {
   params: {
@@ -103,7 +106,28 @@ const Page = async ({ params }: PageProps) => {
                   isInitiallyLiked={isInitiallyLiked}
                 />
               </div>
-              <p className="text-zinc-400 mb-4">{rapp.description}</p>
+
+              <div className="text-zinc-400 mb-4">
+                  <ReactMarkdown
+                    components={{
+                      a: ({ href, children }) => (
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-500 hover:underline"
+                        >
+                          {children}
+                        </a>
+                      ),
+                    }}
+                    remarkPlugins={[remarkGfm]}
+                    rehypePlugins={[rehypeRaw]}
+                  >
+                    {rapp.description}
+                  </ReactMarkdown>
+                </div>
+
             </div>
           </div>
           <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded px-1 text-lg font-bold">

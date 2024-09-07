@@ -20,6 +20,9 @@ import { User } from "../../server/payload-types";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { CreateSessionOutputFilterSensitiveLog } from "@aws-sdk/client-s3";
+import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
+import ReactMarkdown from "react-markdown";
 
 interface RentListingProps {
   rentproduct: Rapp | any;
@@ -169,7 +172,7 @@ const RentListing = ({
         </div>
       </div>
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-        <DrawerContent className="max-h-screen py-4 justify-between">
+        <DrawerContent className="max-h-[75vh] py-4 justify-between">
           <Container>
             <div className="flex flex-col md:flex md:flex-row mx-4 gap-2">
               <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2">
@@ -218,17 +221,35 @@ const RentListing = ({
                   </div>
                 </div>
                 {/* <DrawerTitle className="mb-1">{rentproduct?.name}</DrawerTitle> */}
-                <DrawerDescription className="mb-1">
-                  {isDescriptionExpanded
-                    ? rentproduct.description
-                    : `${rentproduct.description?.substring(0, 100)}...`}
-                  <span
-                    className="text-indigo-500 cursor-pointer"
-                    onClick={toggleDescription}
-                  >
-                    {isDescriptionExpanded ? " Show less" : " Show more"}
-                  </span>
-                </DrawerDescription>
+                <DrawerDescription className="mb-1 max-h-20 md:max-h-48 overflow-y-auto">
+                    <ReactMarkdown
+                      components={{
+                        a: ({ href, children }) => (
+                          <a
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-500 hover:underline"
+                          >
+                            {children}
+                          </a>
+                        ),
+                      }}
+                      remarkPlugins={[remarkGfm]}
+                      rehypePlugins={[rehypeRaw]}
+                    >
+                      {isDescriptionExpanded
+                        ? rentproduct.description
+                        : `${rentproduct.description?.substring(0, 100)}...`}
+                    </ReactMarkdown>
+                    <span
+                      className="text-indigo-500 cursor-pointer"
+                      onClick={toggleDescription}
+                    >
+                      {isDescriptionExpanded ? " Show less" : " Show more"}
+                    </span>
+                  </DrawerDescription>
+
                 <Link href={`/users/${rentproduct?.creator?.id}`}>
                   <p className="my-2">@{rentproduct?.creator?.user_name}</p>
                 </Link>
