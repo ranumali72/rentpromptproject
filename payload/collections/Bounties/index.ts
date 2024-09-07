@@ -50,7 +50,7 @@ export const Bounties: CollectionConfig = {
       }
     },
     {
-      name: "CompletionDate", // required
+      name: "completionDate", // required
       type: "date", // required
       label: "Completion Date",
       required: true,
