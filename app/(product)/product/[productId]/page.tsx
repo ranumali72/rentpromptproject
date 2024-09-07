@@ -19,6 +19,10 @@ import Container from "@/components/ui/container";
 import { Metadata, ResolvingMetadata } from "next";
 import ProductLikeButton from '@/components/ProductLikeButton'
 
+import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
+import ReactMarkdown from "react-markdown";
+
 interface PageProps {
   params: {
     productId: string;
@@ -179,7 +183,24 @@ const Page = async ({ params }: PageProps) => {
 
                     <section className="mt-4">
                       <div className="mt-4 space-y-4 text-base text-white">
-                        <div>{product.description}</div>
+                        <ReactMarkdown
+                          components={{
+                            a: ({ href, children }) => (
+                              <a
+                                href={href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-blue-500 hover:underline"
+                              >
+                                {children}
+                              </a>
+                            ),
+                          }}
+                          remarkPlugins={[remarkGfm]}
+                          rehypePlugins={[rehypeRaw]}
+                        >
+                          {product.description}
+                        </ReactMarkdown>
                       </div>
                     </section>
 
