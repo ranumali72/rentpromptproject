@@ -4,15 +4,7 @@ import payload from "payload";
 
 const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
   const user = req.user as User | undefined;
-  if (!user) {
-    // If user is not logged in, only show approved bounties
-    return {
-      status: {
-        equals: "approved",
-      },
-    };
-  }
-
+  
   const allBounties = await payload.find({
     collection: "bounties", // Adjust this to match your actual collection name
     limit: 0, // Setting limit to 0 will fetch all documents
@@ -40,6 +32,18 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
   const url = req.headers.referer || "";
   const isAdmin = user?.role?.includes("admin");
   const isDashboard = url.includes("/sell/collections/bounties");
+
+  if (!user) {
+    if (isDashboard) {
+      return false;
+    }
+    return {
+      status: {
+        equals: "approved",
+      },
+    };
+  }
+
 
   // Means user is in dashboard
   if (isDashboard) {
