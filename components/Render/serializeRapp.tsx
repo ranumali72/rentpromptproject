@@ -272,6 +272,7 @@ const SerializeRapp = (
                 <Input
                   type="file"
                   name={"image"}
+                  required={true}
                   accept="image/*"
                   onChange={handleImageFileChange}
                   className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
