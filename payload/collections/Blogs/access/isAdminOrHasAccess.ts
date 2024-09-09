@@ -4,8 +4,14 @@ import payload from "payload";
 
 const isAdminOrHasAccess: any = async ({ req }: { req: PayloadRequest }) => {
   const user = req.user as User | undefined;
+  const url = req.headers.referer || "";
+  const isAdmin = user?.role?.includes("admin");
+  const isDashboard = url.includes("/sell/collections/blogs");
+
   if (!user) {
-    // If user is not logged in, only show approved bounties
+    if (isDashboard) {
+      return false;
+    }
     return {
       status: {
         equals: "approved",
@@ -13,9 +19,6 @@ const isAdminOrHasAccess: any = async ({ req }: { req: PayloadRequest }) => {
     };
   }
 
-  const url = req.headers.referer || "";
-  const isAdmin = user?.role?.includes("admin");
-  const isDashboard = url.includes("/sell/collections/blogs");
 
   // Means user is in dashboard
   if (isDashboard) {

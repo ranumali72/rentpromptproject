@@ -24,6 +24,7 @@ export interface Config {
     contactInfo: ContactInfo;
     courses: Course;
     wallet: Wallet;
+    payout: Payout;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -481,6 +482,26 @@ export interface Price {
   discount: number;
   active: boolean;
   benefits?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+
+export interface Payout {
+  id: string;
+  bankDetails?: {
+    username?: string | null;
+    accountNumber?: number | null;
+    confirmAccountNumber?: number | null;
+    ifscCode?: string | null;
+  };
+  upiDetails?: {
+    username?: string | null;
+    upiAddress?: string | null;
+    confirmUpiAddress?: string | null;
+  };
+  withdrawAmount: number;
+  status?: ('submitted' | 'processed' | 'completed' | 'denied') | null;
+  user: string | User;
   updatedAt: string;
   createdAt: string;
 }
