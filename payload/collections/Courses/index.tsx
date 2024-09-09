@@ -123,6 +123,19 @@ const Courses: CollectionConfig = {
       ],
     },
     {
+      name: "isFeatured",
+      type: "checkbox",
+      label: "Is Featured",
+      defaultValue: false,
+      //required: true,
+      admin:{
+        description:"Highlight the course in the list by marking it as featured."
+      },
+      access: {
+        read: admins,
+      },
+    },
+    {
        name: "attachment",
        label: "Upload Course Thumbnail ",
        type: "relationship",

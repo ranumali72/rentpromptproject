@@ -53,7 +53,11 @@ const RentPageClient = ({user}: RentPageClientProps) => {
             <RentReel
               href=""
               query={{ sort: "desc", limit: 10 }}
-              filters={{ status: ["approved"] }}
+              // filters={{ status: ["approved"] }}
+              filters={{
+                status: ["approved"],
+                isFeatured: ["true"] 
+              }}
               className="inline-block mr-2 w-full lg:w-72 h-48 transition-transform duration-500"
               user={user}
             />

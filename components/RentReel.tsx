@@ -10,7 +10,7 @@ import { User } from "../server/payload-types";
 interface RentReelProps {
   href?: string;
   query: TQueryValidator;
-  filters?: { [key: string]: string[] };
+  filters?: { [key: string]: string[]};
   className?: string;
   user: User | null;
 }
