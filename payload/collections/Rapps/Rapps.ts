@@ -209,6 +209,19 @@ export const Rapps: CollectionConfig = {
       ],
     },
     {
+      name: "isFeatured",
+      type: "checkbox",
+      label: "Is Featured",
+      defaultValue: false,
+      //required: true,
+      admin:{
+        description:"Highlight the rapp in the list by marking it as featured."
+      },
+      access: {
+        read: admins,
+      },
+    },
+    {
       type: "checkbox",
       name: "imageinput",
       label: "Allow user to send image as Input",

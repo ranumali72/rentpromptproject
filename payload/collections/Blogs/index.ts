@@ -73,6 +73,23 @@ export const Blogs: CollectionConfig = {
           value: "denied",
         },
       ],
+      admin:{
+        description:"Status will be approved by admin only."
+      }
+    },
+    {
+      name: "isFeatured",
+      type: "checkbox",
+      label: "Is Featured",
+      defaultValue: false,
+      admin:{
+        description:"Highlight the blog in the list by marking it as featured.(Only Admin can edit)",
+        // readOnly :true,
+      },
+      access: {
+        create:admins,
+        update: admins,
+      },
     },
     {
       name: "time",
@@ -107,6 +124,9 @@ export const Blogs: CollectionConfig = {
       hasMany: true,
       options: BLOG_TAGS.map(({ label, value }) => ({ label, value })),
       required: true,
+      admin:{
+        description: "Select tag best suitable for the blog for better user understanding."
+      }
     },
     {
       name: "user",
