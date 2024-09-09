@@ -7,7 +7,8 @@ interface props {
 const Description = ({ description }) => {
   return (
     <div>
-      <DescriptionToggle description={description} />
+      {/* <DescriptionToggle description={description} /> */}
+      {description}
     </div>
   );
 };

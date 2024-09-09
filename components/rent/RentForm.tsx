@@ -236,6 +236,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
             <Input
               type="file"
+              required={true}
               name={"image"}
               accept="image/*"
               onChange={handleImageFileChange}
