@@ -276,6 +276,7 @@ export interface Rapp {
   prompt: string;
   negativeprompt?: string | null;
   status: 'pending' | 'approved' | 'denied';
+  isFeatured:boolean;
   imageinput: boolean;
   likes?:
     | {
