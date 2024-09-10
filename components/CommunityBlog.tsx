@@ -19,20 +19,6 @@ const CommunityBlog = () => {
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // useEffect(() => {
-  //   const fetchBlogs = async () => {
-  //     try {
-  //       const response = await axios.get(`/api/blogs`);
-  //       setBlogs(response.data.docs);
-  //       setLoading(false);
-  //     } catch (err) {
-  //       // setError(err.message);
-  //       setLoading(false);
-  //     }
-  //   };
-  //   fetchBlogs();
-  // }, []);
-
   useEffect(() => {
     const fetchBlogs = async () => {
       try {

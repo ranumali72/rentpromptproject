@@ -91,6 +91,7 @@ export const Rapps: CollectionConfig = {
           creatorId: rapp.creator.id,
           creatorProfile:rapp.creator.profileImage,
           imageinput: rapp.imageinput,
+          isFeatured: rapp.isFeatured,
         });
       },
     },
