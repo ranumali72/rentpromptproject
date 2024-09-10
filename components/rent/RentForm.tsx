@@ -266,10 +266,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       </div>
                     </div>
                     <div className="pt-12">
-                      <div className="overflow-y-scroll max-h-80 custom-scrollbar">
+                    <div className="overflow-y-scroll max-h-80 custom-scrollbar p-2 rounded-lg shadow-md">
+
                         <ReactMarkdown
                           rehypePlugins={[rehypeSanitize]}
                           remarkPlugins={[remarkGfm]}
+                          className="prose lg:prose-xl text-lg font-medium leading-relaxed"
                         >
                           {output}
                         </ReactMarkdown>
