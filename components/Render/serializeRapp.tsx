@@ -15,6 +15,8 @@ import { toast } from "sonner";
 import coinImage from "../../public/img/coin-png.png";
 import { Copy, Download, Play } from "lucide-react";
 import Skeleton from "../Skeleton/index";
+import DescriptionToggle from "../DescriptionToggle";
+
 
 interface Rapp {
   id: string;
@@ -243,7 +245,7 @@ const SerializeRapp = (
         <div className="flex flex-col mb-4">
           {children.images && <Images image={children.images[0]} />}
           <Name name={children.name} />
-          <Description description={children.description} />
+          <DescriptionToggle description={children.description} />
         </div>
         <div className="flex items-center mb-4">
           <ModelType modelType={children.modelType} />
