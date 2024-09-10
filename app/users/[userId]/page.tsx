@@ -10,6 +10,8 @@ import RentListing from "@/components/ui/rentListing";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
 import ProductListing from "@/components/ProductListing";
+import { Bounty, Purchase } from "@/server/payload-types";
+import coinImg from "../../../public/img/coin-png.png";
 
 interface PageProps {
   params: {
@@ -52,19 +54,20 @@ const page = async ({ params }: PageProps) => {
       },
     },
   });
+  //fetching rapps for rapp count
 
-  //fetching products 
-    const { docs: products }: any = await payload.find({
-      collection: "products",
-      where: {
-        user: {
-          equals: userId,
-        },
-        approvedForSale:{
-          equals: "approved",
-        },
+  //fetching products
+  const { docs: products }: any = await payload.find({
+    collection: "products",
+    where: {
+      user: {
+        equals: userId,
       },
-    });
+      approvedForSale: {
+        equals: "approved",
+      },
+    },
+  });
 
   const userImage = portfolioUser?.profileImage?.url;
   const followers = (portfolioUser?.followers as string[])?.length ?? 0;
@@ -73,7 +76,9 @@ const page = async ({ params }: PageProps) => {
   const interests = portfolioUser?.genInfo?.interests
     ? portfolioUser.genInfo.interests.split(",")
     : [];
-  const skills = portfolioUser?.genInfo?.skills ? portfolioUser?.genInfo.skills.split(",") : [];
+  const skills = portfolioUser?.genInfo?.skills
+    ? portfolioUser?.genInfo.skills.split(",")
+    : [];
   const profession = portfolioUser?.genInfo?.profession ?? "";
   const experience = portfolioUser?.genInfo?.workExperience ?? "";
 
@@ -89,9 +94,18 @@ const page = async ({ params }: PageProps) => {
             width={100}
             height={100}
           />
-          <LikeAndThumbButton userPortfolio={portfolioUser} loginUser={user} likes={likes} />
+          <LikeAndThumbButton
+            userPortfolio={portfolioUser}
+            loginUser={user}
+            likes={likes}
+          />
         </div>
-        <FollowButton userPortfolio={portfolioUser} loginUser={user} followers={followers} following={following} />
+        <FollowButton
+          userPortfolio={portfolioUser}
+          loginUser={user}
+          followers={followers}
+          following={following}
+        />
       </div>
 
       <div className="sm:flex sm:gap-5 mt-12 md:mt-16 px-4 sm:px-6 lg:px-12 mb-96">
@@ -131,13 +145,13 @@ const page = async ({ params }: PageProps) => {
               ) : (
                 <div>
                   {skills.map((skill, i) => (
-                      <div
-                        key={i}
-                        className="bg-muted-foreground text-center px-1 rounded text-muted mb-2"
-                      >
-                        {skill}
-                      </div>
-                    ))}
+                    <div
+                      key={i}
+                      className="bg-muted-foreground text-center px-1 rounded text-muted mb-2"
+                    >
+                      {skill}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -186,9 +200,8 @@ const page = async ({ params }: PageProps) => {
           ) : (
             "No spaces yet."
           )}
-
-        {/* displaying products*/}
-         <div className="flex gap-2 items-center">
+          {/* displaying products*/}
+          <div className="flex gap-2 items-center">
             <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
             <div className="sm:text-3xl text-2xl font-medium">Products</div>
           </div>
@@ -203,28 +216,72 @@ const page = async ({ params }: PageProps) => {
             //   />
             // ))}
             // </div>
-               <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
-            {products.map((product, i) => (
-              <ProductListing
-                key={`product-${i}`}
-                product={product}
-                index={i}
-                user={user}
-              />
-            ))}
-          </div>
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
+              {products.map((product, i) => (
+                <ProductListing
+                  key={`product-${i}`}
+                  product={product}
+                  index={i}
+                  user={user}
+                />
+              ))}
+            </div>
           ) : (
             "No product yet."
           )}
+          {/* displaying Bounties*/}
+          <div className="flex gap-2 items-center">
+            <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
+            <div className="sm:text-3xl text-2xl font-medium">Bounties</div>
+          </div>
+          {user?.bounties?.length !== 0 ? (
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
+              {user?.bounties?.map((bounty: Bounty, i) => (
+                <>
+                  {bounty.status === "approved" && (
+                    <div className="flex justify-start gap-6">
+                      <div className="bg-indigo-800 w-full max-w-xs p-6 rounded-lg shadow-lg relative">
+                        <div className="flex justify-between">
+                          <div className="text-white text-4xl flex  font-semibold mb-4">
+                            <img
+                              src={coinImg.src}
+                              width={30}
+                              height={28}
+                              alt=""
+                            />
+                            {bounty.estimatedPrice}
+                          </div>
+                          <div>
+                            <button className="bg-gray-700 rounded-full px-2 py-1">
+                              open
+                            </button>
+                          </div>
+                        </div>
 
+                        <h3 className="text-xl font-semibold text-white mb-2">
+                          {bounty.title}
+                        </h3>
 
+                        {/* Content with overflow handling */}
+                        <p className="text-white mb-4 line-clamp-3">
+                          {bounty.content}
+                        </p>
+                        <p>{bounty.bountyType}</p>
+                        <div className="flex justify-between">
+                        <p className="text-white mb-2">{bounty.status}</p>
+                        <p className="text-white mb-2">{bounty.applicants.length} applicants</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </>
+              ))}
+            </div>
+          ) : (
+            "No Bounties yet."
+          )}
         </div>
-        
-
-
-
-</div>
-
+      </div>
     </>
   );
 };
