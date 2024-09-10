@@ -10,6 +10,7 @@ import RentListing from "@/components/ui/rentListing";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
 import ProductListing from "@/components/ProductListing";
+
 import { Blog, Bounty, Media, Purchase } from "@/server/payload-types";
 import coinImg from "../../../public/img/coin-png.png";
 import Link from "next/link";
@@ -101,6 +102,7 @@ const page = async ({ params }: PageProps) => {
     }
     return null;
   };
+
 
   const userImage = portfolioUser?.profileImage?.url;
   const followers = (portfolioUser?.followers as string[])?.length ?? 0;
@@ -273,7 +275,9 @@ const page = async ({ params }: PageProps) => {
                 <>
                   {bounty.status === "approved" && (
                     <div className="flex justify-start gap-6">
+
                       <div className="bg-indigo-700 w-full max-w-xs p-6 rounded-lg shadow-lg relative">
+
                         <div className="flex justify-between">
                           <div className="text-white text-4xl flex  font-semibold mb-4">
                             <img
@@ -301,10 +305,12 @@ const page = async ({ params }: PageProps) => {
                         </p>
                         <p>{bounty.bountyType}</p>
                         <div className="flex justify-between">
+
                           <p className="text-white mb-2">{bounty.status}</p>
                           <p className="text-white mb-2">
                             {bounty.applicants.length} applicants
                           </p>
+
                         </div>
                       </div>
                     </div>
@@ -315,6 +321,7 @@ const page = async ({ params }: PageProps) => {
           ) : (
             "No Bounties yet."
           )}
+
 
           {/* -------------------------------------------------------------------------------- */}
           {/* displaying Blog*/}
@@ -403,6 +410,7 @@ const page = async ({ params }: PageProps) => {
           ) : (
             "No Courses yet."
           )}
+
         </div>
       </div>
     </>

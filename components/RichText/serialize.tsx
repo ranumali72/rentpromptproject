@@ -12,15 +12,19 @@ type Leaf = {
     url: string
     alt: string
   }
-  children: Children
+  children?: Children
   url?: string
   [key: string]: unknown
 }
 
-const serialize = (children: Children): React.ReactNode[] =>
+const serialize = (children: Children): React.ReactNode[] => {
 
-  children.map((node, i) => {
-      if (Text.isText(node)) {
+  const serializedChildren = [];
+
+  for (let i = 0; i < (children || []).length; i++) {
+    const node = children[i];
+
+    if (Text.isText(node)) {
       let text = <span dangerouslySetInnerHTML={{ __html: escapeHTML(node.text) }} />
 
       if (node.bold) {
@@ -51,59 +55,65 @@ const serialize = (children: Children): React.ReactNode[] =>
         )
       }
 
-      return <Fragment key={i}>{text}</Fragment>
+      serializedChildren.push(<Fragment key={i}>{text}</Fragment>);
+    } else if (node) {
+      switch (node.type) {
+        case 'upload':
+          serializedChildren.push(<img key={i} src={node.value?.url} className='py-6' />);
+          break;
+        case 'h1':
+          serializedChildren.push(<h1 className='text-4xl mb-4' key={i}>{serialize(node.children || [])}</h1>);
+          break;
+        case 'h2':
+          serializedChildren.push(<h2 className='text-2xl mb-3' key={i}>{serialize(node.children || [])}</h2>);
+          break;
+        case 'h3':
+          serializedChildren.push(<h3 className='text-xl mb-3' key={i}>{serialize(node.children || [])}</h3>);
+          break;
+        case 'h4':
+          serializedChildren.push(<h4 className='text-xl mb-2' key={i}>{serialize(node.children || [])}</h4>);
+          break;
+        case 'h5':
+          serializedChildren.push(<h5 className='text-xl mb-2' key={i}>{serialize(node.children || [])}</h5>);
+          break;
+        case 'h6':
+          serializedChildren.push(<h6 className='text-xl mb-2' key={i}>{serialize(node.children || [])}</h6>);
+          break;
+        case 'blockquote':
+          serializedChildren.push(<blockquote className="mb-4" key={i}>{serialize(node.children || [])}</blockquote>);
+          break;
+        case 'ul':
+          serializedChildren.push(<ul key={i} className='list-disc list-inside mb-4'>{serialize(node.children || [])}</ul>);
+          break;
+        case 'ol':
+          serializedChildren.push(<ol key={i} className='list-decimal list-inside mb-4'>{serialize(node.children || [])}</ol>);
+          break;
+        case 'li':
+          serializedChildren.push(<li className="mb-2" key={i}>{serialize(node.children || [])}</li>);
+          break;
+        case 'link':
+          serializedChildren.push(
+            <Link href={escapeHTML(node.url)} key={i} className='text-cyan-300 italic font-bold '>
+              {serialize(node.children || [])}
+            </Link>
+          );
+          break;
+        case 'enter':  
+          //  serializedChildren.push(<br key={i} />)
+          // break;
+          serializedChildren.push(<div key={i} className='mb-8'><br /></div>);
+          break;
+        case '':
+          // serializedChildren.push(<br key={i} />);
+          serializedChildren.push(<div key={i} className='mb-8'><br /></div>);
+          break;
+        default:
+          serializedChildren.push(<div className="mb-4 text-xl" key={i}>{serialize(node.children || [])}</div>);
+          break;
+      }
     }
+  }
 
-    if (!node) {
-      return null
-    }
-
-    switch (node.type) {
-      case 'upload':
-        return <img key={i} src={node.value?.url} className='py-6' />
-      case 'h1':
-        return <h1 className='text-4xl' key={i}>{serialize(node.children)}</h1>
-      case 'h2':
-        return <h2 className='text-2xl' key={i}>{serialize(node.children)}</h2>
-      case 'h3':
-        return <h3 className='text-xl' key={i}>{serialize(node.children)}</h3>
-      case 'h4':
-        return <h4 className='text-lg' key={i}>{serialize(node.children)}</h4>
-      case 'h5':
-        return <h5 className='text-md' key={i}>{serialize(node.children)}</h5>
-      case 'h6':
-        return <h6 className='text-sm' key={i}>{serialize(node.children)}</h6>
-      case 'blockquote':
-        return <blockquote key={i}>{serialize(node.children)}</blockquote>
-      case 'ul':
-        return <ul key={i} className='list-disc list-inside' >{serialize(node.children)}</ul>
-      case 'ol':
-        return <ol key={i} className='list-decimal list-inside' >{serialize(node.children)}</ol>
-      case 'li':
-        return <li key={i}>{serialize(node.children)}</li>
-      case 'link':
-        return (
-          <Link href={escapeHTML(node.url)} key={i}>
-            {serialize(node.children)}
-          </Link>
-        )
-      case '':
-        return <br key={i} />;
-
-      default:
-        return <h1 key={i}>{serialize(node.children)}</h1>
-    }
-  })
-
+  return serializedChildren;
+}
 export default serialize
-
-
-
-
-
-
-
-
-
-
-
