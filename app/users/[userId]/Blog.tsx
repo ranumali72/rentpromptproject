@@ -24,7 +24,7 @@ const Blog = ({blogs, user}) => {
           {blogs?.length !== 0 ? (
             <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
               {blogs.slice(0, 4).map((blog, index) => (
-                <>
+                <React.Fragment key={index}>
                   {blog.status === "approved" && (
                     <Link href="/blog" >
                       <div className="flex justify-start gap-6" key={index}>
@@ -61,7 +61,7 @@ const Blog = ({blogs, user}) => {
                       </div>
                     </Link>
                   )}
-                </>
+                </React.Fragment>
               ))}
             </div>
           ) : (

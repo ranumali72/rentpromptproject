@@ -14,7 +14,7 @@ const Course = ({courses, user}) => {
           {courses?.length !== 0 ? (
             <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
               {courses?.map((course, i) => (
-                <>
+                <React.Fragment key={i}>
                   {course.status === "approved" && (
                   <Link href={"/academy"} >
                     <div className="flex justify-start gap-6" key={i}>
@@ -45,7 +45,7 @@ const Course = ({courses, user}) => {
                     </div>
                   </Link>
                   )}
-                </>
+                </React.Fragment>
               ))}
             </div>
           ) : (
