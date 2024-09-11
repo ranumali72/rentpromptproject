@@ -15,7 +15,7 @@ import { Rapp } from "@/server/payload-types";
 import RentProduct from "../RentProducts";
 import coinImage from "../../public/img/coin-png.png";
 import Container from "./container";
-import { Heart } from "lucide-react";
+import { Heart, Sparkles, Star } from "lucide-react";
 import { User } from "../../server/payload-types";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -138,6 +138,7 @@ const RentListing = ({
     setbuttonLoading(true);
     router.push(`/rent/${rentproduct.id}`);
   };
+  
 
   return (
     <>
@@ -169,6 +170,14 @@ const RentListing = ({
           {/* <div className="absolute top-2 right-2 bg-indigo-500 px-2 py-1 rounded text-xs">
             4.0 ★
           </div> */}
+            {rentproduct.isFeatured==true
+                            ? 
+                              <div className="flex absolute top-2 right-2 text-yellow-500  rounded text-xs">
+                                {/* <Sparkles className="w-6 h-6 text-yellow-500 fill-current" /> */}
+                                <Star  className="w-6 h-6 text-yellow-500 fill-current" />
+                              </div>
+                            : ``
+            }
         </div>
       </div>
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
