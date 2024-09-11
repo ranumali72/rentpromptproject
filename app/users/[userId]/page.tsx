@@ -14,6 +14,7 @@ import ProductListing from "@/components/ProductListing";
 import { Blog, Bounty, Media, Purchase } from "@/server/payload-types";
 import coinImg from "../../../public/img/coin-png.png";
 import Link from "next/link";
+import React from "react";
 
 interface PageProps {
   params: {
@@ -85,6 +86,17 @@ const page = async ({ params }: PageProps) => {
 
   const { docs: courses }: any = await payload.find({
     collection: "courses",
+    where: {
+      user: {
+        equals: userId,
+      },
+      status: {
+        equals: "approved",
+      },
+    },
+  });
+  const { docs: bounties }: any = await payload.find({
+    collection: "bounties",
     where: {
       user: {
         equals: userId,
@@ -269,11 +281,12 @@ const page = async ({ params }: PageProps) => {
             <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
             <div className="sm:text-3xl text-2xl font-medium">Bounties</div>
           </div>
-          {portfolioUser?.bounties?.length !== 0 ? (
+          {bounties?.length > 0 ? (
             <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
-              {portfolioUser?.bounties?.map((bounty: Bounty, i) => (
-                <>
+              {bounties?.map((bounty: Bounty, i) => (
+                <React.Fragment key={i}>
                   {bounty.status === "approved" && (
+                 <Link href={"/bounties"}>
                     <div className="flex justify-start gap-6">
                       <div className="bg-indigo-700 w-full max-w-xs p-6 rounded-lg shadow-lg relative">
                         <div className="flex justify-between">
@@ -301,24 +314,21 @@ const page = async ({ params }: PageProps) => {
                         <p className="text-white mb-4 line-clamp-3">
                           {`${bounty.content.substring(0, 30)}...`}
                         </p>
-                        <p>{bounty.bountyType}</p>
-                        <div className="flex justify-between">
-                          <p className="text-white mb-2">{bounty.status}</p>
+                        <p className="mb-2">{bounty.bountyType}</p>
                           <p className="text-white mb-2">
                             {bounty.applicants.length} applicants
                           </p>
-                        </div>
                       </div>
                     </div>
+                 </Link>
                   )}
-                </>
+                </React.Fragment>
               ))}
             </div>
           ) : (
             "No Bounties yet."
           )}
 
-          {/* -------------------------------------------------------------------------------- */}
           {/* displaying Blog*/}
           <div className="flex gap-2 items-center">
             <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -331,7 +341,7 @@ const page = async ({ params }: PageProps) => {
                   {blog.status === "approved" && (
                     <Link href="/blog">
                       <div className="flex justify-start gap-6">
-                        <div className="bg-indigo-700 shadow-md rounded-xl p-1">
+                        <div className="bg-indigo-700 shadow-md rounded-xl p-3">
                           <div className="flex justify-between mb-2 mt-2">
                             <h1 className="text-sm text-white font-bold">
                               {" "}
@@ -370,7 +380,6 @@ const page = async ({ params }: PageProps) => {
           ) : (
             "No Blogs yet."
           )}
-          {/* ------------------------------------------------------------------------- */}
           {/* displaying Courses*/}
           <div className="flex gap-2 items-center">
             <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -381,10 +390,11 @@ const page = async ({ params }: PageProps) => {
               {courses?.map((course, i) => (
                 <>
                   {course.status === "approved" && (
+                  <Link href={"/academy"}>
                     <div className="flex justify-start gap-6">
                       <div className="bg-indigo-700 w-full max-w-xs p-6 rounded-lg shadow-lg relative">
                         <div className="">
-                          <div className="text-white text-2xl flex gap-2 font-semibold mb-2">
+                          <div className="text-white text-2xl flex gap-1 font-semibold mb-2">
                             <img
                               src={coinImg.src}
                               width={30}
@@ -401,12 +411,13 @@ const page = async ({ params }: PageProps) => {
                         <h3 className="text-xl font-semibold text-white mb-2">
                           {`${course.description.substring(0, 30)}...`}
                         </h3>
-                        <div className="flex justify-between">
+                        <div className="flex justify-between mb-2">
                           <p>{course.type}</p>
                           <p>{course.level}</p>
                         </div>
                       </div>
                     </div>
+                  </Link>
                   )}
                 </>
               ))}
