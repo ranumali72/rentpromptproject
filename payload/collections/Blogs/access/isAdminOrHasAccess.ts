@@ -23,7 +23,25 @@ const isAdminOrHasAccess: any = async ({ req }: { req: PayloadRequest }) => {
   // Means user is in dashboard
   if (isDashboard) {
     if (isAdmin) {
-      return true;
+      // Admins should see:
+      // 1. Items that require approval
+      // 2. Their own items that are pending or approved
+      return {
+        or: [
+          { needsApproval: { equals: true } }, // Items needing approval
+          { 
+            and: [
+              { user: { equals: user.id } }, // Admin's own items
+              { 
+                or: [
+                  { status: { equals: "pending" } }, 
+                  { status: { equals: "approved" } },
+                ]
+              }
+            ]
+          }
+        ],
+      };
     } else {
       const userBlogs = await payload.find({
         collection: "blogs",

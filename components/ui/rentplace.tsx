@@ -32,9 +32,11 @@ const initialFilters = {
         { label: "Image", value: "image", checked: false },
         { label: "GPT", value: "gpt", checked: false },
         { label: "Featured", value: "isFeatured", checked: false },
+
       ],
     },
-  ]
+  ],
+
 };
 
 interface RentPlaceProps {
@@ -116,7 +118,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     setFilters(updatedFilters);
 
     const newRentReelFilterCriteria: { [key: string]: string[] } = {};
-    const newProductReelFilterCriteria: { [key: string]: string[] } = {};
+    const newProductReelFilterCriteria: { [key: string]: any } = {};
 
     updatedFilters.forEach((section) => {
       if (section.title === "Model Type") {
@@ -141,7 +143,11 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           .filter((option) => option.checked)
           .map((option) => option.value);
         if (activeOptions.length > 0) {
-          newProductReelFilterCriteria["category"] = activeOptions;
+          if (activeOptions.includes("isFeatured")) {
+            newProductReelFilterCriteria["isFeatured"] = true;
+          } else {
+            newProductReelFilterCriteria["category"] = activeOptions;
+          }
         }
       }
     });
