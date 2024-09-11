@@ -1,8 +1,19 @@
 import coinImg from "../../../public/img/coin-png.png";
 import Link from "next/link";
 import React from "react";
-import { MessageSquarePlus, Rocket, Dot } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { MessageSquarePlus, Rocket, Dot, Star } from "lucide-react";
 import { Media, Purchase } from "@/server/payload-types";
+import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
+
+const bgColors = [
+  "bg-custom-bg4",
+  "bg-custom-bg5",
+  "bg-custom-bg6",
+  "bg-custom-bg1",
+  "bg-custom-bg2",
+  "bg-custom-bg3",
+];
 
 const Blog = ({blogs, user}) => {
 
@@ -24,45 +35,74 @@ const Blog = ({blogs, user}) => {
           {blogs?.length !== 0 ? (
             <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
               {blogs.slice(0, 4).map((blog, index) => (
-                <React.Fragment key={index}>
-                  {blog.status === "approved" && (
-                    <Link href="/blog" >
-                      <div className="flex justify-start gap-6">
-                        <div className="bg-indigo-700 shadow-md rounded-xl p-3">
-                          <div className="flex justify-between mb-2 mt-2">
-                            <h1 className="text-sm text-white font-bold">
-                              {" "}
-                              {new Date(blog.createdAt).toLocaleDateString(
-                                "en-US",
-                                {
-                                  year: "numeric",
-                                  month: "long",
-                                  day: "numeric",
-                                }
-                              )}{" "}
-                            </h1>
-                            <div className="bg-indigo-300 rounded-sm text-sm">
-                              {blog.tags}{" "}
-                            </div>
+            
+            <CardContainer key={blog.id} className="inter-var">
+              <CardBody>
+                <article
+                  className={`flex flex-col justify-between border border-white hover:border-violet-500 rounded-2xl md:max-w-xl sm:w-sm ${
+                    bgColors[index % bgColors.length]
+                  }`}
+                >
+                  <Link href={`/blog/slug?id=${blog.id}`}>
+                  <CardItem>
+                    <div className="flex flex-wrap px-6 py-4 justify-between md:space-x-2 sm:justify-between">
+                      <h1 className="text-sm text-indigo-800 font-bold">
+                        {" "}
+                        {new Date(blog.createdAt).toLocaleDateString("en-US", {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })}{" "}
+                      </h1>
+                      <Badge className="bg-indigo-300 rounded-lg">
+                        {blog.tags}{" "}
+                      </Badge>
+                      {blog.isFeatured==true
+                            ? 
+                            <div className="absolute top-1 right-1 text-yellow-500 rounded text-xs z-10">
+                            {/* <Sparkles className="w-6 h-6 text-yellow-500 fill-current" /> */}
+                            <Star className="w-6 h-6 text-yellow-500 fill-current" />
                           </div>
-                          <div className="w-full mb-2">
-                            {blog.images &&
-                              blog.images.length > 0 &&
-                              renderImage(blog.images[0].image)}
-                          </div>
-                          <div className="text-white text-xl flex  font-semibold mb-4">
-                            {`${blog.title.substring(0, 25)}...`}
-                          </div>
-
-                          <h3 className="text-lg font-semibold text-white mb-2">
-                            {`${blog.content.substring(0, 30)}...`}
-                          </h3>
-                        </div>
-                      </div>
-                    </Link>
-                  )}
-                </React.Fragment>
-              ))}
+                            : ``
+                      }
+                    </div>
+                  </CardItem>
+                  <CardItem>
+                    <div
+                      className="relative w-full h-44 rounded-lg aspect-h-10 overflow-hidden flex flex-col justify-center
+                          sm:justify-between px-6 xl:aspect-h-10"
+                    >
+                      {blog.images &&
+                        blog.images.length > 0 &&
+                        renderImage(blog.images[0].image)}
+                    </div>
+                  </CardItem>
+                  <CardItem>
+                    <div className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 px-6 mt-4">
+                        {`${blog.title.substring(0, 25)}...`}
+                    </div>
+                  </CardItem>
+                  <CardItem>
+                    <div className="font-semibold px-6 text-indigo-400 py-2">
+                      {/* </Button> */}
+                      <h2 className="font-normal text-sm text-indigo-600">{`${blog.content.substring(
+                        0,
+                        130
+                      )}...`}</h2>
+                    </div>
+                  </CardItem>
+                  <CardItem>
+                    <div className="py-4 text-right px-6">
+                      <p className="text-indigo-900 text-sm font-bold">
+                        Reading time: {blog.time} mins
+                      </p>
+                    </div>
+                  </CardItem>
+                  </Link>
+                </article>
+              </CardBody>
+            </CardContainer>
+          ))}
             </div>
           ) : (
             "No Blogs yet."
