@@ -123,6 +123,7 @@ export interface Product {
     | null;
   updatedAt: string;
   createdAt: string;
+  isFeatured:boolean;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -452,6 +453,7 @@ export interface Blog {
       }[]
     | null;
   status?: ('pending' | 'approved' | 'denied') | null;
+  isFeatured:boolean;
   time: string;
   images?:
     | {

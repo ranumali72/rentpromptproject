@@ -209,6 +209,7 @@ const rapps = async (req: Request, res: Response) => {
           user_name: rapp.creator.user_name,
           id: rapp.creator.id,
         },
+        isFeatured: rapp.isFeatured,
       }));
 
       return res.json({
