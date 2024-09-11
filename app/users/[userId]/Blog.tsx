@@ -27,7 +27,7 @@ const Blog = ({blogs, user}) => {
                 <React.Fragment key={index}>
                   {blog.status === "approved" && (
                     <Link href="/blog" >
-                      <div className="flex justify-start gap-6" key={index}>
+                      <div className="flex justify-start gap-6">
                         <div className="bg-indigo-700 shadow-md rounded-xl p-3">
                           <div className="flex justify-between mb-2 mt-2">
                             <h1 className="text-sm text-white font-bold">

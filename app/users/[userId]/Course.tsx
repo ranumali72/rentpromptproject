@@ -17,7 +17,7 @@ const Course = ({courses, user}) => {
                 <React.Fragment key={i}>
                   {course.status === "approved" && (
                   <Link href={"/academy"} >
-                    <div className="flex justify-start gap-6" key={i}>
+                    <div className="flex justify-start gap-6">
                       <div className="bg-indigo-700 w-full max-w-xs p-6 rounded-lg shadow-lg relative">
                         <div className="">
                           <div className="text-white text-2xl flex gap-1 font-semibold mb-2">
