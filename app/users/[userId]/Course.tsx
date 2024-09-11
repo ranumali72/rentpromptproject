@@ -3,6 +3,10 @@ import Link from "next/link";
 import React from "react";
 import { MessageSquarePlus, Rocket, Dot } from "lucide-react";
 
+ import { Clock4 , SignalMedium  } from "lucide-react";
+ import coinImage from "../../../public/img/coin-png.png";
+
+
 const Course = ({courses, user}) => {
 
     return (
@@ -12,41 +16,79 @@ const Course = ({courses, user}) => {
             <div className="sm:text-3xl text-2xl font-medium">Courses</div>
           </div>
           {courses?.length !== 0 ? (
-            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
-              {courses?.map((course, i) => (
-                <React.Fragment key={i}>
-                  {course.status === "approved" && (
-                  <Link href={"/academy"} >
-                    <div className="flex justify-start gap-6">
-                      <div className="bg-indigo-700 w-full max-w-xs p-6 rounded-lg shadow-lg relative">
-                        <div className="">
-                          <div className="text-white text-2xl flex gap-1 font-semibold mb-2">
-                            <img
-                              src={coinImg.src}
-                              width={30}
-                              height={28}
-                              alt=""
-                            />
-                            {course.cost}
-                          </div>
-                          <div className="text-white text-xl flex  font-semibold mb-2">
-                            {`${course.title.substring(0, 25)}...`}
-                          </div>
+            <div className="w-full grid grid-cols-1 sm:grid-cols-1  sm:gap-x-6 md:grid-cols-2 lg:grid-cols-2 md:gap-y-10 lg:gap-x-8">
+                {courses.map((course: any, index: any) => (
+            <div key={index}>
+              <Link href="/academy">
+              <div
+                className="px-0 mx-auto min-w-full py-4 md:py-0 lg:py-0 rounded-lg pt-2 cursor-pointer"
+                key={index}
+                // onClick={() => handleCardClick(course)}
+              >
+                <div
+                  className="  from-indigo-600 to-indigo-700 text-white rounded-xl  
+              hover:shadow-lg transition duration-200 shadow-input bg-gradient-to-br  border border-transparent hover:scale-[1.06]
+              "
+                >
+                  <div className=" flex flex-col justify-between p-4 md:p-6 gap-1">
+                    <div className="flex justify-between">
+                      <div className="flex items-center">
+                        <p className="text-5xl font-extrabold">{course.cost}</p>
+                        <img
+                          src={coinImage.src}
+                          alt="Coin"
+                          style={{ width: '44px', height: '50px' }}
+                          className=""
+                        />
+                      </div>
+                      <div className="flex justify-end gap-5 items-center">
+                        <div className="flex items-center gap-1">
+                          <Clock4 size={16} />
+                          <p className="text-sm">{course.time}</p>
                         </div>
 
-                        <h3 className="text-xl font-semibold text-white mb-2">
-                          {`${course.description.substring(0, 30)}...`}
-                        </h3>
-                        <div className="flex justify-between mb-2">
-                          <p>{course.type}</p>
-                          <p>{course.level}</p>
-                        </div>
+                        <p className="flex gap-1 items-center"><SignalMedium size={28} className="mb-2 -mr-2"/>{course.level}</p>
                       </div>
                     </div>
-                  </Link>
-                  )}
-                </React.Fragment>
-              ))}
+
+                    <div className="flex items-center gap-1 "></div>
+                    <h4 className="text-3xl">{`${
+                      course.title.length > 15
+                        ? course.title.substring(0, 15) + "..."
+                        : course.title
+                    }`}</h4>
+                    <div className="flex justify-between items-center gap-3">
+                      <h4 className="text-md text-gray-300">
+                        {`${
+                          course.description.length > 50
+                            ? course.description.substring(0, 60) + "..."
+                            : course.description
+                        }`}
+                      </h4>
+                      <div className=" flex justify-end gap-5 z-10">
+                        {/* <button
+                          className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 items-center gap-1 hidden md:flex"
+                          onClick={(e) => handleBuyNow(course, e)}
+                        >
+                          <Download /> Download
+                        </button> */}
+                      </div>
+                    </div>
+                    <div>
+                      {/* <button
+                        className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 flex items-center gap-1
+                  md:hidden mt-2"
+                        onClick={(e) => handleBuyNow(course, e)}
+                      >
+                        <Download /> Download
+                      </button> */}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              </Link>
+            </div>
+          ))}
             </div>
           ) : (
             "No Courses yet."
