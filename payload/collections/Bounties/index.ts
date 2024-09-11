@@ -87,6 +87,17 @@ export const Bounties: CollectionConfig = {
       ],
     },
     {
+      type: "checkbox",
+      name: "needsApproval",
+      label: "Send for Approval",
+      admin: {
+        description: "Mark this item as needing approval.",
+        position: "sidebar",
+      },
+      defaultValue: false,
+    },
+
+    {
       name: "estimatedPrice",
       label: "Bounty Price",
       type: "number",

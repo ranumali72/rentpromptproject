@@ -210,6 +210,17 @@ export const Rapps: CollectionConfig = {
       ],
     },
     {
+      type: "checkbox",
+      name: "needsApproval",
+      label: "Send for Approval",
+      admin: {
+        description: "Mark this item as needing approval.",
+        position: "sidebar",
+      },
+      defaultValue: false,
+    },
+
+    {
       name: "isFeatured",
       type: "checkbox",
       label: "Is Featured",
