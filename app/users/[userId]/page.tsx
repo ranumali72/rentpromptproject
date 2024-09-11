@@ -103,7 +103,6 @@ const page = async ({ params }: PageProps) => {
     return null;
   };
 
-
   const userImage = portfolioUser?.profileImage?.url;
   const followers = (portfolioUser?.followers as string[])?.length ?? 0;
   const following = (portfolioUser?.following as string[])?.length ?? 0;
@@ -270,15 +269,13 @@ const page = async ({ params }: PageProps) => {
             <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
             <div className="sm:text-3xl text-2xl font-medium">Bounties</div>
           </div>
-          {user?.bounties?.length !== 0 ? (
+          {portfolioUser?.bounties?.length !== 0 ? (
             <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
-              {user?.bounties?.map((bounty: Bounty, i) => (
+              {portfolioUser?.bounties?.map((bounty: Bounty, i) => (
                 <>
                   {bounty.status === "approved" && (
                     <div className="flex justify-start gap-6">
-
                       <div className="bg-indigo-700 w-full max-w-xs p-6 rounded-lg shadow-lg relative">
-
                         <div className="flex justify-between">
                           <div className="text-white text-4xl flex  font-semibold mb-4">
                             <img
@@ -297,21 +294,19 @@ const page = async ({ params }: PageProps) => {
                         </div>
 
                         <h3 className="text-xl font-semibold text-white mb-2">
-                          {bounty.title}
+                          {`${bounty.title.substring(0, 25)}...`}
                         </h3>
 
                         {/* Content with overflow handling */}
                         <p className="text-white mb-4 line-clamp-3">
-                          {bounty.content}
+                          {`${bounty.content.substring(0, 30)}...`}
                         </p>
                         <p>{bounty.bountyType}</p>
                         <div className="flex justify-between">
-
                           <p className="text-white mb-2">{bounty.status}</p>
                           <p className="text-white mb-2">
                             {bounty.applicants.length} applicants
                           </p>
-
                         </div>
                       </div>
                     </div>
@@ -322,7 +317,6 @@ const page = async ({ params }: PageProps) => {
           ) : (
             "No Bounties yet."
           )}
-
 
           {/* -------------------------------------------------------------------------------- */}
           {/* displaying Blog*/}
@@ -364,7 +358,7 @@ const page = async ({ params }: PageProps) => {
                           </div>
 
                           <h3 className="text-lg font-semibold text-white mb-2">
-                            {blog.content}
+                            {`${blog.content.substring(0, 30)}...`}
                           </h3>
                         </div>
                       </div>
@@ -390,13 +384,22 @@ const page = async ({ params }: PageProps) => {
                     <div className="flex justify-start gap-6">
                       <div className="bg-indigo-700 w-full max-w-xs p-6 rounded-lg shadow-lg relative">
                         <div className="">
-                          <div className="text-white text-4xl flex  font-semibold mb-4">
-                            {course.title}
+                          <div className="text-white text-2xl flex gap-2 font-semibold mb-2">
+                            <img
+                              src={coinImg.src}
+                              width={30}
+                              height={28}
+                              alt=""
+                            />
+                            {course.cost}
+                          </div>
+                          <div className="text-white text-xl flex  font-semibold mb-2">
+                            {`${course.title.substring(0, 25)}...`}
                           </div>
                         </div>
 
                         <h3 className="text-xl font-semibold text-white mb-2">
-                          {course.description}
+                          {`${course.description.substring(0, 30)}...`}
                         </h3>
                         <div className="flex justify-between">
                           <p>{course.type}</p>
@@ -411,7 +414,6 @@ const page = async ({ params }: PageProps) => {
           ) : (
             "No Courses yet."
           )}
-
         </div>
       </div>
     </>
