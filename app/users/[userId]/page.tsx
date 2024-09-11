@@ -227,6 +227,7 @@ const page = async ({ params }: PageProps) => {
                   key={`product-${i}`}
                   rentproduct={rentproduct}
                   index={i}
+                  user={user}
                   className={"m-2 h-64 sm:h-60 md:h-72 lg:h-56"}
                   component="userPortfolio"
                 />

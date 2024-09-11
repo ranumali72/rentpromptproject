@@ -7,7 +7,7 @@ import readAccess from "./access/readAccess";
 export const Payout: CollectionConfig = {
   slug: "payout",
   admin: {
-    defaultColumns: ["bankDetails", "upiDetails", "withdrawAmount"],
+    defaultColumns: ["withdrawAmount", "status", "user"],
     group:"User",
   },
 
@@ -75,11 +75,6 @@ export const Payout: CollectionConfig = {
         label: "Withdraw Amount",
         type: "number",
         required: true,
-        access:  {
-          create: admins,
-          read: () => true,
-          update: admins,
-        }
     },
 
     {
