@@ -93,7 +93,7 @@ const serialize = (children: Children): React.ReactNode[] => {
           break;
         case 'link':
           serializedChildren.push(
-            <Link href={escapeHTML(node.url)} key={i} className='text-cyan-300 italic font-bold '>
+            <Link href={escapeHTML(node.url)} key={i} className='italic underline font-bold '>
               {serialize(node.children || [])}
             </Link>
           );
