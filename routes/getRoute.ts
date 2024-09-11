@@ -46,109 +46,180 @@ const products = async (req: Request, res: Response) => {
 
   const page = cursor || 1;
 
-  const {
-    docs: items,
-    hasNextPage,
-    nextPage,
-  } = await payload.find({
-    collection: "products",
-    where: {
-      approvedForSale: {
-        equals: "approved",
+  // Default sorting by creation date in descending order
+  let sortingOption
+  if(sort==="-likes"){
+    sortingOption = "-likes"
+  }
+
+  if (sortingOption === "-likes") {
+    const {
+      docs: items,
+      hasNextPage,
+      nextPage,
+    } = await payload.find({
+      collection: "products",
+      where: {
+        approvedForSale: {
+          equals: "approved",
+        },
+        ...parsedQueryOpts,
       },
-      ...parsedQueryOpts,
-    },
-    sort:sort,
-    depth: 1,
-    limit,
-    page,
-  });
+      sort: sortingOption,
+      depth: 1,
+      limit: 0, //// Fetch more items than needed to sort by likes later
+      page,
+    });
+    let finalItems;
 
-  return res.json({
-    items,
-    nextPage: hasNextPage ? nextPage : null,
-  });
-};
+    // Sort by likes count if the sort is set to '-likes'
 
-const rapps = async (req: Request, res: Response) => {
-  const { query, cursor } = req.body;
-  const { sort, limit, filters, ...queryOpts } = query;
+    finalItems = items
+      .map((item: any) => ({
+        ...item,
+        likesCount: item.likes?.length || 0,
+      }))
+      .sort((a: any, b: any) => b.likesCount - a.likesCount)
+      .slice(0, limit); // Limit to top items by likes
+    // If not sorting by likes, just apply the initial limit
 
-  const payload = await getPayloadClient();
-
-  const parsedQueryOpts: Record<string, any> = {};
-
-  Object.entries(queryOpts).forEach(([key, value]) => {
-    parsedQueryOpts[key] = {
-      equals: value,
-    };
-  });
-
-  if (filters) {
-    Object.entries(filters).forEach(([key, values]: [string, any]) => {
-      if (key === "name") {
-        parsedQueryOpts[key] = {
-          contains: values[0],
-        };
-      } else if (key === "modeltype") {
-        parsedQueryOpts["modelType"] = {
-          in: values,
-        };
-      } else if (key === "status") {
-        parsedQueryOpts[key] = {
-          equals: values[0],
-        };
-      } else {
-        parsedQueryOpts[key] = {
-          in: values,
-        };
-      }
+    return res.json({
+      items: finalItems,
+      nextPage: hasNextPage ? nextPage : null,
+    });
+  } else {
+    const {
+      docs: items,
+      hasNextPage,
+      nextPage,
+    } = await payload.find({
+      collection: "products",
+      where: {
+        approvedForSale: {
+          equals: "approved",
+        },
+        ...parsedQueryOpts,
+      },
+      sort,
+      depth: 1,
+      limit,
+      page,
+    });
+    return res.json({
+      items,
+      nextPage: hasNextPage ? nextPage : null,
     });
   }
-  const page = cursor || 1;
+};
+const rapps = async (req: Request, res: Response) => {
+  try {
+    const { query, cursor } = req.body;
+    const { sort, limit, filters, ...queryOpts } = query;
 
-  const {
-    docs: items,
-    hasNextPage,
-    nextPage,
-  } = await payload.find({
-    collection: "rapps",
-    where: {
-      status: {
-        equals: "approved",
-      },
-      private: {
-        equals: false,
-      },
-      ...parsedQueryOpts,
-    },
-    sort: sort,
-    depth: 2,
-    limit,
-    page,
-  });
-  const Rapps = items.map((rapp: any) => {
-    return {
-      likes: rapp.likes,
-      images: rapp.images,
-      name: rapp.name,
-      modelType: rapp.modelType,
-      id: rapp.id,
-      description: rapp.description,
-      price: rapp.price,
-      totalCost: rapp.totalCost,
-      creator:{
-      user_name: rapp.creator.user_name,
-      id: rapp.creator.id,
-      }
-    };
-  });
-  // console.log(Rapps,"Rapps");
+    const payload = await getPayloadClient();
 
-  return res.json({
-    items: Rapps,
-    nextPage: hasNextPage ? nextPage : null,
-  });
+    // Parsing and filtering logic
+    const parsedQueryOpts: Record<string, any> = {};
+
+    Object.entries(queryOpts).forEach(([key, value]) => {
+      parsedQueryOpts[key] = { equals: value };
+    });
+
+    if (filters) {
+      Object.entries(filters).forEach(([key, values]: [string, any]) => {
+        if (key === "name") {
+          parsedQueryOpts[key] = { contains: values[0] };
+        } else if (key === "modeltype") {
+          parsedQueryOpts["modelType"] = { in: values };
+        } else if (key === "status") {
+          parsedQueryOpts[key] = { equals: values[0] };
+        } else {
+          parsedQueryOpts[key] = { in: values };
+        }
+      });
+    }
+
+    const page = cursor || 1;
+
+
+    // Determine sorting option
+    let sortingOption;
+    if(sort==="-likes"){
+      sortingOption = "-likes"
+    }
+
+    if (sortingOption === "-likes") {
+      const {
+        docs: items,
+        hasNextPage,
+        nextPage,
+      } = await payload.find({
+        collection: "rapps",
+        where: {
+          status: { equals: "approved" },
+          private: { equals: false },
+          ...parsedQueryOpts,
+        },
+        sort: sortingOption,
+        depth: 2,
+        limit: 0, // Fetch more items than needed to sort by likes later
+        page,
+      });
+
+      let finalItems = items
+        .map((item: any) => ({
+          ...item,
+          likesCount: item.likes?.length || 0,
+        }))
+        .sort((a: any, b: any) => b.likesCount - a.likesCount)
+        .slice(0, limit); // Limit to top items by likes
+
+      return res.json({
+        items: finalItems,
+        nextPage: hasNextPage ? nextPage : null,
+      });
+    } else {
+      const {
+        docs: items,
+        hasNextPage,
+        nextPage,
+      } = await payload.find({
+        collection: "rapps",
+        where: {
+          status: { equals: "approved" },
+          private: { equals: false },
+          ...parsedQueryOpts,
+        },
+        sort,
+        depth: 2,
+        limit,
+        page,
+      });
+
+      const Rapps = items.map((rapp: any) => ({
+        likes: rapp.likes,
+        images: rapp.images,
+        name: rapp.name,
+        modelType: rapp.modelType,
+        id: rapp.id,
+        description: rapp.description,
+        price: rapp.price,
+        totalCost: rapp.totalCost,
+        creator: {
+          user_name: rapp.creator.user_name,
+          id: rapp.creator.id,
+        },
+      }));
+
+      return res.json({
+        items: Rapps,
+        nextPage: hasNextPage ? nextPage : null,
+      });
+    }
+  } catch (error) {
+    console.error("Error fetching rapps:", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
 };
 
 router.post("/products", products);

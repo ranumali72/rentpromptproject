@@ -48,7 +48,7 @@ export const Products: CollectionConfig = {
       type: "textarea",
       label: "Product Description",
       admin: {
-        description: "Highlight what makes your product unique and valuable to potential buyers. A thorough and engaging description can help boost your sales.",
+        description: "Highlight what makes your product unique and valuable to potential buyers. A thorough and engaging description can help boost your sales, also can use markup for increase readability.",
       },
     },
     {
@@ -117,6 +117,19 @@ export const Products: CollectionConfig = {
           value: "denied",
         },
       ],
+    },
+    {
+      name: "isFeatured",
+      type: "checkbox",
+      label: "Is Featured",
+      defaultValue: false,
+      //required: true,
+      admin:{
+        description:"Highlight the product in the list by marking it as featured."
+      },
+      access: {
+        read: admins,
+      },
     },
     {
       name: "priceId",

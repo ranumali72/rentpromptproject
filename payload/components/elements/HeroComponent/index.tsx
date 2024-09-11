@@ -42,7 +42,7 @@ const HeroComponent: React.FC = () => {
           <div className="hero">
               <div className="heroT">
                   {/* <h2>rentprompts.ai</h2> */}
-                   <h2>RentPrompts.AI</h2>
+                   <h2>rentprompts.ai</h2>
               </div>
           </div><p className="heroP">The world's best platform, <br />
               For building Fast AI Application</p>

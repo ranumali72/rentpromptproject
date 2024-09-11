@@ -23,7 +23,8 @@ const CommunityBlog = () => {
     const fetchBlogs = async () => {
       try {
         const response = await axios.get(`/api/blogs`);
-        setBlogs(response.data.docs);
+        const filteredBlogs = response.data.docs.filter(blog => blog.isFeatured === true);
+        setBlogs(filteredBlogs);
         setLoading(false);
       } catch (err) {
         // setError(err.message);
@@ -32,6 +33,7 @@ const CommunityBlog = () => {
     };
     fetchBlogs();
   }, []);
+  
 
   if (loading) {
     return <div className="text-center">Loading...</div>;

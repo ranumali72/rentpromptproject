@@ -46,11 +46,11 @@ export const Bounties: CollectionConfig = {
       label: "Bounty Requirements.",
       required: true,
       admin:{
-        description:"Provide a detailed description of the requirements and criteria needed to complete the bounty."
+        description:"Provide a detailed description of the requirements and criteria needed to complete the bounty, also can use markup for increase readability."
       }
     },
     {
-      name: "CompletionDate", // required
+      name: "completionDate", // required
       type: "date", // required
       label: "Completion Date",
       required: true,
