@@ -124,6 +124,7 @@ export interface Product {
   updatedAt: string;
   createdAt: string;
   isFeatured:boolean;
+  needsApproval: boolean;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -214,6 +215,7 @@ export interface Bounty {
   estimatedPrice: number;
   bountyType: 'web' | 'mobile' | 'blockchain' | 'ai' | 'ml';
   product_files?: (string | null) | ProductFile;
+  needsApproval: boolean;
   tags?:
     | (
         | 'ui/ux'
@@ -278,6 +280,7 @@ export interface Rapp {
   negativeprompt?: string | null;
   status: 'pending' | 'approved' | 'denied';
   isFeatured:boolean;
+  needsApproval:boolean;
   imageinput: boolean;
   likes?:
     | {
@@ -454,6 +457,7 @@ export interface Blog {
     | null;
   status?: ('pending' | 'approved' | 'denied') | null;
   isFeatured:boolean;
+  needsApproval:boolean;
   time: string;
   images?:
     | {
@@ -537,6 +541,7 @@ export interface Course {
   time?: ('2days' | '4days' | '1week' | '2week' | '1month') | null;
   pdf: string | ProductFile;
   user: string | User;
+  needsApproval:boolean;
   createdBy?: string | null;
   updatedBy?: string | null;
   updatedAt: string;

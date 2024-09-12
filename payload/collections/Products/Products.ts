@@ -179,6 +179,16 @@ export const Products: CollectionConfig = {
       },
     },
     {
+      type: "checkbox",
+      name: "needsApproval",
+      label: "Send for Approval",
+      admin: {
+        description: "Mark this item as needing approval.",
+        position: "sidebar",
+      },
+      defaultValue: false,
+    },
+    {
       name: "affiliated_with",
       label: "Affiliated With",
       type: "text",
