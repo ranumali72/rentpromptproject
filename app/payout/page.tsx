@@ -1,0 +1,434 @@
+"use client";
+import { Label } from "../../components/ui/label";
+import { cn } from "@/lib/utils";
+import { Input } from "../../components/services/servicesinput";
+import { useState } from "react";
+
+interface FormData {
+  userName?: string;
+  coinsToWithdraw?: string;
+  userType: "indian" | "foreign";
+  bankAccount?: string;
+  confirmBankAccount?: string;
+  ifscCode?: string;
+  upiId?: string;
+  confirmUpiId?: string;
+  acceptTerms: boolean;
+  payoutType: string;
+  country?: string;
+  internationalDetails?: string;
+}
+
+const supportedCountries = ["USA", "UK", "Canada", "Australia", "Germany"]; // Example countries
+
+export default function UserBankForm() {
+  const [formData, setFormData] = useState<FormData>({
+    userType: "indian",
+    acceptTerms: false,
+    payoutType: "bank", // Default to "bank" payout type
+  });
+
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [coinBalance, setCoinBalance] = useState<number>(1000); // Example coin balance
+
+  const validateForm = (updatedData: FormData) => {
+    let newErrors: { [key: string]: string } = {};
+
+    // General validations
+    if (!updatedData.userName) newErrors.userName = "User name is required";
+
+    // Validate Coins to Withdraw - only numbers allowed
+    if (
+      !updatedData.coinsToWithdraw ||
+      isNaN(Number(updatedData.coinsToWithdraw))
+    ) {
+      newErrors.coinsToWithdraw =
+        "Please enter a valid number of coins to withdraw";
+    } else if (Number(updatedData.coinsToWithdraw) > coinBalance) {
+      newErrors.coinsToWithdraw = "Insufficient Coin Balance";
+    }
+
+    // Payout type specific validations
+    switch (updatedData.payoutType) {
+      case "bank":
+        // Bank account validation - must be numeric
+        if (!updatedData.bankAccount) {
+          newErrors.bankAccount = "Bank account is required";
+        } else if (!/^\d+$/.test(updatedData.bankAccount)) {
+          newErrors.bankAccount = "Bank account must be numeric";
+        }
+
+        // Confirm bank account validation - must match
+        if (!updatedData.confirmBankAccount) {
+          newErrors.confirmBankAccount = "Please confirm your bank account";
+        } else if (updatedData.bankAccount !== updatedData.confirmBankAccount) {
+          newErrors.confirmBankAccount =
+            "Entered Bank Account Number does not match";
+        }
+
+        // IFSC Code validation - must be alphanumeric and uppercase
+        if (!updatedData.ifscCode) {
+          newErrors.ifscCode = "IFSC code is required";
+        } else if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(updatedData.ifscCode)) {
+          newErrors.ifscCode =
+            "Invalid IFSC code format (should be alphanumeric and uppercase)";
+        }
+        break;
+
+      case "upi":
+        // UPI ID validation
+        if (!updatedData.upiId) {
+          newErrors.upiId = "UPI ID is required";
+        } else if (!/^[a-zA-Z0-9.\-_]+@[a-zA-Z]+$/.test(updatedData.upiId)) {
+          newErrors.upiId = "Invalid UPI ID format";
+        }
+
+        // Confirm UPI ID validation - must match
+        if (!updatedData.confirmUpiId) {
+          newErrors.confirmUpiId = "Please confirm your UPI ID";
+        } else if (updatedData.upiId !== updatedData.confirmUpiId) {
+          newErrors.confirmUpiId = "Entered UPI Address does not match";
+        }
+
+        if (Number(updatedData.coinsToWithdraw) < 500) {
+          newErrors.coinsToWithdraw =
+            "Minimum 500 credits required for UPI withdrawal";
+        }
+        break;
+
+      case "international":
+        // Country validation
+        if (!updatedData.country) {
+          newErrors.country = "Country is required";
+        }
+
+        // International payment details validation
+        if (!updatedData.internationalDetails) {
+          newErrors.internationalDetails =
+            "Please provide international payment details";
+        }
+        break;
+    }
+
+    // Terms and conditions acceptance
+    if (!updatedData.acceptTerms) {
+      newErrors.acceptTerms = "You must accept terms and conditions";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const filteredData: FormData = { ...formData }; // Create a copy of the formData
+
+    // Remove irrelevant fields based on payoutType
+    if (formData.payoutType === "bank") {
+      delete filteredData.upiId;
+      delete filteredData.confirmUpiId;
+      delete filteredData.country;
+      delete filteredData.internationalDetails;
+    } else if (formData.payoutType === "upi") {
+      delete filteredData.bankAccount;
+      delete filteredData.confirmBankAccount;
+      delete filteredData.ifscCode;
+      delete filteredData.country;
+      delete filteredData.internationalDetails;
+    } else if (formData.payoutType === "international") {
+      delete filteredData.bankAccount;
+      delete filteredData.confirmBankAccount;
+      delete filteredData.ifscCode;
+      delete filteredData.upiId;
+      delete filteredData.confirmUpiId;
+    }
+
+    if (validateForm(filteredData)) {
+      console.log(filteredData); // Log only the filtered form data
+      alert("Form submitted!");
+    }
+  };
+
+  const handleInputChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >
+  ) => {
+    const { name, value, type } = e.target;
+    let updatedValue = value;
+
+    if (name === "coinsToWithdraw") {
+        updatedValue = updatedValue.replace(/[^0-9]/g, ""); // Removes non-numeric characters
+      }
+
+    // Automatically convert IFSC code to uppercase
+    if (name === "ifscCode") {
+      updatedValue = value.toUpperCase();
+    }
+
+    let updatedData = { ...formData, [name]: updatedValue };
+    if (type === "checkbox") {
+      const isChecked = (e.target as HTMLInputElement).checked;
+      updatedData = { ...formData, [name]: isChecked };
+    }
+
+    const updatedErrors = { ...errors };
+    if (name in updatedErrors) {
+      delete updatedErrors[name];
+      setErrors(updatedErrors);
+    }
+
+    setFormData(updatedData);
+  };
+
+  const handlePayoutTypeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { value } = e.target;
+    // Clear previous errors when switching payout type
+    setErrors({});
+    setFormData({ ...formData, payoutType: value });
+  };
+
+  return (
+    <div className="p-6 max-w-xl mx-auto mx-auto bg-gradient-to-br from-indigo-600 to-indigo-700 border dark:border-b-white/50 border-b-white/20 sm:border-t-white/20 shadow-[20px_0_20px_20px] shadow-slate-500/10 dark:shadow-white/20 rounded-lg border-white/20 border-l-white/20 border-r-white/20 sm:shadow-sm lg:rounded-xl lg:shadow-none shadow-md mt-20">
+      <h1 className="text-3xl font-bold tracking-tight sm:text-3xl text-center">
+        Payout Request
+      </h1>
+      <form onSubmit={handleSubmit}>
+        {/* Payout Type Radio Buttons */}
+        <div className="my-4">
+          <label className="block text-white font-semibold my-3 ">
+            Payout Type:
+          </label>
+          <div className="flex flex-col md:flex-row gap-2 md:gap-4">
+            <label className="flex items-center">
+              <input
+                type="radio"
+                name="payoutType"
+                value="bank"
+                checked={formData.payoutType === "bank"}
+                onChange={handlePayoutTypeChange}
+                className="mr-2"
+              />
+              India Bank Details
+            </label>
+
+            <label className="flex items-center">
+              <input
+                type="radio"
+                name="payoutType"
+                value="upi"
+                checked={formData.payoutType === "upi"}
+                onChange={handlePayoutTypeChange}
+                className="mr-2"
+              />
+              India UPI Details
+            </label>
+
+            <label className="flex items-center">
+              <input
+                type="radio"
+                name="payoutType"
+                value="international"
+                checked={formData.payoutType === "international"}
+                onChange={handlePayoutTypeChange}
+                className="mr-2"
+              />
+              International Payout Request
+            </label>
+          </div>
+        </div>
+
+        {/* Common Fields */}
+        <LabelInputContainer className="my-5">
+          <Label htmlFor="userName">User Name</Label>
+          <Input
+            name="userName"
+            className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
+            placeholder="Enter your name"
+            type="text"
+            value={formData.userName || ""}
+            onChange={handleInputChange}
+          />
+          {errors.username && (
+            <p className="text-yellow-300 text-sm">{errors.userName}</p>
+          )}
+        </LabelInputContainer>
+
+        {formData.payoutType === "bank" && (
+          <>
+            <LabelInputContainer className="my-5">
+              <Label htmlFor="bankAccount">Bank Account</Label>
+              <Input
+                type="text"
+                name="bankAccount"
+                value={formData.bankAccount || ""}
+                onChange={handleInputChange}
+                className="bg-transparent placeholder:text-slate-400  mb-2 md:mb-0"
+              />
+              {errors.bankAccount && (
+                <p className="text-red-500 text-sm">{errors.bankAccount}</p>
+              )}
+            </LabelInputContainer>
+
+            <LabelInputContainer className="my-5">
+              <Label htmlFor="confirmBankAccount">Confirm Bank Account</Label>
+              <Input
+                type="text"
+                name="confirmBankAccount"
+                value={formData.confirmBankAccount || ""}
+                onChange={handleInputChange}
+                className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
+              />
+              {errors.confirmBankAccount && (
+                <p className="text-red-500 text-sm">
+                  {errors.confirmBankAccount}
+                </p>
+              )}
+            </LabelInputContainer>
+
+            <LabelInputContainer className="my-5">
+              <Label htmlFor="ifscCode">IFSC Code</Label>
+              <Input
+                type="text"
+                name="ifscCode"
+                value={formData.ifscCode || ""}
+                onChange={handleInputChange}
+                className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
+              />
+              {errors.ifscCode && (
+                <p className="text-red-500 text-sm">{errors.ifscCode}</p>
+              )}
+            </LabelInputContainer>
+          </>
+        )}
+
+        {formData.payoutType === "upi" && (
+          <>
+            <LabelInputContainer className="my-5">
+              <Label htmlFor="upiId">UPI ID</Label>
+              <Input
+                type="text"
+                name="upiId"
+                value={formData.upiId || ""}
+                onChange={handleInputChange}
+                className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
+              />
+              {errors.upiId && (
+                <p className="text-red-500 text-sm">{errors.upiId}</p>
+              )}
+            </LabelInputContainer>
+
+            <LabelInputContainer className="my-5">
+              <Label htmlFor="confirmUpiId">Confirm UPI ID</Label>
+              <Input
+                type="text"
+                name="confirmUpiId"
+                value={formData.confirmUpiId || ""}
+                onChange={handleInputChange}
+                className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
+              />
+              {errors.confirmUpiId && (
+                <p className="text-red-500 text-sm">{errors.confirmUpiId}</p>
+              )}
+            </LabelInputContainer>
+          </>
+        )}
+
+        {formData.payoutType === "international" && (
+          <>
+            <p className="text-white mb-4">
+              Please Provide All Necessary Information For Your Bank Account for
+              International Fund Transfer
+            </p>
+            <LabelInputContainer className="my-5">
+              <Label htmlFor="country">Country of Fund Transfer</Label>
+              <select
+                name="country"
+                value={formData.country || ""}
+                onChange={handleInputChange}
+                className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0 border border-input py-2 rounded-md"
+              >
+                <option value="">Select Country</option>
+                {supportedCountries.map((country) => (
+                  <option key={country} value={country}>
+                    {country}
+                  </option>
+                ))}
+              </select>
+              {errors.country && (
+                <p className="text-red-500 text-sm">{errors.country}</p>
+              )}
+            </LabelInputContainer>
+
+            <LabelInputContainer className="my-5">
+              <Label htmlFor="internationalDetails">
+                International Payment Details
+              </Label>
+              <textarea
+                name="internationalDetails"
+                value={formData.internationalDetails || ""}
+                onChange={handleInputChange}
+                className="mb-2 md:mb-0 flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background text-slate-400 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                rows={6} // Increased rows for better visibility
+              />
+              {errors.internationalDetails && (
+                <p className="text-red-500 text-sm">
+                  {errors.internationalDetails}
+                </p>
+              )}
+            </LabelInputContainer>
+          </>
+        )}
+
+        <LabelInputContainer className="my-5">
+          <Label htmlFor="coinsToWithdraw">Enter Coins to Withdraw</Label>
+          <Input
+            type="text"
+            name="coinsToWithdraw"
+            value={formData.coinsToWithdraw || ""}
+            onChange={handleInputChange}
+            className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
+          />
+          {errors.coinsToWithdraw && (
+            <p className="text-red-500 text-sm">{errors.coinsToWithdraw}</p>
+          )}
+        </LabelInputContainer>
+
+        {/* Terms and Conditions */}
+        <div className="mb-4">
+          <label className="block text-white">
+            <input
+              type="checkbox"
+              name="acceptTerms"
+              checked={formData.acceptTerms}
+              onChange={handleInputChange}
+              className="mr-2 "
+            />
+            I accept the terms and conditions
+          </label>
+          {errors.acceptTerms && (
+            <p className="text-red-500 text-sm">{errors.acceptTerms}</p>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600"
+        >
+          Submit
+        </button>
+      </form>
+    </div>
+  );
+}
+const LabelInputContainer: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+}> = ({ children, className }) => {
+  return (
+    <div className={cn("flex flex-col space-y-2 w-full", className)}>
+      {children}
+    </div>
+  );
+};
