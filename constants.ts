@@ -427,11 +427,11 @@ export const Course_Types = [
     value: "AI Assistants / Agents" as const,
   },
   {
-    label: "Advance Prompt Eng",
+    label: "Prompt Engineering",
     value: "Advance Prompt Eng" as const,
   },
   {
-    label: "Agent Graph",
+    label: "Knowledge Graph",
     value: "Agent Graph" as const,
   },
   {
@@ -439,11 +439,11 @@ export const Course_Types = [
     value: "RAG" as const,
   },
   {
-    label: "Basics of DL",
+    label: "Blockchain",
     value: "Basics of DL" as const,
   },
   {
-    label: "Basics of Prompt Eng",
+    label: "UI/UX",
     value: "Basics of Prompt Eng" as const,
   },
 

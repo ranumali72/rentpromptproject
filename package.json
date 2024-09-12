@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "-": "^0.0.1",
-    "@aws-sdk/client-s3": "^3.614.0",
+    "@aws-sdk/client-s3": "^3.645.0",
     "@aws-sdk/lib-storage": "^3.614.0",
     "@emoji-mart/data": "^1.2.1",
     "@emoji-mart/react": "^1.1.1",

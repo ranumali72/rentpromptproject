@@ -1,101 +1,95 @@
 import React from 'react';
-import './index.scss'
+import './index.scss';
 
-const Custom_test = ({ }) => {
-  return (
-<>
-<section className="c-card c-card--default">
-      <form action="/project/18/camera/update/" method="post" className="do-not-print">
-        <button className="icon icon-destructive" title="Remove from project">
-          {/* <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="20" height="20">
-            <path fillRule="evenodd" d="M3.72 3.72a.75.75 0 011.06 0L8 6.94l3.22-3.22a.75.75 0 111.06 1.06L9.06 8l3.22 3.22a.75.75 0 11-1.06 1.06L8 9.06l-3.22 3.22a.75.75 0 01-1.06-1.06L6.94 8 3.72 4.78a.75.75 0 010-1.06z"></path>
-          </svg> */}
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="20" height="20">
-              <path fillRule="evenodd" d="M8 1.5a.75.75 0 01.75.75v5.5h5.5a.75.75 0 010 1.5h-5.5v5.5a.75.75 0 01-1.5 
-                0v-5.5h-5.5a.75.75 0 010-1.5h5.5v-5.5A.75.75 0 018 1.5z">
-                </path>
-          </svg>
-        </button>
-      </form>
-      <a href="/roll/373/">
-        <section className="c-card__name">Create Prompts</section>
-        {/* <section className={`c-reminder ${filmClass}`}>
-          {iso && <div className="c-reminder__iso" aria-label={`${type} film with ISO of ${iso}`} title={`${type} film with ISO of ${iso}`}>{iso}</div>}
-          <ul className="c-reminder__meta">
-            {type && <li className="type">{type}</li>}
-            {pushPull && <li className="push_pull" title="title" Push 2 stops`}>{pushPull} +2</li>}
-          </ul>
-        </section> */}
-      </a>
-    </section>
+// // Import your images here
+// import image1 from '..';  // Replace with the correct path
+// import image2 from '../assets/image2.png';  // Replace with the correct path
+// import image3 from '../assets/image3.png';  // Replace with the correct path
+// import image4 from '../assets/image4.png';  // Replace with the correct path
+
+// import image1 from "../../../../public/img/bg-services3.jpg";
+// import image2 from "../../../../public/img/coin-png.png";
+// import image3 from "../../../../public/img/coin-png.png";
+// import image4 from "../../../../public/img/coin-png.png";
+// import prompt_4 from "../../../../public/img/prompt_4.jpg";
 
 
+const Custom_test = () => {
+    const cards = [
+        {
+            title: "GETTING STARTED",
+            subtitle: "RIVE 101",
+            description: "Get started",
+            detail: "Rive beginners: watch this first! Learn the basics fast with easy onboarding tips.",
+            // image: prompt_4,
+            bgColor: "#FF3A78",
+            borderColor: "#FF3A78"
+        },
+        {
+            title: "DESIGN Mode",
+            subtitle: "RIVE 101",
+            description: "Design",
+            detail: "Get to know the Rive features not typically found in other design tools.",
+            //image: image2,
+            bgColor: "#FFB24C",
+            borderColor: "#FFB24C"
+        },
+        {
+            title: "STATE MACHINE",
+            subtitle: "RIVE 101",
+            description: "State Machine",
+            detail: "Build interactive animations that are ready to run with Rive's State Machine.",
+            //image: image3,
+            bgColor: "#7592c5",
+            borderColor: "#7592c5"
+        },
+        {
+            title: "ANIMATION MIXING",
+            subtitle: "RIVE 101",
+            description: "Animation mixing",
+            detail: "Build layered interactions that look complex, but are simple under the hood.",
+            //image: image4,
+            bgColor:  "#90EE90",
+            borderColor: "#90EE90"
+        }
+    ];
 
-
-
-<section className="c-card c-card--default">
-<form action="/project/18/camera/update/" method="post" className="do-not-print">
-  <button className="icon icon-destructive" title="Remove from project">
-    {/* <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="20" height="20">
-      <path fillRule="evenodd" d="M3.72 3.72a.75.75 0 011.06 0L8 6.94l3.22-3.22a.75.75 0 111.06 1.06L9.06 8l3.22 3.22a.75.75 0 11-1.06 1.06L8 9.06l-3.22 3.22a.75.75 0 01-1.06-1.06L6.94 8 3.72 4.78a.75.75 0 010-1.06z"></path>
-    </svg> */}
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="20" height="20">
-        <path fillRule="evenodd" d="M8 1.5a.75.75 0 01.75.75v5.5h5.5a.75.75 0 010 1.5h-5.5v5.5a.75.75 0 01-1.5 
-          0v-5.5h-5.5a.75.75 0 010-1.5h5.5v-5.5A.75.75 0 018 1.5z">
-          </path>
-    </svg>
-  </button>
-</form>
-<a href="/roll/373/">
-  <section className="c-card__name">Create Prompts</section>
-  {/* <section className={`c-reminder ${filmClass}`}>
-    {iso && <div className="c-reminder__iso" aria-label={`${type} film with ISO of ${iso}`} title={`${type} film with ISO of ${iso}`}>{iso}</div>}
-    <ul className="c-reminder__meta">
-      {type && <li className="type">{type}</li>}
-      {pushPull && <li className="push_pull" title="title" Push 2 stops`}>{pushPull} +2</li>}
-    </ul>
-  </section> */}
-</a>
-</section>
-
-</>
-  );
-};
-
-const CameraCard = () => {
-  const cards = [
-    {
-      name: 'Leica M6',
-      iso: '3200',
-      type: 'B&W',
-      pushPull: '800',
-      filmClass: 'c-reminder--bw',
-    },
-    {
-      name: 'Mamiya RZ67',
-      iso: '400',
-      type: 'C41',
-      filmClass: 'c-reminder--c41',
-    },
-    {
-      name: 'Big long camera name that\'s way too long here ok not bad',
-      iso: '100',
-      type: 'E6',
-      filmClass: 'c-reminder--e6',
-    },
-    {
-      name: 'Empty',
-      filmClass: 'c-reminder--empty',
-    },
-  ];
-
-  return (
-    <section>
-      {cards.map((card, index) => (
-        <CameraCard key={index} {...card} />
-      ))}
-    </section>
-  );
+    return (
+        <div className="learn-rive-section">
+            <h2>ACTIVITY</h2>
+            <div className="cards-container">
+                {cards.map((card, index) => (
+                <div>
+                    <div key={index} className="card" style={{ backgroundColor: card.bgColor, borderColor: card.borderColor }}>
+                        <div className="card-header">
+                            <h3>{card.title}</h3>
+                            <div className="subtitle" style={{ color: card.bgColor }}>{card.subtitle}</div>
+                        </div>
+                        <div className="subcards">
+                        <h3 style={{ color: card.bgColor }}>CREATE</h3>
+                            <div className="subtitle" style={{ color: card.bgColor }}>EXPLORE</div>
+                        </div>
+                    {/*
+                     <img src={card.image.src} alt={card.title} className="card-image" />
+                
+                        <div className="card-content">
+                            <h4>{card.description}</h4>
+                            <p>{card.detail}</p>
+                        </div>
+                    */}
+                    </div>
+                    <div className="card-content">
+                            <h4>{card.description}</h4>
+                            {/* <p>{card.detail}</p> */}
+                        </div>
+                </div>
+                ))}
+            </div>
+          
+        </div>
+    );
 };
 
 export default Custom_test;
+
+
