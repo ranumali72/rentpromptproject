@@ -60,8 +60,9 @@ const page = async ({ params }: PageProps) => {
         equals: false,
       },
     },
+    limit:4
   });
-  //fetching rapps for rapp count
+  
 
   //fetching products
   const { docs: products }: any = await payload.find({
@@ -74,6 +75,7 @@ const page = async ({ params }: PageProps) => {
         equals: "approved",
       },
     },
+    limit:4
   });
 
   const { docs: blogs }: any = await payload.find({
@@ -86,6 +88,7 @@ const page = async ({ params }: PageProps) => {
         equals: "approved",
       },
     },
+    limit:4
   });
 
   const { docs: courses }: any = await payload.find({
@@ -98,6 +101,7 @@ const page = async ({ params }: PageProps) => {
         equals: "approved",
       },
     },
+    limit:4
   });
   const { docs: bounties }: any = await payload.find({
     collection: "bounties",
@@ -244,10 +248,11 @@ const page = async ({ params }: PageProps) => {
               ))}
             </div>
           ) : (
-            "No spaces yet."
+            <p className="text-gray-200">No Spaces yet.</p>
           )}
+          
           {/* displaying products*/}
-          <div className="flex gap-2 items-center">
+          <div className="flex gap-2 items-center mt-5">
             <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
             <div className="sm:text-3xl text-2xl font-medium">Products</div>
           </div>
@@ -273,7 +278,7 @@ const page = async ({ params }: PageProps) => {
               ))}
             </div>
           ) : (
-            "No product yet."
+            <p className="text-gray-200">No Products yet.</p>
           )}
           {/* displaying Bounties*/}
           <Bounty bounties={bounties} user={user}/>

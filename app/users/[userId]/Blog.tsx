@@ -28,9 +28,9 @@ const Blog = ({blogs, user}) => {
 
     return (
         <>
-         <div className="flex gap-2 items-center">
+         <div className="flex gap-2 items-center mt-5">
             <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
-            <div className="sm:text-3xl text-2xl font-medium">Blog</div>
+            <div className="sm:text-3xl text-2xl font-medium">Blogs</div>
           </div>
           {blogs?.length !== 0 ? (
             <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
@@ -105,7 +105,7 @@ const Blog = ({blogs, user}) => {
           ))}
             </div>
           ) : (
-            "No Blogs yet."
+            <p className="text-gray-200">No Blogs yet.</p>
           )}
        
           </>

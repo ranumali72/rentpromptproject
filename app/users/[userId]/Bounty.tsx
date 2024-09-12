@@ -8,7 +8,7 @@ import { Rocket } from "lucide-react";
 const Bounty = ({ bounties, user }) => {
   return (
     <>
-      <div className="flex gap-2 items-center mb-3 mt-5">
+      <div className="flex gap-2 items-center mt-5">
         <Rocket className="w-6 h-6 sm:w-8 sm:h-8 " />
         <div className="sm:text-4xl text-2xl font-medium ">Bounties</div>
       </div>
@@ -23,15 +23,14 @@ const Bounty = ({ bounties, user }) => {
                     <div className="bg-indigo-700 w-full p-4 rounded-lg shadow-md border border-slate-300 hover:shadow-lg hover:border-indigo-400 transition-all transform hover:-translate-y-1">
                       <div className="flex justify-between items-center mb-4">
                         {/* Price Section */}
-                        <div className="text-white text-xl sm:text-3xl flex items-center font-semibold">
+                        <div className="text-white text-4xl flex items-center font-bold">
+                        {bounty.estimatedPrice}
                           <img
                             src={coinImg.src}
-                            width={32}
-                            height={35}
+                            style={{ width: '35px', height: '39px' }}
                             alt="coin"
                            
                           />
-                          {bounty.estimatedPrice}
                         </div>
                         <button className="bg-gray-800 text-white text-sm rounded-full px-3 py-1 hover:bg-gray-600">
                           Open
@@ -69,7 +68,7 @@ const Bounty = ({ bounties, user }) => {
           ))}
         </div>
       ) : (
-        <p className="text-gray-500 mt-4">No Bounties yet.</p>
+        <p className="text-gray-200">No Bounties yet.</p>
       )}
     </>
   );
