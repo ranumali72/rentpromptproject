@@ -77,73 +77,81 @@ const Header = () => {
                     <SheetClose asChild>
                       <Link
                         href="/community"
-                        className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-2"
+                        className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
-                        {/* <Icons.communtiy/> */}
+                        <Icons.communtiy/>
                         Community
                       </Link>
                     </SheetClose>
                     <SheetClose asChild>
                       <Link
                         href="/services"
-                        className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
+                        className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
+                        <Icons.serviceicon/>
                         Services
                       </Link>
                     </SheetClose>
                     <SheetClose asChild>
                       <Link
                         href="/explore"
-                        className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
+                        className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
+                        <Icons.exploreicon/>
                         Explore
                       </Link>
                     </SheetClose>
                     <SheetClose asChild>
                       <Link
                         href="/generate"
-                        className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
+                        className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
+                        <Icons.generateicon/>
                         Generate
                       </Link>
                     </SheetClose>
                     <SheetClose asChild>
                       <Link
                         href="/rent"
-                        className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
+                        className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
+                        <Icons.renticon/>
                         Rent
                       </Link>
                     </SheetClose>
                     <SheetClose asChild>
                       <Link
                         href="/pricing"
-                        className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
+                        className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
+                        <Icons.pricingicon/>
                         Pricing
                       </Link>
                     </SheetClose>
                     <SheetClose asChild>
                       <Link
                         href="/bounties"
-                        className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
+                        className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
+                        <Icons.bountyicon/>
                         Bounty
                       </Link>
                     </SheetClose>
                     <SheetClose asChild>
                       <Link
                         href="/blog"
-                        className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
+                        className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
+                        <Icons.blogicon/>
                         Blog
                       </Link>
                     </SheetClose>
                     <SheetClose asChild>
                       <Link
                         href="/academy"
-                        className="font-bold block hover:bg-secondary/80 rounded-md text-base py-2 px-4"
+                        className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
+                        <Icons.academyicon/>
                         Academy
                       </Link>
                     </SheetClose>
