@@ -243,8 +243,8 @@ const AcademyPage = () => {
                         <img
                           src={coinImage.src}
                           alt="Coin"
-                          style={{ width: '46px', height: '52px' }}
-                          className="mt-2"
+                          style={{ width: '44px', height: '50px' }}
+                          className=""
                         />
                       </div>
                       <div className="flex justify-end gap-5 items-center">
