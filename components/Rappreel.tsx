@@ -76,7 +76,7 @@ const RappReel = (props: RappReelProps) => {
                   A Rapp is a RentPrompts AI app that can be created in few
                   minutes with live preview feature.
                 </p>
-                <a href="/sell/collections/rapps" className="underline block">
+                <a href="/sell/collections/rapps" className="underline block" target="_blank">
                   Visit Seller platform to know more.
                 </a>
               </div>

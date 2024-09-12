@@ -17,10 +17,6 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://rentprompts.com"),
   alternates: {
     canonical: "/",
-    languages: {
-      "en-US": "/en-US",
-      "de-DE": "/de-DE",
-    },
   },
   description: "One Stop Marketplace for Generative AI",
     twitter: {
