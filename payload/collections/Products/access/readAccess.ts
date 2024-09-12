@@ -23,9 +23,27 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
 
   // Means user is in dashboard
   if (isDashboard) {
-    if (isAdmin) return true;
-
-    const userProducts = await payload.find({
+    if (isAdmin) return {
+      or: [
+        { needsApproval: { equals: true } }, // Items needing approval
+        {
+          or: [{approvedForSale: {equals: "approved"}}]
+        },
+        { 
+          and: [
+            { user: { equals: user.id } }, // Admin's own items
+            { 
+              or: [
+                { approvedForSale: { equals: "pending" } }, // Admin's pending items
+                { approvedForSale: { equals: "approved" } }, // Admin's approved items
+              ]
+            }
+          ]
+        }
+      ],
+    };
+    else{
+      const userProducts = await payload.find({
         collection: "products",
         where: {
           user: {
@@ -40,6 +58,8 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
           in: userProducts.docs.map((product: any) => product.id),
         },
       };
+    }
+
   } else {
     // Frontend logic: show only approved bounties
     return {

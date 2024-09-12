@@ -27,7 +27,7 @@ export const Rapps: CollectionConfig = {
         return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/livepreview/${documentInfo.slug}?id=${data.id}`;
       },
     },
-    defaultColumns: ["name", "description"],
+    defaultColumns: ["name", "description", "status"],
   },
   access: {
     create: adminsOrLoggedIn,
