@@ -21,7 +21,9 @@ const UserAccountNav = ({ user }: { user: any }) => {
   const [currentPath, setCurrentPath] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const profileImage = user?.profileImage?.url ??  `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`
+  const profileImage =
+    user?.profileImage?.url ??
+    `https://th.bing.com/th/id/OIP.XV86Zs9u6Z-B5Z93-ZNB6gD6D6?rs=1&pid=ImgDetMain`;
   const { signOut } = useAuth();
 
   // After sign-out, it returns to the previous path
@@ -68,48 +70,60 @@ const UserAccountNav = ({ user }: { user: any }) => {
         </DropdownMenuItem>
 
         {/* <DropdownMenuItem asChild> */}
-          <p className=" flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent data-[state=open]:bg-accent hover:bg-[#3730a3]" onClick={() => setIsModalOpen(true)}>
+        <DropdownMenuItem asChild>
+          <Link className="hover:bg-black/5" href="/payout" target="_blank">
             Payout
-          </p>
-          
+          </Link>
+        </DropdownMenuItem>
+        {/* <p className=" flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent data-[state=open]:bg-accent hover:bg-[#3730a3]" onClick={() => setIsModalOpen(true)}>
+            Payout
+          </p> */}
+
         {/* </DropdownMenuItem> */}
 
         {isModalOpen && (
-        <SpaceModal
-          title=""
-          description=""
-          isOpen={isModalOpen}
-          onClose={() => {
-            setIsModalOpen(false);
-            setErrorMessage(null); // Reset error message on close
-          }}
-        >
-          <div className="space-y-3 py-2 pb-2">
-            <p className="text-xl font-normal">
-            Join discord and Provide the necessary details, such as bank account information. After entering your details, request a payout. The amount will be processed and transferred to your bank account.
-            </p>
-            <p className="animate-pulse text-yellow-200 font-medium">*Minimum 500 Credits balance required for Payout!</p>
-            {errorMessage && <p className="text-red-500">{errorMessage}</p>}
-            <div className="pt-6 space-x-2 flex items-center justify-end">
-              <Button variant="outline" onClick={() => setIsModalOpen(false)}>
-                Close
-              </Button>
-              <Link href="https://discord.com/channels/1179720072370065428/1274035992449519690"
-              target="_blank"
-              onClick={(e) => {
-                if (user.coinBalance < 500) {
-                  e.preventDefault(); // Prevent navigation
-                  toast.warning('You need at least 500 credits to payout.');
-                }
-              }}>
-                <Button variant="outline" disabled={user.coinBalance < 500}>
-                  Join Discord
+          <SpaceModal
+            title=""
+            description=""
+            isOpen={isModalOpen}
+            onClose={() => {
+              setIsModalOpen(false);
+              setErrorMessage(null); // Reset error message on close
+            }}
+          >
+            <div className="space-y-3 py-2 pb-2">
+              <p className="text-xl font-normal">
+                Join discord and Provide the necessary details, such as bank
+                account information. After entering your details, request a
+                payout. The amount will be processed and transferred to your
+                bank account.
+              </p>
+              <p className="animate-pulse text-yellow-200 font-medium">
+                *Minimum 500 Credits balance required for Payout!
+              </p>
+              {errorMessage && <p className="text-red-500">{errorMessage}</p>}
+              <div className="pt-6 space-x-2 flex items-center justify-end">
+                <Button variant="outline" onClick={() => setIsModalOpen(false)}>
+                  Close
                 </Button>
-              </Link>
+                <Link
+                  href="https://discord.com/channels/1179720072370065428/1274035992449519690"
+                  target="_blank"
+                  onClick={(e) => {
+                    if (user.coinBalance < 500) {
+                      e.preventDefault(); // Prevent navigation
+                      toast.warning("You need at least 500 credits to payout.");
+                    }
+                  }}
+                >
+                  <Button variant="outline" disabled={user.coinBalance < 500}>
+                    Join Discord
+                  </Button>
+                </Link>
+              </div>
             </div>
-          </div>
-        </SpaceModal>
-      )}
+          </SpaceModal>
+        )}
 
         <DropdownMenuItem asChild>
           <Link className="hover:bg-black/5" href="/purchases">
