@@ -71,7 +71,7 @@ const UserAccountNav = ({ user }: { user: any }) => {
 
         {/* <DropdownMenuItem asChild> */}
         <DropdownMenuItem asChild>
-          <Link className="hover:bg-black/5" href="/payout" target="_blank">
+          <Link className="hover:bg-black/5" href="/payout">
             Payout
           </Link>
         </DropdownMenuItem>

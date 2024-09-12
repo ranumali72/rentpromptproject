@@ -190,7 +190,7 @@ export default function UserBankForm() {
   };
 
   return (
-    <div className="p-6 max-w-xl mx-auto mx-auto bg-gradient-to-br from-indigo-600 to-indigo-700 border dark:border-b-white/50 border-b-white/20 sm:border-t-white/20 shadow-[20px_0_20px_20px] shadow-slate-500/10 dark:shadow-white/20 rounded-lg border-white/20 border-l-white/20 border-r-white/20 sm:shadow-sm lg:rounded-xl lg:shadow-none shadow-md mt-20">
+    <div className="p-4 md:p-6 w-11/12 md:w-7/12 mx-auto bg-gradient-to-br from-indigo-600 to-indigo-700 border dark:border-b-white/50 border-b-white/20 sm:border-t-white/20  shadow-slate-500/10 dark:shadow-white/20 rounded-lg border-white/20 border-l-white/20 border-r-white/20 sm:shadow-sm lg:rounded-xl lg:shadow-none shadow-md mt-16 md:mt-28">
       <h1 className="text-3xl font-bold tracking-tight sm:text-3xl text-center">
         Payout Request
       </h1>
@@ -210,7 +210,7 @@ export default function UserBankForm() {
                 onChange={handlePayoutTypeChange}
                 className="mr-2"
               />
-              India Bank Details
+              Bank Details
             </label>
 
             <label className="flex items-center">
@@ -222,7 +222,7 @@ export default function UserBankForm() {
                 onChange={handlePayoutTypeChange}
                 className="mr-2"
               />
-              India UPI Details
+              UPI Details
             </label>
 
             <label className="flex items-center">
@@ -241,7 +241,7 @@ export default function UserBankForm() {
 
         {/* Common Fields */}
         <LabelInputContainer className="my-5">
-          <Label htmlFor="userName">User Name</Label>
+          <Label htmlFor="userName">Account Holder Name</Label>
           <Input
             name="userName"
             className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
@@ -337,12 +337,9 @@ export default function UserBankForm() {
 
         {formData.payoutType === "international" && (
           <>
-            <p className="text-white mb-4">
-              Please Provide All Necessary Information For Your Bank Account for
-              International Fund Transfer
-            </p>
+            
             <LabelInputContainer className="my-5">
-              <Label htmlFor="country">Country of Fund Transfer</Label>
+              <Label htmlFor="country">Select Your Country</Label>
               <select
                 name="country"
                 value={formData.country || ""}
@@ -363,7 +360,7 @@ export default function UserBankForm() {
 
             <LabelInputContainer className="my-5">
               <Label htmlFor="internationalDetails">
-                International Payment Details
+                Bank Details for Payout
               </Label>
               <textarea
                 name="internationalDetails"
@@ -372,6 +369,10 @@ export default function UserBankForm() {
                 className="mb-2 md:mb-0 flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background text-slate-400 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 rows={6} // Increased rows for better visibility
               />
+              <p className="text-gray-300 mb-4 text-sm">
+              Please Provide All Necessary Information of Your Bank Account for
+              International Fund Transfer.
+            </p>
               {errors.internationalDetails && (
                 <p className="text-red-500 text-sm">
                   {errors.internationalDetails}
@@ -382,7 +383,7 @@ export default function UserBankForm() {
         )}
 
         <LabelInputContainer className="my-5">
-          <Label htmlFor="coinsToWithdraw">Enter Coins to Withdraw</Label>
+          <Label htmlFor="coinsToWithdraw">Enter Credits to Withdraw</Label>
           <Input
             type="text"
             name="coinsToWithdraw"
