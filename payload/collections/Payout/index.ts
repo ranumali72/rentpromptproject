@@ -69,6 +69,29 @@ export const Payout: CollectionConfig = {
           },
         ],
     },
+    {
+      name: "international",
+      label: "International Deatils",
+      type: "group",
+      fields: [
+        {
+          name: "username",
+          type: "text",
+          label: "User Name",
+        },
+        {
+          name : "country",
+          type: "text",
+          label: "Country",
+        },
+        {
+          name : "internationalDetails",
+          type: "text",
+          label: "internationalDetails",
+        },
+      
+      ],
+  },
 
     {
         name: "withdrawAmount",

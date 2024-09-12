@@ -2,7 +2,7 @@
 import { Label } from "../../components/ui/label";
 import { cn } from "@/lib/utils";
 import { Input } from "../../components/services/servicesinput";
-import { useState } from "react";
+import { useState , useEffect } from "react";
 import { toast } from "sonner";
 
 interface FormData {
@@ -32,6 +32,34 @@ export default function UserBankForm() {
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [coinBalance, setCoinBalance] = useState<number>(1000); // Example coin balance
 
+  //----------------- Fetching Logged in User -----------------
+  const [user, setUser] = useState<User | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+   const fetchData = async () => {
+     try {
+       const res = await fetch(
+         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
+       );
+       const data = await res.json();
+
+       if (!data) {
+         setLoading(false);
+         return;
+       }
+       setUser(data?.user);
+       setUserId(data?.user?.id);
+     } catch (error) {
+       console.error("Error fetching user data:", error);
+     } finally {
+       setLoading(false);
+     }
+   };
+   fetchData();
+ }, []);
+
   const validateForm = (updatedData: FormData) => {
     let newErrors: { [key: string]: string } = {};
 
@@ -39,12 +67,24 @@ export default function UserBankForm() {
     if (!updatedData.userName) newErrors.userName = "User name is required";
 
     // Validate Coins to Withdraw - only numbers allowed
+    // if (
+    //   !updatedData.coinsToWithdraw ||
+    //   isNaN(Number(updatedData.coinsToWithdraw))
+    // ) {
+    //   newErrors.coinsToWithdraw =
+    //     "Please enter a valid number of coins to withdraw";
+    // } else if (Number(updatedData.coinsToWithdraw) > coinBalance) {
+    //   newErrors.coinsToWithdraw = "Insufficient Coin Balance";
+    // }
+    const coinBalance = user.coinBalance;
     if (
       !updatedData.coinsToWithdraw ||
       isNaN(Number(updatedData.coinsToWithdraw))
     ) {
       newErrors.coinsToWithdraw =
         "Please enter a valid number of coins to withdraw";
+    } else if (Number(coinBalance) <= 500) {
+      newErrors.coinsToWithdraw = "Balance must be greater than 500 to withdraw coins";
     } else if (Number(updatedData.coinsToWithdraw) > coinBalance) {
       newErrors.coinsToWithdraw = "Insufficient Coin Balance";
     }
@@ -65,6 +105,11 @@ export default function UserBankForm() {
         } else if (updatedData.bankAccount !== updatedData.confirmBankAccount) {
           newErrors.confirmBankAccount =
             "Entered Bank Account Number does not match";
+        }
+
+        if (Number(updatedData.coinsToWithdraw) < 500) {
+          newErrors.coinsToWithdraw =
+            "Minimum 500 credits required for UPI withdrawal";
         }
 
         // IFSC Code validation - must be alphanumeric and uppercase

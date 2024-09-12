@@ -495,6 +495,7 @@ export interface Price {
 
 export interface Payout {
   id: string;
+  //username?: string | null;
   bankDetails?: {
     username?: string | null;
     accountNumber?: number | null;
@@ -505,6 +506,11 @@ export interface Payout {
     username?: string | null;
     upiAddress?: string | null;
     confirmUpiAddress?: string | null;
+  };
+  international?: {
+   // username?: string | null;
+    country?: string | null;
+    internationalDetails?: string | null;
   };
   withdrawAmount: number;
   status?: ('submitted' | 'processed' | 'completed' | 'denied') | null;
