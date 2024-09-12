@@ -20,15 +20,15 @@ export const Payout: CollectionConfig = {
 
   fields: [
     {
+      name: "username",
+      type: "text",
+      label: "Account Holder Name",
+    },
+    {
         name: "bankDetails",
         label: "Bank Details",
         type: "group",
         fields: [
-          {
-            name: "username",
-            type: "text",
-            label: "User Name",
-          },
           {
             name: "accountNumber",
             type: "number",
@@ -53,11 +53,6 @@ export const Payout: CollectionConfig = {
         type: "group",
         fields: [
           {
-            name: "username",
-            type: "text",
-            label: "User Name",
-          },
-          {
             name: "upiAddress",
             type: "text",
             label: "UPI Address",
@@ -75,19 +70,14 @@ export const Payout: CollectionConfig = {
       type: "group",
       fields: [
         {
-          name: "username",
-          type: "text",
-          label: "User Name",
-        },
-        {
           name : "country",
           type: "text",
-          label: "Country",
+          label: "Country Name",
         },
         {
           name : "internationalDetails",
           type: "text",
-          label: "internationalDetails",
+          label: "International Payout Details",
         },
       
       ],

@@ -30,7 +30,6 @@ export default function UserBankForm() {
   });
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
-  const [coinBalance, setCoinBalance] = useState<number>(1000); // Example coin balance
 
   //----------------- Fetching Logged in User -----------------
   const [user, setUser] = useState<User | null>(null);
@@ -64,19 +63,10 @@ export default function UserBankForm() {
     let newErrors: { [key: string]: string } = {};
 
     // General validations
-    if (!updatedData.userName) newErrors.userName = "User name is required";
+    if (!updatedData.userName) newErrors.userName = "Account Holder Name is required";
 
-    // Validate Coins to Withdraw - only numbers allowed
-    // if (
-    //   !updatedData.coinsToWithdraw ||
-    //   isNaN(Number(updatedData.coinsToWithdraw))
-    // ) {
-    //   newErrors.coinsToWithdraw =
-    //     "Please enter a valid number of coins to withdraw";
-    // } else if (Number(updatedData.coinsToWithdraw) > coinBalance) {
-    //   newErrors.coinsToWithdraw = "Insufficient Coin Balance";
-    // }
     const coinBalance = user.coinBalance;
+    console.log("balance:", coinBalance)
     if (
       !updatedData.coinsToWithdraw ||
       isNaN(Number(updatedData.coinsToWithdraw))
@@ -84,9 +74,9 @@ export default function UserBankForm() {
       newErrors.coinsToWithdraw =
         "Please enter a valid number of coins to withdraw";
     } else if (Number(coinBalance) <= 500) {
-      newErrors.coinsToWithdraw = "Balance must be greater than 500 to withdraw coins";
+      newErrors.coinsToWithdraw = "Balance must be greater than 500 credits to withdraw";
     } else if (Number(updatedData.coinsToWithdraw) > coinBalance) {
-      newErrors.coinsToWithdraw = "Insufficient Coin Balance";
+      newErrors.coinsToWithdraw = "Insufficient Credit Balance";
     }
 
     // Payout type specific validations
@@ -107,10 +97,10 @@ export default function UserBankForm() {
             "Entered Bank Account Number does not match";
         }
 
-        if (Number(updatedData.coinsToWithdraw) < 500) {
-          newErrors.coinsToWithdraw =
-            "Minimum 500 credits required for UPI withdrawal";
-        }
+        // if (Number(updatedData.coinsToWithdraw) < 500) {
+        //   newErrors.coinsToWithdraw =
+        //     "Minimum 500 credits required for UPI withdrawal";
+        // }
 
         // IFSC Code validation - must be alphanumeric and uppercase
         if (!updatedData.ifscCode) {
@@ -136,10 +126,10 @@ export default function UserBankForm() {
           newErrors.confirmUpiId = "Entered UPI Address does not match";
         }
 
-        if (Number(updatedData.coinsToWithdraw) < 500) {
-          newErrors.coinsToWithdraw =
-            "Minimum 500 credits required for UPI withdrawal";
-        }
+        // if (Number(updatedData.coinsToWithdraw) < 500) {
+        //   newErrors.coinsToWithdraw =
+        //     "Minimum 500 credits required for UPI withdrawal";
+        // }
         break;
 
       case "international":
@@ -192,6 +182,7 @@ export default function UserBankForm() {
 
     if (validateForm(filteredData)) {
       try {
+        toast.loading("Submitting...")
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/Payout`,
           {
@@ -204,23 +195,27 @@ export default function UserBankForm() {
                 accountNumber: formData.bankAccount,
                 confirmAccountNumber: formData.confirmBankAccount,
                 ifscCode: formData.ifscCode,
-                username: formData.userName,
               },
               upiDetails: {
                 upiAddress: formData.upiId,
                 confirmUpiAddress: formData.confirmUpiId,
-                username: formData.userName,
               },
+              international: {
+                country: formData.country,
+                internationalDetails: formData.internationalDetails,
+              },
+              username: formData.userName,
               withdrawAmount: formData.coinsToWithdraw,
               payoutType: formData.payoutType,
             }),
           }
         );
+        toast.dismiss();
 
         // const data = await res.json();
         // console.log("Data sent", data);
         if (res.ok) {
-          toast.success("Payout submitted successfully");
+          toast.success("Payout Request Submitted");
           setFormData({
             userName: "",
             coinsToWithdraw: "",
@@ -231,12 +226,13 @@ export default function UserBankForm() {
             upiId: "",
             confirmUpiId: "",
             acceptTerms: false,
-            payoutType: "",
+            payoutType: "bank",
             country: "",
             internationalDetails: "",
           });
         }
       } catch (error) {
+        toast.dismiss();
         console.error("There was a problem with the fetch operation:", error);
       }
     }
@@ -298,6 +294,7 @@ export default function UserBankForm() {
                 type="radio"
                 name="payoutType"
                 value="bank"
+                defaultChecked
                 checked={formData.payoutType === "bank"}
                 onChange={handlePayoutTypeChange}
                 className="mr-2"
@@ -344,7 +341,7 @@ export default function UserBankForm() {
             value={formData.userName || ""}
             onChange={handleInputChange}
           />
-          {errors.username && (
+          {errors.userName && (
             <p className="text-yellow-300 text-sm">{errors.userName}</p>
           )}
         </LabelInputContainer>
@@ -485,7 +482,7 @@ export default function UserBankForm() {
                 placeholder="Enter Necessary Information"
                 value={formData.internationalDetails || ""}
                 onChange={handleInputChange}
-                className="mb-2 md:mb-0 flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background text-slate-400 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mb-2 md:mb-0 flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background text-slate-200 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 rows={6} // Increased rows for better visibility
               />
               <p className="text-gray-300 mb-4 text-sm">
@@ -543,7 +540,7 @@ export default function UserBankForm() {
           type="submit"
           className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600"
         >
-          Submit
+          Submit Request
         </button>
       </form>
     </div>
