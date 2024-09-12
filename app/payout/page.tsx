@@ -289,12 +289,12 @@ export default function UserBankForm() {
         {/* Common Fields */}
         <LabelInputContainer className="my-5">
           <Label htmlFor="userName">
-            Account Holder Name <span className="text-yellow-300">*</span>
+            Account Holder Name <span className="text-red-500">*</span>
           </Label>
           <Input
             name="userName"
             className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
-            placeholder="Enter your name"
+            placeholder="Enter Account Holder Name"
             type="text"
             value={formData.userName || ""}
             onChange={handleInputChange}
@@ -308,11 +308,12 @@ export default function UserBankForm() {
           <>
             <LabelInputContainer className="my-5">
               <Label htmlFor="bankAccount">
-                Bank Account<span className="text-yellow-300">*</span>
+                Bank Account Number <span className="text-red-500">*</span>
               </Label>
               <Input
-                type="text"
+                type="number"
                 name="bankAccount"
+                placeholder="Enter your Account Number"
                 value={formData.bankAccount || ""}
                 onChange={handleInputChange}
                 className="bg-transparent placeholder:text-slate-400  mb-2 md:mb-0"
@@ -324,11 +325,12 @@ export default function UserBankForm() {
 
             <LabelInputContainer className="my-5">
               <Label htmlFor="confirmBankAccount">
-                Confirm Bank Account<span className="text-yellow-300">*</span>
+                Confirm Bank Account Number <span className="text-red-500">*</span>
               </Label>
               <Input
-                type="text"
+                type="number"
                 name="confirmBankAccount"
+                placeholder="Re-Enter Account Number"
                 value={formData.confirmBankAccount || ""}
                 onChange={handleInputChange}
                 className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
@@ -342,11 +344,12 @@ export default function UserBankForm() {
 
             <LabelInputContainer className="my-5">
               <Label htmlFor="ifscCode">
-                IFSC Code<span className="text-yellow-300">*</span>
+                IFSC Code <span className="text-red-500">*</span>
               </Label>
               <Input
                 type="text"
                 name="ifscCode"
+                placeholder="Enter IFSC Code"
                 value={formData.ifscCode || ""}
                 onChange={handleInputChange}
                 className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
@@ -362,11 +365,12 @@ export default function UserBankForm() {
           <>
             <LabelInputContainer className="my-5">
               <Label htmlFor="upiId">
-                UPI ID<span className="text-yellow-300">*</span>
+                UPI ID <span className="text-red-500">*</span>
               </Label>
               <Input
                 type="text"
                 name="upiId"
+                placeholder="Enter UPI Address"
                 value={formData.upiId || ""}
                 onChange={handleInputChange}
                 className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
@@ -378,11 +382,12 @@ export default function UserBankForm() {
 
             <LabelInputContainer className="my-5">
               <Label htmlFor="confirmUpiId">
-                Confirm UPI ID<span className="text-yellow-300">*</span>
+                Confirm UPI ID <span className="text-red-500">*</span>
               </Label>
               <Input
                 type="text"
                 name="confirmUpiId"
+                placeholder="Enter Confirm UPI Address"
                 value={formData.confirmUpiId || ""}
                 onChange={handleInputChange}
                 className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
@@ -398,9 +403,9 @@ export default function UserBankForm() {
           <>
             <LabelInputContainer className="my-5">
               <Label htmlFor="country">
-                Select Your Country<span className="text-yellow-300">*</span>
+                Country Name <span className="text-red-500">*</span>
               </Label>
-              <select
+              {/* <select
                 name="country"
                 value={formData.country || ""}
                 onChange={handleInputChange}
@@ -412,7 +417,15 @@ export default function UserBankForm() {
                     {country}
                   </option>
                 ))}
-              </select>
+              </select> */}
+              <Input
+            type="text"
+            name="country"
+            placeholder="Enter Country Name"
+            value={formData.country || ""}
+            onChange={handleInputChange}
+            className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
+          />
               {errors.country && (
                 <p className="text-yellow-300 text-sm">{errors.country}</p>
               )}
@@ -420,11 +433,11 @@ export default function UserBankForm() {
 
             <LabelInputContainer className="my-5">
               <Label htmlFor="internationalDetails">
-                Bank Details for Payout
-                <span className="text-yellow-300">*</span>
+                Bank Details for Payout <span className="text-red-500">*</span>
               </Label>
               <textarea
                 name="internationalDetails"
+                placeholder="Enter Necessary Information"
                 value={formData.internationalDetails || ""}
                 onChange={handleInputChange}
                 className="mb-2 md:mb-0 flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background text-slate-400 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -445,15 +458,20 @@ export default function UserBankForm() {
 
         <LabelInputContainer className="my-5">
           <Label htmlFor="coinsToWithdraw">
-            Enter Credits to Withdraw<span className="text-yellow-300">*</span>
+            Enter Credits to Withdraw <span className="text-red-500">*</span>
           </Label>
           <Input
-            type="text"
+            type="number"
             name="coinsToWithdraw"
+            min={0}
+            placeholder="Enter Credits Here"
             value={formData.coinsToWithdraw || ""}
             onChange={handleInputChange}
             className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
           />
+          <p className="text-sm animate-pulse text-yellow-200 font-medium">
+                *Minimum 500 Credits balance required for withdraw
+              </p>
           {errors.coinsToWithdraw && (
             <p className="text-yellow-300 text-sm">{errors.coinsToWithdraw}</p>
           )}
@@ -461,7 +479,7 @@ export default function UserBankForm() {
 
         {/* Terms and Conditions */}
         <div className="mb-4">
-          <label className="block text-white">
+          <label className="flex items-center text-white">
             <input
               type="checkbox"
               name="acceptTerms"
