@@ -273,7 +273,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                 </div>
                 <DrawerTitle className="mb-3">
                   <Link href={`/users/${rapp?.creator?.id}`}>
-                    @ {rapp?.creator?.user_name}
+                    @ {rapp?.creator?.user_name || "Anonymous"}
                   </Link>
                 </DrawerTitle>
 

@@ -54,6 +54,9 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
       return {
         or: [
           { needsApproval: { equals: true } }, // Items needing approval
+          {
+            or: [{status: {equals: "approved"}}]
+          },
           { 
             and: [
               { user: { equals: user.id } }, // Admin's own items
