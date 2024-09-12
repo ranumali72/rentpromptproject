@@ -2,7 +2,8 @@
 import { Label } from "../../components/ui/label";
 import { cn } from "@/lib/utils";
 import { Input } from "../../components/services/servicesinput";
-import { useState } from "react";
+import { useState , useEffect } from "react";
+import { toast } from "sonner";
 
 interface FormData {
   userName?: string;
@@ -29,23 +30,53 @@ export default function UserBankForm() {
   });
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
-  const [coinBalance, setCoinBalance] = useState<number>(1000); // Example coin balance
+
+  //----------------- Fetching Logged in User -----------------
+  const [user, setUser] = useState<User | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+   const fetchData = async () => {
+     try {
+       const res = await fetch(
+         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
+       );
+       const data = await res.json();
+
+       if (!data) {
+         setLoading(false);
+         return;
+       }
+       setUser(data?.user);
+       setUserId(data?.user?.id);
+     } catch (error) {
+       console.error("Error fetching user data:", error);
+     } finally {
+       setLoading(false);
+     }
+   };
+   fetchData();
+ }, []);
 
   const validateForm = (updatedData: FormData) => {
     let newErrors: { [key: string]: string } = {};
 
     // General validations
-    if (!updatedData.userName) newErrors.userName = "User name is required";
+    if (!updatedData.userName) newErrors.userName = "Account Holder Name is required";
 
-    // Validate Coins to Withdraw - only numbers allowed
+    const coinBalance = user.coinBalance;
+    console.log("balance:", coinBalance)
     if (
       !updatedData.coinsToWithdraw ||
       isNaN(Number(updatedData.coinsToWithdraw))
     ) {
       newErrors.coinsToWithdraw =
         "Please enter a valid number of coins to withdraw";
+    } else if (Number(coinBalance) <= 500) {
+      newErrors.coinsToWithdraw = "Balance must be greater than 500 credits to withdraw";
     } else if (Number(updatedData.coinsToWithdraw) > coinBalance) {
-      newErrors.coinsToWithdraw = "Insufficient Coin Balance";
+      newErrors.coinsToWithdraw = "Insufficient Credit Balance";
     }
 
     // Payout type specific validations
@@ -65,6 +96,11 @@ export default function UserBankForm() {
           newErrors.confirmBankAccount =
             "Entered Bank Account Number does not match";
         }
+
+        // if (Number(updatedData.coinsToWithdraw) < 500) {
+        //   newErrors.coinsToWithdraw =
+        //     "Minimum 500 credits required for UPI withdrawal";
+        // }
 
         // IFSC Code validation - must be alphanumeric and uppercase
         if (!updatedData.ifscCode) {
@@ -90,10 +126,10 @@ export default function UserBankForm() {
           newErrors.confirmUpiId = "Entered UPI Address does not match";
         }
 
-        if (Number(updatedData.coinsToWithdraw) < 500) {
-          newErrors.coinsToWithdraw =
-            "Minimum 500 credits required for UPI withdrawal";
-        }
+        // if (Number(updatedData.coinsToWithdraw) < 500) {
+        //   newErrors.coinsToWithdraw =
+        //     "Minimum 500 credits required for UPI withdrawal";
+        // }
         break;
 
       case "international":
@@ -119,7 +155,7 @@ export default function UserBankForm() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const filteredData: FormData = { ...formData }; // Create a copy of the formData
@@ -145,8 +181,60 @@ export default function UserBankForm() {
     }
 
     if (validateForm(filteredData)) {
-      console.log(filteredData); // Log only the filtered form data
-      alert("Form submitted!");
+      try {
+        toast.loading("Submitting...")
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/Payout`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              bankDetails: {
+                accountNumber: formData.bankAccount,
+                confirmAccountNumber: formData.confirmBankAccount,
+                ifscCode: formData.ifscCode,
+              },
+              upiDetails: {
+                upiAddress: formData.upiId,
+                confirmUpiAddress: formData.confirmUpiId,
+              },
+              international: {
+                country: formData.country,
+                internationalDetails: formData.internationalDetails,
+              },
+              username: formData.userName,
+              withdrawAmount: formData.coinsToWithdraw,
+              payoutType: formData.payoutType,
+            }),
+          }
+        );
+        toast.dismiss();
+
+        // const data = await res.json();
+        // console.log("Data sent", data);
+        if (res.ok) {
+          toast.success("Payout Request Submitted");
+          setFormData({
+            userName: "",
+            coinsToWithdraw: "",
+            userType: "indian",
+            bankAccount: "",
+            confirmBankAccount: "",
+            ifscCode: "",
+            upiId: "",
+            confirmUpiId: "",
+            acceptTerms: false,
+            payoutType: "bank",
+            country: "",
+            internationalDetails: "",
+          });
+        }
+      } catch (error) {
+        toast.dismiss();
+        console.error("There was a problem with the fetch operation:", error);
+      }
     }
   };
 
@@ -159,8 +247,8 @@ export default function UserBankForm() {
     let updatedValue = value;
 
     if (name === "coinsToWithdraw") {
-        updatedValue = updatedValue.replace(/[^0-9]/g, ""); // Removes non-numeric characters
-      }
+      updatedValue = updatedValue.replace(/[^0-9]/g, "");
+    }
 
     // Automatically convert IFSC code to uppercase
     if (name === "ifscCode") {
@@ -206,6 +294,7 @@ export default function UserBankForm() {
                 type="radio"
                 name="payoutType"
                 value="bank"
+                defaultChecked
                 checked={formData.payoutType === "bank"}
                 onChange={handlePayoutTypeChange}
                 className="mr-2"
@@ -241,16 +330,18 @@ export default function UserBankForm() {
 
         {/* Common Fields */}
         <LabelInputContainer className="my-5">
-          <Label htmlFor="userName">Account Holder Name</Label>
+          <Label htmlFor="userName">
+            Account Holder Name <span className="text-red-500">*</span>
+          </Label>
           <Input
             name="userName"
             className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
-            placeholder="Enter your name"
+            placeholder="Enter Account Holder Name"
             type="text"
             value={formData.userName || ""}
             onChange={handleInputChange}
           />
-          {errors.username && (
+          {errors.userName && (
             <p className="text-yellow-300 text-sm">{errors.userName}</p>
           )}
         </LabelInputContainer>
@@ -258,46 +349,55 @@ export default function UserBankForm() {
         {formData.payoutType === "bank" && (
           <>
             <LabelInputContainer className="my-5">
-              <Label htmlFor="bankAccount">Bank Account</Label>
+              <Label htmlFor="bankAccount">
+                Bank Account Number <span className="text-red-500">*</span>
+              </Label>
               <Input
-                type="text"
+                type="number"
                 name="bankAccount"
+                placeholder="Enter your Account Number"
                 value={formData.bankAccount || ""}
                 onChange={handleInputChange}
                 className="bg-transparent placeholder:text-slate-400  mb-2 md:mb-0"
               />
               {errors.bankAccount && (
-                <p className="text-red-500 text-sm">{errors.bankAccount}</p>
+                <p className="text-yellow-300 text-sm">{errors.bankAccount}</p>
               )}
             </LabelInputContainer>
 
             <LabelInputContainer className="my-5">
-              <Label htmlFor="confirmBankAccount">Confirm Bank Account</Label>
+              <Label htmlFor="confirmBankAccount">
+                Confirm Bank Account Number <span className="text-red-500">*</span>
+              </Label>
               <Input
-                type="text"
+                type="number"
                 name="confirmBankAccount"
+                placeholder="Re-Enter Account Number"
                 value={formData.confirmBankAccount || ""}
                 onChange={handleInputChange}
                 className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
               />
               {errors.confirmBankAccount && (
-                <p className="text-red-500 text-sm">
+                <p className="text-yellow-300 text-sm">
                   {errors.confirmBankAccount}
                 </p>
               )}
             </LabelInputContainer>
 
             <LabelInputContainer className="my-5">
-              <Label htmlFor="ifscCode">IFSC Code</Label>
+              <Label htmlFor="ifscCode">
+                IFSC Code <span className="text-red-500">*</span>
+              </Label>
               <Input
                 type="text"
                 name="ifscCode"
+                placeholder="Enter IFSC Code"
                 value={formData.ifscCode || ""}
                 onChange={handleInputChange}
                 className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
               />
               {errors.ifscCode && (
-                <p className="text-red-500 text-sm">{errors.ifscCode}</p>
+                <p className="text-yellow-300 text-sm">{errors.ifscCode}</p>
               )}
             </LabelInputContainer>
           </>
@@ -306,30 +406,36 @@ export default function UserBankForm() {
         {formData.payoutType === "upi" && (
           <>
             <LabelInputContainer className="my-5">
-              <Label htmlFor="upiId">UPI ID</Label>
+              <Label htmlFor="upiId">
+                UPI ID <span className="text-red-500">*</span>
+              </Label>
               <Input
                 type="text"
                 name="upiId"
+                placeholder="Enter UPI Address"
                 value={formData.upiId || ""}
                 onChange={handleInputChange}
                 className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
               />
               {errors.upiId && (
-                <p className="text-red-500 text-sm">{errors.upiId}</p>
+                <p className="text-yellow-300 text-sm">{errors.upiId}</p>
               )}
             </LabelInputContainer>
 
             <LabelInputContainer className="my-5">
-              <Label htmlFor="confirmUpiId">Confirm UPI ID</Label>
+              <Label htmlFor="confirmUpiId">
+                Confirm UPI ID <span className="text-red-500">*</span>
+              </Label>
               <Input
                 type="text"
                 name="confirmUpiId"
+                placeholder="Enter Confirm UPI Address"
                 value={formData.confirmUpiId || ""}
                 onChange={handleInputChange}
                 className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
               />
               {errors.confirmUpiId && (
-                <p className="text-red-500 text-sm">{errors.confirmUpiId}</p>
+                <p className="text-yellow-300 text-sm">{errors.confirmUpiId}</p>
               )}
             </LabelInputContainer>
           </>
@@ -337,44 +443,54 @@ export default function UserBankForm() {
 
         {formData.payoutType === "international" && (
           <>
-            
             <LabelInputContainer className="my-5">
-              <Label htmlFor="country">Select Your Country</Label>
-              <select
+              <Label htmlFor="country">
+                Country Name <span className="text-red-500">*</span>
+              </Label>
+              {/* <select
                 name="country"
                 value={formData.country || ""}
                 onChange={handleInputChange}
                 className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0 border border-input py-2 rounded-md"
               >
-                <option value="">Select Country</option>
+                <option value="" className="bg-indigo-800 text-white">Select Country</option>
                 {supportedCountries.map((country) => (
-                  <option key={country} value={country}>
+                  <option key={country} value={country} className="bg-indigo-800 text-white">
                     {country}
                   </option>
                 ))}
-              </select>
+              </select> */}
+              <Input
+            type="text"
+            name="country"
+            placeholder="Enter Country Name"
+            value={formData.country || ""}
+            onChange={handleInputChange}
+            className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
+          />
               {errors.country && (
-                <p className="text-red-500 text-sm">{errors.country}</p>
+                <p className="text-yellow-300 text-sm">{errors.country}</p>
               )}
             </LabelInputContainer>
 
             <LabelInputContainer className="my-5">
               <Label htmlFor="internationalDetails">
-                Bank Details for Payout
+                Bank Details for Payout <span className="text-red-500">*</span>
               </Label>
               <textarea
                 name="internationalDetails"
+                placeholder="Enter Necessary Information"
                 value={formData.internationalDetails || ""}
                 onChange={handleInputChange}
-                className="mb-2 md:mb-0 flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background text-slate-400 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mb-2 md:mb-0 flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background text-slate-200 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 rows={6} // Increased rows for better visibility
               />
               <p className="text-gray-300 mb-4 text-sm">
-              Please Provide All Necessary Information of Your Bank Account for
-              International Fund Transfer.
-            </p>
+                Please Provide All Necessary Information of Your Bank Account
+                for International Fund Transfer.
+              </p>
               {errors.internationalDetails && (
-                <p className="text-red-500 text-sm">
+                <p className="text-yellow-300 text-sm">
                   {errors.internationalDetails}
                 </p>
               )}
@@ -383,22 +499,29 @@ export default function UserBankForm() {
         )}
 
         <LabelInputContainer className="my-5">
-          <Label htmlFor="coinsToWithdraw">Enter Credits to Withdraw</Label>
+          <Label htmlFor="coinsToWithdraw">
+            Enter Credits to Withdraw <span className="text-red-500">*</span>
+          </Label>
           <Input
-            type="text"
+            type="number"
             name="coinsToWithdraw"
+            min={0}
+            placeholder="Enter Credits Here"
             value={formData.coinsToWithdraw || ""}
             onChange={handleInputChange}
             className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
           />
+          <p className="text-sm animate-pulse text-yellow-200 font-medium">
+                *Minimum 500 Credits balance required for withdraw
+              </p>
           {errors.coinsToWithdraw && (
-            <p className="text-red-500 text-sm">{errors.coinsToWithdraw}</p>
+            <p className="text-yellow-300 text-sm">{errors.coinsToWithdraw}</p>
           )}
         </LabelInputContainer>
 
         {/* Terms and Conditions */}
         <div className="mb-4">
-          <label className="block text-white">
+          <label className="flex items-center text-white">
             <input
               type="checkbox"
               name="acceptTerms"
@@ -409,7 +532,7 @@ export default function UserBankForm() {
             I accept the terms and conditions
           </label>
           {errors.acceptTerms && (
-            <p className="text-red-500 text-sm">{errors.acceptTerms}</p>
+            <p className="text-yellow-300 text-sm">{errors.acceptTerms}</p>
           )}
         </div>
 
@@ -417,7 +540,7 @@ export default function UserBankForm() {
           type="submit"
           className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600"
         >
-          Submit
+          Submit Request
         </button>
       </form>
     </div>
