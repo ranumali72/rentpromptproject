@@ -281,7 +281,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
                 <DrawerTitle className="mb-3">
                   <Link href={`/users/${product?.user?.id}`}>
-                    @ {product?.user?.user_name}
+                    @ {product?.user?.user_name || "Anonymous"}
                   </Link>
                 </DrawerTitle>
                 <div className="flex justify-between items-center mb-2 lg:mb-3">

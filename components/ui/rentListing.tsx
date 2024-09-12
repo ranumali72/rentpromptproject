@@ -260,7 +260,7 @@ const RentListing = ({
                   </DrawerDescription>
 
                 <Link href={`/users/${rentproduct?.creator?.id}`}>
-                  <p className="my-2">@{rentproduct?.creator?.user_name}</p>
+                  <p className="my-2">@{rentproduct?.creator?.user_name || "Anonymous"}</p>
                 </Link>
                 <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-16">
                   <p className="text-xl font-bold">{rentproduct.totalCost}</p>
