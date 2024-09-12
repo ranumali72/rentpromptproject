@@ -11,9 +11,14 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
 import ProductListing from "@/components/ProductListing";
 
-import { Blog, Bounty, Media, Purchase } from "@/server/payload-types";
+
 import coinImg from "../../../public/img/coin-png.png";
 import Link from "next/link";
+import React from "react";
+
+import Blog from "./Blog";
+import Course from "./Course";
+import Bounty from "./Bounty";
 
 interface PageProps {
   params: {
@@ -55,8 +60,9 @@ const page = async ({ params }: PageProps) => {
         equals: false,
       },
     },
+    limit:4
   });
-  //fetching rapps for rapp count
+  
 
   //fetching products
   const { docs: products }: any = await payload.find({
@@ -69,6 +75,7 @@ const page = async ({ params }: PageProps) => {
         equals: "approved",
       },
     },
+    limit:4
   });
 
   const { docs: blogs }: any = await payload.find({
@@ -81,6 +88,7 @@ const page = async ({ params }: PageProps) => {
         equals: "approved",
       },
     },
+    limit:4
   });
 
   const { docs: courses }: any = await payload.find({
@@ -93,16 +101,22 @@ const page = async ({ params }: PageProps) => {
         equals: "approved",
       },
     },
+    limit:4
   });
-  const renderImage = (image: string | Media | undefined) => {
-    if (typeof image === "string") {
-      return <img src={image ?? undefined} />;
-    } else if (image && image.sizes && image.sizes.thumbnail) {
-      return <img src={image.sizes.thumbnail.url ?? undefined} />;
-    }
-    return null;
-  };
+  const { docs: bounties }: any = await payload.find({
+    collection: "bounties",
+    where: {
+      user: {
+        equals: userId,
+      },
+      status: {
+        equals: "approved",
+      },
+    },
+    limit:4
+  });
 
+ 
 
   const userImage = portfolioUser?.profileImage?.url;
   const followers = (portfolioUser?.followers as string[])?.length ?? 0;
@@ -227,16 +241,18 @@ const page = async ({ params }: PageProps) => {
                   key={`product-${i}`}
                   rentproduct={rentproduct}
                   index={i}
+                  user={user}
                   className={"m-2 h-64 sm:h-60 md:h-72 lg:h-56"}
                   component="userPortfolio"
                 />
               ))}
             </div>
           ) : (
-            "No spaces yet."
+            <p className="text-gray-200">No Spaces yet.</p>
           )}
+          
           {/* displaying products*/}
-          <div className="flex gap-2 items-center">
+          <div className="flex gap-2 items-center mt-5">
             <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
             <div className="sm:text-3xl text-2xl font-medium">Products</div>
           </div>
@@ -262,155 +278,17 @@ const page = async ({ params }: PageProps) => {
               ))}
             </div>
           ) : (
-            "No product yet."
+            <p className="text-gray-200">No Products yet.</p>
           )}
           {/* displaying Bounties*/}
-          <div className="flex gap-2 items-center">
-            <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
-            <div className="sm:text-3xl text-2xl font-medium">Bounties</div>
-          </div>
-          {user?.bounties?.length !== 0 ? (
-            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
-              {user?.bounties?.map((bounty: Bounty, i) => (
-                <>
-                  {bounty.status === "approved" && (
-                    <div className="flex justify-start gap-6">
+          <Bounty bounties={bounties} user={user}/>
+          
 
-                      <div className="bg-indigo-700 w-full max-w-xs p-6 rounded-lg shadow-lg relative">
-
-                        <div className="flex justify-between">
-                          <div className="text-white text-4xl flex  font-semibold mb-4">
-                            <img
-                              src={coinImg.src}
-                              width={30}
-                              height={28}
-                              alt=""
-                            />
-                            {bounty.estimatedPrice}
-                          </div>
-                          <div>
-                            <button className="bg-gray-700 rounded-full px-2 py-1">
-                              open
-                            </button>
-                          </div>
-                        </div>
-
-                        <h3 className="text-xl font-semibold text-white mb-2">
-                          {bounty.title}
-                        </h3>
-
-                        {/* Content with overflow handling */}
-                        <p className="text-white mb-4 line-clamp-3">
-                          {bounty.content}
-                        </p>
-                        <p>{bounty.bountyType}</p>
-                        <div className="flex justify-between">
-
-                          <p className="text-white mb-2">{bounty.status}</p>
-                          <p className="text-white mb-2">
-                            {bounty.applicants.length} applicants
-                          </p>
-
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </>
-              ))}
-            </div>
-          ) : (
-            "No Bounties yet."
-          )}
-
-
-          {/* -------------------------------------------------------------------------------- */}
           {/* displaying Blog*/}
-          <div className="flex gap-2 items-center">
-            <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
-            <div className="sm:text-3xl text-2xl font-medium">Blog</div>
-          </div>
-          {blogs?.length !== 0 ? (
-            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
-              {blogs.slice(0, 4).map((blog, index) => (
-                <>
-                  {blog.status === "approved" && (
-                    <Link href="/blog">
-                      <div className="flex justify-start gap-6">
-                        <div className="bg-indigo-700 shadow-md rounded-xl p-1">
-                          <div className="flex justify-between mb-2 mt-2">
-                            <h1 className="text-sm text-white font-bold">
-                              {" "}
-                              {new Date(blog.createdAt).toLocaleDateString(
-                                "en-US",
-                                {
-                                  year: "numeric",
-                                  month: "long",
-                                  day: "numeric",
-                                }
-                              )}{" "}
-                            </h1>
-                            <div className="bg-indigo-300 rounded-sm text-sm">
-                              {blog.tags}{" "}
-                            </div>
-                          </div>
-                          <div className="w-full mb-2">
-                            {blog.images &&
-                              blog.images.length > 0 &&
-                              renderImage(blog.images[0].image)}
-                          </div>
-                          <div className="text-white text-xl flex  font-semibold mb-4">
-                            {`${blog.title.substring(0, 25)}...`}
-                          </div>
+         <Blog blogs={blogs} user={user}/>
 
-                          <h3 className="text-lg font-semibold text-white mb-2">
-                            {blog.content}
-                          </h3>
-                        </div>
-                      </div>
-                    </Link>
-                  )}
-                </>
-              ))}
-            </div>
-          ) : (
-            "No Blogs yet."
-          )}
-          {/* ------------------------------------------------------------------------- */}
           {/* displaying Courses*/}
-          <div className="flex gap-2 items-center">
-            <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
-            <div className="sm:text-3xl text-2xl font-medium">Courses</div>
-          </div>
-          {courses?.length !== 0 ? (
-            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
-              {courses?.map((course, i) => (
-                <>
-                  {course.status === "approved" && (
-                    <div className="flex justify-start gap-6">
-                      <div className="bg-indigo-700 w-full max-w-xs p-6 rounded-lg shadow-lg relative">
-                        <div className="">
-                          <div className="text-white text-4xl flex  font-semibold mb-4">
-                            {course.title}
-                          </div>
-                        </div>
-
-                        <h3 className="text-xl font-semibold text-white mb-2">
-                          {course.description}
-                        </h3>
-                        <div className="flex justify-between">
-                          <p>{course.type}</p>
-                          <p>{course.level}</p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </>
-              ))}
-            </div>
-          ) : (
-            "No Courses yet."
-          )}
-
+          <Course courses={courses} user={user}/>
         </div>
       </div>
     </>

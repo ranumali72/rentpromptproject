@@ -47,26 +47,47 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
 
   // Means user is in dashboard
   if (isDashboard) {
-    if (isAdmin) return true;
+    if (isAdmin) {
+      // Admins should see:
+      // 1. Items that require approval
+      // 2. Their own items that are pending or approved
+      return {
+        or: [
+          { needsApproval: { equals: true } }, // Items needing approval
+          { 
+            and: [
+              { user: { equals: user.id } }, // Admin's own items
+              { 
+                or: [
+                  { status: { equals: "pending" } }, 
+                  { status: { equals: "approved" } }, 
+                ]
+              }
+            ]
+          }
+        ],
+      };
+    } else {
+      // Regular users see only their own items
+      const userBountyIDs = (user.bounties || []).reduce<string[]>(
+        (acc, bounty) => {
+          if (!bounty) return acc;
+          if (typeof bounty === "string") {
+            acc.push(bounty);
+          } else {
+            acc.push(bounty.id);
+          }
+          return acc;
+        },
+        []
+      );
 
-    const userBountyIDs = (user.bounties || []).reduce<string[]>(
-      (acc, bounty) => {
-        if (!bounty) return acc;
-        if (typeof bounty === "string") {
-          acc.push(bounty);
-        } else {
-          acc.push(bounty.id);
-        }
-        return acc;
-      },
-      []
-    );
-
-    return {
-      id: {
-        in: userBountyIDs,
-      },
-    };
+      return {
+        id: {
+          in: userBountyIDs,
+        },
+      };
+    }
   } else {
     // Frontend logic: show only approved bounties
     return {
