@@ -12,14 +12,16 @@ const beforeDeleteHook: CollectionBeforeDeleteHook = async ({ req, id }) => {
     id,
   });
 
-  // Check the bounty status
-  if (bounty.status === "approved") {
+  const url = req.headers.referer || "";
+  const isAdmin = user?.role?.includes("admin");
+  const isDashboard = url.includes("/sell/collections/bounties");
+  
     // Check if the user is an admin
-    if (!role.includes("admin")) {
-    // toast.error("Only admin can delete approved bounty.");
-
-      throw new CustomError("Only admin can delete approved bounty.", 403);
+    if(isDashboard){
+      if (!role.includes("admin")) {
+          throw new CustomError("Only admin can delete bounty.", 403);
     }
+    
   } else {
     // Allow delete for non-approved bounties for logged-in users
     if (!user) {
