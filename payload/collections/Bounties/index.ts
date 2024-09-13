@@ -96,6 +96,16 @@ export const Bounties: CollectionConfig = {
       },
       defaultValue: false,
     },
+    {
+      name: "isFeatured",
+      type: "checkbox",
+      label: "Is Featured",
+      defaultValue: false,
+      //required: true,
+      admin:{
+        description:"Highlight the bounties in the list by marking it as featured."
+      },
+    },
 
     {
       name: "estimatedPrice",

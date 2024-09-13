@@ -8,19 +8,18 @@ import { NavigationMenuLink } from "@/components/ui/navigation-menu";
 import axios from "axios";
 import { Course, User } from "@/server/payload-types";
 import Container from "@/components/ui/container";
-import { Download } from "lucide-react";
+import { Download, Star } from "lucide-react";
 import { Clock4 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { SpaceModal } from "@/components/SpaceModal";
 import Loader from "@/components/Loader";
-import { SignalMedium } from 'lucide-react';
+import { SignalMedium } from "lucide-react";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
 
 const words = ["Better", "Strong", "Advance", "Modern"];
-
 
 const ListItem = React.forwardRef<
   React.ElementRef<"a">,
@@ -47,8 +46,6 @@ const ListItem = React.forwardRef<
   );
 });
 ListItem.displayName = "ListItem";
-
-
 
 const AcademyPage = () => {
   //--------------------fetching data -----------------------------
@@ -119,7 +116,7 @@ const AcademyPage = () => {
 
   const handleConfirmPurchase = async (course: any) => {
     try {
-      toast.loading("Downloading...")
+      toast.loading("Downloading...");
       setIsModalOpen(false);
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses/purchaseCourse`,
@@ -135,11 +132,10 @@ const AcademyPage = () => {
       );
       const result = await response.json();
       if (response.ok) {
-       
-
         setLoading(true);
-        
-        const pdfId = typeof course.pdf === "string" ? course.pdf : course.pdf?.id;
+
+        const pdfId =
+          typeof course.pdf === "string" ? course.pdf : course.pdf?.id;
         let fileName = course.pdf.filename;
         const id = course.id;
         const type = "course";
@@ -180,9 +176,10 @@ const AcademyPage = () => {
             a.click();
             window.URL.revokeObjectURL(url);
             toast.dismiss();
-            toast.success("Course Purchase Successful and Credits have been deducted.");
+            toast.success(
+              "Course Purchase Successful and Credits have been deducted."
+            );
             setLoading(false);
-            
           })
           .catch(() => {
             toast("Failed to download file"), setLoading(false);
@@ -198,11 +195,9 @@ const AcademyPage = () => {
     }
   };
 
-
   const handleCardClick = (course: Course) => {
     setShowAllDescription(course);
   };
-
   return (
     <>
       <Container>
@@ -220,7 +215,6 @@ const AcademyPage = () => {
         </BackgroundGradientAnimation>
 
         <div className="w-11/12 mx-auto md:max-w-3xl lg:max-w-6xl justify-center">
-
           {/* <hr className="border border-white mb-7" /> */}
           {/* {/-------------------------------------------------table------------------------------------------------------/} */}
 
@@ -232,18 +226,26 @@ const AcademyPage = () => {
                 onClick={() => handleCardClick(course)}
               >
                 <div
-                  className="  from-indigo-600 to-indigo-700 text-white rounded-xl  
+                  className="from-indigo-600 to-indigo-700 text-white rounded-xl  
               hover:shadow-lg transition duration-200 shadow-input bg-gradient-to-br  border border-transparent hover:scale-[1.06]
               "
                 >
+                 
                   <div className=" flex flex-col justify-between p-4 md:p-6 gap-1">
+                  <div className="flex justify-end ">
+                    {course.isFeatured === true && (
+                      <div className=" text-yellow-500 rounded text-xs z-10">
+                        <Star className="w-6 h-6 text-yellow-500 fill-current" />
+                      </div>
+                    )}
+                  </div>
                     <div className="flex justify-between">
                       <div className="flex items-center">
                         <p className="text-5xl font-extrabold">{course.cost}</p>
                         <img
                           src={coinImage.src}
                           alt="Coin"
-                          style={{ width: '44px', height: '50px' }}
+                          style={{ width: "44px", height: "50px" }}
                           className=""
                         />
                       </div>
@@ -253,7 +255,10 @@ const AcademyPage = () => {
                           <p className="text-sm">{course.time}</p>
                         </div>
 
-                        <p className="flex gap-1 items-center"><SignalMedium size={28} className="mb-2 -mr-2"/>{course.level}</p>
+                        <p className="flex gap-1 items-center">
+                          <SignalMedium size={28} className="mb-2 -mr-2" />
+                          {course.level}
+                        </p>
                       </div>
                     </div>
 

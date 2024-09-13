@@ -141,9 +141,6 @@ const Courses: CollectionConfig = {
       admin:{
         description:"Highlight the course in the list by marking it as featured."
       },
-      access: {
-        read: admins,
-      },
     },
     {
        name: "attachment",
