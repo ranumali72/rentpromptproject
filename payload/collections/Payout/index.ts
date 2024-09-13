@@ -8,7 +8,7 @@ import beforeChange from "./access/beforeChange";
 export const Payout: CollectionConfig = {
   slug: "payout",
   admin: {
-    defaultColumns: ["withdrawAmount", "status", "user"],
+    defaultColumns: ["username", "status", "user"],
     group:"User",
   },
 
@@ -49,7 +49,7 @@ export const Payout: CollectionConfig = {
             label: "IFSC Code",
           },
           {
-            name: "withdrawAmount",
+            name: "withdrawAmountBank",
             label: "Withdraw Amount",
             type: "number",
             min: 500,
@@ -73,7 +73,7 @@ export const Payout: CollectionConfig = {
             label: "Confirm UPI Address",
           },
           {
-            name: "withdrawAmount",
+            name: "withdrawAmountUpi",
             label: "Withdraw Amount",
             type: "number",
             min: 500,
@@ -85,23 +85,13 @@ export const Payout: CollectionConfig = {
       label: "International Details",
       type: "group",
         fields: [
-          // {
-          //   name: "coun",
-          //   type: "text",
-          //   label: "User Name",
-          // },
-          {
-            name: "country",
-            type: "text",
-            label: "Country",
-          },
           {
             name: "internationalDetails",
             type: "text",
             label: "InternationDetails",
           },
           {
-            name: "withdrawAmount",
+            name: "withdrawAmountInternational",
             label: "Withdraw Amount",
             type: "number",
             min: 1000,
