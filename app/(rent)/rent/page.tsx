@@ -9,16 +9,47 @@ import fetchUser from "@/app/(explore)/explore/fetchUser";
 export const metadata: Metadata = {
   title: "Explore Top Rental Gen AI Apps",
   description:
-    "Explore the best rental apps at RentPrompts, including top latest to featured Selling. we have it all.",
+    "Explore the best rental Gen AI apps at RentPrompts, Featured text-to-text, text-image, text-audio Gen AI Apps.",
   alternates: {
     canonical: "/rent",
   },
+  keywords: [
+    "Top rental AI apps",
+    "Featured rental apps",
+    "AI-driven rental services",
+    "AI Apps marketplace",
+    "Gen Gen AI Apps",
+    "Text to Text Gen AI Apps",
+    "Text to Image Gen AI Apps",
+    "Affordable Gen AI Apps",
+    "Affordable Text to Text Gen AI Apps",
+    "Affordable Tex to Image Gen AI Apps",
+    "Top Gen AI Platforms",
+    "AI Rental Services",
+    "AI-Powered Rental Marketplaces",
+    "Cost-Effective Gen AI Apps",
+    "Easy-to-Use Gen AI Apps",
+    "Time-Saving AI Solutions",
+    "Smart Gen AI Apps",
+    "Latest AI Technology",
+    "Innovative AI Solutions",
+    "AI Apps for Businesses",
+    "AI App Builder for Developers",
+    "AI Marketplace for End Consumers",
+    "AI Marketplace for Developers",
+    "High-Performance AI Rental Apps",
+    "Top-Rated AI Solutions",
+    "Leading AI Services",
+    "Featured AI Rental Apps",
+    "RentPrompts AI Rental Services",
+    "Find AI Rental Apps"
+  ],
   openGraph: {
     title: "Explore Top Rental Gen AI Apps",
     description:
-      "Explore the best rental apps at RentPrompts, including top latest to featured Selling. we have it all.",
+      "Explore the best rental AI apps at RentPrompts, Featured text-to-text, text-image, text-audio Gen AI Apps.",
     url: "/rent",
-    siteName: "Rentprompt.com",
+    siteName: "RentPrompts",
     images: [
       {
         url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
@@ -50,12 +81,17 @@ const RentPage = async () => {
               No coding required !
             </p>
             <div className="flex flex-row items-center gap-4 mt-6">
-              <button className="text-sm font-extrabold text-primary-muted md:block bg-white border border-transparent text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
-                <Link href="/explore">Explore</Link>
-              </button>
-              <button className="text-sm font-extrabold text-primary-muted md:block bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
-                <Link href="/sell">Rent Now</Link>
-              </button>
+              <Link href="/explore">
+                <button className="text-sm font-extrabold text-primary-muted md:block bg-white border border-transparent text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
+                  Explore
+                </button>
+              </Link>
+              <Link href="/sell/collections/rapps"  target="_blank">
+                <button className="text-sm font-extrabold text-primary-muted md:block bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
+                  Rent Now
+                </button>
+              </Link>
+
             </div>
           </Vortex>
         </div>

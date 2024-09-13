@@ -91,6 +91,7 @@ export const Rapps: CollectionConfig = {
           creatorId: rapp.creator.id,
           creatorProfile:rapp.creator.profileImage,
           imageinput: rapp.imageinput,
+          isFeatured: rapp.isFeatured,
         });
       },
     },
@@ -207,6 +208,30 @@ export const Rapps: CollectionConfig = {
           value: "denied",
         },
       ],
+    },
+    {
+      type: "checkbox",
+      name: "needsApproval",
+      label: "Send for Approval",
+      admin: {
+        description: "Mark this item as needing approval.",
+        position: "sidebar",
+      },
+      defaultValue: false,
+    },
+
+    {
+      name: "isFeatured",
+      type: "checkbox",
+      label: "Is Featured",
+      defaultValue: false,
+      //required: true,
+      admin:{
+        description:"Highlight the rapp in the list by marking it as featured."
+      },
+      access: {
+        read: admins,
+      },
     },
     {
       type: "checkbox",

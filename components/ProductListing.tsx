@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { PRODUCT_CATEGORIES } from "@/constants";
 import ImageSlider from "./ImageSlider";
 import Image from "next/image";
-import { Heart } from "lucide-react";
+import { Heart, Star } from "lucide-react";
 import coinImage from "../public/img/coin-png.png";
 
 import {
@@ -23,6 +23,9 @@ import { toast } from "sonner";
 import Container from "./ui/container";
 import { useRouter } from "next/navigation";
 import { Button } from "./ui/button";
+import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
+import ReactMarkdown from "react-markdown";
 
 interface ProductListingProps {
   product: any | null;
@@ -136,6 +139,16 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
           href={""}
           onClick={() => setIsDrawerOpen(true)}
         >
+
+          <div className="relative">
+            {product.isFeatured === true && (
+              <div className="absolute top-1 right-1 text-yellow-500 rounded text-xs z-10">
+                {/* <Sparkles className="w-6 h-6 text-yellow-500 fill-current" /> */}
+                <Star className="w-6 h-6 text-yellow-500 fill-current" />
+              </div>
+            )}
+          </div>
+
           <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
 
           <div className="flex items-start gap-4 md:gap-8 justify-between mt-4">
@@ -188,13 +201,13 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
       </GlowingStarsBackgroundCard>
 
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-        <DrawerContent className="max-h-screen pb-4 lg:pb-4 justify-between">
+        <DrawerContent className="max-h-[80vh] md:max-h-[70vh] pb-4 lg:pb-4 justify-between">
           <Container>
             <div className="flex flex-col md:flex md:flex-row mx-4 gap-2">
               <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2 h-fit">
                 <Image
                   src={validUrls[0]}
-                  className="h-60 md:h-60 lg:h-60 object-cover object-center rounded-lg"
+                  className="h-40 md:h-60 lg:h-60 object-cover object-center rounded-lg"
                   height="400"
                   width="400"
                   alt="thumbnail"
@@ -204,7 +217,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                     <div key={index} onClick={() => handleImageClick(imageSrc)}>
                       <Image
                         src={imageSrc}
-                        className={`w-28 h-28 object-cover object-center rounded-lg ${
+                        className={`w-24 h-20 md:w-28 md:h-28 object-cover object-center rounded-lg ${
                           activeImage === imageSrc
                             ? "border-2 border-indigo-500"
                             : ""
@@ -237,10 +250,27 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                   </div>
                 </div>
 
-                <DrawerDescription className="mb-3">
-                  {isDescriptionExpanded
-                    ? product.description
-                    : `${product?.description?.substring(0, 50)}...`}
+                <DrawerDescription className="mb-3 max-h-20 md:max-h-48 overflow-y-auto">
+                  <ReactMarkdown
+                    components={{
+                      a: ({ href, children }) => (
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-500 hover:underline"
+                        >
+                          {children}
+                        </a>
+                      ),
+                    }}
+                    remarkPlugins={[remarkGfm]}
+                    rehypePlugins={[rehypeRaw]}
+                  >
+                    {isDescriptionExpanded
+                      ? product.description
+                      : `${product?.description?.substring(0, 100)}...`}
+                  </ReactMarkdown>
                   <span
                     className="cursor-pointer text-gray-300"
                     onClick={toggleDescription}
@@ -248,6 +278,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                     {isDescriptionExpanded ? " Show less" : " Show more"}
                   </span>
                 </DrawerDescription>
+
                 <DrawerTitle className="mb-3">
                   <Link href={`/users/${product?.user?.id}`}>
                     @ {product?.user?.user_name}

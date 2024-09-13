@@ -4,8 +4,14 @@ import payload from "payload";
 
 const isAdminOrHasAccess: any = async ({ req }: { req: PayloadRequest }) => {
   const user = req.user as User | undefined;
+  const url = req.headers.referer || "";
+  const isAdmin = user?.role?.includes("admin");
+  const isDashboard = url.includes("/sell/collections/blogs");
+
   if (!user) {
-    // If user is not logged in, only show approved bounties
+    if (isDashboard) {
+      return false;
+    }
     return {
       status: {
         equals: "approved",
@@ -13,14 +19,29 @@ const isAdminOrHasAccess: any = async ({ req }: { req: PayloadRequest }) => {
     };
   }
 
-  const url = req.headers.referer || "";
-  const isAdmin = user?.role?.includes("admin");
-  const isDashboard = url.includes("/sell/collections/blogs");
 
   // Means user is in dashboard
   if (isDashboard) {
     if (isAdmin) {
-      return true;
+      // Admins should see:
+      // 1. Items that require approval
+      // 2. Their own items that are pending or approved
+      return {
+        or: [
+          { needsApproval: { equals: true } }, // Items needing approval
+          { 
+            and: [
+              { user: { equals: user.id } }, // Admin's own items
+              { 
+                or: [
+                  { status: { equals: "pending" } }, 
+                  { status: { equals: "approved" } },
+                ]
+              }
+            ]
+          }
+        ],
+      };
     } else {
       const userBlogs = await payload.find({
         collection: "blogs",

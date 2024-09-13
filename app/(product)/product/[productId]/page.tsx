@@ -18,6 +18,7 @@ import Loader from "@/components/Loader";
 import Container from "@/components/ui/container";
 import { Metadata, ResolvingMetadata } from "next";
 import ProductLikeButton from '@/components/ProductLikeButton'
+import DescriptionToggle from "../../../../components/DescriptionToggle";
 
 interface PageProps {
   params: {
@@ -178,9 +179,7 @@ const Page = async ({ params }: PageProps) => {
                 </div>
 
                     <section className="mt-4">
-                      <div className="mt-4 space-y-4 text-base text-white">
-                        <div>{product.description}</div>
-                      </div>
+                      <DescriptionToggle description={product.description} />
                     </section>
 
                     <div className="mt-4">

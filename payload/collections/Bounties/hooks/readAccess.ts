@@ -4,15 +4,7 @@ import payload from "payload";
 
 const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
   const user = req.user as User | undefined;
-  if (!user) {
-    // If user is not logged in, only show approved bounties
-    return {
-      status: {
-        equals: "approved",
-      },
-    };
-  }
-
+  
   const allBounties = await payload.find({
     collection: "bounties", // Adjust this to match your actual collection name
     limit: 0, // Setting limit to 0 will fetch all documents
@@ -41,28 +33,61 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
   const isAdmin = user?.role?.includes("admin");
   const isDashboard = url.includes("/sell/collections/bounties");
 
-  // Means user is in dashboard
-  if (isDashboard) {
-    if (isAdmin) return true;
-
-    const userBountyIDs = (user.bounties || []).reduce<string[]>(
-      (acc, bounty) => {
-        if (!bounty) return acc;
-        if (typeof bounty === "string") {
-          acc.push(bounty);
-        } else {
-          acc.push(bounty.id);
-        }
-        return acc;
-      },
-      []
-    );
-
+  if (!user) {
+    if (isDashboard) {
+      return false;
+    }
     return {
-      id: {
-        in: userBountyIDs,
+      status: {
+        equals: "approved",
       },
     };
+  }
+
+
+  // Means user is in dashboard
+  if (isDashboard) {
+    if (isAdmin) {
+      // Admins should see:
+      // 1. Items that require approval
+      // 2. Their own items that are pending or approved
+      return {
+        or: [
+          { needsApproval: { equals: true } }, // Items needing approval
+          { 
+            and: [
+              { user: { equals: user.id } }, // Admin's own items
+              { 
+                or: [
+                  { status: { equals: "pending" } }, 
+                  { status: { equals: "approved" } }, 
+                ]
+              }
+            ]
+          }
+        ],
+      };
+    } else {
+      // Regular users see only their own items
+      const userBountyIDs = (user.bounties || []).reduce<string[]>(
+        (acc, bounty) => {
+          if (!bounty) return acc;
+          if (typeof bounty === "string") {
+            acc.push(bounty);
+          } else {
+            acc.push(bounty.id);
+          }
+          return acc;
+        },
+        []
+      );
+
+      return {
+        id: {
+          in: userBountyIDs,
+        },
+      };
+    }
   } else {
     // Frontend logic: show only approved bounties
     return {

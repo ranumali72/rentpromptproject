@@ -90,7 +90,7 @@ const ImageSlider = ({ urls, price, label, onArrowClick }: ImageSliderProps) => 
         modules={[Pagination]}
         slidesPerView={1}
         className='h-full w-full'>
-        {urls.map((url, i) => (
+        {urls.length > 0  ? <>{urls.map((url, i) => (
           <SwiperSlide key={i} className='-z-10 relative h-full w-full'>
 {/*             <img className='-z-10 h-full w-full object-cover object-center' src={url} alt='Product image'/> */}
             <Image
@@ -102,7 +102,15 @@ const ImageSlider = ({ urls, price, label, onArrowClick }: ImageSliderProps) => 
               alt='Product image'
             />
           </SwiperSlide>
-        ))}
+        ))}</>
+        : <Image
+        //loader={( url) => `https://dev.rentprompts.com/${url}`}
+        fill
+        loading='eager'
+        className='-z-10 h-full w-full object-cover object-center'
+        src={'https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png'}
+        alt='Product image'
+      />}
       </Swiper>
     </div>
   );

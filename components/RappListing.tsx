@@ -5,7 +5,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import ImageSlider from "./ImageSlider";
 import Image from "next/image";
-import { Heart } from "lucide-react";
+import { Heart, Star } from "lucide-react";
 import coinImage from "../public/img/coin-png.png";
 import {
   Drawer,
@@ -17,6 +17,9 @@ import { GlowingStarsBackgroundCard } from "./ui/glowing-stars";
 import { toast } from "sonner";
 import Container from "./ui/container";
 import { useRouter } from "next/navigation";
+import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
+import ReactMarkdown from "react-markdown";
 
 interface RappListingProps {
   rapp: any | null;
@@ -31,7 +34,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [activeImage, setActiveImage] = useState(validUrls ? validUrls[0] : "");
+  const [activeImage, setActiveImage] = useState(validUrls ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png");
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [likes, setLikes] = useState(rapp?.likes?.length ?? 0);
   const [isLike, setIsLike] = useState(false);
@@ -124,6 +127,17 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
           href={""}
           onClick={() => setIsDrawerOpen(true)}
         >
+
+          <div className="relative">
+            {rapp.isFeatured === true && (
+              <div className="absolute top-1 right-1 text-yellow-500 rounded text-xs z-10">
+                {/* <Sparkles className="w-6 h-6 text-yellow-500 fill-current" /> */}
+                <Star className="w-6 h-6 text-yellow-500 fill-current" />
+              </div>
+            )}
+          </div>
+
+
           <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
 
           <div className="flex items-start gap-4 md:gap-8 justify-between mt-4">
@@ -175,13 +189,13 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
       </GlowingStarsBackgroundCard>
 
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-        <DrawerContent className="max-h-screen py-4 justify-between">
+        <DrawerContent className="max-h-[80vh] md:max-h-[70vh] py-2 justify-between">
           <Container>
             <div className="flex flex-col md:flex md:flex-row mx-4 gap-2">
               <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2">
                 <Image
-                  src={validUrls[0]}
-                  className="h-60 md:h-60 lg:h-60 object-cover object-center rounded-lg"
+                  src={validUrls[0] ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"}
+                  className="h-40 md:h-60 lg:h-60 object-cover object-center rounded-lg"
                   height="400"
                   width="400"
                   alt="thumbnail"
@@ -191,7 +205,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                     <div key={index} onClick={() => handleImageClick(imageSrc)}>
                       <Image
                         src={imageSrc}
-                        className={`w-28 h-28 object-cover object-center rounded-lg ${
+                        className={`w-24 h-20 md:w-28 md:h-28 object-cover object-center rounded-lg ${
                           activeImage === imageSrc
                             ? "border-2 border-indigo-500"
                             : ""
@@ -224,10 +238,28 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   </div>
                 </div>
                 {/* <DrawerTitle className="mb-1">{rapp?.name}</DrawerTitle> */}
-                <DrawerDescription className="mb-1">
-                  {isDescriptionExpanded
-                    ? rapp.description
-                    : `${rapp.description?.substring(0, 100)}...`}
+                <DrawerDescription className="mb-1 max-h-20 md:max-h-48 overflow-y-auto">
+                  <ReactMarkdown
+                    components={{
+                      a: ({ href, children }) => (
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-500 hover:underline"
+                        >
+                          {children}
+                        </a>
+                      ),
+                    }}
+                    remarkPlugins={[remarkGfm]}
+                    rehypePlugins={[rehypeRaw]}
+                    className="inline"
+                  >
+                    {isDescriptionExpanded
+                      ? rapp.description
+                      : `${rapp.description?.substring(0, 100)}...`}
+                  </ReactMarkdown>
                   <span
                     className="text-indigo-500 cursor-pointer"
                     onClick={toggleDescription}
@@ -235,6 +267,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                     {isDescriptionExpanded ? " Show less" : " Show more"}
                   </span>
                 </DrawerDescription>
+
                 <div className="flex flex-col gap-2">
                   {/* <p className="text-lg font-bold">{rapp?.creator?.user_name}</p> */}
                 </div>
@@ -244,7 +277,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   </Link>
                 </DrawerTitle>
 
-                <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-20">
+                <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-16">
                   <p className="text-xl font-bold"> {rapp.totalCost}</p> 
                   <img
                     src={coinImage.src}

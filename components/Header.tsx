@@ -18,6 +18,8 @@ import SearchWrapper from "./SearchWrapper";
 const arr = [
   { name: "bounties", path: "/bounties" },
   { name: "events", path: "/events" },
+  { name: "termsandcondition", path: "/termsandconditions" },
+  { name: "purchases", path: "/purchases" },
   { name: "community", path: "/community" },
   { name: "promptthons", path: "/community" },
   { name: "explore", path: "/explore" },
@@ -42,8 +44,8 @@ const arr = [
   { name: "services", path: "/services" },
   { name: "home", path: "/" },
   { name: "contact", path: "/services" },
-  { name: "privacy policy", path: "/" },
-  { name: "refund policy", path: "/" },
+  { name: "privacy policy", path: "/privacypolicy" },
+  { name: "refund policy", path: "/refundpolicy" },
   { name: "image generation", path: "/generate/imgen" },
   { name: "discussion", path: "/community" },
 ];
@@ -168,22 +170,18 @@ const Header = () => {
             </div>
             <div className="flex items-center">
               <nav className="items-center gap-1 lg:gap-1 hidden lg:flex">
-                <Button variant="ghost">
-                  <Link
-                    href="/community/"
-                    className="text-base focus:text-muted-foreground font-medium transition-colors"
-                  >
-                    Community
-                  </Link>
-                </Button>
-                <Button variant="ghost">
-                  <Link
-                    href="/services"
-                    className="text-base focus:text-muted-foreground font-medium transition-colors"
-                  >
-                    Services
-                  </Link>
-                </Button>
+                <Link
+                  href="/community/"
+                  className="text-base focus:text-muted-foreground font-medium transition-colors"
+                >
+                  <Button variant="ghost">Community</Button>
+                </Link>
+                <Link
+                  href="/services"
+                  className="text-base focus:text-muted-foreground font-medium transition-colors"
+                >
+                  <Button variant="ghost">Services</Button>
+                </Link>
                 {/* <Button variant="ghost">
                 <Link
                   href="/explore"
@@ -208,14 +206,12 @@ const Header = () => {
                   Rent
                 </Link>
               </Button>  */}
-                <Button variant="ghost">
-                  <Link
-                    href="/pricing"
-                    className="text-base focus:text-muted-foreground font-medium transition-colors"
-                  >
-                    Pricing
-                  </Link>
-                </Button>
+                <Link
+                  href="/pricing"
+                  className="text-base focus:text-muted-foreground font-medium transition-colors"
+                >
+                  <Button variant="ghost">Pricing</Button>
+                </Link>
               </nav>
               <NavIteams />
             </div>

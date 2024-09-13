@@ -6,8 +6,8 @@ import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 export const Wallet: CollectionConfig = {
   slug: "wallet",
   admin: {
-    useAsTitle: "packageName",
-    defaultColumns: ["packageName", "numberOfCoins", "isTopUp"],
+    useAsTitle: "commisionFrom",
+    defaultColumns: ["commisionFrom", "totalComputeCostReceived", "totalCommisionReceived"],
     group: "Admin",
     hidden: ({ user }) => user.role !== "admin",
   },

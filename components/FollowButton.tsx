@@ -63,15 +63,21 @@ const FollowButton: React.FC<FollowButtonProps> = ({
         setIsFollowing(false);
         setLoading(false);
       }
-      const following = loginUser?.following?.map(
+      // console.log("userPortfolio following>>>>>>>>>>>", userPortfolio?.following);
+      // console.log("userPortfolio followers>>>>>>>>>>>", userPortfolio?.followers);
+      // console.log("loginUser following>>>>>>>>>>>", loginUser?.following);
+      
+      const followers = userPortfolio?.followers?.map(
         (followedUser: any) => followedUser?.user?.id
       );
-      setIsFollowing(following?.includes(userId));
+      setIsFollowing(followers?.includes(loginUser?.id));
       setLoading(false);
     };
 
     fetchFollowers();
   }, [userId]);
+  // console.log("isFollowing true or false outside function>>>>>>>>>>>>>", isFollowing);
+  
 
   const handleFollow = async () => {
     if (!loginUser) {
@@ -80,7 +86,8 @@ const FollowButton: React.FC<FollowButtonProps> = ({
     }
 
     setLoading(true);
-
+    // console.log("isFollowing true or false when function called>>>>>>>>>>>>>", isFollowing);
+    
     const result = await fetch(
       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/follow-details/${userId}`,
       {

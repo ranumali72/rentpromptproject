@@ -22,15 +22,16 @@ export const metadata: Metadata = {
   title: {
     absolute: "RentPrompts - We’re RARE",
   },
+  keywords: ["Generative AI", "AI Marketplace", "RentPrompts", "AI Tools", "AI Services", "Creative AI", "AI Prompt Marketplace"],
   alternates: {
     canonical: "/",
   },
   description: "One Stop Marketplace for Generative AI",
   openGraph: {
     title: "RentPrompts - We’re RARE",
-    description: "One Stop Marketplace for all your generatives",
+    description: "One Stop Marketplace for Generative AI",
     url: "/",
-    siteName: "Rentprompt.com",
+    siteName: "RentPrompts",
     images: [
       {
         url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png",
@@ -42,6 +43,10 @@ export const metadata: Metadata = {
   },
   verification: {
     google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
@@ -69,12 +74,14 @@ const Home = async () => {
                 </p>
                 <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
                   <GetStarted />
-                  <Button
-                    size="sm"
-                    className=" py-7 text-sm lg:text-xl font-extrabold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
-                  >
-                    <Link href="/community">Learn more →</Link>
-                  </Button>
+                  <Link href="/community">
+                    <Button
+                      size="sm"
+                      className=" py-7 text-sm lg:text-xl font-extrabold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+                    >
+                      Learn more →
+                    </Button>
+                  </Link>
                 </div>
               </div>
               <LayoutGridDemo />
@@ -157,14 +164,14 @@ const Home = async () => {
           />
 
           <RappReel
-            query={{ sort: "likes", limit: 4 }}
+            query={{ sort: "-likes", limit: 4 }}
             href="/explore"
             title="Trending Rapps"
             user={user}
           />
 
           <ProductReel
-            query={{ sort: "desc", limit: 4 }}
+            query={{ sort: "-likes", limit: 4 }}
             href="/explore"
             title="Trending Products"
             user={user}

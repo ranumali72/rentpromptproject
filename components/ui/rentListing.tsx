@@ -15,11 +15,14 @@ import { Rapp } from "@/server/payload-types";
 import RentProduct from "../RentProducts";
 import coinImage from "../../public/img/coin-png.png";
 import Container from "./container";
-import { Heart } from "lucide-react";
+import { Heart, Sparkles, Star } from "lucide-react";
 import { User } from "../../server/payload-types";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { CreateSessionOutputFilterSensitiveLog } from "@aws-sdk/client-s3";
+import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
+import ReactMarkdown from "react-markdown";
 
 interface RentListingProps {
   rentproduct: Rapp | any;
@@ -135,6 +138,7 @@ const RentListing = ({
     setbuttonLoading(true);
     router.push(`/rent/${rentproduct.id}`);
   };
+  
 
   return (
     <>
@@ -153,7 +157,7 @@ const RentListing = ({
             className="h-full w-full object-cover object-center"
             width="1000"
             height="1000"
-            src={validUrls[0]}
+            src={validUrls[0] ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"}
           />
           <div className="text-white absolute bg-indigo-500 bg-black/[0.4] p-2 backdrop-blur-md w-full h-10 bottom-0 left-0 z-20">
             <div className="flex flex-row gap-2">
@@ -166,16 +170,24 @@ const RentListing = ({
           {/* <div className="absolute top-2 right-2 bg-indigo-500 px-2 py-1 rounded text-xs">
             4.0 ★
           </div> */}
+            {rentproduct.isFeatured==true
+                            ? 
+                              <div className="flex absolute top-2 right-2 text-yellow-500  rounded text-xs">
+                                {/* <Sparkles className="w-6 h-6 text-yellow-500 fill-current" /> */}
+                                <Star  className="w-6 h-6 text-yellow-500 fill-current" />
+                              </div>
+                            : ``
+            }
         </div>
       </div>
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-        <DrawerContent className="max-h-screen py-4 justify-between">
+        <DrawerContent className="max-h-[80vh] md:max-h-[70vh] py-2 justify-between">
           <Container>
             <div className="flex flex-col md:flex md:flex-row mx-4 gap-2">
               <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2">
                 <Image
-                  src={validUrls[0]}
-                  className="h-60 md:h-60 lg:h-60 object-cover object-center rounded-lg"
+                  src={validUrls[0] ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"}
+                  className="h-40 md:h-60 lg:h-60 object-cover object-center rounded-lg"
                   height="400"
                   width="400"
                   alt="thumbnail"
@@ -185,7 +197,7 @@ const RentListing = ({
                     <div key={index} onClick={() => handleImageClick(imageSrc)}>
                       <Image
                         src={imageSrc}
-                        className={`w-28 h-28 object-cover object-center rounded-lg ${
+                        className={`w-24 h-20 md:w-28 md:h-28 object-cover object-center rounded-lg ${
                           activeImage === imageSrc
                             ? "border-2 border-indigo-500"
                             : ""
@@ -218,17 +230,35 @@ const RentListing = ({
                   </div>
                 </div>
                 {/* <DrawerTitle className="mb-1">{rentproduct?.name}</DrawerTitle> */}
-                <DrawerDescription className="mb-1">
-                  {isDescriptionExpanded
-                    ? rentproduct.description
-                    : `${rentproduct.description?.substring(0, 100)}...`}
-                  <span
-                    className="text-indigo-500 cursor-pointer"
-                    onClick={toggleDescription}
-                  >
-                    {isDescriptionExpanded ? " Show less" : " Show more"}
-                  </span>
-                </DrawerDescription>
+                <DrawerDescription className="mb-1 max-h-20 md:max-h-48 overflow-y-auto">
+                    <ReactMarkdown
+                      components={{
+                        a: ({ href, children }) => (
+                          <a
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-500 hover:underline"
+                          >
+                            {children}
+                          </a>
+                        ),
+                      }}
+                      remarkPlugins={[remarkGfm]}
+                      rehypePlugins={[rehypeRaw]}
+                    >
+                      {isDescriptionExpanded
+                        ? rentproduct.description
+                        : `${rentproduct.description?.substring(0, 100)}...`}
+                    </ReactMarkdown>
+                    <span
+                      className="text-indigo-500 cursor-pointer"
+                      onClick={toggleDescription}
+                    >
+                      {isDescriptionExpanded ? " Show less" : " Show more"}
+                    </span>
+                  </DrawerDescription>
+
                 <Link href={`/users/${rentproduct?.creator?.id}`}>
                   <p className="my-2">@{rentproduct?.creator?.user_name}</p>
                 </Link>

@@ -22,13 +22,56 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/community",
   },
+  keywords: [
+    "AI Community Collaboration",
+    "Join AI Builder Community",
+    "Gen AI Community Network",
+    "AI Collaboration Projects",
+    "Connect with AI Engineers",
+    "AI Developer Networking",
+    "Expert Gen AI Engineers",
+    "AI Builder Profiles",
+    "AI Expert Profiles",
+    "Top AI Engineers",
+    "Prompt Engineers",
+    "Prompt Engineering",
+    "Learn Prompt Engineering",
+    "AI Professionals Network",
+    "AI Learning Platform",
+    "AI Skill Development",
+    "AI Academy for Engineers",
+    "Learn Generative AI",
+    "AI Online Courses",
+    "AI Workshops and Training",
+    "AI Community Events",
+    "AI Discussion Forums",
+    "AI Conferences and Events",
+    "Showcase AI Skills",
+    "AI Hackathons",
+    "AI Competitions",
+    "AI Bounty Programs",
+    "Solve Bounties and earn Rewards",
+    "Freelancing in AI",
+    "AI Jobs",
+    "Hire AI Engineers",
+    "Hire Prompt Engineer",
+    "Bounties for AI Projects",
+    "Rewarding AI Challenges",
+    "Earn with AI Skills",
+    "Generative AI Solutions",
+    "AI Development Community",
+    "Advanced AI Techniques",
+    "Industrial AI Applications",
+    "Business AI Solutions",
+    "AI Innovation Hub"
+  ],
   description:
-    "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+    "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewared on solving AI bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
   openGraph: {
     title:
-      "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
+      "Join the RentPrompts Community - Top Gen AI Engineers Profiles, Bounties, Blog, Academy, Events, and Discussions",
     description:
-      "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+      "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewared on solving AI bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
       url: "/community",
       images: [
       {
@@ -39,9 +82,9 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title:
-      "Join the RentPrompts Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
+      "Join the RentPrompts Community - Gen AI Engineers Profiles, Bounties, Blog, Academy, Events, and Discussions",
     description:
-      "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
+      "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewared on solving AI bounties, read our blog, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
     images: [
       {
         url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
@@ -51,6 +94,7 @@ export const metadata: Metadata = {
   verification: {
     google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
   },
+  
 };
 
 const page = async () => {

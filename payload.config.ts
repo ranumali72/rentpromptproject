@@ -30,6 +30,7 @@ import ForceThemeProvider from "./payload/ForceThemeProvider"
 import { RappsPurchase } from "./payload/collections/RappsPurchase";
 import { Wallet } from "./payload/collections/Wallet";
 import { Nav } from "./payload/components/Nav";
+import { Payout } from "./payload/collections/Payout";
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
@@ -53,6 +54,7 @@ export default buildConfig({
     ContactInfo,
     Courses,
     Wallet,
+    Payout
   ],
   routes: {
     admin: "/sell",
@@ -191,6 +193,7 @@ export default buildConfig({
     "https://api.phonepe.com/apis/hermes/pg/v1/pay",
     "https://api.phonepe.com/apis/hermes",
     "https://checkout.razorpay.com",
+    "https://www.rentprompts.com/*",
     process.env.PAYLOAD_PUBLIC_SERVER_URL || "http://localhost:3000/*",
   ].filter(Boolean),
   csrf: [
@@ -201,6 +204,7 @@ export default buildConfig({
     "https://api.phonepe.com/apis/hermes/pg/v1/pay",
     "https://api.phonepe.com/apis/hermes",
     "https://checkout.razorpay.com/v1/checkout.js",
+    "https://www.rentprompts.com/*",
     process.env.PAYLOAD_PUBLIC_SERVER_URL || "http://localhost:3000/*",
   ].filter(Boolean),
   plugins: [

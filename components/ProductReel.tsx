@@ -21,7 +21,7 @@ interface ProductReelProps {
 const FALLBACK_LIMIT = 4;
 
 const ProductReel = (props: ProductReelProps) => {
-  const { title, subtitle, href, query , user} = props;
+  const { title, subtitle, href, query, filters, user } = props;
   // const [user, setUser] = useState();
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
@@ -32,10 +32,10 @@ const ProductReel = (props: ProductReelProps) => {
   
     const fetchProducts = async () => {
       try {
-        const result = await axios.post(
-          `/api2/products`,
-          { query, limit: query.limit }
-        );
+        const result = await axios.post(`/api2/products`, {
+          query: { ...query, filters }, 
+          limit: query.limit ?? FALLBACK_LIMIT,
+        });
         setData(result.data);
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -43,10 +43,9 @@ const ProductReel = (props: ProductReelProps) => {
         setIsLoading(false);
       }
     };
-  
+
     fetchProducts();
-  }, []); // Ensure to add `query` as a dependency if it's used inside useEffect
-  
+  }, [query, filters]);
 
   const products = data ? data?.items : [];
 
@@ -100,4 +99,3 @@ const ProductReel = (props: ProductReelProps) => {
 };
 
 export default ProductReel;
-

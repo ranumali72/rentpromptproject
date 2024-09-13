@@ -10,6 +10,8 @@ import Loader from "@/components/Loader";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
 
 const Page = async (args) => {
   const {
@@ -90,7 +92,10 @@ const Page = async (args) => {
           </span>
           <span className="space-x-2">
             {bounty.tags.map((item, index) => (
-              <span key={item} className="px-3 py-1 rounded-lg text-indigo-700 bg-white space-x-2">
+              <span
+                key={item}
+                className="px-3 py-1 rounded-lg text-indigo-700 bg-white space-x-2"
+              >
                 {item}
                 {index < bounty.tags.length - 1}
               </span>
@@ -106,19 +111,27 @@ const Page = async (args) => {
                 className="w-8 h-8 md:w-10 md:h-10 rounded-full"
               />
             ) : (
-      <img
-                src={"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png"}
+              <img
+                src={
+                  "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png"
+                }
                 alt={`${userName}'s Profile`}
                 className="w-8 h-8 md:w-10 md:h-10 rounded-full"
               />
-             
             )}
 
             <Link href={`/users/${bounty?.user?.id}`}>
-              <p className="text-lg md:text-lg text-gray-300 font-bold">
-                {" "}
-                {userName}
-              </p>
+              {bounty?.user?.user_name ? (
+                <p className="text-lg md:text-lg text-gray-300 font-bold">
+                  {" "}
+                  {bounty?.user?.user_name}
+                </p>
+              ) : (
+                <p className="text-lg md:text-lg text-gray-300 font-bold">
+                  {" "}
+                  {userName}
+                </p>
+              )}
             </Link>
           </div>
           <ul>
@@ -209,9 +222,20 @@ const Page = async (args) => {
             <h1 className="text-xl font-bold ">BOUNTY DESCRIPTION</h1>
             <h3 className=" font-bold">Requirements:</h3>
             <div className="text-indigo-200 md:-mt-2">
-              <ReactMarkdown>{bounty.content as string}</ReactMarkdown>
+              <ReactMarkdown
+                components={{
+                  a: ({ href, children }) => (
+                    <a href={href} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
+                      {children}
+                    </a>
+                  ),
+                }}
+                remarkPlugins={[remarkGfm]}
+                rehypePlugins={[rehypeRaw]}
+              >
+                {bounty.content}
+              </ReactMarkdown>
             </div>
-            {/* <h3 className=" font-bold">Type: {bounty.bountyType as string} </h3> */}
           </div>
         </div>
       </div>

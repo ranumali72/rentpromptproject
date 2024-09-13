@@ -6,7 +6,7 @@ import { TracingBeam } from "@/components/ui/tracing-beam";
 import Loader from "@/components/Loader";
 import { Metadata, ResolvingMetadata } from "next";
 import Image from "next/image";
-import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+//import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import { User } from "@/server/payload-types";
 
 interface PageProps {
@@ -86,8 +86,8 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
          <div className="flex md:justify-end mt-4 md:mt-0 items-center">
             <div className="rounded-full w-10 h-10 overflow-hidden">
               <Image
-                className="h-auto w-10 rounded-full"
-                src={userImage ?? userIcon}
+                className="h-full w-full rounded-full object-cover"
+                src={userImage ?? "/mailly.png"}
                 alt=""
                 width={40}
                 height={40}

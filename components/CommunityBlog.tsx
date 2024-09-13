@@ -5,6 +5,7 @@ import { Blog, Media } from "@/server/payload-types";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
 import { Badge } from "@/components/ui/badge";
 import axios from "axios";
+import { Sparkles, Star } from "lucide-react";
 
 const bgColors = [
   "bg-custom-bg4",
@@ -23,7 +24,8 @@ const CommunityBlog = () => {
     const fetchBlogs = async () => {
       try {
         const response = await axios.get(`/api/blogs`);
-        setBlogs(response.data.docs);
+        const filteredBlogs = response.data.docs.filter(blog => blog.isFeatured === true);
+        setBlogs(filteredBlogs);
         setLoading(false);
       } catch (err) {
         // setError(err.message);
@@ -32,6 +34,7 @@ const CommunityBlog = () => {
     };
     fetchBlogs();
   }, []);
+  
 
   if (loading) {
     return <div className="text-center">Loading...</div>;
@@ -52,7 +55,7 @@ const CommunityBlog = () => {
       <div className="w-11/12 mx-auto pb-24">
         <div className="flex items-center justify-between mb-10">
           <div className="text-white text-3xl md:text-4xl font-medium">
-            Blogs
+            Featured Blogs
           </div>
           <Link href={"/blog"}>
             <button className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-2 px-4 rounded-full">
@@ -83,6 +86,14 @@ const CommunityBlog = () => {
                       <Badge className="bg-indigo-300 rounded-lg">
                         {blog.tags}{" "}
                       </Badge>
+                      {blog.isFeatured==true
+                            ? 
+                            <div className="absolute top-1 right-1 text-yellow-500 rounded text-xs z-10">
+                            {/* <Sparkles className="w-6 h-6 text-yellow-500 fill-current" /> */}
+                            <Star className="w-6 h-6 text-yellow-500 fill-current" />
+                          </div>
+                            : ``
+                      }
                     </div>
                   </CardItem>
                   <CardItem>

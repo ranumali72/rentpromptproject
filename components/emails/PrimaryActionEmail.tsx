@@ -35,14 +35,14 @@ import {
           <Container style={container}>
             <Img
               src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png"
-              width='auto'
+              width='100%'
               height='150'
               alt='RentPrompts'
               style={logo}
             />
-            <Text style={paragraph}>Hi there,</Text>
+            <Text style={paragraph}>Hi There,</Text>
             <Text style={paragraph}>
-              Welcome to RentPrompts, the One Stop Marketplace for Generative AI Services. Use the button below
+              Welcome to RentPrompts, the One Stop Marketplace for Generative AI powered by Community. Use the button below
               to {actionLabel}.
             </Text>
             <Section style={btnContainer}>
@@ -51,7 +51,7 @@ import {
               </Button>
             </Section>
             <Text style={paragraph}>
-              Best,
+              Best regards,
               <br />
               The RentPrompts team
             </Text>

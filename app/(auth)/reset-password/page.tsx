@@ -1,109 +1,108 @@
+
+
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { toast } from "sonner";
 import axios from "axios";
-import { useSearchParams, useRouter } from "next/navigation"
-import { cn } from "@/lib/utils";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { AuthCredentialsValidator, TAuthCredentialsValidator } from "@/lib/validators/account-credentials-validator.ts";
+import { Eye, EyeOff } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 const ResetPasswordPage = () => {
-    const searchParams = useSearchParams(); // Use useSearchParams hook
-    const router = useRouter(); // Use useRouter hook
+    const searchParams = useSearchParams();
+    const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
-    const token = searchParams.get("token"); // Access the token query parameter
-    
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<TAuthCredentialsValidator>({
-    resolver: zodResolver(AuthCredentialsValidator),
-  });
+    const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
+    const [error, setError] = useState("");
+    const token = searchParams.get("token");
 
-  const onSubmit = async ({ password }: TAuthCredentialsValidator) => {
-    if (!token) {
-        toast.error("Token is missing. Please try again.");
-        return;
-      }
-  
-      setIsLoading(true);
-      try {
-        const { data } = await axios.post("/api2/user/reset-password", {
-          token,
-          password,
-        });
-        setIsLoading(false);
-        if (data?.success) {
-          toast.success("Password reset successfully. Please sign in.");
-          router.push("/sign-in");
-        } else {
-          toast.error("Failed to reset password. Please try again.");
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+
+        if (!token) {
+            setError("Token is missing. Please try again.");
+            return;
         }
-      } catch (e) {
-        setIsLoading(false);
-        toast.error("Something went wrong. Please try again.");
-      }
+
+        console.log("token:", token)
+        console.log("password:", password)
+
+        setIsLoading(true);
+        try {
+            const response = await axios.post("/api2/user/reset-password", {
+                token,
+                password,
+            });
+
+            if (response.data?.success) {
+              toast.success("Password reset successfully. Please sign in");
+                router.push("/sign-in");
+            } else {
+              toast.error("Failed to reset password. Please try again");
+            }
+        } catch (error) {
+            toast.error("Something went wrong. Please try again.");
+        } finally {
+            setIsLoading(false);
+        }
     };
 
-    // if (!token) {
-    // return <div>Loading...</div>;
-    // }
+    return (
+        <div className="container flex pt-20 md:mt-5 flex-col items-center justify-center lg:px-0">
+            <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
+                <div className="flex flex-col items-center space-y-2 text-center">
+                    <h1 className="text-2xl font-semibold tracking-tight">Reset Password</h1>
+                    <p className="text-sm text-muted-foreground">Enter your new password to reset your account password.</p>
+                </div>
 
-  return (
-    <div className="container relative flex pt-20 md:mt-5 flex-col items-center justify-center lg:px-0">
-    <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
-      <div className="flex flex-col items-center space-y-2 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Reset Password
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Enter your new password to reset your account password.
-        </p>
-      </div>
+                <form onSubmit={handleSubmit} className="grid gap-6">
+                    <div className="grid gap-2">
+                        <div className="grid gap-1 py-2">
+                            <label htmlFor="password" className="block text-sm font-medium text-white">New Password</label>
+                            <div className="relative">
+                                <input
+                                    type={showPassword ? "text" : "password"}
+                                    id="password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    placeholder="New Password"
+                                    className="border border-gray-300 rounded-md p-2 w-full text-black"
+                                />
+                                <button
+                                    type="button"
+                                    className="absolute inset-y-0 top-1 right-0 pr-3 flex items-center text-sm leading-5"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                >
+                                    {showPassword ? (
+                                        <EyeOff className="h-5 w-5 text-indigo-400" />
+                                    ) : (
+                                        <Eye className="h-5 w-5 text-indigo-400" />
+                                    )}
+                                </button>
+                            </div>
+                            {error && (
+                                <p className="text-sm text-red-500">{error}</p>
+                            )}
+                        </div>
 
-      <div className="grid gap-6">
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="grid gap-2">
-            <div className="grid gap-1 py-2">
-              <Label htmlFor="password">New Password</Label>
-              <Input
-                {...register("password")}
-                type="password"
-                className={cn({
-                  "focus-visible:ring-red-500": errors.password,
-                })}
-                placeholder="New Password"
-              />
-              {errors?.password && (
-                <p className="text-sm text-red-500">
-                  {errors.password.message}
-                </p>
-              )}
+                        <Button
+                          className="flex bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium"
+                          disabled={isLoading}
+                        >
+                          {isLoading ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          ) : (
+                            "Reset Password"
+                          )}
+                        </Button>
+                    </div>
+                </form>
             </div>
-
-            <Button
-              className="flex bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium"
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                "Reset Password"
-              )}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-  );
+        </div>
+    );
 };
 
 export default ResetPasswordPage;

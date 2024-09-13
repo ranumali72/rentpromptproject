@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "-": "^0.0.1",
-    "@aws-sdk/client-s3": "^3.614.0",
+    "@aws-sdk/client-s3": "^3.645.0",
     "@aws-sdk/lib-storage": "^3.614.0",
     "@emoji-mart/data": "^1.2.1",
     "@emoji-mart/react": "^1.1.1",
@@ -99,6 +99,7 @@
     "react-resizable-panels": "^2.0.3",
     "react-spinners": "^0.14.1",
     "react-textarea-autosize": "^8.5.3",
+    "rehype-raw": "^7.0.0",
     "rehype-sanitize": "^6.0.0",
     "remark-gfm": "^4.0.0",
     "replicate": "^0.29.4",

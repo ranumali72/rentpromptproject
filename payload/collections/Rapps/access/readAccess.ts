@@ -1,26 +1,47 @@
 import { Access, PayloadRequest } from "payload/types";
 import { User } from "../../../../server/payload-types";
 import payload from "payload";
+import { equal } from "assert";
 
-const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
+const readAccess: Access = async ({ req }: { req: PayloadRequest }) => {
   const user = req.user as User | undefined;
-  if (!user) {
-    // If user is not logged in, only show approved bounties
-    return {
-      status: {
-        equals: 'approved',
-      },
-    };
-  }
-
   const url = req.headers.referer || "";
   const isAdmin = user?.role?.includes("admin");
   const isDashboard = url.includes("/sell/collections/rapps");
 
-  // Means user is in dashboard
+  
+  if (!user) {
+    if (isDashboard) {
+      return false;
+    }
+    return {
+      status: {
+        equals: "approved",
+      },
+    };
+  }
+
   if (isDashboard) {
     if (isAdmin) {
-      return true;
+      // Admins should see:
+      // 1. Items that require approval
+      // 2. Their own items that are pending or approved
+      return {
+        or: [
+          { needsApproval: { equals: true } }, // Items needing approval
+          { 
+            and: [
+              { creator: { equals: user.id } }, // Admin's own items
+              { 
+                or: [
+                  { status: { equals: "pending" } }, // Admin's pending items
+                  { status: { equals: "approved" } }, // Admin's approved items
+                ]
+              }
+            ]
+          }
+        ],
+      };
     } else {
       const userRapps = await payload.find({
         collection: "rapps",
@@ -29,7 +50,7 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
             equals: user.id,
           },
         },
-        limit: 0, // Setting limit to 0 will fetch all documents
+        limit: 0, // Fetch all documents
       });
 
       return {
@@ -38,11 +59,11 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
         },
       };
     }
-  }
-  else {
+  } else {
+    // Non-dashboard views
     return {
       status: {
-        equals: 'approved',
+        equals: "approved",
       },
     };
   }

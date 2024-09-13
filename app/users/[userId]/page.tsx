@@ -9,6 +9,16 @@ import Loader from "@/components/Loader";
 import RentListing from "@/components/ui/rentListing";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
+import ProductListing from "@/components/ProductListing";
+
+
+import coinImg from "../../../public/img/coin-png.png";
+import Link from "next/link";
+import React from "react";
+
+import Blog from "./Blog";
+import Course from "./Course";
+import Bounty from "./Bounty";
 
 interface PageProps {
   params: {
@@ -50,7 +60,64 @@ const page = async ({ params }: PageProps) => {
         equals: false,
       },
     },
+    limit:4
   });
+  
+
+  //fetching products
+  const { docs: products }: any = await payload.find({
+    collection: "products",
+    where: {
+      user: {
+        equals: userId,
+      },
+      approvedForSale: {
+        equals: "approved",
+      },
+    },
+    limit:4
+  });
+
+  const { docs: blogs }: any = await payload.find({
+    collection: "blogs",
+    where: {
+      user: {
+        equals: userId,
+      },
+      status: {
+        equals: "approved",
+      },
+    },
+    limit:4
+  });
+
+  const { docs: courses }: any = await payload.find({
+    collection: "courses",
+    where: {
+      user: {
+        equals: userId,
+      },
+      status: {
+        equals: "approved",
+      },
+    },
+    limit:4
+  });
+  const { docs: bounties }: any = await payload.find({
+    collection: "bounties",
+    where: {
+      user: {
+        equals: userId,
+      },
+      status: {
+        equals: "approved",
+      },
+    },
+    limit:4
+  });
+
+ 
+
   const userImage = portfolioUser?.profileImage?.url;
   const followers = (portfolioUser?.followers as string[])?.length ?? 0;
   const following = (portfolioUser?.following as string[])?.length ?? 0;
@@ -58,7 +125,9 @@ const page = async ({ params }: PageProps) => {
   const interests = portfolioUser?.genInfo?.interests
     ? portfolioUser.genInfo.interests.split(",")
     : [];
-  const skills = portfolioUser?.genInfo?.skills ? portfolioUser?.genInfo.skills.split(",") : [];
+  const skills = portfolioUser?.genInfo?.skills
+    ? portfolioUser?.genInfo.skills.split(",")
+    : [];
   const profession = portfolioUser?.genInfo?.profession ?? "";
   const experience = portfolioUser?.genInfo?.workExperience ?? "";
 
@@ -74,9 +143,18 @@ const page = async ({ params }: PageProps) => {
             width={100}
             height={100}
           />
-          <LikeAndThumbButton userPortfolio={portfolioUser} loginUser={user} likes={likes} />
+          <LikeAndThumbButton
+            userPortfolio={portfolioUser}
+            loginUser={user}
+            likes={likes}
+          />
         </div>
-        <FollowButton userPortfolio={portfolioUser} loginUser={user} followers={followers} following={following} />
+        <FollowButton
+          userPortfolio={portfolioUser}
+          loginUser={user}
+          followers={followers}
+          following={following}
+        />
       </div>
 
       <div className="sm:flex sm:gap-5 mt-12 md:mt-16 px-4 sm:px-6 lg:px-12 mb-96">
@@ -116,13 +194,13 @@ const page = async ({ params }: PageProps) => {
               ) : (
                 <div>
                   {skills.map((skill, i) => (
-                      <div
-                        key={i}
-                        className="bg-muted-foreground text-center px-1 rounded text-muted mb-2"
-                      >
-                        {skill}
-                      </div>
-                    ))}
+                    <div
+                      key={i}
+                      className="bg-muted-foreground text-center px-1 rounded text-muted mb-2"
+                    >
+                      {skill}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -154,7 +232,7 @@ const page = async ({ params }: PageProps) => {
         <div className="flex flex-col gap-6 mt-10 sm:mt-0">
           <div className="flex gap-2 items-center">
             <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
-            <div className="sm:text-3xl text-2xl font-medium">Spaces</div>
+            <div className="sm:text-3xl text-2xl font-medium">Rapps</div>
           </div>
           {rapps.length !== 0 ? (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -163,14 +241,54 @@ const page = async ({ params }: PageProps) => {
                   key={`product-${i}`}
                   rentproduct={rentproduct}
                   index={i}
+                  user={user}
                   className={"m-2 h-64 sm:h-60 md:h-72 lg:h-56"}
                   component="userPortfolio"
                 />
               ))}
             </div>
           ) : (
-            "No spaces yet."
+            <p className="text-gray-200">No Spaces yet.</p>
           )}
+          
+          {/* displaying products*/}
+          <div className="flex gap-2 items-center mt-5">
+            <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
+            <div className="sm:text-3xl text-2xl font-medium">Products</div>
+          </div>
+          {products.length !== 0 ? (
+            // <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-60 md:h-52 lg:h-56 max-w-full">
+            // {products.map((product, i) => (
+            //   <ProductListing
+            //     key={`product-${i}`}
+            //     product={product}
+            //     index={i}
+            //     user={user}
+            //   />
+            // ))}
+            // </div>
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
+              {products.map((product, i) => (
+                <ProductListing
+                  key={`product-${i}`}
+                  product={product}
+                  index={i}
+                  user={user}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="text-gray-200">No Products yet.</p>
+          )}
+          {/* displaying Bounties*/}
+          <Bounty bounties={bounties} user={user}/>
+          
+
+          {/* displaying Blog*/}
+         <Blog blogs={blogs} user={user}/>
+
+          {/* displaying Courses*/}
+          <Course courses={courses} user={user}/>
         </div>
       </div>
     </>

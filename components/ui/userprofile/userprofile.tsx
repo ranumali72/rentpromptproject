@@ -67,6 +67,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
   // Fetch the rapps where creatorId matches the userId
   const [rappCount, setRappCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [productCount, setProductCount] = useState(0);
 
   useEffect(() => {
     const fetchRappCount = async () => {
@@ -82,6 +83,22 @@ const UserProfile = ({ user }: UserProfileProps) => {
       }
     };
     fetchRappCount();
+  }, [userId]);
+
+  useEffect(() => {
+    const fetchProductCount = async () => {
+      try {
+        const { data } = await axios.get(`/api/users/getProductCount/${userId}`);
+        const count = data.count.totalDocs;
+        setProductCount(count);
+      } catch (err) {
+        console.error("Error fetching rapps:", err);
+        setLoading(false);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProductCount();
   }, [userId]);
 
   const follower = user?.followers ? user.followers.length : 0;
@@ -301,7 +318,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
       ),
     },
     {
-      value: products,
+      value: productCount,
       label: "Assests",
     },
     {

@@ -14,6 +14,7 @@ import SearchBar from "@/components/ui/searchbar";
 import {Icons} from "@/components/Icons"
 import Container from "@/components/ui/container";
 import ReactMarkdown from 'react-markdown';
+import { Sparkles, Star } from "lucide-react";
 
 const bgColors = [
   "bg-custom-bg4",
@@ -164,7 +165,6 @@ const App = () => {
             {filteredBlogs.map((blog, index) => (
               <CardContainer key={blog.id} className="inter-var">
                       <Link href={`/blog/slug?id=${blog.id}`}>
-
                 <CardBody>
                     <article
                       className={`flex flex-col justify-between border border-white hover:border-violet-500 rounded-2xl md:max-w-xl sm:w-sm ${
@@ -183,6 +183,15 @@ const App = () => {
                           <Badge className=" bg-indigo-300 rounded-lg">
                             {blog.tags}{" "}
                           </Badge>
+                          {blog.isFeatured==true
+                            ? 
+                            <div className="absolute top-1 right-1 text-yellow-500 rounded text-xs z-10">
+                            {/* <Sparkles className="w-6 h-6 text-yellow-500 fill-current" /> */}
+                            <Star className="w-6 h-6 text-yellow-500 fill-current" />
+                          </div>
+                            : ``
+                          }
+                           
                         </div>
                       </CardItem>
                       <CardItem>

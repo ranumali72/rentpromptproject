@@ -22,7 +22,7 @@ export const listing: Field[] = [
     label: "Rapp Description",
     admin: {
       description: `Describe what your application does to a potential buyer.
-      A more detailed description will increase your sales.`,
+      A more detailed description will increase your sales, also can use markup for increase readability.`,
       placeholder: "Generates amazing high quality stickers",
       position: "sidebar",
     },

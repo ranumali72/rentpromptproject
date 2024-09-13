@@ -15,6 +15,9 @@ import { Button } from "@/components/ui/button";
 import { SpaceModal } from "@/components/SpaceModal";
 import Loader from "@/components/Loader";
 import { SignalMedium } from 'lucide-react';
+import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
+import ReactMarkdown from "react-markdown";
 
 const words = ["Better", "Strong", "Advance", "Modern"];
 
@@ -241,6 +244,7 @@ const AcademyPage = () => {
                           src={coinImage.src}
                           alt="Coin"
                           style={{ width: '46px', height: '52px' }}
+                          className="mt-2"
                         />
                       </div>
                       <div className="flex justify-end gap-5 items-center">
@@ -354,7 +358,26 @@ const AcademyPage = () => {
         >
           <div className="space-y-3 py-2 pb-2">
             <p className="text-2xl font-bold">{showAlldescription?.title}</p>
-            <p className="text-lg">{showAlldescription?.description}</p>
+            <div className="text-lg max-h-72 overflow-y-auto">
+              <ReactMarkdown
+                components={{
+                  a: ({ href, children }) => (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-500 hover:underline"
+                    >
+                      {children}
+                    </a>
+                  ),
+                }}
+                remarkPlugins={[remarkGfm]}
+                rehypePlugins={[rehypeRaw]}
+              >
+                {showAlldescription?.description}
+              </ReactMarkdown>
+            </div>
             <div className="pt-6 space-x-2 flex items-center justify-end">
               <Button
                 variant="outline"

@@ -11,6 +11,7 @@ import Link from "next/link";
 import LikeButton from "@/components/RappLikeButton";
 import axios from "axios";
 import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+import DescriptionToggle from "@/components/DescriptionToggle";
 
 interface PageProps {
   params: {
@@ -89,7 +90,7 @@ const Page = async ({ params }: PageProps) => {
             <Image
               width="500"
               height="500"
-              src={validUrls[0]}
+              src={validUrls[0] ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"}
               alt="App Icon"
               className="h-60 lg:h-96 object-cover rounded mr-3 mb-3 w-full"
             />
@@ -103,7 +104,11 @@ const Page = async ({ params }: PageProps) => {
                   isInitiallyLiked={isInitiallyLiked}
                 />
               </div>
-              <p className="text-zinc-400 mb-4">{rapp.description}</p>
+
+              <div className="text-zinc-400 mb-4">
+                  <DescriptionToggle description={rapp.description} />
+                </div>
+
             </div>
           </div>
           <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded px-1 text-lg font-bold">
@@ -125,7 +130,7 @@ const Page = async ({ params }: PageProps) => {
               // src={rapp?.creator?.profileImage?.url}
               src={Profile ?? userIcon}
               alt="User Avatar"
-              className="w-10 h-10 rounded-full mr-2"
+              className="w-10 h-10 rounded-full mr-2 object-cover"
             />
             <Link
               href={`/users/${rapp.creatorId}`}
