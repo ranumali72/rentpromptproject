@@ -2,6 +2,7 @@ import { CollectionConfig } from "payload/types";
 import { admins } from "../../access/admins";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import readAccess from "./access/readAccess";
+import beforeChange from "./access/beforeChange";
 
 
 export const Payout: CollectionConfig = {
@@ -13,9 +14,12 @@ export const Payout: CollectionConfig = {
 
   access: {
     read: readAccess,
-    create: admins,
+    create: adminsOrLoggedIn,
     update: adminsOrLoggedIn, 
     delete: adminsOrLoggedIn, 
+  },
+  hooks: {
+    beforeChange: [beforeChange]
   },
 
   fields: [
@@ -69,11 +73,6 @@ export const Payout: CollectionConfig = {
       label: "International Deatils",
       type: "group",
       fields: [
-        {
-          name : "country",
-          type: "text",
-          label: "Country Name",
-        },
         {
           name : "internationalDetails",
           type: "text",
