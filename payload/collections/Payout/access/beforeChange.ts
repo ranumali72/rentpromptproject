@@ -13,7 +13,7 @@ const beforeChange = async ({ data, req }: { data: any; req: PayloadRequest }) =
     throw new CustomError("You must be logged in to create or update a payout request.", 403);
   }
   
-  console.log("data:", data)
+  // console.log("data:", data)
 
    // Check if this is a create operation
    if (req.method == 'POST' || req.method === 'PATCH') {
