@@ -102,8 +102,12 @@ export const Bounties: CollectionConfig = {
       label: "Is Featured",
       defaultValue: false,
       //required: true,
+      access: {
+        create:admins,
+        update: admins,
+      },
       admin:{
-        description:"Highlight the bounties in the list by marking it as featured."
+        description:"Highlight the bounty in the list by marking it as featured. (Allowed to admin only)"
       },
     },
 
