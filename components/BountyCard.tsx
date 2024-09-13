@@ -161,19 +161,23 @@ const BountyCard: React.FC<BountyCardProps> = ({
         </div>
       ) : (
         <div
-          className=" rounded-xl group hover:shadow-xl transition duration-200 shadow-input bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent hover:scale-[1.05] group p-4 md:px-6 gap-4 md:gap-6"
+          className=" rounded-xl group hover:shadow-xl transition duration-200 shadow-input 
+          bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent hover:scale-[1.05] group 
+           gap-4 md:gap-6"
           key={index}
         >
           <div className="flex flex-col gap-3">
             <Link href={`/bounties/slug?id=${bounty.id}`}>
               <div className="flex justify-end">
-                {bounty.isFeatured === true && (
-                  <div className=" text-yellow-500 rounded text-xs z-10 ">
-                    <Star className="w-6 h-6 text-yellow-500 fill-current" />
+                  <div className="relative">
+                    {bounty.isFeatured === true && (
+                      <div className="absolute top-2 right-2 text-yellow-500 rounded text-xs">
+                        <Star className="w-6 h-6 text-yellow-500 fill-current" />
+                      </div>
+                    )}
                   </div>
-                )}
               </div>
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center pt-4 md:px-6">
                 <div className="flex gap-2 items-baseline">
                   <span className="text-5xl font-extrabold flex items-center gap-[2px]">
                     <img
@@ -222,7 +226,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
               </div>
 
               <div>
-                <h3 className="text-2xl md:text-3xl font-medium line-clamp-2 leading-7 mt-1 md:-0">
+                <h3 className="text-2xl md:text-3xl font-medium line-clamp-2 leading-7 mt-1 md:-0 md:px-6">
                   {`${
                     bounty.title.length > 50
                       ? bounty.title.substring(0, 50) + "..."
@@ -231,7 +235,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
                 </h3>
               </div>
 
-              <div className="flex justify-between sm:items-center flex-col sm:flex-row gap-3 mt-1 md:mt-2">
+              <div className="flex justify-between sm:items-center flex-col sm:flex-row gap-3 mt-1 md:mt-2 pb-4 md:px-6">
                 <p className="text-sm text-gray-300">
                   {`${
                     bounty.content.length > 100

@@ -139,7 +139,11 @@ const Courses: CollectionConfig = {
       defaultValue: false,
       //required: true,
       admin:{
-        description:"Highlight the course in the list by marking it as featured."
+        description:"Highlight the course in the list by marking it as featured. (Allowed to admin only)"
+      },
+      access: {
+        create:admins,
+        update: admins,
       },
     },
     {

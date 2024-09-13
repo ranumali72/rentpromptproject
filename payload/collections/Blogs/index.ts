@@ -48,6 +48,7 @@ export const Blogs: CollectionConfig = {
       label: "Write your blog",
       type: "richText",
       editor: slateEditor({}),
+      required:true,
     },
     {
       name: "status",

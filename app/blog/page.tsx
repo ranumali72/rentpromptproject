@@ -183,6 +183,7 @@ const App = () => {
                           <Badge className=" bg-indigo-300 rounded-lg">
                             {blog.tags}{" "}
                           </Badge>
+                          
                           {blog.isFeatured==true
                             ? 
                             <div className="absolute top-1 right-1 text-yellow-500 rounded text-xs z-10">
