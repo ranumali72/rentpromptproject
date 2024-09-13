@@ -36,6 +36,10 @@ const ApplyBounty: React.FC<PageProps> = ({ index, bountyStatus,  bounty, user }
 
   //--------------------------------------------------deleting bounty--------------------------------------------------------- 
   const deleteBounty = async (bounty:Bounty) => {
+    if(bounty.status === 'approved'){
+      toast.error("Cannot delete an approved bounty");
+      return;
+    }
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`, {
         method: "DELETE",
