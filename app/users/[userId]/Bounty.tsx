@@ -3,7 +3,7 @@
 import coinImg from "../../../public/img/coin-png.png";
 import Link from "next/link";
 import React from "react";
-import { Rocket } from "lucide-react";
+import { Rocket, Star } from "lucide-react";
 
 const Bounty = ({ bounties, user }) => {
   return (
@@ -23,6 +23,12 @@ const Bounty = ({ bounties, user }) => {
                     <div className="bg-indigo-700 w-full p-4 rounded-lg shadow-md border border-slate-300 hover:shadow-lg hover:border-indigo-400 transition-all transform hover:-translate-y-1">
                       <div className="flex justify-between items-center mb-4">
                         {/* Price Section */}
+                        {bounty.isFeatured === true && (
+                      <div className="absolute top-1 right-1 text-yellow-500 rounded text-xs">
+                        <Star className="w-6 h-6 text-yellow-500 fill-current" />
+                      </div>
+                    )}
+                    
                         <div className="text-white text-4xl flex items-center font-bold">
                         {bounty.estimatedPrice}
                           <img
