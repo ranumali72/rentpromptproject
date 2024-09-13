@@ -48,6 +48,12 @@ export const Payout: CollectionConfig = {
             type: "text",
             label: "IFSC Code",
           },
+          {
+            name: "withdrawAmount",
+            label: "Withdraw Amount",
+            type: "number",
+            min: 500,
+        },
         ],
     },
 
@@ -66,29 +72,49 @@ export const Payout: CollectionConfig = {
             type: "text",
             label: "Confirm UPI Address",
           },
+          {
+            name: "withdrawAmount",
+            label: "Withdraw Amount",
+            type: "number",
+            min: 500,
+        },
         ],
     },
     {
-      name: "international",
-      label: "International Deatils",
+      name : "international",
+      label: "International Details",
       type: "group",
-      fields: [
-        {
-          name : "internationalDetails",
-          type: "text",
-          label: "International Payout Details",
+        fields: [
+          // {
+          //   name: "coun",
+          //   type: "text",
+          //   label: "User Name",
+          // },
+          {
+            name: "country",
+            type: "text",
+            label: "Country",
+          },
+          {
+            name: "internationalDetails",
+            type: "text",
+            label: "InternationDetails",
+          },
+          {
+            name: "withdrawAmount",
+            label: "Withdraw Amount",
+            type: "number",
+            min: 1000,
         },
-      
-      ],
-  },
+        ],
 
-    {
-        name: "withdrawAmount",
-        label: "Withdraw Amount",
-        type: "number",
-        required: true,
     },
-
+    // {
+    //     name: "withdrawAmount",
+    //     label: "Withdraw Amount",
+    //     type: "number",
+    //     required: true,
+    // },
     {
         name: "status",
         label: "Payout Status",

@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 import { Input } from "../../components/services/servicesinput";
 import { useState , useEffect } from "react";
 import { toast } from "sonner";
-import Loader from "@/components/Loader";
 
 interface FormData {
   userName?: string;
@@ -67,7 +66,7 @@ export default function UserBankForm() {
     if (!updatedData.userName) newErrors.userName = "Account Holder Name is required";
 
     const coinBalance = user.coinBalance;
-    console.log("balance:", coinBalance)
+    //console.log("balance:", coinBalance)
     if (
       !updatedData.coinsToWithdraw ||
       isNaN(Number(updatedData.coinsToWithdraw))
@@ -98,10 +97,10 @@ export default function UserBankForm() {
             "Entered Bank Account Number does not match";
         }
 
-        // if (Number(updatedData.coinsToWithdraw) < 500) {
-        //   newErrors.coinsToWithdraw =
-        //     "Minimum 500 credits required for UPI withdrawal";
-        // }
+        if (Number(updatedData.coinsToWithdraw) < 500) {
+          newErrors.coinsToWithdraw =
+            "Minimum 500 credits required for UPI withdrawal";
+        }
 
         // IFSC Code validation - must be alphanumeric and uppercase
         if (!updatedData.ifscCode) {
@@ -127,13 +126,23 @@ export default function UserBankForm() {
           newErrors.confirmUpiId = "Entered UPI Address does not match";
         }
 
-        // if (Number(updatedData.coinsToWithdraw) < 500) {
-        //   newErrors.coinsToWithdraw =
-        //     "Minimum 500 credits required for UPI withdrawal";
-        // }
+        if (Number(updatedData.coinsToWithdraw) < 500) {
+          newErrors.coinsToWithdraw =
+            "Minimum 500 credits required for UPI withdrawal";
+        }
         break;
 
       case "international":
+        // Country validation
+        if (!updatedData.country) {
+          newErrors.country = "Country is required";
+        }
+
+        // if (Number(updatedData.coinsToWithdraw) < 1000) {
+        //   newErrors.coinsToWithdraw =
+        //     "Minimum 500 credits required for withdrawal";
+        // }
+
         // International payment details validation
         if (!updatedData.internationalDetails) {
           newErrors.internationalDetails =
@@ -154,22 +163,19 @@ export default function UserBankForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if(!user){
-      toast.error("You must be logged in to submit request");
-      return;
-    }
-
     const filteredData: FormData = { ...formData }; // Create a copy of the formData
 
     // Remove irrelevant fields based on payoutType
     if (formData.payoutType === "bank") {
       delete filteredData.upiId;
       delete filteredData.confirmUpiId;
+      delete filteredData.country;
       delete filteredData.internationalDetails;
     } else if (formData.payoutType === "upi") {
       delete filteredData.bankAccount;
       delete filteredData.confirmBankAccount;
       delete filteredData.ifscCode;
+      delete filteredData.country;
       delete filteredData.internationalDetails;
     } else if (formData.payoutType === "international") {
       delete filteredData.bankAccount;
@@ -194,16 +200,19 @@ export default function UserBankForm() {
                 accountNumber: formData.bankAccount,
                 confirmAccountNumber: formData.confirmBankAccount,
                 ifscCode: formData.ifscCode,
+                withdrawAmount: formData.coinsToWithdraw,
               },
               upiDetails: {
                 upiAddress: formData.upiId,
                 confirmUpiAddress: formData.confirmUpiId,
+                 withdrawAmount: formData.coinsToWithdraw,
               },
-              international: {
-                internationalDetails: formData.internationalDetails,
+              international:{
+                country : formData.country,
+                internationalDetails : formData.internationalDetails,
+                withdrawAmount: formData.coinsToWithdraw,
               },
-              username: formData.userName,
-              withdrawAmount: formData.coinsToWithdraw,
+              // withdrawAmount: formData.coinsToWithdraw,
               payoutType: formData.payoutType,
             }),
           }
@@ -225,6 +234,7 @@ export default function UserBankForm() {
             confirmUpiId: "",
             acceptTerms: false,
             payoutType: "bank",
+            country: "",
             internationalDetails: "",
           });
         }
@@ -275,8 +285,6 @@ export default function UserBankForm() {
   };
 
   return (
-    <>
-    <Loader />
     <div className="p-4 md:p-6 w-11/12 md:w-7/12 mx-auto bg-gradient-to-br from-indigo-600 to-indigo-700 border dark:border-b-white/50 border-b-white/20 sm:border-t-white/20  shadow-slate-500/10 dark:shadow-white/20 rounded-lg border-white/20 border-l-white/20 border-r-white/20 sm:shadow-sm lg:rounded-xl lg:shadow-none shadow-md mt-16 md:mt-28">
       <h1 className="text-3xl font-bold tracking-tight sm:text-3xl text-center">
         Payout Request
@@ -399,6 +407,27 @@ export default function UserBankForm() {
                 <p className="text-yellow-300 text-sm">{errors.ifscCode}</p>
               )}
             </LabelInputContainer>
+
+            <LabelInputContainer className="my-5">
+          <Label htmlFor="coinsToWithdraw">
+            Enter Credits to Withdraw <span className="text-red-500">*</span>
+          </Label>
+          <Input
+            type="number"
+            name="coinsToWithdraw"
+            min={500}
+            placeholder="Enter Credits Here"
+            value={formData.coinsToWithdraw || ""}
+            onChange={handleInputChange}
+            className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
+          />
+          <p className="text-sm animate-pulse text-yellow-200 font-medium">
+                *Minimum 500 Credits balance required for withdraw
+          </p>
+          {errors.coinsToWithdraw && (
+            <p className="text-yellow-300 text-sm">{errors.coinsToWithdraw}</p>
+          )}
+        </LabelInputContainer>
           </>
         )}
 
@@ -437,20 +466,69 @@ export default function UserBankForm() {
                 <p className="text-yellow-300 text-sm">{errors.confirmUpiId}</p>
               )}
             </LabelInputContainer>
+
+            <LabelInputContainer className="my-5">
+          <Label htmlFor="coinsToWithdraw">
+            Enter Credits to Withdraw <span className="text-red-500">*</span>
+          </Label>
+          <Input
+            type="number"
+            name="coinsToWithdraw"
+            min={500}
+            placeholder="Enter Credits Here"
+            value={formData.coinsToWithdraw || ""}
+            onChange={handleInputChange}
+            className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
+          />
+          <p className="text-sm animate-pulse text-yellow-200 font-medium">
+                *Minimum 500 Credits balance required for withdraw
+          </p>
+          {errors.coinsToWithdraw && (
+            <p className="text-yellow-300 text-sm">{errors.coinsToWithdraw}</p>
+          )}
+        </LabelInputContainer>
           </>
         )}
 
         {formData.payoutType === "international" && (
           <>
-            
+            <LabelInputContainer className="my-5">
+              <Label htmlFor="country">
+                Country Name <span className="text-red-500">*</span>
+              </Label>
+              {/* <select
+                name="country"
+                value={formData.country || ""}
+                onChange={handleInputChange}
+                className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0 border border-input py-2 rounded-md"
+              >
+                <option value="" className="bg-indigo-800 text-white">Select Country</option>
+                {supportedCountries.map((country) => (
+                  <option key={country} value={country} className="bg-indigo-800 text-white">
+                    {country}
+                  </option>
+                ))}
+              </select> */}
+              <Input
+            type="text"
+            name="country"
+            placeholder="Enter Country Name"
+            value={formData.country || ""}
+            onChange={handleInputChange}
+            className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
+          />
+              {errors.country && (
+                <p className="text-yellow-300 text-sm">{errors.country}</p>
+              )}
+            </LabelInputContainer>
 
             <LabelInputContainer className="my-5">
               <Label htmlFor="internationalDetails">
-                Payment Details for Payout <span className="text-red-500">*</span>
+                Bank Details for Payout <span className="text-red-500">*</span>
               </Label>
               <textarea
                 name="internationalDetails"
-                placeholder="Please Provide Your Stripe ID or Paypal ID"
+                placeholder="Enter Necessary Information"
                 value={formData.internationalDetails || ""}
                 onChange={handleInputChange}
                 className="mb-2 md:mb-0 flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background text-slate-200 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -466,10 +544,31 @@ export default function UserBankForm() {
                 </p>
               )}
             </LabelInputContainer>
+
+            <LabelInputContainer className="my-5">
+          <Label htmlFor="coinsToWithdraw">
+            Enter Credits to Withdraw <span className="text-red-500">*</span>
+          </Label>
+          <Input
+            type="number"
+            name="coinsToWithdraw"
+            min={1000}
+            placeholder="Enter Credits Here"
+            value={formData.coinsToWithdraw || ""}
+            onChange={handleInputChange}
+            className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
+          />
+          <p className="text-sm animate-pulse text-yellow-200 font-medium">
+                *Minimum 500 Credits balance required for withdraw
+          </p>
+          {errors.coinsToWithdraw && (
+            <p className="text-yellow-300 text-sm">{errors.coinsToWithdraw}</p>
+          )}
+        </LabelInputContainer>
           </>
         )}
 
-        <LabelInputContainer className="my-5">
+        {/* <LabelInputContainer className="my-5">
           <Label htmlFor="coinsToWithdraw">
             Enter Credits to Withdraw <span className="text-red-500">*</span>
           </Label>
@@ -484,11 +583,11 @@ export default function UserBankForm() {
           />
           <p className="text-sm animate-pulse text-yellow-200 font-medium">
                 *Minimum 500 Credits balance required for withdraw
-              </p>
+          </p>
           {errors.coinsToWithdraw && (
             <p className="text-yellow-300 text-sm">{errors.coinsToWithdraw}</p>
           )}
-        </LabelInputContainer>
+        </LabelInputContainer> */}
 
         {/* Terms and Conditions */}
         <div className="mb-4">
@@ -515,7 +614,6 @@ export default function UserBankForm() {
         </button>
       </form>
     </div>
-    </>
   );
 }
 const LabelInputContainer: React.FC<{
