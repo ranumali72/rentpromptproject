@@ -3,6 +3,7 @@ import { admins } from "../../access/admins";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import readAccess from "./access/readAccess";
 import beforeChange from "./access/beforeChange";
+import createAccess from "./access/createAccess";
 
 
 export const Payout: CollectionConfig = {
@@ -14,7 +15,8 @@ export const Payout: CollectionConfig = {
 
   access: {
     read: readAccess,
-    create: adminsOrLoggedIn,
+    // create: adminsOrLoggedIn,
+    create: createAccess,
     update: adminsOrLoggedIn, 
     delete: adminsOrLoggedIn, 
   },
