@@ -96,6 +96,20 @@ export const Bounties: CollectionConfig = {
       },
       defaultValue: false,
     },
+    {
+      name: "isFeatured",
+      type: "checkbox",
+      label: "Is Featured",
+      defaultValue: false,
+      //required: true,
+      access: {
+        create:admins,
+        update: admins,
+      },
+      admin:{
+        description:"Highlight the bounty in the list by marking it as featured. (Allowed to admin only)"
+      },
+    },
 
     {
       name: "estimatedPrice",

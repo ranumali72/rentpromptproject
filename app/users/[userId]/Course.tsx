@@ -1,7 +1,7 @@
 import coinImg from "../../../public/img/coin-png.png";
 import Link from "next/link";
 import React from "react";
-import { MessageSquarePlus, Rocket, Dot } from "lucide-react";
+import { MessageSquarePlus, Rocket, Dot, Star } from "lucide-react";
 
  import { Clock4 , SignalMedium  } from "lucide-react";
  import coinImage from "../../../public/img/coin-png.png";
@@ -30,6 +30,15 @@ const Course = ({courses, user}) => {
               hover:shadow-lg transition duration-200 shadow-input bg-gradient-to-br  border border-transparent hover:scale-[1.06]
               "
                 >
+                   <div className="relative">
+                        {course.isFeatured === true && (
+                          <div className="absolute top-2 right-2 text-yellow-500 rounded text-xs">
+                            <Star className="w-6 h-6 text-yellow-500 fill-current" />
+                          </div>
+                        )}
+                    </div>
+
+
                   <div className=" flex flex-col justify-between p-4 md:p-6 gap-1">
                     <div className="flex justify-between">
                       <div className="flex items-center">

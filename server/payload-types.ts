@@ -500,15 +500,18 @@ export interface Payout {
     accountNumber?: number | null;
     confirmAccountNumber?: number | null;
     ifscCode?: string | null;
+    withdrawAmountBank: number;
   };
   upiDetails?: {
     upiAddress?: string | null;
     confirmUpiAddress?: string | null;
+    withdrawAmountUpi: number;
   };
   international?: {
     internationalDetails?: string | null;
+    withdrawAmountInternational: number;
   };
-  withdrawAmount: number;
+  // withdrawAmount: number;
   status?: ('submitted' | 'processed' | 'completed' | 'denied') | null;
   user: string | User;
   updatedAt: string;
