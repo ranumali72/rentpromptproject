@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { PRODUCT_CATEGORIES } from "@/constants";
 import ImageSlider from "./ImageSlider";
 import Image from "next/image";
-import { Heart } from "lucide-react";
+import { Heart, Star } from "lucide-react";
 import coinImage from "../public/img/coin-png.png";
 
 import {
@@ -139,6 +139,16 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
           href={""}
           onClick={() => setIsDrawerOpen(true)}
         >
+
+          <div className="relative">
+            {product.isFeatured === true && (
+              <div className="absolute top-1 right-1 text-yellow-500 rounded text-xs z-10">
+                {/* <Sparkles className="w-6 h-6 text-yellow-500 fill-current" /> */}
+                <Star className="w-6 h-6 text-yellow-500 fill-current" />
+              </div>
+            )}
+          </div>
+
           <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
 
           <div className="flex items-start gap-4 md:gap-8 justify-between mt-4">

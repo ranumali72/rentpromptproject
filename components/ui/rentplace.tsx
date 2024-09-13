@@ -19,8 +19,8 @@ const initialFilters = {
         { label: "Video", value: "video", checked: false },
         { label: "Image", value: "image", checked: false },
         { label: "Three D", value: "3d", checked: false },
+        { label: "Featured", value: "isFeatured", checked: false },
       ],
-
     },
     
   ],
@@ -31,14 +31,17 @@ const initialFilters = {
         { label: "All", value: "all", checked: true },
         { label: "Image", value: "image", checked: false },
         { label: "GPT", value: "gpt", checked: false },
+        { label: "Featured", value: "isFeatured", checked: false },
+
       ],
-    }
-  ]
+    },
+  ],
+
 };
 
 interface RentPlaceProps {
     user: any;
-  }
+}
 
 const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const [filters, setFilters] = useState(initialFilters.productsOnly);
@@ -115,22 +118,36 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     setFilters(updatedFilters);
 
     const newRentReelFilterCriteria: { [key: string]: string[] } = {};
-    const newProductReelFilterCriteria: { [key: string]: string[] } = {};
+    const newProductReelFilterCriteria: { [key: string]: any } = {};
 
     updatedFilters.forEach((section) => {
       if (section.title === "Model Type") {
         const activeOptions = section.options
           .filter((option) => option.checked)
           .map((option) => option.value);
-        if (activeOptions.length > 0 && activeOptions[0] !== "all") {
-          newRentReelFilterCriteria["modeltype"] = activeOptions;
+        // if (activeOptions.length > 0 && activeOptions[0] !== "all") {
+        //   newRentReelFilterCriteria["modeltype"] = activeOptions;
+        // }
+        if (activeOptions.length > 0) {
+          if (activeOptions.includes("isFeatured")){
+            newRentReelFilterCriteria["isFeatured"] = ["true"];
+          }
+          else {
+            newRentReelFilterCriteria["modeltype"] = activeOptions;
+          }
         }
-      } else if (section.title === "products") {
+      } 
+      
+      else if (section.title === "products") {
         const activeOptions = section.options
           .filter((option) => option.checked)
           .map((option) => option.value);
         if (activeOptions.length > 0) {
-          newProductReelFilterCriteria["category"] = activeOptions;
+          if (activeOptions.includes("isFeatured")) {
+            newProductReelFilterCriteria["isFeatured"] = true;
+          } else {
+            newProductReelFilterCriteria["category"] = activeOptions;
+          }
         }
       }
     });
@@ -159,7 +176,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         }
         window.history.replaceState({}, "", url.toString());
       }
-
       return newDisplayProducts;
     });
   };
