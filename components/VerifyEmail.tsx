@@ -6,6 +6,7 @@ import Link from "next/link";
 import { buttonVariants } from "./ui/button";
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { toast } from "sonner";
 
 interface VerifyEmailProps {
   token: string;
@@ -25,20 +26,32 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const { data } = await axios.post(
-          `/api2/verifyEmail`,
-          token
+        // const data = await axios.post(
+        //   `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/user/verify-email`,
+        //   token
+        // );
+        const data = await axios.post(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api2/user/verify-email/${token}`,
         );
-        setData(data);
+        setData(data.data);
+
+        if(data.data.status){
+          toast.success("Email Verified and 25 Credits added to your account")
+        }
       } catch (error: any) {
         setError(true);
+        toast.error("Verification Failed, Please try again")
         console.error(error.message);
       }
+
       setLoading(false);
     };
 
     fetchData();
+    
   }, []);
+
+
 
   if (loading) {
     return (
@@ -63,11 +76,11 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
     );
   }
 
-  if (data?.success) {
+  if (data?.status) {
     return (
       <div className="flex h-full flex-col items-center justify-center">
         <div className="relative mb-4 h-60 w-60 text-muted-foreground">
-          <Image src="/hippo-email-sent.png" fill alt="the email was sent" />
+          <Image src="/mailly.png" fill alt="the email was sent" />
         </div>
 
         <h3 className="font-semibold text-2xl">You&apos;re all set!</h3>

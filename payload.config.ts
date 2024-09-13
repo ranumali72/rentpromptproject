@@ -155,6 +155,22 @@ export default buildConfig({
             [path.resolve(__dirname, './payload/collections/Users/hooks/resolveDuplicatePurchases')]: mockModulePath,
             [path.resolve(__dirname, './payload/collections/Users/checkRole')]: mockModulePath,
           },
+          fallback: {
+            ...config.resolve?.fallback,
+            "fs": false,
+            "url": false,
+            "zlib": false,
+            "net": false,
+            "util": false,
+            "dns": false,
+            "os": false,
+            "tls": false,
+            "child_process": false,
+            "assert": false,
+            "crypto": false,
+            "http": false,
+            "https": false,
+          },
         },
       };
     },
@@ -224,4 +240,3 @@ export default buildConfig({
     }),
   ],
 });
-

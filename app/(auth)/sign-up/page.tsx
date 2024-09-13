@@ -49,7 +49,7 @@ const Page = () => {
 
       toast.success(`Verification email sent to ${email}.`);
       router.push("/verify-email?to=" + email);
-      router.push("/sign-in");
+      
     } catch (e) {
       console.log("Error:", e);
       toast.error("Something went wrong. Please try again.");

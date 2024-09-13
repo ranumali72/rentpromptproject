@@ -126,7 +126,7 @@ const page = async () => {
       <CommunityAcademy />
 
       {/*-------------------------Events Section------------------------*/}
-      <CommunityEvents />
+{/*       <CommunityEvents /> */}
 
       {/*-------------------------Discussion Section--------------------*/}
       <CommunityDiscussion />
@@ -156,7 +156,7 @@ const page = async () => {
           <HoverBorderGradient
             containerClassName="rounded-xl"
             as="button"
-            className="dark:bg-black bg-gradient-to-r from-indigo-400 to-cyan-400 text-2xl md:text-3xl text-white dark:text-white flex items-center space-x-2 hover:bg-blue-500 px-10 py-1 py-3 hover:text-black"
+            className="dark:bg-black bg-gradient-to-r from-indigo-400 to-cyan-400 text-2xl md:text-3xl text-white dark:text-white flex items-center space-x-2 hover:bg-blue-500 px-10 py-3 hover:text-black"
           >
             <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank">
               Join Us

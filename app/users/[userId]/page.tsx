@@ -138,7 +138,7 @@ const page = async ({ params }: PageProps) => {
         <div className="relative">
           <Image
             className="w-40 sm:w-40 h-40 sm:h-40 rounded-full object-cover"
-            src={userImage ?? dummyImage}
+            src={userImage ?? "/png/avatar/2.png"}
             alt={""}
             width={100}
             height={100}

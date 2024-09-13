@@ -11,11 +11,11 @@ import { downloadFiles } from "./routes/downloadFiles";
 //   path: path.resolve(__dirname, "../.env.production"),
 // });
 // console.log("config in expressServer", dotenv.config());
-console.log("Inside express server...next build ::", process.env.NEXT_BUILD);
+// console.log("Inside express server...next build ::", process.env.NEXT_BUILD);
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
-
+// console.log("NEXT BUILD config in expressServer:: ", process.env.NEXT_BUILD);
 const start = async () => {
   const payload = await getPayloadClient({
     initOptions: {

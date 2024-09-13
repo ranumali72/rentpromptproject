@@ -27,49 +27,49 @@ const items = [
     title: "Prompt as a Service",
     description:
       "Harness the power of tailored prompts to generate high-quality AI outputs effortlessly and efficiently with ease.",
-    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/04.png",
+    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/image%20(6).webp",
   },
   {
     title: "Listing and Renting AI Applications (Rapps)",
     description:
       "Explore, list, and rent a variety of generative AI applications (Rapps) to reduce costs and enhance productivity.",
-    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/23.png",
+    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/image%20(13).webp",
   },
   {
     title: "Easy UI and APIs on Rent",
     description:
       "Integrate AI solutions into your workflows with our user-friendly interface and robust APIs, designed for simplicity.",
-    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/36.png",
+    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/image%20(8).webp",
   },
   {
     title: "AI Assets Listing and Lead Generation",
     description:
       "List AI assets for portfolio building or sale, generating leads and connections for brands with engineers.",
-    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Chroma_Glass_codetoform00005.png",
+    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/image%20(14).webp",
   },
   {
     title: "AI Lab",
     description:
       "Our AI Lab offers a playground for learners and builders, featuring an intuitive no-code app builder for creating.",
-    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/38.png",
+    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/image%20(17).webp",
   },
   {
     title: "Community of Generative AI Engineers",
     description:
       "Join a thriving community of generative AI engineers to collaborate, learn, innovate, and stay ahead in AI advancements.",
-    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/04.png",
+    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/image%20(15).webp",
   },
   {
     title: "Academy and Learnings",
     description:
       "Gain insights and skills through our dedicated learning resources and training programs to expand your AI knowledge.",
-    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/23.png",
+    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/image%20(19).webp",
   },
   {
     title: "Bounties and Gigs",
     description:
       "Participate in bounties and gigs to showcase your expertise, solve real-world problems, and earn rewards in AI.",
-    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/04.png",
+    imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/image%20(18).webp",
   },
 ];
 
