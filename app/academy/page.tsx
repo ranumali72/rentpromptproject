@@ -242,15 +242,22 @@ const AcademyPage = () => {
                     <div className="flex justify-end "></div>
                     <div className="flex justify-between">
                       <div className="flex items-center">
+
+
                         <p className="text-5xl font-extrabold">
                           {course.cost === 0 ? "FREE" : course.cost}
                         </p>
-                        <img
-                          src={coinImage.src}
-                          alt="Coin"
-                          style={{ width: "44px", height: "50px" }}
-                          className=""
-                        />
+                        {course.cost === 0 ? (
+                          ""
+                        ) : (
+                          <img
+                            src={coinImage.src}
+                            alt="Coin"
+                            style={{ width: "44px", height: "50px" }}
+                            className=""
+                          />
+                        )}
+
                       </div>
                       <div className="flex justify-end gap-5 items-center">
                         <div className="flex items-center gap-1">

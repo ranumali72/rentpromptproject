@@ -172,11 +172,15 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                   <span className="mb-[1px] text-md pr-[2px]">
                     {product.price === 0 ? "FREE" : product.price}
                   </span>
-                  <img
-                    src={coinImage.src}
-                    alt="Coin"
-                    style={{ width: "20px", height: "20px" }}
-                  />
+                  {product.price === 0 ? (
+                    ""
+                  ) : (
+                    <img
+                      src={coinImage.src}
+                      alt="Coin"
+                      style={{ width: "20px", height: "20px" }}
+                    />
+                  )}
                 </p>
               </div>
             </div>

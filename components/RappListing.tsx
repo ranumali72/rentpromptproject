@@ -165,11 +165,15 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   <span className="mb-[1px] text-md pr-[2px]">
                     {rapp.totalCost === 0 ? "FREE" : rapp.totalCost}
                   </span>
-                  <img
-                    src={coinImage.src}
-                    alt="Coin"
-                    style={{ width: "20px", height: "20px" }}
-                  />
+                  {rapp.totalCost === 0 ? (
+                    ""
+                  ) : (
+                    <img
+                      src={coinImage.src}
+                      alt="Coin"
+                      style={{ width: "20px", height: "20px" }}
+                    />
+                  )}
                 </p>
               </div>
             </div>
@@ -282,12 +286,21 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                 </DrawerTitle>
 
                 <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-16">
-                  <p className="text-xl font-bold"> {rapp.totalCost}</p>
-                  <img
-                    src={coinImage.src}
-                    alt="Coin"
-                    style={{ width: "23px", height: "23px" }}
-                  />
+
+                  <p className="text-xl font-bold">
+                    {" "}
+                    {rapp.totalCost === 0 ? "FREE" : rapp.totalCost}
+                  </p>
+                  {rapp.totalCost === 0 ? (
+                    ""
+                  ) : (
+                    <img
+                      src={coinImage.src}
+                      alt="Coin"
+                      style={{ width: "23px", height: "23px" }}
+                    />
+                  )}
+
                 </div>
                 <div className="absolute bottom-2 w-full">
                   <button
