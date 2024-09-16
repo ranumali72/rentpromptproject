@@ -10,6 +10,9 @@ export const handler: PayloadHandler = async (req, res) => {
   const payload = req.payload;
   // console.log("payload", payload);
   const id = req.params.id;
+  const urls = req.headers.referer || "";
+  const isDashboard = urls.includes("/livepreview/rapps");
+  const isStoreFront = urls.includes("/rent");
 
   // console.log("url", url);
   if (!id) {
@@ -25,6 +28,25 @@ export const handler: PayloadHandler = async (req, res) => {
       collection: "rapps",
       id: id,
     });
+
+    if (isDashboard) {
+      const price = rapp.computationcost + rapp.commission;
+      if (req.user.coinBalance < price) {
+        return res
+          .status(400)
+          .json({ message: "Insufficient balance, Please recharge" });
+      }
+    } 
+
+    if (isStoreFront) {
+      if (rapp.totalCost > req.user.coinBalance) {
+        return res
+          .status(400)
+          .json({ message: "Insufficient balance, Please recharge" });
+      }
+    }
+    
+
     const filledString = fillTemplate(rapp.prompt ?? "", obj);
 
     let modelOutput;
