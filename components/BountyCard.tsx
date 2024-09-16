@@ -34,14 +34,14 @@ const BountyCard: React.FC<BountyCardProps> = ({
 }) => {
   const [isApplied, setIsApplied] = useState<boolean>(false);
 
-  useEffect(() => {
-    if (
-      bounty.applicants.some((applicant: any) => applicant.userId === user?.id)
-    ) {
-      setIsApplied(true);
-      return;
-    }
-  }, []);
+  // useEffect(() => {
+  //   if (
+  //     bounty.applicants.some((applicant: any) => applicant.userId === user?.id)
+  //   ) {
+  //     setIsApplied(true);
+  //     return;
+  //   }
+  // }, []);
 
   const createdAtDate = new Date(bounty.createdAt as string);
   const currentDate = new Date();
@@ -153,8 +153,8 @@ const BountyCard: React.FC<BountyCardProps> = ({
                 <div className="font-bold">
                   <div className="flex flex-row items-center justify-end ml-4-4">
                     {/* <AnimatedTooltip items={people} component={'bountypage'} /> */}
-                    {bounty.applicants?.length > 0 ? (
-                      <div>{bounty.applicants?.length} applicants</div>
+                    {bounty.applicants > 0 ? (
+                      <div>{bounty.applicants} applicants</div>
                     ) : (
                       <div> No applicants</div>
                     )}
@@ -260,8 +260,8 @@ const BountyCard: React.FC<BountyCardProps> = ({
                 <div className="font-bold">
                   <div className="flex flex-row items-center justify-end  ml-4">
                     {/* <AnimatedTooltip items={people} component={'bountypage'} /> */}
-                    {bounty.applicants.length > 0 ? (
-                      <div>{bounty.applicants.length} applicants</div>
+                    {bounty.applicants > 0 ? (
+                      <div>{bounty.applicants} applicants</div>
                     ) : (
                       <div>No applicants</div>
                     )}

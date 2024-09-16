@@ -223,7 +223,47 @@ const rapps = async (req: Request, res: Response) => {
   }
 };
 
+const bounties = async (req: Request, res: Response) => {
+  try {
+
+    const payload = await getPayloadClient();
+
+      const { docs: items,} = await payload.find({
+        collection: "bounties",
+        where: {
+          status: { equals: "approved" },
+        },
+        depth: 3,
+
+      });
+
+      const Bounties = items.map((bounty: any) => ({
+        id:bounty.id,
+        title:bounty.title,
+        content: bounty.content,
+        estimatedPrice: bounty.estimatedPrice,
+        completionDate: bounty.completionDate,
+        isFeatured: bounty.isFeatured,
+        type:bounty.bountyType,
+        status: bounty.status,
+        profileImage: bounty?.user.profileImage?.url,
+        creator: bounty?.user?.user_name,
+        applicants:bounty.applicants?.length,
+        createdAt: bounty.createdAt
+      })); 
+
+      return res.status(200).json({
+        data: Bounties,
+      });
+    }
+  catch (error) {
+    console.error("Error fetching :", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+};
+
 router.post("/products", products);
 router.post("/rapps", rapps);
+router.get("/bounties", bounties)
 
 export default router;
