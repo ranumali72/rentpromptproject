@@ -82,12 +82,19 @@ const BountyCard: React.FC<BountyCardProps> = ({
               <div className="flex justify-between items-center">
                 <div className="flex gap-2 items-baseline mt-2">
                   <span className="text-5xl font-extrabold flex gap-[2px] items-center">
-                    <img
-                      src={coinImage.src}
-                      alt="Coin"
-                      style={{ width: "50px", height: "55px" }}
-                    />{" "}
-                    {bounty.estimatedPrice}
+
+                    {bounty.estimatedPrice === 0 ? (
+                      ""
+                    ) : (
+                      <img
+                        src={coinImage.src}
+                        alt="Coin"
+                        style={{ width: "50px", height: "55px" }}
+                      />
+                    )}
+                    {bounty.estimatedPrice === 0
+                      ? "FREE"
+                      : bounty.estimatedPrice}
                   </span>
                   {/* <span className="text-gray-300">{bounty.rupees_price}</span> */}
                 </div>
@@ -176,12 +183,19 @@ const BountyCard: React.FC<BountyCardProps> = ({
               <div className="flex justify-between items-center">
                 <div className="flex gap-2 items-baseline">
                   <span className="text-5xl font-extrabold flex items-center gap-[2px]">
-                    <img
-                      src={coinImage.src}
-                      alt="Coin"
-                      style={{ width: "50px", height: "55px" }}
-                    />
-                    {bounty.estimatedPrice}
+
+                  {bounty.estimatedPrice === 0 ? (
+                      ""
+                    ) : (
+                      <img
+                        src={coinImage.src}
+                        alt="Coin"
+                        style={{ width: "50px", height: "55px" }}
+                      />
+                    )}
+                    {bounty.estimatedPrice === 0
+                      ? "FREE"
+                      : bounty.estimatedPrice}
                   </span>
                   {/* <span className="text-gray-300">{bounty.rupees_price}</span> */}
                 </div>

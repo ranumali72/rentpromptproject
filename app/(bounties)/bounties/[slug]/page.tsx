@@ -75,12 +75,18 @@ const Page = async (args) => {
 
         <div className="pt-8 md:pt-12">
           <span className="text-4xl md:text-5xl font-extrabold mt-8 flex items-center">
-            Earn {bounty.estimatedPrice as number}{" "}
-            <img
-              src={coinImage.src}
-              alt="Coin"
-              className="w-8 h-9 md:w-11 md:h-12"
-            />
+            {bounty.estimatedPrice === 0 ? (
+              "FREE"
+            ) : (
+              <>
+                {bounty.estimatedPrice}
+                <img
+                  src={coinImage.src}
+                  alt="Coin"
+                  className="w-8 h-9 md:w-11 md:h-12"
+                />
+              </>
+            )}
           </span>
           <h1 className="text-3xl py-2 mt-2 md:text-4xl">
             {bounty.title as string}
@@ -225,7 +231,12 @@ const Page = async (args) => {
               <ReactMarkdown
                 components={{
                   a: ({ href, children }) => (
-                    <a href={href} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-500 hover:underline"
+                    >
                       {children}
                     </a>
                   ),

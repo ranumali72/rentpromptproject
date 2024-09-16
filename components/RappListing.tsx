@@ -34,7 +34,11 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [activeImage, setActiveImage] = useState(validUrls ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png");
+  const [activeImage, setActiveImage] = useState(
+    validUrls
+      ? validUrls[0]
+      : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"
+  );
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [likes, setLikes] = useState(rapp?.likes?.length ?? 0);
   const [isLike, setIsLike] = useState(false);
@@ -60,7 +64,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
     return () => clearTimeout(timer);
   }, [index]);
 
-   if (!rapp || !isVisible) return <RappPlaceholder />;
+  if (!rapp || !isVisible) return <RappPlaceholder />;
 
   const handleImageClick = (imageSrc: string) => setActiveImage(imageSrc);
 
@@ -77,7 +81,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
       toast.error("You are not logged in.");
       return;
     }
-  
+
     setLoading(true);
     try {
       const result = await fetch(
@@ -91,13 +95,13 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
           credentials: "include",
         }
       );
-  
+
       if (!result.ok) {
         console.error("Error:", result.status, result.statusText);
         setLoading(false);
         return;
       }
-  
+
       const body = await result.json();
       setLikes(body.likeCount);
       setIsLike(body.isLikeUpdated);
@@ -108,12 +112,12 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
       setLoading(false);
     }
   };
-  
+
   const handleLinkClick = () => {
     setbuttonLoading(true);
     router.push(`/rent/${rapp.id}`);
   };
-  
+
   return (
     <>
       <GlowingStarsBackgroundCard>
@@ -127,7 +131,6 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
           href={""}
           onClick={() => setIsDrawerOpen(true)}
         >
-
           <div className="relative">
             {rapp.isFeatured === true && (
               <div className="absolute top-1 right-1 text-yellow-500 rounded text-xs z-10">
@@ -137,22 +140,21 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
             )}
           </div>
 
-
           <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
 
           <div className="flex items-start gap-4 md:gap-8 justify-between mt-4">
             <div className="flex items-center gap-1">
-            <Heart
-              className={`cursor-pointer ${
-                isLike ? "text-red-500 fill-red-500" : ""
-              }${loading ? "animate-pulse text-red-500 fill-red-500" : ""}`}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                handleLikeClick(rapp?.id);
-              }}
-            />
-            <p className="font-bold">{likes}</p>
+              <Heart
+                className={`cursor-pointer ${
+                  isLike ? "text-red-500 fill-red-500" : ""
+                }${loading ? "animate-pulse text-red-500 fill-red-500" : ""}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleLikeClick(rapp?.id);
+                }}
+              />
+              <p className="font-bold">{likes}</p>
             </div>
             <div className="flex gap-1 ">
               {/* <p className="px-2 pb-1 text-sm rounded bg-pink-500 text-white">
@@ -161,13 +163,17 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
               <div className=" w-auto">
                 <p className="rounded px-1 bg-white/30 text-white flex items-center justify-center font-bold">
                   <span className="mb-[1px] text-md pr-[2px]">
-                   {rapp.totalCost}
+                    {rapp.totalCost === 0 ? "FREE" : rapp.totalCost}
                   </span>
-                  <img
-                    src={coinImage.src}
-                    alt="Coin"
-                    style={{ width: "20px", height: "20px" }}
-                  />
+                  {rapp.totalCost === 0 ? (
+                    ""
+                  ) : (
+                    <img
+                      src={coinImage.src}
+                      alt="Coin"
+                      style={{ width: "20px", height: "20px" }}
+                    />
+                  )}
                 </p>
               </div>
             </div>
@@ -179,12 +185,10 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                 {rapp.name}
               </h3>
             </div>
-
           </div>
           <h3 className="mt-1 font-medium truncate text-md md:text-sm">
             {rapp.description}
           </h3>
-          
         </Link>
       </GlowingStarsBackgroundCard>
 
@@ -194,7 +198,11 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
             <div className="flex flex-col md:flex md:flex-row mx-4 gap-2">
               <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2">
                 <Image
-                  src={validUrls[0] ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"}
+                  src={
+                    validUrls[0]
+                      ? validUrls[0]
+                      : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"
+                  }
                   className="h-40 md:h-60 lg:h-60 object-cover object-center rounded-lg"
                   height="400"
                   width="400"
@@ -278,12 +286,19 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                 </DrawerTitle>
 
                 <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-16">
-                  <p className="text-xl font-bold"> {rapp.totalCost}</p> 
-                  <img
-                    src={coinImage.src}
-                    alt="Coin"
-                    style={{ width: "23px", height: "23px" }}
-                  />
+                  <p className="text-xl font-bold">
+                    {" "}
+                    {rapp.totalCost === 0 ? "FREE" : rapp.totalCost}
+                  </p>
+                  {rapp.totalCost === 0 ? (
+                    ""
+                  ) : (
+                    <img
+                      src={coinImage.src}
+                      alt="Coin"
+                      style={{ width: "23px", height: "23px" }}
+                    />
+                  )}
                 </div>
                 <div className="absolute bottom-2 w-full">
                   <button
@@ -317,7 +332,6 @@ const RappPlaceholder = () => {
 export default RappListing;
 function setData(data: any) {
   toast.error("Function not implemented.");
-  
+
   // throw new Error("Function not implemented.");
 }
-
