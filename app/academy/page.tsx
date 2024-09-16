@@ -230,20 +230,21 @@ const AcademyPage = () => {
               hover:shadow-lg transition duration-200 shadow-input bg-gradient-to-br  border border-transparent hover:scale-[1.06]
               "
                 >
-                   <div className="relative">
-                        {course.isFeatured === true && (
-                          <div className="absolute top-2 right-2 text-yellow-500 rounded text-xs">
-                            <Star className="w-6 h-6 text-yellow-500 fill-current" />
-                          </div>
-                        )}
-                    </div>
-                 
-                  <div className=" flex flex-col justify-between p-4 md:p-6 gap-1">
-                  <div className="flex justify-end ">
+                  <div className="relative">
+                    {course.isFeatured === true && (
+                      <div className="absolute top-2 right-2 text-yellow-500 rounded text-xs">
+                        <Star className="w-6 h-6 text-yellow-500 fill-current" />
+                      </div>
+                    )}
                   </div>
+
+                  <div className=" flex flex-col justify-between p-4 md:p-6 gap-1">
+                    <div className="flex justify-end "></div>
                     <div className="flex justify-between">
                       <div className="flex items-center">
-                        <p className="text-5xl font-extrabold">{course.cost}</p>
+                        <p className="text-5xl font-extrabold">
+                          {course.cost === 0 ? "FREE" : course.cost}
+                        </p>
                         <img
                           src={coinImage.src}
                           alt="Coin"

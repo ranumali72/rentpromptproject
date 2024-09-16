@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import userImage from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg"
+import userImage from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import creatorImage1 from "@/public/img/9c45a21219389871.6230b1b939ae4.jpg";
 import creatorImage2 from "@/public/img/1677372678536_w_1000x1000.webp";
 import creatorImage3 from "@/public/img/1701021878894k_w_800x800.webp";
@@ -68,13 +68,13 @@ const BountyCard: React.FC<BountyCardProps> = ({
           <div className="flex flex-col gap-3">
             <Link href={`/bounties/slug?id=${bounty.id}`}>
               <div className="flex justify-end">
-              <div >
-                    {bounty.isFeatured === true && (
-                      <div className="absolute top-0 right-0 md:top-1 md:right-1 text-yellow-500 rounded text-xs">
-                        <Star className="w-6 h-6 text-yellow-500 fill-current" />
-                      </div>
-                    )}
-                  </div>
+                <div>
+                  {bounty.isFeatured === true && (
+                    <div className="absolute top-0 right-0 md:top-1 md:right-1 text-yellow-500 rounded text-xs">
+                      <Star className="w-6 h-6 text-yellow-500 fill-current" />
+                    </div>
+                  )}
+                </div>
               </div>
               <p className="absolute top-[-1px] left-0 w-auto px-2 z-20 text-sm font-bold bg-white text-indigo-700 rounded-xl flex justify-center items-center">
                 {bounty.status}
@@ -87,7 +87,9 @@ const BountyCard: React.FC<BountyCardProps> = ({
                       alt="Coin"
                       style={{ width: "50px", height: "55px" }}
                     />{" "}
-                    {bounty.estimatedPrice}
+                    {bounty.estimatedPrice === 0
+                      ? "FREE"
+                      : bounty.estimatedPrice}
                   </span>
                   {/* <span className="text-gray-300">{bounty.rupees_price}</span> */}
                 </div>
@@ -165,13 +167,13 @@ const BountyCard: React.FC<BountyCardProps> = ({
           <div className="flex flex-col gap-3">
             <Link href={`/bounties/slug?id=${bounty.id}`}>
               <div className="flex justify-end">
-                  <div >
-                    {bounty.isFeatured === true && (
-                      <div className="absolute top-0 right-0 md:top-1 md:right-1 text-yellow-500 rounded text-xs">
-                        <Star className="w-6 h-6 text-yellow-500 fill-current" />
-                      </div>
-                    )}
-                  </div>
+                <div>
+                  {bounty.isFeatured === true && (
+                    <div className="absolute top-0 right-0 md:top-1 md:right-1 text-yellow-500 rounded text-xs">
+                      <Star className="w-6 h-6 text-yellow-500 fill-current" />
+                    </div>
+                  )}
+                </div>
               </div>
               <div className="flex justify-between items-center">
                 <div className="flex gap-2 items-baseline">
@@ -181,7 +183,9 @@ const BountyCard: React.FC<BountyCardProps> = ({
                       alt="Coin"
                       style={{ width: "50px", height: "55px" }}
                     />
-                    {bounty.estimatedPrice}
+                    {bounty.estimatedPrice === 0
+                      ? "FREE"
+                      : bounty.estimatedPrice}
                   </span>
                   {/* <span className="text-gray-300">{bounty.rupees_price}</span> */}
                 </div>
