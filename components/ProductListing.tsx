@@ -288,12 +288,18 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </DrawerTitle>
                 <div className="flex justify-between items-center mb-2 lg:mb-3">
                   <p className="text-xl font-bold flex gap-1 items-center rounded px-3 bg-white/30 justify-center">
-                    <span className="mb-[2px]">{product.price}</span>
-                    <img
-                      src={coinImage.src}
-                      alt="Coin"
-                      style={{ width: "23px", height: "23px" }}
-                    />
+                    <span className="mb-[2px]">
+                      {product.price === 0 ? "FREE" : product.price}
+                    </span>
+                    {product.price === 0 ? (
+                      ""
+                    ) : (
+                      <img
+                        src={coinImage.src}
+                        alt="Coin"
+                        style={{ width: "23px", height: "23px" }}
+                      />
+                    )}
                   </p>
                   <p className="flex items-center gap-1">
                     ( 1{" "}
