@@ -159,6 +159,7 @@ const Page = async ({ params }: PageProps) => {
             <RentForm rapp={rapp} user={user} />
             <div className="flex justify-center items-center"></div>
           </div>
+          <p className="-mb-5 mt-3 text-center">Need help? <a href="https://discordapp.com/channels/1179720072370065428/1280188340108525661" target="_blank" className="ml-1 underline text-green-400">Contact Support Team</a></p>
         </div>
       </div>
     </Container>
