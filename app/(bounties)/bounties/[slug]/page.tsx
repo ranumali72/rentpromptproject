@@ -54,7 +54,7 @@ const Page = async (args) => {
       ? bountyUser.email.split("@")[0]
       : "Anonymous";
 
-  const userImage = bounty.profileImage;
+  const userImage =(bounty?.user as any)?.profileImage?.url;
 
   const Expired = (date) => {
     return currentDate > completionDate;
