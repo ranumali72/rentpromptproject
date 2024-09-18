@@ -93,7 +93,8 @@ const BountyCard: React.FC<BountyCardProps> = ({
                     )}
 
                     {bounty.estimatedPrice === 0
-                      ? "FREE"
+                      ? 
+                      <div className="px-4 py-2 rounded-full bg-gradient-to-r  text-white text-2xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">FREE</div>
                       : bounty.estimatedPrice}
                   </span>
                   {/* <span className="text-gray-300">{bounty.rupees_price}</span> */}
@@ -195,7 +196,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
 
                     {bounty.estimatedPrice === 0 ? (
                       <>
-                        <div className="text-indigo-600 py-1.5 px-2 bg-white rounded-lg text-2xl ">
+                        <div className="px-4 py-2 rounded-full bg-gradient-to-r  text-white text-2xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
                           {"FREE"}
                         </div>
                       </>

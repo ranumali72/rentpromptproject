@@ -262,8 +262,8 @@ const AcademyPage = () => {
                         <p className="text-5xl font-extrabold">
                           {course.cost === 0 ? (
                             <>
-                              <div className="text-indigo-600 py-1 px-2  bg-white rounded-lg  text-2xl ">
-                                {"FREE"}
+                              <div className="px-4 py-2 rounded-full bg-gradient-to-r  text-white text-2xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
+                                FREE
                               </div>
                             </>
                           ) : (
@@ -355,18 +355,23 @@ const AcademyPage = () => {
         >
           <div className="space-y-3 py-2 pb-2">
             <p className="text-2xl font-bold">
-              The Course Price {selectedCourse.cost}
-              <img
-                src={coinImage.src}
-                alt="Coin"
-                style={{
-                  width: "25px",
-                  height: "27px",
-                  display: "inline",
-                  margin: "0px 4px 4px 2px",
-                }}
-              />
-              Credits will be deducted from your account for this purchase.
+              {
+                selectedCourse.cost === 0
+                 ? "This course is free and No credits will be deducted for this course. Confirm your purchase"
+                  : <div>The Course Price {selectedCourse.cost}
+                  <img
+                    src={coinImage.src}
+                    alt="Coin"
+                    style={{
+                      width: "25px",
+                      height: "27px",
+                      display: "inline",
+                      margin: "0px 4px 4px 2px",
+                    }}
+                  />
+                  Credits will be deducted from your account for this purchase.</div>
+              }
+              
             </p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
             <div className="pt-6 space-x-2 flex items-center justify-end">
