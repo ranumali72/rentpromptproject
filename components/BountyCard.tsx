@@ -82,8 +82,6 @@ const BountyCard: React.FC<BountyCardProps> = ({
               <div className="flex justify-between items-center">
                 <div className="flex gap-2 items-baseline mt-2">
                   <span className="text-5xl font-extrabold flex gap-[2px] items-center">
-
-
                     {bounty.estimatedPrice === 0 ? (
                       ""
                     ) : (
@@ -185,9 +183,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
               <div className="flex justify-between items-center">
                 <div className="flex gap-2 items-baseline">
                   <span className="text-5xl font-extrabold flex items-center gap-[2px]">
-
-
-                  {bounty.estimatedPrice === 0 ? (
+                    {bounty.estimatedPrice === 0 ? (
                       ""
                     ) : (
                       <img
@@ -197,9 +193,15 @@ const BountyCard: React.FC<BountyCardProps> = ({
                       />
                     )}
 
-                    {bounty.estimatedPrice === 0
-                      ? "FREE"
-                      : bounty.estimatedPrice}
+                    {bounty.estimatedPrice === 0 ? (
+                      <>
+                        <div className="text-indigo-600 py-1.5 px-2 bg-white rounded-lg text-2xl ">
+                          {"FREE"}
+                        </div>
+                      </>
+                    ) : (
+                      bounty.estimatedPrice
+                    )}
                   </span>
                   {/* <span className="text-gray-300">{bounty.rupees_price}</span> */}
                 </div>
