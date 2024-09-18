@@ -300,7 +300,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                         <Download className="" />
                       )}
                     </div>
-                    <img src={output} alt="" className="rounded-lg" onClick={handleImageClick}/> 
+                    <img src={output} alt="" className="rounded-lg cursor-pointer" onClick={handleImageClick}/> 
                   </div>
                 ) : null}
               </div>
