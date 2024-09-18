@@ -96,20 +96,17 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
           <div className="space-y-3 py-2 pb-2">
             <p className="text-2xl font-bold">
               The Assets Price of {product.price === 0 ? "FREE" : product.price}
-              {product.price === 0 ? (
-                ""
-              ) : (
-                <img
-                  src={coinImage.src}
-                  alt="Coin"
-                  style={{
-                    width: "25px",
-                    height: "27px",
-                    display: "inline",
-                    margin: "0px 4px 4px 2px",
-                  }}
-                />
-              )}
+               The Assets Price of {product.price}
+              <img
+                src={coinImage.src}
+                alt="Coin"
+                style={{
+                  width: "25px",
+                  height: "27px",
+                  display: "inline",
+                  margin: "0px 4px 4px 2px",
+                }}
+              />
               Credits will be deducted from your account for this purchase.
             </p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
