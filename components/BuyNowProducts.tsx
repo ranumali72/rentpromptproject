@@ -59,10 +59,12 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
 
       if (response.ok) {
         setIsModalOpen(false);
-        toast.success("Product Purchase Successful and Credits have been deducted.");
-          router.push(
-            `${process.env.NEXT_PUBLIC_SERVER_URL}/thank-you?purchaseId=${result.purchase.id}`
-          );
+        toast.success(
+          "Product Purchase Successful and Credits have been deducted."
+        );
+        router.push(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/thank-you?purchaseId=${result.purchase.id}`
+        );
       } else {
         // throw new Error(result.message);
         toast.dismiss();
@@ -93,7 +95,8 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
         >
           <div className="space-y-3 py-2 pb-2">
             <p className="text-2xl font-bold">
-              The Assets Price of {product.price}
+              The Assets Price of {product.price === 0 ? "FREE" : product.price}
+               The Assets Price of {product.price}
               <img
                 src={coinImage.src}
                 alt="Coin"

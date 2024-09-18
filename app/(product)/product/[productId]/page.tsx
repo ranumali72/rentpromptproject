@@ -8,7 +8,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import Image from "next/image";
-import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg"
+import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import coinImage from "../../../../public/img/coin-png.png";
 import { Product, User } from "@/server/payload-types";
@@ -17,7 +17,7 @@ import { getServerSideUser } from "../../../../lib/payload-utils";
 import Loader from "@/components/Loader";
 import Container from "@/components/ui/container";
 import { Metadata, ResolvingMetadata } from "next";
-import ProductLikeButton from '@/components/ProductLikeButton'
+import ProductLikeButton from "@/components/ProductLikeButton";
 import DescriptionToggle from "../../../../components/DescriptionToggle";
 
 interface PageProps {
@@ -31,9 +31,10 @@ const BREADCRUMBS = [
   { id: 2, name: "Products", href: "/products" },
 ];
 
-export async function generateMetadata({
-  params: { productId },
-}: PageProps,parent: ResolvingMetadata): Promise<Metadata> {
+export async function generateMetadata(
+  { params: { productId } }: PageProps,
+  parent: ResolvingMetadata
+): Promise<Metadata> {
   const payload = await getPayloadClient();
   const previousImage = (await parent).openGraph?.images || [];
 
@@ -52,14 +53,14 @@ export async function generateMetadata({
 
   const [product]: any = products;
   const producturl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/product/${product.id}`;
-  const validUrls = product.images[0].image?.url
+  const validUrls = product.images[0].image?.url;
   // .map(({ image }: any) => (typeof image === "string" ? image : image.url))
 
   return {
     title: product?.name,
     description: product?.description,
-    alternates:{
-      canonical:`/product/${product.id}`,
+    alternates: {
+      canonical: `/product/${product.id}`,
     },
     openGraph: {
       title: product.title,
@@ -69,7 +70,7 @@ export async function generateMetadata({
       images: [validUrls],
     },
     verification: {
-      google: 's_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo',
+      google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
     },
   };
 }
@@ -136,47 +137,46 @@ const Page = async ({ params }: PageProps) => {
                       <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-50">
                         {product?.name}
                       </h1>
-                        <ProductLikeButton
-                          productId={productId}
-                          initialLikes={likes}
-                          isInitiallyLiked={isInitiallyLiked}
-                          userId={user?.id ?? null}
-                        />
+                      <ProductLikeButton
+                        productId={productId}
+                        initialLikes={likes}
+                        isInitiallyLiked={isInitiallyLiked}
+                        userId={user?.id ?? null}
+                      />
                     </div>
                     {/* {JSON.stringify(product?.user?.id)} */}
 
-                <div className="flex mt-4 justify-between items-center">
-                  <div className="flex items-center">
-                    <div className="rounded-full w-10 h-10 overflow-hidden">
-                      <Image
-                        className="h-auto w-10 rounded-full"
-                        src={userImage ??  "/png/avatar/2.png"}
-                        alt=""
-                        width={40}
-                        height={40}
-                      />
+                    <div className="flex mt-4 justify-between items-center">
+                      <div className="flex items-center">
+                        <div className="rounded-full w-10 h-10 overflow-hidden">
+                          <Image
+                            className="h-auto w-10 rounded-full"
+                            src={userImage ?? "/png/avatar/2.png"}
+                            alt=""
+                            width={40}
+                            height={40}
+                          />
+                        </div>
+                        <Link
+                          className="text-white ml-2 text-base md:text-xl"
+                          href={`/users/${userId}`}
+                        >
+                          {userName ?? userEmailName}
+                        </Link>
+                      </div>
+                      <div className="flex items-center flex-col">
+                        <div className="flex gap-[2px]">
+                          <Check
+                            aria-hidden="true"
+                            className="h-5 w-5 md:h-7 md:w-5 flex-shrink-0 text-green-500 font-semibold"
+                            style={{ strokeWidth: "5" }}
+                          />
+                          <p className=" text-sm md:text-lg text-white">
+                            Verified
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                    <Link
-                      className="text-white ml-2 text-base md:text-xl"
-                      href={`/users/${userId}`}
-                    >
-                      {userName ?? userEmailName}
-                    </Link>
-                  </div>
-                  <div className="flex items-center flex-col">
-                    
-                    
-                    <div className="flex gap-[2px]">
-                    
-                    <Check
-                      aria-hidden="true"
-                      className="h-5 w-5 md:h-7 md:w-5 flex-shrink-0 text-green-500 font-semibold"
-                      style={{ strokeWidth: '5' }}
-                    />
-                    <p className=" text-sm md:text-lg text-white">Verified</p>
-                    </div>
-                  </div>
-                </div>
 
                     <section className="mt-4">
                       <DescriptionToggle description={product.description} />
@@ -205,13 +205,17 @@ const Page = async ({ params }: PageProps) => {
                   <div className="px-4 pb-6">
                     <div className="flex justify-between items-center pb-4">
                       <div className="font-bold text-white text-3xl flex items-center gap-1">
-                        {product.price}
-                        <img
-                          src={coinImage.src}
-                          alt="Coin"
-                          style={{ width: "30px", height: "31px" }}
-                          className="mt-[2px]"
-                        />
+                        {product.price === 0 ? "FREE" : product.price}
+                        {product.price === 0 ? (
+                          ""
+                        ) : (
+                          <img
+                            src={coinImage.src}
+                            alt="Coin"
+                            style={{ width: "30px", height: "31px" }}
+                            className="mt-[2px]"
+                          />
+                        )}
                       </div>
                       <div className="ml-4 rounded bg-pink-500 text-white px-2 pb-[3px] md:px-2 text-base md:text-md">
                         {label}
