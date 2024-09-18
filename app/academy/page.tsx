@@ -60,22 +60,37 @@ const AcademyPage = () => {
     null
   );
 
+  // useEffect(() => {
+  //   const fetchCourses = async () => {
+  //     try {
+  //       // const response = await axios.get(
+  //       //   `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses?depth=2`
+  //       // );
+  //       //setcourse(res.data.docs);
+  //       setLoading(false);
+  //     } catch (err) {
+  //       // setError(err.message);
+  //       setLoading(false);
+  //     }
+  //   };
+  //   fetchCourses();
+  // }, []);
+
   useEffect(() => {
-    const fetchBlogs = async () => {
+    const fetchCourses = async () => {
       try {
-        const response = await axios.get(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses?depth=2`
+        const res = await fetch(
+          `/api2/courses`
         );
-        //console.log('Fetch response:', response);
-        //console.log('Fetch response:', response.data.docs);
-        setcourse(response.data.docs);
+        const getdata = await res.json();
+        setcourse(getdata?.data);
         setLoading(false);
       } catch (err) {
         // setError(err.message);
         setLoading(false);
       }
     };
-    fetchBlogs();
+    fetchCourses();
   }, []);
 
   //----------------- Fetching Logged in User -----------------
@@ -136,7 +151,8 @@ const AcademyPage = () => {
 
         const pdfId =
           typeof course.pdf === "string" ? course.pdf : course.pdf?.id;
-        let fileName = course.pdf.filename;
+        // let fileName = course.pdf.filename;
+        let fileName = course.pdf;
         const id = course.id;
         const type = "course";
 
@@ -198,6 +214,7 @@ const AcademyPage = () => {
   const handleCardClick = (course: Course) => {
     setShowAllDescription(course);
   };
+
   return (
     <>
       <Container>
