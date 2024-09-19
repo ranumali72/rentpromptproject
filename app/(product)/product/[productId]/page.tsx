@@ -161,7 +161,9 @@ const Page = async ({ params }: PageProps) => {
                           className="text-white ml-2 text-base md:text-xl"
                           href={`/users/${userId}`}
                         >
-                          {userName ?? userEmailName}
+                          {(userName ?? userEmailName == undefined)
+                            ? "Anonymous"
+                            : (userEmailName ?? userName)}
                         </Link>
                       </div>
                       <div className="flex items-center flex-col">
