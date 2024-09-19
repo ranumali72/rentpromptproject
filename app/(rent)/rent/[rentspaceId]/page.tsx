@@ -12,7 +12,10 @@ import LikeButton from "@/components/RappLikeButton";
 import axios from "axios";
 import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import DescriptionToggle from "@/components/DescriptionToggle";
+
 import { metadata } from "@/app/layout";
+import ImageGallery from "@/components/ImageGallery";
+
 
 interface PageProps {
   params: {
@@ -93,13 +96,14 @@ const Page = async ({ params }: PageProps) => {
       <div className="flex flex-col md:flex-row justify-center md:gap-5 lg:gap-10 text-white py-6 px-4 md:mx-8 md:mt-16">
         <div className="w-full md:w-1/2 bg-indigo-800 h-fit md:border-2 border-indigo-600 text-white md:px-6 md:py-4 pt-4 md:mx-0 rounded-lg shadow-lg">
           <div className="flex flex-col mb-4 w-full">
-            <Image
+            {/* <Image
               width="500"
               height="500"
               src={validUrls[0] ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"}
               alt="App Icon"
               className="h-60 lg:h-96 object-cover rounded mr-3 mb-3 w-full"
-            />
+            /> */}
+             <ImageGallery images={validUrls} /> 
             <div>
               <div className="flex justify-between items-start md:items-center mb-3 flex-col-reverse md:flex-row gap-2">
                 <h1 className="text-3xl font-bold">{rapp.name}</h1>
@@ -143,21 +147,8 @@ const Page = async ({ params }: PageProps) => {
               // target="_blank"
               className="bg-white text-indigo-600 px-2 py-1 rounded"
             >
-              @{rapp.creatorName}
+              @{rapp.creatorName==undefined?"Anonymous":rapp.creatorName}
             </Link>
-          </div>
-          <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4 no-scrollbar">
-            {validUrls.map((url, i) => (
-              <div key={i}>
-                <Image
-                  width="500"
-                  height="500"
-                  src={url}
-                  alt="Example 1"
-                  className="object-cover min-w-36 h-28"
-                />
-              </div>
-            ))}
           </div>
         </div>
         <div>
