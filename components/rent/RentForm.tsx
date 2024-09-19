@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import coinImage from "../../public/img/coin-png.png";
 import { User } from "@/server/payload-types";
+import RentModal from "./RentModal";
 
 interface RentFormProps {
   rapp: any;
@@ -22,6 +23,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   // const [imageFile, setImageFile] = useState<String | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false); 
 
   const handleOnSubmit = async (e: any) => {
     e.preventDefault();
@@ -163,6 +165,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     }
   };
 
+  const handleImageClick = () => {
+    setIsModalOpen(true);
+  };
   // const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
   //   e.preventDefault();
   //   const file = e.target.files?.[0] || null;
@@ -217,6 +222,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       />
     </div>
   ));
+
+  function closeModal(): void {
+    setIsModalOpen(false);
+  }
 
   return (
     <div>
@@ -291,7 +300,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                         <Download className="" />
                       )}
                     </div>
-                    <img src={output} alt="" className="rounded-lg" />
+                    <img src={output} alt="" className="rounded-lg cursor-pointer" onClick={handleImageClick}/> 
                   </div>
                 ) : null}
               </div>
@@ -323,6 +332,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           </button>
         </div>
       </form>
+      <RentModal isOpen={isModalOpen} onClose={closeModal}>
+        <img src={output} alt="Output in modal" className="w-full h-auto object-contain" />
+      </RentModal>
     </div>
   );
 };

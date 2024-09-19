@@ -1,5 +1,3 @@
-
-
 import coinImg from "../../../public/img/coin-png.png";
 import Link from "next/link";
 import React from "react";
@@ -24,19 +22,24 @@ const Bounty = ({ bounties, user }) => {
                       <div className="flex justify-between items-center mb-4">
                         {/* Price Section */}
                         {bounty.isFeatured === true && (
-                      <div className="absolute top-1 right-1 text-yellow-500 rounded text-xs">
-                        <Star className="w-6 h-6 text-yellow-500 fill-current" />
-                      </div>
-                    )}
-                    
+                          <div className="absolute top-1 right-1 text-yellow-500 rounded text-xs">
+                            <Star className="w-6 h-6 text-yellow-500 fill-current" />
+                          </div>
+                        )}
+
                         <div className="text-white text-4xl flex items-center font-bold">
-                        {bounty.estimatedPrice}
-                          <img
-                            src={coinImg.src}
-                            style={{ width: '35px', height: '39px' }}
-                            alt="coin"
-                           
-                          />
+                          {bounty.estimatedPrice === 0
+                            ? "FREE"
+                            : bounty.estimatedPrice}
+                          {bounty.estimatedPrice === 0 ? (
+                            ""
+                          ) : (
+                            <img
+                              src={coinImg.src}
+                              style={{ width: "35px", height: "39px" }}
+                              alt="coin"
+                            />
+                          )}
                         </div>
                         <button className="bg-gray-800 text-white text-sm rounded-full px-3 py-1 hover:bg-gray-600">
                           Open
@@ -60,10 +63,10 @@ const Bounty = ({ bounties, user }) => {
                       {/* Bounty Type and Applicants */}
                       <div className="flex justify-between items-center">
                         <p className="text-sm text-indigo-200 ">
-                            type: {bounty.bountyType}
+                          type: {bounty.bountyType}
                         </p>
                         <p className="text-white text-sm">
-                            {bounty?.applicants?.length} applicants
+                          {bounty?.applicants?.length} applicants
                         </p>
                       </div>
                     </div>

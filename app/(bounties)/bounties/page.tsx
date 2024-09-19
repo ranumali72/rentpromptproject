@@ -19,6 +19,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Icons } from "@/components/Icons";
 import Container from "@/components/ui/container";
+import axios from "axios";
 
 const Page = () => {
   const [data, setData] = useState<Bounty[]>([]);
@@ -56,41 +57,66 @@ const Page = () => {
   } = useForm<FormData>();
   const today = new Date().toISOString().split("T")[0];
   
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     try {
+  //       const res = await fetch(
+  //         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`
+  //       );
+  //       const getdata = await res.json();
+
+  //       if (!getdata || !getdata.docs) {
+  //         console.error("No data or docs found");
+  //         setLoading(false);
+  //         return;
+  //       }
+
+  //       const approvedCards = getdata.docs.filter((card) => {
+  //         if (!card.status) {
+  //           console.warn("Card without status found", card);
+  //           return false;
+  //         }
+  //         return card.status === "approved";
+  //       });
+
+  //       // Sort the approved cards
+  //       const sortedApprovedCards = sortBounties(approvedCards);
+
+  //       setData(sortedApprovedCards);
+  //     } catch (error) {
+  //       console.error("Error fetching data:", error);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   fetchData();
+  // }, []);
+
+
+  //new code 
+  const [isLoading, setIsLoading] = useState(true);
+  
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchBounties = async () => {
       try {
+        console.log("try function");
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`
-        );
-        const getdata = await res.json();
-
-        if (!getdata || !getdata.docs) {
-          console.error("No data or docs found");
-          setLoading(false);
-          return;
-        }
-
-        const approvedCards = getdata.docs.filter((card) => {
-          if (!card.status) {
-            console.warn("Card without status found", card);
-            return false;
-          }
-          return card.status === "approved";
-        });
-
-        // Sort the approved cards
-        const sortedApprovedCards = sortBounties(approvedCards);
-
-        setData(sortedApprovedCards);
+                  `/api2/bounties`
+                );
+                const getdata = await res.json();
+                console.log("getData:", getdata)
+        setData(getdata?.data);
       } catch (error) {
-        console.error("Error fetching data:", error);
+        //console.log("catch function");
+        console.error("Error fetching bounties:", error);
       } finally {
-        setLoading(false);
+        setIsLoading(false);
       }
     };
-
-    fetchData();
+    fetchBounties();
   }, []);
+
 
   // Function to determine if a bounty is expired or open
   const isExpired = (completionDate) => {

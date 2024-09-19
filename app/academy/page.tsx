@@ -60,22 +60,37 @@ const AcademyPage = () => {
     null
   );
 
+  // useEffect(() => {
+  //   const fetchCourses = async () => {
+  //     try {
+  //       // const response = await axios.get(
+  //       //   `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses?depth=2`
+  //       // );
+  //       //setcourse(res.data.docs);
+  //       setLoading(false);
+  //     } catch (err) {
+  //       // setError(err.message);
+  //       setLoading(false);
+  //     }
+  //   };
+  //   fetchCourses();
+  // }, []);
+
   useEffect(() => {
-    const fetchBlogs = async () => {
+    const fetchCourses = async () => {
       try {
-        const response = await axios.get(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses?depth=2`
+        const res = await fetch(
+          `/api2/courses`
         );
-        //console.log('Fetch response:', response);
-        //console.log('Fetch response:', response.data.docs);
-        setcourse(response.data.docs);
+        const getdata = await res.json();
+        setcourse(getdata?.data);
         setLoading(false);
       } catch (err) {
         // setError(err.message);
         setLoading(false);
       }
     };
-    fetchBlogs();
+    fetchCourses();
   }, []);
 
   //----------------- Fetching Logged in User -----------------
@@ -136,7 +151,8 @@ const AcademyPage = () => {
 
         const pdfId =
           typeof course.pdf === "string" ? course.pdf : course.pdf?.id;
-        let fileName = course.pdf.filename;
+        // let fileName = course.pdf.filename;
+        let fileName = course.pdf;
         const id = course.id;
         const type = "course";
 
@@ -198,6 +214,7 @@ const AcademyPage = () => {
   const handleCardClick = (course: Course) => {
     setShowAllDescription(course);
   };
+
   return (
     <>
       <Container>
@@ -230,26 +247,39 @@ const AcademyPage = () => {
               hover:shadow-lg transition duration-200 shadow-input bg-gradient-to-br  border border-transparent hover:scale-[1.06]
               "
                 >
-                   <div className="relative">
-                        {course.isFeatured === true && (
-                          <div className="absolute top-2 right-2 text-yellow-500 rounded text-xs">
-                            <Star className="w-6 h-6 text-yellow-500 fill-current" />
-                          </div>
-                        )}
-                    </div>
-                 
-                  <div className=" flex flex-col justify-between p-4 md:p-6 gap-1">
-                  <div className="flex justify-end ">
+                  <div className="relative">
+                    {course.isFeatured === true && (
+                      <div className="absolute top-2 right-2 text-yellow-500 rounded text-xs">
+                        <Star className="w-6 h-6 text-yellow-500 fill-current" />
+                      </div>
+                    )}
                   </div>
+
+                  <div className=" flex flex-col justify-between p-4 md:p-6 gap-1">
+                    <div className="flex justify-end "></div>
                     <div className="flex justify-between">
                       <div className="flex items-center">
-                        <p className="text-5xl font-extrabold">{course.cost}</p>
-                        <img
-                          src={coinImage.src}
-                          alt="Coin"
-                          style={{ width: "44px", height: "50px" }}
-                          className=""
-                        />
+                        <p className="text-5xl font-extrabold">
+                          {course.cost === 0 ? (
+                            <>
+                              <div className="px-4 py-2 rounded-full bg-gradient-to-r  text-white text-2xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
+                                FREE
+                              </div>
+                            </>
+                          ) : (
+                            course.cost
+                          )}
+                        </p>
+                        {course.cost === 0 ? (
+                          ""
+                        ) : (
+                          <img
+                            src={coinImage.src}
+                            alt="Coin"
+                            style={{ width: "44px", height: "50px" }}
+                            className=""
+                          />
+                        )}
                       </div>
                       <div className="flex justify-end gap-5 items-center">
                         <div className="flex items-center gap-1">
@@ -325,18 +355,23 @@ const AcademyPage = () => {
         >
           <div className="space-y-3 py-2 pb-2">
             <p className="text-2xl font-bold">
-              The Course Price {selectedCourse.cost}
-              <img
-                src={coinImage.src}
-                alt="Coin"
-                style={{
-                  width: "25px",
-                  height: "27px",
-                  display: "inline",
-                  margin: "0px 4px 4px 2px",
-                }}
-              />
-              Credits will be deducted from your account for this purchase.
+              {
+                selectedCourse.cost === 0
+                 ? "This course is free and No credits will be deducted for this course. Confirm your purchase"
+                  : <div>The Course Price {selectedCourse.cost}
+                  <img
+                    src={coinImage.src}
+                    alt="Coin"
+                    style={{
+                      width: "25px",
+                      height: "27px",
+                      display: "inline",
+                      margin: "0px 4px 4px 2px",
+                    }}
+                  />
+                  Credits will be deducted from your account for this purchase.</div>
+              }
+              
             </p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
             <div className="pt-6 space-x-2 flex items-center justify-end">
