@@ -15,7 +15,7 @@ const createAccess: any = async ({ req }: { req: PayloadRequest }) => {
   // Means user is in dashboard
   if (isDashboard) {
     if (isAdmin) {
-      return true;
+      return isAdmin;
     } else {
       return false;
     }
