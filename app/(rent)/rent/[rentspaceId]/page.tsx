@@ -12,7 +12,10 @@ import LikeButton from "@/components/RappLikeButton";
 import axios from "axios";
 import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import DescriptionToggle from "@/components/DescriptionToggle";
+
+import { metadata } from "@/app/layout";
 import ImageGallery from "@/components/ImageGallery";
+
 
 interface PageProps {
   params: {
@@ -40,7 +43,10 @@ export async function generateMetadata(
     ? img
     : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
 
-  return {
+  const metadata:Metadata =
+    process.env.SERVER_ENV === "prod"
+  ? 
+  {
     title: rapp.name,
     description: rapp?.description,
     alternates: {
@@ -56,7 +62,9 @@ export async function generateMetadata(
     verification: {
       google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
     },
-  };
+  } : null;
+
+  return metadata;
 }
 
 const Page = async ({ params }: PageProps) => {

@@ -30,10 +30,9 @@ export async function generateMetadata(
   const img = blog.images[0]?.image?.url;
   const blogUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/blog/slug?id=${blog.id}`;
   const blogimg = img ? img : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
-  // console.log('====================================');
-  // console.log(blog);
-  // console.log('====================================');
-  return {
+
+  const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
+  ? {
     title: blog.title,
     description: blog?.content,
     alternates: {
@@ -49,7 +48,9 @@ export async function generateMetadata(
     verification: {
       google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
     },
-  };
+  } : null;
+
+  return metadata;
 }
 
 const BlogDetails = async ({ searchParams: { id } }: PageProps) => {

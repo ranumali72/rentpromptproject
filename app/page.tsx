@@ -16,40 +16,40 @@ import { cookies } from "next/headers";
 import { getServerSideUser } from "../lib/payload-utils";
 import RappReel from "@/components/Rappreel";
 
-
-export const metadata: Metadata = {
-  // title: "Services",
-  title: {
-    absolute: "RentPrompts - We’re RARE",
-  },
-  keywords: ["Generative AI", "AI Marketplace", "RentPrompts", "AI Tools", "AI Services", "Creative AI", "AI Prompt Marketplace"],
-  alternates: {
-    canonical: "/",
-  },
-  description: "One Stop Marketplace for Generative AI",
-  openGraph: {
-    title: "RentPrompts - We’re RARE",
+export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
+  ? { 
+    title: {
+      absolute: "RentPrompts - We’re RARE",
+    },
+    keywords: ["Generative AI", "AI Marketplace", "RentPrompts", "AI Tools", "AI Services", "Creative AI", "AI Prompt Marketplace"],
+    alternates: {
+      canonical: "/",
+    },
     description: "One Stop Marketplace for Generative AI",
-    url: "/",
-    siteName: "RentPrompts",
-    images: [
-      {
-        url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-  },
-  verification: {
-    google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
-
+    openGraph: {
+      title: "RentPrompts - We’re RARE",
+      description: "One Stop Marketplace for Generative AI",
+      url: "/",
+      siteName: "RentPrompts",
+      images: [
+        {
+          url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+    },
+    verification: {
+      google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+   } 
+  : null;
+    
 const Home = async () => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
@@ -121,34 +121,7 @@ const Home = async () => {
           <CustomTools />
         </div>
         <div className="flex relative flex-col gap-y-16 md:gap-y-0   sm:px-6 lg:px-8">
-          {/* <ProductReel
-            query={{  sort: "desc", limit: 4 }}
-            href="/explore"
-            title="Brand new"
-            user={user}
-          />
-          <ProductReel
-            query={{ sort: "likes" , limit: 4 }}
-            href="/explore"
-            title="Trending Products"
-            user={user}
-          />
-          <ProductReel
-            query={{ sort: "price" , limit: 4 }}
-            href="/explore"
-            title="Popular Products"
-            user={user}
-          /> */}
-
-          {/*         
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 border-t-2 border-indigo-600 py-6 items-center justify-between">
-                <RentReel
-                  href=""
-                  query={{limit:4}}
-                  className="h-60 md:h-52 lg:h-56 max-w-full"
-                />
-          </div> */}
-
+         
           <RappReel
             query={{ limit: 4 }}
             href="/explore"
@@ -176,12 +149,7 @@ const Home = async () => {
             title="Trending Products"
             user={user}
           />
-          {/* <ProductReel
-            query={{ sort: "price" , limit: 4 }}
-            href="/explore"
-            title="Popular Products"
-            user={user}
-          />  */}
+      
         </div>
         <div>
           <h1 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
