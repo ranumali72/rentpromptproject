@@ -110,7 +110,6 @@ export const Bounties: CollectionConfig = {
         description:"Highlight the bounty in the list by marking it as featured. (Allowed to admin only)"
       },
     },
-
     {
       name: "estimatedPrice",
       label: "Bounty Price",
@@ -186,8 +185,18 @@ export const Bounties: CollectionConfig = {
         {
           name: "userId",
           label: "User IDs",
-          type: "relationship",
-          relationTo: "users",
+          type: "text",
+          // relationTo: "users",
+          required: true,
+          admin: {
+            condition: (user) => user?.role === "admin", // Show the field only if the user is an admin
+          },
+        },
+        {
+          name: "userName",
+          label: "User Name",
+          type: "text",
+          // relationTo: "users",
           required: true,
         },
         {
@@ -213,6 +222,14 @@ export const Bounties: CollectionConfig = {
           name: "approach",
           label: "Approach",
           type: "text",
+        },
+        {
+          name: "relatedFile",
+          label: "Related Product Files",
+          type: "relationship",
+          required: false,
+          relationTo: "product_files",
+          hasMany: true,
         },
       ],
     },

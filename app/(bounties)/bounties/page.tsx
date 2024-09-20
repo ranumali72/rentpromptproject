@@ -55,6 +55,7 @@ const Page = () => {
     formState: { errors },
     watch,
   } = useForm<FormData>();
+  
   const today = new Date().toISOString().split("T")[0];
   
   // useEffect(() => {
@@ -355,17 +356,19 @@ const Page = () => {
   }, [data, selectedCategory, bountyStatus, searchQuery, sortBy]);
 
   const tagOptions = [
-    { value: "ui/ux", label: "UI/UX" },
+    { value: "ai/ml", label: "AI/ML" },
+    { value: "prompt", label: "Prompt" },
+    { value: "finetuning", label: "Finetuning" },
+    { value: "blockchain", label: "Blockchain" },
     { value: "frontend", label: "Frontend" },
     { value: "backend", label: "Backend" },
+    { value: "ui/ux", label: "UI/UX" },
     { value: "fullstack", label: "Fullstack" },
     { value: "design", label: "Design" },
     { value: "testing", label: "Testing" },
-    { value: "prompt", label: "Prompt" },
     { value: "assets", label: "Assets" },
     { value: "bug", label: "Bug" },
-    { value: "chatbot", label: "Chatbot" },
-    { value: "finetuning", label: "Finetuning" },
+    { value: "chatbot", label: "Chatbot" },    
   ];
 
   const handleInputChange = (event: any) => {
