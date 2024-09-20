@@ -24,6 +24,17 @@ const products = async (req: Request, res: Response) => {
 
   if (filters) {
     Object.entries(filters).forEach(([key, values]: [string, any]) => {
+      // console.log(
+      //   `Filter key: ${key}, values:`,
+      //   values,
+      //   "Type:",
+      //   typeof values
+      // );
+
+      if (!Array.isArray(values)) {
+        values = [values];
+      }
+
       if (key === "name") {
         parsedQueryOpts[key] = {
           contains: values[0],
@@ -36,9 +47,39 @@ const products = async (req: Request, res: Response) => {
         parsedQueryOpts[key] = {
           equals: values[0],
         };
+      } if (key === "price") {
+        // Handle price filters for both free (0) and paid (greater than 0) products
+        const isFreeSelected = values.includes(0) || values.includes("0");
+        const isPaidSelected = values.includes("gt_0");
+      
+        if (isFreeSelected && isPaidSelected) {
+          // Fetch both free and paid items (price 0 or greater than 0)
+          parsedQueryOpts[key] = {
+            or: [
+              { equals: 0 },  
+              { greater_than: 0 },  
+            ],
+          };
+        } else if (isFreeSelected) {
+          // Fetch only free items (price = 0)
+          parsedQueryOpts[key] = {
+            equals: 0,
+          };
+        } else if (isPaidSelected) {
+          // Fetch only paid items (price > 0)
+          parsedQueryOpts[key] = {
+            greater_than: 0,
+          };
+        }
+      }
+      else if (key === "featured") {
+        // Featured filter
+        parsedQueryOpts[key] = {
+          equals: true, // Show featured items
+        };
       } else {
         parsedQueryOpts[key] = {
-          in: values,
+          in: values, // show items with matching values
         };
       }
     });

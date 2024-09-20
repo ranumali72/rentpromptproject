@@ -32,7 +32,8 @@ const initialFilters = {
         { label: "Image", value: "image", checked: false },
         { label: "GPT", value: "gpt", checked: false },
         { label: "Featured", value: "isFeatured", checked: false },
-
+        { label: "Free", value: "free", checked: false },
+        { label: "Paid", value: "paid", checked: false },
       ],
     },
   ],
@@ -117,41 +118,88 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
     setFilters(updatedFilters);
 
-    const newRentReelFilterCriteria: { [key: string]: string[] } = {};
-    const newProductReelFilterCriteria: { [key: string]: any } = {};
+    let newRentReelFilterCriteria: { [key: string]: string[] } = {};
+    let newProductReelFilterCriteria: { [key: string]: any } = {};
 
-    updatedFilters.forEach((section) => {
-      if (section.title === "Model Type") {
-        const activeOptions = section.options
-          .filter((option) => option.checked)
-          .map((option) => option.value);
-        // if (activeOptions.length > 0 && activeOptions[0] !== "all") {
-        //   newRentReelFilterCriteria["modeltype"] = activeOptions;
-        // }
-        if (activeOptions.length > 0) {
-          if (activeOptions.includes("isFeatured")){
-            newRentReelFilterCriteria["isFeatured"] = ["true"];
+    const isAllSelected = updatedFilters.some((section) =>
+      section.options.some((option) => option.value === "all" && option.checked)
+    );
+
+    if (isAllSelected) {
+      // Reset filters to show all items
+      setRentReelFilterCriteria({});
+      setProductReelFilterCriteria({});
+    } else {
+      updatedFilters.forEach((section) => {
+        updatedFilters.forEach((section) => {
+          if (section.title === "Model Type") {
+            const activeOptions = section.options
+              .filter((option) => option.checked)
+              .map((option) => option.value);
+        
+            newRentReelFilterCriteria = {}; //reset needed
+        
+            if (activeOptions.length > 0) {
+              // Check if isFeatured is selected
+              if (activeOptions.includes("isFeatured")) {
+                newRentReelFilterCriteria["isFeatured"] = ["true"];
+              }
+        
+              // Add model type filters if isFeatured is not selected
+              const modelTypes = activeOptions.filter((option) => option !== "isFeatured");
+        
+              if (modelTypes.length > 0) {
+                newRentReelFilterCriteria["modeltype"] = modelTypes;
+              }
+            }
           }
-          else {
-            newRentReelFilterCriteria["modeltype"] = activeOptions;
+        });
+        
+
+        if (section.title === "products") {
+          const activeOptions = section.options
+            .filter((option) => option.checked)
+            .map((option) => option.value);
+
+          if (activeOptions.length > 0) {
+            newProductReelFilterCriteria = {};
+
+            // Check if isFeatured is selected
+            if (activeOptions.includes("isFeatured")) {
+              newProductReelFilterCriteria["isFeatured"] = true;
+            }
+
+            // Handle Free and Paid filters
+            const isFreeSelected = activeOptions.includes("free");
+            const isPaidSelected = activeOptions.includes("paid");
+
+            // Set price filter based on selected options
+            if (isFreeSelected && isPaidSelected) {
+              newProductReelFilterCriteria["price"] = {
+                or: [
+                  { equals: 0 }, // For free products
+                  { greater_than: 0 }, // For paid products
+                ],
+              };
+            } else if (isFreeSelected) {
+              newProductReelFilterCriteria["price"] = 0; // Only free products
+            } else if (isPaidSelected) {
+              newProductReelFilterCriteria["price"] = "gt_0"; // Only paid products
+            }
+
+            // Handle category filters only if isFeatured is not selected
+            const categories = activeOptions.filter(
+              (option) => option !== "free" && option !== "paid" && option !== "isFeatured"
+            );
+          
+            // Add categories to filter criteria if any are selected
+            if (categories.length > 0) {
+              newProductReelFilterCriteria["category"] = categories;
+            }
           }
         }
-      } 
-      
-      else if (section.title === "products") {
-        const activeOptions = section.options
-          .filter((option) => option.checked)
-          .map((option) => option.value);
-        if (activeOptions.length > 0) {
-          if (activeOptions.includes("isFeatured")) {
-            newProductReelFilterCriteria["isFeatured"] = true;
-          } else {
-            newProductReelFilterCriteria["category"] = activeOptions;
-          }
-        }
-      }
-    });
-
+      });
+    }
     setRentReelFilterCriteria(newRentReelFilterCriteria);
     setProductReelFilterCriteria(newProductReelFilterCriteria);
   };
