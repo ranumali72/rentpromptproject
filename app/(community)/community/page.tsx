@@ -14,7 +14,8 @@ import Image from "next/image";
 import Loader from "@/components/Loader";
 import { Metadata } from "next";
 
-export const metadata: Metadata = {
+export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
+? {
   title: {
     absolute:
       "Community - Top Builder Profiles, Bounties, Blog, Academy, Events, and Discussions",
@@ -94,8 +95,9 @@ export const metadata: Metadata = {
   verification: {
     google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
   },
-  
-};
+}
+: null;
+
 
 const page = async () => {
   return (
@@ -169,3 +171,6 @@ const page = async () => {
 };
 
 export default page;
+
+
+

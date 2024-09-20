@@ -6,7 +6,8 @@ import { Vortex } from "@/components/ui/vortex";
 import Link from "next/link";
 import fetchUser from "@/app/(explore)/explore/fetchUser";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = process.env.SERVER_ENV === 'prod' 
+ ? {
   title: "Explore Top Rental Gen AI Apps",
   description:
     "Explore the best rental Gen AI apps at RentPrompts, Featured text-to-text, text-image, text-audio Gen AI Apps.",
@@ -59,7 +60,9 @@ export const metadata: Metadata = {
   verification: {
     google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
   },
-};
+} : null;
+
+
 const RentPage = async () => {
   const user = await fetchUser();
   return (
