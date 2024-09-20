@@ -74,7 +74,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
   const [isApplied, setIsApplied] = useState<boolean>(false);
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const user_Name = user?.user_name ? user.user_name : user.email.split('@')[0];
+  const user_Name = user?.user_name ? user?.user_name : user?.email.split('@')[0];
 
   useEffect(() => {
     if (bounty && Array.isArray(bounty.applicants) && user) {
@@ -218,15 +218,11 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
       relatedFile: uploadedFileId ? uploadedFileId : null, 
     };
   
-    console.log("updatedApplicant>>>>>>>>>>>>>", updatedApplicant);
-  
     try {
       // Fetch existing bounty applicants
       const { data: existingBounty } = await axios.get(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`
       );
-  
-      console.log("existingBounty.applicants##############", existingBounty.applicants);
   
       // Map over existing applicants and extract the file IDs
       const updatedExistingApplicants = existingBounty.applicants.map(applicant => ({
@@ -255,84 +251,6 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
       toast.error("Failed to apply.");
     }
   };
-
-  // const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-  //   e.preventDefault();
-
-  //   if (!validateForm()) return;
-
-  //   let uploadedFileId = null;
-
-  //   if (file) {
-  //     const fileFormData = new FormData();
-  //     fileFormData.append("file", file);
-
-  //     try {
-  //       const mediaRes = await fetch(
-  //         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`,
-  //         {
-  //           method: "POST",
-  //           credentials: "include",
-  //           body: fileFormData,
-  //         }
-  //       );
-
-  //       const mediaData = await mediaRes.json();
-
-  //       if (mediaRes.ok) {
-  //         uploadedFileId = mediaData.doc.id;
-  //         // updatedApplicant['relatedFile'] = {uploadedFileId}; // Append the uploaded file ID to the applicant object
-  //       } else {
-  //         throw new Error('File upload failed');
-  //       }
-  //     } catch (err) {
-  //       toast.error("Failed to upload file.");
-  //       return;
-  //     }
-  //   }
-
-  //   const updatedApplicant = {
-  //     userId: user.id,
-  //     phone,
-  //     linkedin,
-  //     approach,
-  //     relatedFile: uploadedFileId ? { id: uploadedFileId } : undefined, // If file is provided, initialize relatedFile with an empty object
-  //   };
-
-  //   console.log("updatedApplicant>>>>>>>>>>>>>", updatedApplicant);
-
-  //   try {
-  //     const { data: existingBounty } = await axios.get(
-  //       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`
-  //     );
-
-  //     console.log("existingBounty.applicants##############", existingBounty.applicants);
-
-  //     const newUpdatedApplicants = existingBounty.applicants
-  //       ? [...existingBounty.applicants, updatedApplicant]
-  //       : [updatedApplicant];
-
-  //     // Handle file upload if a file is selected
-      
-
-  //     // Update the bounty with the new list of applicants
-  //     try {
-  //       await axios.patch(
-  //         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`,
-  //         { applicants: newUpdatedApplicants }
-  //       );
-  //       toast.message('Applied successfully!');
-  //       setIsApplied(true);
-  //       // window.location.reload();
-  //     } catch (patchError) {
-  //       console.error('Error updating bounty:', patchError);
-  //       toast.error('Failed to update bounty.');
-  //     }
-  //   } 
-  //   catch (error) {
-  //     toast.error('Failed to apply.');
-  //   }
-  // };
 
   return (
     <>
