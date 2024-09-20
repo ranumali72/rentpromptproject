@@ -14,7 +14,6 @@ import { X } from "lucide-react";
 import Edit_bounty from "./Edit_bounty";
 import axios from "axios";
 import Link from "next/link";
-import { useForm, SubmitHandler } from "react-hook-form";
 
 interface PageProps {
   bounty: any;
@@ -73,8 +72,6 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
   //--------------------------------------update code here ---------------------------------------------------
   const [isApplied, setIsApplied] = useState<boolean>(false);
   const [dialogOpen, setDialogOpen] = useState(false);
-
-  const user_Name = user?.user_name ? user?.user_name : user?.email.split('@')[0];
 
   useEffect(() => {
     if (bounty && Array.isArray(bounty.applicants) && user) {
@@ -211,7 +208,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
     // Create new applicant with only the file ID
     const updatedApplicant = {
       userId: user.id,
-      userName: user_Name,
+      userName: user.user_name,
       phone,
       linkedin,
       approach,
