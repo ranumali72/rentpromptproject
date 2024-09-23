@@ -8,7 +8,7 @@ export const purchaseProduct = async (req: PayloadRequest, res: any) => {
 
   const {  user}: {user: User} = req;
     const userId = user?.id;
-
+console.log("getting user:", user)
 
   if (req.method === 'POST') {
     const { productId } = req.body;
