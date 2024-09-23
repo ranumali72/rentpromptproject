@@ -207,22 +207,25 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
   
     // Create new applicant with only the file ID
     const updatedApplicant = {
-      userId: user.id,
-      userName: user.user_name,
+      userId: user?.id,
+      userName: user?.user_name,
       phone,
       linkedin,
       approach,
       relatedFile: uploadedFileId ? uploadedFileId : null, 
     };
-  
+    
     try {
       // Fetch existing bounty applicants
       const { data: existingBounty } = await axios.get(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`
       );
+
+      console.log("existingBounty.applicants#################", existingBounty.applicants);
+      
   
       // Map over existing applicants and extract the file IDs
-      const updatedExistingApplicants = existingBounty.applicants.map(applicant => ({
+      const updatedExistingApplicants = existingBounty.applicants?.map(applicant => ({
         ...applicant,
         relatedFile: applicant.relatedFile.map(file => file.id), // Convert to file IDs
       }));

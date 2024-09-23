@@ -188,8 +188,8 @@ export const Bounties: CollectionConfig = {
           type: "text",
           // relationTo: "users",
           required: true,
-          admin: {
-            condition: (user) => user?.role === "admin", // Show the field only if the user is an admin
+          access: {
+            read: ({ req: { user } }) => user?.role === "admin",
           },
         },
         {
@@ -197,7 +197,7 @@ export const Bounties: CollectionConfig = {
           label: "User Name",
           type: "text",
           // relationTo: "users",
-          required: true,
+          required: false,
         },
         {
           name: "linkedin",

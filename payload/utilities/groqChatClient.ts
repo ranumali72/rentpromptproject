@@ -32,6 +32,6 @@ export default async function invokeModel(arg: args) {
     return response.content;
   } catch (error) {
     console.log("GroqChatClient", error);
-    throw new Error(`Error in Model, Contact admin`);
+    throw new Error(`Please contact support team`);
   }
 }
