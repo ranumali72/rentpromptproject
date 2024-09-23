@@ -16,7 +16,18 @@ export const textReplicateSettings: Field = {
   fields: [
     temperature,
     minTokens,
-    maxTokens,
+    {
+        name: "maxtokens",
+        type: "number",
+        label: "Max Tokens",
+        
+        admin: {
+          description: "Maximum tokens to be generated",
+          placeholder: "number of tokens",
+        },
+        
+        max: 8000,
+    },
     seed,
     stopSequences,
     top_k,
