@@ -48,6 +48,6 @@ export default async function invokeModel({
     return res.content;
   } catch (error) {
     console.log("OpenAIClient", error);
-    throw new Error(`Error in Model, Contact admin`);
+    throw new Error(`Please contact support team`);
   }
 }
