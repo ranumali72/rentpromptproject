@@ -73,6 +73,8 @@ const Page = async ({ params }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
 
+  console.log("user from cookie", user)
+
   const { data: rapp } = await axios.get(
     `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRapp/${rentspaceId}`
   );
