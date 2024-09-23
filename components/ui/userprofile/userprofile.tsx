@@ -1,3 +1,4 @@
+"use client"
 import Image from "next/image";
 import { PencilIcon } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -7,13 +8,10 @@ import image2 from "../../../public/png/avatar/2.png";
 import image3 from "../../../public/png/avatar/3.png";
 import image4 from "../../../public/png/avatar/4.png";
 import coinImage from "../../../public/img/coin-png.png";
-import { Input } from "../input";
 import { toast } from "sonner";
 import axios from "axios";
 import { Button } from "../button";
 import { useForm, SubmitHandler } from "react-hook-form";
-import { getPayloadClient } from "@/server/get-payload";
-import { Rapp } from "@/server/payload-types";
 
 interface UserProfileProps {
   user: any;
