@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { Message, useChat } from "ai/react";
 import React, { useEffect, useRef, useState } from "react";
 import { ChatOllama } from "@langchain/community/chat_models/ollama";
@@ -14,6 +15,8 @@ import { ChatRequestOptions } from "ai";
 import Container from "@/components/ui/container";
 
 const Chatgpt = () => {
+  const router = useRouter();
+
   const {
     messages,
     input,
@@ -151,6 +154,15 @@ const Chatgpt = () => {
       // Call the handleSubmit function with the options
       handleSubmit(e, requestOptions);
     }
+  };
+
+  const onOpenChange = (isOpen: boolean) => {
+    const username = localStorage.getItem("ollama_user");
+    if (username) return setOpen(isOpen);
+
+    localStorage.setItem("ollama_user", "Anonymous");
+    window.dispatchEvent(new Event("storage"));
+    setOpen(isOpen);
   };
 
   return (
