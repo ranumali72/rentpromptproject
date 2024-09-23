@@ -44,8 +44,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
   const [isLike, setIsLike] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
-  const [isFullImagePopupOpen, setIsFullImagePopupOpen] = useState(false);
-  const [fullImageSrc, setFullImageSrc] = useState<string | null>(null);
+
   const router = useRouter();
 
   useEffect(() => {
@@ -68,13 +67,15 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
   if (!rapp || !isVisible) return <RappPlaceholder />;
 
+  const handleImageClick = (imageSrc: string) => setActiveImage(imageSrc);
+
   // const handleImageClick = (imageSrc: string) => setActiveImage(imageSrc);
-  const handleImageClick = (imageSrc: string) => {
-    // Open full image popup
-    setActiveImage(imageSrc);
-    setFullImageSrc(imageSrc);
-    setIsFullImagePopupOpen(true);
-  };
+  // const handleImageClick = (imageSrc: string) => {
+  //   // Open full image popup
+  //   setActiveImage(imageSrc);
+  //   setFullImageSrc(imageSrc);
+  //   setIsFullImagePopupOpen(true);
+  // };
 
   const toggleDescription = () =>
     setIsDescriptionExpanded(!isDescriptionExpanded);
@@ -319,22 +320,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
         </DrawerContent>
       </Drawer>
 
-      {/* Full Image Popup */}
-      {isFullImagePopupOpen && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center  z-[100] "
-          onClick={() => setIsFullImagePopupOpen(false)} // Close popup on click
-        >
-          <Image
-            src={fullImageSrc}
-            alt="Full size"
-            className="max-w-full max-h-full cursor-pointer"
-            onClick={(e) => e.stopPropagation()} // Prevent closing on image click
-            width={800}
-            height={600}
-          />
-        </div>
-      )}
+     
     </>
   );
 };
