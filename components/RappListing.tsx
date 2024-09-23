@@ -44,6 +44,8 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
   const [isLike, setIsLike] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
+  const [isFullImagePopupOpen, setIsFullImagePopupOpen] = useState(false);
+  const [fullImageSrc, setFullImageSrc] = useState<string | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -66,7 +68,13 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
   if (!rapp || !isVisible) return <RappPlaceholder />;
 
-  const handleImageClick = (imageSrc: string) => setActiveImage(imageSrc);
+  // const handleImageClick = (imageSrc: string) => setActiveImage(imageSrc);
+  const handleImageClick = (imageSrc: string) => {
+    // Open full image popup
+    setActiveImage(imageSrc);
+    setFullImageSrc(imageSrc);
+    setIsFullImagePopupOpen(true);
+  };
 
   const toggleDescription = () =>
     setIsDescriptionExpanded(!isDescriptionExpanded);
@@ -203,21 +211,18 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                       ? validUrls[0]
                       : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"
                   }
-                  className="h-40 md:h-60 lg:h-60 object-cover object-center rounded-lg"
+                  className="h-40 md:h-60 lg:h-60 object-cover object-center rounded-lg cursor-pointer"
                   height="400"
                   width="400"
                   alt="thumbnail"
+                  onClick={() => handleImageClick(validUrls[0])} // Open full image popup
                 />
-                <div className="md:grid flex  md:grid-cols-2 overflow-x-scroll whitespace-nowrap gap-2 md:w-fit no-scrollbar">
+                <div className="md:grid flex md:grid-cols-2 overflow-x-scroll whitespace-nowrap gap-2 md:w-fit no-scrollbar">
                   {validUrls.slice(1).map((imageSrc, index) => (
                     <div key={index} onClick={() => handleImageClick(imageSrc)}>
                       <Image
                         src={imageSrc}
-                        className={`w-24 h-20 md:w-28 md:h-28 object-cover object-center rounded-lg ${
-                          activeImage === imageSrc
-                            ? "border-2 border-indigo-500"
-                            : ""
-                        }`}
+                        className={`w-24 h-20 md:w-28 md:h-28 object-cover object-center rounded-lg cursor-pointer`}
                         height="100"
                         width="100"
                         alt="thumbnail"
@@ -286,7 +291,6 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                 </DrawerTitle>
 
                 <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-16">
-
                   <p className="text-xl font-bold">
                     {" "}
                     {rapp.totalCost === 0 ? "FREE" : rapp.totalCost}
@@ -300,7 +304,6 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                       style={{ width: "23px", height: "23px" }}
                     />
                   )}
-
                 </div>
                 <div className="absolute bottom-2 w-full">
                   <button
@@ -315,6 +318,23 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
           </Container>
         </DrawerContent>
       </Drawer>
+
+      {/* Full Image Popup */}
+      {isFullImagePopupOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center  z-[100] "
+          onClick={() => setIsFullImagePopupOpen(false)} // Close popup on click
+        >
+          <Image
+            src={fullImageSrc}
+            alt="Full size"
+            className="max-w-full max-h-full cursor-pointer"
+            onClick={(e) => e.stopPropagation()} // Prevent closing on image click
+            width={800}
+            height={600}
+          />
+        </div>
+      )}
     </>
   );
 };
