@@ -1,4 +1,3 @@
-"use client";
 import { useLivePreview } from "@payloadcms/live-preview-react";
 import {
   RenderModel,

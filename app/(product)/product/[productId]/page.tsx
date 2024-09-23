@@ -1,17 +1,15 @@
 import ImageSlider from "@/components/ImageSlider";
-import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import ProductReel from "@/components/ProductReel";
 import { PRODUCT_CATEGORIES } from "@/constants";
 import { getPayloadClient } from "@/server/get-payload";
-import { Check, Heart } from "lucide-react";
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import Image from "next/image";
-import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import coinImage from "../../../../public/img/coin-png.png";
-import { Product, User } from "@/server/payload-types";
+import { User } from "@/server/payload-types";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Loader from "@/components/Loader";
@@ -26,18 +24,12 @@ interface PageProps {
   };
 }
 
-const BREADCRUMBS = [
-  { id: 1, name: "Home", href: "/" },
-  { id: 2, name: "Products", href: "/products" },
-];
-
 export async function generateMetadata
 (
   { params: { productId } }: PageProps,
   parent: ResolvingMetadata
 ): Promise<Metadata> {
   const payload = await getPayloadClient();
-  const previousImage = (await parent).openGraph?.images || [];
 
   const { docs: products } = await payload.find({
     collection: "products",
@@ -55,7 +47,6 @@ export async function generateMetadata
   const [product]: any = products;
   const producturl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/product/${product.id}`;
   const validUrls = product.images[0].image?.url;
-  // .map(({ image }: any) => (typeof image === "string" ? image : image.url))
 
   const metadata =
     process.env.SERVER_ENV === "prod"

@@ -1,10 +1,12 @@
+"use client";
+
 import * as z from "zod";
 import { Box } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { formSchema } from "./constants";
-import { Form } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { SpacesHeading } from "@/components/SpacesHeading";
 import Loader from "@/components/Loader";
 
@@ -15,6 +17,12 @@ const Shape = () => {
       prompt: "",
     },
   });
+
+  const isLoading = form.formState.isSubmitting;
+
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    console.log("sumitted");
+  };
 
   return (
     <>

@@ -1,11 +1,35 @@
+"use client";
+
 import { Box } from "lucide-react";
-import React from 'react'
+import React, { useEffect, useRef, useState } from "react";
 import { SpacesHeading } from "@/components/SpacesHeading";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
+import { cn } from "@/lib/utils";
 
 const Shape = () => {
-  
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [iframeHeight, setIframeHeight] = useState(0);
+  useEffect(() => {
+    const observer = new MutationObserver((mutations) => {
+      if (
+        mutations.some(
+          (m) => m.target === iframeRef.current?.contentDocument?.body
+        )
+      ) {
+        setIframeHeight(
+          iframeRef.current?.contentDocument?.body.scrollHeight || 1200
+        );
+      }
+    });
+    if (iframeRef.current) {
+      const targetNode = iframeRef.current.contentDocument?.body;
+      if (targetNode) {
+        observer.observe(targetNode, { childList: true, subtree: true });
+      }
+    }
+    return () => observer.disconnect();
+  }, []);
   return (
     <>
       <Loader />
@@ -16,11 +40,24 @@ const Shape = () => {
             description="Our most advanced 3D generating model."
             icon={Box}
             iconColor="text-violet-500"
-            component="Shape"
           />
+          {/* Dynamically update height using cn */}
+          <div
+            className={cn(
+              "h-[1200px]",
+              iframeHeight > 0 && `h-[${iframeHeight}px]`
+            )}
+          >
+            <iframe
+              ref={iframeRef}
+              src="https://hysts-shap-e.hf.space/?__theme=dark"
+              className="container resize-y h-full space-iframe flex-grow overflow-hidden outline-none bg-transparent"
+              scrolling="no"
+            />
+          </div>
         </div>
       </Container>
     </>
   );
 };
-export default Shape
+export default Shape;
