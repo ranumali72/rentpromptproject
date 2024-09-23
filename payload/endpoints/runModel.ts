@@ -110,7 +110,7 @@ export const handler: PayloadHandler = async (req, res) => {
 
             aspect_ratio: rapp.imagereplicatesettings?.aspect_ratio ?? "1:1",
             cfg: rapp.imagereplicatesettings?.cfg,
-            output_format: rapp.imagereplicatesettings?.output_format,
+            output_format: rapp.imagereplicatesettings?.output_format ?? "jpg",
             output_quality: rapp.imagereplicatesettings?.output_quality,
             prompt_strength: rapp.imagereplicatesettings?.prompt_strength,
             seed: rapp.imagereplicatesettings?.seed,
