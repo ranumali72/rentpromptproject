@@ -197,7 +197,7 @@ export const Bounties: CollectionConfig = {
           label: "User Name",
           type: "text",
           // relationTo: "users",
-          required: true,
+          required: false,
         },
         {
           name: "linkedin",

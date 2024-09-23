@@ -214,10 +214,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
       approach,
       relatedFile: uploadedFileId ? uploadedFileId : null, 
     };
-
-    console.log("updatedApplicant>>>>>>>>>>>>>", updatedApplicant);
     
-  
     try {
       // Fetch existing bounty applicants
       const { data: existingBounty } = await axios.get(
@@ -232,15 +229,9 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
         ...applicant,
         relatedFile: applicant.relatedFile.map(file => file.id), // Convert to file IDs
       }));
-
-      console.log("updatedExistingApplicants*******************", updatedExistingApplicants);
-      
   
       // Add the new applicant with only the file ID
       const newUpdatedApplicants = updatedExistingApplicants ? [...updatedExistingApplicants, updatedApplicant] : [updatedApplicant];
-
-      console.log("newUpdatedApplicants*******************", newUpdatedApplicants);
-      
   
       // Update the bounty with the new list of applicants
       try {
