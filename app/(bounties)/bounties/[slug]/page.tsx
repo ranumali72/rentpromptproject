@@ -54,7 +54,7 @@ const Page = async (args) => {
       ? bountyUser.email.split("@")[0]
       : "Anonymous";
 
-  const userImage = bounty.profileImage;
+  const userImage =(bounty?.user as any)?.profileImage?.url;
 
   const Expired = (date) => {
     return currentDate > completionDate;
@@ -76,7 +76,7 @@ const Page = async (args) => {
         <div className="pt-8 md:pt-12">
           <span className="text-4xl md:text-5xl font-extrabold mt-8 flex items-center">
             {bounty.estimatedPrice === 0 ? (
-              "FREE"
+              <div className="px-4 py-2 rounded-full bg-gradient-to-r from-indigo-600 to-indigo-700  text-white text-2xl font-bold uppercase tracking-wider shadow-xl  transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">FREE</div>
             ) : (
               <>
                 {bounty.estimatedPrice}

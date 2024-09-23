@@ -31,7 +31,8 @@ const BREADCRUMBS = [
   { id: 2, name: "Products", href: "/products" },
 ];
 
-export async function generateMetadata(
+export async function generateMetadata
+(
   { params: { productId } }: PageProps,
   parent: ResolvingMetadata
 ): Promise<Metadata> {
@@ -56,7 +57,10 @@ export async function generateMetadata(
   const validUrls = product.images[0].image?.url;
   // .map(({ image }: any) => (typeof image === "string" ? image : image.url))
 
-  return {
+  const metadata =
+    process.env.SERVER_ENV === "prod"
+      ? 
+  {
     title: product?.name,
     description: product?.description,
     alternates: {
@@ -72,7 +76,9 @@ export async function generateMetadata(
     verification: {
       google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
     },
-  };
+  } : null;
+
+  return metadata;
 }
 
 const Page = async ({ params }: PageProps) => {
@@ -161,7 +167,9 @@ const Page = async ({ params }: PageProps) => {
                           className="text-white ml-2 text-base md:text-xl"
                           href={`/users/${userId}`}
                         >
-                          {userName ?? userEmailName}
+                          {(userName ?? userEmailName == undefined)
+                            ? "Anonymous"
+                            : (userEmailName ?? userName)}
                         </Link>
                       </div>
                       <div className="flex items-center flex-col">

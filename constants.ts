@@ -471,8 +471,20 @@ export const BLOG_TAGS = [
 
 export const BOUNTY_TAGS = [
   {
-    label: "UI/UX",
-    value: "ui/ux" as const,
+    label: "AI/ML",
+    value: "ai/ml" as const,
+  },
+  {
+    label: "Prompt",
+    value: "prompt" as const,
+  },
+  {
+    label: "Finetuning",
+    value: "finetuning" as const,
+  },
+  {
+    label: "Blockchain",
+    value: "blockchain" as const,
   },
   {
     label: "Frontend",
@@ -481,6 +493,10 @@ export const BOUNTY_TAGS = [
   {
     label: "Backend",
     value: "backend" as const,
+  },
+  {
+    label: "UI/UX",
+    value: "ui/ux" as const,
   },
   {
     label: "Fullstack",
@@ -495,10 +511,6 @@ export const BOUNTY_TAGS = [
     value: "testing" as const,
   },
   {
-    label: "Prompt",
-    value: "prompt" as const,
-  },
-  {
     label: "Assets",
     value: "assets" as const,
   },
@@ -509,9 +521,5 @@ export const BOUNTY_TAGS = [
   {
     label: "Chatbot",
     value: "chatbot" as const,
-  },
-  {
-    label: "Finetuning",
-    value: "finetuning" as const,
   },
 ];

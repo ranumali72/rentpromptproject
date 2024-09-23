@@ -266,7 +266,6 @@ const rapps = async (req: Request, res: Response) => {
 
 const bounties = async (req: Request, res: Response) => {
   try {
-
     const payload = await getPayloadClient();
 
       const { docs: items,} = await payload.find({
@@ -275,7 +274,6 @@ const bounties = async (req: Request, res: Response) => {
           status: { equals: "approved" },
         },
         depth: 3,
-
       });
 
       const Bounties = items.map((bounty: any) => ({
@@ -303,8 +301,72 @@ const bounties = async (req: Request, res: Response) => {
   }
 };
 
+// const blogs = async (req: Request, res: Response) => {
+//   try {
+//     const payload = await getPayloadClient();
+
+//       const { docs: items,} = await payload.find({
+//         collection: "blogs",
+//         where: {
+//           status: { equals: "approved" },
+//         },
+//         depth: 2,
+//       });
+
+//       const Blogs = items.map((blog: any) => ({
+//         id: blog.id,
+//         title: blog.title,
+//         content: blog.content,
+//       })); 
+
+//       return res.status(200).json({
+//         data: Blogs,
+//       });
+//     }
+//   catch (error) {
+//     console.error("Error fetching :", error);
+//     return res.status(500).json({ error: "Internal server error" });
+//   }
+// };
+
+
+const Courses = async (req: Request, res: Response) => {
+  try {
+    const payload = await getPayloadClient();
+
+      const { docs: items,} = await payload.find({
+        collection: "courses",
+        where: {
+          status: { equals: "approved" },
+        },
+        depth: 2,
+      });
+
+      const Courses = items.map((course: any) => ({
+        id:course.id,
+        title:course.title,
+        description : course.description,
+        cost:course.cost, 
+        level:course.level,
+        time:course.time, 
+        pdf:course.pdf.filename,
+      })); 
+
+      return res.status(200).json({
+        data: Courses,
+      });
+    }
+  catch (error) {
+    console.error("Error fetching :", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+
 router.post("/products", products);
 router.post("/rapps", rapps);
 router.get("/bounties", bounties)
+router.get("/courses", Courses)
+
 
 export default router;

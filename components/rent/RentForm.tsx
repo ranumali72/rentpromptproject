@@ -200,7 +200,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   ));
   const userPrompt = rapp.userVariables.map((variable, i) => (
     <div key={i} className="mb-4">
-      <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>
+      <Label className="block text-sm sm:text-lg font-medium ml-1 mb-1">{variable}:</Label>
       <Input
         type="text"
         name={variable}
@@ -300,7 +300,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                         <Download className="" />
                       )}
                     </div>
-                    <img src={output} alt="" className="rounded-lg" onClick={handleImageClick}/> 
+                    <img src={output} alt="" className="rounded-lg cursor-pointer" onClick={handleImageClick}/> 
                   </div>
                 ) : null}
               </div>

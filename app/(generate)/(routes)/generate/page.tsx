@@ -16,9 +16,8 @@ import Loader from "@/components/Loader";
 import Container from "@/components/ui/container";
 import { Metadata } from "next";
 
-
-
-export const metadata: Metadata = {
+export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
+? {
   title: "Generate",
   description:
   "Discover AI-powered generation AI labs at RentPrompts. Generate text, images, videos, music, and 3D models effortlessly with our advanced generation tools. We’re RARE.",
@@ -56,7 +55,8 @@ export const metadata: Metadata = {
   verification: {
     google: 's_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo',
   },
-};
+}
+: null ;
 
 export default function GeneratePage() {
   // const router = useRouter();
