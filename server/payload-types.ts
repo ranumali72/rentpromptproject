@@ -542,6 +542,7 @@ export interface Course {
   cost: number;
   level?: ('beginner' | 'intermediate' | 'advance') | null;
   status?: ('pending' | 'approved' | 'denied') | null;
+  type?:('AI Assistants / Agents' | 'Advance Prompt Eng'| 'Agent Graph'|'RAG'|'Basics of DL'|'Basics of Prompt Eng')|null;
   attachment?: (string | Media)[] | null;
   time?: ('2days' | '4days' | '1week' | '2week' | '1month') | null;
   pdf: string | ProductFile;

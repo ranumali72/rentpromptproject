@@ -59,31 +59,19 @@ const AcademyPage = () => {
   const [showAlldescription, setShowAllDescription] = useState<Course | null>(
     null
   );
-
-  // useEffect(() => {
-  //   const fetchCourses = async () => {
-  //     try {
-  //       // const response = await axios.get(
-  //       //   `${process.env.NEXT_PUBLIC_SERVER_URL}/api/courses?depth=2`
-  //       // );
-  //       //setcourse(res.data.docs);
-  //       setLoading(false);
-  //     } catch (err) {
-  //       // setError(err.message);
-  //       setLoading(false);
-  //     }
-  //   };
-  //   fetchCourses();
-  // }, []);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filteredCourses, setFilteredCourses] = useState<Course[]>([]);
+  const [selectedLevel, setSelectedLevel] = useState<string>("");
+  const [selectedPriceFilter, setSelectedPriceFilter] = useState<string>("");
+  const [selectedTypeFilter, setSelectedTypeFilter] = useState("");
 
   useEffect(() => {
     const fetchCourses = async () => {
       try {
-        const res = await fetch(
-          `/api2/courses`
-        );
+        const res = await fetch(`/api2/courses`);
         const getdata = await res.json();
         setcourse(getdata?.data);
+        setFilteredCourses(getdata?.data);
         setLoading(false);
       } catch (err) {
         // setError(err.message);
@@ -220,6 +208,35 @@ const AcademyPage = () => {
     setShowAllDescription(course);
   };
 
+  useEffect(() => {
+    const filtered = course.filter((course: Course) => {
+      const matchesSearch = course.title
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase());
+      const matchesLevel = selectedLevel
+        ? course.level === selectedLevel
+        : true;
+      const matchesPrice =
+        selectedPriceFilter === "free"
+          ? course.cost === 0
+          : selectedPriceFilter === "paid"
+            ? course.cost > 0
+            : true;
+      const matchesType =
+        selectedTypeFilter === "" ||
+        (Array.isArray(course.type) &&
+          course.type.includes(selectedTypeFilter));
+      return matchesSearch && matchesLevel && matchesPrice && matchesType;
+    });
+    setFilteredCourses(filtered);
+  }, [
+    searchQuery,
+    selectedLevel,
+    selectedPriceFilter,
+    course,
+    selectedTypeFilter,
+  ]);
+  console.log("filteredCourses", filteredCourses);
   return (
     <>
       <Container>
@@ -236,107 +253,171 @@ const AcademyPage = () => {
           </div>
         </BackgroundGradientAnimation>
 
+        <div>
+          <div className="mt-10 mb-5">
+            <div className="flex flex-col md:flex-row justify-center space-y-4 md:space-y-0 md:space-x-4">
+              {/* Search Bar */}
+              <input
+                type="text"
+                className="sm:w-9/12 w-11/12 mx-auto md:mx-0 md:w-2/6 px-4 py-2 border rounded-lg text-black"
+                placeholder="Search courses..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+
+              {/* Filters */}
+              <div className="flex flex-row sm:flex-row md:p-0 p-4 gap-2 md:gap-3 md:w-auto mx-auto">
+                <select
+                  className="w-full sm:w-auto px-1 py-2 rounded-lg font-bold bg-indigo-700"
+                  value={selectedLevel}
+                  onChange={(e) => setSelectedLevel(e.target.value)}
+                >
+                  <option value="">All Levels</option>
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advance">Advance</option>
+                </select>
+
+                <select
+                  className="w-full sm:w-auto px-1 py-2 rounded-lg font-bold bg-indigo-700"
+                  value={selectedPriceFilter}
+                  onChange={(e) => setSelectedPriceFilter(e.target.value)}
+                >
+                  <option value="">All Courses</option>
+                  <option value="free">Free Courses</option>
+                  <option value="paid">Paid Courses</option>
+                </select>
+
+                <select
+                  className="w-full sm:w-auto px-2 py-2 rounded-lg font-bold bg-indigo-700"
+                  value={selectedTypeFilter}
+                  onChange={(e) => setSelectedTypeFilter(e.target.value)}
+                >
+                  <option value="">All Types</option>
+                  <option value="RAG">RAG</option>
+                  <option value="Advance Prompt Eng">Prompt Engineering</option>
+                  <option value="Basics of DL">Blockchain</option>
+                  <option value="AI Assistants / Agents">
+                    AI Assistants / Agents
+                  </option>
+                  <option value="Basics of Prompt Eng">UI/UX</option>
+                  <option value="Agent Graph">Knowledge Graph</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div className="w-11/12 mx-auto md:max-w-3xl lg:max-w-6xl justify-center">
           {/* <hr className="border border-white mb-7" /> */}
           {/* {/-------------------------------------------------table------------------------------------------------------/} */}
 
-          {course.map((course: any, index: any) => (
-            <div key={index}>
-              <div
-                className="px-0 mx-auto min-w-full py-4 rounded-lg pt-2 cursor-pointer"
-                key={index}
-                onClick={() => handleCardClick(course)}
-              >
+          {filteredCourses.length > 0 ? (
+            filteredCourses.map((course: any, index: any) => (
+              <div key={index}>
                 <div
-                  className="from-indigo-600 to-indigo-700 text-white rounded-xl  
+                  className="px-0 mx-auto min-w-full py-4 rounded-lg pt-2 cursor-pointer"
+                  key={index}
+                  onClick={() => handleCardClick(course)}
+                >
+                  <div
+                    className="from-indigo-600 to-indigo-700 text-white rounded-xl  
               hover:shadow-lg transition duration-200 shadow-input bg-gradient-to-br  border border-transparent hover:scale-[1.06]
               "
-                >
-                  <div className="relative">
-                    {course.isFeatured === true && (
-                      <div className="absolute top-2 right-2 text-yellow-500 rounded text-xs">
-                        <Star className="w-6 h-6 text-yellow-500 fill-current" />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className=" flex flex-col justify-between p-4 md:p-6 gap-1">
-                    <div className="flex justify-end "></div>
-                    <div className="flex justify-between">
-                      <div className="flex items-center">
-                        <p className="text-5xl font-extrabold">
-                          {course.cost === 0 ? (
-                            <>
-                              <div className="px-4 py-2 rounded-full bg-gradient-to-r  text-white text-2xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
-                                FREE
-                              </div>
-                            </>
-                          ) : (
-                            course.cost
-                          )}
-                        </p>
-                        {course.cost === 0 ? (
-                          ""
-                        ) : (
-                          <img
-                            src={coinImage.src}
-                            alt="Coin"
-                            style={{ width: "44px", height: "50px" }}
-                            className=""
-                          />
-                        )}
-                      </div>
-                      <div className="flex justify-end gap-5 items-center">
-                        <div className="flex items-center gap-1">
-                          <Clock4 size={16} />
-                          <p className="text-sm">{course.time}</p>
+                  >
+                    <div className="relative">
+                      {course.isFeatured === true && (
+                        <div className="absolute top-2 right-2 text-yellow-500 rounded text-xs">
+                          <Star className="w-6 h-6 text-yellow-500 fill-current" />
                         </div>
-
-                        <p className="flex gap-1 items-center">
-                          <SignalMedium size={28} className="mb-2 -mr-2" />
-                          {course.level}
-                        </p>
-                      </div>
+                      )}
                     </div>
 
-                    <div className="flex items-center gap-1 "></div>
-                    <h4 className="text-3xl">{`${
-                      course.title.length > 50
-                        ? course.title.substring(0, 50) + "..."
-                        : course.title
-                    }`}</h4>
-                    <div className="flex justify-between items-center gap-3">
-                      <h4 className="text-md text-gray-300">
-                        {`${
-                          course.description.length > 100
-                            ? course.description.substring(0, 120) + "..."
-                            : course.description
-                        }`}
-                      </h4>
-                      <div className=" flex justify-end gap-5 z-10">
-                        {/* <p className="text-sm">3</p> */}
+                    <div className=" flex flex-col justify-between p-4 md:p-6 gap-1">
+                      <div className="flex justify-end "></div>
+                      <div className="flex justify-between">
+                        <div className="flex items-center">
+                          <p className="text-5xl font-extrabold">
+                            {course.cost === 0 ? (
+                              <>
+                                <div className="px-4 py-2 rounded-full bg-gradient-to-r  text-white text-2xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
+                                  FREE
+                                </div>
+                              </>
+                            ) : (
+                              course.cost
+                            )}
+                          </p>
+                          {course.cost === 0 ? (
+                            ""
+                          ) : (
+                            <img
+                              src={coinImage.src}
+                              alt="Coin"
+                              style={{ width: "44px", height: "50px" }}
+                              className=""
+                            />
+                          )}
+                        </div>
+                        <div className="flex justify-end gap-5 items-center">
+                          <div className="flex items-center gap-1">
+                            <Clock4 size={16} />
+                            <p className="text-sm">{course.time}</p>
+                          </div>
+
+                          <p className="flex gap-1 items-center">
+                            <SignalMedium size={28} className="mb-2 -mr-2" />
+                            {course.level}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1 "></div>
+                      <h4 className="text-3xl">{`${
+                        course.title.length > 50
+                          ? course.title.substring(0, 50) + "..."
+                          : course.title
+                      }`}</h4>
+                      <div className="flex justify-between items-center gap-3">
+                        <h4 className="text-md text-gray-300">
+                          {`${
+                            course.description.length > 100
+                              ? course.description.substring(0, 110) + "..."
+                              : course.description
+                          }`}
+                        </h4>
+
+                        <div className=" flex justify-end gap-5 z-10">
+                          <p className="bg-white/50 px-2 py-1 rounded-lg text-indigo-800">
+                            {course.type}
+                          </p>
+                          <button
+                            className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 items-center gap-1 hidden md:flex"
+                            onClick={(e) => handleBuyNow(course, e)}
+                          >
+                            <Download /> Download
+                          </button>
+                        </div>
+                      </div>
+                      <div>
                         <button
-                          className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 items-center gap-1 hidden md:flex"
+                          className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 flex items-center gap-1
+                  md:hidden mt-2"
                           onClick={(e) => handleBuyNow(course, e)}
                         >
                           <Download /> Download
                         </button>
                       </div>
                     </div>
-                    <div>
-                      <button
-                        className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 flex items-center gap-1
-                  md:hidden mt-2"
-                        onClick={(e) => handleBuyNow(course, e)}
-                      >
-                        <Download /> Download
-                      </button>
-                    </div>
                   </div>
                 </div>
               </div>
+            ))
+          ) : (
+            <div className="text-center text-white text-2xl font-bold">
+              No courses available.
             </div>
-          ))}
+          )}
 
           <h3 className=" text-center text-xl mt-24 py-2 font-bold">
             Learn and teach generative AI affordably with courses designed to
@@ -360,10 +441,11 @@ const AcademyPage = () => {
         >
           <div className="space-y-3 py-2 pb-2">
             <p className="text-2xl font-bold">
-              {
-                selectedCourse.cost === 0
-                 ? "This course is free and No credits will be deducted for this course. Confirm your purchase"
-                  : <div>The Course Price {selectedCourse.cost}
+              {selectedCourse.cost === 0 ? (
+                "This course is free and No credits will be deducted for this course. Confirm your purchase"
+              ) : (
+                <div>
+                  The Course Price {selectedCourse.cost}
                   <img
                     src={coinImage.src}
                     alt="Coin"
@@ -374,9 +456,9 @@ const AcademyPage = () => {
                       margin: "0px 4px 4px 2px",
                     }}
                   />
-                  Credits will be deducted from your account for this purchase.</div>
-              }
-              
+                  Credits will be deducted from your account for this purchase.
+                </div>
+              )}
             </p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
             <div className="pt-6 space-x-2 flex items-center justify-end">
