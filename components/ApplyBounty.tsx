@@ -72,6 +72,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
   //--------------------------------------update code here ---------------------------------------------------
   const [isApplied, setIsApplied] = useState<boolean>(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (bounty && Array.isArray(bounty.applicants) && user) {
@@ -172,10 +173,12 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    
   
     if (!validateForm()) return;
   
     let uploadedFileId = null;
+    setLoading(true);
   
     // File upload logic
     if (file) {
@@ -248,8 +251,14 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
         console.error("Error updating bounty:", patchError);
         toast.error("Failed to Apply.");
       }
+      finally {
+        setLoading(false); // Enable button when API call completes
+      }
     } catch (error) {
       toast.error("Failed to apply.");
+    }
+    finally {
+      setLoading(false); // Enable button when API call completes
     }
     
   };
@@ -405,7 +414,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
                   )}
                 </div>
 
-                <div className="flex py-2">
+                <div className="py-2">
                   <label
                     htmlFor="termsAccepted"
                     className="flex items-center gap-1 font-normal"
@@ -430,7 +439,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
                     </Link>
                   </label>
                   {termsError && (
-                    <p className="text-red-500 text-sm">{termsError}</p>
+                    <p className="text-red-500 text-sm text-start">{termsError}</p>
                   )}
                 </div>
 
@@ -438,8 +447,9 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
                   <button
                     type="submit"
                     className="bg-white text-indigo-900 rounded-l hover:bg-indigo-500 hover:text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition-all duration-200"
+                    disabled={loading}
                   >
-                    APPLY
+                   {loading ? "Applying..." : "Apply"}
                   </button>
                 </div>
               </form>
