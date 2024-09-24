@@ -609,10 +609,25 @@ const Page = () => {
               )}
             </div>
 
+            <div className="flex items-center gap-1">
+            <input
+                  type="checkbox"
+                  id="termsAccepted"
+                  name="termsAccepted"
+                  {...register("termsAccepted", {
+                    required: "You must accept the terms and conditions",
+                  })}
+                  className="h-4 w-4"
+                />
+                <label>
+                    Set for Approvel
+                </label>
+            </div>
+
             <div className=" py-2">
               <label
                 htmlFor="termsAccepted"
-                className="flex items-center gap-1 font-normal"
+                className="flex items-center gap-2 font-normal"
               >
                 <input
                   type="checkbox"
@@ -632,12 +647,13 @@ const Page = () => {
                     Accept Terms and Conditions
                   </Link>
                 </label>
-                {errors.termsAccepted && (
+                
+              </label>
+              {errors.termsAccepted && (
                   <p className="text-yellow-300">
                     {errors.termsAccepted.message}
                   </p>
                 )}
-              </label>
             </div>
 
             <div className="pt-6 space-x-2 flex items-center justify-end">
