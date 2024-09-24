@@ -220,26 +220,27 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
       const { data: existingBounty } = await axios.get(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`
       );
-
-      console.log("existingBounty.applicants#################", existingBounty.applicants);
       
   
       // Map over existing applicants and extract the file IDs
       const updatedExistingApplicants = existingBounty.applicants?.map(applicant => ({
         ...applicant,
-        relatedFile: applicant.relatedFile.map(file => file.id), // Convert to file IDs
+        relatedFile: applicant.relatedFile
+                  ? applicant.relatedFile.map(file => file.id) // Convert to file IDs if relatedFile exists
+                  : "" // If relatedFile doesn't exist, set it to an empty array
       }));
-  
+
       // Add the new applicant with only the file ID
       const newUpdatedApplicants = updatedExistingApplicants ? [...updatedExistingApplicants, updatedApplicant] : [updatedApplicant];
   
       // Update the bounty with the new list of applicants
+
       try {
         await axios.patch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`,
           { applicants: newUpdatedApplicants }
         );
-        toast.success("Applied successfully!");
+        toast.success("Applied Successfully!");
         setIsApplied(true);
         window.location.reload();
         // Optionally reload the data without reloading the page
@@ -250,6 +251,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
     } catch (error) {
       toast.error("Failed to apply.");
     }
+    
   };
 
   return (
@@ -432,7 +434,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
                   )}
                 </div>
 
-                <div className="items-center justify-between py-4">
+                <div className="items-center justify-between pt-4">
                   <button
                     type="submit"
                     className="bg-white text-indigo-900 rounded-l hover:bg-indigo-500 hover:text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition-all duration-200"

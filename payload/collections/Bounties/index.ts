@@ -55,7 +55,10 @@ export const Bounties: CollectionConfig = {
       label: "Completion Date",
       required: true,
       admin: {
-        description :"Specify the deadline by which the bounty must be completed."
+        description :"Specify the deadline by which the bounty must be completed.",
+        date: {
+          minDate: new Date() // today's date as the minimum
+        }
       }
     },
     {
@@ -129,7 +132,7 @@ export const Bounties: CollectionConfig = {
       name: "bountyType",
       label: "Bounty Related To",
       type: "select",
-      defaultValue: "AI",
+      // defaultValue: "AI",
       options: Bounty_Type.map(({ label, value }) => ({ label, value })),
       required: true,
       admin:{
