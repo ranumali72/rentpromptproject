@@ -350,6 +350,7 @@ const Courses = async (req: Request, res: Response) => {
         level:course.level,
         time:course.time, 
         pdf:course.pdf.filename,
+        type:course.type
       })); 
 
       return res.status(200).json({
