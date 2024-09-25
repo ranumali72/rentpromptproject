@@ -23,13 +23,12 @@ import axios from "axios";
 
 const Page = () => {
   const [data, setData] = useState<Bounty[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(false);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState("");
   const [bountyStatus, setBountyStatus] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isEditMode, setIsEditMode] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [userId, setUserId] = useState("");
   const [rupees, setRupees] = useState("");
@@ -57,51 +56,13 @@ const Page = () => {
   } = useForm<FormData>();
   
   const today = new Date().toISOString().split("T")[0];
-  
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     try {
-  //       const res = await fetch(
-  //         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?limit=100`
-  //       );
-  //       const getdata = await res.json();
-
-  //       if (!getdata || !getdata.docs) {
-  //         console.error("No data or docs found");
-  //         setLoading(false);
-  //         return;
-  //       }
-
-  //       const approvedCards = getdata.docs.filter((card) => {
-  //         if (!card.status) {
-  //           console.warn("Card without status found", card);
-  //           return false;
-  //         }
-  //         return card.status === "approved";
-  //       });
-
-  //       // Sort the approved cards
-  //       const sortedApprovedCards = sortBounties(approvedCards);
-
-  //       setData(sortedApprovedCards);
-  //     } catch (error) {
-  //       console.error("Error fetching data:", error);
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
-
-  //   fetchData();
-  // }, []);
-
 
   //new code 
-  const [isLoading, setIsLoading] = useState(true);
   
   useEffect(() => {
     const fetchBounties = async () => {
       try {
-        console.log("try function");
+        setLoading(true)
         const res = await fetch(
                   `/api2/bounties`
                 );
@@ -112,7 +73,7 @@ const Page = () => {
         //console.log("catch function");
         console.error("Error fetching bounties:", error);
       } finally {
-        setIsLoading(false);
+        setLoading(false);
       }
     };
     fetchBounties();
@@ -176,6 +137,7 @@ const Page = () => {
 
   const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
     formData.user = userId;
+    setLoading(true)
 
     try {
       const userCoinBalance = user?.coinBalance ?? 0;
@@ -193,6 +155,7 @@ const Page = () => {
       formDataToSend.append("estimatedPrice", formData.estimatedPrice);
       formDataToSend.append("bountyType", formData.bountyType);
       formDataToSend.append("user", formData.user);
+      formDataToSend.append("needsApproval", (formData as any).needsApproval);
 
       formData.tags.forEach((tag) => {
         formDataToSend.append("tags", tag);
@@ -237,9 +200,11 @@ const Page = () => {
 
               if (bountyRes.ok) {
                 setIsModalOpen(false);
-                toast.success(
-                  "Bounty Created successfully and set for approval."
-                );
+                {(formData as any).needsApproval === true ? toast.success(
+                  "Bounty Created Successfully and Set for Approval"
+                ) : toast.success(
+                  "Bounty Created Successfully"
+                )}
                 reset();
                 setRupees("");
                 window.location.reload();
@@ -250,6 +215,8 @@ const Page = () => {
             } catch (bountyError) {
               console.error("Error creating bounty:", bountyError);
               toast.error("Failed to create bounty. Please try again.");
+            } finally {
+              setLoading(false)
             }
           } else {
             console.error("Error uploading media:", mediaData);
@@ -258,6 +225,8 @@ const Page = () => {
         } catch (mediaError) {
           console.error("Media upload error:", mediaError);
           toast.error("Media upload failed. Please try again.");
+        } finally {
+          setLoading(false)
         }
       } else {
         // Creating the new bounty without 'product_files'
@@ -275,7 +244,11 @@ const Page = () => {
 
           if (res.ok) {
             setIsModalOpen(false);
-            toast.success("Bounty Created Successfully and Set for approval.");
+            {(formData as any).needsApproval === true ? toast.success(
+              "Bounty Created Successfully and Set for Approval"
+            ) : toast.success(
+              "Bounty Created Successfully"
+            )}
             reset();
             setRupees("");
             window.location.reload();
@@ -286,11 +259,15 @@ const Page = () => {
         } catch (error) {
           console.error("Error creating bounty:", error);
           toast.error("Failed to create bounty. Please try again.");
+        } finally {
+          setLoading(false)
         }
       }
     } catch (err) {
       console.log(err);
       toast.error("Bounty Creation Failed, Please try again");
+    } finally {
+      setLoading(false)
     }
   };
 
@@ -400,7 +377,6 @@ const Page = () => {
             onClick={() => {
               if (user) {
                 setIsModalOpen(true);
-                setIsEditMode(false);
                 setCurrentBounty(null);
               } else {
                 toast.error("Please login to create a bounty");
@@ -425,10 +401,8 @@ const Page = () => {
       {/*------------------------ Space Modal----------------------------- */}
 
       <SpaceModal
-        title={isEditMode ? "Edit Bounty" : "New Bounty"}
-        description={
-          isEditMode ? "Edit your bounty here" : "Create Your Bounty Here"
-        }
+        title="New Bounty"
+        description="Create Your Bounty Here"
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       >
@@ -519,7 +493,6 @@ const Page = () => {
                     Number(value) > 0 || "Price must be greater than zero",
                 })}
                 onChange={handleInputChange}
-                disabled={isEditMode}
               />
 
               {errors.estimatedPrice && (
@@ -530,7 +503,6 @@ const Page = () => {
 
               <p className="text-sm text-green-400">
                 Estimated price in INR :{" "}
-                {isEditMode ? currentBounty?.estimatedPrice : rupees}{" "}
               </p>
             </div>
 
@@ -551,11 +523,11 @@ const Page = () => {
                   <SelectValue placeholder="Select Bounty Type" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="web">Web</SelectItem>
-                  <SelectItem value="mobile">Mobile</SelectItem>
+                  <SelectItem value="ai">Artificial Intelligence (AI)</SelectItem>
                   <SelectItem value="blockchain">Blockchain</SelectItem>
-                  <SelectItem value="ai">AI</SelectItem>
-                  <SelectItem value="ml">ML</SelectItem>
+                  <SelectItem value="ml">Machine Learning (ML)</SelectItem>
+                  <SelectItem value="mobile">Mobile Application</SelectItem>
+                  <SelectItem value="web">Web Application</SelectItem>
                 </SelectContent>
               </Select>
               {errors.bountyType && (
@@ -612,15 +584,11 @@ const Page = () => {
             <div className="flex items-center gap-1">
             <input
                   type="checkbox"
-                  id="termsAccepted"
-                  name="termsAccepted"
-                  {...register("termsAccepted", {
-                    required: "You must accept the terms and conditions",
-                  })}
+                  {...register("needsApproval" as any)}
                   className="h-4 w-4"
                 />
                 <label>
-                    Set for Approvel
+                    Send for Approval
                 </label>
             </div>
 
@@ -660,7 +628,7 @@ const Page = () => {
               <Button variant="outline" onClick={() => setIsModalOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit">{isEditMode ? "Update" : "Create"}</Button>
+              <Button disabled={loading} type="submit">{loading ? "Creating..." : "Create"}</Button>
             </div>
           </form>
         </div>

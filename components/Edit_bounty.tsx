@@ -238,11 +238,11 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
                   <SelectValue placeholder="Select Bounty Type" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="web">Web</SelectItem>
-                  <SelectItem value="mobile">Mobile</SelectItem>
+                  <SelectItem value="ai">Artificial Intelligence (AI)</SelectItem>
                   <SelectItem value="blockchain">Blockchain</SelectItem>
-                  <SelectItem value="ai">AI</SelectItem>
-                  <SelectItem value="ml">ML</SelectItem>
+                  <SelectItem value="ml">Machine Learning (ML)</SelectItem>
+                  <SelectItem value="web">Web Application</SelectItem>
+                  <SelectItem value="mobile">Mobile Application</SelectItem>
                 </SelectContent>
               </Select>
             </div>
