@@ -236,7 +236,6 @@ const AcademyPage = () => {
     course,
     selectedTypeFilter,
   ]);
-  console.log("filteredCourses", filteredCourses);
   return (
     <>
       <Container>
@@ -386,23 +385,22 @@ const AcademyPage = () => {
                               : course.description
                           }`}
                         </h4>
-
-                        <div className=" flex justify-end gap-5 z-10">
-                          <p className="bg-white/50 px-2 py-1 rounded-lg text-indigo-800">
-                            {course.type}
-                          </p>
-                          <button
-                            className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 items-center gap-1 hidden md:flex"
-                            onClick={(e) => handleBuyNow(course, e)}
-                          >
-                            <Download /> Download
-                          </button>
-                        </div>
+                      </div>
+                      <div className="flex justify-between mt-2 gap-5 z-10">
+                        <span className="bg-white px-2 py-1 rounded-lg text-indigo-800 whitespace-nowrap">
+                          {course.type}
+                        </span>
+                        <button
+                          className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 items-center gap-1 hidden md:flex"
+                          onClick={(e) => handleBuyNow(course, e)}
+                        >
+                          <Download /> Download
+                        </button>
                       </div>
                       <div>
                         <button
                           className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 flex items-center gap-1
-                  md:hidden mt-2"
+                           md:hidden mt-2"
                           onClick={(e) => handleBuyNow(course, e)}
                         >
                           <Download /> Download
