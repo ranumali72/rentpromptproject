@@ -410,8 +410,9 @@ const Page = () => {
           <form
             onSubmit={handleSubmit(onSubmit)}
             encType="multipart/form-data"
-            className="space-y-1 h-[400px] overflow-auto no-scrollbar"
           >
+            <div className="space-y-1 h-[400px] overflow-auto mb-2">
+              <div className="pr-2">
             <div className="py-2 col-span-12 lg:col-span-10">
               <label>
                 Bounty Title : <sup className="text-red-500 font-bold">*</sup>
@@ -622,6 +623,8 @@ const Page = () => {
                     {errors.termsAccepted.message}
                   </p>
                 )}
+            </div>
+            </div>
             </div>
 
             <div className="pt-6 space-x-2 flex items-center justify-end">
