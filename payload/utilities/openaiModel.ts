@@ -15,6 +15,7 @@ export default async function invokeModel({
   prompt,
   image,
 }: args) {
+  console.log("first,", model, apiKey, maxTokens, prompt, image);
   try {
     const chat = new ChatOpenAI({
       model: model,

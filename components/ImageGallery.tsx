@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 
 interface ImageGalleryProps {
@@ -9,7 +9,8 @@ interface ImageGalleryProps {
 
 const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
   const [selectedImage, setSelectedImage] = useState<string>(
-    images[0] || "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"
+    images[0] ||
+      "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"
   );
   const [isFullImageOpen, setIsFullImageOpen] = useState<boolean>(false);
   const handleImageClick = (url: string) => {
@@ -20,6 +21,22 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
   const closePopup = () => {
     setIsFullImageOpen(false); // Close the popup
   };
+
+  // Handle closing the popup with the ESC key
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closePopup();
+      }
+    };
+
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
   return (
     <div>
       <div className="mb-4">
@@ -28,8 +45,8 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
           height="500"
           src={selectedImage}
           alt="Selected Image"
-          className="h-60 lg:h-96 object-cover rounded mr-3 mb-3 w-full"
-          onClick={() => setIsFullImageOpen(true)} 
+          className="h-60 lg:h-96 object-cover rounded mr-3 mb-3 w-full cursor-pointer"
+          onClick={() => setIsFullImageOpen(true)}
         />
       </div>
       <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4 no-scrollbar">
@@ -47,12 +64,23 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
           </div>
         ))}
       </div>
-       {/* Full-Image Popup */}
-       {isFullImageOpen && (
+
+      {/* Full-Image Popup */}
+      {isFullImageOpen && (
         <div
-          className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-75 cursor-pointer"
-          onClick={closePopup} // Close the popup on clicking outside
+          className="fixed inset-0 z-50 bg-black bg-opacity-75 flex items-center justify-center"
+          onClick={closePopup}
         >
+          {/* Close Button */}
+          <button
+            onClick={closePopup}
+            className="absolute top-4 right-4 bg-white text-black rounded-full p-2 text-2xl font-bold z-60"
+            aria-label="Close full image"
+          >
+            &times;
+          </button>
+
+          {/* Full Image */}
           <Image
             src={selectedImage}
             className="max-w-full max-h-full object-contain"

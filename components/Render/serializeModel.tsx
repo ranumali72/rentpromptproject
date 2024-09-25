@@ -1,56 +1,246 @@
-import React from "react";
-import Name from "../Name";
+import React, { useState } from "react";
+import axios from "axios";
+import ReactMarkdown from "react-markdown";
+import rehypeSanitize from "rehype-sanitize";
+import remarkGfm from "remark-gfm";
+import { Label } from "../ui/label";
+import { Input } from "../ui/input";
+import { toast } from "sonner";
+import { Copy, Download } from "lucide-react";
 
 interface Model {
   id: string;
   name: string;
-  type: string;
-  settings: {
-    positivePrompts: boolean;
-    negativePrompts: boolean;
-    sampler: boolean;
-  };
-  url: string;
-  organisation: string;
-  iframe?: string;
-  contextLength: number;
-  testKeys: { [key: string]: string }[];
-  testCost: number;
-  prodKeys: { [key: string]: string }[];
-  prodCost: number;
-  _status?: string;
-  createdAt: string;
-  updatedAt: string;
+  description: string;
+  modelType: string;
+  cost: number;
+  commision: number;
+  provider: { text: string };
+  examples: { example: string; id: string }[];
 }
 
-const serializeModel = (children: Model): React.ReactNode[] => {
-  if (!children) {
-    return [];
+const SerializeModel = (model: Model, user: any, id: string) => {
+  const [output, setOutput] = useState<string | undefined>();
+  const [spinLoading, setSpinLoading] = useState<boolean>(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+
+  if (!model) {
+    return null;
   }
-  const result: React.ReactNode[] = [];
 
-  result.push(<Name name={children.name} />);
-  result.push(<div key={children.id}>{children.type}</div>);
-  result.push(<div key={children.id}>{children.contextLength}</div>);
-  // result.push(<div key={children.id}>{children.url}</div>)
-  result.push(<div key={children.id}>{children.organisation}</div>);
-  // result.push(<div key={children.id}>{children.iframe}</div>)
-  result.push(
-    <div key={children.id}>
-      {children.settings.positivePrompts ? "+ve" : "something"}
-    </div>
-  );
-  result.push(
-    <div key={children.id}>
-      {children.settings.negativePrompts ? "-ve" : "something"}
-    </div>
-  );
-  result.push(
-    <div key={children.id}>
-      {children.settings.sampler ? "sampler" : "something"}
-    </div>
-  );
+  const handleOnSubmit = async (e) => {
+    e.preventDefault();
 
-  return result;
+    if (!user) {
+      toast.error("Please login to use this space");
+      return;
+    }
+
+    if (user.coinBalance <= model.cost) {
+      toast.error("Insufficient coin balance to run this model");
+      return;
+    }
+
+    try {
+      setSpinLoading(true);
+      toast.loading("Running...");
+
+      let imageUrl = null;
+      if (model.modelType === "image" && imageFile) {
+        const formData = new FormData();
+        formData.append("file", imageFile);
+        const res = await axios.post(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+          formData,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+        imageUrl = res.data.doc.url;
+
+        if (!imageUrl) {
+          toast.error("Unable to upload image. Please retry.");
+          return;
+        }
+      }
+
+      const formData = new FormData(e.target);
+      const formObject = Object.fromEntries(formData.entries());
+
+      const { data: runResponse } = await axios.post(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
+        {
+          obj: formObject,
+        }
+      );
+
+      if (runResponse.success === false) {
+        toast.error(runResponse.message);
+        return;
+      }''
+
+      toast.dismiss();
+      console.log("runResponse", runResponse);
+      console.log("output", runResponse.output);
+      setOutput(runResponse.output);
+    } catch (error) {
+      if (error.response) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error("An error occurred. Please try again.");
+      }
+    } finally {
+      setSpinLoading(false);
+    }
+  };
+
+  const handleCopy = () => {
+    if (output) {
+      navigator.clipboard.writeText(output).then(
+        () => {
+          toast.success("Output copied to clipboard");
+        },
+        (err) => {
+          toast.error("Failed to copy output");
+          console.error("Could not copy text: ", err);
+        }
+      );
+    }
+  };
+
+  const handleDownload = async () => {
+    if (output) {
+      try {
+        const response = await axios.get(output, {
+          responseType: "blob",
+        });
+        const blob = new Blob([response.data], { type: "image/png" });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "output.png";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+      } catch (error) {
+        console.error("Download failed: ", error);
+      }
+    }
+  };
+
+  const handleImageFileChange = (e) => {
+    setImageFile(e.target.files?.[0] || null);
+  };
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-white p-6">
+      <div className="bg-indigo-600 h-fit min-h-96 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg">
+        <div className="flex justify-between items-center mb-2 px-4">
+          <h2 className="text-xl font-bold">{model.name}</h2>
+          <span className="text-sm">Cost: {model.cost} coins</span>
+          <span className="text-sm">
+            Commission: {model.commision} commission
+          </span>
+        </div>
+
+        <div className="px-4 mb-4">
+          <p>{model.description}</p>
+          <p>
+            <strong>Model Type:</strong> {model.modelType}
+          </p>
+          <p>
+            <strong>Provider:</strong> {model.provider.text}
+          </p>
+        </div>
+
+        {/* Display Examples */}
+        {model.examples.length > 0 && (
+          <div className="px-4 mb-4">
+            <h4>Examples:</h4>
+            {model.examples.map((example, index) => (
+              <div
+                key={example.id}
+                className="mb-2 max-h-20 overflow-hidden overflow-ellipsis p-2 bg-gray-700 rounded-lg"
+              >
+                <p className="whitespace-pre-wrap break-words">
+                  <strong>Example {index + 1}:</strong> {example.example}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <form className="flex flex-col" onSubmit={handleOnSubmit}>
+        <div className="mb-4">
+          <label className="block text-lg font-medium mb-1">
+            Enter Prompt:
+          </label>
+          <input
+            type="text"
+            name="prompt"
+            className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+            placeholder="Enter your prompt"
+            required
+          />
+        </div>
+
+        {model.modelType === "image" && (
+          <div className="mb-4">
+            <label className="block text-lg font-medium mb-1">
+              Upload Image:
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleImageFileChange}
+              className="file:rounded-lg file:bg-indigo-600 file:border-none file:text-white"
+              required
+            />
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={spinLoading}
+          className="bg-indigo-700 py-2 px-4 rounded-lg text-lg font-semibold text-white hover:bg-indigo-600"
+        >
+          {spinLoading ? "Running..." : "Run Model"}
+        </button>
+      </form>
+
+      {output && (
+        <div className="mt-4 px-4">
+          <h3 className="text-lg font-semibold mb-2">Output:</h3>
+          <ReactMarkdown
+            rehypePlugins={[rehypeSanitize]}
+            remarkPlugins={[remarkGfm]}
+          >
+            {output}
+          </ReactMarkdown>
+          <div className="flex gap-2 mt-2">
+            <button
+              onClick={handleCopy}
+              className="bg-indigo-700 py-2 px-4 rounded-lg text-lg font-semibold text-white hover:bg-indigo-600"
+              disabled={spinLoading}
+            >
+              <Copy className="w-5 h-5 inline" /> Copy
+            </button>
+            <button
+              onClick={handleDownload}
+              className="bg-indigo-700 py-2 px-4 rounded-lg text-lg font-semibold text-white hover:bg-indigo-600"
+              disabled={spinLoading}
+            >
+              <Download className="w-5 h-5 inline" /> Download
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 };
-export default serializeModel;
+
+export default SerializeModel;
