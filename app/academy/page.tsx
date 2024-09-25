@@ -165,6 +165,7 @@ const AcademyPage = () => {
             fileName = data.filename;
           } catch (err) {
             console.log(err);
+            toast.dismiss();
           }
         }
 
@@ -174,6 +175,7 @@ const AcademyPage = () => {
           (fileName === null && !id) ||
           id === "undefined"
         ) {
+          toast.dismiss();
           toast.error("Unable to downlaod file due to some reason");
           return;
         }
@@ -198,15 +200,18 @@ const AcademyPage = () => {
             setLoading(false);
           })
           .catch(() => {
+            toast.dismiss();
             toast("Failed to download file"), setLoading(false);
           });
       } else {
         console.log(result.message);
+        toast.dismiss();
         toast.error(result.message);
 
         // throw new Error(result.message);
       }
     } catch (error) {
+      toast.dismiss();
       toast.error(`An error occurred while purchasing the Course`);
     }
   };

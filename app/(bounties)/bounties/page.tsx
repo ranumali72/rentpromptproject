@@ -106,7 +106,7 @@ const Page = () => {
                   `/api2/bounties`
                 );
                 const getdata = await res.json();
-                console.log("getData:", getdata)
+                // console.log("getData:", getdata)
         setData(getdata?.data);
       } catch (error) {
         //console.log("catch function");

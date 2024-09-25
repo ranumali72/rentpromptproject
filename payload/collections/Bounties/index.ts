@@ -55,7 +55,10 @@ export const Bounties: CollectionConfig = {
       label: "Completion Date",
       required: true,
       admin: {
-        description :"Specify the deadline by which the bounty must be completed."
+        description :"Specify the deadline by which the bounty must be completed.",
+        date: {
+          minDate: new Date() // today's date as the minimum
+        }
       }
     },
     {
@@ -129,7 +132,7 @@ export const Bounties: CollectionConfig = {
       name: "bountyType",
       label: "Bounty Related To",
       type: "select",
-      defaultValue: "AI",
+      // defaultValue: "AI",
       options: Bounty_Type.map(({ label, value }) => ({ label, value })),
       required: true,
       admin:{
@@ -188,8 +191,8 @@ export const Bounties: CollectionConfig = {
           type: "text",
           // relationTo: "users",
           required: true,
-          admin: {
-            condition: (user) => user?.role === "admin", // Show the field only if the user is an admin
+          access: {
+            read: ({ req: { user } }) => user?.role === "admin",
           },
         },
         {
@@ -197,7 +200,7 @@ export const Bounties: CollectionConfig = {
           label: "User Name",
           type: "text",
           // relationTo: "users",
-          required: true,
+          required: false,
         },
         {
           name: "linkedin",

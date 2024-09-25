@@ -59,6 +59,6 @@ export default async function one(arg: args) {
     return output;
   } catch (error) {
     console.log("ReplicateImageClient", error);
-    throw new Error(`Error in Model, Contact admin`);
+    throw new Error(`Please contact support team`);
   }
 }

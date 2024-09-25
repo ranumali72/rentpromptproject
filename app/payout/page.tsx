@@ -536,7 +536,7 @@ export default function UserBankForm() {
             className="bg-transparent placeholder:text-slate-400 mb-2 md:mb-0"
           />
           <p className="text-sm animate-pulse text-yellow-200 font-medium">
-                *Minimum 500 Credits balance required for withdraw
+                *Minimum 1000 Credits balance required for withdraw
           </p>
           {errors.coinsToWithdrawInterNational && (
             <p className="text-yellow-300 text-sm">{errors.coinsToWithdrawInterNational}</p>

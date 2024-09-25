@@ -33,7 +33,12 @@ const ProductReel = (props: ProductReelProps) => {
     const fetchProducts = async () => {
       try {
         const result = await axios.post(`/api2/products`, {
-          query: { ...query, filters }, 
+          query: {
+            ...query,
+            filters: {
+              ...filters,
+            }
+          }, 
           limit: query.limit ?? FALLBACK_LIMIT,
         });
         setData(result.data);
@@ -57,6 +62,13 @@ const ProductReel = (props: ProductReelProps) => {
     map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
   }
 
+  if (!isLoading && products.length === 0) {
+    return (
+      <div className="text-center text-white py-6">
+        No items available, try another filter.
+      </div>
+    );
+  }
   return (
     <section className="md:py-1">
       <div className="flex mb-4 justify-between items-center">
