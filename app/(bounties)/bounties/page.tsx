@@ -54,20 +54,18 @@ const Page = () => {
     formState: { errors },
     watch,
   } = useForm<FormData>();
-  
+
   const today = new Date().toISOString().split("T")[0];
 
-  //new code 
-  
+  //new code
+
   useEffect(() => {
     const fetchBounties = async () => {
       try {
-        setLoading(true)
-        const res = await fetch(
-                  `/api2/bounties`
-                );
-                const getdata = await res.json();
-                // console.log("getData:", getdata)
+        setLoading(true);
+        const res = await fetch(`/api2/bounties`);
+        const getdata = await res.json();
+        // console.log("getData:", getdata)
         setData(getdata?.data);
       } catch (error) {
         //console.log("catch function");
@@ -78,7 +76,6 @@ const Page = () => {
     };
     fetchBounties();
   }, []);
-
 
   // Function to determine if a bounty is expired or open
   const isExpired = (completionDate) => {
@@ -137,7 +134,7 @@ const Page = () => {
 
   const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
     formData.user = userId;
-    setLoading(true)
+    setLoading(true);
 
     try {
       const userCoinBalance = user?.coinBalance ?? 0;
@@ -200,11 +197,13 @@ const Page = () => {
 
               if (bountyRes.ok) {
                 setIsModalOpen(false);
-                {(formData as any).needsApproval === true ? toast.success(
-                  "Bounty Created Successfully and Set for Approval"
-                ) : toast.success(
-                  "Bounty Created Successfully"
-                )}
+                {
+                  (formData as any).needsApproval === true
+                    ? toast.success(
+                        "Bounty Created Successfully and Set for Approval"
+                      )
+                    : toast.success("Bounty Created Successfully");
+                }
                 reset();
                 setRupees("");
                 window.location.reload();
@@ -216,7 +215,7 @@ const Page = () => {
               console.error("Error creating bounty:", bountyError);
               toast.error("Failed to create bounty. Please try again.");
             } finally {
-              setLoading(false)
+              setLoading(false);
             }
           } else {
             console.error("Error uploading media:", mediaData);
@@ -226,7 +225,7 @@ const Page = () => {
           console.error("Media upload error:", mediaError);
           toast.error("Media upload failed. Please try again.");
         } finally {
-          setLoading(false)
+          setLoading(false);
         }
       } else {
         // Creating the new bounty without 'product_files'
@@ -244,11 +243,13 @@ const Page = () => {
 
           if (res.ok) {
             setIsModalOpen(false);
-            {(formData as any).needsApproval === true ? toast.success(
-              "Bounty Created Successfully and Set for Approval"
-            ) : toast.success(
-              "Bounty Created Successfully"
-            )}
+            {
+              (formData as any).needsApproval === true
+                ? toast.success(
+                    "Bounty Created Successfully and Set for Approval"
+                  )
+                : toast.success("Bounty Created Successfully");
+            }
             reset();
             setRupees("");
             window.location.reload();
@@ -260,14 +261,14 @@ const Page = () => {
           console.error("Error creating bounty:", error);
           toast.error("Failed to create bounty. Please try again.");
         } finally {
-          setLoading(false)
+          setLoading(false);
         }
       }
     } catch (err) {
       console.log(err);
       toast.error("Bounty Creation Failed, Please try again");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   };
 
@@ -345,7 +346,7 @@ const Page = () => {
     { value: "testing", label: "Testing" },
     { value: "assets", label: "Assets" },
     { value: "bug", label: "Bug" },
-    { value: "chatbot", label: "Chatbot" },    
+    { value: "chatbot", label: "Chatbot" },
   ];
 
   const handleInputChange = (event: any) => {
@@ -523,7 +524,9 @@ const Page = () => {
                   <SelectValue placeholder="Select Bounty Type" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="ai">Artificial Intelligence (AI)</SelectItem>
+                  <SelectItem value="ai">
+                    Artificial Intelligence (AI)
+                  </SelectItem>
                   <SelectItem value="blockchain">Blockchain</SelectItem>
                   <SelectItem value="ml">Machine Learning (ML)</SelectItem>
                   <SelectItem value="mobile">Mobile Application</SelectItem>
@@ -582,14 +585,12 @@ const Page = () => {
             </div>
 
             <div className="flex items-center gap-1">
-            <input
-                  type="checkbox"
-                  {...register("needsApproval" as any)}
-                  className="h-4 w-4"
-                />
-                <label>
-                    Send for Approval
-                </label>
+              <input
+                type="checkbox"
+                {...register("needsApproval" as any)}
+                className="h-4 w-4"
+              />
+              <label>Send for Approval</label>
             </div>
 
             <div className=" py-2">
@@ -615,20 +616,21 @@ const Page = () => {
                     Accept Terms and Conditions
                   </Link>
                 </label>
-                
               </label>
               {errors.termsAccepted && (
-                  <p className="text-yellow-300">
-                    {errors.termsAccepted.message}
-                  </p>
-                )}
+                <p className="text-yellow-300">
+                  {errors.termsAccepted.message}
+                </p>
+              )}
             </div>
 
             <div className="pt-6 space-x-2 flex items-center justify-end">
               <Button variant="outline" onClick={() => setIsModalOpen(false)}>
                 Cancel
               </Button>
-              <Button disabled={loading} type="submit">{loading ? "Creating..." : "Create"}</Button>
+              <Button disabled={loading} type="submit">
+                {loading ? "Creating..." : "Create"}
+              </Button>
             </div>
           </form>
         </div>

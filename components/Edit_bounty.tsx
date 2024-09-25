@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { SpaceModal } from "@/components/SpaceModal";
 import {
@@ -69,7 +69,7 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
   // Edit the existing bounty
   const handleEditSubmit: SubmitHandler<FormData> = async (formData, e) => {
     // console.log("images:", formData.images);
-    // console.log("formData:", formData);
+    console.log("formData:::::::::::::::::::::::::", formData);
 
     try {
       const formDataToSend = new FormData();
@@ -82,26 +82,92 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
         formDataToSend.append("tags", tag);
       });
 
-      const req = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${currentBounty?.id}`,
-        {
-          method: "PATCH",
-          credentials: "include",
-          body: formDataToSend,
+      if (formData.product_files && formData.product_files.length > 0) {
+        const fileFormData = new FormData();
+
+        // Convert FileList to Array
+        Array.from(formData.product_files).forEach((file) => {
+          fileFormData.append("file", file);
+        });
+
+        try {
+          const mediaRes = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`,
+            {
+              method: "POST",
+              credentials: "include",
+              body: fileFormData,
+            }
+          );
+
+          const mediaData = await mediaRes.json();
+          // console.log("mediaData>>>>>>>>>>>>>>>>>>>", mediaData);
+
+          if (mediaRes.ok) {
+            const uploadedFilesIds = mediaData.doc.id;
+            formDataToSend.append("product_files", uploadedFilesIds);
+
+            try {
+              const bountyRes = await fetch(
+                `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${currentBounty?.id}`,
+                {
+                  method: "PATCH",
+                  credentials: "include",
+                  body: formDataToSend,
+                }
+              );
+
+              const bountyData = await bountyRes.json();
+              // console.log("bountyData:>>>>>>>>>>>>>>>>>>>", bountyData);
+
+              if (bountyRes.ok) {
+                setIsModalOpen(false);
+                toast.success("Bounty Updated Successfully");
+                reset();
+                window.location.reload();
+              } else {
+                console.error("Error:", bountyData);
+                toast.error("Bounty update failed");
+              }
+            } catch (bountyError) {
+              console.error("Error updating bounty:", bountyError);
+              toast.error("Failed to update bounty. Please try again.");
+            }
+          } else {
+            console.error("Error uploading media:", mediaData);
+            toast.error("Media upload failed. Please try again.");
+          }
+        } catch (mediaError) {
+          console.error("Media upload error:", mediaError);
+          toast.error("Media upload failed. Please try again.");
         }
-      );
-
-      const data = await req.json();
-      console.log("daaaaata:>>>>>>>>>>>>>>>>>>", data);
-
-      if (data.message === 'Updated successfully.') {
-        setIsModalOpen(false);
-        toast.success("Bounty Updated Successfully");
-        reset();
-        window.location.reload(); // Reload the page after a successful operation
       } else {
-        // throw new Error('Bounty update failed');
-        toast.error("Bounty update failed");
+        try {
+          const req = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${currentBounty?.id}`,
+            {
+              method: "PATCH",
+              credentials: "include",
+              body: formDataToSend,
+            }
+          );
+
+          const data = await req.json();
+          // console.log("daaaaata:>>>>>>>>>>>>>>>>>>", data);
+
+          if (data.message === "Updated successfully.") {
+            setIsModalOpen(false);
+            toast.success("Bounty Updated Successfully");
+            reset();
+            window.location.reload(); // Reload the page after a successful operation
+          } else {
+            // throw new Error('Bounty update failed');
+            toast.error("Bounty update failed");
+          }
+        } catch (error) {
+          console.error("Error updating bounty:", error);
+          toast.error("Failed to update bounty. Please try again.");
+        }
       }
     } catch (err) {
       console.log(err);
@@ -123,17 +189,19 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
   };
 
   const tagOptions = [
-    { value: "ui/ux", label: "UI/UX" },
+    { value: "ai/ml", label: "AI/ML" },
+    { value: "prompt", label: "Prompt" },
+    { value: "finetuning", label: "Finetuning" },
+    { value: "blockchain", label: "Blockchain" },
     { value: "frontend", label: "Frontend" },
     { value: "backend", label: "Backend" },
+    { value: "ui/ux", label: "UI/UX" },
     { value: "fullstack", label: "Fullstack" },
     { value: "design", label: "Design" },
     { value: "testing", label: "Testing" },
-    { value: "prompt", label: "Prompt" },
     { value: "assets", label: "Assets" },
     { value: "bug", label: "Bug" },
     { value: "chatbot", label: "Chatbot" },
-    { value: "finetuning", label: "Finetuning" },
   ];
 
   return (
@@ -257,17 +325,6 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
                 {...register("product_files")}
               />
             </div>
-
-            {/* <div className="py-2 col-span-12 lg:col-span-10">
-               <label>Related Images :</label>
-               <input
-                className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
-                placeholder="Name your bounty"
-                type="file"
-                multiple
-                {...register("images")}
-              />
-            </div> */}
 
             <div className="py-2 col-span-12 lg:col-span-10">
               <label>
