@@ -131,11 +131,19 @@ const RentListing = ({
         className={cn(
           `w-auto ${
             component === "userPortfolio" ? "" : "max-w-96"
-          } bg-transparent rounded-lg overflow-hidden relative cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out`,
+          } bg-transparent rounded-lg overflow-hidden  relative cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out`,
           className
         )}
         onClick={() => setIsDrawerOpen(true)}
       >
+       {rentproduct.isFeatured === true && (
+  <div className="absolute top-0 right-0 w-auto  z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+    <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-bl-lg shadow-lg overflow-hidden animate-pulse-glow">
+      FEATURED
+      <span className="absolute inset-0 bg-gradient-to-r from-transparent to-blue-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+    </div>
+  </div>
+)}
         <div className="h-full aspect-ratio-3/2">
           <Image
             alt="image"
@@ -155,13 +163,7 @@ const RentListing = ({
           {/* <div className="absolute top-2 right-2 bg-indigo-500 px-2 py-1 rounded text-xs">
             4.0 ★
           </div> */}
-            {rentproduct.isFeatured==true
-                            ? 
-                              <div className="flex absolute top-2 right-2 text-yellow-500  rounded text-xs">
-                                <Star  className="w-6 h-6 text-yellow-500 fill-current" />
-                              </div>
-                            : ``
-            }
+
         </div>
       </div>
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>

@@ -378,7 +378,8 @@ const Courses = async (req: Request, res: Response) => {
         level:course.level,
         time:course.time, 
         pdf:course.pdf.filename,
-        type:course.type
+        type:course.type,
+        isFeatured: course.isFeatured
       })); 
 
       return res.status(200).json({

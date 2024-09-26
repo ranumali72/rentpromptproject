@@ -69,14 +69,17 @@ const BountyCard: React.FC<BountyCardProps> = ({
             <Link href={`/bounties/slug?id=${bounty.id}`}>
               <div className="flex justify-end">
                 <div>
-                  {bounty.isFeatured === true && (
-                    <div className="absolute top-0 right-0 md:top-1 md:right-1 text-yellow-500 rounded text-xs">
-                      <Star className="w-6 h-6 text-yellow-500 fill-current" />
-                    </div>
-                  )}
+                {bounty.isFeatured === true && (
+  <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+    <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+      FEATURED
+      <span className="absolute inset-0 bg-gradient-to-r from-transparent to-indigo-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+    </div>
+  </div>
+)}
                 </div>
               </div>
-              <p className="absolute top-[-1px] left-0 w-auto px-2 z-20 text-sm font-bold bg-white text-indigo-700 rounded-xl flex justify-center items-center">
+              <p className="absolute top-[-1px] right-0 w-auto px-2 z-20 text-sm font-bold bg-white text-indigo-700 rounded-xl flex justify-center items-center">
                 {bounty.status}
               </p>
               <div className="flex justify-between items-center">
@@ -174,11 +177,19 @@ const BountyCard: React.FC<BountyCardProps> = ({
             <Link href={`/bounties/slug?id=${bounty.id}`}>
               <div className="flex justify-end">
                 <div>
-                  {bounty.isFeatured === true && (
-                    <div className="absolute top-0 right-0 md:top-1 md:right-1 text-yellow-500 rounded text-xs">
-                      <Star className="w-6 h-6 text-yellow-500 fill-current" />
+                  {/* {bounty.isFeatured === true && (
+                    <div className="absolute top-0 right-0  text-yellow-500 rounded text-xs">
+                      <Star className="w-6 h-6 text-yellow-500 fill-current bg-white rounded-full" />
                     </div>
-                  )}
+                  )} */}
+             {bounty.isFeatured === true && (
+  <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+    <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+      FEATURED
+      <span className="absolute inset-0 bg-gradient-to-r from-transparent to-indigo-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+    </div>
+  </div>
+)}
                 </div>
               </div>
               <div className="flex justify-between items-center">
