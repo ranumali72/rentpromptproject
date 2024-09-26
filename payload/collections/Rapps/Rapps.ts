@@ -89,7 +89,7 @@ export const Rapps: CollectionConfig = {
           negativeVariables: negativeVariables,
           creatorName: rapp.creator.user_name,
           creatorId: rapp.creator.id,
-          creatorProfile:rapp.creator.profileImage,
+          creatorProfile: rapp.creator.profileImage,
           imageinput: rapp.imageinput,
           isFeatured: rapp.isFeatured,
         });
@@ -196,16 +196,16 @@ export const Rapps: CollectionConfig = {
       },
       options: [
         {
-          label: "Pending verification",
-          value: "pending",
-        },
-        {
           label: "Approved",
           value: "approved",
         },
         {
           label: "Denied",
           value: "denied",
+        },
+        {
+          label: "Pending verification",
+          value: "pending",
         },
       ],
     },
@@ -226,8 +226,9 @@ export const Rapps: CollectionConfig = {
       label: "Is Featured",
       defaultValue: false,
       //required: true,
-      admin:{
-        description:"Highlight the rapp in the list by marking it as featured."
+      admin: {
+        description:
+          "Highlight the rapp in the list by marking it as featured.",
       },
       access: {
         read: admins,
