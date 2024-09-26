@@ -42,19 +42,19 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [activeImage, setActiveImage] = useState(validUrls ? validUrls[0] : "");
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
-  const [likes, setLikes] = useState(product?.likes?.length ?? 0);
+  const [likes, setLikes] = useState(product?.likes_length ?? 0);
   const [isLike, setIsLike] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
   const router = useRouter();
 
   useEffect(() => {
-    if (product?.likes && user?.id) {
-      setIsLike(product.likes.some((like: any) => like?.user?.id === user.id));
+    if (product?.likes_id && user?.id) {
+      setIsLike(product.likes_id.some((like: any) => product.likes_user_id === user.id));
     }
 
-    if (product?.likes) {
-      setLikes(product.likes.length);
+    if (product?.likes_id) {
+      setLikes(product.likes_length);
     }
   }, [product, user]);
 
@@ -62,7 +62,6 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
     const timer = setTimeout(() => {
       setIsVisible(true);
     }, index * 75);
-
     return () => clearTimeout(timer);
   }, [index]);
 
@@ -110,7 +109,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
       }
 
       const body = await result.json();
-      // console.log("body", body);
+       console.log("body", body);
       setLikes(body.likeCount);
       setIsLike(body.isLikeUpdated);
     } catch (error) {
@@ -141,7 +140,6 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
           <div className="relative">
             {product.isFeatured === true && (
               <div className="absolute top-1 right-1 text-yellow-500 rounded text-xs z-10">
-                {/* <Sparkles className="w-6 h-6 text-yellow-500 fill-current" /> */}
                 <Star className="w-6 h-6 text-yellow-500 fill-current" />
               </div>
             )}
@@ -189,9 +187,6 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
           <div className="flex flex-col-2 items-start gap-4 md:gap-6 justify-between mt-1 w-full">
             <div className="w-[78%]">
               <h3 className="font-medium truncate text-lg md:text-md">
-                {/* {product.name.length > 40
-                  ? product.name.substring(0, 40) + "..."
-                  : product.name} */}
                 {product.name}
               </h3>
             </div>
@@ -243,8 +238,6 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                         loading ? "animate-pulse text-red-500 fill-red-500" : ""
                       }`}
                       onClick={(e) => {
-                        // e.preventDefault();
-                        // e.stopPropagation();
                         handleLikeClick(product.id);
                       }}
                     />
@@ -283,7 +276,10 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
                 <DrawerTitle className="mb-3">
                   <Link href={`/users/${product?.user?.id}`}>
-                    @ {product?.user?.user_name || "Anonymous"}
+                      @ { 
+                          product?.user_name 
+                           || (product?.user_email ? product?.user_email.split('@')[0] : "Anonymous")
+                         }                                                                     
                   </Link>
                 </DrawerTitle>
                 <div className="flex justify-between items-center mb-2 lg:mb-3">
@@ -331,7 +327,6 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 <div className="flex gap-2 absolute bottom-2 w-full">
                   <BuyNowProducts product={product} user={user} />
                   <button
-                    // href={`/product/${product.id}`}
                     onClick={handleLinkClick}
                     className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md font-medium flex items-center justify-center"
                   >

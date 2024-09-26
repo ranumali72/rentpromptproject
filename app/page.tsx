@@ -121,7 +121,6 @@ const Home = async () => {
           <CustomTools />
         </div>
         <div className="flex relative flex-col gap-y-16 md:gap-y-0   sm:px-6 lg:px-8">
-         
           <RappReel
             query={{ limit: 4 }}
             href="/explore"
