@@ -40,7 +40,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
       : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"
   );
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
-  const [likes, setLikes] = useState(rapp?.likes?.length ?? 0);
+  const [likes, setLikes] = useState(rapp?.likes_length ?? 0 );
   const [isLike, setIsLike] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
@@ -48,12 +48,16 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
   const router = useRouter();
 
   useEffect(() => {
-    if (rapp?.likes && user?.id) {
-      setIsLike(rapp.likes.some((like: any) => like?.user?.id === user.id));
+    if (rapp?.likes_id && user?.id) {
+      setIsLike(
+        rapp.likes_id.some((like: any) =>  rapp.likes_user_id === user.id)
+      );
     }
-
-    if (rapp?.likes) {
-      setLikes(rapp.likes.length);
+    console.log("rapps likes id", rapp?.likes_id);
+    if (rapp?.likes_id) 
+    {
+      setLikes(rapp.likes_length);
+      console.log(" under if  likes length ", rapp?.likes_length);
     }
   }, [rapp, user]);
 
@@ -141,6 +145,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
           onClick={() => setIsDrawerOpen(true)}
         >
           <div className="relative">
+
           {rapp.isFeatured === true && (
   <div className="absolute -top-7 -left-9 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
     <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
@@ -149,6 +154,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
     </div>
   </div>
 )}
+
           </div>
 
           <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
@@ -165,12 +171,9 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   handleLikeClick(rapp?.id);
                 }}
               />
-              <p className="font-bold">{likes}</p>
+                <p className="font-bold">{likes}</p> 
             </div>
             <div className="flex gap-1 ">
-              {/* <p className="px-2 pb-1 text-sm rounded bg-pink-500 text-white">
-              {label}
-            </p> */}
               <div className=" w-auto">
                 <p className="rounded px-1 bg-white/30 text-white flex items-center justify-center font-bold">
                   <span className="mb-[1px] text-md pr-[2px]">
@@ -245,15 +248,12 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                         isLike ? "text-red-500 fill-red-500" : ""
                       }`}
                       onClick={(e) => {
-                        // e.preventDefault();
-                        // e.stopPropagation();
                         handleLikeClick(rapp.id);
                       }}
                     />
-                    <p className="font-bold">{likes}</p>
+                     <p className="font-bold">{likes}</p> 
                   </div>
                 </div>
-                {/* <DrawerTitle className="mb-1">{rapp?.name}</DrawerTitle> */}
                 <DrawerDescription className="mb-1 max-h-20 md:max-h-48 overflow-y-auto">
                   <ReactMarkdown
                     components={{
@@ -285,7 +285,6 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                 </DrawerDescription>
 
                 <div className="flex flex-col gap-2">
-                  {/* <p className="text-lg font-bold">{rapp?.creator?.user_name}</p> */}
                 </div>
                 <DrawerTitle className="mb-3">
                   <Link href={`/users/${rapp?.creator?.id}`}>
@@ -342,6 +341,4 @@ const RappPlaceholder = () => {
 export default RappListing;
 function setData(data: any) {
   toast.error("Function not implemented.");
-
-  // throw new Error("Function not implemented.");
 }

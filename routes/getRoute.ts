@@ -111,24 +111,38 @@ const products = async (req: Request, res: Response) => {
       limit: 0, //// Fetch more items than needed to sort by likes later
       page,
     });
+
+
     let finalItems;
-
     // Sort by likes count if the sort is set to '-likes'
-
-    finalItems = items
-      .map((item: any) => ({
-        ...item,
-        likesCount: item.likes?.length || 0,
+    finalItems = items.map((item: any) => ({
+        //...item,
+          id : item.id ,  
+          length : item.length ,
+          images : item.images , 
+          likes_id : item.likes?.map((like : any) => like.id) ,  
+          likes_length : item.likes?.length,
+          likes_user_id : item.likes?.user?.id ,  
+          category : item.category,
+          isFeatured : item.isFeatured,
+          price : item.price ,
+          name : item.name , 
+          description : item.description,
+          user_id : item.user.id , 
+          user_name : item?.user?.user_name , 
+          user_email : item?.user?.email ,
+          affiliated_with : item.affiliated_with ,
+          likesCount: item.likes?.length || 0,
       }))
       .sort((a: any, b: any) => b.likesCount - a.likesCount)
       .slice(0, limit); // Limit to top items by likes
-    // If not sorting by likes, just apply the initial limit
 
     return res.json({
       items: finalItems,
       nextPage: hasNextPage ? nextPage : null,
     });
-  } else {
+  }
+   else {
     const {
       docs: items,
       hasNextPage,
@@ -146,12 +160,33 @@ const products = async (req: Request, res: Response) => {
       limit,
       page,
     });
+
+    const Products = items.map((product: any) => ({
+      id : product.id , 
+      length : product.length ,
+      images : product.images , 
+      likes_id : product.likes?.map((like : any) => like.id) ,  
+      likes_length : product.likes?.length,
+      likes_user_id : product.likes?.user?.id ,  
+      category : product.category,
+      isFeatured : product.isFeatured,
+      price : product.price ,
+      name : product.name , 
+      description : product.description,
+      user_id : product.user.id , 
+      user_name : product?.user?.user_name , 
+      user_email : product?.user?.email ,
+      affiliated_with : product.affiliated_with ,
+    }));
+
     return res.json({
-      items,
+      items: Products,
       nextPage: hasNextPage ? nextPage : null,
     });
   }
 };
+
+
 const rapps = async (req: Request, res: Response) => {
   try {
     const { query, cursor } = req.body;
@@ -209,17 +244,36 @@ const rapps = async (req: Request, res: Response) => {
 
       let finalItems = items
         .map((item: any) => ({
-          ...item,
+          //...item,         
+          likes_id : item.likes?.map((like : any) => like.id) ,  
+          likes_user_id  :  item.likes?.user?.id ,        
+          likes_length : item.likes?.length ,            
+          images: item.images,
+          name: item.name,
+          modelType: item.modelType,
+          id: item.id,
+          description: item.description,
+          price: item.price,
+          totalCost: item.totalCost,
+          creator: {
+            user_name: item.creator.user_name,
+            id: item.creator.id,
+          },
+          isFeatured: item.isFeatured,
           likesCount: item.likes?.length || 0,
         }))
         .sort((a: any, b: any) => b.likesCount - a.likesCount)
         .slice(0, limit); // Limit to top items by likes
 
+
       return res.json({
         items: finalItems,
         nextPage: hasNextPage ? nextPage : null,
       });
-    } else {
+    } 
+    
+    
+    else {
       const {
         docs: items,
         hasNextPage,
@@ -238,7 +292,10 @@ const rapps = async (req: Request, res: Response) => {
       });
 
       const Rapps = items.map((rapp: any) => ({
-        likes: rapp.likes,
+        //likes: rapp.likes,                          //with this we are getting whole user information there which we dont want
+        likes_id :  rapp.likes?.map((like : any) => like.id) ,   
+        likes_user_id  :  rapp.likes?.user?.id ,        
+        likes_length : rapp.likes?.length , 
         images: rapp.images,
         name: rapp.name,
         modelType: rapp.modelType,
@@ -300,35 +357,6 @@ const bounties = async (req: Request, res: Response) => {
     return res.status(500).json({ error: "Internal server error" });
   }
 };
-
-// const blogs = async (req: Request, res: Response) => {
-//   try {
-//     const payload = await getPayloadClient();
-
-//       const { docs: items,} = await payload.find({
-//         collection: "blogs",
-//         where: {
-//           status: { equals: "approved" },
-//         },
-//         depth: 2,
-//       });
-
-//       const Blogs = items.map((blog: any) => ({
-//         id: blog.id,
-//         title: blog.title,
-//         content: blog.content,
-//       })); 
-
-//       return res.status(200).json({
-//         data: Blogs,
-//       });
-//     }
-//   catch (error) {
-//     console.error("Error fetching :", error);
-//     return res.status(500).json({ error: "Internal server error" });
-//   }
-// };
-
 
 const Courses = async (req: Request, res: Response) => {
   try {

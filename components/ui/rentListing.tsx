@@ -42,35 +42,21 @@ const RentListing = ({
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
-  // const [user, setUser] = useState<User>();
-  const [likes, setLikes] = useState(rentproduct?.likes?.length ?? 0);
+  const [likes, setLikes] = useState(rentproduct?.likes_length ?? 0);
   const [isLike, setIsLike] = useState(false);
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
   const router = useRouter();
-
-  // useEffect(() => {
-  //   fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`)
-  //     .then((res) => res.json())
-  //     .then((data) => {
-  //       if (!data) {
-  //         setLoading(false);
-  //       } else {
-  //         // console.log(data);
-  //         setUser(data?.user);
-  //       }
-  //     });
-  // }, []);
+  
   useEffect(() => {
-    if (rentproduct?.likes && user?.id) {
+    if (rentproduct?.likes_id && user?.id) {
       setIsLike(
-        rentproduct.likes.some((like: any) => like?.user?.id === user.id)
+        rentproduct.likes_id.some((like: any) =>  rentproduct.likes_user_id === user.id)
       );
     }
-
-    if (rentproduct?.likes) {
-      setLikes(rentproduct.likes.length);
+    if (rentproduct?.likes_id) 
+    {
+      setLikes(rentproduct.likes_length);
     }
-    // console.log("rentproduct", rentproduct);
   }, [rentproduct, user]);
 
   useEffect(() => {
@@ -121,7 +107,7 @@ const RentListing = ({
         credentials: "include",
       }
     );
-
+    
     if (!result.ok) {
       console.log("Server error. Are you online?");
       return;
@@ -130,9 +116,8 @@ const RentListing = ({
     const body = await result.json();
     setLikes(body.likeCount);
     setIsLike(body.isLikeUpdated);
-    // console.log(body.likeCount);
-    // console.log(body.isLikeUpdated);
   };
+  
 
   const handleLinkClick = () => {
     setbuttonLoading(true);
@@ -178,7 +163,7 @@ const RentListing = ({
           {/* <div className="absolute top-2 right-2 bg-indigo-500 px-2 py-1 rounded text-xs">
             4.0 ★
           </div> */}
-           
+
         </div>
       </div>
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
@@ -222,15 +207,12 @@ const RentListing = ({
                         isLike ? "text-red-500 fill-red-500" : ""
                       }`}
                       onClick={(e) => {
-                        // e.preventDefault();
-                        // e.stopPropagation();
                         handleLikeClick(rentproduct.id);
                       }}
                     />
-                    <p className="font-bold">{likes}</p>
+                     <p className="font-bold">{likes}</p>
                   </div>
                 </div>
-                {/* <DrawerTitle className="mb-1">{rentproduct?.name}</DrawerTitle> */}
                 <DrawerDescription className="mb-1 max-h-20 md:max-h-48 overflow-y-auto">
                     <ReactMarkdown
                       components={{
