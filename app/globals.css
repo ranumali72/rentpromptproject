@@ -156,3 +156,18 @@
 ::-webkit-scrollbar-thumb {
     max-height: 200px; /* Minimum height of the thumb handle */
 }
+
+@keyframes slide-glow {
+  0% {
+    transform: translateX(-100%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(100%) skewX(-12deg);
+  }
+}
+
+
+.animate-slide-glow {
+  animation: slide-glow 2s linear infinite;
+}
+
