@@ -617,11 +617,11 @@ const Page = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All</SelectItem>
-                    <SelectItem value="Web">Web</SelectItem>
-                    <SelectItem value="Mobile">Mobile</SelectItem>
-                    <SelectItem value="Blockchain">Blockchain</SelectItem>
                     <SelectItem value="AI">AI</SelectItem>
+                    <SelectItem value="Blockchain">Blockchain</SelectItem>
+                    <SelectItem value="Mobile">Mobile</SelectItem>
                     <SelectItem value="ML">ML</SelectItem>
+                    <SelectItem value="Web">Web</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -632,8 +632,8 @@ const Page = () => {
                     <SelectValue placeholder="Sort By" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="recommended">Recommended</SelectItem>
                     <SelectItem value="posting_date">Posting Date</SelectItem>
+                    <SelectItem value="recommended">Recommended</SelectItem>
                     <SelectItem value="reward">Reward</SelectItem>
                   </SelectContent>
                 </Select>

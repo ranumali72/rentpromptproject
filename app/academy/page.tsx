@@ -272,9 +272,9 @@ const AcademyPage = () => {
                   onChange={(e) => setSelectedLevel(e.target.value)}
                 >
                   <option value="">All Levels</option>
+                  <option value="advance">Advance</option>
                   <option value="beginner">Beginner</option>
                   <option value="intermediate">Intermediate</option>
-                  <option value="advance">Advance</option>
                 </select>
 
                 <select
@@ -293,14 +293,14 @@ const AcademyPage = () => {
                   onChange={(e) => setSelectedTypeFilter(e.target.value)}
                 >
                   <option value="">All Types</option>
-                  <option value="RAG">RAG</option>
-                  <option value="Advance Prompt Eng">Prompt Engineering</option>
-                  <option value="Basics of DL">Blockchain</option>
                   <option value="AI Assistants / Agents">
                     AI Assistants / Agents
                   </option>
-                  <option value="Basics of Prompt Eng">UI/UX</option>
+                  <option value="Basics of DL">Blockchain</option>
                   <option value="Agent Graph">Knowledge Graph</option>
+                  <option value="Advance Prompt Eng">Prompt Engineering</option>
+                  <option value="RAG">RAG</option>
+                  <option value="Basics of Prompt Eng">UI/UX</option>
                 </select>
               </div>
             </div>
