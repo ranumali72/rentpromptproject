@@ -141,12 +141,14 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
           onClick={() => setIsDrawerOpen(true)}
         >
           <div className="relative">
-            {rapp.isFeatured === true && (
-              <div className="absolute top-1 right-1 text-yellow-500 rounded text-xs z-10">
-                {/* <Sparkles className="w-6 h-6 text-yellow-500 fill-current" /> */}
-                <Star className="w-6 h-6 text-yellow-500 fill-current" />
-              </div>
-            )}
+          {rapp.isFeatured === true && (
+  <div className="absolute -top-7 -left-9 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+    <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+      FEATURED
+      <span className="absolute inset-0 bg-gradient-to-r from-transparent to-indigo-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+    </div>
+  </div>
+)}
           </div>
 
           <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
