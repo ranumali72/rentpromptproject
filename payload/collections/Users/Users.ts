@@ -19,16 +19,16 @@ const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   return false; // or handle the case when user is not authenticated
 };
 
-const setDefaultUsername: FieldHook = ({ value, data, originalDoc }) => {
-  if (!value || value.trim() === "") {
-    const email = data?.email || originalDoc?.email;
-    if (email) {
-      const username = email.split("@")[0];
-      return username;
-    }
-  }
-  return value;
-};
+// const setDefaultUsername: FieldHook = ({ value, data, originalDoc }) => {
+//   if (!value || value.trim() === "") {
+//     const email = data?.email || originalDoc?.email;
+//     if (email) {
+//       const username = email.split("@")[0];
+//       return username;
+//     }
+//   }
+//   return value;
+// };
 
 // TODO: finish this function
 // const setAge: FieldHook = ({ value, originalDoc }) => {
@@ -122,9 +122,9 @@ export const Users: CollectionConfig = {
       name: "user_name",
       type: "text",
       label: "User Name",
-      hooks: {
-        beforeChange: [setDefaultUsername],
-      },
+      // hooks: {
+      //   beforeChange: [setDefaultUsername],
+      // },
     },
     {
       name: "coinBalance",
@@ -371,6 +371,18 @@ export const Users: CollectionConfig = {
       admin: {
         condition: () => false,
       },
+    },
+    {
+      name: "enterprise",
+      type: "checkbox",
+      label: "Enterprise Domain",
+      defaultValue: false,
+    },
+    {
+      name: "over18",
+      type: "checkbox",
+      label: "Is Adult",
+      defaultValue: false,
     },
   ],
 };

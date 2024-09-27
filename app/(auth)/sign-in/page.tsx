@@ -19,6 +19,9 @@ import axios from "axios";
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Container from "@/components/ui/container";
+import CommunityAcademy from "@/components/CommunityAcademy";
+import UserJourney from "@/components/UserJourney";
+import { User } from "@/server/payload-types";
 
 const Page = () => {
   const searchParams = useSearchParams();
@@ -27,6 +30,8 @@ const Page = () => {
   const origin = searchParams.get("service");
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
   const redirectTo = searchParams.get("from") || "/";
 
   const {
@@ -52,20 +57,25 @@ const Page = () => {
         toast.error("Invalid email or password.");
         return;
       }
-      toast.success("Signed in Successfully");
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
+        );
+        const data = await res.json();
+        setUser(data?.user);
+        // console.log("loginUser>>>>>>>>>>>>>>", data);
+        router.refresh();
 
-      //NOTE refresh then push
-      router.refresh();
-
-      if(redirectTo === '/verify-email'){
-        router.push('/');
+        if (redirectTo === "/verify-email" || data.user.over18 === false) {
+          setIsModalOpen(true);
+        }
+        else{
+          toast.success("Signed in Successfully");
+          router.push(redirectTo);
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error);
       }
-      else{
-        router.push(redirectTo);
-      }
-
-      
-
     } catch (e) {
       setIsLoading(false);
       console.log(e.message);
@@ -152,12 +162,15 @@ const Page = () => {
                         {errors.password.message}
                       </p>
                     )}
-                </div>
-                <div className="text-right">
-                    <Link href="/forgot-password" className="text-sm text-indigo-500 hover:underline">
+                  </div>
+                  <div className="text-right">
+                    <Link
+                      href="/forgot-password"
+                      className="text-sm text-indigo-500 hover:underline"
+                    >
                       Forgot Password?
                     </Link>
-                    </div>
+                  </div>
 
                   <Button
                     className="flex bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium"
@@ -213,13 +226,10 @@ const Page = () => {
             </div>
           </div>
         </div>
+        <UserJourney isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} user={user} />
       </Container>
     </>
   );
 };
 
 export default Page;
-
-
-
-
