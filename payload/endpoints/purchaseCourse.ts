@@ -20,14 +20,18 @@ export const purchaseCourse = async (req: PayloadRequest, res: any) => {
         id: userId,
       });
 
-      // Get the Product
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      // Get the course
       const course:any = await payload.findByID({
         collection: 'courses',
         id: courseId,
       });
 
-      if (!user) {
-        return res.status(404).json({ message: 'User not found' });
+      if (!course) {
+        return res.status(404).json({ message: 'Course not found' });
       }
 
       // Check if user has enough balance
@@ -47,7 +51,6 @@ export const purchaseCourse = async (req: PayloadRequest, res: any) => {
 
       // Deduct the balance and update the user's purchases
       const purchaseIds = user.purchases ? user.purchases.map((purchase: any) => purchase.id) : [];
-      // console.log("purchases", purchaseIds);
 
       // if owner itself will purchase
       if(user.id === course?.user?.id){
@@ -71,7 +74,7 @@ export const purchaseCourse = async (req: PayloadRequest, res: any) => {
           collection: 'users',
           id: userId,
           data: {
-            coinBalance: user.coinBalance -  course.cost,  // Ensure coinBalance is not null or undefined
+            coinBalance: user.coinBalance -  course.cost, 
             purchases: user.purchases ? [...purchaseIds, purchase.id] : [purchase.id]
           },
         });
@@ -88,11 +91,9 @@ export const purchaseCourse = async (req: PayloadRequest, res: any) => {
           },
         });
       }catch(error){
-        console.log("getting error while updating the product owner account")
+        console.log("getting error while updating the course creator account")
       }
         
-      
-
       return res.status(200).json({ message: 'Purchase successful', purchase });
     } catch (error) {
       console.error('Purchase error:', error);

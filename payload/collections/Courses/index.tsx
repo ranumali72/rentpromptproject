@@ -1,18 +1,12 @@
 import { CollectionConfig } from "payload/types";
-// //import { admins } from "../../access/admins";
-// import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
-//import { slugField } from "../../fields/slug";
-import update from "payload/dist/collections/operations/update";
-import type { Access } from "payload/types";
 import { admins } from "../../access/admins";
-import { User } from "../../../server/payload-types";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import readAccess from "./access/readAccess";
-import { BeforeChangeHook } from "payload/dist/collections/config/types";
 import { addAuditLogs } from "./hooks/auditlog";
 import { purchaseCourse } from "../../endpoints/purchaseCourse";
 import beforeDeleteHook from "./hooks/beforeDelete";
 import { Course_Types } from "../../../constants";
+import fieldReadAccess from "../../access/fieldReadAccess";
 
 const Courses: CollectionConfig = {
   slug: "courses",
@@ -82,16 +76,16 @@ const Courses: CollectionConfig = {
       },
       options: [
         {
-          label: "Advance",
-          value: "advance",
-        },
-        {
           label: "Beginner",
           value: "beginner",
         },
         {
           label: "Intermediate",
           value: "intermediate",
+        },
+        {
+          label: "Advance",
+          value: "advance",
         },
       ],
     },
@@ -110,14 +104,13 @@ const Courses: CollectionConfig = {
       },
       options: [
         {
-          label: "Approved",
-          value: "approved",
-        },
-        {
           label: "Pending verification",
           value: "pending",
         },
-
+        {
+          label: "Approved",
+          value: "approved",
+        },
         {
           label: "Denied",
           value: "denied",
@@ -139,12 +132,12 @@ const Courses: CollectionConfig = {
       type: "checkbox",
       label: "Is Featured",
       defaultValue: false,
-      //required: true,
       admin: {
         description:
           "Highlight the course in the list by marking it as featured. (Allowed to admin only)",
       },
       access: {
+        read: fieldReadAccess,
         create: admins,
         update: admins,
       },
@@ -231,6 +224,9 @@ const Courses: CollectionConfig = {
       defaultValue: ({ user }) => {
         if (user) return user.id;
         return "";
+      },
+      access: {
+        read: fieldReadAccess
       },
       hasMany: false,
       admin: {
