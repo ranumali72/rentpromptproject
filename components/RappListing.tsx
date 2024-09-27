@@ -46,18 +46,22 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
 
   const router = useRouter();
-
   useEffect(() => {
+    // if (rapp?.likes_id && user?.id) {
+    //   setIsLike(
+    //     rapp.likes_id.some((like: any) =>  rapp.likes_user_id === user.id)
+    //   );
+    // }
+
     if (rapp?.likes_id && user?.id) {
       setIsLike(
-        rapp.likes_id.some((like: any) =>  rapp.likes_user_id === user.id)
+        rapp.likes_user_id?.includes(user.id)  // Check if user.id is in likes_user_id array
       );
     }
-    console.log("rapps likes id", rapp?.likes_id);
+   
     if (rapp?.likes_id) 
     {
       setLikes(rapp.likes_length);
-      console.log(" under if  likes length ", rapp?.likes_length);
     }
   }, [rapp, user]);
 
@@ -133,7 +137,14 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
   return (
     <>
-      <GlowingStarsBackgroundCard>
+      <GlowingStarsBackgroundCard className="relative">
+    
+        <div className="absolute top-0 right-0 font-bold rounded z-20">
+          <p className="px-2 py-1 text-sm rounded bg-indigo-400 text-white font-bold ">
+            {rapp.modelType}
+          </p>
+        </div>
+  
         <Link
           className={cn(
             "invisible h-full w-full cursor-pointer rounded-t-lg group/main",
@@ -144,23 +155,21 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
           href={""}
           onClick={() => setIsDrawerOpen(true)}
         >
+
           <div className="relative">
-
-          {rapp.isFeatured === true && (
-  <div className="absolute -top-7 -left-9 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-    <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
-      FEATURED
-      <span className="absolute inset-0 bg-gradient-to-r from-transparent to-indigo-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-    </div>
-  </div>
-)}
-
+            {rapp.isFeatured === true && (
+              <div className="absolute -top-7 -left-9 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+                <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+                  FEATURED
+                  <span className="absolute inset-0 bg-gradient-to-r from-transparent to-indigo-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+                </div>
+              </div>
+            )}
           </div>
 
           <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
-
           <div className="flex items-start gap-4 md:gap-8 justify-between mt-4">
-            <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1">
               <Heart
                 className={`cursor-pointer ${
                   isLike ? "text-red-500 fill-red-500" : ""
@@ -174,6 +183,10 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                 <p className="font-bold">{likes}</p> 
             </div>
             <div className="flex gap-1 ">
+            <p className="px-2 pb-1 text-sm rounded bg-white text-indigo-600 font-bold border">
+              {rapp.modelName}
+            </p>
+          
               <div className=" w-auto">
                 <p className="rounded px-1 bg-white/30 text-white flex items-center justify-center font-bold">
                   <span className="mb-[1px] text-md pr-[2px]">

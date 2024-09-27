@@ -48,9 +48,15 @@ const RentListing = ({
   const router = useRouter();
   
   useEffect(() => {
+    // if (rentproduct?.likes_id && user?.id) {
+    //   setIsLike(
+    //     rentproduct.likes_id.some((like: any) =>  rentproduct.likes_user_id === user.id)
+    //   );
+    // }
+
     if (rentproduct?.likes_id && user?.id) {
       setIsLike(
-        rentproduct.likes_id.some((like: any) =>  rentproduct.likes_user_id === user.id)
+        rentproduct?.likes_user_id?.includes(user.id)  // Check if user.id is in likes_user_id array
       );
     }
     if (rentproduct?.likes_id) 
