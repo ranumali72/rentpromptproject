@@ -45,6 +45,8 @@ const UserJourney = ({
     watch,
   } = useForm<FormData>();
 
+  const totalSteps = 3;
+  const progressPercentage = (step / totalSteps) * 100;
   const handleNext = () => {
     // if (step === 1 && !userType) {
     //   alert("Please select if you are an Enterprise or Individual.");
@@ -117,6 +119,12 @@ const UserJourney = ({
       onClose={() => setIsModalOpen(false)}
     >
       <div className="relative z-10 max-w-lg w-full mx-4 md:mx-0">
+        <div className="mb-4 h-2 bg-gray-700 rounded">
+          <div
+            className="h-full bg-purple-600 rounded"
+            style={{ width: `${progressPercentage}%` }}
+          />
+        </div>
         <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
           {step === 1 && (
             <motion.div
@@ -124,29 +132,31 @@ const UserJourney = ({
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
             >
-              
-                <div className="text-lg font-semibold mb-3 text-purple-400">Enter a username which suits your personality best</div>
-                <div className="flex gap-4 w-full">
-                  <label className="flex items-center w-full">
-                    <input
-                      className="w-full bg-transparent border border-gray-600 p-2"
-                      type="text"
-                      placeholder="@username"
-                      {...register("user_name", {
-                        required: "Please enter a username",
-                      })}
-                    />
-                  </label>
-                </div>
-                {errors.user_name && (
-                  <p className="text-yellow-200 text-xs mt-1">
-                    {errors.user_name.message}
-                  </p>
-                )}
-              
+              <div className="text-lg font-semibold mb-3 text-purple-400">
+                Enter a username which suits your personality best
+              </div>
+              <div className="flex gap-4 w-full">
+                <label className="flex items-center w-full">
+                  <input
+                    className="w-full bg-transparent border border-gray-500 p-2"
+                    type="text"
+                    placeholder="@username"
+                    {...register("user_name", {
+                      required: "Please enter a username",
+                    })}
+                  />
+                </label>
+              </div>
+              {errors.user_name && (
+                <p className="text-yellow-200 text-xs mt-1">
+                  {errors.user_name.message}
+                </p>
+              )}
 
               <div className="mt-6">
-              <div className="text-lg font-semibold mb-2 text-purple-400">Are you an enterprise or an individual?</div>
+                <div className="text-lg font-semibold mb-2 text-purple-400">
+                  Are you an enterprise or an individual?
+                </div>
                 <div className="flex gap-4">
                   <label className="flex items-center">
                     <input
@@ -188,7 +198,7 @@ const UserJourney = ({
                 </button>
                 <button
                   onClick={handleSubmit(() => handleNext())} // Ensure validation runs before moving to the next step
-                  className="px-4 py-2 border border-purple-600 text-white rounded transition duration-300 transform hover:border-purple-400/50 hover:scale-105 shadow-lg"
+                  className="px-4 py-2 border border-white bg-white text-blue-700  rounded transition duration-300 transform hover:border-purple-400/50 hover:scale-105 shadow-lg"
                 >
                   Next
                 </button>
@@ -212,7 +222,7 @@ const UserJourney = ({
                     (r) => (
                       <label
                         key={r}
-                        className="flex items-center p-4 border border-gray-700 rounded-lg transition-all duration-300 hover:bg-gray-800 cursor-pointer"
+                        className="flex items-center p-4 border border-gray-500 rounded-lg transition-all duration-300 hover:bg-gray-800 cursor-pointer"
                       >
                         <input
                           type="radio"
@@ -239,13 +249,13 @@ const UserJourney = ({
               <div className="flex justify-between">
                 <button
                   onClick={handlePrevious}
-                  className="px-4 py-2 border border-gray-600 rounded hover:border-gray-700/50 transition duration-300 transform hover:scale-105 text-white"
+                  className="px-4 py-2 border border-gray-600 rounded bg-indigo-600 text-white hover:border-gray-700/50 transition duration-300 transform hover:scale-105"
                 >
                   Prev
                 </button>
                 <button
                   onClick={handleSubmit(() => handleNext())} // Ensure validation runs before moving to the next step
-                  className="px-4 py-2 border border-purple-600 text-white rounded transition duration-300 transform hover:border-purple-400/50 hover:scale-105 shadow-lg"
+                  className="px-4 py-2 border border-white bg-white text-blue-700 rounded transition duration-300 transform hover:border-purple-400/50 hover:scale-105 shadow-lg"
                 >
                   Next
                 </button>
@@ -274,7 +284,7 @@ const UserJourney = ({
                   ].map((interest) => (
                     <label
                       key={interest}
-                      className="flex items-center p-4 border border-gray-700 rounded-lg transition-all duration-300 hover:bg-gray-800 cursor-pointer"
+                      className="flex items-center p-4 border border-gray-500 rounded-lg transition-all duration-300 hover:bg-gray-800 cursor-pointer"
                     >
                       <input
                         type="radio"
@@ -318,13 +328,13 @@ const UserJourney = ({
               <div className="flex justify-between mt-6">
                 <button
                   onClick={handlePrevious}
-                  className="px-4 py-2 border border-gray-600 rounded hover:border-gray-700/50 transition duration-300 transform hover:scale-105 text-white"
+                  className="px-4 py-2 border border-indigo-500 bg-indigo-600 text-white rounded hover:border-gray-700/50 transition duration-300 transform hover:scale-105 "
                 >
                   Prev
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 border border-green-600 bg-transparent rounded transition-all duration-300 transform hover:scale-105 text-white shadow-lg hover:border-green-800"
+                  className="px-4 py-2 border border-white bg-white text-indigo-700 bg-transparent rounded transition-all duration-300 transform hover:scale-105 shadow-lg hover:border-green-800"
                 >
                   Submit
                 </button>
