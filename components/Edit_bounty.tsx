@@ -282,8 +282,8 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
                       </SelectItem>
                       <SelectItem value="blockchain">Blockchain</SelectItem>
                       <SelectItem value="ml">Machine Learning (ML)</SelectItem>
-                      <SelectItem value="web">Web Application</SelectItem>
                       <SelectItem value="mobile">Mobile Application</SelectItem>
+                      <SelectItem value="web">Web Application</SelectItem>                   
                     </SelectContent>
                   </Select>
                 </div>
@@ -301,13 +301,12 @@ const Page: React.FC<PageProps> = ({ bounty }) => {
 
                 <div className="py-2 col-span-12 lg:col-span-10">
                   <label>
-                    Tags: <sup className="text-red-500 font-bold">*</sup>
+                    Tags: 
                   </label>
                   <select
                     className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                     {...register("tags")} // Register the field
                     multiple // Enable multiple selection
-                    required
                   >
                     {/* Map through tagOptions to generate option elements */}
                     {tagOptions.map((option, index) => (

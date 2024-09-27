@@ -525,12 +525,12 @@ const Page = () => {
 
                 <div className="py-2 col-span-12 lg:col-span-10">
                   <label>
-                    Tags: <sup className="text-red-500 font-bold">*</sup>
+                    Tags: 
                   </label>
                   <select
                     className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                     {...register("tags", {
-                      required: "At least one tag is required",
+                      
                     })}
                     multiple
                   >
