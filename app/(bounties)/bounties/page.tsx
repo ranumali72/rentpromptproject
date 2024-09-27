@@ -525,12 +525,12 @@ const Page = () => {
 
                 <div className="py-2 col-span-12 lg:col-span-10">
                   <label>
-                    Tags: <sup className="text-red-500 font-bold">*</sup>
+                    Tags: 
                   </label>
                   <select
                     className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
                     {...register("tags", {
-                      required: "At least one tag is required",
+                      
                     })}
                     multiple
                   >
@@ -617,11 +617,11 @@ const Page = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All</SelectItem>
-                    <SelectItem value="Web">Web</SelectItem>
-                    <SelectItem value="Mobile">Mobile</SelectItem>
-                    <SelectItem value="Blockchain">Blockchain</SelectItem>
                     <SelectItem value="AI">AI</SelectItem>
+                    <SelectItem value="Blockchain">Blockchain</SelectItem>
+                    <SelectItem value="Mobile">Mobile</SelectItem>
                     <SelectItem value="ML">ML</SelectItem>
+                    <SelectItem value="Web">Web</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -632,8 +632,8 @@ const Page = () => {
                     <SelectValue placeholder="Sort By" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="recommended">Recommended</SelectItem>
                     <SelectItem value="posting_date">Posting Date</SelectItem>
+                    <SelectItem value="recommended">Recommended</SelectItem>
                     <SelectItem value="reward">Reward</SelectItem>
                   </SelectContent>
                 </Select>

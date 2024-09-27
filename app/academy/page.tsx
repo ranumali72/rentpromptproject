@@ -272,9 +272,9 @@ const AcademyPage = () => {
                   onChange={(e) => setSelectedLevel(e.target.value)}
                 >
                   <option value="">All Levels</option>
+                  <option value="advance">Advance</option>
                   <option value="beginner">Beginner</option>
                   <option value="intermediate">Intermediate</option>
-                  <option value="advance">Advance</option>
                 </select>
 
                 <select
@@ -293,14 +293,14 @@ const AcademyPage = () => {
                   onChange={(e) => setSelectedTypeFilter(e.target.value)}
                 >
                   <option value="">All Types</option>
-                  <option value="RAG">RAG</option>
-                  <option value="Advance Prompt Eng">Prompt Engineering</option>
-                  <option value="Basics of DL">Blockchain</option>
                   <option value="AI Assistants / Agents">
                     AI Assistants / Agents
                   </option>
-                  <option value="Basics of Prompt Eng">UI/UX</option>
+                  <option value="Basics of DL">Blockchain</option>
                   <option value="Agent Graph">Knowledge Graph</option>
+                  <option value="Advance Prompt Eng">Prompt Engineering</option>
+                  <option value="RAG">RAG</option>
+                  <option value="Basics of Prompt Eng">UI/UX</option>
                 </select>
               </div>
             </div>
@@ -325,11 +325,14 @@ const AcademyPage = () => {
               "
                   >
                     <div className="relative">
-                      {course.isFeatured === true && (
-                        <div className="absolute top-2 right-2 text-yellow-500 rounded text-xs">
-                          <Star className="w-6 h-6 text-yellow-500 fill-current" />
-                        </div>
-                      )}
+                    {course.isFeatured === true && (
+  <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+    <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+      FEATURED
+      <span className="absolute inset-0 bg-gradient-to-r from-transparent to-indigo-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+    </div>
+  </div>
+)}
                     </div>
 
                     <div className=" flex flex-col justify-between p-4 md:p-6 gap-1">

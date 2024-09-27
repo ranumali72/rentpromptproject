@@ -14,12 +14,12 @@ const initialFilters = {
       title: "Model Type",
       options: [
         { label: "All", value: "all", checked: true },
-        { label: "Text", value: "text", checked: false },
-        { label: "Music", value: "music", checked: false },
-        { label: "Video", value: "video", checked: false },
-        { label: "Image", value: "image", checked: false },
-        { label: "Three D", value: "3d", checked: false },
         { label: "Featured", value: "isFeatured", checked: false },
+        { label: "Image", value: "image", checked: false },
+        { label: "Music", value: "music", checked: false },
+        { label: "Text", value: "text", checked: false },
+        { label: "Three D", value: "3d", checked: false },
+        { label: "Video", value: "video", checked: false },
       ],
     },
     
@@ -29,9 +29,9 @@ const initialFilters = {
       title: "products",
       options: [
         { label: "All", value: "all", checked: true },
-        { label: "Image", value: "image", checked: false },
-        { label: "GPT", value: "gpt", checked: false },
         { label: "Featured", value: "isFeatured", checked: false },
+        { label: "GPT", value: "gpt", checked: false },
+        { label: "Image", value: "image", checked: false },
         { label: "Free", value: "free", checked: false },
         { label: "Paid", value: "paid", checked: false },
       ],
@@ -73,26 +73,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     setRentReelFilterCriteria({});
     setProductReelFilterCriteria({});
   };
-//   useEffect(() => {
-//     if (callCount >= 3) return; // Prevent further API calls after 3 attempts
-
-//     const fetchUserData = async () => {
-//       try {
-//         const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
-//         const data = await response.json();
-
-//         if (!data) throw new Error("Invalid User Data");
-
-//         setUser(data.user);
-//         setCallCount(prevCount => prevCount + 1); // Increment call count on successful call
-//       } catch (error) {
-//         console.error(error);
-//         setCallCount(prevCount => prevCount + 1); // Increment call count on error
-//       }
-//     };
-
-//     fetchUserData();
-//   }, [callCount]);
 
   const handleOptionChange = (sectionTitle: string, optionValue: string, checked: boolean) => {
     const updatedFilters = filters.map((section) => {

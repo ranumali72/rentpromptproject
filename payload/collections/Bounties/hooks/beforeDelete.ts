@@ -1,6 +1,5 @@
 import { CollectionBeforeDeleteHook } from "payload/types";
 import CustomError from "../../../access/customError";
-import { toast } from "sonner";
 
 const beforeDeleteHook: CollectionBeforeDeleteHook = async ({ req, id }) => {
   const { user } = req;
@@ -25,8 +24,6 @@ const beforeDeleteHook: CollectionBeforeDeleteHook = async ({ req, id }) => {
   } else {
     // Allow delete for non-approved bounties for logged-in users
     if (!user) {
-    // toast.error("You must be logged in to delete a bounty.");
-      
       throw new CustomError("You must be logged in to delete a bounty.", 403);
     }
   }
