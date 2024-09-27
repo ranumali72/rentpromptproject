@@ -122,7 +122,8 @@ const products = async (req: Request, res: Response) => {
           images : item.images , 
           likes_id : item.likes?.map((like : any) => like.id) ,  
           likes_length : item.likes?.length,
-          likes_user_id : item.likes?.user?.id ,  
+          //likes_user_id : item.likes?.user?.id ,  
+          likes_user_id  :  item.likes?.map((like : any) => like.user.id) ,  
           category : item.category,
           isFeatured : item.isFeatured,
           price : item.price ,
@@ -167,7 +168,8 @@ const products = async (req: Request, res: Response) => {
       images : product.images , 
       likes_id : product.likes?.map((like : any) => like.id) ,  
       likes_length : product.likes?.length,
-      likes_user_id : product.likes?.user?.id ,  
+      //likes_user_id : product.likes?.user?.id ,  
+      likes_user_id  :  product.likes?.map((like : any) => like.user.id) ,  
       category : product.category,
       isFeatured : product.isFeatured,
       price : product.price ,
@@ -246,11 +248,13 @@ const rapps = async (req: Request, res: Response) => {
         .map((item: any) => ({
           //...item,         
           likes_id : item.likes?.map((like : any) => like.id) ,  
-          likes_user_id  :  item.likes?.user?.id ,        
+          //likes_user_id  :  item.likes?.user?.id ,  
+          likes_user_id  :  item.likes?.map((like : any) => like.user.id) ,       
           likes_length : item.likes?.length ,            
           images: item.images,
           name: item.name,
           modelType: item.modelType,
+          modelName : item.model.name , 
           id: item.id,
           description: item.description,
           price: item.price,
@@ -264,8 +268,6 @@ const rapps = async (req: Request, res: Response) => {
         }))
         .sort((a: any, b: any) => b.likesCount - a.likesCount)
         .slice(0, limit); // Limit to top items by likes
-
-
       return res.json({
         items: finalItems,
         nextPage: hasNextPage ? nextPage : null,
@@ -294,11 +296,13 @@ const rapps = async (req: Request, res: Response) => {
       const Rapps = items.map((rapp: any) => ({
         //likes: rapp.likes,                          //with this we are getting whole user information there which we dont want
         likes_id :  rapp.likes?.map((like : any) => like.id) ,   
-        likes_user_id  :  rapp.likes?.user?.id ,        
+        // likes_user_id  :  rapp.likes?.user?.id ,
+        likes_user_id  :  rapp.likes?.map((like : any) => like.user.id) ,         
         likes_length : rapp.likes?.length , 
         images: rapp.images,
         name: rapp.name,
         modelType: rapp.modelType,
+        modelName : rapp.model.name, 
         id: rapp.id,
         description: rapp.description,
         price: rapp.price,

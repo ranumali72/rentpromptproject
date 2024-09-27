@@ -49,10 +49,15 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   const router = useRouter();
 
   useEffect(() => {
-    if (product?.likes_id && user?.id) {
-      setIsLike(product.likes_id.some((like: any) => product.likes_user_id === user.id));
-    }
+    // if (product?.likes_id && user?.id) {
+    //   setIsLike(product.likes_id.some((like: any) => product.likes_user_id === user.id));
+    // }
 
+    if (product?.likes_id && user?.id) {
+      setIsLike(
+        product?.likes_user_id?.includes(user.id)  // Check if user.id is in likes_user_id array
+      );
+    }
     if (product?.likes_id) {
       setLikes(product.likes_length);
     }
