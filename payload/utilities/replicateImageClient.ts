@@ -19,6 +19,8 @@ enum OPFRMT {
 interface args {
   userPrompt: string;
   negativePrompt?: string;
+  face_image: string | null;
+  number_of_images : 1 , 
   settings: {
     apiKey: string;
     model: `${string}/${string}` | `${string}/${string}:${string}`;
@@ -35,7 +37,7 @@ interface args {
 
 export default async function one(arg: args) {
   try {
-    const { userPrompt, negativePrompt, settings } = arg;
+    const { userPrompt, negativePrompt, face_image , settings } = arg;
 
     const replicate = new Replicate({ auth: settings.apiKey });
     const input = {
@@ -43,6 +45,8 @@ export default async function one(arg: args) {
       height: 768,
       prompt: userPrompt,
       negative_prompt: negativePrompt,
+      face_image: face_image ,
+      number_of_images : 1 , 
       cfg: settings.cfg,
       seed: settings.seed,
       steps: settings.steps,

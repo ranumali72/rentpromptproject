@@ -99,15 +99,15 @@ export const handler: PayloadHandler = async (req, res) => {
       }
     } else if (rapp.modelType === "image") {
       if (rapp.model.provider.image === "replicate") {
-        // call replicate image client
         modelOutput = await replicateImageClient({
           userPrompt: filledString,
           negativePrompt: rapp.negativeprompt,
+          face_image: image  ,
+          number_of_images : 1 ,
           settings: {
             // need to add prod logic also
             apiKey: rapp.model.keys.imagereplicate?.testapikey ?? "",
             model: rapp.model.keys.imagereplicate?.testname ?? "",
-
             aspect_ratio: rapp.imagereplicatesettings?.aspect_ratio ?? "1:1",
             cfg: rapp.imagereplicatesettings?.cfg,
             output_format: rapp.imagereplicatesettings?.output_format ?? "jpg",
