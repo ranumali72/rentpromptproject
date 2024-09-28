@@ -29,6 +29,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
       toast.error("Cannot delete an approved bounty");
       return;
     }
+    setLoading(true)
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`,
@@ -41,17 +42,18 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
         }
       );
       const data = await res.json();
-      // console.log('bounty deleted response:', data)
 
       if (res.ok) {
-        toast.success("Bounty deleted successfully");
+        toast.success("Bounty deleted Successfully");
+        setISDialogOpen(false)
         window.location.href = "/bounties"; //
       } else {
-        // console.error("error:",await res.json());
         toast.error(data.errors[0].message);
       }
     } catch (err) {
       console.log(err);
+    }finally{
+      setLoading(false)
     }
   };
 
@@ -72,6 +74,8 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
   //--------------------------------------update code here ---------------------------------------------------
   const [isApplied, setIsApplied] = useState<boolean>(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [isDialogOpen, setISDialogOpen] = useState(false);
 
   useEffect(() => {
     if (bounty && Array.isArray(bounty.applicants) && user) {
@@ -153,13 +157,6 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
       setApproachError("");
     }
 
-    // if (!file) {
-    //   setFileError('Please upload a file.');
-    //   return false;
-    // } else {
-    //   setFileError('');
-    // }
-
     if (!termsAccepted) {
       setTermsError("You must accept the terms and conditions.");
       return false;
@@ -172,10 +169,12 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    
   
     if (!validateForm()) return;
   
     let uploadedFileId = null;
+    setLoading(true);
   
     // File upload logic
     if (file) {
@@ -248,8 +247,14 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
         console.error("Error updating bounty:", patchError);
         toast.error("Failed to Apply.");
       }
+      finally {
+        setLoading(false); // Enable button when API call completes
+      }
     } catch (error) {
       toast.error("Failed to apply.");
+    }
+    finally {
+      setLoading(false); // Enable button when API call completes
     }
     
   };
@@ -266,7 +271,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
               bountyStatus={""}
             />
 
-            <Dialog>
+            <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
               <DialogTrigger asChild>
                 <Button
                   variant="outline"
@@ -277,20 +282,36 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
               </DialogTrigger>
               <DialogContent>
                 <div>
+                <button
+                onClick={() => setISDialogOpen(false)}
+                className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
+              >
+                <X size={15} />
+              </button>
                   <h1 className="text-center text-bold py-2 text-lg md:text-2xl">
                     {" "}
-                    Are you sure want to delete bounty?{" "}
+                    Are you sure want to delete bounty ?{" "}
                   </h1>
-                  <div className="flex justify-center">
+                  <div className="flex justify-center gap-2 mt-3">
+                    <Button
+                      onClick={() => setISDialogOpen(false)}
+                      variant="outline"
+                      className="bg-transparent  text-white px-4 py-1 hover:bg-indigo-800"
+                    >
+                      Cancel
+                    </Button>
                     <Button
                       onClick={(e) => {
                         deleteBounty(bounty);
                       }}
+                      disabled={loading}
                       variant="outline"
-                      className="bg-white text-indigo-700 px-2 py-1 hover:bg-indigo-800"
+                      className="bg-white text-indigo-700 px-4 py-1 hover:bg-indigo-800"
                     >
-                      Continue
+                      {loading ? "Deleting..." : "Delete"}
                     </Button>
+
+                    
                   </div>
                 </div>
               </DialogContent>
@@ -405,7 +426,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
                   )}
                 </div>
 
-                <div className="flex py-2">
+                <div className="py-2">
                   <label
                     htmlFor="termsAccepted"
                     className="flex items-center gap-1 font-normal"
@@ -430,7 +451,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
                     </Link>
                   </label>
                   {termsError && (
-                    <p className="text-red-500 text-sm">{termsError}</p>
+                    <p className="text-red-500 text-sm text-start">{termsError}</p>
                   )}
                 </div>
 
@@ -438,8 +459,9 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
                   <button
                     type="submit"
                     className="bg-white text-indigo-900 rounded-l hover:bg-indigo-500 hover:text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition-all duration-200"
+                    disabled={loading}
                   >
-                    APPLY
+                   {loading ? "Applying..." : "Apply"}
                   </button>
                 </div>
               </form>
@@ -453,7 +475,3 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
 
 export default ApplyBounty;
 
-
-
-// console.log("updatedApplicant>>>>>>>>>>>>>", updatedApplicant);
-// console.log("existingBounty.applicants##############", existingBounty.applicants);
