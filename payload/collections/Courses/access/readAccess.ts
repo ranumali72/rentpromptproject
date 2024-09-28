@@ -1,9 +1,7 @@
 
-
 import { Access, PayloadRequest } from 'payload/types';
 import { User } from '../../../../server/payload-types'
 import payload from 'payload';
-import CustomError from '../../../access/customError';
 
 const readAccess: any = async({ req }: { req: PayloadRequest}) => {
   const user = req.user as User | undefined;
@@ -27,9 +25,6 @@ const readAccess: any = async({ req }: { req: PayloadRequest}) => {
   // Means user is in dashboard
   if (isDashboard) {
     if (isAdmin) {
-      // Admins should see:
-      // 1. Items that require approval
-      // 2. Their own items that are pending or approved
       return {
         or: [
           { needsApproval: { equals: true } }, // Items needing approval
@@ -58,7 +53,7 @@ const readAccess: any = async({ req }: { req: PayloadRequest}) => {
             equals: user.id,
           },
         },
-        limit: 0, // Setting limit to 0 will fetch all documents
+        limit: 0,
       });
 
       return {

@@ -26,10 +26,8 @@ const ProductReel = (props: ProductReelProps) => {
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
 
-  //----------------- Fetching Logged in User -----------------
   useEffect(() => {
     setIsLoading(true);
-  
     const fetchProducts = async () => {
       try {
         const result = await axios.post(`/api2/products`, {
@@ -48,7 +46,6 @@ const ProductReel = (props: ProductReelProps) => {
         setIsLoading(false);
       }
     };
-
     fetchProducts();
   }, [query, filters]);
 
