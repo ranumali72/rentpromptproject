@@ -38,6 +38,8 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
     });
 
     const walletInfo = walletInfos.docs[0];
+    const computeCost = walletInfo.totalComputeCostReceived + rapps.computationcost;
+    const commision = walletInfo.totalCommisionReceived + rapps.commission;
 
     if (
       isDashboard ||
@@ -70,10 +72,8 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
           collection: "wallet",
           id: walletInfo.id,
           data: {
-            totalComputeCostReceived:
-              walletInfo.totalComputeCostReceived + rapps.computationcost,
-            totalCommisionReceived:
-              walletInfo.totalCommisionReceived + rapps.commission,
+            totalComputeCostReceived: computeCost.toFixed(2),
+            totalCommisionReceived: commision.toFixed(2),
           },
         });
         return res.status(200).json({ message: "rapp run successful" });
@@ -137,10 +137,8 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
           collection: "wallet",
           id: walletInfo.id,
           data: {
-            totalComputeCostReceived:
-              walletInfo.totalComputeCostReceived + rapps.computationcost,
-            totalCommisionReceived:
-              walletInfo.totalCommisionReceived + rapps.commission,
+            totalComputeCostReceived: computeCost.toFixed(2),
+            totalCommisionReceived: commision.toFixed(2),
           },
         });
       } catch (error) {
