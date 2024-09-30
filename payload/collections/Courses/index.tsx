@@ -1,39 +1,32 @@
 import { CollectionConfig } from "payload/types";
-// //import { admins } from "../../access/admins";
-// import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
-//import { slugField } from "../../fields/slug";
-import update from "payload/dist/collections/operations/update";
-import type { Access } from "payload/types";
 import { admins } from "../../access/admins";
-import { User } from '../../../server/payload-types'
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import readAccess from "./access/readAccess";
-import { BeforeChangeHook } from "payload/dist/collections/config/types";
 import { addAuditLogs } from "./hooks/auditlog";
 import { purchaseCourse } from "../../endpoints/purchaseCourse";
 import beforeDeleteHook from "./hooks/beforeDelete";
 import { Course_Types } from "../../../constants";
-
+import fieldReadAccess from "../../access/fieldReadAccess";
 
 const Courses: CollectionConfig = {
   slug: "courses",
   admin: {
     useAsTitle: "title",
-    group:"Community",
+    group: "Community",
     defaultColumns: ["title", "status", "level"],
   },
 
   access: {
     read: readAccess,
-    create: adminsOrLoggedIn, 
-    update: adminsOrLoggedIn, 
-    delete: adminsOrLoggedIn, 
+    create: adminsOrLoggedIn,
+    update: adminsOrLoggedIn,
+    delete: adminsOrLoggedIn,
   },
 
   endpoints: [
     {
-      path: '/purchaseCourse',
-      method: 'post',
+      path: "/purchaseCourse",
+      method: "post",
       handler: purchaseCourse,
     },
   ],
@@ -42,42 +35,44 @@ const Courses: CollectionConfig = {
     beforeChange: [addAuditLogs],
     beforeDelete: [beforeDeleteHook],
   },
- 
+
   fields: [
     {
       name: "title",
       label: "Course Title",
       type: "text",
       required: true,
-      admin:{
+      admin: {
         description: "Title of the Course",
       },
     },
     {
       name: "description",
       label: "Course Description",
-      type: "textarea", 
+      type: "textarea",
       required: true,
-      admin:{
-        description: "Short description about the course by which user will get clear understanding about the course, also can use markup for increase readability.",
+      admin: {
+        description:
+          "Short description about the course by which user will get clear understanding about the course, also can use markup for increase readability.",
       },
     },
     {
-        name: "cost",
-        label: "Course Price",
-        type: "number", 
-        required: true,
-        admin:{
-          description: "Mention course price in Joule (1 rupee = 1 credit)",
-        },
+      name: "cost",
+      label: "Course Price",
+      type: "number",
+      required: true,
+      admin: {
+        description: "Mention course price in Joule (1 rupee = 1 credit)",
+      },
     },
     {
       name: "level",
       label: "Course Level",
       type: "select",
       defaultValue: "beginner",
-      admin:{
-        description: "To correctly categorize the course in level will helps learners choose the course that best fits their current skill level.",
+      admin: {
+        description:
+          "To correctly categorize the course in level will helps learners choose the course that best fits their current skill level.",
       },
       options: [
         {
@@ -99,14 +94,14 @@ const Courses: CollectionConfig = {
       label: "Course Status",
       type: "select",
       defaultValue: "pending",
-      admin:{
+      admin: {
         description: "Status will be approved by admin only.",
       },
-    access: {
-      create: admins,
-      read: () => true,
-      update: admins,
-    },
+      access: {
+        create: admins,
+        read: () => true,
+        update: admins,
+      },
       options: [
         {
           label: "Pending verification",
@@ -137,33 +132,36 @@ const Courses: CollectionConfig = {
       type: "checkbox",
       label: "Is Featured",
       defaultValue: false,
-      //required: true,
-      admin:{
-        description:"Highlight the course in the list by marking it as featured. (Allowed to admin only)"
+      admin: {
+        description:
+          "Highlight the course in the list by marking it as featured. (Allowed to admin only)",
       },
       access: {
-        create:admins,
+        read: fieldReadAccess,
+        create: admins,
         update: admins,
       },
     },
     {
-       name: "attachment",
-       label: "Upload Course Thumbnail ",
-       type: "relationship",
-       required: false,
-       relationTo: "media",
-       hasMany: true,
-       admin: {
-        description: "Select Image which you want to display as thumbnail for the course."
-      }
+      name: "attachment",
+      label: "Upload Course Thumbnail ",
+      type: "relationship",
+      required: false,
+      relationTo: "media",
+      hasMany: true,
+      admin: {
+        description:
+          "Select Image which you want to display as thumbnail for the course.",
+      },
     },
     {
       name: "time",
       label: "Course Time Period",
       type: "select",
       defaultValue: "1 week",
-      admin:{
-        description: "Mention time required to complete the course by the leaners.",
+      admin: {
+        description:
+          "Mention time required to complete the course by the leaners.",
       },
       options: [
         {
@@ -194,7 +192,7 @@ const Courses: CollectionConfig = {
           label: "Above 1 month",
           value: "above 1month",
         },
-      ]
+      ],
     },
     {
       name: "type",
@@ -203,20 +201,20 @@ const Courses: CollectionConfig = {
       hasMany: true,
       options: Course_Types.map(({ label, value }) => ({ label, value })),
       required: true,
-      admin:{
-        description: "Select course type like web development, programming, data science etc.",
+      admin: {
+        description:
+          "Select course type like web development, programming, data science etc.",
       },
     },
-  {
-      name: 'pdf',
-      label: 'Upload Related Document (pdf format)',
-      type: 'upload', // Use the 'upload' field type to handle file uploads
-      relationTo: 'product_files', // You need a media collection to handle file uploads
+    {
+      name: "pdf",
+      label: "Upload Related Document (pdf format)",
+      type: "upload", // Use the 'upload' field type to handle file uploads
+      relationTo: "product_files", // You need a media collection to handle file uploads
       required: true,
       admin: {
-        description: 'Upload Course file',
+        description: "Upload Course file",
       },
-
     },
     {
       name: "user",
@@ -226,6 +224,9 @@ const Courses: CollectionConfig = {
       defaultValue: ({ user }) => {
         if (user) return user.id;
         return "";
+      },
+      access: {
+        read: fieldReadAccess
       },
       hasMany: false,
       admin: {
@@ -238,7 +239,7 @@ const Courses: CollectionConfig = {
       label: "Created By",
       type: "text",
       access: {
-        read: ({ req: { user } }) => user?.role === 'admin',
+        read: ({ req: { user } }) => user?.role === "admin",
       },
       admin: {
         position: "sidebar",
@@ -250,16 +251,15 @@ const Courses: CollectionConfig = {
       label: "Updated By",
       type: "text",
       access: {
-        read: ({ req: { user } }) => user?.role === 'admin',
+        read: ({ req: { user } }) => user?.role === "admin",
       },
       admin: {
         position: "sidebar",
         readOnly: true,
       },
     },
-   ],
+  ],
   timestamps: true,
 };
-
 
 export default Courses;

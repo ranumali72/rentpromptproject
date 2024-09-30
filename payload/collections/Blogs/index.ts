@@ -6,6 +6,7 @@ import { admins } from "../../access/admins";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import isAdminOrHasAccess from "./access/isAdminOrHasAccess";
 import beforeDeleteHook from "./hooks/beforeDelete";
+import fieldReadAccess from "../../access/fieldReadAccess";
 
 export const Blogs: CollectionConfig = {
   slug: "blogs",
@@ -98,13 +99,14 @@ export const Blogs: CollectionConfig = {
         // readOnly :true,
       },
       access: {
+        read:fieldReadAccess,
         create:admins,
         update: admins,
       },
     },
     {
       name: "time",
-      label: "Mention reading time for this blog(in mins)",
+      label: "Mention reading time for this blog (in mins)",
       type: "number",
       required: true,
     },
@@ -132,7 +134,6 @@ export const Blogs: CollectionConfig = {
       name: "tags",
       label: "Tag",
       type: "select",
-      hasMany: true,
       options: BLOG_TAGS.map(({ label, value }) => ({ label, value })),
       required: true,
       admin:{
@@ -147,6 +148,9 @@ export const Blogs: CollectionConfig = {
       defaultValue: ({ user }) => {
         if (user) return user.id;
         return "";
+      },
+      access: {
+        read:fieldReadAccess,
       },
       hasMany: false,
       admin: {

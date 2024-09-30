@@ -54,20 +54,18 @@ const Page = () => {
     formState: { errors },
     watch,
   } = useForm<FormData>();
-  
+
   const today = new Date().toISOString().split("T")[0];
 
-  //new code 
-  
+  //new code
+
   useEffect(() => {
     const fetchBounties = async () => {
       try {
-        setLoading(true)
-        const res = await fetch(
-                  `/api2/bounties`
-                );
-                const getdata = await res.json();
-                // console.log("getData:", getdata)
+        setLoading(true);
+        const res = await fetch(`/api2/bounties`);
+        const getdata = await res.json();
+        // console.log("getData:", getdata)
         setData(getdata?.data);
       } catch (error) {
         //console.log("catch function");
@@ -78,7 +76,6 @@ const Page = () => {
     };
     fetchBounties();
   }, []);
-
 
   // Function to determine if a bounty is expired or open
   const isExpired = (completionDate) => {
@@ -137,7 +134,7 @@ const Page = () => {
 
   const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
     formData.user = userId;
-    setLoading(true)
+    setLoading(true);
 
     try {
       const userCoinBalance = user?.coinBalance ?? 0;
@@ -180,94 +177,58 @@ const Page = () => {
             }
           );
 
-          const mediaData = await mediaRes.json();
-
           if (mediaRes.ok) {
+            const mediaData = await mediaRes.json();
             const uploadedFilesIds = mediaData.doc.id;
             formDataToSend.append("product_files", uploadedFilesIds);
-
-            try {
-              const bountyRes = await fetch(
-                `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
-                {
-                  method: "POST",
-                  credentials: "include",
-                  body: formDataToSend,
-                }
-              );
-
-              const bountyData = await bountyRes.json();
-
-              if (bountyRes.ok) {
-                setIsModalOpen(false);
-                {(formData as any).needsApproval === true ? toast.success(
-                  "Bounty Created Successfully and Set for Approval"
-                ) : toast.success(
-                  "Bounty Created Successfully"
-                )}
-                reset();
-                setRupees("");
-                window.location.reload();
-              } else {
-                console.error("Error:", bountyData);
-                toast.error(bountyData.errors[0].message);
-              }
-            } catch (bountyError) {
-              console.error("Error creating bounty:", bountyError);
-              toast.error("Failed to create bounty. Please try again.");
-            } finally {
-              setLoading(false)
-            }
           } else {
-            console.error("Error uploading media:", mediaData);
+            console.error("Error uploading media:");
             toast.error("Media upload failed. Please try again.");
           }
         } catch (mediaError) {
           console.error("Media upload error:", mediaError);
           toast.error("Media upload failed. Please try again.");
-        } finally {
-          setLoading(false)
         }
-      } else {
-        // Creating the new bounty without 'product_files'
-        try {
-          const res = await fetch(
-            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
-            {
-              method: "POST",
-              credentials: "include",
-              body: formDataToSend,
-            }
-          );
-
-          const data = await res.json();
-
-          if (res.ok) {
-            setIsModalOpen(false);
-            {(formData as any).needsApproval === true ? toast.success(
-              "Bounty Created Successfully and Set for Approval"
-            ) : toast.success(
-              "Bounty Created Successfully"
-            )}
-            reset();
-            setRupees("");
-            window.location.reload();
-          } else {
-            console.error("Error:", data);
-            toast.error(data.errors[0].message);
+      }
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
+          {
+            method: "POST",
+            credentials: "include",
+            body: formDataToSend,
           }
-        } catch (error) {
-          console.error("Error creating bounty:", error);
-          toast.error("Failed to create bounty. Please try again.");
-        } finally {
-          setLoading(false)
+        );
+
+        const data = await res.json();
+
+        if (res.ok) {
+          setIsModalOpen(false);
+          {
+            (formData as any).needsApproval === true
+              ? toast.success(
+                  "Bounty Created Successfully and Set for Approval"
+                )
+              : toast.success("Bounty Created Successfully");
+          }
+          reset();
+          setRupees("");
+          window.location.reload();
+        } else {
+          console.error("Error:", data);
+          toast.error(data.errors[0].message);
         }
+      } catch (error) {
+        console.error("Error creating bounty:", error);
+        toast.error("Failed to create bounty. Please try again.");
+      } finally {
+        setLoading(false);
       }
     } catch (err) {
       console.log(err);
       toast.error("Bounty Creation Failed, Please try again");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   };
 
@@ -345,7 +306,7 @@ const Page = () => {
     { value: "testing", label: "Testing" },
     { value: "assets", label: "Assets" },
     { value: "bug", label: "Bug" },
-    { value: "chatbot", label: "Chatbot" },    
+    { value: "chatbot", label: "Chatbot" },
   ];
 
   const handleInputChange = (event: any) => {
@@ -407,231 +368,233 @@ const Page = () => {
         onClose={() => setIsModalOpen(false)}
       >
         <div className="space-y-4 py-2 pb-4">
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            encType="multipart/form-data"
-          >
+          <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
             <div className="space-y-1 h-[400px] overflow-auto mb-2">
               <div className="pr-2">
-            <div className="py-2 col-span-12 lg:col-span-10">
-              <label>
-                Bounty Title : <sup className="text-red-500 font-bold">*</sup>
-              </label>
-              <input
-                className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
-                placeholder="Name your bounty"
-                type="text"
-                {...register("title", {
-                  required: "Title is required",
-                  minLength: {
-                    value: 5,
-                    message: "Title must be at least 5 characters long",
-                  },
-                })}
-              />
-              {errors.title && (
-                <p className="text-yellow-300 text-sm">
-                  {errors.title.message}
-                </p>
-              )}
-            </div>
-            <div className="py-2 col-span-12 lg:col-span-10">
-              <label>
-                Bounty Description :{" "}
-                <sup className="text-red-500 font-bold">*</sup>
-              </label>
-              <textarea
-                className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
-                placeholder="Your bounty description"
-                rows={5}
-                {...register("content", {
-                  required: "Description is required",
-                  minLength: {
-                    value: 10,
-                    message: "Description must be at least 10 characters long",
-                  },
-                })}
-              />
-              {errors.content && (
-                <p className="text-yellow-300 text-sm">
-                  {errors.content.message}
-                </p>
-              )}
-            </div>
-            <div className="py-2 col-span-12 lg:col-span-10">
-              <label>
-                Bounty Completion Date :{" "}
-                <sup className="text-red-500 font-bold">*</sup>
-              </label>
-              <input
-                className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
-                placeholder="Bounty completion date"
-                type="date"
-                min={today}
-                {...register("completionDate", {
-                  required: "Completion date is required",
-                })}
-              />
-              {errors.completionDate && (
-                <p className="text-yellow-300 text-sm">
-                  {errors.completionDate.message}
-                </p>
-              )}
-            </div>
-            <div className="py-2 col-span-12 lg:col-span-10">
-              <label>
-                Bounty Estimate Credits :{" "}
-                <sup className="text-red-500 font-bold">*</sup>
-              </label>
-              <input
-                className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
-                placeholder="Bounty amount in Coins"
-                type="number"
-                min={0}
-                {...register("estimatedPrice", {
-                  required: "Estimated price is required",
-                  validate: (value) =>
-                    Number(value) > 0 || "Price must be greater than zero",
-                })}
-                onChange={handleInputChange}
-              />
+                <div className="py-2 col-span-12 lg:col-span-10">
+                  <label>
+                    Bounty Title :{" "}
+                    <sup className="text-red-500 font-bold">*</sup>
+                  </label>
+                  <input
+                    className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
+                    placeholder="Name your bounty"
+                    type="text"
+                    {...register("title", {
+                      required: "Title is required",
+                      minLength: {
+                        value: 5,
+                        message: "Title must be at least 5 characters long",
+                      },
+                    })}
+                  />
+                  {errors.title && (
+                    <p className="text-yellow-300 text-sm">
+                      {errors.title.message}
+                    </p>
+                  )}
+                </div>
+                <div className="py-2 col-span-12 lg:col-span-10">
+                  <label>
+                    Bounty Description :{" "}
+                    <sup className="text-red-500 font-bold">*</sup>
+                  </label>
+                  <textarea
+                    className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
+                    placeholder="Your bounty description"
+                    rows={5}
+                    {...register("content", {
+                      required: "Description is required",
+                      minLength: {
+                        value: 10,
+                        message:
+                          "Description must be at least 10 characters long",
+                      },
+                    })}
+                  />
+                  {errors.content && (
+                    <p className="text-yellow-300 text-sm">
+                      {errors.content.message}
+                    </p>
+                  )}
+                </div>
+                <div className="py-2 col-span-12 lg:col-span-10">
+                  <label>
+                    Bounty Completion Date :{" "}
+                    <sup className="text-red-500 font-bold">*</sup>
+                  </label>
+                  <input
+                    className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
+                    placeholder="Bounty completion date"
+                    type="date"
+                    min={today}
+                    {...register("completionDate", {
+                      required: "Completion date is required",
+                    })}
+                  />
+                  {errors.completionDate && (
+                    <p className="text-yellow-300 text-sm">
+                      {errors.completionDate.message}
+                    </p>
+                  )}
+                </div>
+                <div className="py-2 col-span-12 lg:col-span-10">
+                  <label>
+                    Bounty Estimate Credits :{" "}
+                    <sup className="text-red-500 font-bold">*</sup>
+                  </label>
+                  <input
+                    className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
+                    placeholder="Bounty amount in Coins"
+                    type="number"
+                    min={0}
+                    {...register("estimatedPrice", {
+                      required: "Estimated price is required",
+                      validate: (value) =>
+                        Number(value) > 0 || "Price must be greater than zero",
+                    })}
+                    onChange={handleInputChange}
+                  />
 
-              {errors.estimatedPrice && (
-                <p className="text-yellow-300 text-sm">
-                  {errors.estimatedPrice.message}
-                </p>
-              )}
+                  {errors.estimatedPrice && (
+                    <p className="text-yellow-300 text-sm">
+                      {errors.estimatedPrice.message}
+                    </p>
+                  )}
 
-              <p className="text-sm text-green-400">
-                Estimated price in INR :{" "}
-              </p>
-            </div>
-
-            <div className="py-2 col-span-12 lg:col-span-10">
-              <label>
-                Bounty Related to:{" "}
-                <sup className="text-red-500 font-bold">*</sup>
-              </label>
-              <Select
-                {...register("bountyType", {
-                  required: "Bounty type is required",
-                })}
-                onValueChange={(value) => {
-                  setValue("bountyType", value);
-                }}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select Bounty Type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ai">Artificial Intelligence (AI)</SelectItem>
-                  <SelectItem value="blockchain">Blockchain</SelectItem>
-                  <SelectItem value="ml">Machine Learning (ML)</SelectItem>
-                  <SelectItem value="mobile">Mobile Application</SelectItem>
-                  <SelectItem value="web">Web Application</SelectItem>
-                </SelectContent>
-              </Select>
-              {errors.bountyType && (
-                <p className="text-yellow-300">{errors.bountyType.message}</p>
-              )}
-            </div>
-
-            <div className="py-2 col-span-12 lg:col-span-10">
-              <label>Related Files :</label>
-              <input
-                className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
-                placeholder="Name your bounty"
-                type="file"
-                multiple
-                {...register("product_files", {
-                  validate: (value) => {
-                    if (value && value.length > 5) {
-                      return "You can upload up to 5 files";
-                    }
-                    return true;
-                  },
-                })}
-              />
-              {errors.product_files && (
-                <p className="text-yellow-300">
-                  {errors.product_files.message}
-                </p>
-              )}
-            </div>
-
-            <div className="py-2 col-span-12 lg:col-span-10">
-              <label>
-                Tags: <sup className="text-red-500 font-bold">*</sup>
-              </label>
-              <select
-                className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
-                {...register("tags", {
-                  required: "At least one tag is required",
-                })}
-                multiple
-              >
-                {/* Map through tagOptions to generate option elements */}
-                {tagOptions.map((option, index) => (
-                  <option key={index} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              {errors.tags && (
-                <p className="text-yellow-300">{errors.tags.message}</p>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1">
-            <input
-                  type="checkbox"
-                  {...register("needsApproval" as any)}
-                  className="h-4 w-4"
-                />
-                <label>
-                    Send for Approval
-                </label>
-            </div>
-
-            <div className=" py-2">
-              <label
-                htmlFor="termsAccepted"
-                className="flex items-center gap-2 font-normal"
-              >
-                <input
-                  type="checkbox"
-                  id="termsAccepted"
-                  name="termsAccepted"
-                  {...register("termsAccepted", {
-                    required: "You must accept the terms and conditions",
-                  })}
-                  className="h-4 w-4"
-                />
-                <label onClick={handleTermsClick}>
-                  <Link
-                    href={"/bountytandc"}
-                    className=" hover:text-blue-500"
-                    target="_blank"
-                  >
-                    Accept Terms and Conditions
-                  </Link>
-                </label>
-                
-              </label>
-              {errors.termsAccepted && (
-                  <p className="text-yellow-300">
-                    {errors.termsAccepted.message}
+                  <p className="text-sm text-green-400">
+                    Estimated price in INR :{" "}
                   </p>
-                )}
-            </div>
-            </div>
+                </div>
+
+                <div className="py-2 col-span-12 lg:col-span-10">
+                  <label>
+                    Bounty Related to:{" "}
+                    <sup className="text-red-500 font-bold">*</sup>
+                  </label>
+                  <Select
+                    {...register("bountyType", {
+                      required: "Bounty type is required",
+                    })}
+                    onValueChange={(value) => {
+                      setValue("bountyType", value);
+                    }}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select Bounty Type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ai">
+                        Artificial Intelligence (AI)
+                      </SelectItem>
+                      <SelectItem value="blockchain">Blockchain</SelectItem>
+                      <SelectItem value="ml">Machine Learning (ML)</SelectItem>
+                      <SelectItem value="mobile">Mobile Application</SelectItem>
+                      <SelectItem value="web">Web Application</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {errors.bountyType && (
+                    <p className="text-yellow-300">
+                      {errors.bountyType.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="py-2 col-span-12 lg:col-span-10">
+                  <label>Related Files :</label>
+                  <input
+                    className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
+                    placeholder="Name your bounty"
+                    type="file"
+                    multiple
+                    {...register("product_files", {
+                      validate: (value) => {
+                        if (value && value.length > 5) {
+                          return "You can upload up to 5 files";
+                        }
+                        return true;
+                      },
+                    })}
+                  />
+                  {errors.product_files && (
+                    <p className="text-yellow-300">
+                      {errors.product_files.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="py-2 col-span-12 lg:col-span-10">
+                  <label>
+                    Tags: 
+                  </label>
+                  <select
+                    className="border border-gray-200 px-2 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
+                    {...register("tags", {
+                      
+                    })}
+                    multiple
+                  >
+                    {/* Map through tagOptions to generate option elements */}
+                    {tagOptions.map((option, index) => (
+                      <option key={index} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.tags && (
+                    <p className="text-yellow-300">{errors.tags.message}</p>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1">
+                  <input
+                    type="checkbox"
+                    {...register("needsApproval" as any)}
+                    className="h-4 w-4"
+                  />
+                  <label>Send for Approval</label>
+                </div>
+
+                <div className=" py-2">
+                  <label
+                    htmlFor="termsAccepted"
+                    className="flex items-center gap-2 font-normal"
+                  >
+                    <input
+                      type="checkbox"
+                      id="termsAccepted"
+                      name="termsAccepted"
+                      {...register("termsAccepted", {
+                        required: "You must accept the terms and conditions",
+                      })}
+                      className="h-4 w-4"
+                    />
+                    <label onClick={handleTermsClick}>
+                      <Link
+                        href={"/bountytandc"}
+                        className=" hover:text-blue-500"
+                        target="_blank"
+                      >
+                        Accept Terms and Conditions
+                      </Link>
+                    </label>
+                  </label>
+                  {errors.termsAccepted && (
+                    <p className="text-yellow-300">
+                      {errors.termsAccepted.message}
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
 
             <div className="pt-6 space-x-2 flex items-center justify-end">
               <Button variant="outline" onClick={() => setIsModalOpen(false)}>
                 Cancel
               </Button>
-              <Button disabled={loading} type="submit">{loading ? "Creating..." : "Create"}</Button>
+              <Button disabled={loading} type="submit">
+                {loading ? "Creating..." : "Create"}
+              </Button>
             </div>
           </form>
         </div>
@@ -654,11 +617,11 @@ const Page = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All</SelectItem>
-                    <SelectItem value="Web">Web</SelectItem>
-                    <SelectItem value="Mobile">Mobile</SelectItem>
-                    <SelectItem value="Blockchain">Blockchain</SelectItem>
                     <SelectItem value="AI">AI</SelectItem>
+                    <SelectItem value="Blockchain">Blockchain</SelectItem>
+                    <SelectItem value="Mobile">Mobile</SelectItem>
                     <SelectItem value="ML">ML</SelectItem>
+                    <SelectItem value="Web">Web</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -669,8 +632,8 @@ const Page = () => {
                     <SelectValue placeholder="Sort By" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="recommended">Recommended</SelectItem>
                     <SelectItem value="posting_date">Posting Date</SelectItem>
+                    <SelectItem value="recommended">Recommended</SelectItem>
                     <SelectItem value="reward">Reward</SelectItem>
                   </SelectContent>
                 </Select>
