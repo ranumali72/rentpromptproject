@@ -6,6 +6,8 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { toast } from "sonner";
 import { User } from "@/server/payload-types";
 import { useRouter, useSearchParams } from "next/navigation";
+import axios from "axios";
+import debounce from "lodash.debounce";
 
 interface UserJourneyProps {
   isModalOpen: boolean;
@@ -28,10 +30,8 @@ const UserJourney = ({
 }: UserJourneyProps) => {
   const searchParams = useSearchParams();
   const [step, setStep] = useState(1);
-  const [userType, setUserType] = useState("");
-  const [role, setRole] = useState("");
-  const [hobbies, setHobbies] = useState("");
-  const [is18, setIs18] = useState(false);
+  const [username, setUsername] = useState(""); // Store username input
+  const [usernameExists, setUsernameExists] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const redirectTo = searchParams.get("from") || "/";
   const router = useRouter();
@@ -47,6 +47,51 @@ const UserJourney = ({
 
   const totalSteps = 3;
   const progressPercentage = (step / totalSteps) * 100;
+
+  const checkUsernameExists = async (user_name: string) => {
+    try {
+      const { data }: { data: CustomEndPointResponse } = await axios.post(
+        `/api2/user/check-username`,
+        {
+          user_name,
+        }
+      );
+      if (data.success === false) {
+        // toast.error(data.message);
+        return true;
+      } else {
+        return false;
+      }
+
+      // toast.success(`Verification email sent to ${email}.`);
+      // router.push("/verify-email?to=" + email);
+    } catch (error) {
+      console.error("Error checking username:", error);
+      return false;
+    }
+  };
+
+  const debouncedCheckUsernameExists = debounce(async (user_name) => {
+    setLoading(true);
+    try {
+      const exists = await checkUsernameExists(user_name);
+      setUsernameExists(exists); // Update the state based on response
+      setLoading(false);
+    } catch (error) {
+      setLoading(false);
+      console.error("Error checking username:", error);
+    }
+  }, 200);
+
+  const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const enteredUsername = e.target.value;
+    setUsername(enteredUsername);
+    setUsernameExists(false);
+    if (enteredUsername.length >= 4) {
+      debouncedCheckUsernameExists(enteredUsername);
+    }
+  };
+
   const handleNext = () => {
     // if (step === 1 && !userType) {
     //   alert("Please select if you are an Enterprise or Individual.");
@@ -121,40 +166,58 @@ const UserJourney = ({
       <div className="relative z-10 max-w-lg w-full mx-4 md:mx-0">
         <div className="mb-4 h-2 bg-gray-700 rounded">
           <div
-            className="h-full bg-purple-600 rounded"
+            className="h-full bg-indigo-200 rounded"
             style={{ width: `${progressPercentage}%` }}
           />
         </div>
         <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
           {step === 1 && (
             <motion.div
-              className="bg-gray-900/30 text-white p-8 rounded-lg shadow-lg transition-transform duration-300"
+              className="bg-gradient-to-r from-blue-500 to-purple-500 text-white p-8 rounded-lg shadow-lg transition-transform duration-300"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
             >
-              <div className="text-lg font-semibold mb-3 text-purple-400">
-                Enter a username which suits your personality best
+              <div className="text-lg font-semibold mb-3 text-white">
+                Enter a username
               </div>
               <div className="flex gap-4 w-full">
                 <label className="flex items-center w-full">
                   <input
-                    className="w-full bg-transparent border border-gray-500 p-2"
+                    className="w-full bg-transparent border border-indigo-800 p-2 rounded-lg placeholder:text-gray-200"
                     type="text"
                     placeholder="@username"
                     {...register("user_name", {
                       required: "Please enter a username",
+                      minLength: {
+                        value: 4,
+                        message: "Username must be at least 4 characters long",
+                      },
+                      validate: () => {
+                        if (username.length >= 4) {
+                          return !usernameExists || "Username already exists";
+                        }
+                        return true;
+                      },
                     })}
+                    onChange={handleUsernameChange} // No need for onBlur now
+                    value={username}
                   />
                 </label>
               </div>
+              {loading && <p>Checking username...</p>}
               {errors.user_name && (
                 <p className="text-yellow-200 text-xs mt-1">
                   {errors.user_name.message}
                 </p>
               )}
+              {usernameExists && (
+                <p className="text-yellow-200 text-xs mt-1">
+                  Username already exists. Please choose another.
+                </p>
+              )}
 
               <div className="mt-6">
-                <div className="text-lg font-semibold mb-2 text-purple-400">
+                <div className="text-lg font-semibold mb-2 text-white">
                   Are you an enterprise or an individual?
                 </div>
                 <div className="flex gap-4">
@@ -208,21 +271,21 @@ const UserJourney = ({
 
           {step === 2 && (
             <motion.div
-              className="bg-gray-900/30 text-white p-8 rounded-lg shadow-lg transition-transform duration-300"
+              className="bg-gradient-to-r from-blue-500 to-purple-500 text-white p-8 rounded-lg shadow-lg transition-transform duration-300"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
             >
-              <h2 className="text-2xl font-bold mb-6 text-purple-400">
+              <h2 className="text-2xl font-bold mb-6 text-white">
                 📝 What is your role?
               </h2>
 
               <div className="mb-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {["Developer", "Student", "Creator", "Entrepreneur"].map(
+                  {["Developer", "Student", "Professional", "Entrepreneur"].map(
                     (r) => (
                       <label
                         key={r}
-                        className="flex items-center p-4 border border-gray-500 rounded-lg transition-all duration-300 hover:bg-gray-800 cursor-pointer"
+                        className="flex items-center p-4 border border-indigo-800 rounded-lg transition-all duration-300 hover:bg-gray-800 cursor-pointer"
                       >
                         <input
                           type="radio"
@@ -265,12 +328,12 @@ const UserJourney = ({
 
           {step === 3 && (
             <motion.div
-              className="bg-gray-900/30 text-white p-8 rounded-lg shadow-lg transition-transform duration-300"
+              className="bg-gradient-to-r from-blue-500 to-purple-500 text-white p-8 rounded-lg shadow-lg transition-transform duration-300"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
             >
-              <h2 className="text-2xl font-bold mb-6 text-purple-400">
-                🎨 What are your interests?
+              <h2 className="text-2xl font-bold mb-6 text-white">
+                🎨 What is your interest?
               </h2>
 
               <div className="mb-6">
@@ -284,7 +347,7 @@ const UserJourney = ({
                   ].map((interest) => (
                     <label
                       key={interest}
-                      className="flex items-center p-4 border border-gray-500 rounded-lg transition-all duration-300 hover:bg-gray-800 cursor-pointer"
+                      className="flex items-center p-4 border border-indigo-800 rounded-lg transition-all duration-300 hover:bg-gray-800 cursor-pointer"
                     >
                       <input
                         type="radio"
@@ -316,7 +379,7 @@ const UserJourney = ({
                     })}
                     className="mr-2"
                   />
-                  I confirm that I am 18 years or older
+                  I confirm that I'm 18 years or older
                 </label>
                 {errors.over18 && (
                   <p className="text-yellow-200 text-xs mt-1">

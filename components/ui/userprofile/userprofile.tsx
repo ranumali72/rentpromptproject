@@ -407,7 +407,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
 
         {/* Name and position */}
         <div className="mt-14 flex flex-col items-center">
-          <h4 className="text-xl font-bold text-navy-700 dark:text-white capitalize">
+          <h4 className="text-xl font-bold text-navy-700 dark:text-white">
             {username}
           </h4>
           <div className="flex mt-8 lg:mt-4 items-center lg:items-start lg:justify-start justify-center space-x-6 text-primary">
