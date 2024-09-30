@@ -4,9 +4,9 @@ import { HumanMessage } from "@langchain/core/messages";
 interface args {
   model: string;
   apiKey: string;
-  maxTokens: number;
+  maxTokens?: number;
   prompt: string;
-  image: string | null;
+  image?: string | null;
 }
 export default async function invokeModel({
   model,

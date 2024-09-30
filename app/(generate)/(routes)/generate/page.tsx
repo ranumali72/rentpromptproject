@@ -92,7 +92,7 @@ export default function GeneratePage() {
           // <div onClick={() => router.push(tool.href)} key={tool.href}
           //  className="max-w-fit">
 
-          // <Link href={tool.href} key={tool.href}  className="max-w-fit">
+          <Link href={tool.href} key={tool.href}  className="max-w-fit">
             <CardContainer className="inter-var px-2" key={tool.href}>
             <CardBody className="bg-indigo-100 relative group/card border-black/[0.1] rounded-xl p-6 border ">
               <CardItem
@@ -123,8 +123,8 @@ export default function GeneratePage() {
               </div>
             </CardBody>
           </CardContainer>
-          // </Link>
-          //</div> 
+          </Link>
+          // </div> 
 
         ))}
       </div>

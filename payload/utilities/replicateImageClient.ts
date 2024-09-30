@@ -29,7 +29,7 @@ interface args {
     output_format?: OPFRMT;
     output_quality?: number; // default 90 max 100 min 10
     prompt_strength?: number;
-    image: string | null;
+    image?: string | null;
   };
 }
 

@@ -12,17 +12,17 @@ interface Model {
   id: string;
   name: string;
   description: string;
-  modelType: string;
+  type: string;
   cost: number;
   commision: number;
-  provider: { text: string };
+  provider: { text: string; image: string };
   examples: { example: string; id: string }[];
 }
 
 const SerializeModel = (model: Model, user: any, id: string) => {
   const [output, setOutput] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  // const [imageFile, setImageFile] = useState<File | null>(null);
 
   if (!model) {
     return null;
@@ -45,26 +45,26 @@ const SerializeModel = (model: Model, user: any, id: string) => {
       setSpinLoading(true);
       toast.loading("Running...");
 
-      let imageUrl = null;
-      if (model.modelType === "image" && imageFile) {
-        const formData = new FormData();
-        formData.append("file", imageFile);
-        const res = await axios.post(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
-          formData,
-          {
-            headers: {
-              "Content-Type": "multipart/form-data",
-            },
-          }
-        );
-        imageUrl = res.data.doc.url;
+      // let imageUrl = null;
+      // if (model.type === "image" && imageFile) {
+      //   const formData = new FormData();
+      //   formData.append("file", imageFile);
+      //   const res = await axios.post(
+      //     `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+      //     formData,
+      //     {
+      //       headers: {
+      //         "Content-Type": "multipart/form-data",
+      //       },
+      //     }
+      //   );
+      //   imageUrl = res.data.doc.url;
 
-        if (!imageUrl) {
-          toast.error("Unable to upload image. Please retry.");
-          return;
-        }
-      }
+      //   if (!imageUrl) {
+      //     toast.error("Unable to upload image. Please retry.");
+      //     return;
+      //   }
+      // }
 
       const formData = new FormData(e.target);
       const formObject = Object.fromEntries(formData.entries());
@@ -79,7 +79,8 @@ const SerializeModel = (model: Model, user: any, id: string) => {
       if (runResponse.success === false) {
         toast.error(runResponse.message);
         return;
-      }''
+      }
+      ("");
 
       toast.dismiss();
       console.log("runResponse", runResponse);
@@ -131,9 +132,9 @@ const SerializeModel = (model: Model, user: any, id: string) => {
     }
   };
 
-  const handleImageFileChange = (e) => {
-    setImageFile(e.target.files?.[0] || null);
-  };
+  // const handleImageFileChange = (e) => {
+  //   setImageFile(e.target.files?.[0] || null);
+  // };
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-white p-6">
@@ -149,10 +150,11 @@ const SerializeModel = (model: Model, user: any, id: string) => {
         <div className="px-4 mb-4">
           <p>{model.description}</p>
           <p>
-            <strong>Model Type:</strong> {model.modelType}
+            <strong>Model Type:</strong> {model.type}
           </p>
           <p>
-            <strong>Provider:</strong> {model.provider.text}
+            <strong>Provider:</strong>{" "}
+            {model.type === "text" ? model.provider.text : model.provider.image}
           </p>
         </div>
 
@@ -188,7 +190,7 @@ const SerializeModel = (model: Model, user: any, id: string) => {
           />
         </div>
 
-        {model.modelType === "image" && (
+        {/* {model.type === "image" && (
           <div className="mb-4">
             <label className="block text-lg font-medium mb-1">
               Upload Image:
@@ -201,7 +203,7 @@ const SerializeModel = (model: Model, user: any, id: string) => {
               required
             />
           </div>
-        )}
+        )} */}
 
         <button
           type="submit"
