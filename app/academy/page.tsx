@@ -293,14 +293,19 @@ const AcademyPage = () => {
                   onChange={(e) => setSelectedTypeFilter(e.target.value)}
                 >
                   <option value="">All Types</option>
+
+                  <option value="Agent Graph">Agent Graph</option>
+                  <option value="Advance Prompt Eng">
+                    Advance Prompt Engineering
+                  </option>
                   <option value="AI Assistants / Agents">
                     AI Assistants / Agents
                   </option>
-                  <option value="Basics of DL">Blockchain</option>
-                  <option value="Agent Graph">Knowledge Graph</option>
-                  <option value="Advance Prompt Eng">Prompt Engineering</option>
+                  <option value="Basics of DL">Basics of DL</option>
+                  <option value="Basics of Prompt Eng">
+                    Basics of Prompt Eng
+                  </option>
                   <option value="RAG">RAG</option>
-                  <option value="Basics of Prompt Eng">UI/UX</option>
                 </select>
               </div>
             </div>

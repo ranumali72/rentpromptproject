@@ -295,18 +295,18 @@ const Page = () => {
 
   const tagOptions = [
     { value: "ai/ml", label: "AI/ML" },
-    { value: "prompt", label: "Prompt" },
-    { value: "finetuning", label: "Finetuning" },
-    { value: "blockchain", label: "Blockchain" },
-    { value: "frontend", label: "Frontend" },
-    { value: "backend", label: "Backend" },
-    { value: "ui/ux", label: "UI/UX" },
-    { value: "fullstack", label: "Fullstack" },
-    { value: "design", label: "Design" },
-    { value: "testing", label: "Testing" },
     { value: "assets", label: "Assets" },
+    { value: "backend", label: "Backend" },
     { value: "bug", label: "Bug" },
+    { value: "blockchain", label: "Blockchain" },
     { value: "chatbot", label: "Chatbot" },
+    { value: "design", label: "Design" },
+    { value: "finetuning", label: "Finetuning" },
+    { value: "frontend", label: "Frontend" },
+    { value: "fullstack", label: "Fullstack" },
+    { value: "prompt", label: "Prompt" },
+    { value: "testing", label: "Testing" },
+    { value: "ui/ux", label: "UI/UX" },
   ];
 
   const handleInputChange = (event: any) => {

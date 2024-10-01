@@ -102,7 +102,7 @@ export default function ChatTopbar({
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            className="w-[300px] rounded-xl justify-between"
+            className="w-[300px] rounded-xl justify-between  md:hidden"
           >
             {currentModel || "Select model"}
             <CaretSortIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />

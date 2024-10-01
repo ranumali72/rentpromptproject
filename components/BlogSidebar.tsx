@@ -24,9 +24,9 @@ const BlogSidebar = ({ className, onFilterChange = () => {} }: { className?: str
 
   const menus = [
     { name: "All Blogs", id: 1, icon: Newspaper },
-    { name: "research", id: 2, icon: FolderSearch },
     { name: "casestudy", id: 3, icon: FileSearch },
     { name: "learning", id: 4, icon: BookOpenIcon },
+    { name: "research", id: 2, icon: FolderSearch },
   ];
 
   const handleSearch = (query: string) => {

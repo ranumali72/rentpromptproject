@@ -50,7 +50,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
       data: {
         paymentMethod: paymentMethod,
         totalAmountPaid: total,
-        tax: totalTax,
+        tax: totalTax.toFixed(2),
         status: "init",
         createdBy: user.id,
       },
@@ -65,7 +65,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
         status: "init",
         totalCoins: totalCoins,
         totalBasePrice: totalBasePrice,
-        tax: totalTax,
+        tax: totalTax.toFixed(2),
         total: total, // add user cart total here
         user: user.id,
         paymentId: initpayment.id,
