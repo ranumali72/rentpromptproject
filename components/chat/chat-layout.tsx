@@ -17,6 +17,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Icons } from "../Icons";
 import { Check } from "lucide-react";
+import coinImage from "../../public/img/coin-png.png";
 
 interface ChatLayoutProps {
   defaultLayout: number[] | undefined;
@@ -89,7 +90,7 @@ export function ChatLayout({
           sizes
         )}`;
       }}
-      className="h-full max-h-[660px] mt-[68px]  border-2 rounded-xl border-primary items-stretch"
+      className="h-full max-h-[660px] mt-[68px]  border bg-indigo-900 rounded-xl border-primary items-stretch md:mt-20"
     >
       <ResizablePanel
         defaultSize={defaultLayout[0]}
@@ -123,7 +124,7 @@ export function ChatLayout({
           setMessages={setMessages}
         /> */}
 
-        <div className="relative justify-between group lg:bg-accent/20 lg:dark:bg-card/35 flex flex-col h-full gap-4 p-2 w-full">
+        <div className="relative justify-between group lg:bg-indigo-700/70 lg:dark:bg-card/35 flex flex-col h-full gap-4 p-2 w-full">
           <div className=" flex flex-col justify-between p-2 max-h-fit">
             <Button
               onClick={() => {
@@ -136,43 +137,70 @@ export function ChatLayout({
             >
               <div className="flex gap-3 items-center ">
                 {!isCollapsed && !isMobile && (
-                  <Icons.logo className="h-4 fill-white stroke-white" />
+                  <Icons.logo className="h-5 fill-white stroke-white" />
                 )}
-                New chat <Pencil size={18} className="shrink-0 w-4 h-4" />
+                <span className="flex gap-1 items-center ">New chat<Pencil size={18} className="shrink-0 w-4 h-4" /></span>
               </div>
             </Button>
 
-            <div className="flex flex-col pt-10 gap-2">
+            <div className="flex flex-col pt-10 gap-2 mt-16">
               <p className="pl-4 text-4xl font-medium">Choose a Model</p>
             </div>
 
             <div className="mt-4">
-              <div className="flex flex-col gap-3">
-                {model ? (
-                  model.map((m) => (
-                    <p
-                      key={m.id}
-                      onClick={() => {
-                        setSelectedModel(m.id);
-                        setSelectedModelId(m.id);
-                      }} // Set selected model ID on click
-                      className={cn(
-                        "border rounded-md py-2 cursor-pointer text-center flex items-center justify-center",
-                        selectedModelId === m.id
-                          ? "bg-indigo-900"
-                          : "bg-indigo-600 hover:bg-indigo-800"
-                      )}
-                    >
-                      {selectedModelId === m.id && (
-                        <Check size={18} className="mr-2 text-white" />
-                      )}{" "}
-                      {m.name}
-                    </p>
-                  ))
-                ) : (
-                  <p>Loading models...</p>
-                )}
-              </div>
+            <div className="flex flex-col gap-3">
+  {model ? (
+    model.map((m) => (
+      <div
+        key={m.id}
+        onClick={() => {
+          setSelectedModel(m.id);
+          setSelectedModelId(m.id);
+        }}
+        className={cn(
+          "border rounded-md py-5 cursor-pointer flex items-center justify-center px-4 transition-colors duration-300 relative", // Relative position for each box
+          selectedModelId === m.id
+            ? "bg-indigo-900"
+            : "bg-indigo-600 hover:bg-indigo-900"
+        )}
+      >
+        {/* Default content (model name and checkmark) */}
+        <div
+          className={cn(
+            "flex items-center justify-center w-full transition-opacity duration-300",
+            "opacity-100 hover:opacity-0" // Hide default content on hover
+          )}
+        >
+          {selectedModelId === m.id && (
+            <Check size={18} className="mr-2 text-white" />
+          )}
+          <p className="text-white">{m.name}</p>
+        </div>
+
+        {/* Hover content (cost and coin image) */}
+        <div
+          className={cn(
+            "absolute  inset-0 flex items-center justify-end transition-opacity duration-300 opacity-0",
+            "hover:opacity-100" // Show hover content only for the hovered box
+          )}
+        >
+          <p className=" px-2 flex items-center">
+            {m.cost}
+            <img
+              src={coinImage.src}
+              alt="Coin"
+              style={{ width: "17px", height: "20px" }}
+              className="inline ml-[2px]"
+            />
+          </p>
+        </div>
+      </div>
+    ))
+  ) : (
+    <p>Loading models...</p>
+  )}
+</div>
+
             </div>
           </div>
         </div>

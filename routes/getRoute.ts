@@ -410,6 +410,7 @@ const Models = async (req: Request, res: Response) => {
       const Models = filteredItems.map((item: any) => ({
         id:item.id,
         name:item.name,
+        cost: item.cost + item.commision,
       })); 
 
       return res.status(200).json({

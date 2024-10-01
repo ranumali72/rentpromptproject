@@ -86,10 +86,10 @@ export default function ChatList({
   if (messages.length === 0) {
     return (
       <div className="w-full h-full flex justify-center items-center">
-        <div className="relative flex flex-col gap-4 items-center justify-center w-full h-full">
+        <div className="relative flex flex-col gap-4  w-full h-full">
           <div></div>
-          <div className="flex flex-col gap-2 justify-center items-center">
-            <Icons.logo className="h-16 fill-transparent stroke-4 w-24 stroke-white" />
+          <div className="flex flex-col gap-2 justify-center items-center mt-10">
+            <Icons.logo className="h-16 stroke-4 w-24 stroke-white fill-indigo-600" />
             <p className="text-center text-lg text-muted-foreground">
               How can I help you today?
             </p>
@@ -159,8 +159,8 @@ export default function ChatList({
           >
             <div className="flex gap-3 items-center">
               {message.role === "user" && (
-                <div className="flex items-end gap-3">
-                  <span className="bg-accent p-3 rounded-md max-w-xs sm:max-w-2xl overflow-x-auto">
+                <div className="flex items-start gap-3 ">
+                  <span className="bg-accent px-3 py-2 rounded-md max-w-xs sm:max-w-2xl overflow-x-auto">
                     {message.content}
                   </span>
                   <div className="flex items-center">
@@ -179,7 +179,7 @@ export default function ChatList({
                 </div>
               )}
               {message.role === "assistant" && (
-                <div className="flex items-end gap-2">
+                <div className="flex items-start gap-2">
                   <div className="flex items-center">
                     <img
                       src="/maily.png" // Make sure this is the correct path for your image
@@ -193,7 +193,7 @@ export default function ChatList({
                       {name && name.substring(0, 2).toUpperCase()}
                     </div>
                   </div>
-                  <span className="bg-accent p-3 rounded-md max-w-xs sm:max-w-2xl overflow-x-auto">
+                  <span className="bg-accent px-3 py-2 rounded-md max-w-xs sm:max-w-2xl overflow-x-auto">
                     {/* Check if the message content contains a code block */}
                     {message.content.split("```").map((part, index) => {
                       if (index % 2 === 0) {
