@@ -396,11 +396,38 @@ const Courses = async (req: Request, res: Response) => {
   }
 };
 
+const Models = async (req: Request, res: Response) => {
+  try {
+    const payload = await getPayloadClient();
+
+      const { docs: items,} = await payload.find({
+        collection: "models",
+        depth: 2,
+      });
+      
+      const filteredItems = items.filter(item => item.type === 'text');
+
+      const Models = filteredItems.map((item: any) => ({
+        id:item.id,
+        name:item.name,
+      })); 
+
+      return res.status(200).json({
+        data: Models,
+      });
+    }
+  catch (error) {
+    console.error("Error fetching :", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+};
+
 
 router.post("/products", products);
 router.post("/rapps", rapps);
 router.get("/bounties", bounties)
 router.get("/courses", Courses)
+router.get("/models", Models)
 
 
 export default router;
