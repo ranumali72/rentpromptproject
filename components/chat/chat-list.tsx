@@ -36,6 +36,7 @@ export default function ChatList({
 
   useEffect(() => {
     scrollToBottom();
+    console.log("mesage", messages);
   }, [messages]);
 
   useEffect(() => {
@@ -88,7 +89,7 @@ export default function ChatList({
         <div className="relative flex flex-col gap-4 items-center justify-center w-full h-full">
           <div></div>
           <div className="flex flex-col gap-2 justify-center items-center">
-          <Icons.logo className="h-16 fill-transparent stroke-4 w-24 stroke-white" />
+            <Icons.logo className="h-16 fill-transparent stroke-4 w-24 stroke-white" />
             <p className="text-center text-lg text-muted-foreground">
               How can I help you today?
             </p>
@@ -162,31 +163,36 @@ export default function ChatList({
                   <span className="bg-accent p-3 rounded-md max-w-xs sm:max-w-2xl overflow-x-auto">
                     {message.content}
                   </span>
-                  <Avatar className="flex justify-start items-center overflow-hidden">
-                    <AvatarImage
-                      src="/favicon.ico"
-                      alt="user"
-                      width={6}
-                      height={6}
-                      className="object-contain"
+                  <div className="flex items-center">
+                    <img
+                      src="/checkout-thank-you.jpg" // Make sure this is the correct path for your image
+                      alt="User"
+                      width={48} // Adjust width as needed
+                      height={48} // Adjust height as needed
+                      className="object-contain rounded-full" // Add any additional styles here
                     />
-                    <AvatarFallback>
+                    <div className="ml-2">
+                      {/* Display initials if image fails to load or for extra info */}
                       {name && name.substring(0, 2).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
+                    </div>
+                  </div>
                 </div>
               )}
               {message.role === "assistant" && (
                 <div className="flex items-end gap-2">
-                  <Avatar className="flex justify-start items-center">
-                    <AvatarImage
-                      src="/favicon.ico"
-                      alt="AI"
-                      width={6}
-                      height={6}
-                      className="object-contain dark:invert"
+                  <div className="flex items-center">
+                    <img
+                      src="/maily.png" // Make sure this is the correct path for your image
+                      alt="User"
+                      width={48} // Adjust width as needed
+                      height={48} // Adjust height as needed
+                      className="object-contain rounded-full" // Add any additional styles here
                     />
-                  </Avatar>
+                    <div className="ml-2">
+                      {/* Display initials if image fails to load or for extra info */}
+                      {name && name.substring(0, 2).toUpperCase()}
+                    </div>
+                  </div>
                   <span className="bg-accent p-3 rounded-md max-w-xs sm:max-w-2xl overflow-x-auto">
                     {/* Check if the message content contains a code block */}
                     {message.content.split("```").map((part, index) => {
@@ -206,8 +212,8 @@ export default function ChatList({
                     })}
                     {isLoading &&
                       messages.indexOf(message) === messages.length - 1 && (
-                        <span className="animate-pulse" aria-label="Typing">
-                          ...
+                        <span className="animate-pulse text-white"  aria-label="Typing">
+                          ...asd
                         </span>
                       )}
                   </span>
