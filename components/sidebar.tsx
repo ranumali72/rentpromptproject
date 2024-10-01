@@ -114,7 +114,7 @@ export function Sidebar({
       <div className=" flex flex-col justify-between p-2 max-h-fit overflow-hidden">
         <Button
           onClick={() => {
-            router.push("/");
+            // router.push("/");
             // Clear messages
             setMessages([]);
           }}
