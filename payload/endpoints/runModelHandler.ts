@@ -5,7 +5,8 @@ import replicateImageClient from "../utilities/replicateImageClient";
 import openAIModelCall from "../utilities/openaiModel";
 
 export const runModelHandler: PayloadHandler = async (req, res) => {
-  const { obj }: { obj: any; url: string | null } = req.body;
+  const { obj, url }: { obj: any; url: string | null } = req.body;
+
   const { prompt } = obj;
   // console.log("runModelHandler obj", obj,);
   const payload = req.payload;
@@ -19,7 +20,10 @@ export const runModelHandler: PayloadHandler = async (req, res) => {
   }
 
   // let image = url || null;
-
+  let image = null
+  if (url) {
+    image = url
+  }
   try {
     const model: any = await payload.findByID({
       collection: "models",
@@ -72,12 +76,14 @@ export const runModelHandler: PayloadHandler = async (req, res) => {
         });
       }
     } else if (model.type === "image") {
-      console.log('here')
+      console.log("here");
       // Process image models based on the provider
       if (model.provider.image === "replicate") {
         modelOutput = await replicateImageClient({
           userPrompt: prompt,
           // negativePrompt: model.negativePrompt,
+          face_image: "https://img.freepik.com/free-photo/portrait-white-man-isolated_53876-40306.jpg", // Ensure this property is provided
+          number_of_images: 1,
           settings: {
             apiKey: model.keys.imagereplicate?.testapikey ?? "",
             model: model.keys.imagereplicate?.testname ?? "",
