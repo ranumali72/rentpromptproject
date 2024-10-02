@@ -157,6 +157,7 @@ export default buildConfig({
             [path.resolve(__dirname, './payload/collections/Users/access/adminAndUser')]: mockModulePath,
             [path.resolve(__dirname, './payload/collections/Users/endpoints/customer')]: mockModulePath,
             [path.resolve(__dirname, './payload/collections/Users/endpoints/publicProfile')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Users/endpoints/meapi')]: mockModulePath,
             [path.resolve(__dirname, './payload/collections/Users/hooks/ensureFirstUserIsAdmin')]: mockModulePath,
             [path.resolve(__dirname, './payload/collections/Users/hooks/loginAfterCreate')]: mockModulePath,
             [path.resolve(__dirname, './payload/collections/Users/hooks/resolveDuplicatePurchases')]: mockModulePath,

@@ -10,6 +10,7 @@ import Dashboard from "@/payload/components/views/Dashboard";
 import { PrimaryActionEmailHtml } from "../../../components/emails/PrimaryActionEmail";
 import { rappCount } from "./endpoints/rappCount";
 import { productCount } from "./endpoints/productCount";
+import { meapi } from "./endpoints/meapi";
 
 const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   if (user && user.role === "admin") return true;
@@ -105,6 +106,12 @@ export const Users: CollectionConfig = {
       path: "/:userID/details",
       method: "get",
       handler: publicProfile,
+    },
+    //custom endpoint for me api-----------------------------
+    {
+      path: "/meapi",
+      method: "get",
+      handler: meapi,
     },
     {
       path: "/getRappCount/:userID",
