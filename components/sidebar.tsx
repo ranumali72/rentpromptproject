@@ -109,12 +109,12 @@ export function Sidebar({
   return (
     <div
       data-collapsed={isCollapsed}
-      className="relative justify-between group lg:bg-accent/20 lg:dark:bg-card/35 flex min-w-24 flex-col h-full gap-4 p-2 data-[collapsed=true]:p-2 min-w-32 "
+      className="relative justify-between group lg:bg-accent/20 lg:dark:bg-card/35 flex flex-col h-full gap-4 p-2 data-[collapsed=true]:p-2 min-w-32 "
     >
       <div className=" flex flex-col justify-between p-2 max-h-fit overflow-hidden">
         <Button
           onClick={() => {
-            router.push("/");
+            // router.push("/");
             // Clear messages
             setMessages([]);
           }}
@@ -131,7 +131,7 @@ export function Sidebar({
         </Button>
 
         <div className="flex flex-col pt-10 gap-2">
-          <p className="pl-4 text-xs text-muted-foreground">Your chats</p>
+          <p className="pl-4 text-4xl font-medium">Choose a Modal:</p>
           {localChats.length > 0 && (
             <div>
               {localChats.map(({ chatId, messages }, index) => (
