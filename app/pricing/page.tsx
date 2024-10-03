@@ -70,25 +70,47 @@ const Pricing: React.FC = () => {
     fetchPrices();
   }, []);
   
-  //----------------- Fetching Logged in User -----------------
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
-        const data = await response.json();
+  // //----------------- Fetching Logged in User -----------------
+  // useEffect(() => {
+  //   const fetchUserData = async () => {
+  //     try {
+  //       const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
+  //       const data = await response.json();
   
-        if (!data) {
-          setLoading(false);
+  //       if (!data) {
+  //         setLoading(false);
+  //       }
+  //       setUser(data?.user);
+  //     } catch (error) {
+  //       console.error("Error fetching user data:", error);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+  //   fetchUserData();
+  // }, []);
+
+    //----------------- Fetching Logged inUser with custom endpoint -----------------
+    useEffect(() => {
+      const fetchUserData = async () => {
+        try {
+          const response = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,              
+            {
+              method: "GET",
+            }
+          );
+          if (!response.ok) {
+             throw new Error("Network response was not ok");
+          }
+          const data = await response.json();                                    
+          setUser(data.data);
+        } catch (error) {
+          console.error("Error fetching user data:", error);
         }
-        setUser(data?.user);
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchUserData();
-  }, []);
+      };
+      fetchUserData();
+    }, []);
   
 
   if (loading)

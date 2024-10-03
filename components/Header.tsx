@@ -199,15 +199,11 @@ const Header = async () => {
                 >
                   <Button variant="ghost">Services</Button>
                 </Link>
-
-                <Link
-                  href="/pricing"
-                  className="text-base focus:text-muted-foreground font-medium transition-colors"
-                >
-                  <Button variant="ghost">pricing</Button>
-                </Link>
-                {/* <Link href="/pricing">
-                  <div className="z-10 flex min-h-64 items-center justify-center">
+                {user?.id && (
+                  <Link
+                    href="/pricing"
+                    className="text-base focus:text-muted-foreground font-medium transition-colors"
+                  >
                     <AnimatedGradientText>
                       <Image
                         src={coin.src}
@@ -219,7 +215,6 @@ const Header = async () => {
                       <hr className="mx-2 h-3 w-px shrink-0 bg-indigo-300" />{" "}
                       <span
                         className={cn(
-                          // `inline animate-gradient text-sm bg-gradient-to-r from-[#ffffff] via-[#ffffff] to-[#ffffff] bg-[length:var(--bg-size)_100%] bg-clip-text text-transparent`
                           "inline animate-gradient text-xs text-white"
                         )}
                       >
@@ -227,8 +222,8 @@ const Header = async () => {
                       </span>
                       <ChevronRight className="ml-1 size-3 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
                     </AnimatedGradientText>
-                  </div>
-                </Link> */}
+                  </Link>
+                )}
               </nav>
               <NavIteams />
             </div>
