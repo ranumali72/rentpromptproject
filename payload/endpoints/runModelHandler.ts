@@ -22,6 +22,10 @@ export const runModelHandler: PayloadHandler = async (req: PayloadRequest, res) 
     return res.status(400).send({ success: false, message: "Missing id" });
   }
 
+  if(!user){
+    return res.status(400).json({success: false, message: "Please login to run"})
+  }
+
   // let image = url || null;
   let image = null
   if (url) {
