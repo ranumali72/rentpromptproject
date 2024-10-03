@@ -2,19 +2,25 @@ import Link from "next/link";
 import { Icons } from "@/components/Icons";
 import Container from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
+import coin from "../public/img/coin-png.png";
+import { cookies } from "next/headers";
+import { PlusIcon } from "@radix-ui/react-icons";
 import {
   Sheet,
   SheetClose,
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Menu } from "lucide-react";
+import { ChevronRight, Menu } from "lucide-react";
 import NavIteams from "./NavItems";
 import ProfileSidebar from "./ProfileSidebar";
 import BlogSidebar from "./BlogSidebar";
 import { spacelists } from "@/app/(profile)/data/spacelists";
 import SearchWrapper from "./SearchWrapper";
-
+import Image from "next/image";
+import { getServerSideUser } from "../lib/payload-utils";
+import AnimatedGradientText from "./ui/animated-gradient-text";
+import { cn } from "@/lib/utils";
 const arr = [
   { name: "bounties", path: "/bounties" },
   { name: "events", path: "/events" },
@@ -50,7 +56,10 @@ const arr = [
   { name: "discussion", path: "/community" },
 ];
 
-const Header = () => {
+const Header = async () => {
+  const nextCookies = cookies();
+  const { user } = await getServerSideUser(nextCookies);
+  let coinbalance = user?.coinBalance ?? 0;
   return (
     <header className="sm:flex sm:justify-between pt-1 px-4 z-50 border-b border-b-mut mt-14">
       <div className="px-4 sm:px-6 lg:px-8 flex h-16 z-50 items-center justify-between w-full fixed top-0 left-0 right-0 bg-black/[0.4] p-2 backdrop-blur-md">
@@ -79,7 +88,7 @@ const Header = () => {
                         href="/community"
                         className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
-                        <Icons.communtiy/>
+                        <Icons.communtiy />
                         Community
                       </Link>
                     </SheetClose>
@@ -88,7 +97,7 @@ const Header = () => {
                         href="/services"
                         className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
-                        <Icons.serviceicon/>
+                        <Icons.serviceicon />
                         Services
                       </Link>
                     </SheetClose>
@@ -97,7 +106,7 @@ const Header = () => {
                         href="/explore"
                         className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
-                        <Icons.exploreicon/>
+                        <Icons.exploreicon />
                         Explore
                       </Link>
                     </SheetClose>
@@ -106,16 +115,16 @@ const Header = () => {
                         href="/generate"
                         className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
-                        <Icons.generateicon/>
+                        <Icons.generateicon />
                         Generate
                       </Link>
                     </SheetClose>
                     <SheetClose asChild>
                       <Link
                         href="/rent"
-                        className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
+                        className="font-bold hover:bg-secondary/80  rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
-                        <Icons.renticon/>
+                        <Icons.renticon />
                         Rent
                       </Link>
                     </SheetClose>
@@ -124,7 +133,7 @@ const Header = () => {
                         href="/pricing"
                         className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
-                        <Icons.pricingicon/>
+                        <Icons.pricingicon />
                         Pricing
                       </Link>
                     </SheetClose>
@@ -133,7 +142,7 @@ const Header = () => {
                         href="/bounties"
                         className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
-                        <Icons.bountyicon/>
+                        <Icons.bountyicon />
                         Bounty
                       </Link>
                     </SheetClose>
@@ -142,7 +151,7 @@ const Header = () => {
                         href="/blog"
                         className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
-                        <Icons.blogicon/>
+                        <Icons.blogicon />
                         Blog
                       </Link>
                     </SheetClose>
@@ -151,7 +160,7 @@ const Header = () => {
                         href="/academy"
                         className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
-                        <Icons.academyicon/>
+                        <Icons.academyicon />
                         Academy
                       </Link>
                     </SheetClose>
@@ -190,36 +199,36 @@ const Header = () => {
                 >
                   <Button variant="ghost">Services</Button>
                 </Link>
-                {/* <Button variant="ghost">
-                <Link
-                  href="/explore"
-                  className="text-base font-medium focus:text-muted-foreground transition-colors"
-                >
-                  Explore
-                </Link>
-              </Button>
-              <Button variant="ghost">
-                <Link
-                  href="/generate"
-                  className="text-base font-medium focus:text-muted-foreground transition-colors"
-                >
-                  Generate
-                </Link>
-              </Button>
-              <Button variant="ghost">
-                <Link
-                  href="/rent"
-                  className="text-base focus:text-muted-foreground font-medium transition-colors"
-                >
-                  Rent
-                </Link>
-              </Button>  */}
+
                 <Link
                   href="/pricing"
                   className="text-base focus:text-muted-foreground font-medium transition-colors"
                 >
-                  <Button variant="ghost">Pricing</Button>
+                  <Button variant="ghost">pricing</Button>
                 </Link>
+                {/* <Link href="/pricing">
+                  <div className="z-10 flex min-h-64 items-center justify-center">
+                    <AnimatedGradientText>
+                      <Image
+                        src={coin.src}
+                        width={24}
+                        height={24}
+                        alt="Coin"
+                        className="h-4 w-4"
+                      />{" "}
+                      <hr className="mx-2 h-3 w-px shrink-0 bg-indigo-300" />{" "}
+                      <span
+                        className={cn(
+                          // `inline animate-gradient text-sm bg-gradient-to-r from-[#ffffff] via-[#ffffff] to-[#ffffff] bg-[length:var(--bg-size)_100%] bg-clip-text text-transparent`
+                          "inline animate-gradient text-xs text-white"
+                        )}
+                      >
+                        {coinbalance}
+                      </span>
+                      <ChevronRight className="ml-1 size-3 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
+                    </AnimatedGradientText>
+                  </div>
+                </Link> */}
               </nav>
               <NavIteams />
             </div>
