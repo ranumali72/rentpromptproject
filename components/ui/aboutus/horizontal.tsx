@@ -17,7 +17,7 @@ const GridItem: React.FC<GridItemProps> = ({
   return (
     <div className="flex-shrink-0 bg-card w-80 h-80 flex flex-col justify-between pt-4">
       {index % 2 !== 0 && (
-        <div className="flex p-5 flex flex-col justify-start h-40">
+        <div className="flex p-5 flex flex-col justify-start h-40 ">
           <p className="text-3xl font-semibold text-white">{date}</p>
         </div>
       )}
