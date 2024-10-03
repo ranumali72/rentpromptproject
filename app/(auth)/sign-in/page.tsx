@@ -16,7 +16,7 @@ import {
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
-import { useState } from "react";
+import React, { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Container from "@/components/ui/container";
 import UserJourney from "@/components/UserJourney";
@@ -56,17 +56,18 @@ const Page = () => {
         toast.error("Invalid email or password.");
         return;
       }
-      try { 
+      try {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
         );
         const data = await res.json();
         setUser(data?.user);
 
-        if (redirectTo.startsWith("/verify-email")) {
+        if (
+          redirectTo.startsWith("/verify-email") 
+        ) {
           setIsModalOpen(true);
-        }
-        else{
+        } else {
           toast.success("Signed in Successfully");
           router.push(redirectTo);
         }
@@ -90,7 +91,7 @@ const Page = () => {
   };
 
   return (
-    <>
+    <React.Fragment>
       <Container>
         <div className="container relative flex pt-20 md:mt-5 flex-col items-center justify-center lg:px-0">
           <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
@@ -223,9 +224,13 @@ const Page = () => {
             </div>
           </div>
         </div>
-        <UserJourney isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} user={user} />
+        <UserJourney
+          isModalOpen={isModalOpen}
+          setIsModalOpen={setIsModalOpen}
+          user={user}
+        />
       </Container>
-    </>
+    </React.Fragment>
   );
 };
 

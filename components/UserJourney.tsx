@@ -103,6 +103,7 @@ const UserJourney = ({
   const [userTypeInput, setUserTypeInput] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   // const redirectTo = searchParams.get("from") || "/";
+  const [selectedUserType, setSelectedUserType] = useState("");
   const router = useRouter();
 
   const {
@@ -149,6 +150,7 @@ const UserJourney = ({
 
   const handleOptionChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setUserTypeInput(event.target.value); // Update state with selected value
+    setSelectedUserType(event.target.value);
   };
 
   const handleNext = async () => {
@@ -194,7 +196,7 @@ const UserJourney = ({
         setIsModalOpen(false);
         setLoading(false);
         router.push("/");
-      } 
+      }
       // else {
       //   toast.success("Thanks for your time.");
       //   router.push(redirectTo);
@@ -220,7 +222,7 @@ const UserJourney = ({
       isOpen={isModalOpen}
       onClose={() => setIsModalOpen(false)}
     >
-      <div className="relative z-10 max-w-lg w-full mx-4 md:mx-0">
+      <div className="relative z-10 max-w-lg w-full ml-0 mr-2 md:mx-0">
         <div className="mb-4 h-2 bg-gray-700 rounded">
           <div
             className="h-full bg-indigo-200 rounded"
@@ -283,7 +285,7 @@ const UserJourney = ({
                   Are you an enterprise or an individual?
                 </div>
                 <div className="flex gap-4">
-                  <label className="flex items-center">
+                  <label className={`flex items-center`}>
                     <input
                       type="radio"
                       id="individual"
@@ -294,10 +296,14 @@ const UserJourney = ({
                       })}
                       onChange={handleOptionChange}
                     />
-                    <span className="ml-2">Individual</span>
+                    <span
+                      className={`ml-2 ${selectedUserType === "individual" ? "text-white font-bold text-lg" : ""}`}
+                    >
+                      Individual
+                    </span>
                   </label>
 
-                  <label className="flex items-center">
+                  <label className={`flex items-center `}>
                     <input
                       type="radio"
                       id="enterprise"
@@ -308,7 +314,11 @@ const UserJourney = ({
                       })}
                       onChange={handleOptionChange}
                     />
-                    <span className="ml-2">Enterprise</span>
+                    <span
+                      className={`ml-2 ${selectedUserType === "enterprise" ? "text-white font-bold text-xl" : ""}`}
+                    >
+                      Enterprise
+                    </span>
                   </label>
                 </div>
                 {errors.userType && (
@@ -318,7 +328,7 @@ const UserJourney = ({
                 )}
               </div>
 
-              <div className="flex justify-between mt-2">
+              <div className="flex justify-between mt-9">
                 <button
                   onClick={handleSkip}
                   className="py-2 rounded hover:border-gray-700/50 transition duration-300 transform hover:scale-105 text-gray-400"
@@ -344,10 +354,10 @@ const UserJourney = ({
                   </h2>
 
                   <div className="mb-6">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 gap-4">
                       {Professions.map((option) => (
                         <div key={option.value}>
-                          <label className="flex items-center p-4 border border-indigo-800 rounded-lg transition-all duration-300 hover:bg-gray-800 cursor-pointer">
+                          <label className="flex overflow-hidden whitespace-normal justify-start text-sm px-3 py-2 border border-indigo-800 rounded-lg transition-all duration-300 hover:bg-gray-800 cursor-pointer">
                             <input
                               type="radio"
                               value={option.value}
@@ -355,9 +365,9 @@ const UserJourney = ({
                                 required: true,
                               })}
                               // onChange={() => setSelectedProfession(option.value)}
-                              className="mr-2"
+                              className="text-sm"
                             />
-                            <span className="font-medium">{option.label}</span>
+                            <span className="font-medium ml-0 sm:ml-2">{option.label}</span>
                           </label>
                         </div>
                       ))}
@@ -388,11 +398,11 @@ const UserJourney = ({
                 </>
               ) : (
                 <>
-                  <h2 className="text-2xl font-bold mb-4 text-white">
+                  <h2 className="text-2xl font-bold mb-2 text-white">
                     Features for you
                   </h2>
 
-                  <div className="mb-10 flex flex-col gap-2">
+                  <div className="mb-10 p-3 flex flex-col gap-2">
                     <div className="list-item">
                       Challenge our Community by giving them Bounties
                     </div>
@@ -428,7 +438,7 @@ const UserJourney = ({
           )}
 
           {step === 3 && (
-            <div className="bg-gradient-to-r from-blue-500 to-purple-500 text-white p-8 rounded-lg shadow-lg transition-transform duration-300">
+            <div className="bg-gradient-to-r from-blue-500 to-purple-500 text-white p-3 md:p-8 rounded-lg shadow-lg transition-transform duration-300">
               {userTypeInput === "individual" ? (
                 <>
                   <h2 className="text-2xl font-bold mb-6 text-white">
@@ -436,11 +446,11 @@ const UserJourney = ({
                   </h2>
 
                   <div className="mb-6">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 gap-4">
                       {User_Interests.map((interest, i) => (
                         <label
                           key={i}
-                          className="flex items-center p-4 border border-indigo-800 rounded-lg transition-all duration-300 hover:bg-gray-800 cursor-pointer"
+                          className="flex overflow-hidden whitespace-normal items-center text-sm  p-0 px-2 py-2 md:px-2 md:py-2 border border-indigo-800 rounded-lg transition-all duration-300 hover:bg-gray-800 cursor-pointer"
                         >
                           <input
                             type="checkbox"
@@ -476,7 +486,7 @@ const UserJourney = ({
                         })}
                         className="mr-2"
                       />
-                      I confirm that I'm 18 years or older
+                      I confirm that I&apos;m 18 years or older
                     </label>
                     {errors.over18 && (
                       <p className="text-yellow-200 text-xs mt-1">
@@ -499,7 +509,7 @@ const UserJourney = ({
                           </div>
                           <Link
                             href={item.link}
-                            className="text-sm ml-3 w-max bg-gradient-to-br from-cyan-600 to-indigo-700 border border-indigo-800 px-2 p-1 rounded-2xl"
+                            className="text-sm ml-3 w-max bg-gradient-to-br from-cyan-400 to-pink-200 text-indigo-800 px-2 p-1 rounded-lg"
                           >
                             Explore now
                           </Link>
@@ -510,7 +520,7 @@ const UserJourney = ({
                 </>
               )}
 
-              <div className="flex justify-between mt-12">
+              <div className="flex justify-between mt-6 md:mt-12">
                 <button
                   onClick={handlePrevious}
                   className="px-4 py-2 border border-indigo-500 bg-indigo-600 text-white rounded hover:border-gray-700/50 transition duration-300 transform hover:scale-105 "
