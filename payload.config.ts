@@ -32,6 +32,7 @@ import { Wallet } from "./payload/collections/Wallet";
 import { Nav } from "./payload/components/Nav";
 import { Payout } from "./payload/collections/Payout";
 import { runModelHandler } from "./payload/endpoints/runModelHandler";
+import purchaseGenerateText from "./payload/endpoints/purchaseGenerateText";
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
@@ -77,6 +78,11 @@ export default buildConfig({
       path: "/runModel/:id",
       handler: runModelHandler,
 
+      method:"post",
+    },
+    {
+      path: "/purchaseGenerateText",
+      handler: purchaseGenerateText,
       method:"post",
     },
     {
