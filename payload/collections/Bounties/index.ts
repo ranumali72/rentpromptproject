@@ -9,13 +9,14 @@ import readAccess from "./hooks/readAccess";
 import { purchaseBounty } from "../../endpoints/purchaseBounty";
 import { addAuditLogs } from "./hooks/auditlog";
 import beforeChange from "./hooks/beforeChange";
+import fieldReadAccess from "../../access/fieldReadAccess";
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
     useAsTitle: "title",
     group: "Community",
-    defaultColumns: ["title", "status", "estimatedPrice" , "description"],
+    defaultColumns: ["title", "status", "estimatedPrice"],
   },
   access: {
     read: readAccess,
@@ -106,6 +107,7 @@ export const Bounties: CollectionConfig = {
       defaultValue: false,
       //required: true,
       access: {
+        read:fieldReadAccess,
         create:admins,
         update: admins,
       },
@@ -166,6 +168,9 @@ export const Bounties: CollectionConfig = {
       defaultValue: ({ user }) => {
         if (user) return user.id;
         return "";
+      },
+      access: {
+        read:fieldReadAccess,
       },
       hasMany: false,
       admin: {
