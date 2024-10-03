@@ -528,3 +528,38 @@ export const BOUNTY_TAGS = [
     value: "ui/ux" as const,
   },
 ];
+
+export const User_Interests = [
+  {
+    label: "Prompt Engineering",
+    value: "prompt engineering" as const,
+  },
+  {
+    label: "Content Creation",
+    value: "content creation" as const,
+  },
+  {
+    label: "Assets",
+    value: "assets" as const,
+  },
+  {
+    label: "AI Applications",
+    value: "ai applications" as const,
+  },
+  {
+    label: "Learning and Courses",
+    value: "learning and courses" as const,
+  },
+  {
+    label: "Blogs",
+    value: "blogs" as const,
+  },
+  {
+    label: "Bounties",
+    value: "bounties" as const,
+  },
+  {
+    label: "Community Collaboration",
+    value: "community collaboration" as const,
+  },
+];
