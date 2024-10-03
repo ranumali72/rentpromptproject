@@ -199,7 +199,7 @@ const Header = async () => {
                 >
                   <Button variant="ghost">Services</Button>
                 </Link>
-                {user?.id && (
+                {user?.id ? (
                   <Link
                     href="/pricing"
                     className="text-base focus:text-muted-foreground font-medium transition-colors"
@@ -222,6 +222,13 @@ const Header = async () => {
                       </span>
                       <ChevronRight className="ml-1 size-3 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
                     </AnimatedGradientText>
+                  </Link>
+                ) : (
+                  <Link
+                    href="/pricing"
+                    className="text-base focus:text-muted-foreground font-medium transition-colors"
+                  >
+                    <Button variant="ghost">Pricing</Button>
                   </Link>
                 )}
               </nav>
