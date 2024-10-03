@@ -11,7 +11,7 @@ import { PrimaryActionEmailHtml } from "../../../components/emails/PrimaryAction
 import { rappCount } from "./endpoints/rappCount";
 import { productCount } from "./endpoints/productCount";
 import { meapi } from "./endpoints/meapi";
-import { User_Interests } from "@/constants";
+import { User_Interests } from "../../../constants";
 
 const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   if (user && user.role === "admin") return true;

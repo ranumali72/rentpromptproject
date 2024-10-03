@@ -225,7 +225,7 @@ const AcademyPage = () => {
       const matchesType =
         selectedTypeFilter === "" ||
         (Array.isArray(course.type) &&
-          course.type.includes(selectedTypeFilter));
+        course.type.includes(selectedTypeFilter as "AI Assistants / Agents" | "Basics of DL" | "Agent Graph" | "Advance Prompt Eng" | "RAG" | "Basics of Prompt Eng"));
       return matchesSearch && matchesLevel && matchesPrice && matchesType;
     });
     setFilteredCourses(filtered);
