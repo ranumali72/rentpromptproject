@@ -23,6 +23,7 @@ export interface ChatProps {
   formRef: React.RefObject<HTMLFormElement>;
   isMobile?: boolean;
   setInput?: React.Dispatch<React.SetStateAction<string>>;
+  model?: any;
 }
 
 export default function Chat({
@@ -39,6 +40,7 @@ export default function Chat({
   formRef,
   isMobile,
   setInput,
+  model
 }: ChatProps) {
   return (
     <div className="flex flex-col justify-between w-full max-w-3xl h-full ">
@@ -47,6 +49,7 @@ export default function Chat({
         isLoading={isLoading}
         chatId={chatId}
         messages={messages}
+        model = {model}
       />
 
       <ChatList
