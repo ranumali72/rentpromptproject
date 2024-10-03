@@ -142,7 +142,7 @@ const page = () => {
           <ul className="list-disc pl-14 mb-4">
           <li>CREX RentPrompts Pvt. Ltd.</li>
             <li>Email : support@rentprompts.com</li>
-            <li>Contact No : +9191231233767</li>
+            <li>Contact No : +918269807129</li>
             <li>Address : VF-29, Treasure Town, IDA State, Indore, MP, India - 452012</li>
           </ul>
           <h2 className="text-2xl font-semibold mb-2">Effective Date:</h2>
