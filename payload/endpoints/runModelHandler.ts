@@ -3,9 +3,12 @@ import groqChatClient from "../utilities/groqChatClient";
 import replicateChatClient from "../utilities/replicateChatClient";
 import replicateImageClient from "../utilities/replicateImageClient";
 import openAIModelCall from "../utilities/openaiModel";
+import { PayloadRequest } from "payload/types";
+import { User } from "../../server/payload-types";
 
-export const runModelHandler: PayloadHandler = async (req, res) => {
+export const runModelHandler: PayloadHandler = async (req: PayloadRequest, res) => {
   const { obj, url }: { obj: any; url: string | null } = req.body;
+  const { user }: { user: User } = req;
 
   const { prompt } = obj;
   // console.log("runModelHandler obj", obj,);
@@ -29,8 +32,13 @@ export const runModelHandler: PayloadHandler = async (req, res) => {
       collection: "models",
       id,
     });
-    console.log("prompt", prompt);
-    console.log("model from api", model);
+
+    const cost = model.cost + model.commision;
+
+    if(user.coinBalance < cost){
+      return res.status(403).send({ success: false, message: "Insufficient credits, please recharge" });
+    }
+
     let modelOutput;
 
     // Handle different model types (text or image)

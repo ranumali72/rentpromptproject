@@ -159,12 +159,34 @@ const Chatgpt = () => {
 
     try {
       // Send the input to the API endpoint
-      const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${selectedModel}`,
+      
+        const response = await axios.post(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${selectedModel}`,
+          {
+            obj: { prompt: input },
+          }
+        );
+      
+      
+
+      const purchaseResponse = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
         {
-          obj: { prompt: input },
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            modelId: selectedModel,
+          }),
         }
       );
+
+      const data = await purchaseResponse.json();
+      
+      if(data.status === "success"){
+        toast.success("Credits has been deducted for this run")
+      }
 
       if (response.status === 200) {
         const { output } = response.data;
@@ -179,7 +201,7 @@ const Chatgpt = () => {
         throw new Error(response.data.message || "Something went wrong.");
       }
     } catch (error) {
-      toast.error("An error occurred. Please try again.");
+      toast.error(error.response.data.message ||"An error occurred. Please try again.");
     } finally {
       setLoadingSubmit(false);
     }
