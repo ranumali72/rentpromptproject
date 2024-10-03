@@ -56,8 +56,6 @@ const arr = [
   { name: "discussion", path: "/community" },
 ];
 
-
-
 const Header = async () => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
@@ -124,7 +122,7 @@ const Header = async () => {
                     <SheetClose asChild>
                       <Link
                         href="/rent"
-                        className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
+                        className="font-bold hover:bg-secondary/80  rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
                         <Icons.renticon />
                         Rent
@@ -202,7 +200,13 @@ const Header = async () => {
                   <Button variant="ghost">Services</Button>
                 </Link>
 
-                <Link href="/pricing">
+                <Link
+                  href="/pricing"
+                  className="text-base focus:text-muted-foreground font-medium transition-colors"
+                >
+                  <Button variant="ghost">pricing</Button>
+                </Link>
+                {/* <Link href="/pricing">
                   <div className="z-10 flex min-h-64 items-center justify-center">
                     <AnimatedGradientText>
                       <Image
@@ -224,7 +228,7 @@ const Header = async () => {
                       <ChevronRight className="ml-1 size-3 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
                     </AnimatedGradientText>
                   </div>
-                </Link>
+                </Link> */}
               </nav>
               <NavIteams />
             </div>
