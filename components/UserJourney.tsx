@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
 import debounce from "lodash.debounce";
 import Link from "next/link";
+import { Button } from "./ui/button";
 
 const User_Interests = [
   {
@@ -102,6 +103,7 @@ const UserJourney = ({
   const [usernameExists, setUsernameExists] = useState(false);
   const [userTypeInput, setUserTypeInput] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
+  const [redirectLink, setRedirectLink] = useState<string | null>(null);
   // const redirectTo = searchParams.get("from") || "/";
   const [selectedUserType, setSelectedUserType] = useState("");
   const router = useRouter();
@@ -193,10 +195,14 @@ const UserJourney = ({
       // console.log("data>>>>>>>>>>>>>>>>>", data);
       if (data.message === "Updated successfully.") {
         toast.success("Thanks for your time, Welcome to RentPrompts.");
-        setIsModalOpen(false);
+        
         setLoading(false);
-        router.push("/");
-      }
+        if(redirectLink) {
+        router.push(redirectLink);
+        } else {
+          router.push("/");
+        }
+      } 
       // else {
       //   toast.success("Thanks for your time.");
       //   router.push(redirectTo);
@@ -507,12 +513,14 @@ const UserJourney = ({
                           <div className="text-base font-bold">
                             - {item.name}
                           </div>
-                          <Link
-                            href={item.link}
-                            className="text-sm ml-3 w-max bg-gradient-to-br from-cyan-400 to-pink-200 text-indigo-800 px-2 p-1 rounded-lg"
+                          <Button type="submit"
+                            onClick={(e) => {
+                              setRedirectLink(item.link);
+                            }}
+                            className="text-sm ml-3 w-max bg-gradient-to-br from-cyan-600 to-indigo-700 border border-indigo-800 px-2 p-1 rounded-2xl"
                           >
                             Explore now
-                          </Link>
+                          </Button>
                         </div>
                       );
                     })}
