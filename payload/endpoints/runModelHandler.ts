@@ -1,0 +1,122 @@
+import { PayloadHandler } from "payload/config";
+import groqChatClient from "../utilities/groqChatClient";
+import replicateChatClient from "../utilities/replicateChatClient";
+import replicateImageClient from "../utilities/replicateImageClient";
+import openAIModelCall from "../utilities/openaiModel";
+import { PayloadRequest } from "payload/types";
+import { User } from "../../server/payload-types";
+
+export const runModelHandler: PayloadHandler = async (req: PayloadRequest, res) => {
+  const { obj, url }: { obj: any; url: string | null } = req.body;
+  const { user }: { user: User } = req;
+
+  const { prompt } = obj;
+  // console.log("runModelHandler obj", obj,);
+  const payload = req.payload;
+  const id = req.params.id;
+  const referer = req.headers.referer || "";
+  const isDashboard = referer.includes("/livepreview/models");
+  const isStoreFront = referer.includes("/rent");
+
+  if (!id) {
+    return res.status(400).send({ success: false, message: "Missing id" });
+  }
+
+  // let image = url || null;
+  let image = null
+  if (url) {
+    image = url
+  }
+  try {
+    const model: any = await payload.findByID({
+      collection: "models",
+      id,
+    });
+
+    const cost = model.cost + model.commision;
+
+    if(user.coinBalance < cost){
+      return res.status(403).send({ success: false, message: "Insufficient credits, please recharge" });
+    }
+
+    let modelOutput;
+
+    // Handle different model types (text or image)
+    if (model.type === "text") {
+      // Process text models based on the provider
+      if (model.provider.text === "groq") {
+        modelOutput = await groqChatClient({
+          userPrompt: prompt,
+          settings: {
+            apiKey: model.keys.textgroq?.testapikey ?? "",
+            model: model.keys.textgroq?.testname ?? "",
+            // maxTokens: model.textReplicateSettings?.maxTokens,
+            // stopSequences: model.textReplicateSettings?.stopSequences,
+            // streaming: model.textReplicateSettings?.streaming,
+            // temperature: model.textReplicateSettings?.temperature,
+          },
+        });
+      } else if (model.provider.text === "replicate") {
+        modelOutput = await replicateChatClient({
+          userPrompt: prompt,
+          // systemPrompt: model.systemPrompt,
+          settings: {
+            apiKey: model.keys.textReplicate?.testapikey ?? "",
+            model: model.keys.textReplicate?.testname ?? "",
+            // length_penalty: model.textreplicatesettings?.length_penalty,
+            // maxTokens: model.textReplicateSettings?.maxTokens,
+            // minTokens: model.textReplicateSettings?.minTokens,
+            // seed: model.textReplicateSettings?.seed,
+            // presense_penalty: model.textreplicatesettings?.presense_penalty,
+            // stopSequences: model.textReplicateSettings?.stopSequences,
+            // temperature: model.textReplicateSettings?.temperature,
+            // top_k: model.textreplicatesettings?.top_k,
+            // top_p: model.textreplicatesettings?.top_p,
+          },
+        });
+      } else if (model.provider.text === "openai") {
+        modelOutput = await openAIModelCall({
+          apiKey: model.keys.textopenai?.testapikey ?? "",
+          model: model.keys.textopenai?.testname ?? "",
+          prompt: prompt,
+          // maxTokens: model.textReplicateSettings?.maxTokens || 1024,
+          // image: null,
+        });
+      }
+    } else if (model.type === "image") {
+      console.log("here");
+      // Process image models based on the provider
+      if (model.provider.image === "replicate") {
+        modelOutput = await replicateImageClient({
+          userPrompt: prompt,
+          // negativePrompt: model.negativePrompt,
+          face_image: "https://img.freepik.com/free-photo/portrait-white-man-isolated_53876-40306.jpg", // Ensure this property is provided
+          number_of_images: 1,
+          settings: {
+            apiKey: model.keys.imagereplicate?.testapikey ?? "",
+            model: model.keys.imagereplicate?.testname ?? "",
+            // aspect_ratio: model.imagereplicatesettings?.aspect_ratio ?? "1:1",
+            // output_format: model.imagereplicatesettings?.output_format,
+
+            // output_quality: model.imageReplicateSettings?.outputQuality,
+            // prompt_strength: model.imagereplicatesettings?.prompt_strength,
+
+            // seed: model.imageReplicateSettings?.seed,
+            // steps: model.imageReplicateSettings?.steps,
+            // image: null,
+          },
+        });
+      }
+    }
+    console.log("modeloutput", modelOutput);
+    // Return success with the model output
+    res.status(200).send({
+      success: true,
+      output: modelOutput,
+      message: "Model run successfully",
+    });
+  } catch (error) {
+    console.error("Error in runModelHandler:", error);
+    res.status(500).send({ success: false, message: error.message });
+  }
+};

@@ -38,7 +38,7 @@ const ForgotPasswordPage = () => {
       }
     } catch (e) {
       setIsLoading(false);
-      toast.error("Something went wrong. Please try again.");
+      toast.error("Email is Incorrect, Please try again.");
     }
   };
 

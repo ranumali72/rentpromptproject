@@ -31,6 +31,8 @@ import { RappsPurchase } from "./payload/collections/RappsPurchase";
 import { Wallet } from "./payload/collections/Wallet";
 import { Nav } from "./payload/components/Nav";
 import { Payout } from "./payload/collections/Payout";
+import { runModelHandler } from "./payload/endpoints/runModelHandler";
+import purchaseGenerateText from "./payload/endpoints/purchaseGenerateText";
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
@@ -71,6 +73,17 @@ export default buildConfig({
       path: "/run/:id",
       handler: handler,
       method: "post",
+    },
+    {
+      path: "/runModel/:id",
+      handler: runModelHandler,
+
+      method:"post",
+    },
+    {
+      path: "/purchaseGenerateText",
+      handler: purchaseGenerateText,
+      method:"post",
     },
     {
       path: "/verify-razorpay",
@@ -150,6 +163,7 @@ export default buildConfig({
             [path.resolve(__dirname, './payload/collections/Users/access/adminAndUser')]: mockModulePath,
             [path.resolve(__dirname, './payload/collections/Users/endpoints/customer')]: mockModulePath,
             [path.resolve(__dirname, './payload/collections/Users/endpoints/publicProfile')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Users/endpoints/meapi')]: mockModulePath,
             [path.resolve(__dirname, './payload/collections/Users/hooks/ensureFirstUserIsAdmin')]: mockModulePath,
             [path.resolve(__dirname, './payload/collections/Users/hooks/loginAfterCreate')]: mockModulePath,
             [path.resolve(__dirname, './payload/collections/Users/hooks/resolveDuplicatePurchases')]: mockModulePath,

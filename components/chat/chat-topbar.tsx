@@ -39,32 +39,32 @@ export default function ChatTopbar({
   const [open, setOpen] = React.useState(false);
   const [currentModel, setCurrentModel] = React.useState<string | null>(null);
 
-  useEffect(() => {
-    setCurrentModel(getSelectedModel());
+  // useEffect(() => {
+  //   setCurrentModel(getSelectedModel());
   
-    const env = process.env.NODE_ENV;
+  //   const env = process.env.NODE_ENV;
   
-    const fetchModels = async () => {
-      try {
-        if (env === "production") {
-          const fetchedModels = await fetch(process.env.NEXT_PUBLIC_OLLAMA_URL + "/api/tags");
-          const json = await fetchedModels.json();
-        const apiModels = json.models.map((model: any) => model.name);
-        setModels([...apiModels]);
-        } else {
-          const fetchedModels = await fetch("/api/tags");
-          const json = await fetchedModels.json();
-        const apiModels = json.models.map((model: any) => model.name);
-        setModels([...apiModels]);
-        }
-      } catch (error) {
-        console.error("Error fetching models:", error);
-        toast.error("Failed to fetch models. Please try again later.");
-      }
-    };
+  //   const fetchModels = async () => {
+  //     try {
+  //       if (env === "production") {
+  //         const fetchedModels = await fetch(process.env.NEXT_PUBLIC_OLLAMA_URL + "/api/tags");
+  //         const json = await fetchedModels.json();
+  //       const apiModels = json.models.map((model: any) => model.name);
+  //       setModels([...apiModels]);
+  //       } else {
+  //         const fetchedModels = await fetch("/api/tags");
+  //         const json = await fetchedModels.json();
+  //       const apiModels = json.models.map((model: any) => model.name);
+  //       setModels([...apiModels]);
+  //       }
+  //     } catch (error) {
+  //       console.error("Error fetching models:", error);
+  //       toast.error("Failed to fetch models. Please try again later.");
+  //     }
+  //   };
   
-    fetchModels();
-  }, []);
+  //   fetchModels();
+  // }, []);
   
 
   const handleModelChange = (model: string) => {
@@ -102,7 +102,7 @@ export default function ChatTopbar({
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            className="w-[300px] rounded-xl justify-between"
+            className="w-[300px] rounded-xl justify-between  md:hidden"
           >
             {currentModel || "Select model"}
             <CaretSortIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />

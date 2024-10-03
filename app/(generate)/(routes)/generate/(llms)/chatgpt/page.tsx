@@ -14,7 +14,10 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { SpacesHeading } from "@/components/SpacesHeading";
-import { ChatCompletionMessage, ChatCompletionUserMessageParam } from "openai/resources/index.mjs";
+import {
+  ChatCompletionMessage,
+  ChatCompletionUserMessageParam,
+} from "openai/resources/index.mjs";
 import Loader from "@/components/Loader";
 import { toast } from "sonner";
 import { getSelectedModel } from "@/lib/model-helper";
@@ -23,185 +26,236 @@ import { AIMessage, HumanMessage } from "@langchain/core/messages";
 import { BytesOutputParser } from "@langchain/core/output_parsers";
 import { ChatRequestOptions } from "ai";
 import Container from "@/components/ui/container";
+import { runModelHandler } from "@/payload/endpoints/runModelHandler";
 
 const Chatgpt = () => {
-    const router = useRouter();
-    //const [messages, setMessages] = useState<ChatCompletionMessage[]>([]);
+  const router = useRouter();
+  //const [messages, setMessages] = useState<ChatCompletionMessage[]>([]);
 
-      const {
-        messages,
-        input,
-        handleInputChange,
-        handleSubmit,
-        isLoading,
-        error,
-        stop,
-        setMessages,
-        setInput,
-      } = useChat({
-        onResponse: (response) => {
-          if (response) {
-            setLoadingSubmit(false);
-          }
-        },
-        onError: (error) => {
-          setLoadingSubmit(false);
-          toast.error("An error occurred. Please try again.");
-        },
-      });
-      const [chatId, setChatId] = React.useState<string>("");
-      const [selectedModel, setSelectedModel] = React.useState<string>(
-        getSelectedModel()
-      );
-      const [open, setOpen] = React.useState(false);
-      const [ollama, setOllama] = useState<ChatOllama>();
-      const env = process.env.NODE_ENV;
-      const [loadingSubmit, setLoadingSubmit] = React.useState(false);
-      const formRef = useRef<HTMLFormElement>(null);
-      
-      useEffect(() => {
-        if (messages.length < 1) {
-          // Generate a random id for the chat
-          console.log("Generating chat id");
-          const id = uuidv4();
-          setChatId(id);
-        }
-      }, [messages]);
-    
-      React.useEffect(() => {
-        if (!isLoading && !error && chatId && messages.length > 0) {
-          // Save messages to local storage
-          localStorage.setItem(`chat_${chatId}`, JSON.stringify(messages));
-          // Trigger the storage event to update the sidebar component
-          window.dispatchEvent(new Event("storage"));
-        }
-      }, [chatId, isLoading, error]);
-    
-      useEffect(() => {
-        if (env === "production") {
-          const newOllama = new ChatOllama({
-            baseUrl: process.env.NEXT_PUBLIC_OLLAMA_URL || "http://localhost:11434",
-            model: selectedModel,
-          });
-          setOllama(newOllama);
-        }
-    
-        if (!localStorage.getItem("ollama_user")) {
-          setOpen(true);
-        }
-      }, [selectedModel]);
-    
-      const addMessage = (Message: any) => {
-        messages.push(Message);
-        window.dispatchEvent(new Event("storage"));
-        setMessages([...messages]);
-      };
-    
-      // Function to handle chatting with Ollama in production (client side)
-      const handleSubmitProduction = async (
-        e: React.FormEvent<HTMLFormElement>
-      ) => {
-        e.preventDefault();
-    
-        addMessage({ role: "user", content: input, id: chatId });
-        setInput("");
-    
-        if (ollama) {
-          try {
-            const parser = new BytesOutputParser();
-    
-            const stream = await ollama
-              .pipe(parser)
-              .stream(
-                (messages as Message[]).map((m) =>
-                  m.role == "user"
-                    ? new HumanMessage(m.content)
-                    : new AIMessage(m.content)
-                )
-              );
-    
-            const decoder = new TextDecoder();
-    
-            let responseMessage = "";
-            for await (const chunk of stream) {
-              const decodedChunk = decoder.decode(chunk);
-              responseMessage += decodedChunk;
-              setLoadingSubmit(false);
-              setMessages([
-                ...messages,
-                { role: "assistant", content: responseMessage, id: chatId },
-              ]);
-            }
-            addMessage({ role: "assistant", content: responseMessage, id: chatId });
-            setMessages([...messages]);
-    
-            localStorage.setItem(`chat_${chatId}`, JSON.stringify(messages));
-            // Trigger the storage event to update the sidebar component
-            window.dispatchEvent(new Event("storage"));
-          } catch (error) {
-            toast.error("An error occurred. Please try again.");
-            setLoadingSubmit(false);
-          }
-        }
-      };
-    
-      const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        setLoadingSubmit(true);
-    
-        setMessages([...messages]);
-    
-        // Prepare the options object with additional body data, to pass the model.
-        const requestOptions: ChatRequestOptions = {
-          options: {
-            body: {
-              selectedModel: selectedModel,
-            },
-          },
-        };
-    
-        if (env === "production") {
-          handleSubmitProduction(e);
-        } else {
-          // Call the handleSubmit function with the options
-          handleSubmit(e, requestOptions);
-        }
-      };
-    
-      const onOpenChange = (isOpen: boolean) => { 
-        const username = localStorage.getItem("ollama_user")
-        if (username) return setOpen(isOpen)
-    
-        localStorage.setItem("ollama_user", "Anonymous")
-        window.dispatchEvent(new Event("storage"))
-        setOpen(isOpen)
+  const {
+    messages,
+    input,
+    handleInputChange,
+    handleSubmit,
+    isLoading,
+    error,
+    stop,
+    setMessages,
+    setInput,
+  } = useChat({
+    onResponse: (response) => {
+      if (response) {
+        console.log("res", response);
+        setLoadingSubmit(false);
       }
-      
+    },
+    onError: (error) => {
+      setLoadingSubmit(false);
+      toast.error("An error occurred. Please try again.");
+    },
+  });
+  const [chatId, setChatId] = React.useState<string>("");
+  const [selectedModel, setSelectedModel] =
+    React.useState<string>(getSelectedModel());
+  const [open, setOpen] = React.useState(false);
+  const [ollama, setOllama] = useState<ChatOllama>();
+  const env = process.env.NODE_ENV;
+  const [loadingSubmit, setLoadingSubmit] = React.useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
-    
-    // const onSubmit = async (values: z.infer<typeof formSchema>) => {
+  useEffect(() => {
+    if (messages.length < 1) {
+      // Generate a random id for the chat
+      console.log("Generating chat id");
+      const id = uuidv4();
+      setChatId(id);
+    }
+  }, [messages]);
+
+  React.useEffect(() => {
+    if (!isLoading && !error && chatId && messages.length > 0) {
+      // Save messages to local storage
+      localStorage.setItem(`chat_${chatId}`, JSON.stringify(messages));
+      // Trigger the storage event to update the sidebar component
+      window.dispatchEvent(new Event("storage"));
+    }
+  }, [chatId, isLoading, error]);
+
+  useEffect(() => {
+    if (env === "production") {
+      const newOllama = new ChatOllama({
+        baseUrl: process.env.NEXT_PUBLIC_OLLAMA_URL || "http://localhost:11434",
+        model: selectedModel,
+      });
+      setOllama(newOllama);
+    }
+
+    if (!localStorage.getItem("ollama_user")) {
+      setOpen(true);
+    }
+  }, [selectedModel]);
+
+  const addMessage = (Message: any) => {
+    messages.push(Message);
+    window.dispatchEvent(new Event("storage"));
+    setMessages([...messages]);
+  };
+
+  // Function to handle chatting with Ollama in production (client side)
+  const handleSubmitProduction = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
+    e.preventDefault();
+
+    addMessage({ role: "user", content: input, id: chatId });
+    setInput("");
+
+    // if (ollama) {
     //   try {
-    //     const userMessage: ChatCompletionUserMessageParam = { role: "user", content: values.prompt };
-    //     const newMessages = [...messages, userMessage];
-        
-    //     const response = await axios.post('/api/llms/chatgpt', { messages: newMessages });
-    //     setMessages((current) => [...current, userMessage, response.data]);
-    //     console.log(messages)
+    //     const parser = new BytesOutputParser();
 
-    //     form.reset();
-    //   } catch (error: any) {
-    //     console.log(error);
-    //       //toast.error("Something went wrong.");
+    //     const stream = await ollama
+    //       .pipe(parser)
+    //       .stream(
+    //         (messages as Message[]).map((m) =>
+    //           m.role == "user"
+    //             ? new HumanMessage(m.content)
+    //             : new AIMessage(m.content)
+    //         )
+    //       );
+
+    //     const decoder = new TextDecoder();
+
+    //     let responseMessage = "";
+    //     for await (const chunk of stream) {
+    //       const decodedChunk = decoder.decode(chunk);
+    //       responseMessage += decodedChunk;
+    //       setLoadingSubmit(false);
+    //       setMessages([
+    //         ...messages,
+    //         { role: "assistant", content: responseMessage, id: chatId },
+    //       ]);
     //     }
-    //     finally {
-    //     router.refresh();
+    //     addMessage({ role: "assistant", content: responseMessage, id: chatId });
+    //     setMessages([...messages]);
+
+    //     localStorage.setItem(`chat_${chatId}`, JSON.stringify(messages));
+    //     // Trigger the storage event to update the sidebar component
+    //     window.dispatchEvent(new Event("storage"));
+    //   } catch (error) {
+    //     toast.error("An error occurred. Please try again.");
+    //     setLoadingSubmit(false);
     //   }
     // }
+  };
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLoadingSubmit(true);
+
+    // Add user's message to the chat
+    addMessage({ role: "user", content: input, id: `user-${Date.now()}` });
+    setInput(""); // Clear input field after submission
+
+    try {
+      // Send the input to the API endpoint
+      
+        const response = await axios.post(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${selectedModel}`,
+          {
+            obj: { prompt: input },
+          }
+        );
+      
+      
+
+      const purchaseResponse = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            modelId: selectedModel,
+          }),
+        }
+      );
+
+      const data = await purchaseResponse.json();
+      
+      if(data.status === "success"){
+        toast.success("Credits has been deducted for this run")
+      }
+
+      if (response.status === 200) {
+        const { output } = response.data;
+
+        // Add assistant's response to the chat
+        addMessage({ role: "assistant", content: output, id: `assistant-${Date.now()}` });
+
+        // Store messages in local storage (if needed)
+        localStorage.setItem(`chat_${chatId}`, JSON.stringify(messages));
+        window.dispatchEvent(new Event("storage"));
+      } else {
+        throw new Error(response.data.message || "Something went wrong.");
+      }
+    } catch (error) {
+      toast.error(error.response.data.message ||"An error occurred. Please try again.");
+    } finally {
+      setLoadingSubmit(false);
+    }
+    // setMessages([...messages]);
+
+    // // Prepare the options object with additional body data, to pass the model.
+    // const requestOptions: ChatRequestOptions = {
+    //   options: {
+    //     body: {
+    //       selectedModel: selectedModel,
+    //     },
+    //   },
+    // };
+
+    // if (env === "production") {
+    //   handleSubmitProduction(e);
+    // } else {
+    //   // Call the handleSubmit function with the options
+    //   handleSubmit(e, requestOptions);
+    // }
+  };
+
+  const onOpenChange = (isOpen: boolean) => {
+    const username = localStorage.getItem("ollama_user");
+    if (username) return setOpen(isOpen);
+
+    localStorage.setItem("ollama_user", "Anonymous");
+    window.dispatchEvent(new Event("storage"));
+    setOpen(isOpen);
+  };
+
+  // const onSubmit = async (values: z.infer<typeof formSchema>) => {
+  //   try {
+  //     const userMessage: ChatCompletionUserMessageParam = { role: "user", content: values.prompt };
+  //     const newMessages = [...messages, userMessage];
+
+  //     const response = await axios.post('/api/llms/chatgpt', { messages: newMessages });
+  //     setMessages((current) => [...current, userMessage, response.data]);
+  //     console.log(messages)
+
+  //     form.reset();
+  //   } catch (error: any) {
+  //     console.log(error);
+  //       //toast.error("Something went wrong.");
+  //     }
+  //     finally {
+  //     router.refresh();
+  //   }
+  // }
   return (
     <>
-    <Loader />
-    <Container >
-     {/* <div className='form'>
+      <Loader />
+      <Container>
+        {/* <div className='form'>
         <Form {...form}>            
             <form 
               onSubmit={form.handleSubmit(onSubmit)} 
@@ -289,12 +343,11 @@ const Chatgpt = () => {
             formRef={formRef}
             setMessages={setMessages}
             setInput={setInput}
-      />
-    </main>
-    </Container>
+          />
+        </main>
+      </Container>
     </>
-  )
-}
+  );
+};
 
-
-export default Chatgpt
+export default Chatgpt;

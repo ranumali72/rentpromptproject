@@ -13,11 +13,11 @@ export const RenderRapp: React.FC<{ content: any; user: any; id: string }> = ({
   }
   return <div id="root">{SerializeRapp(content, user, id)}</div>;
 };
-export const RenderModel: React.FC<{ content: any }> = ({ content }) => {
+export const RenderModel: React.FC<{ content: any, user: any, id: string }> = ({ content ,user, id}) => {
   if (!content) {
     return null;
   }
-  return <div>{serializeModel(content)}</div>;
+  return <div>{serializeModel(content, user, id)}</div>;
 };
 export const RenderBlog: React.FC<{ content: any; id }> = ({ content, id }) => {
   if (!content) {

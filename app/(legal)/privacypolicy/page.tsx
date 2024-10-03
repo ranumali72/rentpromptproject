@@ -121,7 +121,7 @@ const page = () => {
           <ul className="list-disc pl-10 mb-4">
             <li>CREX RentPrompts Pvt. Ltd.</li>
             <li>Email : support@rentprompts.com</li>
-            <li>Contact No : +9191231233767</li>
+            <li>Contact No : +918269807129</li>
             <li>Address : VF-29, Treasure Town, IDA State, Indore, MP, India - 452012</li>
           </ul>
           <p className="pl-4 mb-6">
@@ -300,7 +300,7 @@ const page = () => {
           <ul className="list-disc pl-14 mb-4">
           <li>CREX RentPrompts Pvt. Ltd.</li>
             <li>Email : support@rentprompts.com</li>
-            <li>Contact No : +9191231233767</li>
+            <li>Contact No : +918269807129</li>
             <li>Address : VF-29, Treasure Town, IDA State, Indore, MP, India - 452012</li>
           </ul>
           <p className="pl-4 mb-4">
@@ -661,7 +661,7 @@ const page = () => {
           <ul className="list-disc pl-14 mb-4">
           <li>CREX RentPrompts Pvt. Ltd.</li>
             <li>Email : support@rentprompts.com</li>
-            <li>Contact No : +9191231233767</li>
+            <li>Contact No : +918269807129</li>
             <li>Address : VF-29, Treasure Town, IDA State, Indore, MP, India - 452012</li>
           </ul>
           <p className="pl-4 mb-6">

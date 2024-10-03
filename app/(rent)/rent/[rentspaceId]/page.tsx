@@ -95,7 +95,7 @@ const Page = async ({ params }: PageProps) => {
   return (
     <Container>
       <Loader />
-      <div className="flex flex-col md:flex-row justify-center md:gap-5 lg:gap-10 text-white py-6 px-4 md:mx-8 md:mt-16">
+      <div className="flex flex-col md:flex-row justify-center md:gap-5 lg:gap-10 text-white py-6 px-4 md:px-0 md:mx-8 md:mt-16">
         <div className="w-full md:w-1/2 bg-indigo-800 h-fit md:border-2 border-indigo-600 text-white md:px-6 md:py-4 pt-4 md:mx-0 rounded-lg shadow-lg">
           <div className="flex flex-col mb-4 w-full">
             {/* <Image
@@ -154,7 +154,7 @@ const Page = async ({ params }: PageProps) => {
           </div>
         </div>
         <div>
-          <div className="bg-indigo-600 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg w-full md:w-96 lg:w-[500px] md:max-w-md lg:max-w-none mx-auto">
+          <div className="bg-indigo-600 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg">
             <RentForm rapp={rapp} user={user} />
             <div className="flex justify-center items-center"></div>
           </div>
