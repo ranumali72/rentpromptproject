@@ -224,6 +224,7 @@ export function ChatLayout({
           formRef={formRef}
           isMobile={isMobile}
           setInput={setInput}
+          model = {model}
         />
       </ResizablePanel>
     </ResizablePanelGroup>
