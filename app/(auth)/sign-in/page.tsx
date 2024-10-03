@@ -19,7 +19,6 @@ import axios from "axios";
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Container from "@/components/ui/container";
-import CommunityAcademy from "@/components/CommunityAcademy";
 import UserJourney from "@/components/UserJourney";
 import { User } from "@/server/payload-types";
 
@@ -57,16 +56,14 @@ const Page = () => {
         toast.error("Invalid email or password.");
         return;
       }
-      try {
+      try { 
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
         );
         const data = await res.json();
         setUser(data?.user);
-        // console.log("loginUser>>>>>>>>>>>>>>", data);
-        router.refresh();
 
-        if (redirectTo === "/verify-email" || data.user.over18 === false) {
+        if (redirectTo.startsWith("/verify-email")) {
           setIsModalOpen(true);
         }
         else{

@@ -54,7 +54,18 @@ export interface User {
     age?: number | null;
     profession?: string | null;
     workExperience?: number | null;
-    interests?: string | null;
+    interests?:
+      | (
+          | 'prompt engineering'
+          | 'content creation'
+          | 'assets'
+          | 'ai applications'
+          | 'learning and courses'
+          | 'blogs'
+          | 'bounties'
+          | 'community collaboration'
+        )[]
+      | null;
   };
   socialMediaLinks?: {
     facebook?: string | null;
@@ -82,7 +93,7 @@ export interface User {
       }[]
     | null;
   productListing?: number | null;
-  enterprise?: boolean | null;
+  userType?: ('individual' | 'enterprise') | null;
   over18?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -218,23 +229,23 @@ export interface Bounty {
   needsApproval?: boolean | null;
   isFeatured?: boolean | null;
   estimatedPrice: number;
-  bountyType: 'web' | 'mobile' | 'blockchain' | 'ai' | 'ml';
+  bountyType: 'ai' | 'blockchain' | 'mobile' | 'ml' | 'web';
   product_files?: (string | null) | ProductFile;
   tags?:
     | (
         | 'ai/ml'
-        | 'prompt'
-        | 'finetuning'
-        | 'blockchain'
-        | 'frontend'
-        | 'backend'
-        | 'ui/ux'
-        | 'fullstack'
-        | 'design'
-        | 'testing'
         | 'assets'
+        | 'blockchain'
+        | 'backend'
         | 'bug'
         | 'chatbot'
+        | 'design'
+        | 'finetuning'
+        | 'frontend'
+        | 'fullstack'
+        | 'prompt'
+        | 'testing'
+        | 'ui/ux'
       )[]
     | null;
   user: string | User;
@@ -271,10 +282,10 @@ export interface Course {
   time?: ('1day' | '2days' | '4days' | '1week' | '2week' | '1month' | 'above 1month') | null;
   type: (
     | 'AI Assistants / Agents'
-    | 'Advance Prompt Eng'
-    | 'Agent Graph'
-    | 'RAG'
     | 'Basics of DL'
+    | 'Agent Graph'
+    | 'Advance Prompt Eng'
+    | 'RAG'
     | 'Basics of Prompt Eng'
   )[];
   pdf: string | ProductFile;
@@ -308,7 +319,7 @@ export interface Rapp {
   systemprompt?: string | null;
   prompt: string;
   negativeprompt?: string | null;
-  status: 'pending' | 'approved' | 'denied';
+  status: 'approved' | 'denied' | 'pending';
   needsApproval?: boolean | null;
   isFeatured?: boolean | null;
   imageinput: boolean;
@@ -489,7 +500,7 @@ export interface Blog {
     image: string | Media;
     id?: string | null;
   }[];
-  tags: ('research' | 'casestudy' | 'learning' | 'development')[];
+  tags: 'casestudy' | 'development' | 'learning' | 'research';
   user: string | User;
   createdBy?: string | null;
   updatedBy?: string | null;

@@ -11,6 +11,7 @@ import { PrimaryActionEmailHtml } from "../../../components/emails/PrimaryAction
 import { rappCount } from "./endpoints/rappCount";
 import { productCount } from "./endpoints/productCount";
 import { meapi } from "./endpoints/meapi";
+import { User_Interests } from "@/constants";
 
 const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   if (user && user.role === "admin") return true;
@@ -289,8 +290,11 @@ export const Users: CollectionConfig = {
         },
         {
           name: "interests",
-          type: "text",
           label: "Interests",
+          type: "select",
+          hasMany: true,
+          options: User_Interests.map(({ label, value }) => ({ label, value })),
+          required: false,
         },
       ],
     },
@@ -380,11 +384,30 @@ export const Users: CollectionConfig = {
       },
     },
     {
-      name: "enterprise",
-      type: "checkbox",
-      label: "Enterprise Domain",
-      defaultValue: false,
+      name: "userType",
+      // defaultValue: null,
+      // required: false,
+      type: "radio",
+      options: [
+        { label: "Individual", value: "individual" },
+        { label: "Enterprise", value: "enterprise" },
+      ],
+      // access: {
+      //   update: admins,
+      // },
     },
+    // {
+    //   name: "Individual",
+    //   type: "checkbox",
+    //   label: "Individual",
+    //   defaultValue: false,
+    // },
+    // {
+    //   name: "enterprise",
+    //   type: "checkbox",
+    //   label: "Enterprise Domain",
+    //   defaultValue: false,
+    // },
     {
       name: "over18",
       type: "checkbox",

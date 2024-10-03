@@ -3,20 +3,19 @@
 import { Loader2, XCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { buttonVariants } from "./ui/button";
+import { Button, buttonVariants } from "./ui/button";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
+import { useRouter, useSearchParams } from "next/navigation";
 
 interface VerifyEmailProps {
   token: string;
 }
 
 const VerifyEmail = ({ token }: VerifyEmailProps) => {
-  // const { data, isLoading, isError } =
-  //   trpc.auth.verifyEmail.useQuery({
-  //     token,
-  //   })
+  const searchParams = useSearchParams();
+  const router = useRouter();
 
   const [loading, setLoading] = useState(true);
   const [errorState, setError] = useState(false);
@@ -37,6 +36,7 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
 
         if(data.data.status){
           toast.success("Email Verified and 25 Credits added to your account")
+          // router.push('/sign-in')
         }
       } catch (error: any) {
         setError(true);
@@ -50,6 +50,12 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
     fetchData();
     
   }, []);
+
+  const handleSignIn = async () => {
+    const currentPath = window.location.pathname + window.location.search; // Include the search parameters
+    // await signOut();
+    router.push(`/sign-in?from=${encodeURIComponent(currentPath)}`);
+  };
 
 
 
@@ -87,9 +93,9 @@ const VerifyEmail = ({ token }: VerifyEmailProps) => {
         <p className="text-muted-foreground text-center mt-1">
           Thank you for verifying your email.
         </p>
-        <Link className={buttonVariants({ className: "mt-4" })} href="/sign-in">
+        <Button className={buttonVariants({ className: "mt-4" })} onClick={handleSignIn}>
           Sign in
-        </Link>
+        </Button>
       </div>
     );
   }
