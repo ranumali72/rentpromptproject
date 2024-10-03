@@ -221,11 +221,49 @@ const resetPassword = async (req: Request, res: Response) => {
   }
 };
 
+const checkUsername = async (req: Request, res: Response) => {
+  const { user_name } = req.body;
+  const payload = await getPayloadClient();
+
+  if (!user_name) {
+    return res.status(200).send({
+      success: false,
+      message: "Username not received",
+    });
+  }
+
+  try {
+    // check if user already exists
+    const { docs: users } = await payload.find({
+      collection: "users",
+      where: {
+        user_name: {
+          equals: user_name,
+        },
+      },
+    });
+
+    if (users.length !== 0) {
+      return res
+        .status(200)
+        .send({ success: false, message: "username already exists" });
+    } else {
+      return res.status(201).send({ success: true, message: "username doest not exists" });
+    }
+  } catch (e) {
+    console.log("Error in create userRoute.ts", e.message);
+    return res
+      .status(500)
+      .send({ success: false, message: "Internal Server Error" });
+  }
+};
+
 
 router.post("/create", create);
 router.post("/verify-email/:token", verifyEmail);
 router.post("/signin", signIn);
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password", resetPassword);
+router.post("/check-username", checkUsername);
 
 export default router;
