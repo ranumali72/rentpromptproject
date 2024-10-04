@@ -211,7 +211,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       <textarea
         // type="text"
         name={variable}
-        className="w-full p-2 bg-indigo-600  border border-black rounded-lg text-lg resize-none overflow-hidden"
+        className="w-full p-2 bg-indigo-600  border border-white rounded-lg text-lg overflow-hidden"
         placeholder="Enter keyword"
         required={true}
         rows={1}

@@ -33,6 +33,10 @@ export const Wallet: CollectionConfig = {
           value: 'rapps',
         },
         {
+          label: 'Generate Section',
+          value: 'generate',
+        },
+        {
           label: 'Assets Purchase',
           value: 'assets',
         },

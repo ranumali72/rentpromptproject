@@ -115,25 +115,25 @@ export default function GeneratePage() {
                     <tool.icon className={cn("h-40 w-full", tool.color)} />
                   </CardItem>
                   <div className="flex justify-end items-right mt-10">
-                    {
-                      tool.label === 'Text Generation' ? 
+                    {tool.label === "Text Generation" ? (
                       <CardItem
-                      translateZ={20}
-                      // as="button"
-                      className="px-4 py-2 rounded-lg bg-background text-white text-xs font-bold"
-                    >
-                       <ArrowRight className="w-5 h-5" />          
-                      {/* <p>Coming Soon</p> */}
-                    </CardItem> : 
-                    <CardItem
-                    translateZ={20}
-                    // as="button"
-                    className="px-4 py-2 rounded-lg bg-background text-white text-xs font-bold"
-                  >
-                    {/*  <ArrowRight className="w-5 h-5" />           */}
-                    <p>Coming Soon</p>
-                  </CardItem>
-                    }
+                        translateZ={20}
+                        // as="button"
+                        className="px-4 py-2 rounded-lg bg-background text-white text-xs font-bold"
+                      >
+                        <ArrowRight className="w-5 h-5" />
+                        {/* <p>Coming Soon</p> */}
+                      </CardItem>
+                    ) : (
+                      <CardItem
+                        translateZ={20}
+                        // as="button"
+                        className="px-4 py-2 rounded-lg bg-background text-white text-xs font-bold"
+                      >
+                        {/*  <ArrowRight className="w-5 h-5" />           */}
+                        <p>Coming Soon</p>
+                      </CardItem>
+                    )}
                   </div>
                 </CardBody>
               </CardContainer>

@@ -62,6 +62,7 @@ const Chatgpt = () => {
   const env = process.env.NODE_ENV;
   const [loadingSubmit, setLoadingSubmit] = React.useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const [base64Image, setBase64Image] = useState<string | null>(null);
 
   useEffect(() => {
     if (messages.length < 1) {
@@ -99,6 +100,10 @@ const Chatgpt = () => {
     messages.push(Message);
     window.dispatchEvent(new Event("storage"));
     setMessages([...messages]);
+  };
+  const handleImageUrlChange = (url: string) => {
+    // console.log("url", url);
+    setBase64Image(url); // Capture the image URL when it's updated in  chat component
   };
 
   // Function to handle chatting with Ollama in production (client side)
@@ -152,19 +157,21 @@ const Chatgpt = () => {
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoadingSubmit(true);
-
+    // console.log("submitting", e);
     // Add user's message to the chat
     addMessage({ role: "user", content: input, id: `user-${Date.now()}` });
     setInput(""); // Clear input field after submission
 
     try {
-      // Send the input to the API endpoint
+      // Send the input and the base64 image to the API endpoint
       
         const response = await axios.post(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${selectedModel}`,
           {
             obj: { prompt: input },
-          }
+            url: base64Image,
+
+        }
         );
       
       
@@ -192,7 +199,11 @@ const Chatgpt = () => {
         const { output } = response.data;
 
         // Add assistant's response to the chat
-        addMessage({ role: "assistant", content: output, id: `assistant-${Date.now()}` });
+        addMessage({
+          role: "assistant",
+          content: output,
+          id: `assistant-${Date.now()}`,
+        });
 
         // Store messages in local storage (if needed)
         localStorage.setItem(`chat_${chatId}`, JSON.stringify(messages));
@@ -330,6 +341,7 @@ const Chatgpt = () => {
           <ChatLayout
             chatId=""
             setSelectedModel={setSelectedModel}
+            onImageUrlChange={handleImageUrlChange}
             messages={messages}
             input={input}
             handleInputChange={handleInputChange}
