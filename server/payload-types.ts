@@ -545,7 +545,7 @@ export interface ContactInfo {
  */
 export interface Wallet {
   id: string;
-  commisionFrom: 'rapps' | 'assets' | 'course' | 'bounty';
+  commisionFrom: 'rapps' | 'generate' | 'assets' | 'course' | 'bounty';
   totalComputeCostReceived: number;
   totalCommisionReceived: number;
   updatedAt: string;

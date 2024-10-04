@@ -468,7 +468,7 @@ const ModelsById = async (req: Request, res: Response) => {
       description: model.description,
       modelType: model.type,
       cost: model.cost,
-      commission: model.commission,
+      commission: model.commision,
       provider: model.provider,
       settings: model.settings,
       examples: model.examples,

@@ -27,6 +27,7 @@ interface ChatTopbarProps {
   chatId?: string;
   messages: Message[];
   model: any;
+  models: any;
 }
  
 
@@ -36,7 +37,8 @@ export default function ChatTopbar({
   isLoading,
   chatId,
   messages,
-  model
+  model, 
+  models
 }: ChatTopbarProps) {
   // const [models, setModels] = React.useState<string[]>([]);
 

@@ -16,6 +16,7 @@ import { SpacesHeading } from "@/components/SpacesHeading";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
+import coinImage from "../../../../../../public/img/coin-png.png";
 
 const Imgen = () => {
   const [model, setModel] = useState<any>([]);
@@ -95,7 +96,12 @@ const Imgen = () => {
                     translateZ="60"
                     className="text-neutral-500 text-sm max-w-sm mt-2"
                   >
-                    <p className="truncate text-medium font-bold">Cost: ${m.cost}</p>
+                    <p className="truncate text-medium font-bold flex items-center">Cost: {m.cost} <img
+                  src={coinImage.src}
+                  alt="Coin"
+                  style={{ width: "15px", height: "16px" }}
+                  className="inline ml-[2px]"
+                /></p>
                   </CardItem>
                   <div className="flex justify-end items-center mt-4">
                     <CardItem
