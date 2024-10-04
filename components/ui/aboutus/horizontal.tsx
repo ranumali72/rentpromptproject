@@ -24,6 +24,7 @@ const GridItem: React.FC<GridItemProps> = ({
       <div
         className={`h-40 bg-gradient-to-br from-[#160c99] to-[#2921ad] p-5 ${index % 2 !== 0 ? "" : "rounded-t-lg"}`}
       >
+      {/*   [#6366F1] */}
         <h3 className="text-base font-semibold text-white mb-2">{title}</h3>
         <p className="text-white text-sm">{description}</p>
       </div>
@@ -53,6 +54,18 @@ const Grid: React.FC = () => {
       description:
         "Launch of private Rapps with customized features and API integrations.",
       date: "Dec 2024",
+    },
+    {
+      title: "Chat Bots",
+      description:
+        "Offering chatbots that deliver immediate responses and support tailored to user inquiries.",
+      date: "Mar 2025 ",
+    },
+    {
+      title: "Share Rapp's with Team Members",
+      description:
+        "Comprehensive Corporate Plans/Advanced Enterprise Solutions for large-scale business needs.",
+      date: "May 2025",
     },
   ];
 
