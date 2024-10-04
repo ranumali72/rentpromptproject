@@ -16,7 +16,6 @@ import DescriptionToggle from "@/components/DescriptionToggle";
 import { metadata } from "@/app/layout";
 import ImageGallery from "@/components/ImageGallery";
 
-
 interface PageProps {
   params: {
     rentspaceId: string;
@@ -43,26 +42,26 @@ export async function generateMetadata(
     ? img
     : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
 
-  const metadata:Metadata =
+  const metadata: Metadata =
     process.env.SERVER_ENV === "prod"
-  ? 
-  {
-    title: rapp.name,
-    description: rapp?.description,
-    alternates: {
-      canonical: `/rent/${rapp.id}`,
-    },
-    openGraph: {
-      title: rapp.name,
-      description: rapp?.description,
-      url: rentUrl,
-      siteName: "Rentprompt.com",
-      images: [rappsimg],
-    },
-    verification: {
-      google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-    },
-  } : null;
+      ? {
+          title: rapp.name,
+          description: rapp?.description,
+          alternates: {
+            canonical: `/rent/${rapp.id}`,
+          },
+          openGraph: {
+            title: rapp.name,
+            description: rapp?.description,
+            url: rentUrl,
+            siteName: "Rentprompt.com",
+            images: [rappsimg],
+          },
+          verification: {
+            google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+          },
+        }
+      : null;
 
   return metadata;
 }
@@ -93,7 +92,7 @@ const Page = async ({ params }: PageProps) => {
   return (
     <Container>
       <Loader />
-      <div className="flex flex-col md:flex-row justify-center md:gap-5 lg:gap-10 text-white py-6 px-4 md:px-0 md:mx-8 md:mt-16">
+      <div className="flex flex-col md:flex-row justify-around md:gap-5 lg:gap-10 text-white py-6 px-4  md:mx-8 md:mt-16">
         <div className="w-full md:w-1/2 bg-indigo-800 h-fit md:border-2 border-indigo-600 text-white md:px-6 md:py-4 pt-4 md:mx-0 rounded-lg shadow-lg">
           <div className="flex flex-col mb-4 w-full">
             {/* <Image
@@ -103,7 +102,7 @@ const Page = async ({ params }: PageProps) => {
               alt="App Icon"
               className="h-60 lg:h-96 object-cover rounded mr-3 mb-3 w-full"
             /> */}
-             <ImageGallery images={validUrls} /> 
+            <ImageGallery images={validUrls} />
             <div>
               <div className="flex justify-between items-start md:items-center mb-3 flex-col-reverse md:flex-row gap-2">
                 <h1 className="text-3xl font-bold">{rapp.name}</h1>
@@ -116,9 +115,8 @@ const Page = async ({ params }: PageProps) => {
               </div>
 
               <div className="text-zinc-400 mb-4">
-                  <DescriptionToggle description={rapp.description} />
-                </div>
-
+                <DescriptionToggle description={rapp.description} />
+              </div>
             </div>
           </div>
           <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded px-1 text-lg font-bold">
@@ -147,16 +145,25 @@ const Page = async ({ params }: PageProps) => {
               // target="_blank"
               className="bg-white text-indigo-600 px-2 py-1 rounded"
             >
-              @{rapp.creatorName==undefined?"Anonymous":rapp.creatorName}
+              @{rapp.creatorName == undefined ? "Anonymous" : rapp.creatorName}
             </Link>
           </div>
         </div>
-        <div>
-          <div className="bg-indigo-600 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg">
+        <div className="w-full md:w-1/2 mx-auto">
+          <div className="bg-indigo-600 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg w-full ">
             <RentForm rapp={rapp} user={user} />
             <div className="flex justify-center items-center"></div>
           </div>
-          <p className="-mb-5 mt-3 text-center">Need help? <a href="https://discordapp.com/channels/1179720072370065428/1280188340108525661" target="_blank" className="ml-1 underline text-green-400">Contact Support Team</a></p>
+          <p className="-mb-5 mt-3 text-center">
+            Need help?{" "}
+            <a
+              href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
+              target="_blank"
+              className="ml-1 underline text-green-400"
+            >
+              Contact Support Team
+            </a>
+          </p>
         </div>
       </div>
     </Container>
