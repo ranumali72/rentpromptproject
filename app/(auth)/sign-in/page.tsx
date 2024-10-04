@@ -65,21 +65,17 @@ const Page = () => {
           const data = await res.json();
           setUser(data?.user);
   
-          
-          console.log("verify-email>>>>>>>>>", redirectTo);
           setIsModalOpen(true);
         } catch (error) {
           console.error("Error fetching user data:", error);
         }
       } else {
-        console.log("Ese hi11111111111");
         
         toast.success("Signed in Successfully");
         router.push(redirectTo);
       }
     } catch (e) {
       setIsLoading(false);
-      console.log(e.message);
       toast.error(e.response.data.message);
     }
   };
