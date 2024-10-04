@@ -84,7 +84,7 @@ export const runModelHandler: PayloadHandler = async (req: PayloadRequest, res) 
           model: model.keys.textopenai?.testname ?? "",
           prompt: prompt,
           // maxTokens: model.textReplicateSettings?.maxTokens || 1024,
-          // image: null,
+          image: image,
         });
       }
     } else if (model.type === "image") {
