@@ -220,8 +220,6 @@ const UserJourney = ({
   const watchProfession = watch("profession");
 
   return (
-    // <div className="flex justify-center items-center min-h-screen bg-gradient-to-r from-blue-500 to-purple-500 relative">
-    // <div className="absolute inset-0 bg-black bg-opacity-20 backdrop-blur-lg"></div>
     <SpaceModal
       title="For best experience at Rentprompts"
       description="It won't take long"
@@ -229,21 +227,21 @@ const UserJourney = ({
       onClose={() => setIsModalOpen(false)}
     >
       <div className="relative z-10 max-w-lg w-full ml-0 mr-2 md:mx-0">
-        <div className="mb-4 h-2 bg-gray-700 rounded">
+        <div className="mb-4 h-2 bg-white rounded">
           <div
-            className="h-full bg-indigo-200 rounded"
+            className="h-full bg-indigo-400 rounded"
             style={{ width: `${progressPercentage}%` }}
           />
         </div>
         <form onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
           {step === 1 && (
-            <div className="bg-gradient-to-r from-blue-500 to-purple-500 text-white p-8 rounded-lg shadow-lg transition-transform duration-300">
+            <div className="text-white p-8 rounded-lg shadow-2xl transition-transform duration-300">
               <div className="text-lg font-semibold mb-3 text-white">
                 Enter a username
               </div>
               <div className="flex gap-4 w-full">
                 <input
-                  className="w-full bg-transparent border border-indigo-800 p-2 rounded-lg placeholder:text-gray-200"
+                  className="w-full bg-transparent border border-indigo-400 p-2 rounded-lg placeholder:text-gray-200"
                   type="text"
                   placeholder="@username"
                   {...register("user_name", {
@@ -286,12 +284,12 @@ const UserJourney = ({
                 </p>
               )}
 
-              <div className="mt-6">
+              <div className="mt-7">
                 <div className="text-lg font-semibold mb-2 text-white">
                   Are you an enterprise or an individual?
                 </div>
                 <div className="flex gap-4">
-                  <label className={`flex items-center`}>
+                  <label className="flex items-center">
                     <input
                       type="radio"
                       id="individual"
@@ -303,13 +301,13 @@ const UserJourney = ({
                       onChange={handleOptionChange}
                     />
                     <span
-                      className={`ml-2 ${selectedUserType === "individual" ? "text-white font-bold text-lg" : ""}`}
+                      className={`ml-2 ${selectedUserType === "individual" ? "text-indigo-200 font-semibold text-lg" : ""}`}
                     >
                       Individual
                     </span>
                   </label>
 
-                  <label className={`flex items-center `}>
+                  <label className="flex items-center">
                     <input
                       type="radio"
                       id="enterprise"
@@ -321,7 +319,7 @@ const UserJourney = ({
                       onChange={handleOptionChange}
                     />
                     <span
-                      className={`ml-2 ${selectedUserType === "enterprise" ? "text-white font-bold text-xl" : ""}`}
+                      className={`ml-2 ${selectedUserType === "enterprise" ? "text-indigo-200 font-semibold text-lg" : ""}`}
                     >
                       Enterprise
                     </span>
@@ -334,7 +332,7 @@ const UserJourney = ({
                 )}
               </div>
 
-              <div className="flex justify-between mt-9">
+              <div className="flex justify-between sm:mt-8">
                 <button
                   onClick={handleSkip}
                   className="py-2 rounded hover:border-gray-700/50 transition duration-300 transform hover:scale-105 text-gray-400"
@@ -352,7 +350,7 @@ const UserJourney = ({
           )}
 
           {step === 2 && (
-            <div className="bg-gradient-to-r from-blue-500 to-purple-500 text-white p-6 rounded-lg shadow-lg transition-transform duration-300">
+            <div className="text-white p-6 rounded-lg  shadow-2xl transition-transform duration-300">
               {userTypeInput === "individual" ? (
                 <>
                   <h2 className="text-2xl font-bold mb-6 text-white">
@@ -363,7 +361,7 @@ const UserJourney = ({
                     <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 gap-4">
                       {Professions.map((option) => (
                         <div key={option.value}>
-                          <label className="flex overflow-hidden whitespace-normal justify-start text-sm px-3 py-2 border border-indigo-800 rounded-lg transition-all duration-300 hover:bg-gray-800 cursor-pointer">
+                          <label className="flex overflow-hidden whitespace-normal shadow-lg justify-start text-sm px-3 py-2 lg:py-4 rounded-lg transition-all duration-300 hover:bg-indigo-400 cursor-pointer">
                             <input
                               type="radio"
                               value={option.value}
@@ -373,7 +371,7 @@ const UserJourney = ({
                               // onChange={() => setSelectedProfession(option.value)}
                               className="text-sm"
                             />
-                            <span className="font-medium ml-0 sm:ml-2">{option.label}</span>
+                            <span className="font-medium lg:text-base ml-0 sm:ml-2 ">{option.label}</span>
                           </label>
                         </div>
                       ))}
@@ -381,14 +379,14 @@ const UserJourney = ({
                         <div>
                           <label>Enter your Role</label>
                           <input
-                            className="bg-transparent border border-indigo-800 rounded-lg p-4 mt-2"
+                            className="bg-transparent border border-indigo-400 rounded-lg p-4 mt-2"
                             type="text"
                             {...register("otherProfession", {
                               required: watchProfession === "other",
                             })}
                           />
                           {errors.otherProfession && (
-                            <p>This field is required</p>
+                            <p className="text-xs text-yellow-200 mt-1">This field is required</p>
                           )}
                         </div>
                       )}
@@ -444,7 +442,7 @@ const UserJourney = ({
           )}
 
           {step === 3 && (
-            <div className="bg-gradient-to-r from-blue-500 to-purple-500 text-white p-3 md:p-8 rounded-lg shadow-lg transition-transform duration-300">
+            <div className="text-white p-3 md:p-8 rounded-lg shadow-2xl transition-transform duration-300">
               {userTypeInput === "individual" ? (
                 <>
                   <h2 className="text-2xl font-bold mb-6 text-white">
@@ -470,7 +468,7 @@ const UserJourney = ({
                             })}
                             className="mr-2"
                           />
-                          <span className="font-medium">{interest.label}</span>
+                          <span className="font-medium lg:text-base">{interest.label}</span>
                         </label>
                       ))}
                     </div>
@@ -481,7 +479,9 @@ const UserJourney = ({
                     )}
                   </div>
 
-                  <div className="mb-4">
+                  <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-6 h-[1px] w-full" />
+
+                  <div className="mb-4 pt-2">
                     <label className="flex items-center">
                       <input
                         type="checkbox"
@@ -504,7 +504,7 @@ const UserJourney = ({
               ) : (
                 <>
                   <h2 className="text-2xl font-bold mb-7 text-white">
-                    Pages you might want to explore
+                    Features you might want to explore
                   </h2>
                   <div className="flex flex-col gap-2">
                     {EnterpriseStageThree.map((item, index) => {
@@ -528,7 +528,7 @@ const UserJourney = ({
                 </>
               )}
 
-              <div className="flex justify-between mt-6 md:mt-12">
+              <div className="flex justify-between mt-6 md:mt-8">
                 <button
                   onClick={handlePrevious}
                   className="px-4 py-2 border border-indigo-500 bg-indigo-600 text-white rounded hover:border-gray-700/50 transition duration-300 transform hover:scale-105 "
