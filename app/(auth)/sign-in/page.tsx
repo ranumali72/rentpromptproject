@@ -56,23 +56,26 @@ const Page = () => {
         toast.error("Invalid email or password.");
         return;
       }
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
-        );
-        const data = await res.json();
-        setUser(data?.user);
-
-        if (
-          redirectTo.startsWith("/verify-email") 
-        ) {
+      router.refresh();
+      if(redirectTo.startsWith("/verify-email")) {
+        try {
+          const res = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
+          );
+          const data = await res.json();
+          setUser(data?.user);
+  
+          
+          console.log("verify-email>>>>>>>>>", redirectTo);
           setIsModalOpen(true);
-        } else {
-          toast.success("Signed in Successfully");
-          router.push(redirectTo);
+        } catch (error) {
+          console.error("Error fetching user data:", error);
         }
-      } catch (error) {
-        console.error("Error fetching user data:", error);
+      } else {
+        console.log("Ese hi11111111111");
+        
+        toast.success("Signed in Successfully");
+        router.push(redirectTo);
       }
     } catch (e) {
       setIsLoading(false);
