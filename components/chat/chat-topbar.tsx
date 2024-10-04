@@ -18,6 +18,8 @@ import { Sidebar } from "../sidebar";
 import { Message } from "ai/react";
 import { toast } from "sonner";
 import coinImage from "../../public/img/coin-png.png";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface ChatTopbarProps {
   setSelectedModel: React.Dispatch<React.SetStateAction<string>>;
@@ -25,25 +27,57 @@ interface ChatTopbarProps {
   chatId?: string;
   messages: Message[];
   model: any;
+  models: any;
 }
+ 
+
 
 export default function ChatTopbar({
   setSelectedModel,
   isLoading,
   chatId,
   messages,
-  model
+  model, 
+  models
 }: ChatTopbarProps) {
-  const [models, setModels] = React.useState<string[]>([]);
+  // const [models, setModels] = React.useState<string[]>([]);
+
   const [open, setOpen] = React.useState(false);
   const [currentModel, setCurrentModel] = React.useState<string | null>(null);
+  const [selectedModelId, setSelectedModelId] = React.useState(
+    "66b3ca89c94560d255a7f14d"
+  );
+  // useEffect(() => {
+  //   setCurrentModel(getSelectedModel());
 
-  console.log("models:", model)
+  //   const env = process.env.NODE_ENV;
+
+  //   const fetchModels = async () => {
+  //     try {
+  //       if (env === "production") {
+  //         const fetchedModels = await fetch(process.env.NEXT_PUBLIC_OLLAMA_URL + "/api/tags");
+  //         const json = await fetchedModels.json();
+  //       const apiModels = json.models.map((model: any) => model.name);
+  //       setModels([...apiModels]);
+  //       } else {
+  //         const fetchedModels = await fetch("/api/tags");
+  //         const json = await fetchedModels.json();
+  //       const apiModels = json.models.map((model: any) => model.name);
+  //       setModels([...apiModels]);
+  //       }
+  //     } catch (error) {
+  //       console.error("Error fetching models:", error);
+  //       toast.error("Failed to fetch models. Please try again later.");
+  //     }
+  //   };
+
+  //   fetchModels();
+  // }, []);
 
   const handleModelChange = (model: string) => {
     setCurrentModel(model);
     setSelectedModel(model);
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       localStorage.setItem("selectedModel", model);
     }
     setOpen(false);
@@ -61,7 +95,8 @@ export default function ChatTopbar({
             isCollapsed={false}
             isMobile={false}
             messages={messages}
-            setMessages={(messages: Message[]): void => {
+            setMessages={function (messages: Message[]): void {
+              // throw new Error("Function not implemented.");
               toast.error("Function not implemented.");
             }}
           />
@@ -109,9 +144,7 @@ export default function ChatTopbar({
               </div>
             ))
           ) : (
-            <Button variant="ghost" disabled className=" w-full">
-              No models available
-            </Button>
+            <p>Loading models...</p>
           )}
         </PopoverContent>
       </Popover>

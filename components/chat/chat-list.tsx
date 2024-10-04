@@ -182,7 +182,7 @@ export default function ChatList({
                 <div className="flex items-start gap-2">
                   <div className="flex items-center">
                     <img
-                      src="/maily.png" // Make sure this is the correct path for your image
+                      src="/favicon.ico" // Make sure this is the correct path for your image
                       alt="User"
                       width={48} // Adjust width as needed
                       height={48} // Adjust height as needed

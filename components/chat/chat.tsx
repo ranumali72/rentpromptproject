@@ -10,7 +10,9 @@ export interface ChatProps {
   chatId?: string;
   setSelectedModel: React.Dispatch<React.SetStateAction<string>>;
   messages: Message[];
+  models?:any;
   input: string;
+  onImageUrlChange?: (url: string) => void;
   handleInputChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   handleSubmit: (
     e: React.FormEvent<HTMLFormElement>,
@@ -31,6 +33,8 @@ export default function Chat({
   input,
   handleInputChange,
   handleSubmit,
+  onImageUrlChange,
+  models,
   isLoading,
   error,
   stop,
@@ -48,6 +52,7 @@ export default function Chat({
         setSelectedModel={setSelectedModel}
         isLoading={isLoading}
         chatId={chatId}
+        models={models}
         messages={messages}
         model = {model}
       />
@@ -70,6 +75,7 @@ export default function Chat({
         setSelectedModel={setSelectedModel}
         messages={messages}
         input={input}
+        onImageUrlChange={onImageUrlChange}
         handleInputChange={handleInputChange}
         handleSubmit={handleSubmit}
         isLoading={isLoading}

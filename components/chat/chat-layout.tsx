@@ -36,6 +36,7 @@ export function ChatLayout({
   messages,
   input,
   handleInputChange,
+  onImageUrlChange,
   handleSubmit,
   isLoading,
   error,
@@ -46,11 +47,13 @@ export function ChatLayout({
   formRef,
   setMessages,
   setInput,
-}: MergedProps) {
+}: MergedProps): React.JSX.Element {
   const [isCollapsed, setIsCollapsed] = React.useState(defaultCollapsed);
   const [isMobile, setIsMobile] = useState(false);
   const [model, setModel] = useState<any>();
-  const [selectedModelId, setSelectedModelId] = useState("66b3ca89c94560d255a7f14d");
+  const [selectedModelId, setSelectedModelId] = useState(
+    "66b3ca89c94560d255a7f14d"
+  );
 
   useEffect(() => {
     const checkScreenWidth = () => {
@@ -72,7 +75,7 @@ export function ChatLayout({
   useEffect(() => {
     const models = async () => {
       try {
-        const res = await fetch(`/api2/models`);
+        const res = await fetch(`/api2/models?type=text`);
         const getdata = await res.json();
         setModel(getdata.data);
       } catch (err) {
@@ -139,68 +142,70 @@ export function ChatLayout({
                 {!isCollapsed && !isMobile && (
                   <Icons.logo className="h-5 fill-white stroke-white" />
                 )}
-                <span className="flex gap-1 items-center ">New chat<Pencil size={18} className="shrink-0 w-4 h-4" /></span>
+                <span className="flex gap-1 items-center ">
+                  New chat
+                  <Pencil size={18} className="shrink-0 w-4 h-4" />
+                </span>
               </div>
             </Button>
 
-            <div className="flex flex-col pt-10 gap-2 mt-16">
-              <p className="pl-4 text-4xl font-medium">Choose a Model</p>
+            <div className="flex flex-col gap-2">
+              <p className="pl-4 text-3xl font-medium">Choose a Model</p>
             </div>
 
             <div className="mt-4">
-            <div className="flex flex-col gap-3">
-  {model ? (
-    model.map((m) => (
-      <div
-        key={m.id}
-        onClick={() => {
-          setSelectedModel(m.id);
-          setSelectedModelId(m.id);
-        }}
-        className={cn(
-          "border rounded-md py-5 cursor-pointer flex items-center justify-center px-4 transition-colors duration-300 relative", // Relative position for each box
-          selectedModelId === m.id
-            ? "bg-indigo-900"
-            : "bg-indigo-600 hover:bg-indigo-900"
-        )}
-      >
-        {/* Default content (model name and checkmark) */}
-        <div
-          className={cn(
-            "flex items-center justify-center w-full transition-opacity duration-300",
-            "opacity-100 hover:opacity-0" // Hide default content on hover
-          )}
-        >
-          {selectedModelId === m.id && (
-            <Check size={18} className="mr-2 text-white" />
-          )}
-          <p className="text-white">{m.name}</p>
-        </div>
+              <div className="flex flex-col gap-3 h-74 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300">
+                {model ? (
+                  model.map((m) => (
+                    <div
+                      key={m.id}
+                      onClick={() => {
+                        setSelectedModel(m.id);
+                        setSelectedModelId(m.id);
+                      }}
+                      className={cn(
+                        "border rounded-md py-5 cursor-pointer flex items-center justify-center px-4 transition-colors duration-300 relative", // Relative position for each box
+                        selectedModelId === m.id
+                          ? "bg-indigo-900"
+                          : "bg-indigo-600 hover:bg-indigo-900"
+                      )}
+                    >
+                      {/* Default content (model name and checkmark) */}
+                      <div
+                        className={cn(
+                          "flex items-center justify-center w-full transition-opacity duration-300",
+                          "opacity-100 hover:opacity-0" // Hide default content on hover
+                        )}
+                      >
+                        {selectedModelId === m.id && (
+                          <Check size={18} className="mr-2 text-white" />
+                        )}
+                        <p className="text-white">{m.name}</p>
+                      </div>
 
-        {/* Hover content (cost and coin image) */}
-        <div
-          className={cn(
-            "absolute  inset-0 flex items-center justify-end transition-opacity duration-300 opacity-0",
-            "hover:opacity-100" // Show hover content only for the hovered box
-          )}
-        >
-          <p className=" px-2 flex items-center">
-            {m.cost}
-            <img
-              src={coinImage.src}
-              alt="Coin"
-              style={{ width: "17px", height: "20px" }}
-              className="inline ml-[2px]"
-            />
-          </p>
-        </div>
-      </div>
-    ))
-  ) : (
-    <p>Loading models...</p>
-  )}
-</div>
-
+                      {/* Hover content (cost and coin image) */}
+                      <div
+                        className={cn(
+                          "absolute  inset-0 flex items-center justify-end transition-opacity duration-300 opacity-0",
+                          "hover:opacity-100" // Show hover content only for the hovered box
+                        )}
+                      >
+                        <p className=" px-2 flex items-center">
+                          {m.cost}
+                          <img
+                            src={coinImage.src}
+                            alt="Coin"
+                            style={{ width: "17px", height: "20px" }}
+                            className="inline ml-[2px]"
+                          />
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <p>Loading models...</p>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -214,8 +219,10 @@ export function ChatLayout({
           chatId={chatId}
           setSelectedModel={setSelectedModel}
           messages={messages}
+          models={model}
           input={input}
           handleInputChange={handleInputChange}
+          onImageUrlChange={onImageUrlChange}
           handleSubmit={handleSubmit}
           isLoading={isLoading}
           loadingSubmit={loadingSubmit}

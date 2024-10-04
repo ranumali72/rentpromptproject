@@ -9,7 +9,8 @@ export const tools = [
     color: "text-yellow-500",
     bgColor: "bg-yellow-500/10",
     href: "/generate/chatgpt",
-    // disc: 'Crafting narratives and ideas through the power of words.'
+    disc: 'Crafting narratives and ideas through the power of words.',
+    available: "available",
   },
   {
     label: "Image Generation",
@@ -17,7 +18,8 @@ export const tools = [
     color: "text-red-500",
     bgColor: "bg-red-500/10",
     href: "/generate/imgen",
-    // disc: 'Transforming thoughts into visual masterpieces.'
+    disc: 'Transforming thoughts into visual masterpieces.',
+    available: "available",
   },
   {
     label: "Video Generation",
