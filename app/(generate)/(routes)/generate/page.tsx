@@ -115,7 +115,7 @@ export default function GeneratePage() {
                     <tool.icon className={cn("h-40 w-full", tool.color)} />
                   </CardItem>
                   <div className="flex justify-end items-right mt-10">
-                    {tool.label === "Text Generation" ? (
+                    {tool.label === "Text Generation" || tool.label === "Image Generation" ? (
                       <CardItem
                         translateZ={20}
                         // as="button"
