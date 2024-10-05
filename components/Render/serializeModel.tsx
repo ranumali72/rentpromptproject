@@ -22,7 +22,7 @@ interface Model {
 const SerializeModel = (model: Model, user: any, id: string) => {
   const [output, setOutput] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
-  // const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
   if (!model) {
     return null;
@@ -132,9 +132,9 @@ const SerializeModel = (model: Model, user: any, id: string) => {
     }
   };
 
-  // const handleImageFileChange = (e) => {
-  //   setImageFile(e.target.files?.[0] || null);
-  // };
+  const handleImageFileChange = (e) => {
+    setImageFile(e.target.files?.[0] || null);
+  };
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-white p-6">
@@ -205,6 +205,24 @@ const SerializeModel = (model: Model, user: any, id: string) => {
           </div>
         )} */}
 
+        {/* {model.imageinput ? (
+          <div className="mb-4 px-4">
+            <Label className="block text-lg font-medium ml-1 mb-1">
+              {"Image"}:
+            </Label>
+
+            <Input
+              type="file"
+              name={"image"}
+              required={true}
+              accept="image/*"
+              onChange={handleImageFileChange}
+              className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+              placeholder="Add image"
+            />
+          </div>
+        ) : null} */}
+
         <button
           type="submit"
           disabled={spinLoading}
@@ -214,33 +232,58 @@ const SerializeModel = (model: Model, user: any, id: string) => {
         </button>
       </form>
 
-      {output && (
-        <div className="mt-4 px-4">
-          <h3 className="text-lg font-semibold mb-2">Output:</h3>
-          <ReactMarkdown
-            rehypePlugins={[rehypeSanitize]}
-            remarkPlugins={[remarkGfm]}
-          >
-            {output}
-          </ReactMarkdown>
-          <div className="flex gap-2 mt-2">
-            <button
-              onClick={handleCopy}
-              className="bg-indigo-700 py-2 px-4 rounded-lg text-lg font-semibold text-white hover:bg-indigo-600"
-              disabled={spinLoading}
-            >
-              <Copy className="w-5 h-5 inline" /> Copy
-            </button>
-            <button
-              onClick={handleDownload}
-              className="bg-indigo-700 py-2 px-4 rounded-lg text-lg font-semibold text-white hover:bg-indigo-600"
-              disabled={spinLoading}
-            >
-              <Download className="w-5 h-5 inline" /> Download
-            </button>
+      <div className="">
+        {output ? (
+          <div>
+            {model.type === "text" ? (
+              <div className="text-sm rounded-lg h-fit relative">
+                <div className="bg-indigo-600 z-10 w-full absolute">
+                  <h2 className="text-lg mt-1 absolute">Output Section:</h2>
+                  <div
+                    className="absolute mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                    onClick={handleCopy}
+                  >
+                    {spinLoading ? (
+                      <div className="loader"></div>
+                    ) : (
+                      <Copy className="" />
+                    )}
+                  </div>
+                </div>
+                <div className="pt-12">
+                  <div className="overflow-y-scroll max-h-80 custom-scrollbar">
+                    <ReactMarkdown
+                      rehypePlugins={[rehypeSanitize]}
+                      remarkPlugins={[remarkGfm]}
+                    >
+                      {output}
+                    </ReactMarkdown>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+            {model.type === "image" ? (
+              <div className="rounded-lg relative h-fit">
+                <div
+                  className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                  onClick={handleDownload}
+                >
+                  {spinLoading ? (
+                    <div className="loader"></div>
+                  ) : (
+                    <Download className="" />
+                  )}
+                </div>
+                <img src={output} alt="" className="rounded-lg" />
+              </div>
+            ) : null}
           </div>
-        </div>
-      )}
+        ) : (
+          <p className="text-2xl font-bold text-center mt-28 animate-pulse">
+            no output yet
+          </p>
+        )}
+      </div>
     </div>
   );
 };

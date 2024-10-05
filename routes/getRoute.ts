@@ -400,25 +400,87 @@ const Models = async (req: Request, res: Response) => {
   try {
     const payload = await getPayloadClient();
 
-      const { docs: items,} = await payload.find({
-        collection: "models",
-        depth: 2,
-      });
-      
-      const filteredItems = items.filter(item => item.type === 'text');
+    const { docs: items } = await payload.find({
+      collection: "models",
+      depth: 2,
+    });
 
-      const Models = filteredItems.map((item: any) => ({
-        id:item.id,
-        name:item.name,
-        cost: item.cost + item.commision,
-      })); 
+    const { type } = req.query;
 
-      return res.status(200).json({
-        data: Models,
-      });
+    if (!type) {
+      return res.status(400).json({ error: "Type parameter is required." });
     }
-  catch (error) {
-    console.error("Error fetching :", error);
+
+    const filteredItems = items.filter((item) => item.type === type);
+
+    const Models = filteredItems.map((item: any) => ({
+      id: item.id,
+      name: item.name,
+      provider: item.provider,
+      description: item.description,
+      cost: item.cost + item.commision,
+    }));
+
+    return res.status(200).json({
+      data: Models,
+    });
+  } catch (error) {
+    console.error("Error fetching models:", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+const ModelsById = async (req: Request, res: Response) => {
+  try {
+    const payload = await getPayloadClient();
+
+    const { id } = req.params; 
+    const { type } = req.query;
+
+    console.log("Fetching model with ID:", id, "and type:", type);
+
+    if (!id) {
+      return res.status(400).json({ error: "Model ID parameter is required." });
+    }
+
+    if (!type) {
+      return res.status(400).json({ error: "Type parameter is required." });
+    }
+
+    // Fetch the model by ID
+    const model = await payload.findByID({
+      collection: "models",
+      id,
+      depth: 2,
+    });
+
+    if (!model) {
+      return res.status(404).json({ error: "Model not found." });
+    }
+
+    if (model.type !== type) {
+      return res.status(400).json({ error: "Model type does not match." });
+    }
+
+    const modelData = {
+      id: model.id,
+      name: model.name,
+      description: model.description,
+      modelType: model.type,
+      cost: model.cost,
+      commission: model.commision,
+      provider: model.provider,
+      settings: model.settings,
+      examples: model.examples,
+      createdAt: model.createdAt,
+      updatedAt: model.updatedAt,
+    };
+
+    return res.status(200).json({
+      data: modelData,
+    });
+  } catch (error) {
+    console.error("Error fetching model by ID:", error);
     return res.status(500).json({ error: "Internal server error" });
   }
 };
@@ -426,9 +488,9 @@ const Models = async (req: Request, res: Response) => {
 
 router.post("/products", products);
 router.post("/rapps", rapps);
-router.get("/bounties", bounties)
-router.get("/courses", Courses)
-router.get("/models", Models)
-
+router.get("/bounties", bounties);
+router.get("/courses", Courses);
+router.get("/models", Models);
+router.get("/models/:id", ModelsById);
 
 export default router;
