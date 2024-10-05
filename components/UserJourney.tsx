@@ -342,7 +342,7 @@ const UserJourney = ({
                 )}
               </div>
 
-              <div className="flex justify-between sm:mt-8">
+              <div className="flex justify-between mt-8">
                 <button
                   onClick={handleSkip}
                   className="py-2 rounded hover:border-gray-700/50 transition duration-300 transform hover:scale-105 text-gray-400"
