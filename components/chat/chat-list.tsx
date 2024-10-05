@@ -165,7 +165,7 @@ export default function ChatList({
                   </span>
                   <div className="flex items-center">
                     <img
-                      src="/checkout-thank-you.jpg" // Make sure this is the correct path for your image
+                      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/user-image.jpg" // Make sure this is the correct path for your image
                       alt="User"
                       width={48} // Adjust width as needed
                       height={48} // Adjust height as needed
@@ -182,7 +182,7 @@ export default function ChatList({
                 <div className="flex items-start gap-2">
                   <div className="flex items-center">
                     <img
-                      src="/favicon.ico" // Make sure this is the correct path for your image
+                      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/ai-robot.avif" // Make sure this is the correct path for your image
                       alt="User"
                       width={48} // Adjust width as needed
                       height={48} // Adjust height as needed

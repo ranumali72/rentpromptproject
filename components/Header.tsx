@@ -218,7 +218,7 @@ const Header = async () => {
                           "inline animate-gradient text-xs text-white"
                         )}
                       >
-                        {coinbalance}
+                        {coinbalance.toFixed(2)}
                       </span>
                       <ChevronRight className="ml-1 size-3 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
                     </AnimatedGradientText>
