@@ -202,10 +202,12 @@ const UserJourney = ({
       const data = await req.json();
       // console.log("data>>>>>>>>>>>>>>>>>", data);
       if (data.message === "Updated successfully.") {
-        toast.success("Thanks for your time, Welcome to RentPrompts.");
-        if(selectedStep === 2) {
+        
+        if(step === 2) {
+          toast.success("Submitted Successfully!");
           setStep(step + 1);
         } else {
+          toast.success("Thanks for your time, Welcome to RentPrompts.");
           setLoading(false);
           router.push("/");
         }
@@ -243,56 +245,61 @@ const UserJourney = ({
                 Enter a username
               </div>
               <div className="flex gap-4 w-full">
-                <input
-                  className="w-full bg-transparent border border-indigo-400 p-2 rounded-lg placeholder:text-gray-200"
-                  type="text"
-                  placeholder="@username"
-                  {...register("user_name", {
-                    required: {
-                      value: true,
-                      message: "Please enter a username",
-                    },
-                    minLength: {
-                      value: 4,
-                      message: "Username must be at least 4 characters long",
-                    },
-                    validate: () => {
-                      if (usernameExists) return "Username already exists";
-                      return true;
-                    },
-                  })}
-                  onChange={(e) => {
-                    const enteredUsername = e.target.value;
-                    setUsername(enteredUsername);
-                    if (
-                      errors.user_name?.type === "required" &&
-                      enteredUsername.length > 0
-                    ) {
-                      clearErrors("user_name");
-                    }
-                    debouncedCheckUsernameExists(enteredUsername);
-                  }}
-                  value={username}
-                />
-              </div>
-              {loading && <p>Checking username...</p>}
-              {errors.user_name && (
-                <p className="text-yellow-200 text-xs mt-1">
-                  {errors.user_name.message}
-                </p>
-              )}
-              {usernameExists && (
-                <p className="text-yellow-200 text-xs mt-1">
-                  Username already exists. Please choose another.
-                </p>
-              )}
+  <input
+    className="w-full bg-transparent border border-indigo-400 p-2 rounded-lg placeholder:text-gray-200"
+    type="text"
+    placeholder="@username"
+    {...register("user_name", {
+      required: {
+        value: true,
+        message: "Please enter a username",
+      },
+      minLength: {
+        value: 4,
+        message: "Username must be at least 4 characters long",
+      },
+      validate: () => {
+        if (usernameExists) return "Username already exists";
+        return true;
+      },
+    })}
+    onChange={(e) => {
+      const enteredUsername = e.target.value;
+      setUsername(enteredUsername);
+      if (
+        errors.user_name?.type === "required" &&
+        enteredUsername.length > 0
+      ) {
+        clearErrors("user_name");
+      }
+      debouncedCheckUsernameExists(enteredUsername);
+    }}
+    value={username}
+  />
+</div>
 
-              <div className="mt-8">
+{/* This wrapper div ensures that space is reserved for the checking message */}
+<div className="min-h-[20px]">
+  {loading && <p className="text-yellow-200 text-sm">checking username...</p>}
+  {errors.user_name && (
+    <p className="text-yellow-200 text-xs mt-1">
+      {errors.user_name.message}
+    </p>
+  )}
+  {!loading && usernameExists && (
+    <p className="text-yellow-200 text-xs mt-1">
+      Username already exists. Please choose another.
+    </p>
+  )}
+</div>
+
+
+              <div className="mt-6">
                 <div className="text-lg font-semibold mb-4 text-white">
-                  Are you an enterprise or an individual?
+                🤔 Are you an Enterprise or Individual ?
                 </div>
                 <div className="flex gap-4 w-full">
-                  <label className={`w-full text-center border border-indigo-400 rounded-lg p-2 text-base font-semibold ${selectedUserType === "individual" ? "bg-indigo-600 text-indigo-200" : "bg-indigo-200 text-indigo-800"}`}>
+                  <label className={`w-full text-center border flex gap-1 items-center justify-center border-indigo-400 rounded-lg p-2 text-base font-semibold ${selectedUserType === "individual" ? "bg-indigo-600 text-indigo-200" : "bg-indigo-200 text-indigo-800"}`}>
                     <input
                       type="radio"
                       // hidden
@@ -301,6 +308,7 @@ const UserJourney = ({
                       {...register("userType", {
                         required: "You have to choose one",
                       })}
+                      className="appearance-none"
                       onChange={handleOptionChange}
                     />
                     <span
@@ -319,6 +327,7 @@ const UserJourney = ({
                       {...register("userType", {
                         required: "You have to choose one",
                       })}
+                      className="appearance-none"
                       onChange={handleOptionChange}
                     />
                     <span>
@@ -541,18 +550,20 @@ const UserJourney = ({
                   <div className="flex flex-col gap-2">
                     {EnterpriseStageThree.map((item, index) => {
                       return (
-                        <div key={index} className="flex justify-between">
+                        <div key={index} className="flex justify-between items-center">
                           <div className="text-base font-bold">
                             - {item.name}
                           </div>
-                          <Button type="submit"
-                            onClick={(e) => {
-                              setRedirectLink(item.link);
-                            }}
-                            className="text-sm ml-3 w-max bg-gradient-to-br from-cyan-600 to-indigo-700 border border-indigo-800 px-2 p-1 rounded-2xl"
+                          <a href={item.link}
+                            // onClick={(e) => {
+                            //   setRedirectLink(item.link);
+                            // }}
+                             rel="noopener noreferrer"
+                             target="_blank"
+                            className="text-sm ml-3 w-max bg-gradient-to-br from-indigo-400 to-indigo-00 border border-indigo-800 px-2 py-[6px] rounded-lg hover:bg-indigo-700"
                           >
                             Explore now
-                          </Button>
+                          </a>
                         </div>
                       );
                     })}
