@@ -301,7 +301,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
     }
   };
 
-  const displaycoinBalance = Math.floor(coinBalance);
+  const displaycoinBalance = coinBalance.toFixed(2);
 
   const userInfo = [
     {
@@ -318,7 +318,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
       image: (
         <img
           src={coinImage.src}
-          className="w-5 md:w-6 h-5 md:h-6 mt-1 md:mt-0 md:w-8 md:h-8"
+          className="w-5 md:w-6 h-5 md:h-7 mt-1 md:mt-0 "
         />
       ),
     },

@@ -191,13 +191,14 @@ export function ChatLayout({
                         )}
                       >
                         <p className=" px-2 flex items-center">
-                          {m.cost}
-                          <img
+                          {m.cost === 0 ? "Free" : <div className=" flex items-center">{m.cost} <img
                             src={coinImage.src}
                             alt="Coin"
                             style={{ width: "17px", height: "20px" }}
                             className="inline ml-[2px]"
                           />
+                          
+                          </div>}
                         </p>
                       </div>
                     </div>
