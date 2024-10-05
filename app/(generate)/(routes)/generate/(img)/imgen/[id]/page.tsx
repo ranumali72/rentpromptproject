@@ -159,13 +159,25 @@ const ModelDetails = () => {
     <div className="flex justify-between items-center mb-4">
       <h2 className="text-3xl font-extrabold text-white">{model.name}</h2>
       <div className="text-base bg-indigo-600 p-3 rounded-md shadow-md">
-        <span className=" mb-1 flex items-center">Cost : <span className="font-bold text-yellow-300 text-xl ml-1"> {model.cost + model.commission}</span><img
-                  src={coinImage.src}
-                  alt="Coin"
-                  style={{ width: "17px", height: "20px" }}
-                  className="inline ml-[2px]"
-                /> <span className="text-lg ml-1">credits</span></span>
-        {/* <span>Commission: <span className="font-bold text-yellow-300">{model.commission}</span></span> */}
+      <span className="mb-1 flex items-center">
+  Cost : 
+  {model.cost + model.commission === 0 ? (
+    <span className="font-bold text-yellow-300 text-xl ml-1">Free</span>
+  ) : (<>
+    <span className="font-bold text-yellow-300 text-xl ml-1 flex items-center">
+      {model.cost + model.commission}
+      <img
+        src={coinImage.src}
+        alt="Coin"
+        style={{ width: "17px", height: "20px" }}
+        className="inline ml-[1px]"
+      />
+    </span>
+    <span className="text-lg ml-1">credits</span>
+    </>
+  )}
+  
+</span>
       </div>
     </div>
     <p className="text-lg text-gray-300 mb-4">{model.description}</p>

@@ -21,6 +21,7 @@ import { Eye, EyeOff } from "lucide-react";
 import Container from "@/components/ui/container";
 import UserJourney from "@/components/UserJourney";
 import { User } from "@/server/payload-types";
+import { verify } from "crypto";
 
 const Page = () => {
   const searchParams = useSearchParams();
@@ -64,16 +65,16 @@ const Page = () => {
           );
           const data = await res.json();
           setUser(data?.user);
-  
           setIsModalOpen(true);
         } catch (error) {
           console.error("Error fetching user data:", error);
         }
-      } else {
-        
-        toast.success("Signed in Successfully");
-        router.push(redirectTo);
-      }
+      } 
+      else {
+          toast.success("Signed in Successfully");
+          router.push(redirectTo);
+        }
+      
     } catch (e) {
       setIsLoading(false);
       toast.error(e.response.data.message);

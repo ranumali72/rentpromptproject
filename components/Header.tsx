@@ -59,7 +59,7 @@ const arr = [
 const Header = async () => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
-  let coinbalance = user?.coinBalance ?? 0;
+  let coinBalance = user?.coinBalance ?? 0;
   return (
     <header className="sm:flex sm:justify-between pt-1 px-4 z-50 border-b border-b-mut mt-14">
       <div className="px-4 sm:px-6 lg:px-8 flex h-16 z-50 items-center justify-between w-full fixed top-0 left-0 right-0 bg-black/[0.4] p-2 backdrop-blur-md">
@@ -218,7 +218,8 @@ const Header = async () => {
                           "inline animate-gradient text-xs text-white"
                         )}
                       >
-                        {coinbalance}
+                        {coinBalance % 1 === 0 ? coinBalance.toFixed(0) : coinBalance.toFixed(2)}
+
                       </span>
                       <ChevronRight className="ml-1 size-3 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
                     </AnimatedGradientText>

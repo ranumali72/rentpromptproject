@@ -41,18 +41,17 @@ const Grid: React.FC = () => {
   const data = [
     {
       title: "Product Development",
-      description: "Building the foundation of our innovative product.",
+      description: "Laying the groundwork for our innovative product launch.",
       date: "May 2024",
     },
     {
-      title: "Beta Testing & Feedback",
-      description: "Releasing the beta version to selected users for testing.",
+      title: "Beta Testing & User Feedback",
+      description: "Releasing the beta version for selected users to test and provide feedback.",
       date: "Sep 2024",
     },
     {
-      title: "Private & Customized Rapps",
-      description:
-        "Launch of private Rapps with customized features and API integrations.",
+      title: "Customized Rapps & API Integrations",
+      description: "Launching private Rapps tailored to specific needs with seamless API integrations.",
       date: "Dec 2024",
     },
     {
@@ -68,6 +67,7 @@ const Grid: React.FC = () => {
       date: "May 2025",
     },
   ];
+  
 
   const repeatedData = [...Array(3)].flatMap(() => data); // Repeat the data 3 times
 
