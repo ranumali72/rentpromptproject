@@ -69,7 +69,8 @@ const Page = () => {
         } catch (error) {
           console.error("Error fetching user data:", error);
         }
-      } else {
+      } 
+      else {
           toast.success("Signed in Successfully");
           router.push(redirectTo);
         }
