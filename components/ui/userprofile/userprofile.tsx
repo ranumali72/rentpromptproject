@@ -301,7 +301,9 @@ const UserProfile = ({ user }: UserProfileProps) => {
     }
   };
 
-  const displaycoinBalance = coinBalance.toFixed(2);
+  const displaycoinBalance = (coinBalance % 1 === 0) 
+  ? coinBalance.toFixed(0)  // No decimal if it's an integer
+  : coinBalance.toFixed(2);
 
   const userInfo = [
     {
