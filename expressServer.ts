@@ -16,6 +16,11 @@ import { downloadFiles } from "./routes/downloadFiles";
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 // console.log("NEXT BUILD config in expressServer:: ", process.env.NEXT_BUILD);
+
+// Set Body Parser Limits Here
+app.use(express.json({ limit: '50mb' })); 
+app.use(express.urlencoded({ limit: '50mb', extended: true })); 
+
 const start = async () => {
   const payload = await getPayloadClient({
     initOptions: {
@@ -38,8 +43,6 @@ const start = async () => {
   }
 
   payload.logger.info("Next.js is going to start...setting up routes...");
-  app.use(express.json()); // Parse JSON request bodies
-  app.use(express.urlencoded({ extended: true }));
 
   app.use("/api2", webhookRouter);
   app.use("/api2", getRoutes);
@@ -50,11 +53,8 @@ const start = async () => {
   app.use((req, res) => nextHandler(req, res));
   nextApp.prepare().then(() => {
     payload.logger.info("Next.js started");
-
     app.listen(PORT, async () => {
-      payload.logger.info(
-        `Next.js App URL: ${process.env.NEXT_PUBLIC_SERVER_URL}`
-      );
+      payload.logger.info(`Next.js App URL: ${process.env.NEXT_PUBLIC_SERVER_URL}`);
     });
   });
 };
