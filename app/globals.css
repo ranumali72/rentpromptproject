@@ -182,3 +182,17 @@
   /* Hide scrollbar in Chrome, Safari, and WebKit-based browsers */
   display: none;
 }
+
+.spin-animation {
+  animation: spin 1s linear infinite;
+}
+
+/* Custom CSS */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(180deg);
+  }
+}
