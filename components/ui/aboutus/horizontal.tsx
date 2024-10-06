@@ -50,21 +50,21 @@ const Grid: React.FC = () => {
       date: "Sep 2024",
     },
     {
-      title: "Customized Rapps & API Integrations",
-      description: "Launching private Rapps tailored to specific needs with seamless API integrations.",
+      title: "Launch of rentprompts.ai",
+      description:"Private Rapps with APIs, collaborate and share rapps with your team members.",
       date: "Dec 2024",
     },
     {
-      title: "Chat Bots",
+      title: "Agentic Rapps ",
       description:
-        "Offering chatbots that deliver immediate responses and support tailored to user inquiries.",
+        "Create and customize your agents with your data seamlessly.",
       date: "Mar 2025 ",
     },
     {
-      title: "Share Rapp's with Team Members",
+      title: "Effortless Task Management",
       description:
-        "Comprehensive Corporate Plans/Advanced Enterprise Solutions for large-scale business needs.",
-      date: "May 2025",
+        "Create , Configure and Automate your tasks seamlessly.",
+      date: "June 2025",
     },
   ];
   
