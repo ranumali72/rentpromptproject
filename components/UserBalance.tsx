@@ -79,7 +79,7 @@ const UserBalance = ({ user }: any) => {
   
       <button
         className={cn(
-          "p-[3px] rounded-full bg-gray-200 text-indigo-700 shadow-lg transition-transform duration-300 ease-in-out",
+          "p-[3px] rounded-full  text-indigo-700 shadow-lg transition-transform duration-300 ease-in-out",
           loading ? "cursor-not-allowed spin-animation" : " hover:text-white"
         )}
         aria-label="Refresh Coin Balance"
@@ -87,7 +87,7 @@ const UserBalance = ({ user }: any) => {
       >
         <RefreshCcw
           className={cn(
-            "h-5 w-5 text-indigo-700 transition-transform duration-700 ease-in-out",
+            "h-5 w-5 text-indigo-400 transition-transform duration-700 ease-in-out",
             loading ? "spin-animation" : ""
           )}
         />
