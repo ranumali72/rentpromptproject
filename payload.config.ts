@@ -96,6 +96,11 @@ export default buildConfig({
       handler: phonepeStatus,
     },
   ],
+  express: {
+    json: {
+      limit: 50,
+    },
+  },
   admin: {
     user: "users",
     css: path.resolve(__dirname, "./payload/style.css"),
