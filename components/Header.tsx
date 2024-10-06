@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Icons } from "@/components/Icons";
 import Container from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
-import coin from "../public/img/coin-png.png";
+
 import { cookies } from "next/headers";
-import { PlusIcon } from "@radix-ui/react-icons";
+
 import {
   Sheet,
   SheetClose,
@@ -17,10 +17,11 @@ import ProfileSidebar from "./ProfileSidebar";
 import BlogSidebar from "./BlogSidebar";
 import { spacelists } from "@/app/(profile)/data/spacelists";
 import SearchWrapper from "./SearchWrapper";
-import Image from "next/image";
+
 import { getServerSideUser } from "../lib/payload-utils";
-import AnimatedGradientText from "./ui/animated-gradient-text";
-import { cn } from "@/lib/utils";
+
+
+import UserBalance from "./UserBalance";
 const arr = [
   { name: "bounties", path: "/bounties" },
   { name: "events", path: "/events" },
@@ -60,6 +61,9 @@ const Header = async () => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
   let coinBalance = user?.coinBalance ?? 0;
+
+  
+  
   return (
     <header className="sm:flex sm:justify-between pt-1 px-4 z-50 border-b border-b-mut mt-14">
       <div className="px-4 sm:px-6 lg:px-8 flex h-16 z-50 items-center justify-between w-full fixed top-0 left-0 right-0 bg-black/[0.4] p-2 backdrop-blur-md">
@@ -200,30 +204,15 @@ const Header = async () => {
                   <Button variant="ghost">Services</Button>
                 </Link>
                 {user?.id ? (
+                  <>
                   <Link
-                    href="/pricing"
-                    className="text-base focus:text-muted-foreground font-medium transition-colors"
-                  >
-                    <AnimatedGradientText>
-                      <Image
-                        src={coin.src}
-                        width={24}
-                        height={24}
-                        alt="Coin"
-                        className="h-4 w-4"
-                      />{" "}
-                      <hr className="mx-2 h-3 w-px shrink-0 bg-indigo-300" />{" "}
-                      <span
-                        className={cn(
-                          "inline animate-gradient text-xs text-white"
-                        )}
-                      >
-                        {coinBalance % 1 === 0 ? coinBalance.toFixed(0) : coinBalance.toFixed(2)}
-
-                      </span>
-                      <ChevronRight className="ml-1 size-3 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
-                    </AnimatedGradientText>
-                  </Link>
+                  href="/pricing"
+                  className="text-base focus:text-muted-foreground font-medium transition-colors"
+                >
+                  <Button variant="ghost">Pricing</Button>
+                </Link>
+                 <UserBalance user={user}/>
+                 </>
                 ) : (
                   <Link
                     href="/pricing"
