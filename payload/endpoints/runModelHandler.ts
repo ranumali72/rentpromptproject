@@ -5,6 +5,7 @@ import replicateImageClient from "../utilities/replicateImageClient";
 import openAIModelCall from "../utilities/openaiModel";
 import { PayloadRequest } from "payload/types";
 import { User } from "../../server/payload-types";
+import groqImageChatClient from "../utilities/groqImageChatClient";
 
 export const runModelHandler: PayloadHandler = async (req: PayloadRequest, res) => {
   const { obj, url }: { obj: any; url: string | null } = req.body;
@@ -49,17 +50,37 @@ export const runModelHandler: PayloadHandler = async (req: PayloadRequest, res) 
     if (model.type === "text") {
       // Process text models based on the provider
       if (model.provider.text === "groq") {
-        modelOutput = await groqChatClient({
-          userPrompt: prompt,
-          settings: {
-            apiKey: model.keys.textgroq?.testapikey ?? "",
-            model: model.keys.textgroq?.testname ?? "",
-            // maxTokens: model.textReplicateSettings?.maxTokens,
-            // stopSequences: model.textReplicateSettings?.stopSequences,
-            // streaming: model.textReplicateSettings?.streaming,
-            // temperature: model.textReplicateSettings?.temperature,
+        if (image) {
+          modelOutput = await groqImageChatClient({
+            userPrompt: prompt,
+            //systemPrompt: rapp.systemprompt,
+            image: image,
+            settings: {
+              apiKey: model.keys.textgroq?.testapikey ?? "",
+              model: model.keys.textgroq?.testname ?? "",
+              // maxTokens: model.textreplicatesettings?.maxtokens,
+              // stopSequences: model.textreplicatesettings?.stopSequences,
+              // streaming: model.textreplicatesettings?.streaming,
+              // temperature: model.textreplicatesettings?.temperature,
+            },
+          });
+        } else {
+          // call groq client
+          modelOutput = await groqChatClient({
+            userPrompt: prompt,
+           // systemPrompt: rapp.systemprompt,
+            settings: {
+              // need to add prod logic also
+              apiKey: model.keys.textgroq?.testapikey ?? "",
+              model: model.keys.textgroq?.testname ?? "",
+
+              // maxTokens: rapp.textreplicatesettings?.maxtokens,
+              // stopSequences: rapp.textreplicatesettings?.stopSequences,
+              // streaming: rapp.textreplicatesettings?.streaming,
+              // temperature: rapp.textreplicatesettings?.temperature,
+            },
           },
-        });
+          )}
       } else if (model.provider.text === "replicate") {
         modelOutput = await replicateChatClient({
           userPrompt: prompt,
