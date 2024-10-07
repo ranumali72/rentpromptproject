@@ -4,6 +4,7 @@ import groqChatClient from "../utilities/groqChatClient";
 import replicateChatClient from "../utilities/replicateChatClient";
 import replicateImageClient from "../utilities/replicateImageClient";
 import openAIModelCall from "../utilities/openaiModel";
+import groqImageChatClient from "../utilities/groqImageChatClient";
 
 export const handler: PayloadHandler = async (req, res) => {
   const { obj, url }: { obj: any; url: string | null } = req.body;
@@ -52,21 +53,39 @@ export const handler: PayloadHandler = async (req, res) => {
     let modelOutput;
     if (rapp.modelType === "text") {
       if (rapp.model.provider.text === "groq") {
-        // call groq client
-        modelOutput = await groqChatClient({
-          userPrompt: filledString,
-          systemPrompt: rapp.systemprompt,
-          settings: {
-            // need to add prod logic also
-            apiKey: rapp.model.keys.textgroq?.testapikey ?? "",
-            model: rapp.model.keys.textgroq?.testname ?? "",
+        if (image) {
+          modelOutput = await groqImageChatClient({
+            userPrompt: filledString,
+            systemPrompt: rapp.systemprompt,
+            image: image,
+            settings: {
+              apiKey: rapp.model.keys.textgroq?.testapikey ?? "",
+              model: rapp.model.keys.textgroq?.testname ?? "",
+              maxTokens: rapp.textreplicatesettings?.maxtokens,
+              stopSequences: rapp.textreplicatesettings?.stopSequences,
+              streaming: rapp.textreplicatesettings?.streaming,
+              temperature: rapp.textreplicatesettings?.temperature,
+            },
+          });
+        } else {
+          // call groq client
+          modelOutput = await groqChatClient({
+            userPrompt: filledString,
+            systemPrompt: rapp.systemprompt,
+            settings: {
+              // need to add prod logic also
+              apiKey: rapp.model.keys.textgroq?.testapikey ?? "",
+              model: rapp.model.keys.textgroq?.testname ?? "",
 
-            maxTokens: rapp.textreplicatesettings?.maxtokens,
-            stopSequences: rapp.textreplicatesettings?.stopSequences,
-            streaming: rapp.textreplicatesettings?.streaming,
-            temperature: rapp.textreplicatesettings?.temperature,
-          },
-        });
+              maxTokens: rapp.textreplicatesettings?.maxtokens,
+              stopSequences: rapp.textreplicatesettings?.stopSequences,
+              streaming: rapp.textreplicatesettings?.streaming,
+              temperature: rapp.textreplicatesettings?.temperature,
+            },
+          });
+        }
+        //   },
+        // });
       } else if (rapp.model.provider.text === "replicate") {
         // call replicate client
         modelOutput = await replicateChatClient({

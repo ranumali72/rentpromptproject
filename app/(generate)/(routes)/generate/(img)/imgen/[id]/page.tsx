@@ -6,11 +6,13 @@ import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { Copy, Download } from "lucide-react";
+import { ArrowLeft, Copy, Download } from "lucide-react";
 import { Label } from "@radix-ui/react-dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useParams } from "next/navigation";
 import coinImage from "../../../../../../../public/img/coin-png.png";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 interface Model {
   id: string;
@@ -150,7 +152,15 @@ const ModelDetails = () => {
 
   return (
     <div className="min-h-screen py-10 mt-5 md:mt-10">
-      <div className="max-w-6xl mx-auto grid gap-8 p-6">
+      
+      <div className="max-w-6xl relative mx-auto grid gap-8 p-6">
+      <div className="absolute -top-10">
+        <Button variant="yellow">
+          <Link href="/generate/imgen">
+          <ArrowLeft />
+          </Link>
+        </Button>
+        </div>
         {/* Full-width Model Information */}
 {/* Main Container with Background */}
   
