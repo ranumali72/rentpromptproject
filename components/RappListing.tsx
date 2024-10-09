@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Skeleton } from "./ui/skeleton";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
+import StarRating from "./RatingStar";
 
 interface RappListingProps {
   rapp: any | null;
@@ -40,27 +41,20 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
       : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"
   );
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
-  const [likes, setLikes] = useState(rapp?.likes_length ?? 0 );
+  const [likes, setLikes] = useState(rapp?.likes_length ?? 0);
   const [isLike, setIsLike] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
 
   const router = useRouter();
   useEffect(() => {
-    // if (rapp?.likes_id && user?.id) {
-    //   setIsLike(
-    //     rapp.likes_id.some((like: any) =>  rapp.likes_user_id === user.id)
-    //   );
-    // }
-
     if (rapp?.likes_id && user?.id) {
       setIsLike(
-        rapp.likes_user_id?.includes(user.id)  // Check if user.id is in likes_user_id array
+        rapp.likes_user_id?.includes(user.id) // Check if user.id is in likes_user_id array
       );
     }
-   
-    if (rapp?.likes_id) 
-    {
+
+    if (rapp?.likes_id) {
       setLikes(rapp.likes_length);
     }
   }, [rapp, user]);
@@ -76,14 +70,6 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
   if (!rapp || !isVisible) return <RappPlaceholder />;
 
   const handleImageClick = (imageSrc: string) => setActiveImage(imageSrc);
-
-  // const handleImageClick = (imageSrc: string) => setActiveImage(imageSrc);
-  // const handleImageClick = (imageSrc: string) => {
-  //   // Open full image popup
-  //   setActiveImage(imageSrc);
-  //   setFullImageSrc(imageSrc);
-  //   setIsFullImagePopupOpen(true);
-  // };
 
   const toggleDescription = () =>
     setIsDescriptionExpanded(!isDescriptionExpanded);
@@ -134,17 +120,16 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
     setbuttonLoading(true);
     router.push(`/rent/${rapp.id}`);
   };
-
+  // console.log("rapp", rapp);
   return (
-    <>
+    <React.Fragment>
       <GlowingStarsBackgroundCard className="relative">
-    
         <div className="absolute top-0 right-0 font-bold rounded z-20">
           <p className="px-2 py-1 text-sm rounded bg-indigo-400 text-white font-bold ">
             {rapp.modelType}
           </p>
         </div>
-  
+
         <Link
           className={cn(
             "invisible h-full w-full cursor-pointer rounded-t-lg group/main",
@@ -155,7 +140,6 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
           href={""}
           onClick={() => setIsDrawerOpen(true)}
         >
-
           <div className="relative">
             {rapp.isFeatured === true && (
               <div className="absolute -top-7 -left-9 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
@@ -169,7 +153,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
           <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
           <div className="flex items-start gap-4 md:gap-8 justify-between mt-4">
-              <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1">
               <Heart
                 className={`cursor-pointer ${
                   isLike ? "text-red-500 fill-red-500" : ""
@@ -180,13 +164,13 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   handleLikeClick(rapp?.id);
                 }}
               />
-                <p className="font-bold">{likes}</p> 
+              <p className="font-bold">{likes}</p>
             </div>
             <div className="flex gap-1 ">
-            <p className="px-2 pb-1 text-sm rounded bg-white text-indigo-600 font-bold border">
-              {rapp.modelName}
-            </p>
-          
+              <p className="px-2 pb-1 text-sm rounded bg-white text-indigo-600 font-bold border">
+                {rapp.modelName}
+              </p>
+
               <div className=" w-auto">
                 <p className="rounded px-1 bg-white/30 text-white flex items-center justify-center font-bold">
                   <span className="mb-[1px] text-md pr-[2px]">
@@ -217,6 +201,10 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
             {rapp.description}
           </h3>
         </Link>
+        <div>
+          {/* Add Star Rating here */}
+          <StarRating rappId={rapp.id} user={user} />
+        </div>
       </GlowingStarsBackgroundCard>
 
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
@@ -264,7 +252,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                         handleLikeClick(rapp.id);
                       }}
                     />
-                     <p className="font-bold">{likes}</p> 
+                    <p className="font-bold">{likes}</p>
                   </div>
                 </div>
                 <DrawerDescription className="mb-1 max-h-20 md:max-h-48 overflow-y-auto">
@@ -297,8 +285,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   </span>
                 </DrawerDescription>
 
-                <div className="flex flex-col gap-2">
-                </div>
+                <div className="flex flex-col gap-2"></div>
                 <DrawerTitle className="mb-3">
                   <Link href={`/users/${rapp?.creator?.id}`}>
                     @ {rapp?.creator?.user_name || "Anonymous"}
@@ -320,6 +307,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                     />
                   )}
                 </div>
+
                 <div className="absolute bottom-2 w-full">
                   <button
                     className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle"
@@ -333,9 +321,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
           </Container>
         </DrawerContent>
       </Drawer>
-
-     
-    </>
+    </React.Fragment>
   );
 };
 

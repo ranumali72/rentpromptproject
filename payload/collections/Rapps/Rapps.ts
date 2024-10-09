@@ -11,7 +11,17 @@ import { admins } from "../../access/admins";
 import ComputationCost from "./components/computeCost";
 import Commission from "./components/commision";
 import { extractVariablesInBrackets } from "../../../app/utils/extractVariables";
+const mongoose = require("mongoose");
 
+interface UserRating {
+  user: string; // or ObjectId if you're using it as an ObjectId
+  rating: number;
+}
+
+interface Rapp {
+  userRatings: UserRating[];
+  // other properties of the Rapp
+}
 export const Rapps: CollectionConfig = {
   slug: "rapps",
   // versions: {
@@ -92,7 +102,93 @@ export const Rapps: CollectionConfig = {
           creatorProfile: rapp.creator.profileImage,
           imageinput: rapp.imageinput,
           isFeatured: rapp.isFeatured,
+          rating: rapp.rating,
         });
+      },
+    },
+
+    // Add or update rating for a Rapp
+    {
+      path: "/rating/:rappId",
+      method: "post",
+      handler: async (req, res) => {
+        const { userId, rating } = req.body; // User ID from the request body
+        const { rappId } = req.params;
+        console.log("typeof userId", typeof userId);
+        const objectIdUserId = mongoose.Types.ObjectId(userId);
+        console.log(
+          "objectIdUserId",
+          typeof objectIdUserId,
+          objectIdUserId.toString()
+        );
+        // Validate input
+        if (!mongoose.Types.ObjectId.isValid(userId)) {
+          return res.status(400).json({ error: "Invalid User ID format." });
+        }
+        if (typeof rating !== "number" || rating < 1 || rating > 5) {
+          return res
+            .status(400)
+            .json({ error: "Rating must be a number between 1 and 5." });
+        }
+
+        try {
+          // Fetch the Rapp by ID
+          const rapp = await req.payload.findByID({
+            collection: "rapps",
+            id: rappId,
+          });
+
+          // Check if Rapp exists
+          if (!rapp) {
+            return res.status(404).json({ error: "Rapp not found." });
+          }
+
+          // Check if user has already rated this Rapp
+          const existingRatingIndex = rapp.userRatings.findIndex(
+            (userRating:any) =>
+              userRating.user.toString() === objectIdUserId.toString()
+          );
+          console.log("existingRatingIndex", existingRatingIndex);
+          if (existingRatingIndex !== -1) {
+            // Update existing rating
+            rapp.userRatings[existingRatingIndex].rating = rating;
+          } else {
+            // Add new rating
+            rapp.userRatings.push({
+              user: objectIdUserId,
+              rating,
+            });
+          }
+
+          // Calculate the new average rating
+          const totalRatings = rapp.userRatings.reduce(
+            (acc, userRating) => acc + userRating.rating,
+            0
+          );
+          console.log("totalRatings", totalRatings);
+          const averageRating = totalRatings / rapp.userRatings.length;
+          console.log("averageRating", averageRating);
+          // Update the Rapp with the new average rating
+          const updatedRapp = await req.payload.update({
+            collection: "rapps",
+            id: rappId,
+            data: {
+              rating: averageRating, // Store updated average rating
+              userRatings: rapp.userRatings.map(({ user, rating }) => ({
+                user: user.toString(), // Ensure the user ID is in string format for the relationship
+                rating, // Keep the rating as is
+              })),
+            },
+          });
+
+          return res.json(updatedRapp);
+        } catch (error) {
+          console.error("Error updating rating:", error);
+          // Provide a more informative error response
+          return res
+            .status(500)
+            .json({ error: error.message || "Failed to update rating." });
+        }
       },
     },
   ],
@@ -182,6 +278,42 @@ export const Rapps: CollectionConfig = {
         description: "Add something to neglect",
         condition: (data) => data.modelType === "image",
       },
+    },
+    {
+      name: "rating",
+      label: "Rating",
+      type: "number",
+      required: false,
+      min: 1,
+      max: 5,
+      defaultValue: 0,
+      admin: {
+        description: "Rate between 1 and 5 stars",
+        step: 0.1,
+      },
+    },
+    {
+      name: "userRatings",
+      label: "User Ratings",
+      type: "array",
+      admin: {
+        hidden: false, 
+      },
+      fields: [
+        {
+          name: "user",
+          type: "relationship",
+          relationTo: "users",
+          required: true,
+        },
+        {
+          name: "rating",
+          type: "number",
+          required: true,
+          min: 1,
+          max: 5,
+        },
+      ],
     },
     {
       name: "status",
