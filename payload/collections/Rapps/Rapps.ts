@@ -13,15 +13,6 @@ import Commission from "./components/commision";
 import { extractVariablesInBrackets } from "../../../app/utils/extractVariables";
 const mongoose = require("mongoose");
 
-interface UserRating {
-  user: string; // or ObjectId if you're using it as an ObjectId
-  rating: number;
-}
-
-interface Rapp {
-  userRatings: UserRating[];
-  // other properties of the Rapp
-}
 export const Rapps: CollectionConfig = {
   slug: "rapps",
   // versions: {
@@ -106,82 +97,53 @@ export const Rapps: CollectionConfig = {
         });
       },
     },
-
-    // Add or update rating for a Rapp
     {
       path: "/rating/:rappId",
       method: "post",
       handler: async (req, res) => {
-        const { userId, rating } = req.body; // User ID from the request body
+        const { rate } = req.body; // User ID from the request body
         const { rappId } = req.params;
-        console.log("typeof userId", typeof userId);
-        const objectIdUserId = mongoose.Types.ObjectId(userId);
-        console.log(
-          "objectIdUserId",
-          typeof objectIdUserId,
-          objectIdUserId.toString()
-        );
-        // Validate input
-        if (!mongoose.Types.ObjectId.isValid(userId)) {
-          return res.status(400).json({ error: "Invalid User ID format." });
-        }
-        if (typeof rating !== "number" || rating < 1 || rating > 5) {
+        const { payload, user } = req;
+
+        if (typeof rate !== "number" || rate < 1 || rate > 5) {
           return res
             .status(400)
             .json({ error: "Rating must be a number between 1 and 5." });
         }
 
         try {
-          // Fetch the Rapp by ID
-          const rapp = await req.payload.findByID({
+          const rapp: any = await payload.findByID({
             collection: "rapps",
             id: rappId,
           });
 
-          // Check if Rapp exists
           if (!rapp) {
             return res.status(404).json({ error: "Rapp not found." });
           }
 
-          // Check if user has already rated this Rapp
-          const existingRatingIndex = rapp.userRatings.findIndex(
-            (userRating:any) =>
-              userRating.user.toString() === objectIdUserId.toString()
-          );
-          console.log("existingRatingIndex", existingRatingIndex);
-          if (existingRatingIndex !== -1) {
-            // Update existing rating
-            rapp.userRatings[existingRatingIndex].rating = rating;
-          } else {
-            // Add new rating
-            rapp.userRatings.push({
-              user: objectIdUserId,
-              rating,
-            });
-          }
+          const userIds =
+            (
+              rapp?.userRatings as { user: { id: string }; rating: number }[]
+            )?.map((ratingId: any) => ({
+              user: ratingId?.user?.id,
+              rating: ratingId?.rating,
+            })) ?? [];
 
-          // Calculate the new average rating
-          const totalRatings = rapp.userRatings.reduce(
-            (acc, userRating) => acc + userRating.rating,
-            0
-          );
-          console.log("totalRatings", totalRatings);
-          const averageRating = totalRatings / rapp.userRatings.length;
-          console.log("averageRating", averageRating);
-          // Update the Rapp with the new average rating
-          const updatedRapp = await req.payload.update({
+          const isRated = userIds?.some((userId) => userId.user === user?.id);
+
+          const updatedRatings = isRated 
+          ? userIds?.map((ratedUser) => ratedUser.user === user?.id ? { ...ratedUser, rating: rate } : ratedUser)
+          : [...userIds, { user: user?.id, rating: rate }];
+
+          const updateRatingArray = await payload.update({
             collection: "rapps",
             id: rappId,
-            data: {
-              rating: averageRating, // Store updated average rating
-              userRatings: rapp.userRatings.map(({ user, rating }) => ({
-                user: user.toString(), // Ensure the user ID is in string format for the relationship
-                rating, // Keep the rating as is
-              })),
-            },
+            data: { userRatings: updatedRatings },
+            depth: 2,
           });
 
-          return res.json(updatedRapp);
+          return res.status(201).json({ success: true });
+
         } catch (error) {
           console.error("Error updating rating:", error);
           // Provide a more informative error response
@@ -297,7 +259,7 @@ export const Rapps: CollectionConfig = {
       label: "User Ratings",
       type: "array",
       admin: {
-        hidden: false, 
+        hidden: false,
       },
       fields: [
         {

@@ -24,15 +24,15 @@ const StarRating = ({ rappId, user }) => {
             "Access-Control-Allow-Origin": "*",
           },
           credentials: "include",
-          body: JSON.stringify({ userId: user.id, rating: rate }),
+          body: JSON.stringify({ rate: rate }),
         }
       );
       console.log("result",result)
 
       if (!result.ok) {
-        toast.error("Failed to submit rating.");
+        toast.error("Failed to submit rating. on RatingStar");
       } else {
-        toast.success("Rating submitted!");
+        toast.success("Rating submitted! on RatingStar");
       }
     } catch (error) {
       console.error("Error submitting rating:", error);
