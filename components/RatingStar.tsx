@@ -2,8 +2,20 @@
 import { Star } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
+import { User } from "../server/payload-types";
+interface StarRatingProps {
+  rappId?: string;
+  user?: User;
+  productId?: string;
+  userProduct?: User;
+}
 
-const StarRating = ({ rappId, user }) => {
+const StarRating = ({
+  rappId,
+  user,
+  productId,
+  userProduct,
+}: StarRatingProps) => {
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
 
@@ -28,7 +40,7 @@ const StarRating = ({ rappId, user }) => {
 
         const data = await response.json();
         if (response.ok) {
-          setRating(data.rating); 
+          setRating(data.rating);
         } else {
           toast.error("Failed to load user rating.");
         }
@@ -46,7 +58,7 @@ const StarRating = ({ rappId, user }) => {
       return;
     }
 
-    setRating(rate); // User ki rating local state mein set karenge
+    setRating(rate);
 
     try {
       const result = await fetch(
@@ -81,12 +93,13 @@ const StarRating = ({ rappId, user }) => {
             key={index}
             className={`cursor-pointer ${
               starRating <= (hover || rating)
-                ? "text-yellow-400"
-                : "text-gray-300"
+                ? "fill-yellow-400"
+                : "fill-white-300"
             }`}
             onClick={() => handleRatingClick(starRating)}
             onMouseEnter={() => setHover(starRating)}
             onMouseLeave={() => setHover(0)}
+            style={{ width: "1.5rem", height: "1.5rem" }}
           />
         );
       })}
