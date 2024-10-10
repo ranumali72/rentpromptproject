@@ -154,7 +154,7 @@ const ModelDetails = () => {
     <div className="min-h-screen py-10 mt-5 md:mt-10">
       
       <div className="max-w-6xl relative mx-auto grid gap-8 p-6">
-      <div className="absolute -top-10">
+      <div className="absolute left-2 -top-[1.5rem]">
         <Button variant="yellow">
           <Link href="/generate/imgen">
           <ArrowLeft />
@@ -166,7 +166,7 @@ const ModelDetails = () => {
   
   {/* Model Information Section */}
   <div className="border border-indigo-500 rounded-lg p-6 shadow-xl bg-indigo-700">
-    <div className="flex justify-between items-center mb-4">
+    <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
       <h2 className="text-3xl font-extrabold text-white">{model.name}</h2>
       <div className="text-base bg-indigo-600 p-3 rounded-md shadow-md">
       <span className="mb-1 flex items-center">
@@ -233,7 +233,7 @@ const ModelDetails = () => {
         />
       </div>
       
-      {model.name === "PuLID" && (
+      {model.name === "PuLID-Image Editing" && (
         <div className="mb-4">
           <label className="block text-lg font-semibold mb-2 text-yellow-300" htmlFor="image">
             Upload Face Image: <span>*</span>

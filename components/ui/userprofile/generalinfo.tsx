@@ -52,8 +52,8 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
   });
 
   const onSubmit: SubmitHandler<FormData> = async (formData) => {
-    console.log("formData>>>>>>>>>", formData);
-    console.log("interests>>>>>>>>>", interests);
+    // console.log("formData>>>>>>>>>", formData);
+    // console.log("interests>>>>>>>>>", interests);
 
     try {
       const req = await fetch(
