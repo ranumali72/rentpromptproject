@@ -31,6 +31,7 @@ const ModelDetails = () => {
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [base64Image, setBase64Image] = useState<string | null>(null);
   const type = "image";
   const { id } = useParams();
 
@@ -67,7 +68,7 @@ const ModelDetails = () => {
 
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
-        { obj: formObject }
+        { obj: formObject, url: base64Image}
       );
 
       if (runResponse.success === false) {
@@ -142,8 +143,19 @@ const ModelDetails = () => {
     }
   };
 
-  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setImageFile(e.target.files?.[0] || null);
+  const handleImageUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null; // Get the selected file
+    setImageFile(file);
+
+    if (file) {
+      // Convert the file to a base64 string if needed
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setBase64Image(reader.result as string); // Save base64 encoded image
+        console.log("base64Image front", reader.result as string);
+      };
+      reader.readAsDataURL(file); // Read the file as Data URL
+    }
   };
 
 
@@ -244,7 +256,7 @@ const ModelDetails = () => {
             id="image"
             required={true}
             accept="image/*"
-            onChange={handleImageFileChange}
+            onChange={handleImageUrlChange}
             className="w-full p-3 bg-indigo-600 border border-indigo-400 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
           />
         </div>
