@@ -109,7 +109,7 @@ export const runModelHandler: PayloadHandler = async (req: PayloadRequest, res) 
         });
       }
     } else if (model.type === "image") {
-      console.log("here");
+      // console.log("here");
       // Process image models based on the provider
       if (model.provider.image === "replicate") {
         modelOutput = await replicateImageClient({
@@ -133,7 +133,7 @@ export const runModelHandler: PayloadHandler = async (req: PayloadRequest, res) 
         });
       }
     }
-    console.log("modeloutput", modelOutput);
+    // console.log("modeloutput", modelOutput);
     // Return success with the model output
     res.status(200).send({
       success: true,

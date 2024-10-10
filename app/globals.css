@@ -184,11 +184,11 @@
 }
 
 .spin-animation {
-  animation: spin 1s linear infinite;
+  animation: spins 1s linear infinite;
 }
 
 /* Custom CSS */
-@keyframes spin {
+@keyframes spins {
   from {
     transform: rotate(0deg);
   }
