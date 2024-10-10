@@ -56,14 +56,14 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
             or: [{status: {equals: "approved"}}]
           },
           { 
-            and: [
+            or: [
               { user: { equals: user.id } }, // Admin's own items
-              { 
-                or: [
-                  { status: { equals: "pending" } }, 
-                  { status: { equals: "approved" } }, 
-                ]
-              }
+              // { 
+              //   or: [
+              //     { status: { equals: "pending" } }, 
+              //     { status: { equals: "approved" } }, 
+              //   ]
+              // }
             ]
           }
         ],
