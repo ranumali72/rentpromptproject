@@ -54,7 +54,7 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
   const onSubmit: SubmitHandler<FormData> = async (formData) => {
     console.log("formData>>>>>>>>>", formData);
     console.log("interests>>>>>>>>>", interests);
-    
+
     try {
       const req = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
@@ -256,80 +256,9 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
               </div>
             )}
           </div>
-          {/* <div className="flex flex-col items-start justify-center w-full rounded-2xl mt-4 bg-clip-border px-3 py-4 shadow-shadow-500 dark:!bg-navy-700 dark:shadow-none transition ease-in-out delay-150 hover:border-slate-400 hover:-translate-y-1 hover:scale-100 duration-300 bg-[#FFFFFF0F]">
-            <label className="text-sm text-navy-700 dark:text-white font-semibold">
-              Interests
-            </label>
-            <select
-              className="bg-transparent w-full placeholder:text-base placeholder:font-medium"
-              {...register("interests")}
-              disabled={!isEdit}
-              defaultValue=""
-            >
-              <option value="" disabled style={{ color: "black" }}>
-                Interests
-              </option>
-              {interestsTags.map((option, index) => (
-                <option
-                  key={index}
-                  style={{ color: "black" }}
-                  value={option.value}
-                >
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </div> */}
         </form>
       </div>
     </>
   );
 };
 export default GeneralInfo;
-
-// const calculateAge = (birthdate: string): number | string => {
-//   const today = new Date();
-//   const birthDate = new Date(birthdate);
-//   const age = today.getFullYear() - birthDate.getFullYear();
-//   const monthDiff = today.getMonth() - birthDate.getMonth();
-//   if (
-//     monthDiff < 0 ||
-//     (monthDiff === 0 && today.getDate() < birthDate.getDate())
-//   ) {
-//     return age - 1;
-//   }
-//   return age;
-// };
-
-// const data = [
-//   {
-//     name: "Age",
-//     institution: userdata?.age ? `${calculateAge(userdata.age)} year` : "",
-//   },
-
-{
-  /* <option style={{ color: "black" }} value="prompt engineering">
-                Prompt Engineering
-                </option>
-                <option style={{ color: "black" }} value="content creation">
-                Content Creation
-                </option>
-                <option style={{ color: "black" }} value="assets">
-                Assets
-                </option>
-                <option style={{ color: "black" }} value="ai applications">
-                AI Applications
-                </option>
-                <option style={{ color: "black" }} value="learning and courses">
-                Learning and Courses
-                </option>
-                <option style={{ color: "black" }} value="blogs">
-                Blogs
-                </option>
-                <option style={{ color: "black" }} value="bounties">
-                Bounties
-                </option>
-                <option style={{ color: "black" }} value="community collaboration">
-                Community Collaboration
-                </option> */
-}
