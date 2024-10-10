@@ -22,7 +22,9 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
     uniqueBountiesMap.set(bounty.id, bounty)
   );
   (user?.bounties || []).forEach((bounty: any) => {
-    uniqueBountiesMap.set(bounty.id, bounty);
+    if (bounty && bounty.id) {
+      uniqueBountiesMap.set(bounty.id, bounty);
+    }
   });
 
   const combinedBounties = Array.from(uniqueBountiesMap.values());
