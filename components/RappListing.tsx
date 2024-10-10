@@ -21,6 +21,7 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
 import StarRating from "./RatingStar";
+import TotalRating from "./TotalRating";
 
 interface RappListingProps {
   rapp: any | null;
@@ -202,8 +203,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
           </h3>
         </Link>
         <div>
-          {/* Add Star Rating here */}
-          <StarRating rappId={rapp.id} user={user} />
+          <TotalRating  rappId={rapp.id} user={rapp}/>
         </div>
       </GlowingStarsBackgroundCard>
 

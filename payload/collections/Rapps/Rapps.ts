@@ -101,7 +101,7 @@ export const Rapps: CollectionConfig = {
       path: "/rating/:rappId",
       method: "post",
       handler: async (req, res) => {
-        const { rate } = req.body; // User ID from the request body
+        const { rate } = req.body;
         const { rappId } = req.params;
         const { payload, user } = req;
 
@@ -131,25 +131,62 @@ export const Rapps: CollectionConfig = {
 
           const isRated = userIds?.some((userId) => userId.user === user?.id);
 
-          const updatedRatings = isRated 
-          ? userIds?.map((ratedUser) => ratedUser.user === user?.id ? { ...ratedUser, rating: rate } : ratedUser)
-          : [...userIds, { user: user?.id, rating: rate }];
-
+          const updatedRatings = isRated
+            ? userIds?.map((ratedUser) =>
+                ratedUser.user === user?.id
+                  ? { ...ratedUser, rating: rate }
+                  : ratedUser
+              )
+            : [...userIds, { user: user?.id, rating: rate }];
+          const totalRating =
+            updatedRatings.reduce(
+              (sum, userRating) => sum + userRating.rating,
+              0
+            ) / updatedRatings.length;
           const updateRatingArray = await payload.update({
             collection: "rapps",
             id: rappId,
-            data: { userRatings: updatedRatings },
+            data: { userRatings: updatedRatings, rating: totalRating },
             depth: 2,
           });
 
           return res.status(201).json({ success: true });
-
         } catch (error) {
           console.error("Error updating rating:", error);
-          // Provide a more informative error response
           return res
             .status(500)
             .json({ error: error.message || "Failed to update rating." });
+        }
+      },
+    },
+    {
+      path: "/rating/:rappId",
+      method: "get",
+      handler: async (req, res) => {
+        const { rappId } = req.params;
+        const { user } = req;
+
+        try {
+          const rapp: any = await req.payload.findByID({
+            collection: "rapps",
+            id: rappId,
+          });
+
+          if (!rapp) {
+            return res.status(404).json({ error: "Rapp not found." });
+          }
+          const userRating = rapp.userRatings?.find(
+            (rating) => rating.user.id === user.id
+          );
+
+          res.json({
+            rating: userRating?.rating || 0, 
+          });
+        } catch (error) {
+          console.error("Error fetching user rating:", error);
+          return res
+            .status(500)
+            .json({ error: "Failed to fetch user rating." });
         }
       },
     },

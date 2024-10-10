@@ -1,10 +1,44 @@
+"use client";
 import { Star } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 
 const StarRating = ({ rappId, user }) => {
-  const [rating, setRating] = useState(0); 
+  const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
+
+  useEffect(() => {
+    const fetchUserRating = async () => {
+      if (!user?.id) {
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rating/${rappId}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": "*",
+            },
+            credentials: "include",
+          }
+        );
+
+        const data = await response.json();
+        if (response.ok) {
+          setRating(data.rating); 
+        } else {
+          toast.error("Failed to load user rating.");
+        }
+      } catch (error) {
+        console.error("Error fetching user rating:", error);
+      }
+    };
+
+    fetchUserRating();
+  }, [rappId, user]);
 
   const handleRatingClick = async (rate) => {
     if (!user?.id) {
@@ -12,7 +46,7 @@ const StarRating = ({ rappId, user }) => {
       return;
     }
 
-    setRating(rate); 
+    setRating(rate); // User ki rating local state mein set karenge
 
     try {
       const result = await fetch(
@@ -27,12 +61,11 @@ const StarRating = ({ rappId, user }) => {
           body: JSON.stringify({ rate: rate }),
         }
       );
-      console.log("result",result)
 
       if (!result.ok) {
-        toast.error("Failed to submit rating. on RatingStar");
+        toast.error("Failed to submit rating.");
       } else {
-        toast.success("Rating submitted! on RatingStar");
+        toast.success("Rating submitted!");
       }
     } catch (error) {
       console.error("Error submitting rating:", error);
@@ -47,7 +80,9 @@ const StarRating = ({ rappId, user }) => {
           <Star
             key={index}
             className={`cursor-pointer ${
-              starRating <= (hover || rating) ? "text-yellow-400" : "text-gray-300"
+              starRating <= (hover || rating)
+                ? "text-yellow-400"
+                : "text-gray-300"
             }`}
             onClick={() => handleRatingClick(starRating)}
             onMouseEnter={() => setHover(starRating)}
