@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { PiStarFill } from "react-icons/pi";
+import { Star } from "lucide-react";
 
 const TotalRating = ({ rappId, user }) => {
   const [totalRating, setTotalRating] = useState(0);
@@ -25,7 +25,6 @@ const TotalRating = ({ rappId, user }) => {
         );
 
         const data = await response.json();
-        console.log("data.rating", data.rating);
         if (response.ok) {
           setTotalRating(data.rating); // Set the total rating from the data
         } else {
@@ -40,19 +39,47 @@ const TotalRating = ({ rappId, user }) => {
     fetchTotalRating();
   }, [rappId, user]);
 
+  // Calculate the filled width for the star based on the rating (1 star = 20%).
+  const filledWidth = (totalRating / 5) * 100;
+
   return (
     <div className="flex items-center">
-      <div
-        className="flex items-center justify-center">
-        <PiStarFill
-          style={{
-            color: "#FFFF00", 
-            width: "1rem", 
-            height: "1rem",
-          }}
-        />
+      <div className="relative flex items-center mt-1">
+        {/* Background star (empty) */}
+        <div
+            style={{
+              position: "relative",
+              width: "1.3rem",
+              height: "1.3rem",
+              marginRight: "0.4rem",
+            }}>
+          <Star
+            style={{
+              position: "absolute",
+              color: "#FFFFFF", // Background color for empty part
+              width: "100%",
+              height: "100%",
+            }}
+          />
+        
+
+        {/* Foreground star (filled) */}
+        <Star
+            style={{
+              position: "absolute",
+              color: "#FACC15", // Filled color for rating part
+              width: "100%",
+              height: "100%",
+              clipPath: `inset(0 ${100 - filledWidth}% 0 0)`, // Fill based on rating percentage
+            }}
+            className="fill-yellow-400"
+          />
+        </div>
+        <div className=" text-white text-sm">
+        {totalRating} / 5
       </div>
-      <p className="text-white font-semibold ml-2">{totalRating}</p>
+      </div>
+      
     </div>
   );
 };

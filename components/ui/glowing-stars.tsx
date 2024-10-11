@@ -21,7 +21,7 @@ export const GlowingStarsBackgroundCard = ({
         className
       )}
     >
-      <div className=" pb-2">{children}</div>
+      <div className="">{children}</div>
     </div>
   );
 };

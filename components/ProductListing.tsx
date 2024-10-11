@@ -143,7 +143,10 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
             }
           )}
           href={""}
-          onClick={() => setIsDrawerOpen(true)}
+          onClick={(e) => {
+            e.preventDefault(); // Prevents the default navigation behavior
+            setIsDrawerOpen(true); // Execute your desired function
+          }}
         >
           <div className="relative">
             {product.isFeatured === true && (
@@ -205,7 +208,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
           <h3 className="mt-1 font-medium truncate text-md md:text-sm">
             {product.description}
           </h3>
-          <div>
+          <div className="hover:cursor-default">
             <ProductTotalRating productId={product.id} user={user} />
           </div>
         </Link>

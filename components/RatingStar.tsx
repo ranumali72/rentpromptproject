@@ -200,9 +200,9 @@ const StarRating = ({ rappId, productId, user, }: StarRatingProps) => {
         return (
           <Star
             key={index}
-            className={`cursor-pointer ${
+            className={`cursor-pointer  ${
               starRating <= (hover || rating)
-                ? "fill-yellow-400"
+                ? "fill-yellow-500 "
                 : "fill-white-300"
             }`}
             onClick={() => handleRatingClick(starRating)}
