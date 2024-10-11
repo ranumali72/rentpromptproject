@@ -32,7 +32,9 @@ const Bounty = ({ bounties, user }) => {
 
                         <div className="text-white text-4xl flex items-center font-bold">
                           {bounty.estimatedPrice === 0
-                            ? "FREE"
+                            ? <div className="px-3 py-1 rounded-full bg-gradient-to-r  text-white text-xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
+                            FREE
+                          </div>
                             : bounty.estimatedPrice}
                           {bounty.estimatedPrice === 0 ? (
                             ""
