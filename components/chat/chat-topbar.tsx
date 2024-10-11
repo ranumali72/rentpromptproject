@@ -133,12 +133,12 @@ export default function ChatTopbar({
                 )}
                 {singleModel.name} 
                 {currentModel === singleModel.name && (
-                  <div className="absolute right-2 flex items-center">{singleModel.cost} <img
+                  <div className="absolute right-2 flex items-center">{singleModel.cost === 0 ? "Free" : <>{singleModel.cost} <img
                   src={coinImage.src}
                   alt="Coin"
                   style={{ width: "17px", height: "20px" }}
                   className="inline ml-[2px]"
-                /></div>
+                /></>} </div>
                 )}
                
               </div>
