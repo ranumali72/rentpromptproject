@@ -190,7 +190,7 @@ const Page = async ({ params }: PageProps) => {
                     <section className="mt-4">
                       <DescriptionToggle description={product.description} />
                     </section>
-                    <div>
+                    <div className="mt-2">
                       <StarRating user={user} productId={product.id} />
                     </div>
                     <div className="mt-4">
@@ -216,7 +216,9 @@ const Page = async ({ params }: PageProps) => {
                   <div className="px-4 pb-6">
                     <div className="flex justify-between items-center pb-4">
                       <div className="font-bold text-white text-3xl flex items-center gap-1">
-                        {product.price === 0 ? "FREE" : product.price}
+                        {product.price === 0 ? <div className="px-4 py-1 rounded-full bg-gradient-to-r  text-white text-2xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
+                                  FREE
+                                </div> : product.price}
                         {product.price === 0 ? (
                           ""
                         ) : (
