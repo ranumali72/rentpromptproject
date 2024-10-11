@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { PiStarFill } from "react-icons/pi";
+import { Star } from "lucide-react";
 
 const ProductTotalRating = ({ productId, user }) => {
   const [totalProductRating, setTotalProductRating] = useState(0);
@@ -25,7 +25,6 @@ const ProductTotalRating = ({ productId, user }) => {
         );
 
         const data = await response.json();
-        console.log("data.productRating", data.rating);
         if (response.ok) {
           setTotalProductRating(data.rating); // Set the total product rating from the data
         } else {
@@ -40,18 +39,48 @@ const ProductTotalRating = ({ productId, user }) => {
     fetchTotalProductRating();
   }, [productId, user]);
 
+  // Calculate the width for the filled star based on the rating (1 star = 20%).
+  const filledWidth = (totalProductRating / 5) * 100;
+
   return (
     <div className="flex items-center">
-      <div className="flex items-center justify-center">
-        <PiStarFill
+      <div className="flex items-center mt-1">
+        <div
           style={{
-            color: "#FFFF00", 
-            width: "1rem", 
-            height: "1rem",
+            position: "relative",
+            width: "1.3rem",
+            height: "1.3rem",
+            marginRight: "0.4rem",
           }}
-        />
+        >
+          {/* Background star (empty) */}
+          <Star
+            style={{
+              position: "absolute",
+              color: "#FFFFFF", // Background color for empty part
+              width: "100%",
+              height: "100%",
+            }}
+          />
+
+          {/* Foreground star (filled) */}
+          <Star
+            style={{
+              position: "absolute",
+              color: "#FACC15", // Filled color for rating part
+              width: "100%",
+              height: "100%",
+              clipPath: `inset(0 ${100 - filledWidth}% 0 0)`, // Fill based on rating percentage
+            }}
+            className="fill-yellow-400"
+          />
+        </div>
+        {/* <p className="text-white font-semibold ml-2">{totalProductRating.toFixed(1)}</p> */}
+        <div className=" text-white text-sm ">
+        {totalProductRating} / 5
       </div>
-      <p className="text-white font-semibold ml-2">{totalProductRating}</p>
+      </div>
+      
     </div>
   );
 };

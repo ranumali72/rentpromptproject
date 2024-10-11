@@ -139,7 +139,10 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
             }
           )}
           href={""}
-          onClick={() => setIsDrawerOpen(true)}
+          onClick={(e) => {
+            e.preventDefault(); // Prevents the default navigation behavior
+            setIsDrawerOpen(true); // Execute your desired function
+          }}
         >
           <div className="relative">
             {rapp.isFeatured === true && (
@@ -202,7 +205,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
             {rapp.description}
           </h3>
         </Link>
-        <div>
+        <div className="hover:cursor-default">
           <TotalRating  rappId={rapp.id} user={rapp}/>
         </div>
       </GlowingStarsBackgroundCard>
