@@ -15,6 +15,7 @@ import DescriptionToggle from "@/components/DescriptionToggle";
 
 import { metadata } from "@/app/layout";
 import ImageGallery from "@/components/ImageGallery";
+import StarRating from "@/components/RatingStar";
 
 interface PageProps {
   params: {
@@ -116,6 +117,10 @@ const Page = async ({ params }: PageProps) => {
 
               <div className="text-zinc-400 mb-4">
                 <DescriptionToggle description={rapp.description} />
+              </div>
+              <div>
+                {/* Add Star Rating here */}
+                <StarRating rappId={rapp.id} user={user} />
               </div>
             </div>
           </div>

@@ -299,6 +299,7 @@ const rapps = async (req: Request, res: Response) => {
         // likes_user_id  :  rapp.likes?.user?.id ,
         likes_user_id  :  rapp.likes?.map((like : any) => like.user.id) ,         
         likes_length : rapp.likes?.length , 
+        rating:rapp.rating,
         images: rapp.images,
         name: rapp.name,
         modelType: rapp.modelType,

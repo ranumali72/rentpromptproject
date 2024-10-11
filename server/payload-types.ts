@@ -319,6 +319,14 @@ export interface Rapp {
   systemprompt?: string | null;
   prompt: string;
   negativeprompt?: string | null;
+  rating?: number | null;
+  userRatings?:
+    | {
+        user: string | User;
+        rating: number;
+        id?: string | null;
+      }[]
+    | null;
   status: 'approved' | 'denied' | 'pending';
   needsApproval?: boolean | null;
   isFeatured?: boolean | null;
