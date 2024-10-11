@@ -98,10 +98,12 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
       });
 
       // Deduct the balance and update the user's purchases
-      const rappsPurchaseIds = user.rappsPurchases
-        ? user.rappsPurchases.map((purchase: any) => purchase.id)
-        : [];
-
+      const rappsPurchaseIds = Array.isArray(user.rappsPurchases)
+      ? user.rappsPurchases
+          .filter((purchase: any) => purchase && purchase.id) // Filter out invalid purchases
+          .map((purchase: any) => purchase.id) // Extract the id
+      : [];
+      
       // updating buyer account
       try {
         const updatedUser = await req.payload.update({
