@@ -153,7 +153,10 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
             }
           )}
           href={""}
-          onClick={() => setIsDrawerOpen(true)}
+          onClick={(e) => {
+            e.preventDefault(); // Prevents the default navigation behavior
+            setIsDrawerOpen(true); // Execute your desired function
+          }}
         >
 
           <div className="relative">
