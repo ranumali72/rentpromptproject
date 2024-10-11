@@ -29,8 +29,9 @@ export const RappTemplate: React.FC<{
 
 export const ModelTemplate: React.FC<{
   page: Model | null | undefined;
+  user: any;
   id: string;
-}> = ({ page, id }) => {
+}> = ({ page,user, id }) => {
   const { data } = useLivePreview({
     serverURL: process.env.NEXT_PUBLIC_SERVER_URL || "",
     depth: 2,
@@ -40,7 +41,7 @@ export const ModelTemplate: React.FC<{
   return (
     <main>
       <Loader />
-      <RenderModel content={data} />
+      <RenderModel content={data } user={user} id={id} />
     </main>
   );
 };

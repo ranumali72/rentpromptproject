@@ -23,7 +23,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   // const [imageFile, setImageFile] = useState<String | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false); 
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
   const handleOnSubmit = async (e: any) => {
     e.preventDefault();
@@ -199,15 +199,25 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       />
     </div>
   ));
+
+  const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    e.target.style.height = "auto"; // Reset height to auto to calculate new height
+    e.target.style.height = `${e.target.scrollHeight}px`; // Set the height to the scroll height
+  };
   const userPrompt = rapp.userVariables.map((variable, i) => (
     <div key={i} className="mb-4">
-      <Label className="block text-sm sm:text-lg font-medium ml-1 mb-1">{variable}:</Label>
-      <Input
-        type="text"
+      <Label className="block text-sm sm:text-lg font-medium ml-1 mb-1">
+        {variable}:
+      </Label>
+      <textarea
+        // type="text"
         name={variable}
-        className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+        className="w-full p-2 bg-indigo-600  border border-white rounded-lg text-lg overflow-hidden"
         placeholder="Enter keyword"
         required={true}
+        rows={1}
+        style={{ minHeight: "40px" }}
+        onInput={handleTextareaChange}
       />
     </div>
   ));
@@ -276,8 +286,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       </div>
                     </div>
                     <div className="pt-12">
-                    <div className="overflow-y-scroll max-h-80 custom-scrollbar p-2 rounded-lg shadow-md">
-
+                      <div className="overflow-y-scroll max-h-80 custom-scrollbar p-2 rounded-lg shadow-md">
                         <ReactMarkdown
                           rehypePlugins={[rehypeSanitize]}
                           remarkPlugins={[remarkGfm]}
@@ -301,7 +310,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                         <Download className="" />
                       )}
                     </div>
-                    <img src={output} alt="" className="rounded-lg cursor-pointer" onClick={handleImageClick}/> 
+                    <img
+                      src={output}
+                      alt=""
+                      className="rounded-lg cursor-pointer"
+                      onClick={handleImageClick}
+                    />
                   </div>
                 ) : null}
               </div>
@@ -334,7 +348,11 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         </div>
       </form>
       <RentModal isOpen={isModalOpen} onClose={closeModal}>
-        <img src={output} alt="Output in modal" className="w-full h-auto object-contain" />
+        <img
+          src={output}
+          alt="Output in modal"
+          className="w-full h-auto object-contain"
+        />
       </RentModal>
     </div>
   );

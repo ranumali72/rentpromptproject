@@ -29,7 +29,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const [color, setColor] = useState("");
   const [profileImageFile, setProfileImageFile] = useState<File | null>(null);
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
-  const [coverImageUrl, setCoverImageUrl] = useState(user?.coverImage?.url);
+  const [coverImageUrl, setCoverImageUrl] = useState(user?.coverImage);
   const [profileImagePreview, setprofileImagePreview] = useState<string | null>(
     null
   );
@@ -61,8 +61,8 @@ const UserProfile = ({ user }: UserProfileProps) => {
   }, []);
 
   const userId = user.id;
-  const username = user?.user_name;
-  const email = user?.email.split("@")[0];
+  const username = user?.name;
+  const email = user?.email?.split("@")[0];
 
   // Fetch the rapps where creatorId matches the userId
   const [rappCount, setRappCount] = useState(0);
@@ -101,14 +101,19 @@ const UserProfile = ({ user }: UserProfileProps) => {
     fetchProductCount();
   }, [userId]);
 
-  const follower = user?.followers ? user.followers.length : 0;
-  const following = user?.following ? user.following.length : 0;
-  const coinBalance = user?.coinBalance ?? 0;
-  const products = user?.products ? user.products.length : 0;
+  // const follower = user?.followers ? user.followers.length : 0;
+  // const following = user?.following ? user.following.length : 0;
+   const coinBalance = user?.coinBalance ?? 0;
+  // const products = user?.products ? user.products.length : 0;
+  
+  const follower = user?.followersLength; 
+  const following = user?.followingLength;
+  const products = user?.productsLength;
 
   // const coverImage = user?.coverImage?.url ?? color;
   // setCoverImageUrl(user?.coverImage?.url);
-  const profileImage = user?.profileImage?.url ?? randomImage;
+  //const profileImage = user?.profileImage?.url ?? randomImage;
+  const profileImage = user?.profileImage ?? randomImage;
 
   const facebookLink = user?.socialMediaLinks?.facebook
     ? user.socialMediaLinks.facebook.startsWith("http")
@@ -296,7 +301,9 @@ const UserProfile = ({ user }: UserProfileProps) => {
     }
   };
 
-  const displaycoinBalance = Math.floor(coinBalance);
+  const displaycoinBalance = (coinBalance % 1 === 0) 
+  ? coinBalance.toFixed(0)  // No decimal if it's an integer
+  : coinBalance.toFixed(1);
 
   const userInfo = [
     {
@@ -313,7 +320,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
       image: (
         <img
           src={coinImage.src}
-          className="w-5 md:w-6 h-5 md:h-6 mt-1 md:mt-0 md:w-8 md:h-8"
+          className="w-5 md:w-6 h-5 md:h-7 mt-1 md:mt-0 "
         />
       ),
     },
@@ -407,7 +414,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
 
         {/* Name and position */}
         <div className="mt-14 flex flex-col items-center">
-          <h4 className="text-xl font-bold text-navy-700 dark:text-white capitalize">
+          <h4 className="text-xl font-bold text-navy-700 dark:text-white">
             {username}
           </h4>
           <div className="flex mt-8 lg:mt-4 items-center lg:items-start lg:justify-start justify-center space-x-6 text-primary">

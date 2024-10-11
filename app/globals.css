@@ -171,3 +171,28 @@
   animation: slide-glow 2s linear infinite;
 }
 
+.hide-scrollbar {
+  /* Hide scrollbar in Internet Explorer and Edge */
+  -ms-overflow-style: none;
+  /* Hide scrollbar in Firefox */
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  /* Hide scrollbar in Chrome, Safari, and WebKit-based browsers */
+  display: none;
+}
+
+.spin-animation {
+  animation: spins 1s linear infinite;
+}
+
+/* Custom CSS */
+@keyframes spins {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(180deg);
+  }
+}

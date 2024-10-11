@@ -22,13 +22,16 @@ const ResetPasswordPage = () => {
     const handleSubmit = async (event) => {
         event.preventDefault();
 
+          // Validate password length
+        if (password.length < 8) {
+            setError("Password must be at least 8 characters long.");
+            return;
+        }
+
         if (!token) {
             setError("Token is missing. Please try again.");
             return;
         }
-
-        console.log("token:", token)
-        console.log("password:", password)
 
         setIsLoading(true);
         try {
@@ -67,6 +70,7 @@ const ResetPasswordPage = () => {
                                     type={showPassword ? "text" : "password"}
                                     id="password"
                                     value={password}
+                                    min={8}
                                     onChange={(e) => setPassword(e.target.value)}
                                     placeholder="New Password"
                                     className="border border-gray-300 rounded-md p-2 w-full text-black"

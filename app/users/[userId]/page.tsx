@@ -122,8 +122,11 @@ const page = async ({ params }: PageProps) => {
   const followers = (portfolioUser?.followers as string[])?.length ?? 0;
   const following = (portfolioUser?.following as string[])?.length ?? 0;
   const likes = (portfolioUser?.likes as string[])?.length ?? 0;
-  const interests = portfolioUser?.genInfo?.interests
+  const interests =
+  typeof portfolioUser?.genInfo?.interests === 'string'
     ? portfolioUser.genInfo.interests.split(",")
+    : Array.isArray(portfolioUser?.genInfo?.interests)
+    ? portfolioUser.genInfo.interests
     : [];
   const skills = portfolioUser?.genInfo?.skills
     ? portfolioUser?.genInfo.skills.split(",")

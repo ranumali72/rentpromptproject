@@ -12,7 +12,7 @@ const resendTransport = {
         subject: subject,
         html: html,
       });
-      console.log('Email sent successfully', data);
+      // console.log('Email sent successfully', data);
     } catch (error) {
       console.error('Error sending email', error);
       throw error;

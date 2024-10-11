@@ -11,6 +11,7 @@ import remarkGfm from "remark-gfm";
 import { Button } from "../ui/button";
 import { INITIAL_QUESTIONS } from "@/app/utils/initial-questions";
 import { Icons } from "../Icons";
+import { Copy } from 'lucide-react';
 
 export default function ChatList({
   messages,
@@ -29,13 +30,24 @@ export default function ChatList({
   const [localStorageIsLoading, setLocalStorageIsLoading] =
     React.useState(true);
   const [initialQuestions, setInitialQuestions] = React.useState<Message[]>([]);
+  const [copiedMessageId, setCopiedMessageId] = React.useState(null);
 
   const scrollToBottom = () => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   };
 
+  const handleCopy = (content, id) => {
+    navigator.clipboard.writeText(content)
+      .then(() => {
+        setCopiedMessageId(id);
+        setTimeout(() => setCopiedMessageId(null), 2000); // Reset the copied state after 2 seconds
+      })
+      .catch((err) => console.error("Failed to copy: ", err));
+  };
+
   useEffect(() => {
     scrollToBottom();
+    console.log("mesage", messages);
   }, [messages]);
 
   useEffect(() => {
@@ -85,10 +97,10 @@ export default function ChatList({
   if (messages.length === 0) {
     return (
       <div className="w-full h-full flex justify-center items-center">
-        <div className="relative flex flex-col gap-4 items-center justify-center w-full h-full">
+        <div className="relative flex flex-col gap-4  w-full h-full">
           <div></div>
-          <div className="flex flex-col gap-2 justify-center items-center">
-          <Icons.logo className="h-16 fill-transparent stroke-4 w-24 stroke-white" />
+          <div className="flex flex-col gap-2 justify-center items-center mt-10">
+            <Icons.logo className="h-16 stroke-4 w-24 stroke-white fill-indigo-600" />
             <p className="text-center text-lg text-muted-foreground">
               How can I help you today?
             </p>
@@ -158,36 +170,40 @@ export default function ChatList({
           >
             <div className="flex gap-3 items-center">
               {message.role === "user" && (
-                <div className="flex items-end gap-3">
-                  <span className="bg-accent p-3 rounded-md max-w-xs sm:max-w-2xl overflow-x-auto">
+                <div className="flex items-start gap-3 ">
+                  <span className="bg-accent px-3 py-2 rounded-md max-w-xs sm:max-w-2xl overflow-x-auto">
                     {message.content}
                   </span>
-                  <Avatar className="flex justify-start items-center overflow-hidden">
-                    <AvatarImage
-                      src="/favicon.ico"
-                      alt="user"
-                      width={6}
-                      height={6}
-                      className="object-contain"
+                  <div className="flex items-center">
+                    <img
+                      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/user-image.jpg" // Make sure this is the correct path for your image
+                      alt="User"
+                      width={40} // Adjust width as needed
+                      height={40} // Adjust height as needed
+                      className="object-contain rounded-full" // Add any additional styles here
                     />
-                    <AvatarFallback>
+                    <div className="ml-2">
+                      {/* Display initials if image fails to load or for extra info */}
                       {name && name.substring(0, 2).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
+                    </div>
+                  </div>
                 </div>
               )}
               {message.role === "assistant" && (
-                <div className="flex items-end gap-2">
-                  <Avatar className="flex justify-start items-center">
-                    <AvatarImage
-                      src="/favicon.ico"
-                      alt="AI"
-                      width={6}
-                      height={6}
-                      className="object-contain dark:invert"
+                <div className="flex flex-col items-start gap-2 mb-6">
+                  <div className="flex items-start">
+                    <img
+                      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/favicon.ico" // Make sure this is the correct path for your image
+                      alt="User"
+                      width={40} // Adjust width as needed
+                      height={40} // Adjust height as needed
+                      className="object-contain rounded-full" // Add any additional styles here
                     />
-                  </Avatar>
-                  <span className="bg-accent p-3 rounded-md max-w-xs sm:max-w-2xl overflow-x-auto">
+                    <div className="ml-2">
+                      {/* Display initials if image fails to load or for extra info */}
+                      {name && name.substring(0, 2).toUpperCase()}
+                    </div>
+                    <span className="bg-accent px-3 py-2 rounded-md max-w-xs sm:max-w-2xl overflow-x-auto">
                     {/* Check if the message content contains a code block */}
                     {message.content.split("```").map((part, index) => {
                       if (index % 2 === 0) {
@@ -204,13 +220,38 @@ export default function ChatList({
                         );
                       }
                     })}
+                    
                     {isLoading &&
                       messages.indexOf(message) === messages.length - 1 && (
-                        <span className="animate-pulse" aria-label="Typing">
-                          ...
+                        <span className="animate-pulse text-white"  aria-label="Typing">
+                          ...asd
                         </span>
                       )}
                   </span>
+                  </div>
+                  
+                   {/* Add Copy button here */}
+                   {/* <button
+                      className="ml-12 -mt-1 bg-gray-200 hover:bg-gray-300 text-gray-800 px-2 py-[2px] rounded"
+                      onClick={() => handleCopy(message.content)}
+                    >
+                      {copied ? "Copied!" : "Copy"}
+                    </button> */}
+
+                     {/* Copy button positioned below the output */}
+                     <button
+                        className="ml-11 relative -mt-1 group hover:text-gray-500 text-gray-300 px-2 py-[2px] rounded"
+                        onClick={() => handleCopy(message.content, message.id)}
+                      >
+                        {copiedMessageId === message.id ? "Copied!" : <Copy />}
+                        
+                        {/* Tooltip for 'Copy to clipboard' */}
+                        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 bg-gray-700 text-white text-xs rounded-md px-2 py-1">
+                          Copy
+                        </div>
+                      </button>
+
+
                 </div>
               )}
             </div>

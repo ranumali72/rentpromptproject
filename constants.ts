@@ -9,7 +9,8 @@ export const tools = [
     color: "text-yellow-500",
     bgColor: "bg-yellow-500/10",
     href: "/generate/chatgpt",
-    // disc: 'Crafting narratives and ideas through the power of words.'
+    disc: 'Crafting narratives and ideas through the power of words.',
+    available: "available",
   },
   {
     label: "Image Generation",
@@ -17,7 +18,8 @@ export const tools = [
     color: "text-red-500",
     bgColor: "bg-red-500/10",
     href: "/generate/imgen",
-    // disc: 'Transforming thoughts into visual masterpieces.'
+    disc: 'Transforming thoughts into visual masterpieces.',
+    available: "available",
   },
   {
     label: "Video Generation",
@@ -136,24 +138,26 @@ export const Model_type = [
 
 export const Bounty_Type = [
   {
-    label: "Web Application",
-    value: "web" as const,
-  },
-  {
-    label: "Mobile Application",
-    value: "mobile" as const,
+    label: "Artificial Intelligence (AI)",
+    value: "ai" as const,
   },
   {
     label: "Blockchain",
     value: "blockchain" as const,
   },
+
   {
-    label: "Artificial Intelligence (AI)",
-    value: "ai" as const,
+    label: "Mobile Application",
+    value: "mobile" as const,
   },
+
   {
     label: "Machine Learning (ML)",
     value: "ml" as const,
+  },
+  {
+    label: "Web Application",
+    value: "web" as const,
   },
 ];
 
@@ -452,20 +456,20 @@ export const Course_Types = [
 
 export const BLOG_TAGS = [
   {
-    label: "Research",
-    value: "research" as const,
-  },
-  {
     label: "Case Study",
     value: "casestudy" as const,
+  },
+  {
+    label: "Development",
+    value: "development" as const,
   },
   {
     label: "Learning",
     value: "learning" as const,
   },
   {
-    label: "Development",
-    value: "development" as const,
+    label: "Research",
+    value: "research" as const,
   },
 ];
 
@@ -475,51 +479,89 @@ export const BOUNTY_TAGS = [
     value: "ai/ml" as const,
   },
   {
-    label: "Prompt",
-    value: "prompt" as const,
-  },
-  {
-    label: "Finetuning",
-    value: "finetuning" as const,
+    label: "Assets",
+    value: "assets" as const,
   },
   {
     label: "Blockchain",
     value: "blockchain" as const,
   },
   {
-    label: "Frontend",
-    value: "frontend" as const,
-  },
-  {
     label: "Backend",
     value: "backend" as const,
   },
   {
-    label: "UI/UX",
-    value: "ui/ux" as const,
+    label: "Bug",
+    value: "bug" as const,
   },
+
   {
-    label: "Fullstack",
-    value: "fullstack" as const,
+    label: "Chatbot",
+    value: "chatbot" as const,
   },
   {
     label: "Design",
     value: "design" as const,
   },
   {
+    label: "Finetuning",
+    value: "finetuning" as const,
+  },
+
+  {
+    label: "Frontend",
+    value: "frontend" as const,
+  },
+  {
+    label: "Fullstack",
+    value: "fullstack" as const,
+  },
+
+  {
+    label: "Prompt",
+    value: "prompt" as const,
+  },
+  {
     label: "Testing",
     value: "testing" as const,
+  },
+  {
+    label: "UI/UX",
+    value: "ui/ux" as const,
+  },
+];
+
+export const User_Interests = [
+  {
+    label: "Prompt Engineering",
+    value: "prompt engineering" as const,
+  },
+  {
+    label: "Content Creation",
+    value: "content creation" as const,
   },
   {
     label: "Assets",
     value: "assets" as const,
   },
   {
-    label: "Bug",
-    value: "bug" as const,
+    label: "AI Applications",
+    value: "ai applications" as const,
   },
   {
-    label: "Chatbot",
-    value: "chatbot" as const,
+    label: "Learning and Courses",
+    value: "learning and courses" as const,
+  },
+  {
+    label: "Blogs",
+    value: "blogs" as const,
+  },
+  {
+    label: "Bounties",
+    value: "bounties" as const,
+  },
+  {
+    label: "Community Collaboration",
+    value: "community collaboration" as const,
   },
 ];

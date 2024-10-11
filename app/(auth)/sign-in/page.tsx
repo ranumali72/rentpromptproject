@@ -16,9 +16,12 @@ import {
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
-import { useState } from "react";
+import React, { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Container from "@/components/ui/container";
+import UserJourney from "@/components/UserJourney";
+import { User } from "@/server/payload-types";
+import { verify } from "crypto";
 
 const Page = () => {
   const searchParams = useSearchParams();
@@ -27,6 +30,8 @@ const Page = () => {
   const origin = searchParams.get("service");
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
   const redirectTo = searchParams.get("from") || "/";
 
   const {
@@ -52,23 +57,26 @@ const Page = () => {
         toast.error("Invalid email or password.");
         return;
       }
-      toast.success("Signed in Successfully");
-
-      //NOTE refresh then push
       router.refresh();
-
-      if(redirectTo === '/verify-email'){
-        router.push('/');
-      }
-      else{
-        router.push(redirectTo);
-      }
-
+      if(redirectTo.startsWith("/verify-email")) {
+        try {
+          const res = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
+          );
+          const data = await res.json();
+          setUser(data?.user);
+          setIsModalOpen(true);
+        } catch (error) {
+          console.error("Error fetching user data:", error);
+        }
+      } 
+      else {
+          toast.success("Signed in Successfully");
+          router.push(redirectTo);
+        }
       
-
     } catch (e) {
       setIsLoading(false);
-      console.log(e.message);
       toast.error(e.response.data.message);
     }
   };
@@ -83,7 +91,7 @@ const Page = () => {
   };
 
   return (
-    <>
+    <React.Fragment>
       <Container>
         <div className="container relative flex pt-20 md:mt-5 flex-col items-center justify-center lg:px-0">
           <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
@@ -152,12 +160,15 @@ const Page = () => {
                         {errors.password.message}
                       </p>
                     )}
-                </div>
-                <div className="text-right">
-                    <Link href="/forgot-password" className="text-sm text-indigo-500 hover:underline">
+                  </div>
+                  <div className="text-right">
+                    <Link
+                      href="/forgot-password"
+                      className="text-sm text-indigo-500 hover:underline"
+                    >
                       Forgot Password?
                     </Link>
-                    </div>
+                  </div>
 
                   <Button
                     className="flex bg-gradient-to-br relative group/btn from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium"
@@ -213,13 +224,14 @@ const Page = () => {
             </div>
           </div>
         </div>
+        <UserJourney
+          isModalOpen={isModalOpen}
+          setIsModalOpen={setIsModalOpen}
+          user={user}
+        />
       </Container>
-    </>
+    </React.Fragment>
   );
 };
 
 export default Page;
-
-
-
-

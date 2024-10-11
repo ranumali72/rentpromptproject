@@ -9,6 +9,8 @@ import { replicateImageKeys } from "./modelKeys/imageReplicate";
 import { groqTextSettings } from "./modelSettings/groqtext";
 import { openaiTextSettings } from "./modelSettings/openaiText";
 import { openaiTextKeys } from "./modelKeys/textopenai";
+import { Settings } from "lucide-react";
+import Commission from "../Rapps/components/commision";
 
 export const Models: CollectionConfig = {
   slug: "models",
@@ -23,6 +25,29 @@ export const Models: CollectionConfig = {
     },
     hidden: ({ user }) => user.role !== "admin",
   },
+  endpoints: [
+    {
+      path: "/livepreview/:id",
+      method: "get",
+      handler: async (req, res) => {
+        const id = req.params.id;
+        const model = await req.payload.findByID({ collection: "models", id });
+        // console.log("model from api", model);
+        res.send({
+          name: model.name,
+          description: model.description,
+          modelType: model.type,
+          cost:model.cost,
+          commission:model.commision,
+          provider: model.provider,
+          settings: model.settings,
+          examples: model.examples,
+          createdAt: model.createdAt,
+          updatedAt: model.updatedAt,
+        });
+      },
+    },
+  ],
   fields: [
     // model name
     {

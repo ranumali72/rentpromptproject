@@ -38,6 +38,8 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
     });
 
     const walletInfo = walletInfos.docs[0];
+    const computeCost = walletInfo.totalComputeCostReceived + rapps.computationcost;
+    const commision = walletInfo.totalCommisionReceived + rapps.commission;
 
     if (
       isDashboard ||
@@ -70,10 +72,8 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
           collection: "wallet",
           id: walletInfo.id,
           data: {
-            totalComputeCostReceived:
-              walletInfo.totalComputeCostReceived + rapps.computationcost,
-            totalCommisionReceived:
-              walletInfo.totalCommisionReceived + rapps.commission,
+            totalComputeCostReceived: computeCost.toFixed(2),
+            totalCommisionReceived: commision.toFixed(2),
           },
         });
         return res.status(200).json({ message: "rapp run successful" });
@@ -98,10 +98,12 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
       });
 
       // Deduct the balance and update the user's purchases
-      const rappsPurchaseIds = user.rappsPurchases
-        ? user.rappsPurchases.map((purchase: any) => purchase.id)
-        : [];
-
+      const rappsPurchaseIds = Array.isArray(user.rappsPurchases)
+      ? user.rappsPurchases
+          .filter((purchase: any) => purchase && purchase.id) // Filter out invalid purchases
+          .map((purchase: any) => purchase.id) // Extract the id
+      : [];
+      
       // updating buyer account
       try {
         const updatedUser = await req.payload.update({
@@ -137,10 +139,8 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
           collection: "wallet",
           id: walletInfo.id,
           data: {
-            totalComputeCostReceived:
-              walletInfo.totalComputeCostReceived + rapps.computationcost,
-            totalCommisionReceived:
-              walletInfo.totalCommisionReceived + rapps.commission,
+            totalComputeCostReceived: computeCost.toFixed(2),
+            totalCommisionReceived: commision.toFixed(2),
           },
         });
       } catch (error) {

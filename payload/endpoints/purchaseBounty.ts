@@ -51,8 +51,19 @@ export const purchaseBounty: any = async ({
       });
 
       // Deduct the balance and update the user's purchases
-      const purchaseIds = user.purchases ? user.purchases.map((purchase: Purchase) => purchase.id) : [];
-      const OldBounties = user.bounties ? user.bounties.map((bounty: any) => bounty.id) : [];
+      const purchaseIds = user.purchases
+      ? user.purchases
+          .filter((purchase: Purchase) => purchase && purchase.id != null) // Filter out null or undefined purchases
+          .map((purchase: Purchase) => purchase.id) // Map to purchase IDs
+      : [];
+
+      const OldBounties = user.bounties
+      ? user.bounties
+          .filter((bounty: any) => bounty && bounty.id != null) // Filter out null or undefined bounties
+          .map((bounty: any) => bounty.id) // Map to bounty IDs
+      : [];
+
+      
 
       try {
         const updatedUser = await payload.update({
@@ -79,11 +90,46 @@ export const purchaseBounty: any = async ({
         );
       }
     } catch (error) {
+      console.log("error:", error)
       return res.status(500).json({ message: "Internal server error" });
     }
   } else {
     if (req.method === "PATCH" && operation === "update") {
-      return bounty;
+        if (bounty.status === "denied") {
+          // Fetch the user document
+          const userDoc: any = await req.payload.findByID({
+            collection: "users",
+            id: userId,
+          });
+      
+          if (!userDoc) {
+            throw new CustomError("User not found.");
+          }
+      
+          // Add the bounty's estimated coin value to the user's coinBalance
+          const updatedCoinBalance = (userDoc.coinBalance || 0) + bounty.estimatedPrice;
+      
+          // Update the user's coin balance in the database
+          try {
+            await req.payload.update({
+              collection: "users",
+              id: userId,
+              data: {
+                coinBalance: updatedCoinBalance,
+              },
+            });
+          } catch (error) {
+            throw new CustomError("Error updating user document.");
+           }
+      
+      
+          }
+          
+        else{
+          return bounty;
+        }
+  
+     
     } else {
       throw new CustomError("Bounty Creation Failed", 403);
     }
