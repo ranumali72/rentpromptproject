@@ -22,7 +22,9 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
     uniqueBountiesMap.set(bounty.id, bounty)
   );
   (user?.bounties || []).forEach((bounty: any) => {
-    uniqueBountiesMap.set(bounty.id, bounty);
+    if (bounty && bounty.id) {
+      uniqueBountiesMap.set(bounty.id, bounty);
+    }
   });
 
   const combinedBounties = Array.from(uniqueBountiesMap.values());
@@ -54,14 +56,14 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
             or: [{status: {equals: "approved"}}]
           },
           { 
-            and: [
+            or: [
               { user: { equals: user.id } }, // Admin's own items
-              { 
-                or: [
-                  { status: { equals: "pending" } }, 
-                  { status: { equals: "approved" } }, 
-                ]
-              }
+              // { 
+              //   or: [
+              //     { status: { equals: "pending" } }, 
+              //     { status: { equals: "approved" } }, 
+              //   ]
+              // }
             ]
           }
         ],

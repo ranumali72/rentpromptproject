@@ -121,7 +121,7 @@ export default function ChatBottombar({
                 <img
                   src={imagePreview}
                   alt="Preview"
-                  className="w-24 h-24 object-cover rounded-lg"
+                  className="w-24 h-24 object-cover rounded-lg "
                 />
                 <button
                   onClick={handleClearImage}
@@ -135,11 +135,11 @@ export default function ChatBottombar({
 
           <div className="absolute left-3 z-10">
             <Button
-              className="shrink-0 rounded-full"
+              className="shrink-0 rounded-full hover:bg-indigo-600 p-2"
               variant="ghost"
               size="icon"
             >
-              <label htmlFor="image-upload" className="cursor-pointer">
+              <label htmlFor="image-upload" className="cursor-pointer ">
                 <ImageIcon className="w-5 h-5" />
               </label>
               <input
@@ -168,7 +168,7 @@ export default function ChatBottombar({
             {!isLoading ? (
               <div className="flex absolute right-3 items-center">
                 <Button
-                  className="shrink-0 rounded-full"
+                  className="shrink-0 rounded-full hover:bg-indigo-600"
                   variant="ghost"
                   size="icon"
                   type="submit"

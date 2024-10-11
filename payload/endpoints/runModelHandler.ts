@@ -109,13 +109,13 @@ export const runModelHandler: PayloadHandler = async (req: PayloadRequest, res) 
         });
       }
     } else if (model.type === "image") {
-      console.log("here");
+      // console.log("here");
       // Process image models based on the provider
       if (model.provider.image === "replicate") {
         modelOutput = await replicateImageClient({
           userPrompt: prompt,
           // negativePrompt: model.negativePrompt,
-          face_image: "https://img.freepik.com/free-photo/portrait-white-man-isolated_53876-40306.jpg", // Ensure this property is provided
+          face_image: image || "https://img.freepik.com/free-photo/portrait-white-man-isolated_53876-40306.jpg", // Ensure this property is provided
           number_of_images: 1,
           settings: {
             apiKey: model.keys.imagereplicate?.testapikey ?? "",
@@ -133,7 +133,7 @@ export const runModelHandler: PayloadHandler = async (req: PayloadRequest, res) 
         });
       }
     }
-    console.log("modeloutput", modelOutput);
+    // console.log("modeloutput", modelOutput);
     // Return success with the model output
     res.status(200).send({
       success: true,
