@@ -26,6 +26,7 @@ import { Button } from "./ui/button";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
+import ProductTotalRating from "./ProductTotalRating";
 
 interface ProductListingProps {
   product: any | null;
@@ -55,7 +56,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
     if (product?.likes_id && user?.id) {
       setIsLike(
-        product?.likes_user_id?.includes(user.id)  // Check if user.id is in likes_user_id array
+        product?.likes_user_id?.includes(user.id) // Check if user.id is in likes_user_id array
       );
     }
     if (product?.likes_id) {
@@ -114,7 +115,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
       }
 
       const body = await result.json();
-       console.log("body", body);
+      console.log("body", body);
       setLikes(body.likeCount);
       setIsLike(body.isLikeUpdated);
     } catch (error) {
@@ -143,16 +144,14 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
           onClick={() => setIsDrawerOpen(true)}
         >
           <div className="relative">
-
-          {product.isFeatured === true && (
-            <div className="absolute -top-7 -left-9 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-              <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
-                FEATURED
-                <span className="absolute inset-0 bg-gradient-to-r from-transparent to-indigo-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-
+            {product.isFeatured === true && (
+              <div className="absolute -top-7 -left-9 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+                <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+                  FEATURED
+                  <span className="absolute inset-0 bg-gradient-to-r from-transparent to-indigo-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+                </div>
               </div>
-            </div>
-          )}
+            )}
           </div>
 
           <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
@@ -204,6 +203,9 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
           <h3 className="mt-1 font-medium truncate text-md md:text-sm">
             {product.description}
           </h3>
+          <div>
+            <ProductTotalRating productId={product.id} user={user} />
+          </div>
         </Link>
       </GlowingStarsBackgroundCard>
 
@@ -286,10 +288,11 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
                 <DrawerTitle className="mb-3">
                   <Link href={`/users/${product?.user?.id}`}>
-                      @ { 
-                          product?.user_name 
-                           || (product?.user_email ? product?.user_email.split('@')[0] : "Anonymous")
-                         }                                                                     
+                    @{" "}
+                    {product?.user_name ||
+                      (product?.user_email
+                        ? product?.user_email.split("@")[0]
+                        : "Anonymous")}
                   </Link>
                 </DrawerTitle>
                 <div className="flex justify-between items-center mb-2 lg:mb-3">

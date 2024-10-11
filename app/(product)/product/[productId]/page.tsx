@@ -19,6 +19,7 @@ import Container from "@/components/ui/container";
 import { Metadata, ResolvingMetadata } from "next";
 import ProductLikeButton from "@/components/ProductLikeButton";
 import DescriptionToggle from "../../../../components/DescriptionToggle";
+import StarRating from "@/components/RatingStar";
 
 interface PageProps {
   params: {
@@ -31,8 +32,7 @@ const BREADCRUMBS = [
   { id: 2, name: "Products", href: "/products" },
 ];
 
-export async function generateMetadata
-(
+export async function generateMetadata(
   { params: { productId } }: PageProps,
   parent: ResolvingMetadata
 ): Promise<Metadata> {
@@ -59,24 +59,24 @@ export async function generateMetadata
 
   const metadata =
     process.env.SERVER_ENV === "prod"
-      ? 
-  {
-    title: product?.name,
-    description: product?.description,
-    alternates: {
-      canonical: `/product/${product.id}`,
-    },
-    openGraph: {
-      title: product.title,
-      description: product?.description,
-      url: producturl,
-      siteName: "Rentprompt.com",
-      images: [validUrls],
-    },
-    verification: {
-      google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-    },
-  } : null;
+      ? {
+          title: product?.name,
+          description: product?.description,
+          alternates: {
+            canonical: `/product/${product.id}`,
+          },
+          openGraph: {
+            title: product.title,
+            description: product?.description,
+            url: producturl,
+            siteName: "Rentprompt.com",
+            images: [validUrls],
+          },
+          verification: {
+            google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+          },
+        }
+      : null;
 
   return metadata;
 }
@@ -185,11 +185,14 @@ const Page = async ({ params }: PageProps) => {
                         </div>
                       </div>
                     </div>
+                  
 
                     <section className="mt-4">
                       <DescriptionToggle description={product.description} />
                     </section>
-
+                    <div>
+                      <StarRating user={user} productId={product.id} />
+                    </div>
                     <div className="mt-4">
                       <div>
                         {product.affiliated_with && (
