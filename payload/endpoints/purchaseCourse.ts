@@ -50,7 +50,11 @@ export const purchaseCourse = async (req: PayloadRequest, res: any) => {
       });
 
       // Deduct the balance and update the user's purchases
-      const purchaseIds = user.purchases ? user.purchases.map((purchase: any) => purchase.id) : [];
+      const purchaseIds = user.purchases
+      ? user.purchases
+          .filter((purchase: any) => purchase && purchase.id) // Filter out null or invalid purchases
+          .map((purchase: any) => purchase.id)
+      : [];
 
       // if owner itself will purchase
       if(user.id === course?.user?.id){
