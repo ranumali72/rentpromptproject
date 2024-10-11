@@ -51,8 +51,17 @@ export const purchaseBounty: any = async ({
       });
 
       // Deduct the balance and update the user's purchases
-      const purchaseIds = user.purchases ? user.purchases.map((purchase: Purchase) => purchase.id) : [];
-      const OldBounties = user.bounties ? user.bounties.map((bounty: any) => bounty.id) : [];
+      const purchaseIds = user.purchases
+      ? user.purchases
+          .filter((purchase: Purchase) => purchase && purchase.id != null) // Filter out null or undefined purchases
+          .map((purchase: Purchase) => purchase.id) // Map to purchase IDs
+      : [];
+
+      const OldBounties = user.bounties
+      ? user.bounties
+          .filter((bounty: any) => bounty && bounty.id != null) // Filter out null or undefined bounties
+          .map((bounty: any) => bounty.id) // Map to bounty IDs
+      : [];
 
       
 
