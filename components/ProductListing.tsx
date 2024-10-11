@@ -63,6 +63,8 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
     }
   }, [product, user]);
 
+  console.log("product:", product)
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsVisible(true);
@@ -285,7 +287,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </DrawerDescription>
 
                 <DrawerTitle className="mb-3">
-                  <Link href={`/users/${product?.user?.id}`}>
+                  <Link href={`/users/${product?.user_id}`}>
                       @ { 
                           product?.user_name 
                            || (product?.user_email ? product?.user_email.split('@')[0] : "Anonymous")
