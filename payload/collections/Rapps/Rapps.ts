@@ -180,7 +180,7 @@ export const Rapps: CollectionConfig = {
           );
 
           res.json({
-            rating: userRating?.rating || 0, 
+            rating: userRating?.rating || 0,
           });
         } catch (error) {
           console.error("Error fetching user rating:", error);
@@ -289,6 +289,7 @@ export const Rapps: CollectionConfig = {
       admin: {
         description: "Rate between 1 and 5 stars",
         step: 0.1,
+        hidden: true,
       },
     },
     {
@@ -296,7 +297,7 @@ export const Rapps: CollectionConfig = {
       label: "User Ratings",
       type: "array",
       admin: {
-        hidden: false,
+        hidden: true,
       },
       fields: [
         {
