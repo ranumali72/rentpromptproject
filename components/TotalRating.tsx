@@ -49,8 +49,8 @@ const TotalRating = ({ rappId, user }) => {
         <div
             style={{
               position: "relative",
-              width: "1.3rem",
-              height: "1.3rem",
+              width: "1rem",
+              height: "1rem",
               marginRight: "0.4rem",
             }}>
           <Star
@@ -76,7 +76,7 @@ const TotalRating = ({ rappId, user }) => {
           />
         </div>
         <div className=" text-white text-sm">
-        {totalRating} / 5
+        {totalRating.toFixed(1)} 
       </div>
       </div>
       

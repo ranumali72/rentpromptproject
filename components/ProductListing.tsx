@@ -159,10 +159,36 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
             )}
           </div>
 
-          <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
+            {/* Image Slider */}
+            <div className="relative">
+            <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
+
+
+            {/* Like Button and Likes Count */}
+            <div className="absolute z-10 backdrop-blur-sm bottom-1 left-1 flex items-center  bg-black bg-opacity-50 rounded-md px-1">
+              <div className="flex gap-1 hover:bg-black hover:bg-opacity-20  px-2 rounded-lg">
+              <Heart
+                className={`cursor-pointer h-4 w-4 mt-1 ${
+                  isLike ? "text-red-500 fill-red-500" : ""
+                }${loading ? "animate-pulse text-red-500 fill-red-500" : ""}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleLikeClick(product?.id);
+                }}
+              />
+               <p className="font-bold text-sm mt-0.5">{likes}</p>
+              </div>
+              <div className="hover:cursor-default">
+            <ProductTotalRating productId={product.id} user={user} />
+          </div>
+            </div>
+          </div>
+
+          {/* <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} /> */}
 
           <div className="flex items-start gap-4 md:gap-8 justify-between mt-4">
-            <div className="flex items-center gap-1">
+            {/* <div className="flex items-center gap-1">
               <Heart
                 className={`cursor-pointer ${
                   isLike ? "text-red-500 fill-red-500" : ""
@@ -174,7 +200,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 }}
               />
               <p className="font-bold">{likes}</p>
-            </div>
+            </div> */}
             <div className="flex gap-1 ">
               <p className="px-2 pb-1 text-sm rounded bg-pink-500 text-white">
                 {label}
@@ -208,9 +234,9 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
           <h3 className="mt-1 font-medium truncate text-md md:text-sm">
             {product.description}
           </h3>
-          <div className="hover:cursor-default">
+          {/* <div className="hover:cursor-default">
             <ProductTotalRating productId={product.id} user={user} />
-          </div>
+          </div> */}
         </Link>
       </GlowingStarsBackgroundCard>
 

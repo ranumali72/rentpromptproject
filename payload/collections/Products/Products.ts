@@ -171,6 +171,8 @@ export const Products: CollectionConfig = {
       admin: {
         description: "Rate between 1 and 5 stars",
         step: 0.1,
+        hidden: true,
+
       },
     },
     {
@@ -178,7 +180,7 @@ export const Products: CollectionConfig = {
       label: "User Ratings",
       type: "array",
       admin: {
-        hidden: false,
+        hidden: true,
       },
       fields: [
         {

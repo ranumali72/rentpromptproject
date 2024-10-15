@@ -48,8 +48,8 @@ const ProductTotalRating = ({ productId, user }) => {
         <div
           style={{
             position: "relative",
-            width: "1.3rem",
-            height: "1.3rem",
+            width: "1rem",
+            height: "1rem",
             marginRight: "0.4rem",
           }}
         >
@@ -77,7 +77,7 @@ const ProductTotalRating = ({ productId, user }) => {
         </div>
         {/* <p className="text-white font-semibold ml-2">{totalProductRating.toFixed(1)}</p> */}
         <div className=" text-white text-sm ">
-        {totalProductRating} / 5
+        {totalProductRating.toFixed(1)} 
       </div>
       </div>
       
