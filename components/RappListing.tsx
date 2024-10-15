@@ -125,11 +125,11 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
   return (
     <React.Fragment>
       <GlowingStarsBackgroundCard className="relative">
-        <div className="absolute top-0 right-0 font-bold rounded z-20">
+        {/* <div className="absolute top-0 right-0 font-bold rounded z-20">
           <p className="px-2 py-1 text-sm rounded bg-indigo-400 text-white font-bold ">
             {rapp.modelType}
           </p>
-        </div>
+        </div> */}
 
         <Link
           className={cn(
@@ -155,9 +155,34 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
             )}
           </div>
 
-          <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
+          {/* Image Slider */}
+          <div className="relative">
+            <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
+
+            {/* Like Button and Likes Count */}
+            <div className="absolute z-10 bottom-1 backdrop-blur-sm left-1 flex items-center  bg-black bg-opacity-50 rounded-md px-1">
+              <div className="flex gap-1 hover:bg-black hover:bg-opacity-20  px-2 rounded-lg">
+                <Heart
+                  className={`w-4 h-4 mt-1 cursor-pointer ${
+                    isLike ? "text-red-500 fill-red-500" : ""
+                  }${loading ? "animate-pulse text-red-500 fill-red-500" : ""}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleLikeClick(rapp?.id);
+                  }}
+                />
+                <p className="font-bold text-white text-sm mt-0.5">{likes}</p>
+              </div>
+              <div className="hover:cursor-default hover:bg-black hover:bg-opacity-20 px-2 rounded-lg">
+                <TotalRating rappId={rapp.id} user={rapp} />
+              </div>
+            </div>
+          </div>
+
+          {/* <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} /> */}
           <div className="flex items-start gap-4 md:gap-8 justify-between mt-4">
-            <div className="flex items-center gap-1">
+            {/* <div className="flex items-center gap-1">
               <Heart
                 className={`cursor-pointer ${
                   isLike ? "text-red-500 fill-red-500" : ""
@@ -169,9 +194,14 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                 }}
               />
               <p className="font-bold">{likes}</p>
+            </div> */}
+            <div className="font-bold rounded">
+              <p className="px-2 py-1 text-sm rounded bg-indigo-400 text-white font-bold ">
+                {rapp.modelType}
+              </p>
             </div>
             <div className="flex gap-1 ">
-              <p className="px-2 pb-1 text-sm rounded bg-white text-indigo-600 font-bold border">
+              <p className="px-2 pb-1 text-xs rounded bg-white text-indigo-600 font-bold border">
                 {rapp.modelName}
               </p>
 
@@ -205,9 +235,9 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
             {rapp.description}
           </h3>
         </Link>
-        <div className="hover:cursor-default">
-          <TotalRating  rappId={rapp.id} user={rapp}/>
-        </div>
+        {/* <div className="hover:cursor-default">
+          <TotalRating rappId={rapp.id} user={rapp} />
+        </div> */}
       </GlowingStarsBackgroundCard>
 
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>

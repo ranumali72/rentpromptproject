@@ -291,6 +291,7 @@ export const Rapps: CollectionConfig = {
         step: 0.1,
         hidden: true,
       },
+      
     },
     {
       name: "userRatings",

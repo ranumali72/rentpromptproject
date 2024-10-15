@@ -169,7 +169,9 @@ export const Products: CollectionConfig = {
       admin: {
         description: "Rate between 1 and 5 stars",
         step: 0.1,
+
         hidden:true
+
       },
     },
     {
