@@ -180,7 +180,7 @@ export const Rapps: CollectionConfig = {
           );
 
           res.json({
-            rating: userRating?.rating || 0, 
+            rating: userRating?.rating || 0,
           });
         } catch (error) {
           console.error("Error fetching user rating:", error);

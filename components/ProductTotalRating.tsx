@@ -7,10 +7,6 @@ const ProductTotalRating = ({ productId, user }) => {
 
   useEffect(() => {
     const fetchTotalProductRating = async () => {
-      if (!user?.id) {
-        return;
-      }
-
       try {
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/rating/${productId}`,
@@ -20,13 +16,13 @@ const ProductTotalRating = ({ productId, user }) => {
               "Content-Type": "application/json",
               "Access-Control-Allow-Origin": "*",
             },
-            credentials: "include",
+            credentials: "include", // Include cookies (optional)
           }
         );
-
+  
         const data = await response.json();
         if (response.ok) {
-          setTotalProductRating(data.rating); // Set the total product rating from the data
+          setTotalProductRating(data.rating); // Set the total product rating
         } else {
           toast.error(data.error || "Failed to fetch product rating.");
         }
@@ -35,9 +31,11 @@ const ProductTotalRating = ({ productId, user }) => {
         toast.error("An error occurred while fetching the product rating.");
       }
     };
-
+  
     fetchTotalProductRating();
-  }, [productId, user]);
+  }, [productId]);
+  
+  
 
   // Calculate the width for the filled star based on the rating (1 star = 20%).
   const filledWidth = (totalProductRating / 5) * 100;
