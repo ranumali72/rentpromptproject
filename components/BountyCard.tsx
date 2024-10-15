@@ -43,18 +43,18 @@ const BountyCard: React.FC<BountyCardProps> = ({
   //   }
   // }, []);
 
-  const createdAtDate = new Date(bounty.createdAt as string);
-  const currentDate = new Date();
+  // const createdAtDate = new Date(bounty?.createdAt as string);
+  // const currentDate = new Date();
 
   const calculateDaysLeft = () => {
-    const completionDate = new Date(bounty.completionDate as string);
+    const completionDate = new Date(bounty?.completionDate as string);
     const currentDate = new Date();
     const timeDiff = completionDate.getTime() - currentDate.getTime();
     const daysLeft = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
     return daysLeft;
   };
 
-  const { createdAt, completionDate } = bounty;
+  // const { createdAt, completionDate } = bounty;
   const daysLeft = calculateDaysLeft();
   const isExpired = daysLeft < 0;
   return (
@@ -66,10 +66,10 @@ const BountyCard: React.FC<BountyCardProps> = ({
           key={index}
         >
           <div className="flex flex-col gap-3">
-            <Link href={`/bounties/slug?id=${bounty.id}`}>
+            <Link href={`/bounties/slug?id=${bounty?.id}`}>
               <div className="flex justify-end">
                 <div>
-                {bounty.isFeatured === true && (
+                {bounty?.isFeatured === true && (
   <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
     <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
       FEATURED
@@ -80,12 +80,12 @@ const BountyCard: React.FC<BountyCardProps> = ({
                 </div>
               </div>
               <p className="absolute top-[-1px] right-0 w-auto px-2 z-20 text-sm font-bold bg-white text-indigo-700 rounded-xl flex justify-center items-center">
-                {bounty.status}
+                {bounty?.status}
               </p>
               <div className="flex justify-between items-center">
                 <div className="flex gap-2 items-baseline mt-2">
                   <span className="text-5xl font-extrabold flex gap-[2px] items-center">
-                    {bounty.estimatedPrice === 0 ? (
+                    {bounty?.estimatedPrice === 0 ? (
                       ""
                     ) : (
                       <img
@@ -95,10 +95,10 @@ const BountyCard: React.FC<BountyCardProps> = ({
                       />
                     )}
 
-                    {bounty.estimatedPrice === 0
+                    {bounty?.estimatedPrice === 0
                       ? 
                       <div className="px-4 py-2 rounded-full bg-gradient-to-r  text-white text-2xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">FREE</div>
-                      : bounty.estimatedPrice}
+                      : bounty?.estimatedPrice}
                   </span>
                   {/* <span className="text-gray-300">{bounty.rupees_price}</span> */}
                 </div>
@@ -107,7 +107,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
                   <ul>
                     <li className="text-gray-300 text-sm list-disc">
                       {(() => {
-                        const createdAtDate = new Date(bounty.createdAt);
+                        const createdAtDate = new Date(bounty?.createdAt);
                         const currentDate = new Date();
                         const timeDifference =
                           currentDate.getTime() - createdAtDate.getTime();
@@ -137,9 +137,9 @@ const BountyCard: React.FC<BountyCardProps> = ({
               <div>
                 <h3 className="text-2xl md:text-3xl font-medium">
                   {`${
-                    bounty.title?.length > 50
-                      ? bounty.title.substring(0, 50) + "..."
-                      : bounty.title
+                    bounty?.title?.length > 50
+                      ? bounty?.title.substring(0, 50) + "..."
+                      : bounty?.title
                   }`}
                 </h3>
               </div>
@@ -147,16 +147,16 @@ const BountyCard: React.FC<BountyCardProps> = ({
               <div className="flex justify-between sm:items-center flex-col sm:flex-row gap-3 -mt-1 md:mt-2">
                 <p className="text-sm text-gray-300">
                   {`${
-                    bounty.content?.length > 100
-                      ? bounty.content.substring(0, 120) + "..."
-                      : bounty.content
+                    bounty?.content?.length > 100
+                      ? bounty?.content.substring(0, 120) + "..."
+                      : bounty?.content
                   }`}
                 </p>
                 <div className="font-bold">
                   <div className="flex flex-row items-center justify-end ml-4-4">
                     {/* <AnimatedTooltip items={people} component={'bountypage'} /> */}
-                    {bounty.applicants > 0 ? (
-                      <div>{bounty.applicants} applicants</div>
+                    {bounty?.applicants > 0 ? (
+                      <div>{bounty?.applicants} applicants</div>
                     ) : (
                       <div> No applicants</div>
                     )}
@@ -174,7 +174,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
           key={index}
         >
           <div className="flex flex-col gap-3">
-            <Link href={`/bounties/slug?id=${bounty.id}`}>
+            <Link href={`/bounties/slug?id=${bounty?.id}`}>
               <div className="flex justify-end">
                 <div>
                   {/* {bounty.isFeatured === true && (
@@ -182,7 +182,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
                       <Star className="w-6 h-6 text-yellow-500 fill-current bg-white rounded-full" />
                     </div>
                   )} */}
-             {bounty.isFeatured === true && (
+             {bounty?.isFeatured === true && (
   <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
     <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
       FEATURED
@@ -195,7 +195,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
               <div className="flex justify-between items-center">
                 <div className="flex gap-2 items-baseline">
                   <span className="text-5xl font-extrabold flex items-center gap-[2px]">
-                    {bounty.estimatedPrice === 0 ? (
+                    {bounty?.estimatedPrice === 0 ? (
                       ""
                     ) : (
                       <img
@@ -205,14 +205,14 @@ const BountyCard: React.FC<BountyCardProps> = ({
                       />
                     )}
 
-                    {bounty.estimatedPrice === 0 ? (
+                    {bounty?.estimatedPrice === 0 ? (
                       <>
                         <div className="px-4 py-2 rounded-full bg-gradient-to-r  text-white text-2xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
                           {"FREE"}
                         </div>
                       </>
                     ) : (
-                      bounty.estimatedPrice
+                      bounty?.estimatedPrice
                     )}
                   </span>
                   {/* <span className="text-gray-300">{bounty.rupees_price}</span> */}
@@ -256,9 +256,9 @@ const BountyCard: React.FC<BountyCardProps> = ({
               <div>
                 <h3 className="text-2xl md:text-3xl font-medium line-clamp-2 leading-7 mt-1 ">
                   {`${
-                    bounty.title.length > 50
-                      ? bounty.title.substring(0, 50) + "..."
-                      : bounty.title
+                    bounty?.title.length > 50
+                      ? bounty?.title.substring(0, 50) + "..."
+                      : bounty?.title
                   }`}
                 </h3>
               </div>
@@ -266,16 +266,16 @@ const BountyCard: React.FC<BountyCardProps> = ({
               <div className="flex justify-between sm:items-center flex-col sm:flex-row gap-3 mt-1 md:mt-2">
                 <p className="text-sm text-gray-300">
                   {`${
-                    bounty.content.length > 100
-                      ? bounty.content.substring(0, 120) + "..."
-                      : bounty.content
+                    bounty?.content.length > 100
+                      ? bounty?.content.substring(0, 120) + "..."
+                      : bounty?.content
                   }`}
                 </p>
                 <div className="font-bold">
                   <div className="flex flex-row items-center justify-end  ml-4">
                     {/* <AnimatedTooltip items={people} component={'bountypage'} /> */}
-                    {bounty.applicants > 0 ? (
-                      <div>{bounty.applicants} applicants</div>
+                    {bounty?.applicants > 0 ? (
+                      <div>{bounty?.applicants} applicants</div>
                     ) : (
                       <div>No applicants</div>
                     )}
