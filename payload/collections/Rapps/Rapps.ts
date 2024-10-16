@@ -283,7 +283,7 @@ export const Rapps: CollectionConfig = {
       label: "Rating",
       type: "number",
       required: false,
-      min: 1,
+      min: 0,
       max: 5,
       defaultValue: 0,
       admin: {
@@ -311,7 +311,7 @@ export const Rapps: CollectionConfig = {
           name: "rating",
           type: "number",
           required: true,
-          min: 1,
+          min: 0,
           max: 5,
         },
       ],

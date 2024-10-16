@@ -162,7 +162,7 @@ export const Products: CollectionConfig = {
       label: "Rating",
       type: "number",
       required: false,
-      min: 1,
+      min: 0,
       max: 5,
       defaultValue: 0,
       
@@ -192,7 +192,7 @@ export const Products: CollectionConfig = {
           name: "rating",
           type: "number",
           required: false,
-          min: 1,
+          min: 0,
           max: 5,
         },
       ],

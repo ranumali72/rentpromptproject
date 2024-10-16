@@ -47,12 +47,13 @@ const TotalRating = ({ rappId, user }) => {
       <div className="relative flex items-center mt-1">
         {/* Background star (empty) */}
         <div
-            style={{
-              position: "relative",
-              width: "1rem",
-              height: "1rem",
-              marginRight: "0.4rem",
-            }}>
+          style={{
+            position: "relative",
+            width: "1rem",
+            height: "1rem",
+            marginRight: "0.4rem",
+          }}
+        >
           <Star
             style={{
               position: "absolute",
@@ -61,10 +62,9 @@ const TotalRating = ({ rappId, user }) => {
               height: "100%",
             }}
           />
-        
 
-        {/* Foreground star (filled) */}
-        <Star
+          {/* Foreground star (filled) */}
+          <Star
             style={{
               position: "absolute",
               color: "#FACC15", // Filled color for rating part
@@ -76,10 +76,9 @@ const TotalRating = ({ rappId, user }) => {
           />
         </div>
         <div className=" text-white text-sm">
-        {totalRating.toFixed(1)} 
+          {totalRating === 0 ? 0 : totalRating.toFixed(1)}
+        </div>
       </div>
-      </div>
-      
     </div>
   );
 };

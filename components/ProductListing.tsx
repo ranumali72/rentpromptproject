@@ -64,7 +64,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
     }
   }, [product, user]);
 
-  console.log("product:", product)
+  console.log("product:", product);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -159,35 +159,34 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
             )}
           </div>
 
-            {/* Image Slider */}
-            <div className="relative">
+          {/* Image Slider */}
+          <div className="relative">
             <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
-
 
             {/* Like Button and Likes Count */}
             <div className="absolute z-10 backdrop-blur-sm bottom-1 left-1 flex items-center  bg-black bg-opacity-50 rounded-md px-1">
               <div className="flex gap-1 hover:bg-black hover:bg-opacity-20  px-2 rounded-lg">
-              <Heart
-                className={`cursor-pointer h-4 w-4 mt-1 ${
-                  isLike ? "text-red-500 fill-red-500" : ""
-                }${loading ? "animate-pulse text-red-500 fill-red-500" : ""}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  handleLikeClick(product?.id);
-                }}
-              />
-               <p className="font-bold text-sm mt-0.5">{likes}</p>
+                <Heart
+                  className={`cursor-pointer h-4 w-4 mt-1 ${
+                    isLike ? "text-red-500 fill-red-500" : ""
+                  }${loading ? "animate-pulse text-red-500 fill-red-500" : ""}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleLikeClick(product?.id);
+                  }}
+                />
+                <p className="font-bold text-sm mt-0.5">{likes}</p>
               </div>
               <div className="hover:cursor-default">
-            <ProductTotalRating productId={product.id} user={user} />
-          </div>
+                <ProductTotalRating productId={product.id} user={user} />
+              </div>
             </div>
           </div>
 
           {/* <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} /> */}
 
-          <div className="flex items-start gap-4 md:gap-8 justify-between mt-4">
+          <div className="mt-4">
             {/* <div className="flex items-center gap-1">
               <Heart
                 className={`cursor-pointer ${
@@ -201,7 +200,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               />
               <p className="font-bold">{likes}</p>
             </div> */}
-            <div className="flex gap-1 ">
+            <div className="flex gap-1 items-center justify-between">
               <p className="px-2 pb-1 text-sm rounded bg-pink-500 text-white">
                 {label}
               </p>
@@ -318,13 +317,12 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </DrawerDescription>
 
                 <DrawerTitle className="mb-3">
-
                   <Link href={`/users/${product?.user_id}`}>
-                      @ { 
-                          product?.user_name 
-                           || (product?.user_email ? product?.user_email.split('@')[0] : "Anonymous")
-                         }                                                                     
-
+                    @{" "}
+                    {product?.user_name ||
+                      (product?.user_email
+                        ? product?.user_email.split("@")[0]
+                        : "Anonymous")}
                   </Link>
                 </DrawerTitle>
                 <div className="flex justify-between items-center mb-2 lg:mb-3">

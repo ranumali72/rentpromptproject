@@ -75,10 +75,9 @@ const ProductTotalRating = ({ productId, user }) => {
         </div>
         {/* <p className="text-white font-semibold ml-2">{totalProductRating.toFixed(1)}</p> */}
         <div className=" text-white text-sm ">
-        {totalProductRating.toFixed(1)} 
+          {totalProductRating === 0 ? 0 : totalProductRating.toFixed(1)}
+        </div>
       </div>
-      </div>
-      
     </div>
   );
 };
