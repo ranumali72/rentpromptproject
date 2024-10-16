@@ -164,8 +164,8 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
             <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
 
             {/* Like Button and Likes Count */}
-            <div className="absolute z-10 backdrop-blur-sm bottom-1 left-1 flex items-center  bg-black bg-opacity-50 rounded-md px-1">
-              <div className="flex gap-1 hover:bg-black hover:bg-opacity-20  px-2 rounded-lg">
+            <div className="absolute z-10 backdrop-blur-sm bottom-1 left-1 flex gap-1 items-center bg-black bg-opacity-50 rounded-md px-2">
+              <div className="flex gap-1 hover:bg-black hover:bg-opacity-5  px-2 rounded-lg">
                 <Heart
                   className={`cursor-pointer h-4 w-4 mt-1 ${
                     isLike ? "text-red-500 fill-red-500" : ""
@@ -178,7 +178,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 />
                 <p className="font-bold text-sm mt-0.5">{likes}</p>
               </div>
-              <div className="hover:cursor-default">
+              <div className="hover:cursor-default -mt-0.5 ">
                 <ProductTotalRating productId={product.id} user={user} />
               </div>
             </div>

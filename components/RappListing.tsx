@@ -161,7 +161,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
             {/* Like Button and Likes Count */}
             <div className="absolute z-10 bottom-1 backdrop-blur-sm left-1 flex items-center  bg-black bg-opacity-50 rounded-md px-1">
-              <div className="flex gap-1 hover:bg-black hover:bg-opacity-20  px-2 rounded-lg">
+              <div className="flex gap-1 hover:bg-black hover:bg-opacity-5  px-2 rounded-lg">
                 <Heart
                   className={`w-4 h-4 mt-1 cursor-pointer ${
                     isLike ? "text-red-500 fill-red-500" : ""
@@ -174,7 +174,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                 />
                 <p className="font-bold text-white text-sm mt-0.5">{likes}</p>
               </div>
-              <div className="hover:cursor-default hover:bg-black hover:bg-opacity-20 px-2 rounded-lg">
+              <div className="hover:cursor-default -mt-0.5  px-2 rounded-lg">
                 <TotalRating rappId={rapp.id} user={rapp} />
               </div>
             </div>
@@ -201,7 +201,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
               </p>
             </div>
             <div className="flex gap-1 ">
-              <p className="px-2 pb-1 text-xs rounded bg-white text-indigo-600 font-bold border">
+              <p className="px-2 flex items-center text-xs rounded bg-white text-indigo-600 font-bold border">
                 {rapp.modelName}
               </p>
 
