@@ -10,37 +10,40 @@ import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg
 import { User } from "@/server/payload-types";
 
 interface PageProps {
-  searchParams: {
-    id: string;
+  params: {
+    slug: string;
   };
 }
 
 export async function generateMetadata(
-  { searchParams: { id } }: PageProps,
-  parent: ResolvingMetadata
+  { params }
 ): Promise<Metadata> {
   const payload = await getPayloadClient();
-  const previousImage = (await parent).openGraph?.images || [];
+  // const previousImage = (await parent).openGraph?.images || [];
 
-  const blog: any = await payload.findByID({
+  const blog: any = await payload.find({
     collection: "blogs",
-    id: id,
+    where: {
+      slug: {
+        equals: params.slug,
+      },
+    },
   });
-
-  const img = blog.images[0]?.image?.url;
+const blogData= blog?.docs[0] as any;
+  const img = blog?.docs[0]?.images[0]?.image?.url;
   const blogUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/blog/slug?id=${blog.id}`;
   const blogimg = img ? img : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
 
   const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
   ? {
-    title: blog.title,
-    description: blog?.content,
+    title: blogData?.title,
+    description: blogData?.content,
     alternates: {
-      canonical: `/blog/slug?id=${blog.id}`,
+      canonical: `/blog/${blogData?.slug}`,
     },
     openGraph: {
-      title: blog.title,
-      description: blog?.content,
+      title: blogData.title,
+      description: blogData?.content,
       url: blogUrl,
       siteName: "Rentprompt.com",
       images: [blogimg],
@@ -53,20 +56,30 @@ export async function generateMetadata(
   return metadata;
 }
 
-const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
+const BlogDetails = async ({ params: { slug } }: PageProps) => {
   const payload = await getPayloadClient();
-  const blog: any = await payload.findByID({
+  const blog = await payload.find({
     collection: "blogs",
-    id: id,
+    where: {
+      slug: {
+        equals: slug,
+      },
+    },
   });
   if (!blog) {
     return <p>Blog not found</p>;
   }
-
-  const userName = (blog?.user as User).user_name;
-  const userEmailName = (blog?.user as User)?.email?.split("@")[0];
-  const userId = (blog?.user as User)?.id;
-  const userImage = (blog?.user as any)?.profileImage?.url;
+  // console.log('====================================');
+  // console.log("blogs",blog);
+  // console.log('====================================');
+  const blogData = blog.docs[0] as any;
+  const userName = (blogData?.user as User).user_name;
+  const userEmailName = (blogData?.user as User)?.email?.split("@")[0];
+  const userId = (blogData?.user as User)?.id;
+  const userImage = (blogData?.user as any)?.profileImage?.url;
+// console.log('====================================');
+// console.log("blogData",blogData);
+// console.log('====================================');
 
   return (
     <>
@@ -105,10 +118,10 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
           </div>
 
           <div className="flex md:justify-end gap-2 text-sm md:text-lg text-indigo-200 font-bold">
-              <h3>{blog.time} min read</h3>
+              <h3>{blogData?.time} min read</h3>
               <span> | </span>
               <h3>
-                {new Date(blog.createdAt).toLocaleDateString("en-US", {
+                {new Date(blogData.createdAt).toLocaleDateString("en-US", {
                   year: "numeric",
                   month: "long",
                   day: "numeric",
@@ -117,16 +130,16 @@ const BlogDetails = async ({ searchParams: { id } }: PageProps) => {
           </div>
 
           <div className="text-xl md:text-5xl font-bold text-white mb-4 pt-12 ">
-            {blog.title}
+            {blogData?.title}
           </div>
           <div className="py-4">
             <img
-              alt={blog.title}
-              src={blog.images[0]?.image?.url}
+              alt={blogData?.title}
+              src={blogData?.images?.image?.url}
               className=' w-full h-[50vh] object-cover rounded-lg shadow-md'
             />
           </div>
-          <RichText content={blog?.richText} />
+          <RichText content={blogData?.richText} />
 
 
         </TracingBeam>
