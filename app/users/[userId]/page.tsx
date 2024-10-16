@@ -10,6 +10,7 @@ import RentListing from "@/components/ui/rentListing";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
 import ProductListing from "@/components/ProductListing";
+import { Heart, User, Wrench } from "lucide-react";
 
 
 import coinImg from "../../../public/img/coin-png.png";
@@ -137,7 +138,7 @@ const page = async ({ params }: PageProps) => {
   return (
     <>
       <Loader />
-      <div className="relative h-[21rem] sm:h-56 bg-indigo-900 mt-10 md:mt-20 flex flex-col sm:flex-row gap-4 sm:gap-10 justify-center sm:justify-start items-center lg:px-12 sm:px-6 px-4 py-4 sm:py-0">
+      <div className="relative h-[21rem] sm:h-56 bg-indigo-900/55 mt-10 md:mt-20 flex flex-col sm:flex-row gap-4 sm:gap-10 justify-center sm:justify-start items-center lg:px-12 sm:px-6 px-4 py-4 sm:py-0">
         <div className="relative">
           <Image
             className="w-40 sm:w-40 h-40 sm:h-40 rounded-full object-cover"
@@ -160,80 +161,82 @@ const page = async ({ params }: PageProps) => {
         />
       </div>
 
-      <div className="sm:flex sm:gap-5 mt-12 md:mt-16 px-4 sm:px-6 lg:px-12 mb-96">
-        <div className="flex flex-col gap-8 w-auto">
-          <div className="flex flex-col gap-4">
-            <div className="flex gap-2 items-center">
-              {/* <MessageSquarePlus className="w-5 h-5 sm:w-6 sm:h-6" /> */}
-              <div className="text-white text-xl sm:text-2xl font-medium">
-                Interests
-              </div>
+      <div className="sm:flex sm:gap-5 mt-12 md:mt-16 px-4 sm:px-6 lg:px-12 ">
+      <div className="flex flex-col gap-8 w-full sm:w-[30%]">
+  {/* Interests Section */}
+  <div className="bg-indigo-700 border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
+    <div className="flex items-center gap-2 mb-4">
+      <Heart className="text-white w-6 h-6" /> {/* Icon */}
+      <div className="text-white text-xl sm:text-2xl font-semibold">Interests</div>
+    </div>
+    <div className="text-white text-base font-light">
+      {interests.length === 0 ? (
+        <p className="italic">None yet.</p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {interests.map((interest, i) => (
+            <div
+              key={i}
+              className="bg-white/20 text-white px-2 py-1 rounded-full text-sm"
+            >
+              {interest.trim()}
             </div>
-            <div className="text-muted-foreground text-base font-thin">
-              {interests.length === 0 ? (
-                "None yet."
-              ) : (
-                <div>
-                  {interests.map((interest, i) => (
-                    <div
-                      key={i}
-                      className="bg-muted-foreground text-center px-1 rounded text-muted mb-2"
-                    >
-                      {interest.trim()}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-4">
-            <div className="text-white text-xl sm:text-2xl font-medium">
-              Skills
-            </div>
-            <div className="text-muted-foreground text-base font-thin">
-              {skills.length === 0 ? (
-                "None yet."
-              ) : (
-                <div>
-                  {skills.map((skill, i) => (
-                    <div
-                      key={i}
-                      className="bg-muted-foreground text-center px-1 rounded text-muted mb-2"
-                    >
-                      {skill}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-4">
-            <div className="text-white text-xl sm:text-2xl font-medium">
-              About
-            </div>
-            <div className="flex flex-col gap-2">
-              <div>
-                {profession === "" && experience === "" ? (
-                  <div className="text-muted-foreground text-base font-thin">
-                    None yet.
-                  </div>
-                ) : (
-                  <>
-                    <div>Working as {profession}</div>
-                    <div>{experience} years experienced</div>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
+      )}
+    </div>
+  </div>
 
-        <div className="bg-gradient-to-t from-transparent via-neutral-300 dark:via-neutral-700 to-transparent md:mx-8 sm:mx-2 w-[1px]" />
+  {/* Skills Section */}
+  <div className="bg-indigo-700 border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
+    <div className="flex items-center gap-2 mb-4">
+      <Wrench className="text-white w-6 h-6" /> 
+      <div className="text-white text-xl sm:text-2xl font-semibold">Skills</div>
+    </div>
+    <div className="text-white text-base font-light">
+      {skills.length === 0 ? (
+        <p className="italic">None yet.</p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {skills.map((skill, i) => (
+            <div
+              key={i}
+              className="bg-white/20 text-white px-2 py-1 rounded-full text-sm"
+            >
+              {skill}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
 
-        <div className="flex flex-col gap-6 mt-10 sm:mt-0">
-          <div className="flex gap-2 items-center">
+  {/* About Section */}
+  <div className="bg-indigo-700 border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
+    <div className="flex items-center gap-2 mb-4">
+      <User className="text-white w-6 h-6" /> {/* Icon */}
+      <div className="text-white text-xl sm:text-2xl font-semibold">About</div>
+    </div>
+    <div className="text-white text-base font-light">
+      {profession === "" && experience === "" ? (
+        <p className="italic">None yet.</p>
+      ) : (
+        <div>
+          {profession && <p>Working as <strong>{profession}</strong></p>}
+          {experience && <p>{experience} years experienced</p>}
+        </div>
+      )}
+    </div>
+  </div>
+</div>
+
+        <div className="bg-gradient-to-t from-transparent via-neutral-300 dark:via-neutral-700 to-transparent md:mx-2 sm:mx-2 w-[1px]" />
+
+        <div className="flex flex-col gap-6 mt-10 sm:mt-0 md:w-[75%]">
+          {
+            rapps.length > 0 &&
+            <>
+            <div className="flex gap-2 items-center">
             <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
             <div className="sm:text-3xl text-2xl font-medium">Rapps</div>
           </div>
@@ -253,47 +256,56 @@ const page = async ({ params }: PageProps) => {
           ) : (
             <p className="text-gray-200">No Spaces yet.</p>
           )}
+            </>
+          }
+          
           
           {/* displaying products*/}
-          <div className="flex gap-2 items-center mt-5">
-            <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
-            <div className="sm:text-3xl text-2xl font-medium">Products</div>
-          </div>
-          {products.length !== 0 ? (
-            // <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-60 md:h-52 lg:h-56 max-w-full">
-            // {products.map((product, i) => (
-            //   <ProductListing
-            //     key={`product-${i}`}
-            //     product={product}
-            //     index={i}
-            //     user={user}
-            //   />
-            // ))}
-            // </div>
-            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
-              {products.map((product, i) => (
-                <ProductListing
-                  key={`product-${i}`}
-                  product={product}
-                  index={i}
-                  user={user}
-                />
-              ))}
+          {
+            products.length > 0 && 
+            <>
+              <div className="flex gap-2 items-center">
+              <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
+              <div className="sm:text-3xl text-2xl font-medium">Products</div>
             </div>
-          ) : (
-            <p className="text-gray-200">No Products yet.</p>
-          )}
+            {products.length !== 0 ? (
+              <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8 hover:to-bg-indigo-400 from-bg-indigo-600">
+                {products.map((product, i) => (
+                  <ProductListing
+                    key={`product-${i}`}
+                    product={product}
+                    index={i}
+                    user={user}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="text-gray-200">No Products yet.</p>
+            )}
+            </>
+          }
+          
           {/* displaying Bounties*/}
-          <Bounty bounties={bounties} user={user}/>
+          {
+            bounties.length > 0 && <Bounty bounties={bounties} user={user}/>
+          }
+          
           
 
           {/* displaying Blog*/}
-         <Blog blogs={blogs} user={user}/>
+          {
+            blogs.length > 0 && <Blog blogs={blogs} user={user}/>
+          }
+         
 
           {/* displaying Courses*/}
-          <Course courses={courses} user={user}/>
+          {
+            courses.length > 0 && <Course courses={courses} user={user}/>
+          }
+          
         </div>
       </div>
+
     </>
   );
 };
