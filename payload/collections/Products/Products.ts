@@ -102,33 +102,30 @@ export const Products: CollectionConfig = {
       method: "get",
       handler: async (req, res) => {
         const { productId } = req.params;
-        const { user, payload } = req;
-
+        const { payload } = req;
+    
         try {
           // Find the product by ID
           const product: any = await payload.findByID({
             collection: "products",
             id: productId,
           });
-
+    
           if (!product) {
             return res.status(404).json({ error: "Product not found." });
           }
-
-          // Find the user's rating
-          const userRating = product.userRatings?.find(
-            (rating) => rating.user.id === user.id
-          );
-
+    
+          // Return the average product rating (no user-based check here)
           res.json({
             rating: product?.rating || 0,
           });
         } catch (error) {
-          console.error("Error fetching user rating:", error);
-          res.status(500).json({ error: "Failed to fetch user rating." });
+          console.error("Error fetching product rating:", error);
+          res.status(500).json({ error: "Failed to fetch product rating." });
         }
       },
-    },
+    }
+    
   ],
   fields: [
     {
@@ -165,12 +162,16 @@ export const Products: CollectionConfig = {
       label: "Rating",
       type: "number",
       required: false,
-      min: 1,
+      min: 0,
       max: 5,
       defaultValue: 0,
+      
       admin: {
         description: "Rate between 1 and 5 stars",
         step: 0.1,
+
+        hidden:true
+
       },
     },
     {
@@ -178,7 +179,7 @@ export const Products: CollectionConfig = {
       label: "User Ratings",
       type: "array",
       admin: {
-        hidden: false,
+        hidden: true,
       },
       fields: [
         {
@@ -191,7 +192,7 @@ export const Products: CollectionConfig = {
           name: "rating",
           type: "number",
           required: false,
-          min: 1,
+          min: 0,
           max: 5,
         },
       ],
