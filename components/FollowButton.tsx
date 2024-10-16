@@ -122,7 +122,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
         </div>
         <button
           onClick={handleFollow}
-          className="w-max h-max bg-muted-foreground cursor-pointer px-2 py-[1px] rounded-lg text-muted text-lg font-medium"
+          className="w-max h-max bg-muted-foreground cursor-pointer hover:bg-indigo-500 px-2 py-[1px] rounded-lg text-muted text-lg font-medium"
         >
           {loading ? (
             <div>{isFollowing ? "Unfollowing..." : "Following..."}</div>
@@ -148,7 +148,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
               href={facebookLink}
               rel="noreferrer"
               target="_blank"
-              className="text-primary transition hover:text-gray-700/75"
+              className="text-primary transition hover:text-indigo-500/75"
             >
               <span className="sr-only">Facebook</span>
               <svg
@@ -173,7 +173,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
               href={instagramLink}
               rel="noreferrer"
               target="_blank"
-              className="text-primary transition hover:text-gray-700/75"
+              className="text-primary transition hover:text-indigo-500/75"
             >
               <span className="sr-only">Instagram</span>
               <svg
@@ -198,7 +198,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
               href={twitterLink}
               rel="noreferrer"
               target="_blank"
-              className="text-primary transition hover:text-gray-700/75"
+              className="text-primary transition hover:text-indigo-500/75"
             >
               <span className="sr-only">Twitter</span>
               <svg
@@ -219,7 +219,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
               href={githubLink}
               rel="noreferrer"
               target="_blank"
-              className="text-primary transition hover:text-gray-700/75"
+              className="text-primary transition hover:text-indigo-500/75"
             >
               <span className="sr-only">GitHub</span>
               <svg
@@ -244,7 +244,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
               href={discordLink}
               rel="noreferrer"
               target="_blank"
-              className="text-primary transition hover:text-gray-700/75"
+              className="text-primary transition hover:text-indigo-500/75"
             >
               <span className="sr-only">Discord</span>
               <svg
