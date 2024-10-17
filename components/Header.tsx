@@ -20,7 +20,6 @@ import SearchWrapper from "./SearchWrapper";
 
 import { getServerSideUser } from "../lib/payload-utils";
 
-
 import UserBalance from "./UserBalance";
 const arr = [
   { name: "bounties", path: "/bounties" },
@@ -62,8 +61,6 @@ const Header = async () => {
   const { user } = await getServerSideUser(nextCookies);
   let coinBalance = user?.coinBalance ?? 0;
 
-  
-  
   return (
     <header className="sm:flex sm:justify-between pt-1 px-4 z-50 border-b border-b-mut mt-14">
       <div className="px-4 sm:px-6 lg:px-8 flex h-16 z-50 items-center justify-between w-full fixed top-0 left-0 right-0 bg-black/[0.4] p-2 backdrop-blur-md">
@@ -205,14 +202,14 @@ const Header = async () => {
                 </Link>
                 {user?.id ? (
                   <>
-                  <Link
-                  href="/pricing"
-                  className="text-base focus:text-muted-foreground font-medium transition-colors"
-                >
-                  <Button variant="ghost">Pricing</Button>
-                </Link>
-                 <UserBalance user={user}/>
-                 </>
+                    <Link
+                      href="/pricing"
+                      className="text-base focus:text-muted-foreground font-medium transition-colors"
+                    >
+                      <Button variant="ghost">Pricing</Button>
+                    </Link>
+                    {/* <UserBalance user={user}/> */}
+                  </>
                 ) : (
                   <Link
                     href="/pricing"
@@ -223,6 +220,7 @@ const Header = async () => {
                 )}
               </nav>
               <NavIteams />
+              {user?.id && <UserBalance user={user} />}
             </div>
           </div>
         </Container>
