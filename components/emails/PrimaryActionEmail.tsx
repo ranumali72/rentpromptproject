@@ -33,7 +33,7 @@ export const EmailTemplate = ({
           {/* Logo Section */}
           <Section style={logoContainer}>
             <Img
-              src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/output-onlinepngtools.png"
+              src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/image.png"
               width="180"
               height="auto"
               alt="RentPrompts"

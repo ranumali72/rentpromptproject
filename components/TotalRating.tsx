@@ -42,6 +42,9 @@ const TotalRating = ({ rappId, user }) => {
   // Calculate the filled width for the star based on the rating (1 star = 20%).
   const filledWidth = (totalRating / 5) * 100;
 
+  if (totalRating === 0) {
+    return null;
+  }
   return (
     <div className="flex items-center">
       <div className="relative flex items-center mt-1">
