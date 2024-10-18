@@ -127,16 +127,20 @@ const ModelSettings: React.FC<Model> = ({
             ) : (
               <div className="flex items-center gap-4">
                 <input
-                  type="range"
-                  name={setting}
-                  min="0"
-                  max="100"
-                  value={localSettings[setting] || 0}
-                  onChange={(e) =>
-                    handleSliderChange(setting, Number(e.target.value))
-                  }
-                  className="w-full h-2 bg-indigo-400 rounded-lg appearance-none cursor-pointer focus:outline-none"
-                />
+                    type="range"
+                    name={setting}
+                    min="0"
+                    max="100"
+                    value={localSettings[setting] || 0}
+                    onChange={(e) =>
+                      handleSliderChange(setting, Number(e.target.value))
+                    }
+                    className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 focus:outline-none"
+                    style={{
+                      backgroundSize: `${localSettings[setting] || 0}% 100%`,
+                      backgroundRepeat: "no-repeat",
+                    }}
+                  />
                 <span className="text-xl font-medium text-white">
                   {localSettings[setting] || 0}
                 </span>

@@ -223,12 +223,14 @@ const SerializeModel = (model: Model, user: any, id: string) => {
                     onChange={(e) =>
                       handleSliderChange(setting, Number(e.target.value))
                     }
-                    className="slider w-full h-2 bg-indigo-400 rounded-lg appearance-none cursor-pointer focus:outline-none"
+                    className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 focus:outline-none"
                     style={{
-                      backgroundColor: "rgba(255, 255, 255, 0.2)",
+                      backgroundSize: `${localSettings[setting] || 0}% 100%`,
+                      backgroundRepeat: "no-repeat",
                     }}
                   />
-                  <span className="text-xl font-medium text-white">
+
+                  <span className="text-xl font-medium text-white mr-5">
                     {localSettings[setting] || 0}
                   </span>
                 </div>
