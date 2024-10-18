@@ -11,7 +11,7 @@ import { openaiTextSettings } from "./modelSettings/openaiText";
 import { openaiTextKeys } from "./modelKeys/textopenai";
 import { Settings } from "lucide-react";
 import Commission from "../Rapps/components/commision";
-
+import { ModelImageReplicateSettings } from "../../fields/settings/ModeImageSettings/ModelImageReplicateSettings";
 export const Models: CollectionConfig = {
   slug: "models",
   admin: {
@@ -37,8 +37,9 @@ export const Models: CollectionConfig = {
           name: model.name,
           description: model.description,
           modelType: model.type,
-          cost:model.cost,
-          commission:model.commision,
+          cost: model.cost,
+          commission: model.commision,
+          ModelImageReplicateSettings: model.ModelImageReplicateSettings,
           provider: model.provider,
           settings: model.settings,
           examples: model.examples,
@@ -129,7 +130,31 @@ export const Models: CollectionConfig = {
         openaiTextSettings,
         replicateTextSettings,
         replicateImageSettings,
-      ], //, video, music, threed],
+        ModelImageReplicateSettings,
+      ],
+    },
+    
+    {
+      type: "checkbox",
+      name: "enablePrompt",
+      label: "Allow user to send prompt as Input",
+      admin: {
+        description: "User will be able to give image as input to your Rapp",
+        // condition: (data) => data.modelType === "image",
+      },
+      defaultValue: false,
+      required: true,
+    },
+    {
+      type: "checkbox",
+      name: "imageinput",
+      label: "Allow user to send image as Input",
+      admin: {
+        description: "User will be able to give image as input to your Rapp",
+        // condition: (data) => data.modelType === "image",
+      },
+      defaultValue: false,
+      required: true,
     },
     // model examples
     {

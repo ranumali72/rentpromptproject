@@ -8,6 +8,7 @@ import { Button, buttonVariants } from "../ui/button";
 import TextareaAutosize from "react-textarea-autosize";
 import { motion, AnimatePresence } from "framer-motion";
 import { ImageIcon, PaperPlaneIcon, StopIcon } from "@radix-ui/react-icons";
+import { StopCircleIcon } from "lucide-react";
 import { Mic, SendHorizonal } from "lucide-react";
 // import useSpeechToText from "@/app/hooks/useSpeechRecognition";
 
@@ -18,6 +19,7 @@ export default function ChatBottombar({
   handleSubmit,
   onImageUrlChange,
   isLoading,
+  loadingSubmit,
   error,
   stop,
   formRef,
@@ -165,21 +167,21 @@ export default function ChatBottombar({
               placeholder={"Enter your prompt here"}
               className=" max-h-24 px-14 bg-accent py-[22px] text-sm placeholder:text-muted-foreground border-2 border-muted-foreground focus-visible:outline-none focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 w-full  rounded-full flex items-center h-16 resize-none overflow-hidden dark:bg-card"
             />
-            {!isLoading ? (
+            {!loadingSubmit ? (
               <div className="flex absolute right-3 items-center">
                 <Button
                   className="shrink-0 rounded-full hover:bg-indigo-600"
                   variant="ghost"
                   size="icon"
                   type="submit"
-                  disabled={isLoading || !input.trim()}
+                  disabled={loadingSubmit || !input.trim()}
                 >
                   <SendHorizonal className="w-5 h-5 " />
                 </Button>
               </div>
             ) : (
               <div className="flex absolute right-3 items-center">
-                <Button
+                {/* <Button
                   className="shrink-0 rounded-full"
                   variant="ghost"
                   size="icon"
@@ -187,7 +189,7 @@ export default function ChatBottombar({
                   disabled={true}
                 >
                   <Mic className="w-5 h-5 " />
-                </Button>
+                </Button> */}
                 <Button
                   className="shrink-0 rounded-full"
                   variant="ghost"
@@ -198,7 +200,7 @@ export default function ChatBottombar({
                     stop();
                   }}
                 >
-                  <StopIcon className="w-5 h-5  " />
+                  <StopCircleIcon className="w-5 h-5  " />
                 </Button>
               </div>
             )}

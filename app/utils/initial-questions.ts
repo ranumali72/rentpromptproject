@@ -1,35 +1,81 @@
 export const INITIAL_QUESTIONS = [
+  {
+    content: "What are the benefits of meditation for mental health?",
+  },
+  {
+    content: "How can I improve my public speaking skills?",
+  },
+  {
+    content: "Can you explain the concept of blockchain technology?",
+  },
+  {
+    content: "What are some effective strategies for time management?",
+  },
+  {
+    content: "What are the latest trends in artificial intelligence?",
+  },
+  {
+    content: "How does climate change impact global ecosystems?",
+  },
+  {
+    content: "What is the importance of renewable energy sources?",
+  },
+  {
+    content: "What are the key principles of effective communication?",
+  },
+  {
+    content: "How can I develop a growth mindset?",
+  },
+  {
+    content: "What are some tips for improving work-life balance?",
+  },
+  ];
+
+  export const IMAGE_GENERATION_QUESTIONS = [
     {
-      content: "What is the capital of France?",
+      content: "Can you show me a diagram illustrating the water cycle?",
     },
     {
-      content: 'Who wrote "To Kill a Mockingbird"?',
+      content: "Provide an image that represents climate change.",
     },
     {
-      content: "What is the boiling point of water in Celsius?",
+      content: "Show an example of sustainable architecture.",
     },
     {
-      content: "How many planets are there in our solar system?",
+      content: "Share an image of a famous painting and describe it.",
     },
     {
-      content: "What year did the Titanic sink?",
+      content: "Post an infographic about healthy eating habits.",
     },
     {
-      content: "Who painted the Mona Lisa?",
+      content: "Can you display a map highlighting world biodiversity hotspots?",
     },
     {
-      content: "What is the square root of 144?",
+      content: "Provide a visual representation of the solar system.",
     },
     {
-      content: "Who is the current President of the United States?",
+      content: "Show me an image of a historical landmark and its significance.",
     },
     {
-      content: "What is the tallest mountain in the world?",
+      content: "Share an image of a sports event and describe the atmosphere.",
     },
     {
-      content: "What is the chemical symbol for gold?",
+      content: "Can you provide an image that illustrates the effects of pollution?",
     },
     {
-      content: "Who discovered penicillin?",
+      content: "Create an artwork of a tranquil Zen garden, featuring cherry blossoms and a koi pond.",
+    },
+    {
+      content: "Visualize a grand castle on a hill, surrounded by mist and a mysterious forest.",
+    },
+    {
+      content: "Generate an image of a robot playing chess against a human in a futuristic setting.",
+    },
+    {
+      content: "Design an enchanted library filled with floating books and magical creatures.",
+    },
+    {
+      content: "Create a whimsical scene of animals having a tea party in a colorful meadow.",
     },
   ];
+  
