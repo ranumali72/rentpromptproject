@@ -168,14 +168,16 @@ const RentListing = ({
                   <Heart
                     className={`cursor-pointer ${isLike ? "text-red-500 fill-red-500" : ""}`}
                     onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
                       handleLikeClick(rentproduct.id);
                     }}
                   />
-                  <p className="font-bold text-xs sm:text-sm md:text-base">
+                  <p className="font-bold text-xs sm:text-sm md:text-sm">
                     {likes}
                   </p>
                 </div>
-                <div className=" w-12  flex items-center  px-1 rounded-md gap-2">
+                <div className=" flex items-center -mt-0.5 -mr-0.5 rounded-md gap-1">
                   <TotalRating rappId={rentproduct.id} user={rentproduct} />
                 </div>
               </div>
