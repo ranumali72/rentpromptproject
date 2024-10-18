@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
@@ -14,19 +14,233 @@ interface Model {
   description: string;
   type: string;
   cost: number;
+  imageinput: string;
   commision: number;
+  enablePrompt: boolean;
   provider: { text: string; image: string };
   examples: { example: string; id: string }[];
+  settings: {
+    groqtextsettings: string[];
+    openaitextsettings: string[];
+    replicatetextsettings: string[];
+    replicateimagesettings: string[];
+    ModelImageReplicateSettings: {
+      seed: number;
+      cfg: number;
+      steps: number;
+      prompt_strength: number;
+      output_format: string;
+      aspect_ratio: string;
+      output_quality: number;
+      face_upsample: boolean;
+      background_enhance: boolean;
+    };
+  };
 }
 
 const SerializeModel = (model: Model, user: any, id: string) => {
   const [output, setOutput] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [base64Image, setBase64Image] = useState<string | null>(null);
+
+  const [modelSettings, setModelSettings] = useState<
+    Record<string, number | string>
+  >({});
+  const [localSettings, setLocalSettings] = useState(
+    filterRelevantSettings(
+      model.settings.ModelImageReplicateSettings,
+      model.settings.replicateimagesettings
+    )
+  );
+  const onSettingsChange = (
+    updatedSettings: Record<string, number | string>
+  ) => {
+    setModelSettings(updatedSettings);
+    // console.log("modelset", modelSettings);
+  };
+
+  function filterRelevantSettings(
+    allSettings: Record<string, any>,
+    allowedKeys?: string[]
+  ) {
+    if (!allowedKeys) return {};
+    return Object.fromEntries(
+      Object.entries(allSettings).filter(([key]) => allowedKeys.includes(key))
+    );
+  }
+  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    const updatedSettings = { ...localSettings, [name]: value };
+    setLocalSettings(updatedSettings);
+    onSettingsChange(updatedSettings);
+  };
+
+  useEffect(() => {
+    const relevantSettings = filterRelevantSettings(
+      model.settings.ModelImageReplicateSettings,
+      model.settings.replicateimagesettings
+    );
+    setLocalSettings(relevantSettings);
+  }, [model.settings]);
+
+  // const [sliderValues, setSliderValues] = useState({
+  //   seed: 5,
+  //   cfg: 0,
+  //   steps: 0,
+  //   prompt_strength: 0,
+  //   output_quality: 0,
+  // });
+  // const [outputFormat, setOutputFormat] = useState(
+  //   model.settings.ModelImageReplicateSettings.output_format
+  // );
+  // const [aspectRatio, setAspectRatio] = useState(
+  //   model.settings.ModelImageReplicateSettings.aspect_ratio
+  // );
+  // const handleOutputFormatChange = (e) => setOutputFormat(e.target.value);
+  // const handleAspectRatioChange = (e) => setAspectRatio(e.target.value);
+
+  const handleSliderChange = (setting: string, value: number) => {
+    const updatedSettings = { ...localSettings, [setting]: value };
+    setLocalSettings(updatedSettings);
+    onSettingsChange(updatedSettings);
+  };
 
   if (!model) {
     return null;
   }
+
+  const settings = (
+    <>
+      {model.settings.openaitextsettings.length > 0 && (
+        <div>
+          <h4>OpenAI Text Settings:</h4>
+          {model.settings.openaitextsettings.map((setting, i) => (
+            <div key={i} className="mb-4">
+              <Label className="block text-lg font-medium ml-1 mb-1">
+                {setting}:
+              </Label>
+              <Input
+                type="text"
+                name={setting}
+                className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+                placeholder="Enter value"
+                required={true}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+      {model.settings.groqtextsettings.length > 0 && (
+        <div>
+          <h4>Groq Text Settings:</h4>
+          {model.settings.groqtextsettings.map((setting, i) => (
+            <div key={i} className="mb-4">
+              <Label className="block text-lg font-medium ml-1 mb-1">
+                {setting}:
+              </Label>
+              <Input
+                type="text"
+                name={setting}
+                className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+                placeholder="Enter value"
+                required={true}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+      {model.settings.replicatetextsettings.length > 0 && (
+        <div>
+          <h4>Replicate Text Settings:</h4>
+          {model.settings.replicatetextsettings.map((setting, i) => (
+            <div key={i} className="mb-4">
+              <Label className="block text-lg font-medium ml-1 mb-1">
+                {setting}:
+              </Label>
+              <Input
+                type="text"
+                name={setting}
+                className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+                placeholder="Enter value"
+                required={true}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+      {model.settings.ModelImageReplicateSettings && (
+        <div>
+          <h4 className="text-2xl font-bold mb-4">Replicate Image Settings:</h4>
+          {model.settings.replicateimagesettings.map((setting, i) => (
+            <div key={i} className="mb-4">
+              <Label className="block text-lg font-medium ml-1 mb-1">
+                {setting.replace(/_/g, " ")}:
+              </Label>
+
+              {/* Conditionally render input fields */}
+              {setting === "output_format" ? (
+                <select
+                  name={setting}
+                  value={localSettings.output_format || ""}
+                  onChange={handleSelectChange}
+                  className="w-full p-2 bg-indigo-700 text-white rounded-lg shadow-lg"
+                >
+                  <option value="jpg">JPG</option>
+                  <option value="png">PNG</option>
+                  <option value="webp">WEBP</option>
+                </select>
+              ) : setting === "aspect_ratio" ? (
+                <select
+                  name={setting}
+                  value={localSettings[setting] || "2_3"}
+                  onChange={handleSelectChange}
+                  className="w-full p-2 bg-indigo-700 text-white rounded-lg shadow-lg"
+                >
+                  <option value="1_1">1:1</option>
+                  <option value="16_9">16:9</option>
+                  <option value="21_9">21:9</option>
+                  <option value="2_3">2:3</option>
+                  <option value="3_2">3:2</option>
+                  <option value="4_5">4:5</option>
+                  <option value="5_4">5:4</option>
+                  <option value="9_16">9:16</option>
+                  <option value="9_21">9:21</option>
+                </select>
+              ) : [
+                  "seed",
+                  "cfg",
+                  "steps",
+                  "prompt_strength",
+                  "output_quality",
+                ].includes(setting) ? (
+                <div className="flex items-center gap-4">
+                  <input
+                    type="range"
+                    name={setting}
+                    min="0"
+                    max="100"
+                    value={localSettings[setting] || 0}
+                    onChange={(e) =>
+                      handleSliderChange(setting, Number(e.target.value))
+                    }
+                    className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 focus:outline-none"
+                    style={{
+                      backgroundSize: `${localSettings[setting] || 0}% 100%`,
+                      backgroundRepeat: "no-repeat",
+                    }}
+                  />
+
+                  <span className="text-xl font-medium text-white mr-5">
+                    {localSettings[setting] || 0}
+                  </span>
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
 
   const handleOnSubmit = async (e) => {
     e.preventDefault();
@@ -45,27 +259,6 @@ const SerializeModel = (model: Model, user: any, id: string) => {
       setSpinLoading(true);
       toast.loading("Running...");
 
-      // let imageUrl = null;
-      // if (model.type === "image" && imageFile) {
-      //   const formData = new FormData();
-      //   formData.append("file", imageFile);
-      //   const res = await axios.post(
-      //     `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
-      //     formData,
-      //     {
-      //       headers: {
-      //         "Content-Type": "multipart/form-data",
-      //       },
-      //     }
-      //   );
-      //   imageUrl = res.data.doc.url;
-
-      //   if (!imageUrl) {
-      //     toast.error("Unable to upload image. Please retry.");
-      //     return;
-      //   }
-      // }
-
       const formData = new FormData(e.target);
       const formObject = Object.fromEntries(formData.entries());
 
@@ -73,8 +266,11 @@ const SerializeModel = (model: Model, user: any, id: string) => {
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
         {
           obj: formObject,
+          settings: modelSettings,
+          url: base64Image,
         }
       );
+      // console.log("obj", formObject);
 
       if (runResponse.success === false) {
         toast.error(runResponse.message);
@@ -83,14 +279,16 @@ const SerializeModel = (model: Model, user: any, id: string) => {
       ("");
 
       toast.dismiss();
-      console.log("runResponse", runResponse);
-      console.log("output", runResponse.output);
+      // console.log("runResponse", runResponse);
+      // console.log("output", runResponse.output);
       setOutput(runResponse.output);
     } catch (error) {
       if (error.response) {
         toast.error(error.response.data.message);
+        toast.dismiss();
       } else {
         toast.error("An error occurred. Please try again.");
+        toast.dismiss();
       }
     } finally {
       setSpinLoading(false);
@@ -132,8 +330,18 @@ const SerializeModel = (model: Model, user: any, id: string) => {
     }
   };
 
-  const handleImageFileChange = (e) => {
-    setImageFile(e.target.files?.[0] || null);
+  const handleImageUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null; // Get the selected file
+
+    if (file) {
+      // Convert the file to a base64 string if needed
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setBase64Image(reader.result as string); // Save base64 encoded image
+        // console.log("base64Image front", reader.result as string);
+      };
+      reader.readAsDataURL(file); // Read the file as Data URL
+    }
   };
 
   return (
@@ -157,7 +365,28 @@ const SerializeModel = (model: Model, user: any, id: string) => {
             {model.type === "text" ? model.provider.text : model.provider.image}
           </p>
         </div>
-
+        {/* Display Settings */}
+        {/* <div className="px-4 mb-4">
+          {model.settings.openaitextsettings.length > 0 && (
+            <div>
+              <h4>OpenAI Text Settings:</h4>
+              {model.settings.openaitextsettings.map((setting, i) => (
+                <div key={i} className="mb-4">
+                  <Label className="block text-lg font-medium ml-1 mb-1">
+                    {setting}:
+                  </Label>
+                  <Input
+                    type="text"
+                    name={setting}
+                    className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+                    placeholder="Enter value"
+                    required={true}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
         {/* Display Examples */}
         {model.examples.length > 0 && (
           <div className="px-4 mb-4">
@@ -174,21 +403,25 @@ const SerializeModel = (model: Model, user: any, id: string) => {
             ))}
           </div>
         )}
+
+        {settings}
       </div>
 
       <form className="flex flex-col" onSubmit={handleOnSubmit}>
-        <div className="mb-4">
-          <label className="block text-lg font-medium mb-1">
-            Enter Prompt:
-          </label>
-          <input
-            type="text"
-            name="prompt"
-            className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
-            placeholder="Enter your prompt"
-            required
-          />
-        </div>
+        {model.enablePrompt && (
+          <div className="mb-4">
+            <label className="block text-lg font-medium mb-1">
+              Enter Prompt:
+            </label>
+            <input
+              type="text"
+              name="prompt"
+              className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+              placeholder="Enter your prompt"
+              required
+            />
+          </div>
+        )}
 
         {/* {model.type === "image" && (
           <div className="mb-4">
@@ -205,7 +438,7 @@ const SerializeModel = (model: Model, user: any, id: string) => {
           </div>
         )} */}
 
-        {/* {model.imageinput ? (
+        {model.imageinput ? (
           <div className="mb-4 px-4">
             <Label className="block text-lg font-medium ml-1 mb-1">
               {"Image"}:
@@ -216,12 +449,12 @@ const SerializeModel = (model: Model, user: any, id: string) => {
               name={"image"}
               required={true}
               accept="image/*"
-              onChange={handleImageFileChange}
+              onChange={handleImageUrlChange}
               className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
               placeholder="Add image"
             />
           </div>
-        ) : null} */}
+        ) : null}
 
         <button
           type="submit"
@@ -230,60 +463,60 @@ const SerializeModel = (model: Model, user: any, id: string) => {
         >
           {spinLoading ? "Running..." : "Run Model"}
         </button>
-      </form>
 
-      <div className="">
-        {output ? (
-          <div>
-            {model.type === "text" ? (
-              <div className="text-sm rounded-lg h-fit relative">
-                <div className="bg-indigo-600 z-10 w-full absolute">
-                  <h2 className="text-lg mt-1 absolute">Output Section:</h2>
+        <div className="">
+          {output ? (
+            <div>
+              {model.type === "text" ? (
+                <div className="text-sm rounded-lg h-fit relative">
+                  <div className="bg-indigo-600 z-10 w-full absolute">
+                    <h2 className="text-lg mt-1 absolute">Output Section:</h2>
+                    <div
+                      className="absolute mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                      onClick={handleCopy}
+                    >
+                      {spinLoading ? (
+                        <div className="loader"></div>
+                      ) : (
+                        <Copy className="" />
+                      )}
+                    </div>
+                  </div>
+                  <div className="pt-12">
+                    <div className="overflow-y-scroll max-h-80 custom-scrollbar">
+                      <ReactMarkdown
+                        rehypePlugins={[rehypeSanitize]}
+                        remarkPlugins={[remarkGfm]}
+                      >
+                        {output}
+                      </ReactMarkdown>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+              {model.type === "image" ? (
+                <div className="rounded-lg relative h-fit">
                   <div
-                    className="absolute mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                    onClick={handleCopy}
+                    className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                    onClick={handleDownload}
                   >
                     {spinLoading ? (
                       <div className="loader"></div>
                     ) : (
-                      <Copy className="" />
+                      <Download className="" />
                     )}
                   </div>
+                  <img src={output} alt="" className="rounded-lg" />
                 </div>
-                <div className="pt-12">
-                  <div className="overflow-y-scroll max-h-80 custom-scrollbar">
-                    <ReactMarkdown
-                      rehypePlugins={[rehypeSanitize]}
-                      remarkPlugins={[remarkGfm]}
-                    >
-                      {output}
-                    </ReactMarkdown>
-                  </div>
-                </div>
-              </div>
-            ) : null}
-            {model.type === "image" ? (
-              <div className="rounded-lg relative h-fit">
-                <div
-                  className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                  onClick={handleDownload}
-                >
-                  {spinLoading ? (
-                    <div className="loader"></div>
-                  ) : (
-                    <Download className="" />
-                  )}
-                </div>
-                <img src={output} alt="" className="rounded-lg" />
-              </div>
-            ) : null}
-          </div>
-        ) : (
-          <p className="text-2xl font-bold text-center mt-28 animate-pulse">
-            no output yet
-          </p>
-        )}
-      </div>
+              ) : null}
+            </div>
+          ) : (
+            <p className="text-2xl font-bold text-center mt-28 animate-pulse">
+              no output yet
+            </p>
+          )}
+        </div>
+      </form>
     </div>
   );
 };

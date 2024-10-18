@@ -15,7 +15,7 @@ export const generateChecksum = (data:any) => {
     const payload = JSON.stringify(data);
     const payloadMain = Buffer.from(payload).toString('base64');
     const key = process.env.SALT;
-    console.log('salt/apikey ', process.env.SALT)
+    // console.log('salt/apikey ', process.env.SALT)
     const keyIndex = 1;
     const string = payloadMain + '/pg/v1/pay' + key;
     const sha256 = CryptoJS.SHA256(string).toString(CryptoJS.enc.Hex);

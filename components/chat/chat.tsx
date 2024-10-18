@@ -26,10 +26,12 @@ export interface ChatProps {
   isMobile?: boolean;
   setInput?: React.Dispatch<React.SetStateAction<string>>;
   model?: any;
+  generateType?: string;
 }
 
 export default function Chat({
   messages,
+  generateType,
   input,
   handleInputChange,
   handleSubmit,
@@ -60,6 +62,7 @@ export default function Chat({
       <ChatList
         setSelectedModel={setSelectedModel}
         messages={messages}
+        generateType={generateType}
         input={input}
         handleInputChange={handleInputChange}
         handleSubmit={handleSubmit}
@@ -79,6 +82,7 @@ export default function Chat({
         handleInputChange={handleInputChange}
         handleSubmit={handleSubmit}
         isLoading={isLoading}
+        loadingSubmit={loadingSubmit}
         error={error}
         stop={stop}
         formRef={formRef}

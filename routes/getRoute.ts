@@ -438,7 +438,7 @@ const ModelsById = async (req: Request, res: Response) => {
     const { id } = req.params; 
     const { type } = req.query;
 
-    console.log("Fetching model with ID:", id, "and type:", type);
+    // console.log("Fetching model with ID:", id, "and type:", type);
 
     if (!id) {
       return res.status(400).json({ error: "Model ID parameter is required." });
@@ -475,6 +475,8 @@ const ModelsById = async (req: Request, res: Response) => {
       examples: model.examples,
       createdAt: model.createdAt,
       updatedAt: model.updatedAt,
+      ModelImageReplicateSettings: model.ModelImageReplicateSettings,
+      enablePrompt: model.enablePrompt,
     };
 
     return res.status(200).json({

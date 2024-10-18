@@ -6,23 +6,32 @@ import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Download } from "lucide-react";
+import { Copy, Download } from "lucide-react";
 import { Label } from "@radix-ui/react-dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useParams } from "next/navigation";
 import coinImage from "../../../../../../../public/img/coin-png.png";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
 
 interface Model {
+  settings: {
+    replicateimagesettings?: string[]; // or any appropriate type
+    ModelImageReplicateSettings: any;
+    // other settings if necessary
+  };
   id: string;
   name: string;
   description: string;
   modelType: string;
   cost: number;
   commission: number;
+  enablePrompt: boolean;
   provider: { text: string; image: string };
   examples: { example: string; id: string }[];
+  replicatetextsettings: string[];
+  // Note: `replicateimagesettings` is now part of `settings`
 }
 
 const ModelDetails = () => {
@@ -31,9 +40,13 @@ const ModelDetails = () => {
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const [base64Image, setBase64Image] = useState<string | null>(null);
   const type = "image";
   const { id } = useParams();
+  const [base64Image, setBase64Image] = useState<string | null>(null);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [settingsValues, setSettingsValues] = useState({});
+
+  const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
 
   useEffect(() => {
     if (!id) return;
@@ -46,7 +59,7 @@ const ModelDetails = () => {
         }
         const data = await res.json();
         setModel(data.data);
-        console.log("model", model);
+        // console.log("model", data.data);
       } catch (error) {
         console.error("Error fetching model:", error);
       } finally {
@@ -55,6 +68,21 @@ const ModelDetails = () => {
     };
     fetchModel();
   }, [id, type]);
+
+  const handleImageUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null; // Get the selected file
+    setImageFile(file);
+
+    if (file) {
+      // Convert the file to a base64 string if needed
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setBase64Image(reader.result as string); // Save base64 encoded image
+        // console.log("base64Image front", reader.result as string);
+      };
+      reader.readAsDataURL(file); // Read the file as Data URL
+    }
+  };
 
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -68,7 +96,7 @@ const ModelDetails = () => {
 
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
-        { obj: formObject, url: base64Image}
+        { obj: formObject, settings: modelSettings, url: base64Image }
       );
 
       if (runResponse.success === false) {
@@ -91,8 +119,11 @@ const ModelDetails = () => {
 
       const data = await purchaseResponse.json();
 
-      if(data.status === "success"){
-        toast.success("Credits has been deducted for this run")
+      if (data.status === "success" && model.cost > 0) {
+        toast.success("Credits has been deducted for this run");
+      }
+      if (data.status === "success" && model.cost === 0) {
+        toast.success("Successfully run");
       }
 
       setOutput(runResponse.output);
@@ -123,198 +154,271 @@ const ModelDetails = () => {
       );
     }
   };
-
   const handleDownload = async () => {
     if (output) {
       try {
         const response = await axios.get(output, { responseType: "blob" });
-        const blob = new Blob([response.data], { type: "image/png" });
+        const blob = new Blob([response.data], {
+          type: response.headers["content-type"] || "image/png",
+        });
+
         const url = window.URL.createObjectURL(blob);
+
         const link = document.createElement("a");
+
+        const format = modelSettings.output_format || "png";
         link.href = url;
-        link.download = "output.png";
+        link.download = `output.${format}`;
         document.body.appendChild(link);
         link.click();
+
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
       } catch (error) {
-        console.error("Download failed: ", error);
+        toast.error("Download failed: ", error);
       }
+    } else {
+      toast.error("No output URL provided for download.");
     }
   };
 
-  const handleImageUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] || null; // Get the selected file
-    setImageFile(file);
+  const [modelSettings, setModelSettings] = useState<
+    Record<string, number | string>
+  >({});
 
-    if (file) {
-      // Convert the file to a base64 string if needed
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setBase64Image(reader.result as string); // Save base64 encoded image
-        console.log("base64Image front", reader.result as string);
-      };
-      reader.readAsDataURL(file); // Read the file as Data URL
-    }
+  const handleSettingsChange = (
+    updatedSettings: Record<string, number | string>
+  ) => {
+    setModelSettings(updatedSettings);
+    // console.log("modelset", modelSettings);
   };
 
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setImageFile(e.target.files?.[0] || null);
+  };
 
   if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
   if (!model) return <p>No model found.</p>;
 
   return (
     <div className="min-h-screen py-10 mt-5 md:mt-10">
-      
-      <div className="max-w-6xl relative mx-auto grid gap-8 p-6">
-      <div className="absolute left-2 -top-[1.5rem]">
-        <Button variant="yellow">
-          <Link href="/generate/imgen">
-          <ArrowLeft />
-          </Link>
-        </Button>
-        </div>
+      <div className="max-w-6xl mx-auto grid gap-8 p-6">
         {/* Full-width Model Information */}
-{/* Main Container with Background */}
-  
-  {/* Model Information Section */}
-  <div className="border border-indigo-500 rounded-lg p-6 shadow-xl bg-indigo-700">
-    <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
-      <h2 className="text-3xl font-extrabold text-white">{model.name}</h2>
-      <div className="text-base bg-indigo-600 p-3 rounded-md shadow-md">
-      <span className="mb-1 flex items-center">
-  Cost : 
-  {model.cost + model.commission === 0 ? (
-    <span className="font-bold text-yellow-300 text-xl ml-1">Free</span>
-  ) : (<>
-    <span className="font-bold text-yellow-300 text-xl ml-1 flex items-center">
-      {model.cost + model.commission}
-      <img
-        src={coinImage.src}
-        alt="Coin"
-        style={{ width: "17px", height: "20px" }}
-        className="inline ml-[1px]"
-      />
-    </span>
-    <span className="text-lg ml-1">credits</span>
-    </>
-  )}
-  
-</span>
+        {/* Main Container with Background */}
+
+        {/* Model Information Section */}
+        <div className="border border-indigo-500 rounded-lg p-6 shadow-xl bg-indigo-700">
+          <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
+            <h2 className="text-3xl font-extrabold text-white">{model.name}</h2>
+            <div className="text-base bg-indigo-600 p-3 rounded-md shadow-md">
+              <span className="mb-1 flex items-center">
+                Cost :
+                {model.cost + model.commission === 0 ? (
+                  <span className="font-bold text-yellow-300 text-xl ml-1">
+                    Free
+                  </span>
+                ) : (
+                  <>
+                    <span className="font-bold text-yellow-300 text-xl ml-1 flex items-center">
+                      {model.cost + model.commission}
+                      <img
+                        src={coinImage.src}
+                        alt="Coin"
+                        style={{ width: "17px", height: "20px" }}
+                        className="inline ml-[1px]"
+                      />
+                    </span>
+                    <span className="text-lg ml-1">credits</span>
+                  </>
+                )}
+              </span>
+            </div>
+          </div>
+          <p className="text-lg text-gray-300 mb-4">{model.description}</p>
+          <p className="text-base mb-2">
+            <strong>Model Type:</strong>
+            <div className=" px-2 py-[2px] rounded-md w-fit inline ml-2 bg-indigo-600">
+              {" "}
+              {model.modelType}
+            </div>
+          </p>
+          <p className="text-base">
+            <strong>Model Provider:</strong>
+            <div className=" px-2 py-[2px]  rounded-md w-fit inline ml-2 bg-indigo-600">
+              {model.modelType === "text"
+                ? model.provider.text
+                : model.provider.image}
+            </div>
+          </p>
+
+          {/* Highlight Examples Section */}
+          {model.examples.length > 0 && (
+            <div className="mt-6">
+              <h4 className="text-lg font-semibold text-yellow-400">
+                Examples:
+              </h4>
+              <div className="flex flex-col md:flex-row gap-1 md:gap-2">
+                {model.examples.map((example, index) => (
+                  <div
+                    key={example.id}
+                    className="bg-indigo-600 text-white p-4 mt-3 rounded-md border border-indigo-500 w-fit"
+                  >
+                    <p>
+                      <strong className="text-yellow-400">
+                        Example {index + 1}:
+                      </strong>{" "}
+                      {example.example}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Form and Output Section in Two-Column Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Form Section */}
+          <form
+            className="border border-indigo-500 rounded-lg p-6 shadow-xl bg-indigo-700"
+            onSubmit={handleOnSubmit}
+          >
+            {model.enablePrompt && (
+              <div className="mb-4">
+                <label
+                  className="block text-lg font-semibold mb-2 text-yellow-300"
+                  htmlFor="prompt"
+                >
+                  Enter Prompt:
+                </label>
+                <textarea
+                  // type="text"
+                  rows={2}
+                  name="prompt"
+                  id="prompt"
+                  className="w-full p-3 bg-indigo-600 border border-indigo-400 rounded-lg text-lg text-white focus:outline-none focus:ring-2"
+                  placeholder="Type your prompt here..."
+                  required
+                />
+              </div>
+            )}
+
+            {(model.name === "PuLID-Image Editing" ||
+              model.name === "codeformer") && (
+              <div className="mb-4">
+                <label
+                  className="block text-lg font-semibold mb-2 text-yellow-300"
+                  htmlFor="image"
+                >
+                  {model.name === "PuLID-Image Editing" ? (
+                    <>
+                      Upload Face Image: <span>*</span>
+                    </>
+                  ) : (
+                    "Upload Image"
+                  )}
+                </label>
+                <input
+                  type="file"
+                  name="image"
+                  id="image"
+                  required={true}
+                  accept="image/*"
+                  onChange={handleImageUrlChange}
+                  className="w-full p-3 bg-indigo-600 border border-indigo-400 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                />
+              </div>
+            )}
+
+
+            {/* Advanced Settings */}
+            <div className="mb-4">
+              <button
+                type="button"
+                onClick={toggleAdvancedSettings}
+                className="w-full py-2 px-4 bg-yellow-400 text-indigo-700 font-semibold rounded-lg"
+              >
+                {showAdvanced
+                  ? "Hide Advanced Settings"
+                  : "Show Advanced Settings"}
+              </button>
+            </div>
+
+            {/* Dynamically render the provider-specific settings */}
+            {showAdvanced &&
+              model.settings.replicateimagesettings.length > 0 &&
+              model.provider.image === "replicate" && (
+                <ModelSettings
+                  settings={model.settings.ModelImageReplicateSettings}
+                  model={model} // Pass the entire modelData
+                  onSettingsChange={handleSettingsChange}
+                  showAdvancedSettings={showAdvanced}
+                />
+              )}
+
+            
+            <button
+              type="submit"
+              disabled={spinLoading}
+              className="w-full py-3 mt-4 rounded-lg text-lg font-semibold text-white bg-gradient-to-r from-yellow-500 to-yellow-500 hover:from-yellow-600 hover:to-yellow-500 transition-all ease-in-out shadow-lg"
+            >
+              {spinLoading ? "Running..." : "Run Model"}
+            </button>
+          </form>
+
+          {/* Output Section */}
+          <div className="border border-indigo-500 rounded-lg p-6 shadow-xl bg-indigo-700 flex flex-col justify-between h-full">
+            {output ? (
+              <div className="relative flex flex-col justify-between h-full">
+                {model.modelType === "text" ? (
+                  <div className="relative flex-1">
+                    <div
+                      className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
+                      onClick={handleCopy}
+                    >
+                      {spinLoading ? <div className="loader"></div> : <Copy />}
+                    </div>
+                    <h2 className="text-lg font-semibold text-yellow-400 mb-4">
+                      Output:
+                    </h2>
+                    <div className="text-sm overflow-y-scroll max-h-80 custom-scrollbar p-4 bg-indigo-600 rounded-lg">
+                      <ReactMarkdown
+                        rehypePlugins={[rehypeSanitize]}
+                        remarkPlugins={[remarkGfm]}
+                      >
+                        {output}
+                      </ReactMarkdown>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="relative flex-1">
+                    <div
+                      className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
+                      onClick={handleDownload}
+                    >
+                      {spinLoading ? (
+                        <div className="loader"></div>
+                      ) : (
+                        <Download />
+                      )}
+                    </div>
+                    <img
+                      src={output}
+                      alt="Model output"
+                      className="rounded-lg shadow-lg"
+                    />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
+                No output generated yet.
+              </p>
+            )}
+          </div>
+        </div>
       </div>
     </div>
-    <p className="text-lg text-gray-300 mb-4">{model.description}</p>
-    <p className="text-base mb-2">
-      <strong>Model Type:</strong><div className=" px-2 py-[2px] rounded-md w-fit inline ml-2 bg-indigo-600"> {model.modelType}</div>
-    </p>
-    <p className="text-base">
-      <strong>Model Provider:</strong><div className=" px-2 py-[2px]  rounded-md w-fit inline ml-2 bg-indigo-600">{model.modelType === "text" ? model.provider.text : model.provider.image}</div> 
-    </p>
-    
-    {/* Highlight Examples Section */}
-    {model.examples.length > 0 && (
-      <div className="mt-6">
-        <h4 className="text-lg font-semibold text-yellow-400">Examples:</h4>
-        <div className="flex flex-col md:flex-row gap-1 md:gap-2">
-        {model.examples.map((example, index) => (
-          <div key={example.id} className="bg-indigo-600 text-white p-4 mt-3 rounded-md border border-indigo-500 w-fit">
-            <p>
-              <strong className="text-yellow-400">Example {index + 1}:</strong> {example.example}
-            </p>
-          </div>
-        ))}</div>
-      </div>
-    )}
-  </div>
-
-  {/* Form and Output Section in Two-Column Layout */}
- <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-  {/* Form Section */}
-  <form className="border border-indigo-500 rounded-lg p-6 shadow-xl bg-indigo-700" onSubmit={handleOnSubmit}>
-      <div className="mb-4">
-        <label className="block text-lg font-semibold mb-2 text-yellow-300" htmlFor="prompt">
-          Enter Prompt:
-        </label>
-        <textarea
-          // type="text"
-          rows= {2}
-          name="prompt"
-          id="prompt"
-          className="w-full p-3 bg-indigo-600 border border-indigo-400 rounded-lg text-lg text-white focus:outline-none focus:ring-2"
-          placeholder="Type your prompt here..."
-          required
-        />
-      </div>
-      
-      {model.name === "PuLID-Image Editing" && (
-        <div className="mb-4">
-          <label className="block text-lg font-semibold mb-2 text-yellow-300" htmlFor="image">
-            Upload Face Image: <span>*</span>
-          </label>
-          <input
-            type="file"
-            name="image"
-            id="image"
-            required={true}
-            accept="image/*"
-            onChange={handleImageUrlChange}
-            className="w-full p-3 bg-indigo-600 border border-indigo-400 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
-          />
-        </div>
-      )}
-      
-      <button
-        type="submit"
-        disabled={spinLoading}
-        className="w-full py-3 mt-4 rounded-lg text-lg font-semibold text-white bg-gradient-to-r from-yellow-500 to-yellow-500 hover:from-yellow-600 hover:to-yellow-500 transition-all ease-in-out shadow-lg"
-      >
-        {spinLoading ? "Running..." : "Run Model"}
-      </button>
-    </form>
-
-  {/* Output Section */}
-  <div className="border border-indigo-500 rounded-lg p-6 shadow-xl bg-indigo-700 flex flex-col justify-between h-full">
-    {output ? (
-      <div className="relative flex flex-col justify-between h-full">
-        {model.modelType === "text" ? (
-          <div className="relative flex-1">
-            <div
-              className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
-              onClick={handleCopy}
-            >
-              {spinLoading ? <div className="loader"></div> : <Copy />}
-            </div>
-            <h2 className="text-lg font-semibold text-yellow-400 mb-4">Output:</h2>
-            <div className="text-sm overflow-y-scroll max-h-80 custom-scrollbar p-4 bg-indigo-600 rounded-lg">
-              <ReactMarkdown rehypePlugins={[rehypeSanitize]} remarkPlugins={[remarkGfm]}>
-                {output}
-              </ReactMarkdown>
-            </div>
-          </div>
-        ) : (
-          <div className="relative flex-1">
-            <div
-              className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
-              onClick={handleDownload}
-            >
-              {spinLoading ? <div className="loader"></div> : <Download />}
-            </div>
-            <img src={output} alt="Model output" className="rounded-lg shadow-lg" />
-          </div>
-        )}
-      </div>
-    ) : (
-      <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
-        No output generated yet.
-      </p>
-    )}
-  </div>
-</div>
-
-
-</div>
-
-
-      </div>
     // </div>
   );
 };

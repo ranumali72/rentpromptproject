@@ -160,10 +160,10 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
             <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
 
             {/* Like Button and Likes Count */}
-            <div className="absolute z-10 bottom-1 backdrop-blur-sm left-1 flex items-center  bg-black bg-opacity-50 rounded-md px-1">
-              <div className="flex gap-1 hover:bg-black hover:bg-opacity-5  px-2 rounded-lg">
+            <div className="absolute z-10 bottom-1 backdrop-blur-sm left-1 flex items-center justify-center gap-2 bg-black bg-opacity-50 rounded-md px-2 py-[2px]">
+              <div className="flex gap-1 rounded-lg items-center">
                 <Heart
-                  className={`w-4 h-4 mt-1 cursor-pointer ${
+                  className={`w-4 h-4 cursor-pointer ${
                     isLike ? "text-red-500 fill-red-500" : ""
                   }${loading ? "animate-pulse text-red-500 fill-red-500" : ""}`}
                   onClick={(e) => {
@@ -172,9 +172,9 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                     handleLikeClick(rapp?.id);
                   }}
                 />
-                <p className="font-bold text-white text-sm mt-0.5">{likes}</p>
+                <p className="font-semibold text-white text-sm">{likes}</p>
               </div>
-              <div className="hover:cursor-default -mt-0.5  px-2 rounded-lg">
+              <div className="hover:cursor-default rounded-lg">
                 <TotalRating rappId={rapp.id} user={rapp} />
               </div>
             </div>

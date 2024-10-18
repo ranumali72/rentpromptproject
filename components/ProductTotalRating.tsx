@@ -46,7 +46,7 @@ const ProductTotalRating = ({ productId, user }) => {
   
   return (
     <div className="flex items-center">
-      <div className="flex items-center mt-1">
+      <div className="flex items-center">
         <div
           style={{
             position: "relative",
@@ -78,7 +78,7 @@ const ProductTotalRating = ({ productId, user }) => {
           />
         </div>
         {/* <p className="text-white font-semibold ml-2">{totalProductRating.toFixed(1)}</p> */}
-        <div className=" text-white text-sm ">
+        <div className=" text-white text-sm font-semibold -ml-1">
           {totalProductRating === 0 ? 0 : totalProductRating.toFixed(1)}
         </div>
       </div>

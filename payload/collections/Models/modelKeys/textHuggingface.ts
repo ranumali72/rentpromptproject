@@ -7,7 +7,7 @@ export const huggingfaceTextKeys: Field = {
   admin: {
     description: "Add your Hugging Face keys",
     condition: (data) => {
-      console.log(data);
+      // console.log(data);
       return (
         data.type === "text" && data.provider.textproviders === "huggingface"
       );

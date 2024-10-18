@@ -196,3 +196,34 @@
     transform: rotate(180deg);
   }
 }
+
+/* Webkit (Chrome, Safari) */
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  height: 20px;  /* Taller height */
+  width: 20px;   /* Slim width for a rectangular look */
+  background-color: #ffffff; /* White thumb */
+  border-radius: 2px;  /* Minimal rounding */
+  border: 2px solid #e5e7eb; /* Light gray border */
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+input[type='range']:hover::-webkit-slider-thumb {
+  transform: scale(1.1); /* Subtle hover effect */
+}
+
+/* Firefox */
+input[type='range']::-moz-range-thumb {
+  height: 28px;
+  width: 12px;
+  background-color: #ffffff;
+  border-radius: 2px;
+  border: 2px solid #e5e7eb;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+input[type='range']:hover::-moz-range-thumb {
+  transform: scale(1.1); /* Subtle hover effect */
+}

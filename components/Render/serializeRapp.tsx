@@ -151,7 +151,7 @@ const SerializeRapp = (
 
       if (runResponse.success === false) {
         toast.error(runResponse.message);
-        console.log("runresponse", runResponse);
+        // console.log("runresponse", runResponse);
         return;
       }
 
@@ -174,7 +174,7 @@ const SerializeRapp = (
       if (response.ok) {
         toast.success("Rapp Run Successful and Credits have been deducted.");
       } else {
-        console.log("second", result);
+        // console.log("second", result);
         toast.error(result.message);
       }
 
