@@ -151,7 +151,7 @@ const Checkout = () => {
         const paymentObject = new window.Razorpay(options);
         paymentObject.open();
       } else {
-        console.log("some error loading razor pay");
+        // console.log("some error loading razor pay");
         toast.error(
           "Something went wrong while processing your request, Please reach out to support team. "
         );

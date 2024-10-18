@@ -138,7 +138,7 @@ export function ChatLayout({
 
         if (generateType === "image") {
           setFetchedModel(data);
-          console.log("fetchedModel", data);
+          // console.log("fetchedModel", data);
         } else {
           setModel(data); // Store the list of models for text
         }

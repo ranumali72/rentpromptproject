@@ -279,8 +279,8 @@ const SerializeModel = (model: Model, user: any, id: string) => {
       ("");
 
       toast.dismiss();
-      console.log("runResponse", runResponse);
-      console.log("output", runResponse.output);
+      // console.log("runResponse", runResponse);
+      // console.log("output", runResponse.output);
       setOutput(runResponse.output);
     } catch (error) {
       if (error.response) {

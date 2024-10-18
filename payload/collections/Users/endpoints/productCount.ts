@@ -11,7 +11,7 @@ export const productCount: PayloadHandler = async (req: PayloadRequest, res) => 
     });
     res.status(200).json({ count });
   } catch (error) {
-    console.log("hello", error);
+    console.log("error", error);
     res.status(500).json({ error: "Internal server error" });
   }
 };
