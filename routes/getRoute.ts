@@ -475,6 +475,8 @@ const ModelsById = async (req: Request, res: Response) => {
       examples: model.examples,
       createdAt: model.createdAt,
       updatedAt: model.updatedAt,
+      ModelImageReplicateSettings: model.ModelImageReplicateSettings,
+      enablePrompt: model.enablePrompt,
     };
 
     return res.status(200).json({

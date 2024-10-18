@@ -20,7 +20,7 @@ interface args {
   userPrompt: string;
   negativePrompt?: string;
   face_image: string | null;
-  number_of_images : 1 , 
+  number_of_images: 1;
   settings: {
     apiKey: string;
     model: `${string}/${string}` | `${string}/${string}:${string}`;
@@ -31,13 +31,17 @@ interface args {
     output_format?: OPFRMT;
     output_quality?: number; // default 90 max 100 min 10
     prompt_strength?: number;
+    upscale?: number; // default 2 max 10 min 1
+    face_upsample?: boolean; //default true
+    background_enhance?: boolean; //default true
+    codeformer_fidelity?: number; //default 0.5 max 1 min 0
     image?: string | null;
   };
 }
 
 export default async function one(arg: args) {
   try {
-    const { userPrompt, negativePrompt, face_image , settings } = arg;
+    const { userPrompt, negativePrompt, face_image, settings } = arg;
 
     const replicate = new Replicate({ auth: settings.apiKey });
     const input = {
@@ -45,8 +49,8 @@ export default async function one(arg: args) {
       height: 768,
       prompt: userPrompt,
       negative_prompt: negativePrompt,
-      face_image: face_image ,
-      number_of_images : 1 , 
+      face_image: face_image,
+      number_of_images: 1,
       cfg: settings.cfg,
       seed: settings.seed,
       steps: settings.steps,

@@ -37,7 +37,6 @@ const Chatgpt = () => {
     input,
     handleInputChange,
     handleSubmit,
-    isLoading,
     error,
     stop,
     setMessages,
@@ -63,6 +62,8 @@ const Chatgpt = () => {
   const [loadingSubmit, setLoadingSubmit] = React.useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const [base64Image, setBase64Image] = useState<string | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (messages.length < 1) {
@@ -162,19 +163,20 @@ const Chatgpt = () => {
     addMessage({ role: "user", content: input, id: `user-${Date.now()}` });
     setInput(""); // Clear input field after submission
 
+    abortControllerRef.current = new AbortController();
+    const { signal } = abortControllerRef.current;
+
     try {
       // Send the input and the base64 image to the API endpoint
-      
-        const response = await axios.post(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${selectedModel}`,
-          {
-            obj: { prompt: input },
-            url: base64Image,
 
-        }
-        );
-      
-      
+      const response = await axios.post(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${selectedModel}`,
+        {
+          obj: { prompt: input },
+          url: base64Image,
+        },
+        { signal }
+      );
 
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
@@ -212,7 +214,13 @@ const Chatgpt = () => {
         throw new Error(response.data.message || "Something went wrong.");
       }
     } catch (error) {
-      toast.error(error.response.data.message ||"An error occurred. Please try again.");
+      if (axios.isCancel(error)) {
+        console.log("Request canceled:", error.message);
+      } else {
+        toast.error(
+          error.response.data.message || "An error occurred. Please try again."
+        );
+      }
     } finally {
       setLoadingSubmit(false);
     }
@@ -234,7 +242,13 @@ const Chatgpt = () => {
     //   handleSubmit(e, requestOptions);
     // }
   };
-
+  const handleStop = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort(); // Abort the request
+      toast.success("Request has been stopped.");
+    }
+    stop(); // Call the stop function from the chat context
+  };
   const onOpenChange = (isOpen: boolean) => {
     const username = localStorage.getItem("ollama_user");
     if (username) return setOpen(isOpen);
@@ -343,13 +357,15 @@ const Chatgpt = () => {
             setSelectedModel={setSelectedModel}
             onImageUrlChange={handleImageUrlChange}
             messages={messages}
+            generateType="text"
             input={input}
             handleInputChange={handleInputChange}
             handleSubmit={onSubmit}
             isLoading={isLoading}
             loadingSubmit={loadingSubmit}
+            selectedModel=""
             error={error}
-            stop={stop}
+            stop={handleStop}
             navCollapsedSize={10}
             defaultLayout={[30, 160]}
             formRef={formRef}
