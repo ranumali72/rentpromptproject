@@ -19,7 +19,7 @@ const ProductTotalRating = ({ productId, user }) => {
             credentials: "include", // Include cookies (optional)
           }
         );
-  
+
         const data = await response.json();
         if (response.ok) {
           setTotalProductRating(data.rating); // Set the total product rating
@@ -31,15 +31,19 @@ const ProductTotalRating = ({ productId, user }) => {
         toast.error("An error occurred while fetching the product rating.");
       }
     };
-  
+
     fetchTotalProductRating();
   }, [productId]);
-  
-  
 
   // Calculate the width for the filled star based on the rating (1 star = 20%).
   const filledWidth = (totalProductRating / 5) * 100;
 
+
+  if (totalProductRating === 0) {
+    return null; 
+  }
+
+  
   return (
     <div className="flex items-center">
       <div className="flex items-center mt-1">

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { SpaceModal } from "@/components/SpaceModal";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { toast } from "sonner";
@@ -7,7 +7,6 @@ import { User } from "@/server/payload-types";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import debounce from "lodash.debounce";
-import { Button } from "./ui/button";
 
 const User_Interests = [
   {
@@ -106,6 +105,12 @@ const UserJourney = ({
   const [selectedProfession, setSelectedProfession] = useState("");
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [selectedStep, setSelectedStep] = useState<number>();
+  const [isUsernameDisabled, setIsUsernameDisabled] = useState(true);
+  const [isUserTypeDisabled, setIsUserTypeDisabled] = useState(true);
+  const [isNextDisabled1st, setIsNextDisabled1st] = useState(true);
+  const [isNextDisabled2nd, setIsNextDisabled2nd] = useState(true);
+  const [isInterestsDisabled, setIsInterestsDisabled] = useState(true);
+  const [skip, setSkip] = useState(false);
   const router = useRouter();
 
   const {
@@ -153,6 +158,7 @@ const UserJourney = ({
   const handleOptionChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setUserTypeInput(event.target.value);
     setSelectedUserType(event.target.value);
+    setIsUserTypeDisabled(false);
   };
 
   const handleCheckboxChange = (value: string) => {
@@ -162,6 +168,14 @@ const UserJourney = ({
         : [...prev, value]
     );
   };
+
+  useEffect(() => {
+    if (selectedInterests.length === 0) {
+      setIsInterestsDisabled(true); // Disable if no interests are selected
+    } else {
+      setIsInterestsDisabled(false); // Enable if one or more interests are selected
+    }
+  }, [selectedInterests]);
 
   const handleNext = async () => {
     setStep(step + 1);
@@ -266,6 +280,7 @@ const UserJourney = ({
                   onChange={(e) => {
                     const enteredUsername = e.target.value;
                     setUsername(enteredUsername);
+                    setIsUsernameDisabled(false)
                     if (
                       errors.user_name?.type === "required" &&
                       enteredUsername.length > 0
@@ -352,7 +367,8 @@ const UserJourney = ({
                 </button> */}
                 <button
                   onClick={handleSubmit(() => handleNext())} // Ensure validation runs before moving to the next step
-                  className="px-4 py-1 border border-white bg-white text-blue-700  rounded transition duration-300 transform hover:border-purple-400/50 hover:scale-105 shadow-lg"
+                  className={`px-4 py-1 border rounded transition duration-300 transform hover:border-purple-400/50 hover:scale-105 shadow-lg ${isUsernameDisabled || isUserTypeDisabled ? "bg-gray-200 text-blue-300 border-gray-200" : "bg-white text-blue-700 border-white cursor-pointer"}`}
+                  disabled={isUsernameDisabled || isUserTypeDisabled}
                 >
                   Next
                 </button>
@@ -379,12 +395,11 @@ const UserJourney = ({
                               type="radio"
                               hidden
                               value={option.value}
-                              {...register("profession", {
-                                required: true,
-                              })}
-                              onClick={() =>
+                              {...register("profession")}
+                              onClick={() => {
                                 setSelectedProfession(option.value)
-                              }
+                                setIsNextDisabled1st(false);
+                              }}
                               className="text-sm"
                             />
                             <span className="font-medium lg:text-base">
@@ -399,9 +414,7 @@ const UserJourney = ({
                           <input
                             className="bg-transparent border border-indigo-400 rounded-lg p-4 mt-2"
                             type="text"
-                            {...register("otherProfession", {
-                              required: watchProfession === "other",
-                            })}
+                            {...register("otherProfession")}
                           />
                           {errors.otherProfession && (
                             <p className="text-xs text-yellow-200 mt-1">
@@ -429,7 +442,8 @@ const UserJourney = ({
                     </button>
                     <button
                       onClick={handleSubmit(() => handleNext())} // Ensure validation runs before moving to the next step
-                      className="px-4 py-1 border border-white bg-white text-blue-700 rounded transition duration-300 transform hover:border-purple-400/50 hover:scale-105 shadow-lg"
+                      className={`px-4 py-1 border rounded transition duration-300 transform hover:border-purple-400/50 hover:scale-105 shadow-lg ${isNextDisabled1st ? "bg-gray-200 text-blue-300 border-gray-200" : "bg-white text-blue-700 border-white cursor-pointer"}`}
+                      disabled={isNextDisabled1st}
                     >
                       Next
                     </button>
@@ -468,7 +482,7 @@ const UserJourney = ({
                       type="submit"
                       onClick={(e) => {
                         setSelectedStep(step);
-                      }} // Ensure validation runs before moving to the next step
+                      }}
                       className="px-4 py-1 border border-white bg-white text-blue-700 rounded transition duration-300 transform hover:border-purple-400/50 hover:scale-105 shadow-lg"
                     >
                       Submit
@@ -497,14 +511,16 @@ const UserJourney = ({
                           type="checkbox"
                           hidden
                           value={interest.value}
-                          {...register("interests", {
-                            validate: {
-                              atLeastOne: (value) =>
-                                value.length > 0 ||
-                                "Please select at least one tag",
-                            },
-                          })}
-                          onClick={() => handleCheckboxChange(interest.value)}
+                          {...register("interests"
+                          // {
+                          //   validate: (value) =>
+                          //       value.length > 0 ||
+                          //       "Please select at least one tag",
+                          // }
+                          )}
+                          onClick={() => {handleCheckboxChange(interest.value)
+                            selectedInterests.length === 0 ? setIsInterestsDisabled(true) : setIsInterestsDisabled(false);
+                          }}
                           className="mr-2"
                         />
                         <span className="font-medium lg:text-base">
@@ -519,7 +535,7 @@ const UserJourney = ({
                     </p>
                   )}
 
-                  <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent mt-12 mb-6 h-[1px] w-full" />
+                  <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent mt-8 mb-4 h-[1px] w-full" />
 
                   <div className="pt-2">
                     <label className="flex items-center">
@@ -527,9 +543,8 @@ const UserJourney = ({
                         type="checkbox"
                         id="over18"
                         name="over18"
-                        {...register("over18", {
-                          required: "You must accept above condition",
-                        })}
+                        {...register("over18")}
+                        onChange={() => setIsNextDisabled2nd(!isNextDisabled2nd)}
                         className="mr-2"
                       />
                       I confirm that I&apos;m 18 years or older
@@ -556,7 +571,8 @@ const UserJourney = ({
                     </button>
                     <button
                       type="submit"
-                      className="px-4 py-1 border border-white bg-white text-indigo-700 bg-transparent rounded transition-all duration-300 transform hover:scale-105 shadow-lg hover:border-green-800"
+                      className={`px-4 py-1 border rounded transition-all duration-300 transform hover:scale-105 shadow-lg hover:border-green-800 ${isNextDisabled2nd || isInterestsDisabled ? "bg-gray-200 text-blue-300 border-gray-200" : "bg-white text-blue-700 border-white cursor-pointer"}`}
+                      disabled={isNextDisabled2nd || isInterestsDisabled}
                     >
                       Submit
                     </button>
