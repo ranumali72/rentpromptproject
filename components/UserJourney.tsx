@@ -171,9 +171,9 @@ const UserJourney = ({
 
   useEffect(() => {
     if (selectedInterests.length === 0) {
-      setIsInterestsDisabled(true); // Disable if no interests are selected
+      setIsInterestsDisabled(true);
     } else {
-      setIsInterestsDisabled(false); // Enable if one or more interests are selected
+      setIsInterestsDisabled(false);
     }
   }, [selectedInterests]);
 
@@ -181,13 +181,17 @@ const UserJourney = ({
     setStep(step + 1);
   };
 
-  const handleSkip = () => {
-    setIsModalOpen(false);
-    router.push("/");
-  };
+  // const handleSkip = () => {
+  //   setIsModalOpen(false);
+  //   router.push("/");
+  // };
 
   const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
-    // console.log("journey formData>>>>>>>>>>>>>", formData);
+    console.log("journey formData>>>>>>>>>>>>>", formData);
+    if (!formData.interests || formData.interests.includes("false")) {
+      formData.interests = [];
+    }
+    
     const profession =
       formData.profession === "other"
         ? formData.otherProfession
@@ -214,7 +218,7 @@ const UserJourney = ({
         }
       );
       const data = await req.json();
-      // console.log("data>>>>>>>>>>>>>>>>>", data);
+      console.log("data>>>>>>>>>>>>>>>>>", data);
       if (data.message === "Updated successfully.") {
         if (step === 2 && userTypeInput === "enterprise") {
           toast.success("Submitted Successfully!");
@@ -511,13 +515,7 @@ const UserJourney = ({
                           type="checkbox"
                           hidden
                           value={interest.value}
-                          {...register("interests"
-                          // {
-                          //   validate: (value) =>
-                          //       value.length > 0 ||
-                          //       "Please select at least one tag",
-                          // }
-                          )}
+                          {...register("interests")}
                           onClick={() => {handleCheckboxChange(interest.value)
                             selectedInterests.length === 0 ? setIsInterestsDisabled(true) : setIsInterestsDisabled(false);
                           }}
@@ -529,11 +527,6 @@ const UserJourney = ({
                       </label>
                     ))}
                   </div>
-                  {errors.interests && (
-                    <p className="text-yellow-200 text-xs mt-1">
-                      {errors.interests.message}
-                    </p>
-                  )}
 
                   <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent mt-8 mb-4 h-[1px] w-full" />
 
@@ -549,20 +542,9 @@ const UserJourney = ({
                       />
                       I confirm that I&apos;m 18 years or older
                     </label>
-                    {errors.over18 && (
-                      <p className="text-yellow-200 text-xs mt-1">
-                        {errors.over18.message}
-                      </p>
-                    )}
                   </div>
 
                   <div className="flex justify-between items-center mt-6 md:mt-6">
-                    {/* <button
-                      onClick={handlePrevious}
-                      className="px-4 py-2 border border-indigo-500 bg-indigo-600 text-white rounded hover:border-gray-700/50 transition duration-300 transform hover:scale-105 "
-                    >
-                      Prev
-                    </button> */}
                     <button
                       type="submit"
                       className="px-4 py-2 text-gray-400 rounded hover:border-gray-700/50 transition duration-300 transform hover:scale-105 "
