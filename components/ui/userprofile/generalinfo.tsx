@@ -98,7 +98,7 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
               {isEdit ? (
                 <Button
                   type="button"
-                  onClick={() => setIsEdit((prev) => !prev)}
+                  onClick={() => {setIsEdit((prev) => !prev), setIsDropdownOpen(false)}}
                   className="h-7"
                 >
                   Update
