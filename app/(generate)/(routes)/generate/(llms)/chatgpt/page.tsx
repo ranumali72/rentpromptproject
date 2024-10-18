@@ -44,7 +44,7 @@ const Chatgpt = () => {
   } = useChat({
     onResponse: (response) => {
       if (response) {
-        console.log("res", response);
+        // console.log("res", response);
         setLoadingSubmit(false);
       }
     },

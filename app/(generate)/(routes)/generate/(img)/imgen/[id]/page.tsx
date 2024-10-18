@@ -190,7 +190,7 @@ const ModelDetails = () => {
     updatedSettings: Record<string, number | string>
   ) => {
     setModelSettings(updatedSettings);
-    console.log("modelset", modelSettings);
+    // console.log("modelset", modelSettings);
   };
 
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

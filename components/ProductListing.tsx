@@ -64,7 +64,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
     }
   }, [product, user]);
 
-  console.log("product:", product);
+  // console.log("product:", product);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -117,7 +117,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
       }
 
       const body = await result.json();
-      console.log("body", body);
+      // console.log("body", body);
       setLikes(body.likeCount);
       setIsLike(body.isLikeUpdated);
     } catch (error) {

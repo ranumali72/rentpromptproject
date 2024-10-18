@@ -10,7 +10,7 @@ export const ModelImageReplicateSettings: Field = {
   fields: ReplicateSettingsFields, 
   admin: {
     condition: (data) => {
-      console.log("data model coll..", data);
+      // console.log("data model coll..", data);
       return (
         data?.settings?.replicateimagesettings &&
         data?.settings?.replicateimagesettings?.length > 0
