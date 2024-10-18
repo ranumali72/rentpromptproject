@@ -47,7 +47,7 @@ const TotalRating = ({ rappId, user }) => {
   }
   return (
     <div className="flex items-center">
-      <div className="relative flex items-center mt-1">
+      <div className="relative flex items-center ">
         {/* Background star (empty) */}
         <div
           style={{
@@ -78,7 +78,7 @@ const TotalRating = ({ rappId, user }) => {
             className="fill-yellow-400"
           />
         </div>
-        <div className=" text-white text-sm">
+        <div className=" text-white font-semibold text-sm -ml-1">
           {totalRating === 0 ? 0 : totalRating.toFixed(1)}
         </div>
       </div>
