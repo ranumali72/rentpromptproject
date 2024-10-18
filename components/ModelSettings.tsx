@@ -89,7 +89,7 @@ const ModelSettings: React.FC<Model> = ({
         {model.settings.replicateimagesettings?.map((setting, i) => (
           <motion.div
             key={i}
-            className="p-6 bg-indigo-800 rounded-xl shadow-lg hover:shadow-2xl transition-transform duration-200"
+            className="p-4 bg-indigo-800 rounded-xl shadow-lg hover:shadow-2xl transition-transform duration-200"
             whileHover={{ scale: 1.03 }}
           >
             <label className="block text-lg font-semibold text-white mb-2">
@@ -101,7 +101,7 @@ const ModelSettings: React.FC<Model> = ({
                 name={setting}
                 value={localSettings.output_format || ""}
                 onChange={handleSelectChange}
-                className="w-full p-3 bg-indigo-900 text-white rounded-lg focus:ring-2 focus:ring-yellow-400"
+                className="w-full p-2 bg-indigo-900 text-white rounded-lg focus:ring-2 focus:ring-yellow-400"
               >
                 <option value="jpg">JPG</option>
                 <option value="png">PNG</option>
@@ -112,7 +112,7 @@ const ModelSettings: React.FC<Model> = ({
                 name={setting}
                 value={localSettings.aspect_ratio || ""}
                 onChange={handleSelectChange}
-                className="w-full p-3 bg-indigo-900 text-white rounded-lg focus:ring-2 focus:ring-yellow-400"
+                className="w-full p-2 bg-indigo-900 text-white rounded-lg focus:ring-2 focus:ring-yellow-400"
               >
                 <option value="1_1">1:1</option>
                 <option value="16_9">16:9</option>

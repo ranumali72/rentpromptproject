@@ -303,31 +303,6 @@ const ModelDetails = () => {
               </div>
             )}
 
-            {/* Advanced Settings */}
-            <div className="mb-4">
-              <button
-                type="button"
-                onClick={toggleAdvancedSettings}
-                className="w-full py-2 px-4 bg-yellow-400 text-indigo-700 font-semibold rounded-lg"
-              >
-                {showAdvanced
-                  ? "Hide Advanced Settings"
-                  : "Show Advanced Settings"}
-              </button>
-            </div>
-
-            {/* Dynamically render the provider-specific settings */}
-            {showAdvanced &&
-              model.settings.replicateimagesettings.length > 0 &&
-              model.provider.image === "replicate" && (
-                <ModelSettings
-                  settings={model.settings.ModelImageReplicateSettings}
-                  model={model} // Pass the entire modelData
-                  onSettingsChange={handleSettingsChange}
-                  showAdvancedSettings={showAdvanced}
-                />
-              )}
-
             {(model.name === "PuLID-Image Editing" ||
               model.name === "codeformer") && (
               <div className="mb-4">
@@ -355,6 +330,33 @@ const ModelDetails = () => {
               </div>
             )}
 
+
+            {/* Advanced Settings */}
+            <div className="mb-4">
+              <button
+                type="button"
+                onClick={toggleAdvancedSettings}
+                className="w-full py-2 px-4 bg-yellow-400 text-indigo-700 font-semibold rounded-lg"
+              >
+                {showAdvanced
+                  ? "Hide Advanced Settings"
+                  : "Show Advanced Settings"}
+              </button>
+            </div>
+
+            {/* Dynamically render the provider-specific settings */}
+            {showAdvanced &&
+              model.settings.replicateimagesettings.length > 0 &&
+              model.provider.image === "replicate" && (
+                <ModelSettings
+                  settings={model.settings.ModelImageReplicateSettings}
+                  model={model} // Pass the entire modelData
+                  onSettingsChange={handleSettingsChange}
+                  showAdvancedSettings={showAdvanced}
+                />
+              )}
+
+            
             <button
               type="submit"
               disabled={spinLoading}
