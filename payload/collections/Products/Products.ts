@@ -6,6 +6,7 @@ import { secureProductData } from "./endpoints/secureProductData";
 import { admins } from "../../access/admins";
 import readAccess from "./access/readAccess";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
+import { getProductRating, productRating } from "../../endpoints/productRating";
 
 export const Products: CollectionConfig = {
   slug: "products",
@@ -34,96 +35,12 @@ export const Products: CollectionConfig = {
     {
       path: "/rating/:productId",
       method: "post",
-      handler: async (req, res) => {
-        const { rate } = req.body;
-        const { productId } = req.params;
-        const { payload, user } = req;
-
-        // Validate rating
-        if (typeof rate !== "number" || rate < 1 || rate > 5) {
-          return res
-            .status(400)
-            .json({ error: "Rating must be a number between 1 and 5." });
-        }
-
-        try {
-          // Find the product by ID
-          const product: any = await payload.findByID({
-            collection: "products",
-            id: productId,
-          });
-
-          if (!product) {
-            return res.status(404).json({ error: "Product not found." });
-          }
-
-          // Get user IDs who have already rated the product
-          const userIds =
-            (
-              product?.userRatings as { user: { id: string }; rating: number }[]
-            )?.map((ratingId: any) => ({
-              user: ratingId?.user?.id,
-              rating: ratingId?.rating,
-            })) ?? [];
-
-          const isRated = userIds?.some((userId) => userId.user === user?.id);
-
-          // Update or add the user's rating
-          const updatedRatings = isRated
-            ? userIds.map((rating) =>
-                rating.user === user.id ? { ...rating, rating: rate } : rating
-              )
-            : [...userIds, { user: user.id, rating: rate }];
-
-          // Calculate the new average rating
-          const totalRating =
-            updatedRatings.reduce(
-              (sum, userRating) => sum + userRating.rating,
-              0
-            ) / updatedRatings.length;
-
-          // Update the product with the new ratings and average
-          await payload.update({
-            collection: "products",
-            id: productId,
-            data: { userRatings: updatedRatings, rating: totalRating },
-            depth: 2,
-          });
-
-          res.status(201).json({ success: true });
-        } catch (error) {
-          console.error("Error updating rating:", error);
-          res.status(500).json({ error: "Failed to update rating." });
-        }
-      },
+     handler: productRating
     },
     {
       path: "/rating/:productId",
       method: "get",
-      handler: async (req, res) => {
-        const { productId } = req.params;
-        const { payload } = req;
-    
-        try {
-          // Find the product by ID
-          const product: any = await payload.findByID({
-            collection: "products",
-            id: productId,
-          });
-    
-          if (!product) {
-            return res.status(404).json({ error: "Product not found." });
-          }
-    
-          // Return the average product rating (no user-based check here)
-          res.json({
-            rating: product?.rating || 0,
-          });
-        } catch (error) {
-          console.error("Error fetching product rating:", error);
-          res.status(500).json({ error: "Failed to fetch product rating." });
-        }
-      },
+      handler:getProductRating
     }
     
   ],
