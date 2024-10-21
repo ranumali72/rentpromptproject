@@ -6,7 +6,7 @@ import { Rocket, Star } from "lucide-react";
 const Bounty = ({ bounties, user }) => {
   return (
     <>
-      <div className="flex gap-2 items-center mt-5">
+      <div className="flex gap-2 items-center mt-5 text-neo-foreground">
         <Rocket className="w-6 h-6 sm:w-8 sm:h-8 " />
         <div className="sm:text-4xl text-2xl font-medium ">Bounties</div>
       </div>

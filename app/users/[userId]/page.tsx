@@ -2,7 +2,7 @@ import Image from "next/image";
 import dummyImage from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import { getPayloadClient } from "@/server/get-payload";
 import { notFound } from "next/navigation";
-import { MessageSquarePlus, Rocket, Dot } from "lucide-react";
+import { MessageSquarePlus, Rocket, Dot, Info } from "lucide-react";
 import FollowButton from "@/components/FollowButton";
 import LikeAndThumbButton from "@/components/LikeAndThumbButton";
 import Loader from "@/components/Loader";
@@ -11,15 +11,13 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
 import ProductListing from "@/components/ProductListing";
 import { Heart, User, Wrench } from "lucide-react";
-
-
 import coinImg from "../../../public/img/coin-png.png";
 import Link from "next/link";
 import React from "react";
-
 import Blog from "./Blog";
 import Course from "./Course";
 import Bounty from "./Bounty";
+import { ProfileNav } from "./profileNav";
 
 interface PageProps {
   params: {
@@ -120,6 +118,7 @@ const page = async ({ params }: PageProps) => {
  
 
   const userImage = portfolioUser?.profileImage?.url;
+  const userCoverImage = portfolioUser?.coverImage?.url;
   const followers = (portfolioUser?.followers as string[])?.length ?? 0;
   const following = (portfolioUser?.following as string[])?.length ?? 0;
   const likes = (portfolioUser?.likes as string[])?.length ?? 0;
@@ -163,10 +162,10 @@ const page = async ({ params }: PageProps) => {
 
       <div className="sm:flex sm:gap-5 mt-12 md:mt-16 px-4 sm:px-6 lg:px-12 ">
       <div className="flex flex-col gap-8 w-full sm:w-[30%]">
-  {/* Interests Section */}
+
   <div className="bg-indigo-700 border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
     <div className="flex items-center gap-2 mb-4">
-      <Heart className="text-white w-6 h-6" /> {/* Icon */}
+      <Heart className="text-white w-6 h-6" /> 
       <div className="text-white text-xl sm:text-2xl font-semibold">Interests</div>
     </div>
     <div className="text-white text-base font-light">
@@ -187,7 +186,6 @@ const page = async ({ params }: PageProps) => {
     </div>
   </div>
 
-  {/* Skills Section */}
   <div className="bg-indigo-700 border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
     <div className="flex items-center gap-2 mb-4">
       <Wrench className="text-white w-6 h-6" /> 
@@ -211,10 +209,9 @@ const page = async ({ params }: PageProps) => {
     </div>
   </div>
 
-  {/* About Section */}
   <div className="bg-indigo-700 border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
     <div className="flex items-center gap-2 mb-4">
-      <User className="text-white w-6 h-6" /> {/* Icon */}
+      <User className="text-white w-6 h-6" /> 
       <div className="text-white text-xl sm:text-2xl font-semibold">About</div>
     </div>
     <div className="text-white text-base font-light">
@@ -260,7 +257,6 @@ const page = async ({ params }: PageProps) => {
           }
           
           
-          {/* displaying products*/}
           {
             products.length > 0 && 
             <>
@@ -284,27 +280,24 @@ const page = async ({ params }: PageProps) => {
             )}
             </>
           }
-          
-          {/* displaying Bounties*/}
+
           {
             bounties.length > 0 && <Bounty bounties={bounties} user={user}/>
           }
           
-          
-
-          {/* displaying Blog*/}
           {
             blogs.length > 0 && <Blog blogs={blogs} user={user}/>
           }
          
-
-          {/* displaying Courses*/}
           {
             courses.length > 0 && <Course courses={courses} user={user}/>
           }
           
         </div>
-      </div>
+      </div> 
+
+      <div></div>
+
 
     </>
   );

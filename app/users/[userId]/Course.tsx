@@ -9,7 +9,7 @@ import coinImage from "../../../public/img/coin-png.png";
 const  Course = ({ courses, user }) => {
   return (
     <>
-      <div className="flex gap-2 items-center mt-5">
+      <div className="flex gap-2 items-center mt-5 text-neo-foreground">
         <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
         <div className="sm:text-3xl text-2xl font-medium">Courses</div>
       </div>

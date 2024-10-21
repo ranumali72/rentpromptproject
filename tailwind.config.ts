@@ -58,6 +58,10 @@ module.exports = {
 			DEFAULT: "hsl(var(--secondary))",
 			foreground: "hsl(var(--secondary-foreground))",
 		  },
+		  neo: {
+			DEFAULT: "hsl(var(--neo))",
+			foreground: "hsl(var(--neo-foreground))",
+		  },
 		  destructive: {
 			DEFAULT: "hsl(var(--destructive))",
 			foreground: "hsl(var(--destructive-foreground))",
