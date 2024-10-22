@@ -12,6 +12,8 @@ import ComputationCost from "./components/computeCost";
 import Commission from "./components/commision";
 import { extractVariablesInBrackets } from "../../../app/utils/extractVariables";
 import { getRappRating, rappRating } from "../../endpoints/rappRating";
+import fieldReadAccess from "../../access/fieldReadAccess";
+
 const mongoose = require("mongoose");
 
 export const Rapps: CollectionConfig = {
@@ -121,7 +123,7 @@ export const Rapps: CollectionConfig = {
       required: true,
       admin: {
         allowCreate: false,
-        description: "Select the AI model",
+        description: "Select the AI model ",
       },
       filterOptions: ({ data }) => {
         return {
@@ -151,15 +153,17 @@ export const Rapps: CollectionConfig = {
       name: "commission",
       label: "Commision",
       admin: {
-        components: {
-          Field: Commission,
-        },
+        hidden : true,
+        // components: {
+        //   Field: Commission,
+        // },
       },
       // validate: (val) => {
       //   console.log("val", val);
       //   return true;
       // },
     },
+
     // systemprompt
     {
       name: "systemprompt",

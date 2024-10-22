@@ -17,7 +17,6 @@ import React from "react";
 import Blog from "./Blog";
 import Course from "./Course";
 import Bounty from "./Bounty";
-import { ProfileNav } from "./profileNav";
 
 interface PageProps {
   params: {
