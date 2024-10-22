@@ -163,10 +163,14 @@ const RentListing = ({
           <div className="text-white absolute bg-indigo-500 bg-black/[0.4] p-2 backdrop-blur-md w-full h-10 bottom-0 left-0 z-20">
             <div className="flex flex-row justify-between gap-2">
               <p className="font-bold text-md truncate">{rentproduct.name}</p>
-              <div className="flex gap-3">
-                <div className="w-12 flex items-center bg-black/30  px-2 rounded-md gap-2">
+              <div className="flex gap-2 items-center bg-black/35 px-2 rounded-md">
+                
+                <div className=" flex items-center rounded-md gap-1">
+                  <TotalRating rappId={rentproduct.id} user={rentproduct} />
+                </div>
+                <div className="flex items-center rounded-md gap-1">
                   <Heart
-                    className={`cursor-pointer ${isLike ? "text-red-500 fill-red-500" : ""}`}
+                    className={`cursor-pointer h-4 w-4 ${isLike ? "text-red-500 fill-red-500" : ""}`}
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
@@ -176,9 +180,6 @@ const RentListing = ({
                   <p className="font-bold text-xs sm:text-sm md:text-sm">
                     {likes}
                   </p>
-                </div>
-                <div className=" flex items-center -mt-0.5 -mr-0.5 rounded-md gap-1">
-                  <TotalRating rappId={rentproduct.id} user={rentproduct} />
                 </div>
               </div>
             </div>

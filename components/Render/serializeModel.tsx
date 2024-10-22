@@ -34,6 +34,8 @@ interface Model {
       output_quality: number;
       face_upsample: boolean;
       background_enhance: boolean;
+      upscale: number;
+      codeformer_fidelity: number;
     };
   };
 }
@@ -212,6 +214,8 @@ const SerializeModel = (model: Model, user: any, id: string) => {
                   "steps",
                   "prompt_strength",
                   "output_quality",
+                  "upscale",
+                  "codeformer_fidelity",
                 ].includes(setting) ? (
                 <div className="flex items-center gap-4">
                   <input
