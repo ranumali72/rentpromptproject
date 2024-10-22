@@ -2,7 +2,7 @@ import coinImg from "../../../public/img/coin-png.png";
 import Link from "next/link";
 import React from "react";
 import { Badge } from "@/components/ui/badge";
-import { MessageSquarePlus, Rocket, Dot, Star } from "lucide-react";
+import { MessageSquarePlus, Rocket, Dot, Star, Newspaper } from "lucide-react";
 import { Media, Purchase } from "@/server/payload-types";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
 
@@ -28,14 +28,14 @@ const Blog = ({blogs, user}) => {
 
     return (
         <>
-         <div className="flex gap-2 items-center mt-5">
-            <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
-            <div className="sm:text-3xl text-2xl font-medium">Blogs</div>
+         <div className="flex gap-2 items-center mt-5 text-neo-foreground">
+            {/* <Rocket className="w-5 h-5 sm:w-6 sm:h-6" /> */}
+            <Newspaper className="w-5 h-5 sm:w-6 sm:h-6" />
+            <div className="sm:text-3xl text-lg font-medium">Blogs</div>
           </div>
           {blogs?.length !== 0 ? (
-            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8">
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-3 md:gap-y-10 lg:gap-x-8">
               {blogs.slice(0, 4).map((blog, index) => (
-            
             <CardContainer key={blog.id} className="inter-var">
               <CardBody>
                 <article
@@ -58,18 +58,18 @@ const Blog = ({blogs, user}) => {
                         {blog.tags}{" "}
                       </Badge>
                       {blog.isFeatured === true && (
-  <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-    <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
-      FEATURED
-      <span className="absolute inset-0 bg-gradient-to-r from-transparent to-indigo-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-    </div>
-  </div>
-)}
+                              <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+                                <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+                                  FEATURED
+                                  <span className="absolute inset-0 bg-gradient-to-r from-transparent to-indigo-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+                                </div>
+                              </div>
+                            )}
                     </div>
                   </CardItem>
                   <CardItem>
                     <div
-                      className="relative w-full h-44 rounded-lg aspect-h-10 overflow-hidden flex flex-col justify-center
+                      className="relative w-full rounded-lg aspect-h-10 overflow-hidden flex flex-col justify-center
                           sm:justify-between px-6 xl:aspect-h-10"
                     >
                       {blog.images &&
@@ -87,7 +87,7 @@ const Blog = ({blogs, user}) => {
                       {/* </Button> */}
                       <h2 className="font-normal text-sm text-indigo-600">{`${blog.content.substring(
                         0,
-                        130
+                        100
                       )}...`}</h2>
                     </div>
                   </CardItem>

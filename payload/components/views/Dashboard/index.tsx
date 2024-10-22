@@ -9,7 +9,6 @@ import { Gutter } from '../../elements/Gutter'
 
 import './index.scss'
 import ExampleComponent from '../../elements/ExampleComponent'
-import HeroComponent from '../../elements/HeroComponent'
 import { BackgroundColor } from '../../elements/BackgroundColor'
 //import { ShimmerEffect } from '../../elements/ShimmerEffect'
 //import Card_payload from '../../elements/Card_payload'
@@ -31,6 +30,9 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import Custom_test from '../../elements/Custom_test'
+import { Backbutton } from '../../elements/Back-button'
+import HeroComponent from '../../elements/HeroComponent'
+import AnimationButton from '../../elements/AnimationButton'
 
 const baseClass = 'dashboard'
 
@@ -59,8 +61,10 @@ const Dashboard: React.FC = () => {
     <div className={baseClass}>
       <Gutter className={`${baseClass}__wrap`}>
         {/* <h1>Welcome to RentPrompts</h1> */}
+      {/* <AnimationButton />    
+      {/* <Custom_test  />  */}  
       <HeroComponent/>
-      {/* <Custom_test  /> */}
+           
 
       {/* <Table>
       <TableCaption>A list of your recent invoices.</TableCaption>

@@ -55,8 +55,12 @@
     --primary: 225.9 100% 96.7%;
     --primary-foreground: 242.2 47.4% 34.3%;
 
-    --secondary: 243.7 60.5% 41.4%;
-    --secondary-foreground: 225.9 100% 96.7%;
+  
+    --secondary-foreground: 225.9 100% 96.7%;     
+    --secondary-foreground: 250 92% 66%;                      
+
+    --neo: 250 92% 66%;
+    --neo-foreground: 127 64% 86%;
 
     --accent: 243.7 54.5% 41.4%;
     --accent-foreground: 225.9 100% 96.7%;
@@ -106,6 +110,9 @@
 
     --secondary: 243.7 60.5% 41.4%;
     --secondary-foreground: 225.9 100% 96.7%;
+
+    --neo: 250 92% 66%;
+    --neo-foreground: 127 64% 86%;
 
     --accent: 243.7 54.5% 41.4%;
     --accent-foreground: 225.9 100% 96.7%;
