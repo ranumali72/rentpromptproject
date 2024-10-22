@@ -13,9 +13,18 @@ const totalCost = ({ path }) => {
   );
 
   const { value, setValue } = useField<number>({ path });
+
   useEffect(() => {
-    // console.log("totalCost", ComputationCost, "estimatedPrice", estimatedPrice);
-    setValue(ComputationCost + estimatedPrice + commision);
+    //setValue(ComputationCost + estimatedPrice + commision);
+
+    if (commision !== null && commision !== undefined) {
+      // If commission is not null/undefined, include it in the total cost
+      setValue(ComputationCost + estimatedPrice + commision);
+    } else {
+      // If commission is null/undefined, exclude it from the total cost
+      setValue(ComputationCost + estimatedPrice);
+    }
+
   }, [ComputationCost, estimatedPrice, commision]);
 
   // return <div>Total Cost:{value}</div>;
