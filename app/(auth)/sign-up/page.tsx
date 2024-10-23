@@ -20,6 +20,7 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Container from "@/components/ui/container";
 import coinImage from "../../../public/img/coin-png.png";
+import { signIn, signOut, useSession } from 'next-auth/react';
 
 const Page = () => {
   const {
@@ -32,6 +33,16 @@ const Page = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isTermsAccepted, setIsTermsAccepted] = useState(false);
   const router = useRouter();
+  
+  const checkSession = async () => {
+    try {
+      const response = await fetch("/api/auth/session");
+      const sessionData = await response.json();
+      console.log("Session data:", sessionData);
+    } catch (error) {
+      console.error("Failed to fetch session:", error);
+    }
+  };
 
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
     try {
@@ -173,6 +184,20 @@ const Page = () => {
                   </Button>
                 </div>
               </form>
+
+              <p className="text-center">OR</p>
+
+              <Button
+                    type="button"
+                    onClick={() => {
+                      signIn('google')
+                      
+                    }}
+                    className="bg-white text-indigo-700 border border-indigo-700 w-full rounded-md font-semibold flex items-center justify-center space-x-2"
+                  >
+                    {/* <Google className="w-5 h-5" /> */}
+                    <span>Sign Up with Google</span>
+                  </Button>
             </div>
           </div>
         </div>

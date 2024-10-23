@@ -16,12 +16,15 @@ import {
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Container from "@/components/ui/container";
 import UserJourney from "@/components/UserJourney";
 import { User } from "@/server/payload-types";
 import { verify } from "crypto";
+import { signIn, signOut, useSession } from 'next-auth/react';
+import googleLogo from '../../../public/img/google logo.png'
+import githubLogo from '../../../public/img/github logo.png'
 
 const Page = () => {
   const searchParams = useSearchParams();
@@ -33,18 +36,31 @@ const Page = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const redirectTo = searchParams.get("from") || "/";
+  const email = searchParams.get("email");
+  const password = searchParams.get("password");
 
   const {
     register,
     handleSubmit,
     formState: { errors },
+    setValue
   } = useForm<TAuthCredentialsValidator>({
     resolver: zodResolver(AuthCredentialsValidator),
   });
 
+  useEffect(() => {
+    if (email && password) {
+      setValue("email", email); // Set form values
+      setValue("password", password);
+      handleSubmit(onSubmit)(); // Trigger form submission
+    }
+  }, []);
+
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
     setIsLoading(true);
     try {
+      console.log("email:", email)
+      console.log("pass:", password)
       const { data }: { data: CustomEndPointResponse } = await axios.post(
         `/api2/user/signin`,
         {
@@ -52,6 +68,8 @@ const Page = () => {
           password,
         }
       );
+
+      console.log('data:', data)
       setIsLoading(false);
       if (data.success === false) {
         toast.error("Invalid email or password.");
@@ -63,6 +81,7 @@ const Page = () => {
           const res = await fetch(
             `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
           );
+          
           const data = await res.json();
           setUser(data?.user);
           setIsModalOpen(true);
@@ -89,6 +108,7 @@ const Page = () => {
       </>
     );
   };
+  
 
   return (
     <React.Fragment>
@@ -113,10 +133,40 @@ const Page = () => {
               </Link>
             </div>
 
+            <Button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault(); // Prevent default action if needed
+                      signIn('google'); // Call sign-in function
+                    }}
+                    className="bg-white text-indigo-700 border border-indigo-700 w-full rounded-md font-semibold flex items-center justify-center space-x-2"
+                  >
+                    <img src={googleLogo.src} alt="PhonePe" className="w-6 h-6 bg-white " />
+                    <span>Continue with Google</span>
+                  </Button>
+
+                  <Button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault(); // Prevent default action if needed
+                      signIn('github'); // Call sign-in function
+                    }}
+                    className="bg-white text-indigo-700 border border-indigo-700 w-full rounded-md font-semibold flex items-center justify-center space-x-2"
+                  >
+                    <img src={githubLogo.src} alt="PhonePe" className="w-6 h-6 bg-white " />
+                    <span>Continue with Github</span>
+                  </Button>
+
+                  <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-background px-2 text-muted-foreground">
+                    or Login with
+                  </span>
+                </div>
+
             <div className="grid gap-6">
               <form onSubmit={handleSubmit(onSubmit)}>
                 <div className="grid gap-2">
-                  <div className="grid gap-1 py-2">
+                  <div className="grid gap-1 pb-2">
                     <Label htmlFor="email">Email</Label>
                     <Input
                       {...register("email")}
@@ -221,6 +271,8 @@ const Page = () => {
                   <BottomGradient />
                 </Button>
               )}
+
+                  
             </div>
           </div>
         </div>
