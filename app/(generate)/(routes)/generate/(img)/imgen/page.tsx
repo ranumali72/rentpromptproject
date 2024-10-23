@@ -74,7 +74,7 @@ const Imgen = () => {
           {model?.map((m: any) => (
             <Link href={`/generate/imgen/${m.id}`} key={m.id}>
               <CardContainer className="inter-var px-2" key={m.id}>
-                <CardBody className="bg-indigo-100 relative group/card border-black/[0.1] rounded-xl p-4 border cursor-pointer min-h-[240px] w-[350px]">
+                <CardBody className="bg-indigo-100 relative group/card border-black/[0.1] rounded-xl p-3 border cursor-pointer min-h-[220px] w-[350px]">
                 {/* Set a smaller minimum height */}
                   <CardItem
                     translateZ="50"
