@@ -16,6 +16,7 @@ import DescriptionToggle from "@/components/DescriptionToggle";
 import { metadata } from "@/app/layout";
 import ImageGallery from "@/components/ImageGallery";
 import StarRating from "@/components/RatingStar";
+import { AnimatedModalDemo } from "@/components/AnimatedModalDemo";
 
 interface PageProps {
   params: {
@@ -118,9 +119,15 @@ const Page = async ({ params }: PageProps) => {
               <div className="text-zinc-400 mb-4">
                 <DescriptionToggle description={rapp.description} />
               </div>
-              <div>
-                {/* Add Star Rating here */}
-                <StarRating rappId={rapp.id} user={user} />
+              <div className="flex gap-4">
+                <div>
+                  {/* Add Star Rating here */}
+                  <StarRating rappId={rapp.id} user={user} />
+                </div>
+
+                <div className="-mt-2">
+                  <AnimatedModalDemo rappId= {rapp.id} user={user}/>
+                </div>
               </div>
             </div>
           </div>
