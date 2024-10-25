@@ -11,38 +11,36 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { toast } from "sonner";
 
-export function AnimatedModalDemo({ user, rappId }) {
-  const [comments, setComments] = useState<string>();
+export function AnimatedModalDemo({ user, rappId, rapp }) {
+  const [comments, setComments] = useState("");
   const [userComments, setUserComments] = useState([]);
-  const [showComments, setShowComments] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-
+  const [editingComment, setEditingComment] = useState(null);
+  // console.log("rappssss", rapp);
   const handleAddComment = async () => {
     if (!user?.id || !rappId) {
       toast.error("You are not logged in.");
       return;
     }
     try {
-      const result = await fetch(
+      await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/comment/${rappId}`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
           },
           credentials: "include",
           body: JSON.stringify({ comments }),
         }
       );
       toast.success("Comment added successfully!");
+      fetchComments(); // Fetch comments to update the list
+      setComments("");
       window.location.reload();
-      // console.log("result", result);
     } catch (error) {
       toast.error("Failed to add comment. Please try again.");
     }
-
-    setComments("");
   };
 
   const fetchComments = async () => {
@@ -53,7 +51,6 @@ export function AnimatedModalDemo({ user, rappId }) {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
           },
           credentials: "include",
         }
@@ -68,21 +65,27 @@ export function AnimatedModalDemo({ user, rappId }) {
       toast.error("Something went wrong. Please try again.");
     }
   };
-  // console.log("userComments", userComments);
+
   useEffect(() => {
     fetchComments();
   }, []);
 
+  // Slider logic for auto-switching comments
   useEffect(() => {
     const intervalId = setInterval(() => {
       setActiveIndex((prevIndex) =>
         prevIndex === userComments.length - 1 ? 0 : prevIndex + 1
       );
-    }, 5000);
+    }, 4000);
 
     return () => clearInterval(intervalId);
   }, [userComments.length]);
 
+  const handleEditComment = (comment) => {
+    setComments(comment.comment);
+    setEditingComment(comment.id);
+  };
+  // console.log("userComments", userComments);
   return (
     <div className="flex items-center justify-center">
       <Modal>
@@ -103,55 +106,65 @@ export function AnimatedModalDemo({ user, rappId }) {
               </span>{" "}
               ✍️
             </h4>
-            {/* Carousel Container */}
+
+            {/* Slider for comments */}
             {userComments.length > 0 ? (
               <div className="w-full flex bg-gradient-to-r from-blue-500 rounded-xl to-indigo-500">
-                {/* Add overflow-hidden here */}
                 <div className="relative w-full max-w-xl bg-white rounded-xl shadow-lg p-4 overflow-hidden">
-                  {/* The flex container for the comments */}
                   <div
                     className="flex transition-transform duration-500"
                     style={{
-                      transform: `translateX(-${activeIndex * 100}%)`, // Slide only one comment at a time
-                      width: `${userComments.length * 100}%`, // Set width to accommodate all comments
+                      transform: `translateX(-${activeIndex * 100}%)`,
+                      width: `${userComments.length * 100}%`,
                     }}
                   >
-                    {userComments
-                      .slice()
-                      .reverse()
-                      .map((commentData, index) => (
-                        <div
-                          key={commentData.id}
-                          className="w-full flex-shrink-0 flex flex-col items-start justify-start"
-                          style={{ width: "100%" }}
-                        >
-                          {/* New UI for Profile Image and Comment */}
-                          <div className="flex justify-start mb-4 gap-2">
-                            <Image
-                              src={
-                                commentData.user.profileImage?.url ||
-                                "https://spng.pngfind.com/pngs/s/16-168087_wikipedia-user-icon-bynightsight-user-image-icon-png.png"
-                              }
-                              alt={`${commentData.user.user_name}'s profile`}
-                              className="rounded-full shadow-md border-4 border-indigo-600"
-                              width={40}
-                              height={30}
-                            />
-                            <p className="text-gray-900 font-medium text-base mt-1.5">
-                              {commentData.user.user_name}
-                            </p>
+                    {userComments.map((commentData, index) => (
+                      <div
+                        key={commentData.id}
+                        className="w-full flex-shrink-0 flex flex-col items-start justify-start"
+                        style={{ width: "100%" }}
+                      >
+                        <div>
+                          <div className="flex justify-between w-full mb-4 gap-2">
+                            <div className="flex items-center gap-2">
+                              <Image
+                                src={
+                                  commentData.user.profileImage?.url ||
+                                  "https://t4.ftcdn.net/jpg/02/29/75/83/360_F_229758328_7x8jwCwjtBMmC6rgFzLFhZoEpLobB6L8.jpg"
+                                }
+                                alt={`${commentData.user.user_name}'s profile`}
+                                className="rounded-full shadow-md border-4 border-indigo-600"
+                                width={40}
+                                height={30}
+                              />
+                              <p className="text-gray-900 font-medium text-base">
+                                {commentData.user.user_name}
+                              </p>
+                            </div>
                           </div>
-                          {/* New Styled Comment Box */}
-                          <div className="w-[490px] h-20 -mt-3 p-2 overflow-y-auto">
+                          <div className="w-full p-1 -mt-4 overflow-y-auto">
                             <p
-                              className="text-gray-700 w-full text-base break-words"
-                              style={{ wordWrap: "break-word" }}
+                              className="text-gray-700 w-72 min-h-20 max-h-32 text-base break-words overflow-y-auto"
+                              style={{ lineHeight: "20px" }}
                             >
                               {commentData.comment}
                             </p>
                           </div>
+
+                          {/* Show "Edit" button only for the comment's owner */}
+                          {commentData.user.id === user?.id && (
+                            <div>
+                              <button
+                                onClick={() => handleEditComment(commentData)}
+                                className="text-blue-500 underline"
+                              >
+                                Edit
+                              </button>
+                            </div>
+                          )}
                         </div>
-                      ))}
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -161,21 +174,15 @@ export function AnimatedModalDemo({ user, rappId }) {
               </div>
             )}
 
-            {/* Comment Section Here */}
-            <div>
-              <div className="w-full">
-                <div className="mt-8">
-                  <h2 className="text-xl font-semibold mb-4">
-                    Comment Here...
-                  </h2>
-                  <textarea
-                    value={comments}
-                    onChange={(e) => setComments(e.target.value)}
-                    placeholder="Write your comment here..."
-                    className="w-full p-2 border bg-gray-500/50 rounded mb-4 outline-none text-black resize-none"
-                  />
-                </div>
-              </div>
+            {/* Comment input section */}
+            <div className="w-full mt-8">
+              <h2 className="text-xl font-semibold mb-4">Comment Here...</h2>
+              <textarea
+                value={comments}
+                onChange={(e) => setComments(e.target.value)}
+                placeholder="Write your comment here..."
+                className="w-full p-2 border bg-gray-500/50 rounded mb-4 outline-none text-black resize-none"
+              />
             </div>
           </ModalContent>
           <ModalFooter className="gap-4 bg-indigo-500">

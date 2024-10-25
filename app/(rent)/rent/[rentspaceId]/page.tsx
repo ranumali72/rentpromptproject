@@ -126,7 +126,7 @@ const Page = async ({ params }: PageProps) => {
                 </div>
 
                 <div className="-mt-2">
-                  <AnimatedModalDemo rappId= {rapp.id} user={user}/>
+                  <AnimatedModalDemo rappId= {rapp.id} rapp={rapp} user={user}/>
                 </div>
               </div>
             </div>

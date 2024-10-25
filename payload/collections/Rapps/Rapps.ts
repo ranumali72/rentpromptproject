@@ -97,6 +97,7 @@ export const Rapps: CollectionConfig = {
           imageinput: rapp.imageinput,
           isFeatured: rapp.isFeatured,
           rating: rapp.rating,
+          userRating: rapp.userRatings,
           // comment: rapp.comment,
         });
       },
@@ -106,26 +107,18 @@ export const Rapps: CollectionConfig = {
       method: "post",
       handler: async (req, res) => {
         const { comments } = req.body;
-        console.log("comments", comments);
         const { rappId } = req.params;
-        console.log("rappId", rappId);
         const { payload, user } = req;
-        console.log("user", user);
 
         try {
-          console.log("inside try");
           const rapp: any = await payload.findByID({
             collection: "rapps",
             id: rappId,
           });
-          console.log("outside try");
 
-          // console.log("rapptry", rapp);
           if (!rapp) {
             return res.status(404).json({ error: "Rapp not found." });
           }
-
-          console.log("upperside user");
 
           // Extract userComments from the rapp document
           const userIds =
@@ -136,20 +129,11 @@ export const Rapps: CollectionConfig = {
               })
             ) ?? [];
 
-          console.log("upperside user");
-
-          console.log("userIds", userIds);
           // Check if the current user has already commented
-          console.log("upperside iscommented");
 
           const isCommented = userIds.some(
             (commentedUser) => commentedUser.user === user?.id
           );
-          console.log("innerside user");
-
-          console.log("isCommented", isCommented);
-
-          console.log("upperside udatecomment");
 
           // Update or add comment
           const updatedComment = isCommented
@@ -159,8 +143,7 @@ export const Rapps: CollectionConfig = {
                   : commentedUser
               )
             : [...userIds, { user: user?.id, comment: comments }];
-          console.log("updatedComment", updatedComment);
-          console.log("first");
+
           // Ensure updatedComment matches the expected structure for userComment
           const comment = await payload.update({
             collection: "rapps",
@@ -169,8 +152,7 @@ export const Rapps: CollectionConfig = {
               userComment: updatedComment,
             },
           });
-          console.log("outside");
-          console.log("comment", comment);
+
           return res.status(201).json({ success: true, comment });
         } catch (error) {
           console.error("Error updating comment:", error);
@@ -217,12 +199,12 @@ export const Rapps: CollectionConfig = {
     {
       path: "/rating/:rappId",
       method: "post",
-      handler: rappRating
+      handler: rappRating,
     },
     {
       path: "/rating/:rappId",
       method: "get",
-      handler: getRappRating
+      handler: getRappRating,
     },
   ],
 
@@ -267,7 +249,7 @@ export const Rapps: CollectionConfig = {
       name: "commission",
       label: "Commision",
       admin: {
-        hidden : true,
+        hidden: true,
         // components: {
         //   Field: Commission,
         // },
