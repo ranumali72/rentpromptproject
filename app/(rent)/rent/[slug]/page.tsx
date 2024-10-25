@@ -16,11 +16,11 @@ import DescriptionToggle from "@/components/DescriptionToggle";
 import { metadata } from "@/app/layout";
 import ImageGallery from "@/components/ImageGallery";
 import StarRating from "@/components/RatingStar";
-import { AnimatedModalDemo } from "@/components/AnimatedModalDemo";
+import { log } from "node:console";
 
 interface PageProps {
   params: {
-    rentspaceId: string;
+    slug: string;
   };
 }
 const BREADCRUMBS = [
@@ -28,18 +28,18 @@ const BREADCRUMBS = [
   { id: 2, name: "Rent", href: "/rent" },
 ];
 
-export async function generateMetadata(
-  { params: { rentspaceId } }: PageProps,
-  parent: ResolvingMetadata
-): Promise<Metadata> {
+export async function generateMetadata({
+  params: { slug },
+}: PageProps): Promise<Metadata> {
   const { data: rapp } = await axios.get(
-    `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRapp/${rentspaceId}`
+    `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`
   );
+console.log("rapp",rapp);
 
   if (!rapp) return notFound();
 
   const img = rapp.images[0]?.image?.url;
-  const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/rent/${rapp.id}`;
+  const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/rent/${rapp.slug}`;
   const rappsimg = img
     ? img
     : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
@@ -50,7 +50,7 @@ export async function generateMetadata(
           title: rapp.name,
           description: rapp?.description,
           alternates: {
-            canonical: `/rent/${rapp.id}`,
+            canonical: `/rent/${rapp.slug}`,
           },
           openGraph: {
             title: rapp.name,
@@ -68,14 +68,12 @@ export async function generateMetadata(
   return metadata;
 }
 
-const Page = async ({ params }: PageProps) => {
-  const { rentspaceId } = params;
-
+const Page = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
 
   const { data: rapp } = await axios.get(
-    `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRapp/${rentspaceId}`
+    `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`
   );
   if (!rapp) return notFound();
 
@@ -119,15 +117,9 @@ const Page = async ({ params }: PageProps) => {
               <div className="text-zinc-400 mb-4">
                 <DescriptionToggle description={rapp.description} />
               </div>
-              <div className="flex gap-4">
-                <div>
-                  {/* Add Star Rating here */}
-                  <StarRating rappId={rapp.id} user={user} />
-                </div>
-
-                <div className="-mt-2">
-                  <AnimatedModalDemo rappId= {rapp.id} rapp={rapp} user={user}/>
-                </div>
+              <div>
+                {/* Add Star Rating here */}
+                <StarRating rappId={rapp.id} user={user} />
               </div>
             </div>
           </div>

@@ -27,6 +27,7 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
 import ProductTotalRating from "./ProductTotalRating";
+import { log } from "node:console";
 
 interface ProductListingProps {
   product: any | null;
@@ -35,6 +36,11 @@ interface ProductListingProps {
 }
 
 const ProductListing = ({ product, index, user }: ProductListingProps) => {
+
+  console.log("<<<<<<<<<-product->>>>>>>>>>");
+  console.log("product",product);
+  console.log("<<<<<<<<<-product->>>>>>>>>>");
+  
   const validUrls = product?.images
     .map(({ image }: any) => (typeof image === "string" ? image : image.url))
     .filter(Boolean) as string[];
@@ -129,7 +135,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
   const handleLinkClick = () => {
     setbuttonLoading(true);
-    router.push(`/product/${product.id}`);
+    router.push(`/product/${product.slug}`);
   };
 
   return (

@@ -119,7 +119,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
   const handleLinkClick = () => {
     setbuttonLoading(true);
-    router.push(`/rent/${rapp.id}`);
+    router.push(`/rent/${rapp.slug}`);
   };
   // console.log("rapp", rapp);
   return (
