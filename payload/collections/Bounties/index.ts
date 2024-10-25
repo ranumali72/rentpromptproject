@@ -1,4 +1,4 @@
-import { CollectionConfig } from "payload/types";
+import { CollectionConfig, FieldHook, GlobalBeforeChangeHook } from "payload/types";
 import { BOUNTY_TAGS, Bounty_Type } from "../../../constants";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import { admins } from "../../access/admins";
@@ -10,6 +10,10 @@ import { purchaseBounty } from "../../endpoints/purchaseBounty";
 import { addAuditLogs } from "./hooks/auditlog";
 import beforeChange from "./hooks/beforeChange";
 import fieldReadAccess from "../../access/fieldReadAccess";
+import slugify from "slugify";
+import autoGenerateSlug from "./hooks/generateSlug";
+
+
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
@@ -40,6 +44,21 @@ export const Bounties: CollectionConfig = {
       admin:{
         description:"Mention the title for the bounty."
       }
+    },
+    {
+      name: "slug",
+      label: "Slug",
+      type: "text",
+      required: false,
+      unique: true,
+      hooks: {
+        beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
+       
+      },
+      admin: {
+        readOnly: true,
+        position: "sidebar", // Make it read-only so users cannot change it manually
+      },
     },
     {
       name: "content", // required

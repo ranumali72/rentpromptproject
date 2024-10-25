@@ -80,6 +80,7 @@ export const Rapps: CollectionConfig = {
           likes: rapp.likes,
           images: rapp.images,
           name: rapp.name,
+          slug:rapp.slug,
           modelType: rapp.modelType,
           modelName: rapp.model?.name,
           id: rapp.id,
@@ -98,6 +99,64 @@ export const Rapps: CollectionConfig = {
           isFeatured: rapp.isFeatured,
           rating: rapp.rating,
         });
+      },
+    },
+    {
+      path: "/getRappSlug/:slug",
+      method: "get",
+      handler: async (req, res) => {
+        const slug = req.params.slug;
+    
+        try {
+          const rapp: any = await req.payload.find({
+            collection: "rapps",
+            where: {
+              slug: {
+                equals: slug, // Match the slug in the collection
+              },
+            },
+            depth: 2,
+          });
+    
+          // Check if the Rapp was found
+          if (!rapp || rapp.totalDocs === 0) {
+            return res.status(404).json({ message: "Rapp not found" });
+          }
+    
+          const rappData = rapp.docs[0]; // The first document from the search result
+    
+          const systemVariables = extractVariablesInBrackets(rappData.systemprompt);
+          const userVariables = extractVariablesInBrackets(rappData.prompt);
+          const negativeVariables = extractVariablesInBrackets(
+            rappData.negativeprompt
+          );
+    
+          res.json({
+            likes: rappData.likes,
+            images: rappData.images,
+            name: rappData.name,
+            slug: rappData.slug,
+            modelType: rappData.modelType,
+            modelName: rappData.model?.name,
+            id: rappData.id,
+            description: rappData.description,
+            price: rappData.price,
+            totalCost: rappData.totalCost,
+            user: rappData.creator.user_name,
+            userId: rappData.creator.id,
+            systemVariables: systemVariables,
+            userVariables: userVariables,
+            negativeVariables: negativeVariables,
+            creatorName: rappData.creator.user_name,
+            creatorId: rappData.creator.id,
+            creatorProfile: rappData.creator.profileImage,
+            imageinput: rappData.imageinput,
+            isFeatured: rappData.isFeatured,
+            rating: rappData.rating,
+          });
+        } catch (error) {
+          res.status(500).json({ message: "An error occurred", error: error.message });
+        }
       },
     },
     {

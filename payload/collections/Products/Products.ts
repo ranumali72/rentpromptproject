@@ -7,6 +7,7 @@ import { admins } from "../../access/admins";
 import readAccess from "./access/readAccess";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import { getProductRating, productRating } from "../../endpoints/productRating";
+import autoGenerateSlug from "./hook/generateSlug";
 
 export const Products: CollectionConfig = {
   slug: "products",
@@ -241,6 +242,21 @@ export const Products: CollectionConfig = {
         position: "sidebar",
       },
       defaultValue: false,
+    },
+    {
+      name: "slug",
+      label: "Slug",
+      type: "text",
+      required: false,
+      unique: true,
+      hooks: {
+        beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
+       
+      },
+      admin: {
+        readOnly: true,
+        position: "sidebar", // Make it read-only so users cannot change it manually
+      },
     },
     {
       name: "affiliated_with",

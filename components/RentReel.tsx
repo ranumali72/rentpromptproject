@@ -6,11 +6,12 @@ import RentListing from "./ui/rentListing";
 import { Rapp } from "@/server/payload-types";
 import axios from "axios";
 import { User } from "../server/payload-types";
+import { log } from "node:console";
 
 interface RentReelProps {
   href?: string;
   query: TQueryValidator;
-  filters?: { [key: string]: string[]};
+  filters?: { [key: string]: string[] };
   className?: string;
   user: User | null;
 }
@@ -28,7 +29,7 @@ const RentReel: React.FC<RentReelProps> = ({
   const [data, setData] = useState<any>(null);
 
   useEffect(() => {
-    setIsLoading(true); 
+    setIsLoading(true);
     const fetchRapps = async () => {
       try {
         const { data } = await axios.post(`/api2/rapps`, {
@@ -52,8 +53,7 @@ const RentReel: React.FC<RentReelProps> = ({
     return (
       <div className="flex justify-center items-center min-h-[200px] ">
         <p>Loading...</p>
-    </div>
-    
+      </div>
     );
   }
 
@@ -64,6 +64,10 @@ const RentReel: React.FC<RentReelProps> = ({
       </div>
     );
   }
+
+  console.log("++++++>>>>>>>>>>>>>>>>>_____");
+  console.log("rentProducts", rentProducts);
+  console.log("++++++>>>>>>>>>>>>>>>>>_____");
 
   return (
     <>

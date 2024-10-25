@@ -15,7 +15,7 @@ export const metadata:Metadata = process.env.SERVER_ENV === 'prod'
     default: "RentPrompts - We’re RARE",
     template: "RentPrompts - %s",
   },
-  // metadataBase: new URL("https://rentprompts.com"),
+  metadataBase: new URL("https://rentprompts.com"),
   alternates: {
     canonical: "/",
   },

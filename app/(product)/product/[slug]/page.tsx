@@ -20,10 +20,11 @@ import { Metadata, ResolvingMetadata } from "next";
 import ProductLikeButton from "@/components/ProductLikeButton";
 import DescriptionToggle from "../../../../components/DescriptionToggle";
 import StarRating from "@/components/RatingStar";
+import { log } from "node:console";
 
 interface PageProps {
   params: {
-    productId: string;
+    slug: string;
   };
 }
 
@@ -33,7 +34,7 @@ const BREADCRUMBS = [
 ];
 
 export async function generateMetadata(
-  { params: { productId } }: PageProps,
+  { params: { slug } }: PageProps,
   parent: ResolvingMetadata
 ): Promise<Metadata> {
   const payload = await getPayloadClient();
@@ -43,8 +44,8 @@ export async function generateMetadata(
     collection: "products",
     limit: 1,
     where: {
-      id: {
-        equals: productId,
+      slug: {
+        equals: slug,
       },
       approvedForSale: {
         equals: "approved",
@@ -53,7 +54,7 @@ export async function generateMetadata(
   });
 
   const [product]: any = products;
-  const producturl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/product/${product.id}`;
+  const producturl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/product/${product.slug}`;
   const validUrls = product.images[0].image?.url;
   // .map(({ image }: any) => (typeof image === "string" ? image : image.url))
 
@@ -81,8 +82,8 @@ export async function generateMetadata(
   return metadata;
 }
 
-const Page = async ({ params }: PageProps) => {
-  const { productId } = params;
+const Page = async ({ params: { slug } }: PageProps) => {
+  // const { productId } = params;
 
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
@@ -93,8 +94,8 @@ const Page = async ({ params }: PageProps) => {
     collection: "products",
     limit: 1,
     where: {
-      id: {
-        equals: productId,
+      slug: {
+        equals: slug,
       },
       approvedForSale: {
         equals: "approved",
@@ -113,7 +114,7 @@ const Page = async ({ params }: PageProps) => {
   const validUrls = product.images
     .map(({ image }: any) => (typeof image === "string" ? image : image.url))
     .filter(Boolean) as string[];
-
+  const productId = product.id;
   const userName = (product?.user as User)?.user_name;
   const userEmailName = (product?.user as User)?.email?.split("@")[0];
   const userId = (product?.user as User)?.id;
@@ -185,7 +186,6 @@ const Page = async ({ params }: PageProps) => {
                         </div>
                       </div>
                     </div>
-                  
 
                     <section className="mt-4">
                       <DescriptionToggle description={product.description} />
@@ -216,9 +216,13 @@ const Page = async ({ params }: PageProps) => {
                   <div className="px-4 pb-6">
                     <div className="flex justify-between items-center pb-4">
                       <div className="font-bold text-white text-3xl flex items-center gap-1">
-                        {product.price === 0 ? <div className="px-4 py-1 rounded-full bg-gradient-to-r  text-white text-2xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
-                                  FREE
-                                </div> : product.price}
+                        {product.price === 0 ? (
+                          <div className="px-4 py-1 rounded-full bg-gradient-to-r  text-white text-2xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
+                            FREE
+                          </div>
+                        ) : (
+                          product.price
+                        )}
                         {product.price === 0 ? (
                           ""
                         ) : (

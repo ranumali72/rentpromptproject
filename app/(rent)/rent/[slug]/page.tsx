@@ -1,0 +1,177 @@
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import RentForm from "../../../../components/rent/RentForm";
+import Container from "@/components/ui/container";
+import Price from "@/components/Price";
+import Loader from "@/components/Loader";
+import { Metadata, ResolvingMetadata } from "next";
+import { cookies } from "next/headers";
+import { getServerSideUser } from "../../../../lib/payload-utils";
+import Link from "next/link";
+import LikeButton from "@/components/RappLikeButton";
+import axios from "axios";
+import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
+import DescriptionToggle from "@/components/DescriptionToggle";
+
+import { metadata } from "@/app/layout";
+import ImageGallery from "@/components/ImageGallery";
+import StarRating from "@/components/RatingStar";
+import { log } from "node:console";
+
+interface PageProps {
+  params: {
+    slug: string;
+  };
+}
+const BREADCRUMBS = [
+  { id: 1, name: "Home", href: "/" },
+  { id: 2, name: "Rent", href: "/rent" },
+];
+
+export async function generateMetadata({
+  params: { slug },
+}: PageProps): Promise<Metadata> {
+  const { data: rapp } = await axios.get(
+    `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`
+  );
+console.log("rapp",rapp);
+
+  if (!rapp) return notFound();
+
+  const img = rapp.images[0]?.image?.url;
+  const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/rent/${rapp.slug}`;
+  const rappsimg = img
+    ? img
+    : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
+
+  const metadata: Metadata =
+    process.env.SERVER_ENV === "prod"
+      ? {
+          title: rapp.name,
+          description: rapp?.description,
+          alternates: {
+            canonical: `/rent/${rapp.slug}`,
+          },
+          openGraph: {
+            title: rapp.name,
+            description: rapp?.description,
+            url: rentUrl,
+            siteName: "Rentprompt.com",
+            images: [rappsimg],
+          },
+          verification: {
+            google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+          },
+        }
+      : null;
+
+  return metadata;
+}
+
+const Page = async ({ params: { slug } }: PageProps) => {
+  const nextCookies = cookies();
+  const { user } = await getServerSideUser(nextCookies);
+
+  const { data: rapp } = await axios.get(
+    `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`
+  );
+  if (!rapp) return notFound();
+
+  const validUrls = rapp.images
+    .map(({ image }: any) => (typeof image === "string" ? image : image.url))
+
+    .filter(Boolean) as string[];
+
+  const likes = (rapp.likes as string[]).length;
+  const isInitiallyLiked = rapp.likes.some(
+    (like: any) => like.user?.id === user?.id
+  );
+
+  const Profile = (rapp.creatorProfile as any)?.url;
+
+  return (
+    <Container>
+      <Loader />
+      <div className="flex flex-col md:flex-row justify-around md:gap-5 lg:gap-10 text-white py-6 px-4  md:mx-8 md:mt-16">
+        <div className="w-full md:w-1/2 bg-indigo-800 h-fit md:border-2 border-indigo-600 text-white md:px-6 md:py-4 pt-4 md:mx-0 rounded-lg shadow-lg">
+          <div className="flex flex-col mb-4 w-full">
+            {/* <Image
+              width="500"
+              height="500"
+              src={validUrls[0] ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"}
+              alt="App Icon"
+              className="h-60 lg:h-96 object-cover rounded mr-3 mb-3 w-full"
+            /> */}
+            <ImageGallery images={validUrls} />
+            <div>
+              <div className="flex justify-between items-start md:items-center mb-3 flex-col-reverse md:flex-row gap-2">
+                <h1 className="text-3xl font-bold">{rapp.name}</h1>
+                <LikeButton
+                  productId={rapp.id}
+                  userId={user?.id ?? null}
+                  initialLikes={likes}
+                  isInitiallyLiked={isInitiallyLiked}
+                />
+              </div>
+
+              <div className="text-zinc-400 mb-4">
+                <DescriptionToggle description={rapp.description} />
+              </div>
+              <div>
+                {/* Add Star Rating here */}
+                <StarRating rappId={rapp.id} user={user} />
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded px-1 text-lg font-bold">
+            <Price price={rapp.totalCost} />
+            &nbsp;
+          </div>
+          <div className="flex flex-row gap-2">
+            <h1 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
+              {rapp.modelType}
+            </h1>
+            <h1 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
+              {rapp.modelName}
+            </h1>
+          </div>
+          <div className="flex items-center mt-4 mb-4">
+            <Image
+              width="500"
+              height="500"
+              // src={rapp?.creator?.profileImage?.url}
+              src={Profile ?? userIcon}
+              alt="User Avatar"
+              className="w-10 h-10 rounded-full mr-2 object-cover"
+            />
+            <Link
+              href={`/users/${rapp.creatorId}`}
+              // target="_blank"
+              className="bg-white text-indigo-600 px-2 py-1 rounded"
+            >
+              @{rapp.creatorName == undefined ? "Anonymous" : rapp.creatorName}
+            </Link>
+          </div>
+        </div>
+        <div className="w-full md:w-1/2 mx-auto">
+          <div className="bg-indigo-600 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg w-full ">
+            <RentForm rapp={rapp} user={user} />
+            <div className="flex justify-center items-center"></div>
+          </div>
+          <p className="-mb-5 mt-3 text-center">
+            Need help?{" "}
+            <a
+              href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
+              target="_blank"
+              className="ml-1 underline text-green-400"
+            >
+              Contact Support Team
+            </a>
+          </p>
+        </div>
+      </div>
+    </Container>
+  );
+};
+
+export default Page;
