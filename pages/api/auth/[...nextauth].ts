@@ -8,6 +8,8 @@ import crypto from 'crypto';
 import { getPayloadClient } from "../../../server/get-payload";
 import express, { Request, Response } from "express";
 import { serialize } from 'cookie';
+import { toast } from 'sonner';
+import UserJourney from '@/components/UserJourney';
 
 
 export default NextAuth({ 
@@ -23,10 +25,8 @@ export default NextAuth({
   ],
   secret: process.env.NEXTAUTH_SECRET,
   callbacks: {
-    async signIn({ user, session, token}:any) {
+    async signIn({ user, account}:any) {
       const payload = await getPayloadClient();
-      
-      
       const {docs: users} = await payload.find({
         collection: "users",
         where: {
@@ -37,84 +37,48 @@ export default NextAuth({
       });
 
       if (users.length > 0) {
-        // console.log("email:", user.email)
-        // console.log("password:", user.id)
-        return `/sign-in?email=${user.email}&password=mypass123`;
         
-        // const authData = {
-        //   email: user.email,
-        //   password: "mypass123", // Google's unique ID for the user
-        // };
+        const credentials = {
+          email: user.email,
+          InputCred: 'R8f$2nZx&9pQ@6jT!mD'
+        };
+        const encodedCredentials = encodeURIComponent(JSON.stringify(credentials));
 
-        // try {
-        //   const response = await fetch(
-        //     `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/user/signin`,
-        //     {
-        //       method: "POST",
-        //       headers: {
-        //         "Content-Type": "application/json",
-        //       },
-        //       body: JSON.stringify(authData),
-        //     }
-        //   );
-          
-        //   if (response.ok) {
-        //     const data = await response.json();
-        //     console.log("User signed in successfully:", data);
-        //     return true;
-        //   } else {
-        //     console.error("Failed to sign in user:", response.statusText);
-        //     return false;
-        //   }
-        // } catch (error) {
-        //   console.error("Error during sign-in:", error);
-        //   return false}
+        // Add it to the URL
+        return `/sign-in?credentials=${encodedCredentials}`;
+       
       }
       else{
-        console.log("Creating new user")
-        console.log('email:', user.email)
-
         await payload.create({
           collection: "users",
           data: {
             email:user.email,
-            password: 'mypass123',
+            password: 'R8f$2nZx&9pQ@6jT!mD',
             role: "user",
             followers: [],
             following: [],
             coinBalance: 25,
             _verified: true,
             user_name: user.name,
-            _verificationToken: null
+            AuthProvider: account.provider,
           },
         });
 
-        // const authData = {
-        //   email: user.email,
-        //   password: "mypass123", // Google's unique ID for the user
-        // };
+        console.log("user created success")
+        
+        const credentials = {
+          email: user.email,
+          InputCred: 'R8f$2nZx&9pQ@6jT!mD',
+          UserJourney:true
+        };
+        const encodedCredentials = encodeURIComponent(JSON.stringify(credentials));
 
-        // const response = await fetch(
-        //   `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/api2/user/create`,
-        //     {
-        //       method: "POST",
-        //       headers: {
-        //         "Content-Type": "application/json",
-        //       },
-        //       body: JSON.stringify(authData),
-        //     }
-        //   );
-
-        // if (!response.ok) {
-        //   // toast.error(data.message);
-        //   return;
-        // }
-        console.log("user created successfully")
-        return '/sign-in'
+        // Add it to the URL
+        return `/sign-in?credentials=${encodedCredentials}`;
       }
       
     },
-    async session({ session, token, user }) {
+    async session({ session, token, user, }) {
     user.id = token.sub;
       return session;
     },

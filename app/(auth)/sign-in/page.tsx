@@ -16,7 +16,7 @@ import {
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Container from "@/components/ui/container";
 import UserJourney from "@/components/UserJourney";
@@ -36,8 +36,11 @@ const Page = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const redirectTo = searchParams.get("from") || "/";
-  const email = searchParams.get("email");
-  const password = searchParams.get("password");
+  // const searchParams = new URLSearchParams(window.location.search);
+  const encodedCredentials = searchParams.get('credentials');
+  // const userJourney = searchParams.get('UserJourney');
+  const hasRun = useRef(false); 
+  
 
   const {
     register,
@@ -49,18 +52,28 @@ const Page = () => {
   });
 
   useEffect(() => {
-    if (email && password) {
-      setValue("email", email); // Set form values
-      setValue("password", password);
-      handleSubmit(onSubmit)(); // Trigger form submission
+
+    
+    if (encodedCredentials) {
+      // Decode the string and parse it back to an object
+      const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
+      
+      const email = credentials?.email;
+      const password = credentials?.InputCred;
+
+      if (!hasRun.current && email && password) {
+        setValue("email", email);  // Set form values
+        setValue("password", password);
+        handleSubmit(onSubmit)();  // Trigger form submission
+        hasRun.current = true;  // Mark that the effect has run
+      }
     }
-  }, []);
+  }, [encodedCredentials, setValue, handleSubmit]);
+
 
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
     setIsLoading(true);
     try {
-      console.log("email:", email)
-      console.log("pass:", password)
       const { data }: { data: CustomEndPointResponse } = await axios.post(
         `/api2/user/signin`,
         {
@@ -76,7 +89,9 @@ const Page = () => {
         return;
       }
       router.refresh();
-      if(redirectTo.startsWith("/verify-email")) {
+      const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
+      const userJourney = credentials?.UserJourney;
+      if(userJourney || redirectTo.startsWith("/verify-email")) {
         try {
           const res = await fetch(
             `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`
@@ -96,7 +111,8 @@ const Page = () => {
       
     } catch (e) {
       setIsLoading(false);
-      toast.error(e.response.data.message);
+      // toast.error(e.response.data.message);
+      toast.error("The Email or Password is incorrect");
     }
   };
 
