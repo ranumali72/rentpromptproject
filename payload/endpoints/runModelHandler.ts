@@ -6,6 +6,7 @@ import openAIModelCall from "../utilities/openaiModel";
 import { PayloadRequest } from "payload/types";
 import { User } from "../../server/payload-types";
 import groqImageChatClient from "../utilities/groqImageChatClient";
+import falAIClient from "../utilities/falChatClient";
 
 export const runModelHandler: PayloadHandler = async (
   req: PayloadRequest,
@@ -64,7 +65,7 @@ export const runModelHandler: PayloadHandler = async (
     // Handle different model types (text or image)
     if (model.type === "text") {
       // Process text models based on the provider
-      if (model.provider.text === "groq") {
+      if (model.provider.text === "groq" ) {
         if (image) {
           modelOutput = await groqImageChatClient({
             userPrompt: prompt,
@@ -123,7 +124,25 @@ export const runModelHandler: PayloadHandler = async (
           image: image,
         });
       }
-    } else if (model.type === "image") {
+    } 
+    else if(model.type==="vision"){
+      if (image) {
+        modelOutput = await groqImageChatClient({
+          userPrompt: prompt,
+          //systemPrompt: rapp.systemprompt,
+          image: image,
+          settings: {
+            apiKey: model.keys.visiongroq?.testapikey ?? "",
+            model: model.keys.visiongroq?.testname ?? "",
+            // maxTokens: model.textreplicatesettings?.maxtokens,
+            // stopSequences: model.textreplicatesettings?.stopSequences,
+            // streaming: model.textreplicatesettings?.streaming,
+            // temperature: model.textreplicatesettings?.temperature,
+          },
+        });
+      } 
+    }
+    else if (model.type === "image") {
       // console.log("here");
       // Process image models based on the provider
       if (model.provider.image === "replicate") {
@@ -148,8 +167,18 @@ export const runModelHandler: PayloadHandler = async (
           },
         });
       }
+    } else if(model.type==="video"){
+      if(model.provider.video==="falai"){
+        modelOutput = await falAIClient({
+          userPrompt: prompt,
+          settings: {
+            apiKey: model.keys.videoreplicate?.testapikey ?? "",
+            model: model.keys.videoreplicate?.testname ?? "",
+          },
+        });
+      }
     }
-    // console.log("modeloutput \n", modelOutput);
+    console.log("modeloutput \n", modelOutput);
     // Return success with the model output
     res.status(200).send({
       success: true,
