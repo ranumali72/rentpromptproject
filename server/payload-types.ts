@@ -115,6 +115,7 @@ export interface User {
 export interface Product {
   id: string;
   name: string;
+  slug:string;
   description?: string | null;
   price: number;
   product_type: '3D' | 'gpt' | 'image' | 'music' | 'video';

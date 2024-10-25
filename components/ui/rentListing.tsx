@@ -55,6 +55,8 @@ const RentListing = ({
     //   );
     // }
 
+console.log("rentproduct >>>>>",rentproduct);
+
     if (rentproduct?.likes_id && user?.id) {
       setIsLike(
         rentproduct?.likes_user_id?.includes(user.id) // Check if user.id is in likes_user_id array
@@ -126,7 +128,7 @@ const RentListing = ({
 
   const handleLinkClick = () => {
     setbuttonLoading(true);
-    router.push(`/rent/${rentproduct.id}`);
+    router.push(`/rent/${rentproduct.slug}`);
   };
 
   return (
