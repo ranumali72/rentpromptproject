@@ -275,7 +275,7 @@ console.log("rentproduct >>>>>",rentproduct);
                 </DrawerDescription>
 
                 <Link href={`/users/${rentproduct?.creator?.id}`}>
-                  <p className="my-2">
+                  <p className="my-2 hover:text-indigo-400">
                     @{rentproduct?.creator?.user_name || "Anonymous"}
                   </p>
                 </Link>
