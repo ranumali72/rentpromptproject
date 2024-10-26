@@ -14,7 +14,7 @@ import Commission from "../Rapps/components/commision";
 import { ModelImageReplicateSettings } from "../../fields/settings/ModeImageSettings/ModelImageReplicateSettings";
 import { videoProviders } from "./modelProviders/video";
 import { falaiVideoKeys } from "./modelKeys/videoFalAi";
-import { ModelVideoFalSettings } from "@/payload/fields/settings/ModelVideoSettings/ModelVideoFalSettings";
+import { ModelVideoFalSettings } from "../../fields/settings/ModelVideoSettings/ModelVideoFalSettings";
 import { falVideoSettings } from "./modelSettings/falVideo";
 import { groqVisionSettings } from "./modelSettings/groqVision";
 import { visionProviders } from "./modelProviders/vision";

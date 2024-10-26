@@ -130,7 +130,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               </div>
             </div>
           </div>
-          <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded px-1 text-lg font-bold">
+          <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded pl-[10px] text-lg font-bold pr-[-3px]">
             <Price price={rapp.totalCost} />
             &nbsp;
           </div>
