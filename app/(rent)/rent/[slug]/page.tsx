@@ -17,6 +17,7 @@ import { metadata } from "@/app/layout";
 import ImageGallery from "@/components/ImageGallery";
 import StarRating from "@/components/RatingStar";
 import { log } from "node:console";
+import { AnimatedModalDemo } from "@/components/AnimatedModalDemo";
 
 interface PageProps {
   params: {
@@ -34,7 +35,7 @@ export async function generateMetadata({
   const { data: rapp } = await axios.get(
     `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`
   );
-console.log("rapp",rapp);
+  // console.log("rapp", rapp);
 
   if (!rapp) return notFound();
 
@@ -117,9 +118,15 @@ const Page = async ({ params: { slug } }: PageProps) => {
               <div className="text-zinc-400 mb-4">
                 <DescriptionToggle description={rapp.description} />
               </div>
-              <div>
-                {/* Add Star Rating here */}
-                <StarRating rappId={rapp.id} user={user} />
+              <div className="flex gap-3">
+                <div>
+                  {/* Add Star Rating here */}
+                  <StarRating rappId={rapp.id} user={user} />
+                </div>
+
+                <div className="-mt-2">
+                  <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
+                </div>
               </div>
             </div>
           </div>
