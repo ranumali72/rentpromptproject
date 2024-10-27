@@ -135,6 +135,12 @@ export const Users: CollectionConfig = {
       },
     },
     {
+      name: "AuthProvider",
+      type: "text",
+      label: "Authentication Provider",
+      defaultValue: "",
+    },
+    {
       name: "coinBalance",
       type: "number",
       label: "Credit Balance",

@@ -235,6 +235,51 @@ input[type='range']:hover::-moz-range-thumb {
   transform: scale(1.1); /* Subtle hover effect */
 }
 
+@keyframes rapidBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  20% {
+    transform: translateY(-20px);
+  }
+  40% {
+    transform: translateY(10px);
+  }
+  60% {
+    transform: translateY(-15px);
+  }
+  80% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes colorChange {
+  0% {
+    color: #f06e46; /* Bright Red */
+  }
+  25% {
+    color: #f4c53a; /* Bright Orange */
+  }
+  50% {
+    color: #8cc34e; /* Bright Green */
+  }
+  75% {
+    color: #44a4f1; /* Bright Blue */
+  }
+  100% {
+    color: #f26e46; /* Back to Bright Red */
+  }
+
+
 
 @keyframes fade-in-right {
   from {
@@ -249,4 +294,5 @@ input[type='range']:hover::-moz-range-thumb {
 
 .fade-in-right {
   animation: fade-in-right 1s ease-out 1; /* Run the animation once */
+
 }
