@@ -172,8 +172,24 @@ export const runModelHandler: PayloadHandler = async (
         modelOutput = await falAIClient({
           userPrompt: prompt,
           settings: {
-            apiKey: model.keys.videoreplicate?.testapikey ?? "",
-            model: model.keys.videoreplicate?.testname ?? "",
+            apiKey: model.keys.videofalai?.testapikey ?? "",
+            model: model.keys.videofalai?.testname ?? "",
+            seconds_start: settings?.seconds_start,
+            seconds_total: settings?.seconds_end,
+            seed: settings?.seed,
+          },
+        });
+      }
+    }else if(model.type==="audio"){
+      if(model.provider.audio==="falai"){
+        modelOutput = await falAIClient({
+          userPrompt: prompt,
+          settings: {
+            apiKey: model.keys.audiofalai?.testapikey ?? "",
+            model: model.keys.audiofalai?.testname ?? "",
+            seconds_start: settings?.seconds_start,
+            seconds_total: settings?.seconds_end,
+            seed: settings?.seed,
           },
         });
       }

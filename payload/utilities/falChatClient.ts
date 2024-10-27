@@ -6,6 +6,8 @@ interface FalAIArgs {
     apiKey: string;
     model: string;
     seed?: number | null;
+    seconds_start?: number;
+    seconds_total?: number;
     num_inference_steps?: number;
     guidance_scale?: number;
     num_frames?: number;
@@ -40,7 +42,6 @@ export default async function falAIClient(arg: FalAIArgs) {
       //   }
       // },
     });
-    console.log("FalAIClient Result:", result);
     return result.data; // Return the result data containing video URL
   } catch (error) {
     console.error("FalAIClient Error:", error);

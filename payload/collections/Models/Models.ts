@@ -19,6 +19,11 @@ import { falVideoSettings } from "./modelSettings/falVideo";
 import { groqVisionSettings } from "./modelSettings/groqVision";
 import { visionProviders } from "./modelProviders/vision";
 import { groqVisionKeys } from "./modelKeys/visionGroq";
+import { audioProviders } from "./modelProviders/audio";
+import Model from "@/components/Model";
+import { falAudioSettings } from "./modelSettings/falAudio";
+import { ModelAudioFalSettings } from "@/payload/fields/settings/ModelAudioSettings/ModelAudioFalSettings";
+import { falaiAudioKeys } from "./modelKeys/audioFalAi";
 export const Models: CollectionConfig = {
   slug: "models",
   admin: {
@@ -39,7 +44,7 @@ export const Models: CollectionConfig = {
       handler: async (req, res) => {
         const id = req.params.id;
         const model = await req.payload.findByID({ collection: "models", id });
-        console.log("model from api", model);
+        // console.log("model from api", model);
         res.send({
           name: model.name,
           description: model.description,
@@ -91,10 +96,10 @@ export const Models: CollectionConfig = {
           label: "Image Model",
           value: "image",
         },
-        // {
-        //   label: "Music Model",
-        //   value: "music",
-        // },
+        {
+          label: "Audio Model",
+          value: "audio",
+        },
         {
           label: "Video Model",
           value: "video",
@@ -128,7 +133,7 @@ export const Models: CollectionConfig = {
       name: "provider",
       admin: { description: "Select the provider hosting your model" },
       label: "Model Provider",
-      fields: [textProviders, imageProviders,videoProviders,visionProviders], //, video, music, threed],
+      fields: [textProviders, imageProviders,videoProviders,visionProviders,audioProviders], //, video, music, threed],
     },
     // model settings
     {
@@ -143,8 +148,10 @@ export const Models: CollectionConfig = {
         replicateTextSettings,
         replicateImageSettings,
         falVideoSettings,
+        falAudioSettings,
         ModelImageReplicateSettings,
         ModelVideoFalSettings,
+        ModelAudioFalSettings,
       ],
     },
     
@@ -198,7 +205,7 @@ export const Models: CollectionConfig = {
           name: "text",
           admin: {
             components: { Field: () => "Please select a model provider" },
-            condition: (data) => !data.provider.text && !data.provider.image && !data.provider.video && !data.provider.vision,
+            condition: (data) => !data.provider.text && !data.provider.image && !data.provider.video && !data.provider.vision && !data.provider.audio,
           },
         },
         groqTextKeys,
@@ -208,6 +215,7 @@ export const Models: CollectionConfig = {
         // huggingfaceTextKeys,
         replicateImageKeys,
         falaiVideoKeys,
+        falaiAudioKeys,
         // huggingfaceImageKeys,
       ],
     },
