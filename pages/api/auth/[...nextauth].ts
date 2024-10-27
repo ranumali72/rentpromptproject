@@ -37,10 +37,10 @@ export default NextAuth({
       });
 
       if (users.length > 0) {
-        
         const credentials = {
           email: user.email,
-          InputCred: 'R8f$2nZx&9pQ@6jT!mD'
+          InputCred: 'R8f$2nZx&9pQ@6jT!mD',
+          authProvider: users[0].AuthProvider
         };
         const encodedCredentials = encodeURIComponent(JSON.stringify(credentials));
 
@@ -69,7 +69,8 @@ export default NextAuth({
         const credentials = {
           email: user.email,
           InputCred: 'R8f$2nZx&9pQ@6jT!mD',
-          UserJourney:true
+          UserJourney:true,
+          authprovider: account.provider,
         };
         const encodedCredentials = encodeURIComponent(JSON.stringify(credentials));
 
