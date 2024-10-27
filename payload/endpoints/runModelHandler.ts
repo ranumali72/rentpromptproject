@@ -6,13 +6,22 @@ import openAIModelCall from "../utilities/openaiModel";
 import { PayloadRequest } from "payload/types";
 import { User } from "../../server/payload-types";
 import groqImageChatClient from "../utilities/groqImageChatClient";
+import falAIClient from "../utilities/falChatClient";
 
-export const runModelHandler: PayloadHandler = async (req: PayloadRequest, res) => {
-  const { obj, url }: { obj: any; url: string | null } = req.body;
+export const runModelHandler: PayloadHandler = async (
+  req: PayloadRequest,
+  res
+) => {
+  const {
+    obj,
+    url,
+    settings,
+  }: { obj: any; url: string | null; settings: any } = req.body;
   const { user }: { user: User } = req;
 
   const { prompt } = obj;
-  // console.log("runModelHandler obj", obj,);
+  // console.log("runModelHandler obj", obj);
+  // console.log("runModelHandler settings", settings);
   const payload = req.payload;
   const id = req.params.id;
   const referer = req.headers.referer || "";
@@ -23,33 +32,40 @@ export const runModelHandler: PayloadHandler = async (req: PayloadRequest, res) 
     return res.status(400).send({ success: false, message: "Missing id" });
   }
 
-  if(!user){
-    return res.status(400).json({success: false, message: "Please login to run"})
+  if (!user) {
+    return res
+      .status(400)
+      .json({ success: false, message: "Please login to run" });
   }
 
   // let image = url || null;
-  let image = null
+  let image = null;
   if (url) {
-    image = url
+    image = url;
   }
   try {
     const model: any = await payload.findByID({
       collection: "models",
       id,
     });
-
+    // console.log("model in runModelHandler", model);
     const cost = model.cost + model.commision;
 
-    if(user.coinBalance < cost){
-      return res.status(403).send({ success: false, message: "Insufficient credits, please recharge" });
+    if (user.coinBalance < cost) {
+      return res.status(403).send({
+        success: false,
+        message: "Insufficient credits, please recharge",
+      });
     }
+    // Utility to convert aspect ratio from 'x_y' to 'x:y'
+    const formatAspectRatio = (ratio) => ratio.replace("_", ":");
 
     let modelOutput;
 
     // Handle different model types (text or image)
     if (model.type === "text") {
       // Process text models based on the provider
-      if (model.provider.text === "groq") {
+      if (model.provider.text === "groq" ) {
         if (image) {
           modelOutput = await groqImageChatClient({
             userPrompt: prompt,
@@ -108,32 +124,61 @@ export const runModelHandler: PayloadHandler = async (req: PayloadRequest, res) 
           image: image,
         });
       }
-    } else if (model.type === "image") {
+    } 
+    else if(model.type==="vision"){
+      if (image) {
+        modelOutput = await groqImageChatClient({
+          userPrompt: prompt,
+          //systemPrompt: rapp.systemprompt,
+          image: image,
+          settings: {
+            apiKey: model.keys.visiongroq?.testapikey ?? "",
+            model: model.keys.visiongroq?.testname ?? "",
+            // maxTokens: model.textreplicatesettings?.maxtokens,
+            // stopSequences: model.textreplicatesettings?.stopSequences,
+            // streaming: model.textreplicatesettings?.streaming,
+            // temperature: model.textreplicatesettings?.temperature,
+          },
+        });
+      } 
+    }
+    else if (model.type === "image") {
       // console.log("here");
       // Process image models based on the provider
       if (model.provider.image === "replicate") {
         modelOutput = await replicateImageClient({
           userPrompt: prompt,
-          // negativePrompt: model.negativePrompt,
-          face_image: image || "https://img.freepik.com/free-photo/portrait-white-man-isolated_53876-40306.jpg", // Ensure this property is provided
+          face_image: image ?? "", // Ensure this property is provided
           number_of_images: 1,
           settings: {
             apiKey: model.keys.imagereplicate?.testapikey ?? "",
             model: model.keys.imagereplicate?.testname ?? "",
-            // aspect_ratio: model.imagereplicatesettings?.aspect_ratio ?? "1:1",
-            // output_format: model.imagereplicatesettings?.output_format,
-
-            // output_quality: model.imageReplicateSettings?.outputQuality,
-            // prompt_strength: model.imagereplicatesettings?.prompt_strength,
-
-            // seed: model.imageReplicateSettings?.seed,
-            // steps: model.imageReplicateSettings?.steps,
-            // image: null,
+            aspect_ratio: formatAspectRatio(settings?.aspect_ratio ?? "1_1"), // Convert here
+            output_format: settings?.output_format??"jpg",
+            output_quality: settings?.outputQuality,
+            prompt_strength: settings?.prompt_strength,
+            seed: settings?.seed,
+            steps: settings?.steps,
+            upscale: settings?.upscale??2,
+            face_upsample: settings?.face_upsample??true,
+            background_enhance: settings?.background_enhance??true,
+            codeformer_fidelity: settings?.codeformer_fidelity??0.5,
+            image: image,
+          },
+        });
+      }
+    } else if(model.type==="video"){
+      if(model.provider.video==="falai"){
+        modelOutput = await falAIClient({
+          userPrompt: prompt,
+          settings: {
+            apiKey: model.keys.videoreplicate?.testapikey ?? "",
+            model: model.keys.videoreplicate?.testname ?? "",
           },
         });
       }
     }
-    // console.log("modeloutput", modelOutput);
+    console.log("modeloutput \n", modelOutput);
     // Return success with the model output
     res.status(200).send({
       success: true,

@@ -10,7 +10,7 @@ async function name(model: string) {
     method: "GET",
   });
   const res = await response.json();
-  console.log(res);
+  // console.log(res);
   arr = res.settings.text;
   // const array: Array<string> = res.settings.text;
   // array.forEach((ele) => {

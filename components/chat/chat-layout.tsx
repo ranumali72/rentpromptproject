@@ -24,9 +24,22 @@ interface ChatLayoutProps {
   defaultCollapsed?: boolean;
   navCollapsedSize: number;
   chatId: string;
+  selectedModel: any;
+  generateType: string;
   setMessages: (messages: Message[]) => void;
 }
 
+interface Model {
+  map(arg0: (m: any) => React.JSX.Element): import("react-i18next").ReactI18NextChild | Iterable<import("react-i18next").ReactI18NextChild>;
+  id: string;
+  name: string;
+  description: string;
+  modelType: string;
+  cost: number;
+  commission: number;
+  provider: { text: string; image: string };
+  examples: { example: string; id: string }[];
+}
 type MergedProps = ChatLayoutProps & ChatProps;
 
 export function ChatLayout({
@@ -42,7 +55,9 @@ export function ChatLayout({
   error,
   stop,
   chatId,
+  generateType,
   setSelectedModel,
+  selectedModel,
   loadingSubmit,
   formRef,
   setMessages,
@@ -50,10 +65,19 @@ export function ChatLayout({
 }: MergedProps): React.JSX.Element {
   const [isCollapsed, setIsCollapsed] = React.useState(defaultCollapsed);
   const [isMobile, setIsMobile] = useState(false);
-  const [model, setModel] = useState<any>();
-  const [selectedModelId, setSelectedModelId] = useState(
-    "66b3ca89c94560d255a7f14d"
-  );
+  const [model, setModel] = useState<Model>();
+  const [selectedModelId, setSelectedModelId] = useState<any>();
+  const [fetchedModel, setFetchedModel] = useState<any>(null);
+
+  useEffect(() => {
+    if (generateType === "text") {
+      setSelectedModelId("66b3ca89c94560d255a7f14d");
+    } else {
+      setSelectedModelId(selectedModel);
+      setSelectedModel(selectedModel);
+      // console.log("selectedModel", selectedModel);
+    }
+  }, [generateType, selectedModel]);
 
   useEffect(() => {
     const checkScreenWidth = () => {
@@ -72,18 +96,61 @@ export function ChatLayout({
     };
   }, []);
 
+  // useEffect(() => {
+  //   const fetchModels = async () => {
+  //     try {
+  //       const res = await fetch(`/api2/models?type=${generateType}`);
+  //       if (!res.ok) {
+  //         throw new Error("Network response was not ok");
+  //       }
+  //       const getdata = await res.json();
+  //       setModel(getdata.data);
+  //     } catch (err) {
+  //       console.error(err);
+  //     }
+  //   };
+
+  //   if (generateType) {
+  //     fetchModels();
+  //   }
+  // }, [generateType]);
+
+  // for fetching models based on generateType
   useEffect(() => {
-    const models = async () => {
+    const fetchModels = async () => {
       try {
-        const res = await fetch(`/api2/models?type=text`);
-        const getdata = await res.json();
-        setModel(getdata.data);
+        let res;
+        if (generateType === "image" && selectedModelId) {
+          //imagemodels
+          res = await fetch(
+            `/api2/models/${selectedModelId}?type=${generateType}`
+          );
+        } else if (generateType === "text") {
+          //textmodels
+          res = await fetch(`/api2/models?type=${generateType}`);
+        }
+
+        if (!res.ok) {
+          throw new Error("Network response was not ok");
+        }
+
+        const { data } = await res.json();
+
+        if (generateType === "image") {
+          setFetchedModel(data);
+          // console.log("fetchedModel", data);
+        } else {
+          setModel(data); // Store the list of models for text
+        }
       } catch (err) {
         console.error(err);
       }
     };
-    models();
-  }, []);
+
+    if (generateType) {
+      fetchModels();
+    }
+  }, [generateType, selectedModelId]);
 
   return (
     <ResizablePanelGroup
@@ -155,7 +222,22 @@ export function ChatLayout({
 
             <div className="mt-4">
               <div className="flex flex-col gap-3 h-74 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300">
-                {model ? (
+                {/* Conditionally render based on generateType */}
+                {generateType === "image" && fetchedModel ? (
+                  <div
+                    key={fetchedModel.id}
+                    className="border rounded-md py-5 cursor-pointer flex items-center justify-center px-4 transition-colors duration-300 relative bg-indigo-600 hover:bg-indigo-900"
+                  >
+                    {/* Display model name and description for image generation */}
+                    <div className="flex flex-col items-start">
+                      <p className="text-white">{fetchedModel.name}</p>
+                      <p className="text-gray-300 text-sm">
+                        {fetchedModel.description}
+                      </p>
+                    </div>
+                  </div>
+                ) : // Map over the models if not generating an image
+                model ? (
                   model.map((m) => (
                     <div
                       key={m.id}
@@ -218,6 +300,7 @@ export function ChatLayout({
       >
         <Chat
           chatId={chatId}
+          generateType={generateType}
           setSelectedModel={setSelectedModel}
           messages={messages}
           models={model}
@@ -232,7 +315,7 @@ export function ChatLayout({
           formRef={formRef}
           isMobile={isMobile}
           setInput={setInput}
-          model = {model}
+          model={model}
         />
       </ResizablePanel>
     </ResizablePanelGroup>

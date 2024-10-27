@@ -6,10 +6,10 @@ import { MessageSquarePlus, Rocket, Dot, Star } from "lucide-react";
 import { Clock4, SignalMedium } from "lucide-react";
 import coinImage from "../../../public/img/coin-png.png";
 
-const Course = ({ courses, user }) => {
+const  Course = ({ courses, user }) => {
   return (
     <>
-      <div className="flex gap-2 items-center mt-5">
+      <div className="flex gap-2 items-center mt-5 text-neo-foreground">
         <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
         <div className="sm:text-3xl text-2xl font-medium">Courses</div>
       </div>
@@ -77,22 +77,22 @@ const Course = ({ courses, user }) => {
                           ? course.title.substring(0, 15) + "..."
                           : course.title
                       }`}</h4>
-                      <div className="flex justify-between items-center gap-3">
-                        <h4 className="text-md text-gray-300">
+                      <div className="flex justify-between items-center gap-3 ">
+                        <h4 className="text-md text-gray-300 line-clamp-2">
                           {`${
                             course.description.length > 50
                               ? course.description.substring(0, 60) + "..."
                               : course.description
                           }`}
                         </h4>
-                        <div className=" flex justify-end gap-5 z-10">
+                        {/* <div className=" flex justify-end gap-5 z-10"> */}
                           {/* <button
                           className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 items-center gap-1 hidden md:flex"
                           onClick={(e) => handleBuyNow(course, e)}
                         >
                           <Download /> Download
                         </button> */}
-                        </div>
+                        {/* </div> */}
                       </div>
                       <div>
                         {/* <button

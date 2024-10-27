@@ -23,6 +23,7 @@ import { CreateSessionOutputFilterSensitiveLog } from "@aws-sdk/client-s3";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
+import TotalRating from "../TotalRating";
 
 interface RentListingProps {
   rentproduct: Rapp | any;
@@ -46,7 +47,7 @@ const RentListing = ({
   const [isLike, setIsLike] = useState(false);
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
   const router = useRouter();
-  
+
   useEffect(() => {
     // if (rentproduct?.likes_id && user?.id) {
     //   setIsLike(
@@ -54,13 +55,14 @@ const RentListing = ({
     //   );
     // }
 
+console.log("rentproduct >>>>>",rentproduct);
+
     if (rentproduct?.likes_id && user?.id) {
       setIsLike(
-        rentproduct?.likes_user_id?.includes(user.id)  // Check if user.id is in likes_user_id array
+        rentproduct?.likes_user_id?.includes(user.id) // Check if user.id is in likes_user_id array
       );
     }
-    if (rentproduct?.likes_id) 
-    {
+    if (rentproduct?.likes_id) {
       setLikes(rentproduct.likes_length);
     }
   }, [rentproduct, user]);
@@ -113,7 +115,7 @@ const RentListing = ({
         credentials: "include",
       }
     );
-    
+
     if (!result.ok) {
       console.log("Server error. Are you online?");
       return;
@@ -123,13 +125,11 @@ const RentListing = ({
     setLikes(body.likeCount);
     setIsLike(body.isLikeUpdated);
   };
-  
 
   const handleLinkClick = () => {
     setbuttonLoading(true);
-    router.push(`/rent/${rentproduct.id}`);
+    router.push(`/rent/${rentproduct.slug}`);
   };
-  
 
   return (
     <>
@@ -142,25 +142,48 @@ const RentListing = ({
         )}
         onClick={() => setIsDrawerOpen(true)}
       >
-       {rentproduct.isFeatured === true && (
-  <div className="absolute top-0 right-0 w-auto  z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-    <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-bl-lg shadow-lg overflow-hidden animate-pulse-glow">
-      FEATURED
-      <span className="absolute inset-0 bg-gradient-to-r from-transparent to-blue-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-    </div>
-  </div>
-)}
+        {rentproduct.isFeatured === true && (
+          <div className="absolute top-0 right-0 w-auto  z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+            <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-bl-lg shadow-lg overflow-hidden animate-pulse-glow">
+              FEATURED
+              <span className="absolute inset-0 bg-gradient-to-r from-transparent to-blue-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+            </div>
+          </div>
+        )}
         <div className="h-full aspect-ratio-3/2">
           <Image
             alt="image"
             className="h-full w-full object-cover object-center"
             width="1000"
             height="1000"
-            src={validUrls[0] ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"}
+            src={
+              validUrls[0]
+                ? validUrls[0]
+                : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"
+            }
           />
           <div className="text-white absolute bg-indigo-500 bg-black/[0.4] p-2 backdrop-blur-md w-full h-10 bottom-0 left-0 z-20">
-            <div className="flex flex-row gap-2">
+            <div className="flex flex-row justify-between gap-2">
               <p className="font-bold text-md truncate">{rentproduct.name}</p>
+              <div className="flex gap-2 items-center bg-black/35 px-2 rounded-md">
+                
+                <div className=" flex items-center rounded-md gap-1">
+                  <TotalRating rappId={rentproduct.id} user={rentproduct} />
+                </div>
+                <div className="flex items-center rounded-md gap-1">
+                  <Heart
+                    className={`cursor-pointer h-4 w-4 ${isLike ? "text-red-500 fill-red-500" : ""}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleLikeClick(rentproduct.id);
+                    }}
+                  />
+                  <p className="font-bold text-xs sm:text-sm md:text-sm">
+                    {likes}
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
           <div className="absolute top-2 left-2 bg-indigo-500 px-2 py-1 rounded text-xs">
@@ -169,7 +192,6 @@ const RentListing = ({
           {/* <div className="absolute top-2 right-2 bg-indigo-500 px-2 py-1 rounded text-xs">
             4.0 ★
           </div> */}
-
         </div>
       </div>
       <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
@@ -178,7 +200,11 @@ const RentListing = ({
             <div className="flex flex-col md:flex md:flex-row mx-4 gap-2">
               <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:w-1/2">
                 <Image
-                  src={validUrls[0] ? validUrls[0] : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"}
+                  src={
+                    validUrls[0]
+                      ? validUrls[0]
+                      : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"
+                  }
                   className="h-40 md:h-60 lg:h-60 object-cover object-center rounded-lg"
                   height="400"
                   width="400"
@@ -216,40 +242,42 @@ const RentListing = ({
                         handleLikeClick(rentproduct.id);
                       }}
                     />
-                     <p className="font-bold">{likes}</p>
+                    <p className="font-bold">{likes}</p>
                   </div>
                 </div>
                 <DrawerDescription className="mb-1 max-h-20 md:max-h-48 overflow-y-auto">
-                    <ReactMarkdown
-                      components={{
-                        a: ({ href, children }) => (
-                          <a
-                            href={href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-blue-500 hover:underline"
-                          >
-                            {children}
-                          </a>
-                        ),
-                      }}
-                      remarkPlugins={[remarkGfm]}
-                      rehypePlugins={[rehypeRaw]}
-                    >
-                      {isDescriptionExpanded
-                        ? rentproduct.description
-                        : `${rentproduct.description?.substring(0, 100)}...`}
-                    </ReactMarkdown>
-                    <span
-                      className="text-indigo-500 cursor-pointer"
-                      onClick={toggleDescription}
-                    >
-                      {isDescriptionExpanded ? " Show less" : " Show more"}
-                    </span>
-                  </DrawerDescription>
+                  <ReactMarkdown
+                    components={{
+                      a: ({ href, children }) => (
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-500 hover:underline"
+                        >
+                          {children}
+                        </a>
+                      ),
+                    }}
+                    remarkPlugins={[remarkGfm]}
+                    rehypePlugins={[rehypeRaw]}
+                  >
+                    {isDescriptionExpanded
+                      ? rentproduct.description
+                      : `${rentproduct.description?.substring(0, 100)}...`}
+                  </ReactMarkdown>
+                  <span
+                    className="text-indigo-500 cursor-pointer"
+                    onClick={toggleDescription}
+                  >
+                    {isDescriptionExpanded ? " Show less" : " Show more"}
+                  </span>
+                </DrawerDescription>
 
                 <Link href={`/users/${rentproduct?.creator?.id}`}>
-                  <p className="my-2">@{rentproduct?.creator?.user_name || "Anonymous"}</p>
+                  <p className="my-2 hover:text-indigo-400">
+                    @{rentproduct?.creator?.user_name || "Anonymous"}
+                  </p>
                 </Link>
                 <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-16">
                   <p className="text-xl font-bold">{rentproduct.totalCost}</p>

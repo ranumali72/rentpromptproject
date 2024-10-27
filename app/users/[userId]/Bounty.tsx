@@ -6,29 +6,29 @@ import { Rocket, Star } from "lucide-react";
 const Bounty = ({ bounties, user }) => {
   return (
     <>
-      <div className="flex gap-2 items-center mt-5">
+      <div className="flex gap-2 items-center mt-5 text-neo-foreground">
         <Rocket className="w-6 h-6 sm:w-8 sm:h-8 " />
         <div className="sm:text-4xl text-2xl font-medium ">Bounties</div>
       </div>
 
       {bounties?.length > 0 ? (
-        <div className="w-full grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="w-full grid grid-cols-1 gap-6 md:grid-cols-2">
           {bounties?.map((bounty, i) => (
             <React.Fragment key={i}>
               {bounty.status === "approved" && (
                 <Link href={`/bounties/slug?id=${bounty.id}`}>
                   <div className="flex w-full">
-                    <div className="bg-indigo-700 w-full p-4 rounded-lg shadow-md border border-slate-300 hover:shadow-lg hover:border-indigo-400 transition-all transform hover:-translate-y-1">
+                    <div className="bg-indigo-700 w-full p-4 rounded-xl shadow-md border border-slate-300 hover:shadow-lg hover:border-indigo-400 transition-all transform hover:-translate-y-1">
                       <div className="flex justify-between items-center mb-4">
                         {/* Price Section */}
                         {bounty.isFeatured === true && (
-  <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-    <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
-      FEATURED
-      <span className="absolute inset-0 bg-gradient-to-r from-transparent to-indigo-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-    </div>
-  </div>
-)}
+                            <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+                              <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+                                FEATURED
+                                <span className="absolute inset-0 bg-gradient-to-r from-transparent to-indigo-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+                              </div>
+                            </div>
+                          )}
 
                         <div className="text-white text-4xl flex items-center font-bold">
                           {bounty.estimatedPrice === 0
@@ -52,16 +52,16 @@ const Bounty = ({ bounties, user }) => {
                       </div>
 
                       {/* Bounty Title */}
-                      <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 leading-tight">
+                      <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 leading-tight line-clamp-2">
                         {bounty.title.length > 25
-                          ? `${bounty.title.substring(0, 22)}...`
+                          ? `${bounty.title.substring(0, 30)}...`
                           : bounty.title}
                       </h3>
 
                       {/* Content Preview */}
-                      <p className="text-gray-300 mb-4 line-clamp-3 text-md sm:text-lg">
+                      <p className="text-gray-300 mb-4 line-clamp-2 text-md sm:text-lg">
                         {bounty.content.length > 30
-                          ? `${bounty.content.substring(0, 40)}...`
+                          ? `${bounty.content.substring(0, 50)}...`
                           : bounty.content}
                       </p>
 

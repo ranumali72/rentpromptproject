@@ -35,7 +35,7 @@ export default async function invokeModel(arg: args) {
           {
             type: "image_url",
             image_url: {
-              url: image,
+              url: `${image}`,
             },
           },
         ],

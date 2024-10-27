@@ -97,8 +97,8 @@ export default function UserBankForm() {
     if (!updatedData.userName) newErrors.userName = "Account Holder Name is required";
 
     const coinBalance = user.coinBalance;
-    console.log("userbalance:", coinBalance)
-    console.log("balance:", updatedData.coinsToWithdrawBank)
+    // console.log("userbalance:", coinBalance)
+    // console.log("balance:", updatedData.coinsToWithdrawBank)
     //console.log("balance:", coinBalance)
     // if (
     //   !updatedData.coinsToWithdraw ||

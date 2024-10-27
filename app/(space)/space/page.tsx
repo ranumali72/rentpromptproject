@@ -34,7 +34,7 @@ const SpacePage =() =>{
     const isLoading = form.formState.isSubmitting;
 
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
-      console.log(values)
+      // console.log(values)
       // try {
       //   const userMessage: ChatCompletionUserMessageParam = { role: "user", content: values.prompt };
       //   const newMessages = [...messages, userMessage];

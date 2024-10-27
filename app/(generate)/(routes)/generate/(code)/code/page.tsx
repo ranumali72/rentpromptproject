@@ -27,7 +27,7 @@ const Shape = () => {
     const isLoading = form.formState.isSubmitting;
     
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
-        console.log("sumitted")
+        // console.log("sumitted")
       }
 
 // const [name, setName] = useState("")

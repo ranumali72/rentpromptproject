@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
-import { Copy, Download } from "lucide-react";
+import { Copy, Download, Pencil } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import coinImage from "../../public/img/coin-png.png";
@@ -242,6 +242,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     <div>
       <div className="flex justify-between items-center mb-2 px-4">
         <h2 className="text-xl font-bold">Try this Rapp</h2>
+        {/* <span className="flex ">
+         <Pencil size={23}/>
+        <h2 className="flex flex-wrap text-xl font-bold">Edit</h2>
+        </span> */}
       </div>
       <form className="flex flex-col" onSubmit={handleOnSubmit}>
         <div className="bg-indigo-600 px-4">{systemPrompt}</div>

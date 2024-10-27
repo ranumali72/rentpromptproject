@@ -128,6 +128,7 @@ const products = async (req: Request, res: Response) => {
           isFeatured : item.isFeatured,
           price : item.price ,
           name : item.name , 
+          slug:item.slug,
           description : item.description,
           user_id : item.user.id , 
           user_name : item?.user?.user_name , 
@@ -174,6 +175,7 @@ const products = async (req: Request, res: Response) => {
       isFeatured : product.isFeatured,
       price : product.price ,
       name : product.name , 
+      slug:product.slug,
       description : product.description,
       user_id : product.user.id , 
       user_name : product?.user?.user_name , 
@@ -253,6 +255,7 @@ const rapps = async (req: Request, res: Response) => {
           likes_length : item.likes?.length ,            
           images: item.images,
           name: item.name,
+          slug:item.slug,
           modelType: item.modelType,
           modelName : item.model.name , 
           id: item.id,
@@ -299,8 +302,10 @@ const rapps = async (req: Request, res: Response) => {
         // likes_user_id  :  rapp.likes?.user?.id ,
         likes_user_id  :  rapp.likes?.map((like : any) => like.user.id) ,         
         likes_length : rapp.likes?.length , 
+        rating:rapp.rating,
         images: rapp.images,
         name: rapp.name,
+        slug:rapp.slug,
         modelType: rapp.modelType,
         modelName : rapp.model.name, 
         id: rapp.id,
@@ -340,6 +345,7 @@ const bounties = async (req: Request, res: Response) => {
       const Bounties = items.map((bounty: any) => ({
         id:bounty.id,
         title:bounty.title,
+        slug:bounty.slug,
         content: bounty.content,
         estimatedPrice: bounty.estimatedPrice,
         completionDate: bounty.completionDate,
@@ -437,7 +443,7 @@ const ModelsById = async (req: Request, res: Response) => {
     const { id } = req.params; 
     const { type } = req.query;
 
-    console.log("Fetching model with ID:", id, "and type:", type);
+    // console.log("Fetching model with ID:", id, "and type:", type);
 
     if (!id) {
       return res.status(400).json({ error: "Model ID parameter is required." });
@@ -474,6 +480,8 @@ const ModelsById = async (req: Request, res: Response) => {
       examples: model.examples,
       createdAt: model.createdAt,
       updatedAt: model.updatedAt,
+      ModelImageReplicateSettings: model.ModelImageReplicateSettings,
+      enablePrompt: model.enablePrompt,
     };
 
     return res.status(200).json({

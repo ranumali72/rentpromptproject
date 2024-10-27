@@ -9,6 +9,7 @@ import groqImageChatClient from "../utilities/groqImageChatClient";
 export const handler: PayloadHandler = async (req, res) => {
   const { obj, url }: { obj: any; url: string | null } = req.body;
   const payload = req.payload;
+  // console.log("runModel obj", obj);
   // console.log("payload", payload);
   const id = req.params.id;
   const urls = req.headers.referer || "";

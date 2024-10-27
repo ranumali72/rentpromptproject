@@ -151,7 +151,7 @@ export const useMouseEnter = () => {
   const context = useContext(MouseEnterContext);
   if (context === undefined) {
     toast.error("useMouseEnter must be used within a MouseEnterProvider");
-    console.log("useMouseEnter must be used within a MouseEnterProvider");
+    // console.log("useMouseEnter must be used within a MouseEnterProvider");
     // throw new Error("useMouseEnter must be used within a MouseEnterProvider");
   }
   return context;
