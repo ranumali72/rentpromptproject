@@ -22,7 +22,7 @@ import { groqVisionKeys } from "./modelKeys/visionGroq";
 import { audioProviders } from "./modelProviders/audio";
 import Model from "@/components/Model";
 import { falAudioSettings } from "./modelSettings/falAudio";
-import { ModelAudioFalSettings } from "@/payload/fields/settings/ModelAudioSettings/ModelAudioFalSettings";
+import { ModelAudioFalSettings } from "../../fields/settings/ModelAudioSettings/ModelAudioFalSettings";
 import { falaiAudioKeys } from "./modelKeys/audioFalAi";
 export const Models: CollectionConfig = {
   slug: "models",
