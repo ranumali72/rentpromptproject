@@ -27,6 +27,7 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
 import ProductTotalRating from "./ProductTotalRating";
+import { log } from "node:console";
 
 interface ProductListingProps {
   product: any | null;
@@ -35,6 +36,11 @@ interface ProductListingProps {
 }
 
 const ProductListing = ({ product, index, user }: ProductListingProps) => {
+
+  console.log("<<<<<<<<<-product->>>>>>>>>>");
+  console.log("product",product);
+  console.log("<<<<<<<<<-product->>>>>>>>>>");
+  
   const validUrls = product?.images
     .map(({ image }: any) => (typeof image === "string" ? image : image.url))
     .filter(Boolean) as string[];
@@ -129,7 +135,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
   const handleLinkClick = () => {
     setbuttonLoading(true);
-    router.push(`/product/${product.id}`);
+    router.push(`/product/${product.slug}`);
   };
 
   return (
@@ -201,7 +207,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               <p className="font-bold">{likes}</p>
             </div> */}
             <div className="flex gap-1 items-center justify-between">
-              <p className="px-2 pb-1 text-sm rounded bg-pink-500 text-white">
+              <p className="px-2 text-sm rounded bg-pink-500 text-white">
                 {label}
               </p>
               <div className=" w-auto">
@@ -316,7 +322,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                   </span>
                 </DrawerDescription>
 
-                <DrawerTitle className="mb-3">
+                <DrawerTitle className="mb-3 hover:text-indigo-400">
                   <Link href={`/users/${product?.user_id}`}>
                     @{" "}
                     {product?.user_name ||
@@ -326,8 +332,8 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                   </Link>
                 </DrawerTitle>
                 <div className="flex justify-between items-center mb-2 lg:mb-3">
-                  <p className="text-xl font-bold flex gap-1 items-center rounded px-3 bg-white/30 justify-center">
-                    <span className="mb-[2px]">
+                  <p className="text-xl font-bold flex gap-[2px] items-center rounded px-3 bg-white/30 justify-center">
+                    <span className="mb-[1px]">
                       {product.price === 0 ? "FREE" : product.price}
                     </span>
                     {product.price === 0 ? (
@@ -340,15 +346,22 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                       />
                     )}
                   </p>
-                  <p className="flex items-center gap-1">
-                    ( 1{" "}
-                    <img
-                      src={coinImage.src}
-                      alt="Coin"
-                      style={{ width: "20px", height: "20px" }}
-                    />{" "}
-                    = 1 <span className="font-medium">₹</span> )
+                  <p className="flex items-center gap-[2px] fade-in-right">
+                     
+                      <>
+                        <span className="text-xl font-semibold">1</span>
+                        <img
+                          src={coinImage.src}
+                          alt="Coin"
+                          style={{ width: "20px", height: "20px" }}
+                          
+                        />{" "}
+                        = <span className="text-xl font-semibold">1</span> 
+                        <span className="font-medium mt-[2px]">₹</span> 
+                      </>
+                    
                   </p>
+
                 </div>
 
                 <p className="pb-16 lg:pb-20">

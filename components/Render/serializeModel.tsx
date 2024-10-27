@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
@@ -14,16 +14,18 @@ interface Model {
   description: string;
   type: string;
   cost: number;
+  video?: { url: string };
   imageinput: string;
   commision: number;
   enablePrompt: boolean;
-  provider: { text: string; image: string };
+  provider: { text: string; image: string; video: string; vision: string };
   examples: { example: string; id: string }[];
   settings: {
     groqtextsettings: string[];
     openaitextsettings: string[];
     replicatetextsettings: string[];
     replicateimagesettings: string[];
+    falvideosettings: string[];
     ModelImageReplicateSettings: {
       seed: number;
       cfg: number;
@@ -37,11 +39,27 @@ interface Model {
       upscale: number;
       codeformer_fidelity: number;
     };
+    ModelVideoFalSettings: {
+      seconds_start: number;
+      seconds_total: number;
+      steps: number;
+    };
   };
 }
 
+type VideoOutput = {
+  video: {
+    url: string;
+    content_type: string;
+    file_name: string;
+    file_size: number;
+  };
+};
+
+type OutputType = string | VideoOutput | any;
+
 const SerializeModel = (model: Model, user: any, id: string) => {
-  const [output, setOutput] = useState<string | undefined>();
+  const [output, setOutput] = useState<OutputType | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [base64Image, setBase64Image] = useState<string | null>(null);
 
@@ -107,6 +125,9 @@ const SerializeModel = (model: Model, user: any, id: string) => {
     onSettingsChange(updatedSettings);
   };
 
+  // {video controls}
+  const videoUrl = output?.video?.url;
+
   if (!model) {
     return null;
   }
@@ -132,7 +153,7 @@ const SerializeModel = (model: Model, user: any, id: string) => {
           ))}
         </div>
       )}
-      {model.settings.groqtextsettings.length > 0 && (
+      {model.type === "text" && model.settings.groqtextsettings.length > 0 && (
         <div>
           <h4>Groq Text Settings:</h4>
           {model.settings.groqtextsettings.map((setting, i) => (
@@ -151,8 +172,9 @@ const SerializeModel = (model: Model, user: any, id: string) => {
           ))}
         </div>
       )}
-      {model.settings.replicatetextsettings.length > 0 && (
-        <div>
+      {model.type === "text" &&
+        model.settings.replicatetextsettings.length > 0 && (
+          <div>
           <h4>Replicate Text Settings:</h4>
           {model.settings.replicatetextsettings.map((setting, i) => (
             <div key={i} className="mb-4">
@@ -169,8 +191,8 @@ const SerializeModel = (model: Model, user: any, id: string) => {
             </div>
           ))}
         </div>
-      )}
-      {model.settings.ModelImageReplicateSettings && (
+        )}
+      {model.type === "image" && model.settings.ModelImageReplicateSettings && (
         <div>
           <h4 className="text-2xl font-bold mb-4">Replicate Image Settings:</h4>
           {model.settings.replicateimagesettings.map((setting, i) => (
@@ -243,6 +265,40 @@ const SerializeModel = (model: Model, user: any, id: string) => {
           ))}
         </div>
       )}
+      {model.type === "video" && model.settings.ModelVideoFalSettings && (
+        <div>
+          <h4 className="text-2xl font-bold mb-4">Model Video Fal Settings:</h4>
+          {model.settings.falvideosettings.map((setting, i) => (
+            <div key={i} className="mb-4">
+              <Label className="block text-lg font-medium ml-1 mb-1">
+                {setting.replace(/_/g, " ")}:
+              </Label>
+
+              {/* Render sliders for specific settings */}
+              {["seconds_start", "seconds_total", "steps"].includes(
+                setting
+              ) && (
+                <div className="flex items-center gap-4">
+                  <input
+                    type="range"
+                    name={setting}
+                    min={setting === "steps" ? "1" : "0"}
+                    max={setting === "steps" ? "200" : "120"}
+                    value={localSettings[setting] || 0}
+                    onChange={(e) =>
+                      handleSliderChange(setting, Number(e.target.value))
+                    }
+                    className="w-full h-2 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <span className="text-xl font-medium text-white mr-5">
+                    {localSettings[setting] || 0}
+                  </span>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
     </>
   );
 
@@ -284,18 +340,27 @@ const SerializeModel = (model: Model, user: any, id: string) => {
 
       toast.dismiss();
       // console.log("runResponse", runResponse);
-      // console.log("output", runResponse.output);
+      console.log("output", runResponse.output);
       setOutput(runResponse.output);
     } catch (error) {
-      if (error.response) {
-        toast.error(error.response.data.message);
-        toast.dismiss();
-      } else {
-        toast.error("An error occurred. Please try again.");
-        toast.dismiss();
+      let errorMessage = "An error occurred. Please try again.";
+
+      if (error?.response) {
+        if (error?.response?.status === 413) {
+          ("Request too large. Try reducing the input size.");
+        } else if (error?.response?.data?.message) {
+           errorMessage;
+        }else{
+          errorMessage = error?.response?.data?.message || "An error occurred. Please try again.";
+        }
       }
+
+      toast.error(errorMessage);
+      console.error("Error:", error);
+      toast.dismiss();
     } finally {
       setSpinLoading(false);
+      toast.dismiss();
     }
   };
 
@@ -366,7 +431,13 @@ const SerializeModel = (model: Model, user: any, id: string) => {
           </p>
           <p>
             <strong>Provider:</strong>{" "}
-            {model.type === "text" ? model.provider.text : model.provider.image}
+            {model.type === "video"
+              ? model.provider.video
+              : model.type === "text"
+                ? model.provider.text
+                : model.type === "vision"
+                  ? model.provider.vision
+                  : model.provider.image}
           </p>
         </div>
         {/* Display Settings */}
@@ -511,6 +582,53 @@ const SerializeModel = (model: Model, user: any, id: string) => {
                     )}
                   </div>
                   <img src={output} alt="" className="rounded-lg" />
+                </div>
+              ) : null}
+              {model.type === "video" ? (
+                <div className="rounded-lg relative h-fit">
+                  <div
+                    className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                    onClick={handleDownload}
+                  >
+                    {spinLoading ? (
+                      <div className="loader"></div>
+                    ) : (
+                      <Download className="" />
+                    )}
+                  </div>
+
+                  {/* Video Player */}
+                  <video controls className="rounded-lg w-full max-h-96">
+                    <source src={videoUrl} type="video/mp4" />
+                    Your browser does not support the video tag.
+                  </video>
+                </div>
+              ) : null}
+               {model.type === "vision" ? (
+                <div className="text-sm rounded-lg h-fit relative">
+                  <div className="bg-indigo-600 z-10 w-full absolute">
+                    <h2 className="text-lg mt-1 absolute">Output Section:</h2>
+                    <div
+                      className="absolute mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                      onClick={handleCopy}
+                    >
+                      {spinLoading ? (
+                        <div className="loader"></div>
+                      ) : (
+                        <Copy className="" />
+                      )}
+                    </div>
+                  </div>
+                  <div className="pt-12">
+                    <div className="overflow-y-scroll max-h-80 custom-scrollbar">
+                      <ReactMarkdown
+                        rehypePlugins={[rehypeSanitize]}
+                        remarkPlugins={[remarkGfm]}
+                      >
+                        {output}
+                      </ReactMarkdown>
+                    </div>
+                  </div>
                 </div>
               ) : null}
             </div>

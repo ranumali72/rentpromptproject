@@ -26,6 +26,7 @@
     "@aws-sdk/lib-storage": "^3.614.0",
     "@emoji-mart/data": "^1.2.1",
     "@emoji-mart/react": "^1.1.1",
+    "@fal-ai/client": "^1.0.2",
     "@hookform/resolvers": "^3.3.2",
     "@langchain/community": "^0.2.13",
     "@langchain/groq": "^0.0.13",

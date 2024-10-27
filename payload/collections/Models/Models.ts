@@ -12,6 +12,13 @@ import { openaiTextKeys } from "./modelKeys/textopenai";
 import { Settings } from "lucide-react";
 import Commission from "../Rapps/components/commision";
 import { ModelImageReplicateSettings } from "../../fields/settings/ModeImageSettings/ModelImageReplicateSettings";
+import { videoProviders } from "./modelProviders/video";
+import { falaiVideoKeys } from "./modelKeys/videoFalAi";
+import { ModelVideoFalSettings } from "../../fields/settings/ModelVideoSettings/ModelVideoFalSettings";
+import { falVideoSettings } from "./modelSettings/falVideo";
+import { groqVisionSettings } from "./modelSettings/groqVision";
+import { visionProviders } from "./modelProviders/vision";
+import { groqVisionKeys } from "./modelKeys/visionGroq";
 export const Models: CollectionConfig = {
   slug: "models",
   admin: {
@@ -32,7 +39,7 @@ export const Models: CollectionConfig = {
       handler: async (req, res) => {
         const id = req.params.id;
         const model = await req.payload.findByID({ collection: "models", id });
-        // console.log("model from api", model);
+        console.log("model from api", model);
         res.send({
           name: model.name,
           description: model.description,
@@ -88,10 +95,14 @@ export const Models: CollectionConfig = {
         //   label: "Music Model",
         //   value: "music",
         // },
-        // {
-        //   label: "Video Model",
-        //   value: "video",
-        // },
+        {
+          label: "Video Model",
+          value: "video",
+        },
+        {
+          label:"Vision Model",
+          value:"vision",
+        }
         // {
         //   label: "3D Model",
         //   value: "threed",
@@ -117,7 +128,7 @@ export const Models: CollectionConfig = {
       name: "provider",
       admin: { description: "Select the provider hosting your model" },
       label: "Model Provider",
-      fields: [textProviders, imageProviders], //, video, music, threed],
+      fields: [textProviders, imageProviders,videoProviders,visionProviders], //, video, music, threed],
     },
     // model settings
     {
@@ -127,10 +138,13 @@ export const Models: CollectionConfig = {
       label: "Model Settings",
       fields: [
         groqTextSettings,
+        groqVisionSettings,
         openaiTextSettings,
         replicateTextSettings,
         replicateImageSettings,
+        falVideoSettings,
         ModelImageReplicateSettings,
+        ModelVideoFalSettings,
       ],
     },
     
@@ -184,14 +198,16 @@ export const Models: CollectionConfig = {
           name: "text",
           admin: {
             components: { Field: () => "Please select a model provider" },
-            condition: (data) => !data.provider.text && !data.provider.image,
+            condition: (data) => !data.provider.text && !data.provider.image && !data.provider.video && !data.provider.vision,
           },
         },
         groqTextKeys,
+        groqVisionKeys,
         replicateTextKeys,
         openaiTextKeys,
         // huggingfaceTextKeys,
         replicateImageKeys,
+        falaiVideoKeys,
         // huggingfaceImageKeys,
       ],
     },

@@ -7,6 +7,7 @@ import { purchaseCourse } from "../../endpoints/purchaseCourse";
 import beforeDeleteHook from "./hooks/beforeDelete";
 import { Course_Types } from "../../../constants";
 import fieldReadAccess from "../../access/fieldReadAccess";
+import autoGenerateSlug from "./hooks/generateSlug";
 
 const Courses: CollectionConfig = {
   slug: "courses",
@@ -46,6 +47,7 @@ const Courses: CollectionConfig = {
         description: "Title of the Course",
       },
     },
+   
     {
       name: "description",
       label: "Course Description",
@@ -126,6 +128,21 @@ const Courses: CollectionConfig = {
         position: "sidebar",
       },
       defaultValue: false,
+    },
+    {
+      name: "slug",
+      label: "Slug",
+      type: "text",
+      required: false,
+      unique: true,
+      hooks: {
+        beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
+       
+      },
+      admin: {
+        readOnly: true,
+        position: "sidebar", // Make it read-only so users cannot change it manually
+      },
     },
     {
       name: "isFeatured",

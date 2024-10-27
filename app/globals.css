@@ -234,6 +234,7 @@ input[type='range']::-moz-range-thumb {
 input[type='range']:hover::-moz-range-thumb {
   transform: scale(1.1); /* Subtle hover effect */
 }
+
 @keyframes rapidBounce {
   0%, 100% {
     transform: translateY(0);
@@ -277,4 +278,21 @@ input[type='range']:hover::-moz-range-thumb {
   100% {
     color: #f26e46; /* Back to Bright Red */
   }
+
+
+
+@keyframes fade-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(50px); /* Start from the right */
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0); /* End at the original position */
+  }
+}
+
+.fade-in-right {
+  animation: fade-in-right 1s ease-out 1; /* Run the animation once */
+
 }
