@@ -36,14 +36,104 @@ export const Products: CollectionConfig = {
     {
       path: "/rating/:productId",
       method: "post",
-     handler: productRating
+      handler: productRating,
     },
     {
       path: "/rating/:productId",
       method: "get",
-      handler:getProductRating
-    }
-    
+      handler: getProductRating,
+    },
+
+    {
+      path: "/comment/:productId",
+      method: "post",
+      handler: async (req, res) => {
+        const { comments } = req.body;
+        const { productId } = req.params;
+        const { payload, user } = req;
+
+        try {
+          const product: any = await payload.findByID({
+            collection: "products",
+            id: productId,
+          });
+
+          if (!product) {
+            return res.status(404).json({ error: "Product not found." });
+          }
+
+          const userIds =
+            (
+              product?.userComment as { user: { id: string }; comment: {} }[]
+            )?.map((commentedUser) => ({
+              user: commentedUser?.user?.id,
+              comment: commentedUser?.comment,
+            })) ?? [];
+
+          const isCommented = userIds.some(
+            (commentedUser) => commentedUser.user === user?.id
+          );
+
+          // Update or add comment
+          const updatedComment = isCommented
+            ? userIds.map((commentedUser) =>
+                commentedUser.user === user?.id
+                  ? { ...commentedUser, comment: comments }
+                  : commentedUser
+              )
+            : [...userIds, { user: user?.id, comment: comments }];
+
+          // Ensure updatedComment matches the expected structure for userComment
+          const comment = await payload.update({
+            collection: "products",
+            id: productId,
+            data: {
+              userComment: updatedComment,
+            },
+          });
+
+          return res.status(201).json({ success: true, comment });
+        } catch (error) {
+          console.error("Error updating comment:", error);
+          return res
+            .status(500)
+            .json({ error: error.message || "Failed to comment." });
+        }
+      },
+    },
+
+    {
+      path: "/comment/:productId",
+      method: "get",
+      handler: async (req, res) => {
+        const { productId } = req.params;
+        const { payload, user } = req;
+
+        try {
+          const product: any = await payload.findByID({
+            collection: "products",
+            id: productId,
+          });
+          if (!product) {
+            return res.status(404).json({ error: "Product not found." });
+          }
+
+          // Extract userComments from the product document
+          const userComments =
+            (product?.userComment as { user: { id: string }; comment: {} }[]) ??
+            [];
+
+          return res
+            .status(200)
+            .json({ success: true, comments: userComments });
+        } catch (error) {
+          console.error("Error retrieving comments:", error);
+          return res
+            .status(500)
+            .json({ error: error.message || "Failed to retrieve comments." });
+        }
+      },
+    },
   ],
   fields: [
     {
@@ -83,13 +173,12 @@ export const Products: CollectionConfig = {
       min: 0,
       max: 5,
       defaultValue: 0,
-      
+
       admin: {
         description: "Rate between 1 and 5 stars",
         step: 0.1,
 
-        hidden:true
-
+        hidden: true,
       },
     },
     {
@@ -115,6 +204,26 @@ export const Products: CollectionConfig = {
         },
       ],
     },
+
+    {
+      name: "userComment",
+      label: "user comment",
+      type: "array",
+      required: false,
+      fields: [
+        {
+          name: "user",
+          type: "relationship",
+          relationTo: "users",
+          required: true,
+        },
+        {
+          name: "comment",
+          type: "text",
+        },
+      ],
+    },
+
     {
       name: "product_type",
       label: "Product Type",
@@ -251,7 +360,6 @@ export const Products: CollectionConfig = {
       unique: true,
       hooks: {
         beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
-       
       },
       admin: {
         readOnly: true,
