@@ -62,7 +62,7 @@ const DynamicFormField: React.FC<DynamicFieldProps> = ({
               backgroundRepeat: "no-repeat",
             }}
           />
-          <div className="w-5 text-center">
+          <div className="w-10 text-center">
             <span className="text-xl font-medium text-white">{value || 0}</span>
           </div>
         </div>

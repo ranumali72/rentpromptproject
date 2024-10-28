@@ -280,8 +280,6 @@ input[type='range']:hover::-moz-range-thumb {
   }
 }
 
-
-
 @keyframes fade-in-right {
   from {
     opacity: 0;
