@@ -7,7 +7,6 @@ ENV NEXT_BUILD="true"
 WORKDIR /home/node/app
 COPY package*.json ./
 
-
 COPY . .
 RUN yarn install && yarn cache clean
 RUN yarn build
