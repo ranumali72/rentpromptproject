@@ -37,9 +37,6 @@ interface ProductListingProps {
 
 const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
-  console.log("<<<<<<<<<-product->>>>>>>>>>");
-  console.log("product",product);
-  console.log("<<<<<<<<<-product->>>>>>>>>>");
   
   const validUrls = product?.images
     .map(({ image }: any) => (typeof image === "string" ? image : image.url))

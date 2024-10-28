@@ -30,6 +30,7 @@ interface Model {
   cost: number;
   commission: number;
   enablePrompt: boolean;
+  imageinput: boolean;
   provider: { text: string; image: string };
   examples: { example: string; id: string }[];
   replicatetextsettings: string[];
@@ -293,7 +294,9 @@ const ModelDetails = () => {
               </div>
             )}
 
+            {model.imageinput && (
             <ImageUploader model={model} setBase64Image={setBase64Image}/>
+            )}
 
             {/* Advanced Settings */}
             <div className="mb-4">

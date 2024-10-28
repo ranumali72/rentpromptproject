@@ -16,12 +16,15 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
   const [userComments, setUserComments] = useState([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [editingComment, setEditingComment] = useState(null);
-  // console.log("rappssss", rapp);
+  const [loading, setLoading] = useState(false);
+
   const handleAddComment = async () => {
     if (!user?.id || !rappId) {
       toast.error("You are not logged in.");
       return;
     }
+    setLoading(true);
+
     try {
       await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/comment/${rappId}`,
@@ -40,6 +43,8 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
       window.location.reload();
     } catch (error) {
       toast.error("Failed to add comment. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -188,9 +193,10 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
           <ModalFooter className="gap-4 bg-indigo-500">
             <button
               onClick={handleAddComment}
+              disabled={loading}
               className="bg-black/30 text-white dark:bg-white dark:text-black text-sm px-2 py-1 rounded-md border border-black/30 w-28"
             >
-              Comment
+              {loading ? "uploading..." : "Comment"}
             </button>
           </ModalFooter>
         </ModalBody>

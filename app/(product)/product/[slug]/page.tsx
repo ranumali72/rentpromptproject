@@ -21,6 +21,7 @@ import ProductLikeButton from "@/components/ProductLikeButton";
 import DescriptionToggle from "../../../../components/DescriptionToggle";
 import StarRating from "@/components/RatingStar";
 import { log } from "node:console";
+import { AnimatedModelProduct } from "../../../../components/AnimatedModelProduct";
 
 interface PageProps {
   params: {
@@ -190,8 +191,17 @@ const Page = async ({ params: { slug } }: PageProps) => {
                     <section className="mt-4">
                       <DescriptionToggle description={product.description} />
                     </section>
-                    <div className="mt-2">
-                      <StarRating user={user} productId={product.id} />
+                    <div className="mt-2 flex gap-3">
+                      <div>
+                        <StarRating user={user} productId={product.id} />
+                      </div>
+                      <div className="-mt-2">
+                        <AnimatedModelProduct
+                          user={user}
+                          productId={product.id}
+                          product={product}
+                        />
+                      </div>
                     </div>
                     <div className="mt-4">
                       <div>

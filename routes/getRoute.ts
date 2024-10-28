@@ -482,6 +482,7 @@ const ModelsById = async (req: Request, res: Response) => {
       updatedAt: model.updatedAt,
       ModelImageReplicateSettings: model.ModelImageReplicateSettings,
       enablePrompt: model.enablePrompt,
+      imageinput: model.imageinput,
     };
 
     return res.status(200).json({
