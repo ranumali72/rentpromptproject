@@ -23,6 +23,7 @@ import coinImage from "../../../public/img/coin-png.png";
 import { signIn, signOut, useSession } from 'next-auth/react';
 import googleLogo from '../../../public/img/google logo.png'
 import githubLogo from '../../../public/img/github logo.png'
+import { motion } from "framer-motion";
 
 
 const Page = () => {
@@ -83,7 +84,10 @@ const Page = () => {
     setTimeout(() => setIsVisible(true), 500);
   }, []);
 
-
+  const itemVariants = {
+    hidden: { opacity: 0, y: 50 },
+    visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 100 } },
+  };
 
 
   return (
@@ -113,24 +117,29 @@ const Page = () => {
       </div>
       <div className="container md:w-10/12 mx-auto relative flex flex-col gap-5 lg:flex-row pt-10 items-center justify-between lg:px-0">
         {/* Left Side: Animation and Logo */}
-        <div className=" flex flex-col w-full items-center space-y-6 sm:w-[350px] md:w-full md:text-left md:items-center lg:items-start">
-          
 
-          <div className="flex flex-col items-center space-y-2 text-center">
-            <Icons.logo className="h-20 md:h-32 md:w-32 w-20 fill-muted-foreground" />
-            <h1 className="text-2xl md:text-5xl font-semibold tracking-tight py-3">Create an account</h1>
-            <p className="flex items-center">
+        <motion.div className="flex md:mt-[-30px] flex-col items-center md:items-center md:justify-start space-y-2 text-center">
+            <motion.div
+              className="h-20 md:h-32 w-20 md:w-32"
+              initial={{ scale: 0 }}
+              animate={{ scale: 1, transition: { duration: 0.5 } }}
+            >
+              <Icons.logo className="fill-muted-foreground" />
+            </motion.div>
+            <motion.h1 className="text-2xl md:text-5xl font-semibold tracking-tight pt-8 pb-5" variants={itemVariants}>
+            Create an account
+            </motion.h1>
+            <motion.div variants={itemVariants}>
             Already have an account?
             <ArrowRight className="h-4 w-4 inline" />
-              <Link href="/sign-in" className="border border-gray-300 px-2 md:px-3 py-1 md:py-2 rounded-lg ml-2 hover:bg-indigo-700 transition-all duration-200">
+              <Link href="/sign-in" className="border border-gray-300 px-2 md:px-3 py-[6px] md:py-2 rounded-lg ml-2 hover:bg-indigo-700 transition-all duration-200">
                 Sign In
               </Link>
-              </p>
-          </div>
-        </div>
+            </motion.div>
+          </motion.div>
 
         {/* Right Side: Form */}
-        <div className="w-full sm:w-[350px] md:w-full">
+        <div className="w-full sm:w-[350px] md:w-1/2">
 
         <Button
                     type="button"
@@ -211,11 +220,12 @@ const Page = () => {
                     type="checkbox"
                     id="terms"
                     onChange={(e) => setIsTermsAccepted(e.target.checked)}
+                    className="mt-[3px]"
                   />
                   <Link href={`/privacypolicy`}>
                     <Label
                       htmlFor="terms"
-                      className="text-sm font-medium leading-none cursor-pointer hover:text-blue-500"
+                      className="text-sm font-medium  leading-none cursor-pointer hover:text-blue-500"
                     >
                       Accept Terms and Conditions
                     </Label>
