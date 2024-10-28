@@ -17,9 +17,17 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import coinImage from "../../../../../../public/img/coin-png.png";
+import { usePathname } from "next/navigation";
 
 const Imgen = () => {
   const [model, setModel] = useState<any>([]);
+  
+  const pathname = usePathname();  
+  useEffect(() => {
+    window.scrollTo(0, 0);  // Scroll to top when the path changes
+  }, [pathname]); 
+
+
 
   useEffect(() => {
     const fetchModels = async () => {
@@ -35,6 +43,7 @@ const Imgen = () => {
     fetchModels();
   }, []);
 
+ 
   // const handleMouseDown = (e) => {
   //   const startY = e.clientY;
   //   const startHeight = iframeHeight;
