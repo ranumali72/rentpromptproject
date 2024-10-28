@@ -8,7 +8,7 @@ export const purchaseProduct = async (req: PayloadRequest, res: any) => {
 
   const {  user}: {user: User} = req;
     const userId = user?.id;
-
+console.log("getting user:", user)
 
   if (req.method === 'POST') {
     const { productId } = req.body;
@@ -17,12 +17,14 @@ export const purchaseProduct = async (req: PayloadRequest, res: any) => {
       const payload = await getPayloadClient();
 
       // Get the user
+      console.log('Fetching user with ID:', userId);
       const user:any = await payload.findByID({
         collection: 'users',
         id: userId,
       });
 
       // Get the Product
+      console.log('Fetching product with ID:', productId);
       const product:any = await payload.findByID({
         collection: 'products',
         id: productId,
