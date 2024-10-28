@@ -31,7 +31,7 @@
     "@langchain/community": "^0.2.13",
     "@langchain/groq": "^0.0.13",
     "@langchain/openai": "^0.2.0",
-    "@nanostores/react": "ai/react",
+    "@nanostores/react": "0.8.0",
     "@payloadcms/bundler-webpack": "^1.0.5",
     "@payloadcms/db-mongodb": "^1.0.6",
     "@payloadcms/live-preview-react": "^0.2.0",
