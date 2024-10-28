@@ -2,11 +2,13 @@
   "compilerOptions": {
     "esModuleInterop": true,
     "target": "es5",
+
     "lib": [
       "dom",
       "dom.iterable",
       "esnext"
     ],
+
     "allowJs": true,
     "skipLibCheck": true,
     "strict": false,
@@ -23,6 +25,7 @@
       }
     ],
     "paths": {
+
       "@/*": [
         "./*"
       ]
@@ -31,6 +34,7 @@
       // ]
     },
     "strictNullChecks": false
+
   },
   "include": [
     "next-env.d.ts",
@@ -38,6 +42,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     "node_modules/webhooks.ts",
+
     "",
     "payload/ForceThemeProvider.jsx"
   ],
@@ -50,5 +55,6 @@
     "require": [
       "tsconfig-paths/register"
     ]
+
   }
 }
