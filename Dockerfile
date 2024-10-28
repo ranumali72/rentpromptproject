@@ -7,8 +7,6 @@ ENV NEXT_BUILD="true"
 WORKDIR /home/node/app
 COPY package*.json ./
 
-# Install SSH client
-RUN apt-get update && apt-get install -y openssh-client
 
 COPY . .
 RUN yarn install && yarn cache clean
