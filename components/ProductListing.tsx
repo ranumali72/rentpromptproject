@@ -51,6 +51,12 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
   const router = useRouter();
+  const [totalRating, setTotalRating] = useState<number>(0);
+
+  const handleRatingFetched = (rating: number) => {
+    setTotalRating(rating); // Store the total rating in parent state
+  };
+
 
   useEffect(() => {
     // if (product?.likes_id && user?.id) {
@@ -99,6 +105,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
     }
 
     setLoading(true);
+   
 
     try {
       const result = await fetch(
@@ -112,6 +119,8 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
           credentials: "include",
         }
       );
+
+     
 
       if (!result.ok) {
         console.log("Server error. Are you online?", result);
@@ -167,7 +176,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
             <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
 
             {/* Like Button and Likes Count */}
-            <div className="absolute z-10 backdrop-blur-sm bottom-1 left-1 flex gap-2 items-center bg-black bg-opacity-50 rounded-md px-2 py-[2px]">
+            <div className={`absolute z-10 backdrop-blur-sm bottom-1 left-1 flex ${totalRating ? 'gap-2' : 'gap-0'} items-center bg-black bg-opacity-50 rounded-md px-2 py-[2px]`}>
               <div className="flex gap-1 rounded-lg items-center">
                 <Heart
                   className={`cursor-pointer h-4 w-4  ${
@@ -182,7 +191,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 <p className="font-semibold text-sm">{likes}</p>
               </div>
               <div className="hover:cursor-default">
-                <ProductTotalRating productId={product.id} user={user} />
+                <ProductTotalRating productId={product.id} user={user} onRatingFetched={handleRatingFetched}/>
               </div>
             </div>
           </div>
@@ -208,7 +217,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 {label}
               </p>
               <div className=" w-auto">
-                <p className="rounded px-1 bg-white/30 text-white flex items-center justify-center font-bold">
+                <p className={`rounded px-1 pl-[5px] ${product.price === 0 ? 'bg-green-500 pl-[7px] tracking-wider' : 'bg-white/30'} text-white flex items-center justify-center font-bold`}>
                   <span className="mb-[1px] text-md pr-[2px]">
                     {product.price === 0 ? "FREE" : product.price}
                   </span>
@@ -329,7 +338,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                   </Link>
                 </DrawerTitle>
                 <div className="flex justify-between items-center mb-2 lg:mb-3">
-                  <p className="text-xl font-bold flex gap-[2px] items-center rounded px-3 bg-white/30 justify-center">
+                  <p className={`text-xl font-bold flex gap-[2px] items-center rounded px-3 ${product.price === 0 ? 'bg-green-500 pl-[7px] tracking-wider' : 'bg-white/30'} justify-center`}>
                     <span className="mb-[1px]">
                       {product.price === 0 ? "FREE" : product.price}
                     </span>
