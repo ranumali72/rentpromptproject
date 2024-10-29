@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion"; // For animations
+import { motion, AnimatePresence, m } from "framer-motion"; // For animations
 import { Settings, ChevronDown, ChevronUp } from "lucide-react"; // Icons
+import DynamicFormField from "./ui/DynamicFormField";
+import { seed } from "@/payload/fields/settings/seed";
 
 interface Model {
   model: {
@@ -22,6 +24,13 @@ interface Model {
   onSettingsChange: (updatedSettings: Record<string, string | number>) => void;
   showAdvancedSettings: boolean;
 }
+interface FieldConfig {
+  type: "select" | "range" | "text" | "checkbox";
+  options?: { value: string; label: string }[]; 
+  min?: number; 
+  max?: number; 
+}
+
 
 const ModelSettings: React.FC<Model> = ({
   settings,
@@ -35,6 +44,72 @@ const ModelSettings: React.FC<Model> = ({
       model.settings.replicateimagesettings
     )
   );
+
+  const fieldConfigs: Record<string, FieldConfig> = {
+    output_format: {
+      type: "select",
+      options: [
+        { value: "jpg", label: "JPG" },
+        { value: "png", label: "PNG" },
+        { value: "webp", label: "WEBP" },
+      ],
+    },
+    aspect_ratio: {
+      type: "select",
+      options: [
+        { value: "1_1", label: "1:1" },
+        { value: "16_9", label: "16:9" },
+        { value: "21_9", label: "21:9" },
+        { value: "4_3", label: "4:3" },
+        { value: "9_16", label: "9:16" },
+        { value: "3_4", label: "3:4" },
+        { value: "9_21", label: "9:21" },
+        { value: "3_2", label: "3:2" },
+        { value: "2_3", label: "2:3" },
+      ],
+    },
+    output_quality: {
+      type: "range",
+      min: model?.settings?.ModelImageReplicateSettings?.output_quality_group?.output_quality_min,
+      max: model?.settings?.ModelImageReplicateSettings?.output_quality_group?.output_quality_max,
+    },
+    seed: {
+      type:'range',
+      min:model?.settings?.ModelImageReplicateSettings?.seed_group?.seed_min,
+      max:model?.settings?.ModelImageReplicateSettings?.seed_group?.seed_max,
+    },
+    prompt_strength: {
+      type: "range",
+      min: model?.settings?.ModelImageReplicateSettings?.prompt_strength_group?.prompt_strength_min,
+      max: model?.settings?.ModelImageReplicateSettings?.prompt_strength_group?.prompt_strength_max,
+    },
+    steps: {
+      type: "range",
+      min: model?.settings?.ModelImageReplicateSettings?.steps_min_group?.steps_min,
+      max: model?.settings?.ModelImageReplicateSettings?.steps_min_group?.steps_max,
+    },
+    upscale: {
+      type: "range",
+      min: model?.settings?.ModelImageReplicateSettings?.upscale_group?.upscale_min,
+      max: model?.settings?.ModelImageReplicateSettings?.upscale_group?.upscale_max,
+    },
+    face_upsample: {
+      type: "checkbox",
+    },
+    background_enhance: {
+      type: "checkbox",
+    },
+    codeformer_fidelity: {
+      type: "range",
+      min: model?.settings?.ModelImageReplicateSettings?.codeformer_fidelity_group?.codeformer_fidelity_min,
+      max: model?.settings?.ModelImageReplicateSettings?.codeformer_fidelity_group?.codeformer_fidelity_max,
+    },
+    cfg: {
+      type: "range",
+      min: model?.settings?.ModelImageReplicateSettings?.cfg_group?.cfg_min,
+      max: model?.settings?.ModelImageReplicateSettings?.cfg_group?.cfg_max,
+    },
+  };
 
   function filterRelevantSettings(
     allSettings: Record<string, any>,
@@ -52,9 +127,7 @@ const ModelSettings: React.FC<Model> = ({
     onSettingsChange(updatedSettings);
   };
 
-  const handleSelectChange = (
-    e: React.ChangeEvent<HTMLSelectElement>
-  ) => {
+  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const { name, value } = e.target;
     const updatedSettings = { ...localSettings, [name]: value };
     setLocalSettings(updatedSettings);
@@ -68,7 +141,12 @@ const ModelSettings: React.FC<Model> = ({
     );
     setLocalSettings(relevantSettings);
   }, [model.settings]);
-
+  
+  const handleFieldChange = (name: string, value: any) => {
+    const updatedSettings = { ...localSettings, [name]: value };
+    setLocalSettings(updatedSettings);
+    onSettingsChange(updatedSettings);
+  };
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -85,70 +163,26 @@ const ModelSettings: React.FC<Model> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {model.settings.replicateimagesettings?.map((setting, i) => (
-          <motion.div
-            key={i}
-            className="p-4 bg-indigo-800 rounded-xl shadow-lg hover:shadow-2xl transition-transform duration-200"
-            whileHover={{ scale: 1.03 }}
-          >
-            <label className="block text-lg font-semibold text-white mb-2">
-              {setting.replace(/_/g, " ")}:
-            </label>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+  {model.settings.replicateimagesettings?.map((setting, i) => (
+    <motion.div
+      key={i}
+      className="p-4 bg-indigo-800 rounded-xl shadow-lg hover:shadow-2xl transition-transform duration-200"
+      whileHover={{ scale: 1.03 }}
+    >
+      <label className="block text-lg font-semibold text-white mb-2">
+        {setting.replace(/_/g, " ")}:
+      </label>
 
-            {setting === "output_format" ? (
-              <select
-                name={setting}
-                value={localSettings.output_format || ""}
-                onChange={handleSelectChange}
-                className="w-full p-2 bg-indigo-900 text-white rounded-lg focus:ring-2 focus:ring-yellow-400"
-              >
-                <option value="jpg">JPG</option>
-                <option value="png">PNG</option>
-                <option value="webp">WEBP</option>
-              </select>
-            ) : setting === "aspect_ratio" ? (
-              <select
-                name={setting}
-                value={localSettings.aspect_ratio || ""}
-                onChange={handleSelectChange}
-                className="w-full p-2 bg-indigo-900 text-white rounded-lg focus:ring-2 focus:ring-yellow-400"
-              >
-                <option value="1_1">1:1</option>
-                <option value="16_9">16:9</option>
-                <option value="21_9">21:9</option>
-                <option value="2_3">2:3</option>
-                <option value="3_2">3:2</option>
-                <option value="4_5">4:5</option>
-                <option value="5_4">5:4</option>
-                <option value="9_16">9:16</option>
-                <option value="9_21">9:21</option>
-              </select>
-            ) : (
-              <div className="flex items-center gap-4">
-                <input
-                    type="range"
-                    name={setting}
-                    min="0"
-                    max="100"
-                    value={localSettings[setting] || 0}
-                    onChange={(e) =>
-                      handleSliderChange(setting, Number(e.target.value))
-                    }
-                    className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 focus:outline-none"
-                    style={{
-                      backgroundSize: `${localSettings[setting] || 0}% 100%`,
-                      backgroundRepeat: "no-repeat",
-                    }}
-                  />
-                <span className="text-xl font-medium text-white">
-                  {localSettings[setting] || 0}
-                </span>
-              </div>
-            )}
-          </motion.div>
-        ))}
-      </div>
+      <DynamicFormField
+        setting={setting}
+        value={localSettings[setting]}
+        config={fieldConfigs[setting] || { type: "text" }}
+        onChange={handleFieldChange}
+      />
+    </motion.div>
+  ))}
+</div>
 
       {/* Advanced Settings Section with Animation */}
       <AnimatePresence>
@@ -159,8 +193,7 @@ const ModelSettings: React.FC<Model> = ({
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.5 }}
             className="overflow-hidden mt-6"
-          >
-          </motion.div>
+          ></motion.div>
         )}
       </AnimatePresence>
     </motion.div>

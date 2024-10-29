@@ -17,9 +17,17 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import coinImage from "../../../../../../public/img/coin-png.png";
+import { usePathname } from "next/navigation";
 
 const Imgen = () => {
   const [model, setModel] = useState<any>([]);
+  
+  const pathname = usePathname();  
+  useEffect(() => {
+    window.scrollTo(0, 0);  // Scroll to top when the path changes
+  }, [pathname]); 
+
+
 
   useEffect(() => {
     const fetchModels = async () => {
@@ -35,6 +43,7 @@ const Imgen = () => {
     fetchModels();
   }, []);
 
+ 
   // const handleMouseDown = (e) => {
   //   const startY = e.clientY;
   //   const startHeight = iframeHeight;
@@ -70,21 +79,21 @@ const Imgen = () => {
         </div>
 
         {/* Adjusted grid gap and layout */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 px-2 lg:grid-cols-3 items-center justify-center">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 px-2 lg:grid-cols-3 items-center justify-center">
           {model?.map((m: any) => (
             <Link href={`/generate/imgen/${m.id}`} key={m.id}>
               <CardContainer className="inter-var px-2" key={m.id}>
-                <CardBody className="bg-indigo-100 relative group/card border-black/[0.1] rounded-xl p-4 border cursor-pointer min-h-[240px] w-[350px]">
+                <CardBody className="bg-indigo-100 relative group/card border-black/[0.1] rounded-xl p-3 border cursor-pointer min-h-[220px] min-w-[390px]">
                 {/* Set a smaller minimum height */}
                   <CardItem
-                    translateZ="50"
+                    translateZ="40"
                     className="text-xl font-bold text-neutral-600"
                   >
                     {m.name}
                   </CardItem>
                   <CardItem
                     as="p"
-                    translateZ="60"
+                    translateZ="40"
                     className="text-neutral-500 text-sm mt-2 line-clamp-3 overflow-hidden" // Show 3 lines of description
                   >
                     {m.description ||
@@ -92,7 +101,7 @@ const Imgen = () => {
                   </CardItem>
                   <CardItem
                     as="p"
-                    translateZ="60"
+                    translateZ="40"
                     className="text-neutral-500 text-sm max-w-sm mt-2"
                   >
                     <p className="truncate text-medium font-bold flex items-center">Cost: {m.cost === 0 ? <span className="ml-1">Free</span> : <>{m.cost} <img
@@ -104,7 +113,7 @@ const Imgen = () => {
                   </CardItem>
                   <div className="absolute bottom-5 right-5 flex justify-end items-end mt-4">
                     <CardItem
-                      translateZ={20}
+                      translateZ={40}
                       className="px-4 py-2 rounded-lg bg-background text-white text-xs font-bold"
                     >
                       <ArrowRight className="w-4 h-4 cursor-pointer" />

@@ -19,10 +19,10 @@ const NavLoginButton = () => {
     <Button
       onClick={handleLoginClick}
       className={buttonVariants({
-        variant: "secondary",
+        variant: "outline",
       })}
     >
-      <p className="text-base">Login</p>
+      <p className="text-white">Login</p>
     </Button>
   );
 };

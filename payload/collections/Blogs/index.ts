@@ -85,6 +85,7 @@ export const Blogs: CollectionConfig = {
       },
       admin: {
         readOnly: true, // Make it read-only so users cannot change it manually
+        position: "sidebar",
       },
     },
     {

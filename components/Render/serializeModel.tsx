@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
@@ -6,7 +6,7 @@ import remarkGfm from "remark-gfm";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { toast } from "sonner";
-import { Copy, Download } from "lucide-react";
+import { Copy, Download, Volume2 } from "lucide-react";
 
 interface Model {
   id: string;
@@ -14,16 +14,25 @@ interface Model {
   description: string;
   type: string;
   cost: number;
+  video?: { url: string };
   imageinput: string;
   commision: number;
   enablePrompt: boolean;
-  provider: { text: string; image: string };
+  provider: {
+    text: string;
+    image: string;
+    video: string;
+    vision: string;
+    audio: string;
+  };
   examples: { example: string; id: string }[];
   settings: {
     groqtextsettings: string[];
     openaitextsettings: string[];
     replicatetextsettings: string[];
     replicateimagesettings: string[];
+    falvideosettings: string[];
+    falaudiosettings: string[];
     ModelImageReplicateSettings: {
       seed: number;
       cfg: number;
@@ -37,13 +46,35 @@ interface Model {
       upscale: number;
       codeformer_fidelity: number;
     };
+    ModelVideoFalSettings: {
+      seconds_start: number;
+      seconds_total: number;
+      steps: number;
+    };
+    ModelAudioFalSettings: {
+      seconds_start: number;
+      seconds_total: number;
+      steps: number;
+    };
   };
 }
 
+type VideoOutput = {
+  video: {
+    url: string;
+    content_type: string;
+    file_name: string;
+    file_size: number;
+  };
+};
+
+type OutputType = string | VideoOutput | any;
+
 const SerializeModel = (model: Model, user: any, id: string) => {
-  const [output, setOutput] = useState<string | undefined>();
+  const [output, setOutput] = useState<OutputType | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [base64Image, setBase64Image] = useState<string | null>(null);
+  const [audioSrc, setAudioSrc] = useState("");
 
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
@@ -107,6 +138,79 @@ const SerializeModel = (model: Model, user: any, id: string) => {
     onSettingsChange(updatedSettings);
   };
 
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(1);
+
+  const formatTime = (time: number) => {
+    const minutes = Math.floor(time / 60);
+    const seconds = Math.floor(time % 60);
+    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+  };
+
+  const handleTimeUpdate = () => {
+    if (audioRef.current) {
+      setCurrentTime(audioRef.current.currentTime);
+    }
+  };
+
+  const handleLoadedMetadata = () => {
+    if (audioRef.current) {
+      setDuration(audioRef.current.duration);
+    }
+  };
+
+  const handleSeekChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const time = parseFloat(e.target.value);
+    setCurrentTime(time);
+    if (audioRef.current) {
+      audioRef.current.currentTime = time;
+    }
+  };
+
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newVolume = parseFloat(e.target.value);
+    setVolume(newVolume);
+    if (audioRef.current) {
+      audioRef.current.volume = newVolume;
+    }
+  };
+
+  const handlePlayPause = () => {
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.pause();
+      } else {
+        audioRef.current.play();
+      }
+      setIsPlaying(!isPlaying);
+    }
+  };
+
+  const handleAudioDownload = () => {
+    if (output?.audio_file?.url) {
+      // Create an anchor element
+      const downloadLink = document.createElement("a");
+      downloadLink.href = output.audio_file.url;
+      downloadLink.download = output.audio_file.file_name || "audio.wav";
+      downloadLink.target = "_blank";
+
+      // Append to document, click, and remove
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+
+      toast.success("Download started");
+    } else {
+      toast.error("No audio file available to download");
+    }
+  };
+
+  // {video controls}
+  const videoUrl = output?.video?.url;
+
   if (!model) {
     return null;
   }
@@ -132,7 +236,7 @@ const SerializeModel = (model: Model, user: any, id: string) => {
           ))}
         </div>
       )}
-      {model.settings.groqtextsettings.length > 0 && (
+      {model.type === "text" && model.settings.groqtextsettings.length > 0 && (
         <div>
           <h4>Groq Text Settings:</h4>
           {model.settings.groqtextsettings.map((setting, i) => (
@@ -151,26 +255,27 @@ const SerializeModel = (model: Model, user: any, id: string) => {
           ))}
         </div>
       )}
-      {model.settings.replicatetextsettings.length > 0 && (
-        <div>
-          <h4>Replicate Text Settings:</h4>
-          {model.settings.replicatetextsettings.map((setting, i) => (
-            <div key={i} className="mb-4">
-              <Label className="block text-lg font-medium ml-1 mb-1">
-                {setting}:
-              </Label>
-              <Input
-                type="text"
-                name={setting}
-                className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
-                placeholder="Enter value"
-                required={true}
-              />
-            </div>
-          ))}
-        </div>
-      )}
-      {model.settings.ModelImageReplicateSettings && (
+      {model.type === "text" &&
+        model.settings.replicatetextsettings.length > 0 && (
+          <div>
+            <h4>Replicate Text Settings:</h4>
+            {model.settings.replicatetextsettings.map((setting, i) => (
+              <div key={i} className="mb-4">
+                <Label className="block text-lg font-medium ml-1 mb-1">
+                  {setting}:
+                </Label>
+                <Input
+                  type="text"
+                  name={setting}
+                  className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+                  placeholder="Enter value"
+                  required={true}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+      {model.type === "image" && model.settings.ModelImageReplicateSettings && (
         <div>
           <h4 className="text-2xl font-bold mb-4">Replicate Image Settings:</h4>
           {model.settings.replicateimagesettings.map((setting, i) => (
@@ -243,6 +348,75 @@ const SerializeModel = (model: Model, user: any, id: string) => {
           ))}
         </div>
       )}
+      {model.type === "video" && model.settings.ModelVideoFalSettings && (
+        <div>
+          <h4 className="text-2xl font-bold mb-4">Model Video Fal Settings:</h4>
+          {model.settings.falvideosettings.map((setting, i) => (
+            <div key={i} className="mb-4">
+              <Label className="block text-lg font-medium ml-1 mb-1">
+                {setting.replace(/_/g, " ")}:
+              </Label>
+
+              {/* Render sliders for specific settings */}
+              {["seconds_start", "seconds_total", "steps"].includes(
+                setting
+              ) && (
+                <div className="flex items-center gap-4">
+                  <input
+                    type="range"
+                    name={setting}
+                    min={setting === "steps" ? "1" : "0"}
+                    max={setting === "steps" ? "200" : "120"}
+                    value={localSettings[setting] || 0}
+                    onChange={(e) =>
+                      handleSliderChange(setting, Number(e.target.value))
+                    }
+                    className="w-full h-2 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <span className="text-xl font-medium text-white mr-5">
+                    {localSettings[setting] || 0}
+                  </span>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {model.type === "audio" && model.settings.ModelAudioFalSettings && (
+        <div>
+          <h4 className="text-2xl font-bold mb-4">Model Audio Fal Settings:</h4>
+          {model.settings.falaudiosettings.map((setting, i) => (
+            <div key={i} className="mb-4">
+              <Label className="block text-lg font-medium ml-1 mb-1">
+                {setting.replace(/_/g, " ")}:
+              </Label>
+
+              {/* Render sliders for specific settings */}
+              {["seconds_start", "seconds_total", "steps"].includes(
+                setting
+              ) && (
+                <div className="flex items-center gap-4">
+                  <input
+                    type="range"
+                    name={setting}
+                    min={setting === "steps" ? "1" : "0"}
+                    max={setting === "steps" ? "200" : "120"}
+                    value={localSettings[setting] || 0}
+                    onChange={(e) =>
+                      handleSliderChange(setting, Number(e.target.value))
+                    }
+                    className="w-full h-2 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <span className="text-xl font-medium text-white mr-5">
+                    {localSettings[setting] || 0}
+                  </span>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
     </>
   );
 
@@ -277,25 +451,39 @@ const SerializeModel = (model: Model, user: any, id: string) => {
       // console.log("obj", formObject);
 
       if (runResponse.success === false) {
+        ``;
         toast.error(runResponse.message);
         return;
       }
-      ("");
+      if (runResponse.output?.audio_file?.url) {
+        setAudioSrc(runResponse.output.audio_file.url);
+      }
 
       toast.dismiss();
-      // console.log("runResponse", runResponse);
-      // console.log("output", runResponse.output);
+      console.log("runResponse", runResponse);
+      console.log("output", runResponse.output);
       setOutput(runResponse.output);
     } catch (error) {
-      if (error.response) {
-        toast.error(error.response.data.message);
-        toast.dismiss();
-      } else {
-        toast.error("An error occurred. Please try again.");
-        toast.dismiss();
+      let errorMessage = "An error occurred. Please try again.";
+
+      if (error?.response) {
+        if (error?.response?.status === 413) {
+          ("Request too large. Try reducing the input size.");
+        } else if (error?.response?.data?.message) {
+          errorMessage;
+        } else {
+          errorMessage =
+            error?.response?.data?.message ||
+            "An error occurred. Please try again.";
+        }
       }
+
+      toast.error(errorMessage);
+      console.error("Error:", error);
+      toast.dismiss();
     } finally {
       setSpinLoading(false);
+      toast.dismiss();
     }
   };
 
@@ -334,6 +522,15 @@ const SerializeModel = (model: Model, user: any, id: string) => {
     }
   };
 
+  const downloadAudio = () => {
+    const link = document.createElement('a');
+    link.href = audioSrc; 
+    link.setAttribute('download', 'audio-file.wav'); 
+    document.body.appendChild(link);
+    link.click(); // Trigger the download
+    document.body.removeChild(link); // Clean up
+  };
+
   const handleImageUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null; // Get the selected file
 
@@ -366,7 +563,15 @@ const SerializeModel = (model: Model, user: any, id: string) => {
           </p>
           <p>
             <strong>Provider:</strong>{" "}
-            {model.type === "text" ? model.provider.text : model.provider.image}
+            {model.type === "video"
+              ? model.provider.video
+              : model.type === "text"
+                ? model.provider.text
+                : model.type === "vision"
+                  ? model.provider.vision
+                  : model.type === "audio"
+                    ? model.provider.audio
+                    : model.provider.image}
           </p>
         </div>
         {/* Display Settings */}
@@ -511,6 +716,67 @@ const SerializeModel = (model: Model, user: any, id: string) => {
                     )}
                   </div>
                   <img src={output} alt="" className="rounded-lg" />
+                </div>
+              ) : null}
+              {model.type === "video" ? (
+                <div className="rounded-lg relative h-fit">
+                  <div
+                    className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                    onClick={handleDownload}
+                  >
+                    {spinLoading ? (
+                      <div className="loader"></div>
+                    ) : (
+                      <Download className="" />
+                    )}
+                  </div>
+
+                  {/* Video Player */}
+                  <video controls className="rounded-lg w-full max-h-96">
+                    <source src={videoUrl} type="video/mp4" />
+                    Your browser does not support the video tag.
+                  </video>
+                </div>
+              ) : null}
+              {model.type === "vision" ? (
+                <div className="text-sm rounded-lg h-fit relative">
+                  <div className="bg-indigo-600 z-10 w-full absolute">
+                    <h2 className="text-lg mt-1 absolute">Output Section:</h2>
+                    <div
+                      className="absolute mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                      onClick={handleCopy}
+                    >
+                      {spinLoading ? (
+                        <div className="loader"></div>
+                      ) : (
+                        <Copy className="" />
+                      )}
+                    </div>
+                  </div>
+                  <div className="pt-12">
+                    <div className="overflow-y-scroll max-h-80 custom-scrollbar">
+                      <ReactMarkdown
+                        rehypePlugins={[rehypeSanitize]}
+                        remarkPlugins={[remarkGfm]}
+                      >
+                        {output}
+                      </ReactMarkdown>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+              {model.type === "audio" ? (
+                <div className="bg-transparent shadow-lg rounded-lg p-6">
+                  <h2 className="text-lg font-semibold mb-4 text-center text-white">
+                    Audio Output
+                  </h2>
+                  <audio
+                    controls
+                    className="w-full border border-gray-300 rounded-md bg-gray-100"
+                  >
+                    <source src={audioSrc} type="audio/wav" />
+                    Your browser does not support the audio element.
+                  </audio>
                 </div>
               ) : null}
             </div>

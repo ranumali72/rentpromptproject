@@ -128,6 +128,7 @@ const products = async (req: Request, res: Response) => {
           isFeatured : item.isFeatured,
           price : item.price ,
           name : item.name , 
+          slug:item.slug,
           description : item.description,
           user_id : item.user.id , 
           user_name : item?.user?.user_name , 
@@ -174,6 +175,7 @@ const products = async (req: Request, res: Response) => {
       isFeatured : product.isFeatured,
       price : product.price ,
       name : product.name , 
+      slug:product.slug,
       description : product.description,
       user_id : product.user.id , 
       user_name : product?.user?.user_name , 
@@ -253,6 +255,7 @@ const rapps = async (req: Request, res: Response) => {
           likes_length : item.likes?.length ,            
           images: item.images,
           name: item.name,
+          slug:item.slug,
           modelType: item.modelType,
           modelName : item.model.name , 
           id: item.id,
@@ -302,6 +305,7 @@ const rapps = async (req: Request, res: Response) => {
         rating:rapp.rating,
         images: rapp.images,
         name: rapp.name,
+        slug:rapp.slug,
         modelType: rapp.modelType,
         modelName : rapp.model.name, 
         id: rapp.id,
@@ -341,6 +345,7 @@ const bounties = async (req: Request, res: Response) => {
       const Bounties = items.map((bounty: any) => ({
         id:bounty.id,
         title:bounty.title,
+        slug:bounty.slug,
         content: bounty.content,
         estimatedPrice: bounty.estimatedPrice,
         completionDate: bounty.completionDate,
@@ -477,6 +482,7 @@ const ModelsById = async (req: Request, res: Response) => {
       updatedAt: model.updatedAt,
       ModelImageReplicateSettings: model.ModelImageReplicateSettings,
       enablePrompt: model.enablePrompt,
+      imageinput: model.imageinput,
     };
 
     return res.status(200).json({

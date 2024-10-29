@@ -2,7 +2,13 @@
   "compilerOptions": {
     "esModuleInterop": true,
     "target": "es5",
-    "lib": ["dom", "dom.iterable", "esnext"],
+
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+
     "allowJs": true,
     "skipLibCheck": true,
     "strict": false,
@@ -19,11 +25,16 @@
       }
     ],
     "paths": {
-       "@/*": ["./*"], 
+
+      "@/*": [
+        "./*"
+      ]
       // "@/*" : [
       //   "./src/*"
       // ]
-    }
+    },
+    "strictNullChecks": false
+
   },
   "include": [
     "next-env.d.ts",
@@ -31,12 +42,19 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     "node_modules/webhooks.ts",
-    ""
-, "payload/ForceThemeProvider.jsx"  ],
-  "exclude": ["node_modules"],
+
+    "",
+    "payload/ForceThemeProvider.jsx"
+  ],
+  "exclude": [
+    "node_modules"
+  ],
   "ts-node": {
     "transpileOnly": true,
     "swc": true,
-    "require": ["tsconfig-paths/register"]
+    "require": [
+      "tsconfig-paths/register"
+    ]
+
   }
 }

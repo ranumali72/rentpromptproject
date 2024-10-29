@@ -14,12 +14,14 @@ import coinImage from "../../../../../../../public/img/coin-png.png";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
+import ImageUploader from "@/components/ui/ImageUploader";
 
 interface Model {
   settings: {
     replicateimagesettings?: string[]; // or any appropriate type
     ModelImageReplicateSettings: any;
     // other settings if necessary
+    
   };
   id: string;
   name: string;
@@ -28,6 +30,7 @@ interface Model {
   cost: number;
   commission: number;
   enablePrompt: boolean;
+  imageinput: boolean;
   provider: { text: string; image: string };
   examples: { example: string; id: string }[];
   replicatetextsettings: string[];
@@ -69,20 +72,7 @@ const ModelDetails = () => {
     fetchModel();
   }, [id, type]);
 
-  const handleImageUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] || null; // Get the selected file
-    setImageFile(file);
-
-    if (file) {
-      // Convert the file to a base64 string if needed
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setBase64Image(reader.result as string); // Save base64 encoded image
-        // console.log("base64Image front", reader.result as string);
-      };
-      reader.readAsDataURL(file); // Read the file as Data URL
-    }
-  };
+  
 
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -199,6 +189,7 @@ const ModelDetails = () => {
 
   if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
   if (!model) return <p>No model found.</p>;
+  console.log("model", model);
 
   return (
     <div className="min-h-screen py-10 mt-5 md:mt-10">
@@ -303,33 +294,9 @@ const ModelDetails = () => {
               </div>
             )}
 
-            {(model.name === "PuLID-Image Editing" ||
-              model.name === "codeformer") && (
-              <div className="mb-4">
-                <label
-                  className="block text-lg font-semibold mb-2 text-yellow-300"
-                  htmlFor="image"
-                >
-                  {model.name === "PuLID-Image Editing" ? (
-                    <>
-                      Upload Face Image: <span>*</span>
-                    </>
-                  ) : (
-                    "Upload Image"
-                  )}
-                </label>
-                <input
-                  type="file"
-                  name="image"
-                  id="image"
-                  required={true}
-                  accept="image/*"
-                  onChange={handleImageUrlChange}
-                  className="w-full p-3 bg-indigo-600 border border-indigo-400 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
-                />
-              </div>
+            {model.imageinput && (
+            <ImageUploader model={model} setBase64Image={setBase64Image}/>
             )}
-
 
             {/* Advanced Settings */}
             <div className="mb-4">
@@ -346,17 +313,15 @@ const ModelDetails = () => {
 
             {/* Dynamically render the provider-specific settings */}
             {showAdvanced &&
-              model.settings.replicateimagesettings.length > 0 &&
-              model.provider.image === "replicate" && (
+              model.settings.replicateimagesettings.length > 0 && (
                 <ModelSettings
                   settings={model.settings.ModelImageReplicateSettings}
-                  model={model} // Pass the entire modelData
+                  model={model}
                   onSettingsChange={handleSettingsChange}
                   showAdvancedSettings={showAdvanced}
                 />
               )}
 
-            
             <button
               type="submit"
               disabled={spinLoading}

@@ -47,6 +47,11 @@ const RentListing = ({
   const [isLike, setIsLike] = useState(false);
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
   const router = useRouter();
+  const [totalRating, setTotalRating] = useState<number>(0);
+
+  const handleRatingFetched = (rating: number) => {
+    setTotalRating(rating); // Store the total rating in parent state
+  };
 
   useEffect(() => {
     // if (rentproduct?.likes_id && user?.id) {
@@ -54,6 +59,8 @@ const RentListing = ({
     //     rentproduct.likes_id.some((like: any) =>  rentproduct.likes_user_id === user.id)
     //   );
     // }
+
+console.log("rentproduct >>>>>",rentproduct);
 
     if (rentproduct?.likes_id && user?.id) {
       setIsLike(
@@ -126,7 +133,7 @@ const RentListing = ({
 
   const handleLinkClick = () => {
     setbuttonLoading(true);
-    router.push(`/rent/${rentproduct.id}`);
+    router.push(`/rent/${rentproduct.slug}`);
   };
 
   return (
@@ -163,12 +170,12 @@ const RentListing = ({
           <div className="text-white absolute bg-indigo-500 bg-black/[0.4] p-2 backdrop-blur-md w-full h-10 bottom-0 left-0 z-20">
             <div className="flex flex-row justify-between gap-2">
               <p className="font-bold text-md truncate">{rentproduct.name}</p>
-              <div className="flex gap-2 items-center bg-black/35 px-2 rounded-md">
+              <div className={`flex ${totalRating ? 'gap-2' : 'gap-0'} items-center bg-black/35 px-2 rounded-md`}>
                 
                 <div className=" flex items-center rounded-md gap-1">
-                  <TotalRating rappId={rentproduct.id} user={rentproduct} />
+                  <TotalRating rappId={rentproduct.id} user={rentproduct} onRatingFetched={handleRatingFetched}/>
                 </div>
-                <div className="flex items-center rounded-md gap-1">
+                <div className="flex items-center rounded-md gap-[3px]">
                   <Heart
                     className={`cursor-pointer h-4 w-4 ${isLike ? "text-red-500 fill-red-500" : ""}`}
                     onClick={(e) => {
@@ -177,7 +184,7 @@ const RentListing = ({
                       handleLikeClick(rentproduct.id);
                     }}
                   />
-                  <p className="font-bold text-xs sm:text-sm md:text-sm">
+                  <p className="font-semibold text-xs sm:text-sm md:text-sm">
                     {likes}
                   </p>
                 </div>
@@ -273,17 +280,24 @@ const RentListing = ({
                 </DrawerDescription>
 
                 <Link href={`/users/${rentproduct?.creator?.id}`}>
-                  <p className="my-2">
+                  <p className="my-2 hover:text-indigo-400">
                     @{rentproduct?.creator?.user_name || "Anonymous"}
                   </p>
                 </Link>
-                <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-16">
-                  <p className="text-xl font-bold">{rentproduct.totalCost}</p>
-                  <img
-                    src={coinImage.src}
-                    alt="Coin"
-                    style={{ width: "23px", height: "23px" }}
-                  />
+                <div className={`flex flex-row rounded ${rentproduct.totalCost === 0 ? 'bg-green-500 pl-[7px] tracking-wider' : 'bg-white/30'} w-fit mb-16 px-2 items-center lg:mb-16`}>
+                  <p className="text-xl font-bold">
+                    {" "}
+                    {rentproduct.totalCost === 0 ? "FREE" : rentproduct.totalCost}
+                  </p>
+                  {rentproduct.totalCost === 0 ? (
+                    ""
+                  ) : (
+                    <img
+                      src={coinImage.src}
+                      alt="Coin"
+                      style={{ width: "23px", height: "23px" }}
+                    />
+                  )}
                 </div>
                 <div className="absolute bottom-2 w-full">
                   <button

@@ -115,8 +115,17 @@ export interface User {
 export interface Product {
   id: string;
   name: string;
+  slug:string;
   description?: string | null;
   price: number;
+  rating?: number | null;
+  userRatings?:
+    | {
+        user?: (string | null) | User;
+        rating?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   product_type: '3D' | 'gpt' | 'image' | 'music' | 'video';
   category: 'all' | 'gpt' | 'image';
   product_files: string | ProductFile;
@@ -327,6 +336,7 @@ export interface Rapp {
         id?: string | null;
       }[]
     | null;
+  userComment?: string | null;
   status: 'approved' | 'denied' | 'pending';
   needsApproval?: boolean | null;
   isFeatured?: boolean | null;
@@ -407,9 +417,36 @@ export interface Model {
         )[]
       | null;
     replicateimagesettings?:
-      | ('output_quality' | 'aspect_ratio' | 'seed' | 'cfg' | 'steps' | 'output_format' | 'prompt_strength')[]
+      | (
+          | 'output_quality'
+          | 'aspect_ratio'
+          | 'seed'
+          | 'cfg'
+          | 'steps'
+          | 'output_format'
+          | 'prompt_strength'
+          | 'upscale'
+          | 'face_upsample'
+          | 'background_enhance'
+          | 'codeformer_fidelity'
+        )[]
       | null;
+    ModelImageReplicateSettings?: {
+      prompt_strength?: number | null;
+      seed?: number | null;
+      output_quality?: number | null;
+      cfg?: number | null;
+      steps?: number | null;
+      aspect_ratio?: ('1_1' | '16_9' | '21_9' | '2_3' | '3_2' | '4_5' | '5_4' | '9_16' | '9_21') | null;
+      output_format?: ('webp' | 'jpg' | 'png') | null;
+      upscale?: number | null;
+      face_upsample?: boolean | null;
+      background_enhance?: boolean | null;
+      codeformer_fidelity?: number | null;
+    };
   };
+  enablePrompt: boolean;
+  imageinput: boolean;
   examples?:
     | {
         example: string;
@@ -496,6 +533,7 @@ export interface Paymentdetail {
 export interface Blog {
   id: string;
   title: string;
+  slug?: string | null;
   content: string;
   richText: {
     [k: string]: unknown;

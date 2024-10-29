@@ -27,6 +27,7 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
 import ProductTotalRating from "./ProductTotalRating";
+import { log } from "node:console";
 
 interface ProductListingProps {
   product: any | null;
@@ -35,6 +36,8 @@ interface ProductListingProps {
 }
 
 const ProductListing = ({ product, index, user }: ProductListingProps) => {
+
+  
   const validUrls = product?.images
     .map(({ image }: any) => (typeof image === "string" ? image : image.url))
     .filter(Boolean) as string[];
@@ -48,6 +51,12 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
   const router = useRouter();
+  const [totalRating, setTotalRating] = useState<number>(0);
+
+  const handleRatingFetched = (rating: number) => {
+    setTotalRating(rating); // Store the total rating in parent state
+  };
+
 
   useEffect(() => {
     // if (product?.likes_id && user?.id) {
@@ -96,6 +105,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
     }
 
     setLoading(true);
+   
 
     try {
       const result = await fetch(
@@ -109,6 +119,8 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
           credentials: "include",
         }
       );
+
+     
 
       if (!result.ok) {
         console.log("Server error. Are you online?", result);
@@ -129,7 +141,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
   const handleLinkClick = () => {
     setbuttonLoading(true);
-    router.push(`/product/${product.id}`);
+    router.push(`/product/${product.slug}`);
   };
 
   return (
@@ -164,7 +176,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
             <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
 
             {/* Like Button and Likes Count */}
-            <div className="absolute z-10 backdrop-blur-sm bottom-1 left-1 flex gap-2 items-center bg-black bg-opacity-50 rounded-md px-2 py-[2px]">
+            <div className={`absolute z-10 backdrop-blur-sm bottom-1 left-1 flex ${totalRating ? 'gap-2' : 'gap-0'} items-center bg-black bg-opacity-50 rounded-md px-2 py-[2px]`}>
               <div className="flex gap-1 rounded-lg items-center">
                 <Heart
                   className={`cursor-pointer h-4 w-4  ${
@@ -179,7 +191,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 <p className="font-semibold text-sm">{likes}</p>
               </div>
               <div className="hover:cursor-default">
-                <ProductTotalRating productId={product.id} user={user} />
+                <ProductTotalRating productId={product.id} user={user} onRatingFetched={handleRatingFetched}/>
               </div>
             </div>
           </div>
@@ -201,11 +213,11 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               <p className="font-bold">{likes}</p>
             </div> */}
             <div className="flex gap-1 items-center justify-between">
-              <p className="px-2 pb-1 text-sm rounded bg-pink-500 text-white">
+              <p className="px-2 text-sm rounded bg-pink-500 text-white">
                 {label}
               </p>
               <div className=" w-auto">
-                <p className="rounded px-1 bg-white/30 text-white flex items-center justify-center font-bold">
+                <p className={`rounded px-1 pl-[5px] ${product.price === 0 ? 'bg-green-500 pl-[7px] tracking-wider' : 'bg-white/30'} text-white flex items-center justify-center font-bold`}>
                   <span className="mb-[1px] text-md pr-[2px]">
                     {product.price === 0 ? "FREE" : product.price}
                   </span>
@@ -316,7 +328,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                   </span>
                 </DrawerDescription>
 
-                <DrawerTitle className="mb-3">
+                <DrawerTitle className="mb-3 hover:text-indigo-400">
                   <Link href={`/users/${product?.user_id}`}>
                     @{" "}
                     {product?.user_name ||
@@ -326,8 +338,8 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                   </Link>
                 </DrawerTitle>
                 <div className="flex justify-between items-center mb-2 lg:mb-3">
-                  <p className="text-xl font-bold flex gap-1 items-center rounded px-3 bg-white/30 justify-center">
-                    <span className="mb-[2px]">
+                  <p className={`text-xl font-bold flex gap-[2px] items-center rounded px-3 ${product.price === 0 ? 'bg-green-500 pl-[7px] tracking-wider' : 'bg-white/30'} justify-center`}>
+                    <span className="mb-[1px]">
                       {product.price === 0 ? "FREE" : product.price}
                     </span>
                     {product.price === 0 ? (
@@ -340,15 +352,22 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                       />
                     )}
                   </p>
-                  <p className="flex items-center gap-1">
-                    ( 1{" "}
-                    <img
-                      src={coinImage.src}
-                      alt="Coin"
-                      style={{ width: "20px", height: "20px" }}
-                    />{" "}
-                    = 1 <span className="font-medium">₹</span> )
+                  <p className="flex items-center gap-[2px] fade-in-right">
+                     
+                      <>
+                        <span className="text-xl font-semibold">1</span>
+                        <img
+                          src={coinImage.src}
+                          alt="Coin"
+                          style={{ width: "20px", height: "20px" }}
+                          
+                        />{" "}
+                        = <span className="text-xl font-semibold">1</span> 
+                        <span className="font-medium mt-[2px]">₹</span> 
+                      </>
+                    
                   </p>
+
                 </div>
 
                 <p className="pb-16 lg:pb-20">
