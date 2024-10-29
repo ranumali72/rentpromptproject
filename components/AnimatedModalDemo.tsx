@@ -15,8 +15,8 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
   const [comments, setComments] = useState("");
   const [userComments, setUserComments] = useState([]);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [editingComment, setEditingComment] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
 
   const handleAddComment = async () => {
     if (!user?.id || !rappId) {
@@ -88,9 +88,13 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
 
   const handleEditComment = (comment) => {
     setComments(comment.comment);
-    setEditingComment(comment.id);
+    setIsEditing(true);
   };
-  // console.log("userComments", userComments);
+
+  const userHasComments = userComments.some(
+    (commentData) => commentData.user.id === user?.id
+  );
+
   return (
     <div className="flex items-center justify-center">
       <Modal>
@@ -155,18 +159,6 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
                               {commentData.comment}
                             </p>
                           </div>
-
-                          {/* Show "Edit" button only for the comment's owner */}
-                          {commentData.user.id === user?.id && (
-                            <div>
-                              <button
-                                onClick={() => handleEditComment(commentData)}
-                                className="text-blue-500 underline"
-                              >
-                                Edit
-                              </button>
-                            </div>
-                          )}
                         </div>
                       </div>
                     ))}
@@ -179,26 +171,82 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
               </div>
             )}
 
-            {/* Comment input section */}
-            <div className="w-full mt-8">
-              <h2 className="text-xl font-semibold mb-4">Comment Here...</h2>
-              <textarea
-                value={comments}
-                onChange={(e) => setComments(e.target.value)}
-                placeholder="Write your comment here..."
-                className="w-full p-2 border bg-gray-500/50 rounded mb-4 outline-none text-black resize-none"
-              />
+            {/* Edit button section */}
+            <div className="flex flex-col mt-4">
+              {userComments.map((commentData) =>
+                commentData.user.id === user?.id ? (
+                  <button
+                    key={commentData.id}
+                    onClick={() => handleEditComment(commentData)}
+                    className="text-whtie underline w-fit text-start mb-2"
+                  >
+                    Edit Comment
+                  </button>
+                ) : null
+              )}
             </div>
-          </ModalContent>
-          <ModalFooter className="gap-4 bg-indigo-500">
-            <button
+
+            {/* Comment input section */}
+            {userHasComments ? (
+  isEditing && (
+    <>
+      <div className="w-full mt-8">
+        <h2 className="text-xl font-semibold mb-4">Edit Your Comment Here...</h2>
+        <textarea
+          value={comments}
+          onChange={(e) => setComments(e.target.value)}
+          onInput={(e) => {
+            const target = e.target as HTMLTextAreaElement; // Cast EventTarget to HTMLTextAreaElement
+            target.style.height = 'auto'; // Reset height to auto to calculate correct scrollHeight
+            target.style.height = `${target.scrollHeight}px`; // Set height based on scrollHeight
+          }}
+          placeholder="Write your comment here..."
+          className="w-full p-2 border bg-gray-500/50 rounded mb-4 outline-none text-white resize-none overflow-hidden"
+          style={{ minHeight: "40px" }} // You can adjust the minHeight as needed
+        />
+      </div>
+      <button
+        onClick={handleAddComment}
+        disabled={loading}
+        className="bg-black/30 text-white dark:bg-white dark:text-black text-sm px-2 py-1 rounded-md border border-black/30 w-28"
+      >
+        {loading ? "Editing..." : "Edit Comment"}
+      </button>
+    </>
+  )
+) : (
+  <>
+  <div className="w-full mt-8">
+    <h2 className="text-xl font-semibold mb-4">Comment Here...</h2>
+    <textarea
+      value={comments}
+      onChange={(e) => setComments(e.target.value)}
+      onInput={(e) => {
+        const target = e.target as HTMLTextAreaElement; // Cast EventTarget to HTMLTextAreaElement
+        target.style.height = 'auto'; // Reset height to auto to calculate correct scrollHeight
+        target.style.height = `${target.scrollHeight}px`; // Set height based on scrollHeight
+      }}
+      placeholder="Write your comment here..."
+      className="w-full p-2 border bg-gray-500/50 rounded mb-4 outline-none text-white resize-none overflow-hidden"
+      style={{ minHeight: "40px" }} // You can adjust the minHeight as needed
+    />
+    </div>
+    <button
               onClick={handleAddComment}
               disabled={loading}
               className="bg-black/30 text-white dark:bg-white dark:text-black text-sm px-2 py-1 rounded-md border border-black/30 w-28"
             >
-              {loading ? "uploading..." : "Comment"}
+              {loading ? "Commenting..." : "Comment"}
             </button>
-          </ModalFooter>
+            </>
+  
+)}
+
+          </ModalContent>
+          {/* {!userHasComments && <ModalFooter className="gap-4 bg-indigo-500">
+            
+          </ModalFooter>} */}
+          
         </ModalBody>
       </Modal>
     </div>
