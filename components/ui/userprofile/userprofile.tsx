@@ -516,11 +516,11 @@ const UserProfile = ({ user }: UserProfileProps) => {
                         checking username...
                       </p>
                     )}
-                    {errors.user_name && (
+                    {/* {errors.user_name && (
                       <p className="text-yellow-200 text-xs mt-1">
                         {errors.user_name.message}
                       </p>
-                    )}
+                    )} */}
                     {!loading && usernameExists && (
                       <p className="text-yellow-200 text-xs mt-1">
                         Username already exists. Please choose another.
