@@ -79,12 +79,12 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
 
         <div className='mt-12 text-xl font-medium'>
           <div className='bg-indigo-700 p-6 rounded-lg shadow-lg'>
-            <div className='space-y-4'>
+            <div className='space-y-3'>
               <p>Purchase ID: <span className='text-gray-300'>{purchase.id}</span></p>
               <p>Product Name: <span className='text-gray-300'>{purchase.product.name}</span></p>
               <p className='flex items-center gap-1'>
                 Remaining Credits: <span className='text-gray-300'>{purchase.user.coinBalance.toFixed(2)}</span> 
-                <Image src={"/img/coin-png.png'"} alt="Coin" width={23} height={23} />
+                <Image src={"/img/coin-png.png"} alt="Coin" width={23} height={23} />
               </p>
 
               <DownloadButton productFiles={product.product_files} product={product} userId={user.id} type="product"/>
