@@ -27,7 +27,7 @@ export const tools = [
     color: "text-indigo-500",
     bgColor: "bg-indigo-500/10",
     href: "/generate/animatediff",
-    // disc: 'Bringing stories to life through cinematic sorcery.'
+    disc: 'Bringing stories to life through cinematic sorcery.'
   },
   {
     label: "Music Generation",
@@ -35,7 +35,8 @@ export const tools = [
     href: "/generate/musicgen",
     color: "text-emerald-500",
     bgColor: "bg-emerald-500/10",
-    // disc: 'Composing symphonies from the whispers of inspiration.'
+    available: "available",
+    disc: "Composing symphonies from the whispers of inspiration.",
   },
   {
     label: "3D Generation",
@@ -43,7 +44,7 @@ export const tools = [
     href: "/generate/shape",
     color: "text-violet-500",
     bgColor: "bg-violet-500/10",
-    // disc: 'Shaping worlds with the magic of polygons and pixels.'
+    disc: "Shaping worlds with the magic of polygons and pixels.",
   },
 ];
 
