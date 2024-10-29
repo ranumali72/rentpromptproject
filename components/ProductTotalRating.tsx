@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Star } from "lucide-react";
 
-const ProductTotalRating = ({ productId, user }) => {
+const ProductTotalRating = ({ productId, user, onRatingFetched }) => {
   const [totalProductRating, setTotalProductRating] = useState(0);
 
   useEffect(() => {
@@ -23,6 +23,9 @@ const ProductTotalRating = ({ productId, user }) => {
         const data = await response.json();
         if (response.ok) {
           setTotalProductRating(data.rating); // Set the total product rating
+          if (onRatingFetched) {
+            onRatingFetched(data.rating); // Pass the rating to the parent via callback
+          }
         } else {
           toast.error(data.error || "Failed to fetch product rating.");
         }
