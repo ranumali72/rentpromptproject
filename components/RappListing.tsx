@@ -46,6 +46,11 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
   const [isLike, setIsLike] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
+  const [totalRating, setTotalRating] = useState<number>(0);
+
+  const handleRatingFetched = (rating: number) => {
+    setTotalRating(rating); // Store the total rating in parent state
+  };
 
   const router = useRouter();
   useEffect(() => {
@@ -160,7 +165,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
             <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
 
             {/* Like Button and Likes Count */}
-            <div className="absolute z-10 bottom-1 backdrop-blur-sm left-1 flex items-center justify-center gap-2 bg-black bg-opacity-50 rounded-md px-2 py-[2px]">
+            <div className={`absolute z-10 bottom-1 backdrop-blur-sm left-1 flex items-center justify-center ${totalRating ? 'gap-2' : 'gap-0'} bg-black bg-opacity-50 rounded-md px-2 py-[2px]`}>
               <div className="flex gap-1 rounded-lg items-center">
                 <Heart
                   className={`w-4 h-4 cursor-pointer ${
@@ -175,7 +180,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                 <p className="font-semibold text-white text-sm">{likes}</p>
               </div>
               <div className="hover:cursor-default rounded-lg">
-                <TotalRating rappId={rapp.id} user={rapp} />
+                <TotalRating rappId={rapp.id} user={rapp} onRatingFetched={handleRatingFetched}/>
               </div>
             </div>
           </div>
@@ -206,7 +211,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
               </p>
 
               <div className=" w-auto">
-                <p className="rounded px-1 bg-white/30 text-white flex items-center justify-center font-bold">
+              <p className={`rounded px-1 pl-[5px] ${rapp.totalCost === 0 ? 'bg-green-500 pl-[7px] tracking-wider' : 'bg-white/30'} text-white flex items-center justify-center font-bold`}>
                   <span className="mb-[1px] text-md pr-[2px]">
                     {rapp.totalCost === 0 ? "FREE" : rapp.totalCost}
                   </span>
@@ -325,7 +330,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   </Link>
                 </DrawerTitle>
 
-                <div className="flex flex-row rounded bg-white/30 w-fit mb-16 px-2 items-center lg:mb-16">
+                <div className={`flex flex-row rounded ${rapp.totalCost === 0 ? 'bg-green-500 pl-[7px] tracking-wider' : 'bg-white/30'} w-fit mb-16 px-2 items-center`}>
                   <p className="text-xl font-bold">
                     {" "}
                     {rapp.totalCost === 0 ? "FREE" : rapp.totalCost}
