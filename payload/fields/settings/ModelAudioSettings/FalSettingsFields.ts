@@ -36,7 +36,7 @@ export const stepsGroup: Field = {
 
 export const secondsStartGroup: Field = {
   type: "group",
-  name: "seconds_start",
+  name: "seconds_start_group",
   label: "Seconds start Settings",
   admin: {
     condition: (data) =>
@@ -68,7 +68,7 @@ export const secondsStartGroup: Field = {
 };
 export const secondsTotalGroup: Field = {
   type: "group",
-  name: "seconds_total",
+  name: "seconds_total_group",
   label: "Seconds start Settings",
   admin: {
     condition: (data) =>

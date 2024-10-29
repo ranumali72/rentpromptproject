@@ -6,6 +6,7 @@ interface FalAIArgs {
     apiKey: string;
     model: string;
     seed?: number | null;
+    steps?: number|1;
     seconds_start?: number;
     seconds_total?: number;
     num_inference_steps?: number;

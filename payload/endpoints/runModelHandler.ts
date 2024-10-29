@@ -187,9 +187,9 @@ export const runModelHandler: PayloadHandler = async (
           settings: {
             apiKey: model.keys.audiofalai?.testapikey ?? "",
             model: model.keys.audiofalai?.testname ?? "",
-            seconds_start: settings?.seconds_start,
-            seconds_total: settings?.seconds_end,
-            seed: settings?.seed,
+            seconds_start: settings?.seconds_start??0,
+            seconds_total: settings?.seconds_total??30,
+            steps: settings?.steps??100,
           },
         });
       }

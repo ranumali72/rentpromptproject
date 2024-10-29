@@ -6,10 +6,10 @@ import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { Copy, Download } from "lucide-react";
+import { ArrowLeft, Copy, Download } from "lucide-react";
 import { Label } from "@radix-ui/react-dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import coinImage from "../../../../../../../public/img/coin-png.png";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -20,8 +20,8 @@ interface Model {
   settings: {
     replicateimagesettings?: string[]; // or any appropriate type
     ModelImageReplicateSettings: any;
+    falaudiosettings: string[];
     // other settings if necessary
-    
   };
   id: string;
   name: string;
@@ -48,7 +48,7 @@ const ModelDetails = () => {
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [settingsValues, setSettingsValues] = useState({});
-
+  const router = useRouter();
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
 
   useEffect(() => {
@@ -71,8 +71,6 @@ const ModelDetails = () => {
     };
     fetchModel();
   }, [id, type]);
-
-  
 
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -192,7 +190,15 @@ const ModelDetails = () => {
   console.log("model", model);
 
   return (
-    <div className="min-h-screen py-10 mt-5 md:mt-10">
+    <div className="min-h-screen py-10 ">
+      <div className="hidden md:flex justify-start">
+        <button
+          onClick={() => router.push("/generate/imgen")}
+          className="flex ml-20 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+      </div>
       <div className="max-w-6xl mx-auto grid gap-8 p-6">
         {/* Full-width Model Information */}
         {/* Main Container with Background */}
@@ -228,14 +234,14 @@ const ModelDetails = () => {
           <p className="text-lg text-gray-300 mb-4">{model.description}</p>
           <p className="text-base mb-2">
             <strong>Model Type:</strong>
-            <div className=" px-2 py-[2px] rounded-md w-fit inline ml-2 bg-indigo-600">
+            <div className=" px-2 py-[2px] rounded-md w-fit inline ml-2 bg-indigo-600 uppercase">
               {" "}
               {model.modelType}
             </div>
           </p>
           <p className="text-base">
             <strong>Model Provider:</strong>
-            <div className=" px-2 py-[2px]  rounded-md w-fit inline ml-2 bg-indigo-600">
+            <div className=" px-2 py-[2px]  rounded-md w-fit inline ml-2 bg-indigo-600 uppercase">
               {model.modelType === "text"
                 ? model.provider.text
                 : model.provider.image}

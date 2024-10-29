@@ -108,21 +108,19 @@ export default function GeneratePage() {
                     translateZ="60"
                     className="text-neutral-500 text-sm max-w-sm mt-2"
                   >
-                    Effortlessly generate this application with AI precision and
-                    speed.
+                    {tool.disc}
                   </CardItem>
                   <CardItem translateZ="100" className="w-full mt-10">
                     <tool.icon className={cn("h-40 w-full", tool.color)} />
                   </CardItem>
                   <div className="flex justify-end items-right mt-10">
-                    {tool.label === "Text Generation" || tool.label === "Image Generation" ? (
+                    {tool.available ? (
                       <CardItem
                         translateZ={20}
                         // as="button"
                         className="px-4 py-2 rounded-lg bg-background text-white text-xs font-bold"
                       >
                         <ArrowRight className="w-5 h-5" />
-                        {/* <p>Coming Soon</p> */}
                       </CardItem>
                     ) : (
                       <CardItem
