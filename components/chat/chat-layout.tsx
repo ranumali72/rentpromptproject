@@ -246,48 +246,72 @@ export function ChatLayout({
                         setSelectedModelId(m.id);
                       }}
                       className={cn(
-                        "border rounded-md py-5 cursor-pointer flex items-center justify-center px-4 transition-colors duration-300 relative", // Relative position for each box
+                        "border rounded-lg  cursor-pointer flex items-center justify-between  transition-colors duration-300 relative", // Flex to divide left and right
                         selectedModelId === m.id
-                          ? "bg-indigo-900"
+                          ? "bg-indigo-600"
                           : "bg-indigo-600 hover:bg-indigo-900"
                       )}
                     >
-                      {/* Default content (model name and checkmark) */}
-                      <div
-                        className={cn(
-                          "flex items-center justify-center w-full transition-opacity duration-300",
-                          "opacity-100 hover:opacity-0" // Hide default content on hover
-                        )}
-                      >
-                        {selectedModelId === m.id && (
-                          <Check size={18} className="mr-2 text-white" />
-                        )}
-                        <p className="text-white">{m.name}</p>
-                      </div>
-
-                      {/* Hover content (cost and coin image) */}
-                      <div
-                        className={cn(
-                          "absolute  inset-0 flex items-center justify-end transition-opacity duration-300 opacity-0",
-                          "hover:opacity-100" // Show hover content only for the hovered box
-                        )}
-                      >
-                        <p className=" px-2 flex items-center">
-                          {m.cost === 0 ? "Free" : <div className=" flex items-center">{m.cost} <img
-                            src={coinImage.src}
-                            alt="Coin"
-                            style={{ width: "17px", height: "20px" }}
-                            className="inline ml-[2px]"
-                          />
+                      {/* Left side: model cost (30% width) */}
+                      <div className="w-[40%] flex items-center flex-col justify-start bg-indigo-900 py-2 rounded-lg ">
+                        <p className=" text-white px-2 py-1 rounded-md flex gap-1">
+                           Cost:<p className="font-bold">{m.cost === 0 ? <span className="text-green-400">Free</span> : (
+                            <div className="flex items-center">
+                               {m.cost} 
+                              <img
+                                src={coinImage.src}
+                                alt="Coin"
+                                style={{ width: "17px", height: "20px" }}
+                                className="inline"
+                              />
+                            </div>
+                          )}</p>
                           
-                          </div>}
                         </p>
+                      </div>
+                
+                      {/* Right side: model name and checkmark (70% width) */}
+                      <div className="w-[60%] flex items-center justify-end">
+                        {/* Default content (model name and checkmark) */}
+                        <div className={cn(
+                            "flex items-center justify-center w-full transition-opacity duration-300",
+                            "opacity-100 " // Hide default content on hover
+                          )}
+                        >
+                          {selectedModelId === m.id && (
+                            <Check size={18} className="mr-2 text-white" />
+                          )}
+                          <p className="text-white">{m.name}</p>
+                        </div>
+                
+                        {/* Hover content (only on hover) */}
+                        {/* <div
+                          className={cn(
+                            "absolute inset-0 flex items-center justify-end transition-opacity duration-300 opacity-0",
+                            "hover:opacity-100" // Show hover content only for the hovered box
+                          )}
+                        >
+                          <p className="px-2 py-5 flex items-center bg-green-500">
+                            {m.cost === 0 ? "Free" : (
+                              <div className="flex items-center">
+                                {m.cost}
+                                <img
+                                  src={coinImage.src}
+                                  alt="Coin"
+                                  style={{ width: "17px", height: "20px" }}
+                                  className="inline ml-[2px]"
+                                />
+                              </div>
+                            )}
+                          </p>
+                        </div> */}
                       </div>
                     </div>
                   ))
                 ) : (
                   <p>Loading models...</p>
                 )}
+                
               </div>
             </div>
           </div>

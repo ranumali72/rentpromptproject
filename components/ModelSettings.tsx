@@ -204,7 +204,7 @@ const ModelSettings: React.FC<Model> = ({
           {model.settings.replicateimagesettings?.map((setting, i) => (
             <motion.div
               key={i}
-              className="w-100 p-4 bg-indigo-800 rounded-xl shadow-lg hover:shadow-2xl transition-transform duration-200"
+              className="w-100 p-3 bg-indigo-800 rounded-xl shadow-lg hover:shadow-2xl transition-transform duration-200"
               whileHover={{ scale: 1.03 }}
             >
               <label className="block text-lg font-semibold text-white mb-2">

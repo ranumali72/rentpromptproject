@@ -68,11 +68,11 @@ const Imgen = () => {
     <>
       <Loader />
       <Container>
-        <div className="mb-8 mt-8 py-8 my-4 space-y-4">
-        <div className="hidden md:flex justify-start">
+        <div className="mb-8 md:mt-8 py-8 my-4 space-y-4">
+        <div className="flex justify-start">
           <button
             onClick={() => router.push("/generate")}
-            className="flex ml-10 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
+            className="flex ml-3 md:ml-10 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
