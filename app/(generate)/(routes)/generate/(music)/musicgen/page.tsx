@@ -64,11 +64,11 @@ const MusicGen = () => {
     <>
       <Loader />
       <Container>
-        <div className="mb-8 mt-8 py-8 my-4 space-y-4">
-        <div className="hidden md:flex justify-start">
+        <div className="mb-8 md:mt-8 py-8 my-4 px-4 md:px-0 space-y-4">
+        <div className="flex justify-start">
           <button
             onClick={() => router.push("/generate")}
-            className="flex ml-10 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
+            className="flex ml-3 md:ml-10 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -85,8 +85,8 @@ const MusicGen = () => {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 px-2 lg:grid-cols-3 items-center justify-center">
           {model?.map((m: any) => (
             <Link href={`/generate/musicgen/${m.id}`} key={m.id}>
-              <CardContainer className="inter-var px-2" key={m.id}>
-                <CardBody className="bg-indigo-100 relative group/card border-black/[0.1] rounded-xl p-3 border cursor-pointer min-h-[220px] min-w-[390px]">
+              <CardContainer className="inter-var px-2 " key={m.id}>
+                <CardBody className="bg-indigo-100  relative group/card border-black/[0.1] rounded-xl p-3 border cursor-pointer min-h-[220px] min-w-[390px]">
                 {/* Set a smaller minimum height */}
                   <CardItem
                     translateZ="40"
