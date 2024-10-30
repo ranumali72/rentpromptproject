@@ -89,7 +89,7 @@ const Imgen = () => {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 px-2 lg:grid-cols-3 items-center justify-center">
           {model?.map((m: any) => (
             <Link href={`/generate/imgen/${m.id}`} key={m.id}>
-              <CardContainer className="inter-var px-2" key={m.id}>
+              <CardContainer className="inter-var p-2" key={m.id}>
                 <CardBody className="bg-indigo-100 relative group/card border-black/[0.1] rounded-xl p-3 border cursor-pointer min-h-[220px] min-w-[390px]">
                 {/* Set a smaller minimum height */}
                   <CardItem
