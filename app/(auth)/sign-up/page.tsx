@@ -21,8 +21,8 @@ import { Eye, EyeOff } from "lucide-react";
 import Container from "@/components/ui/container";
 import coinImage from "../../../public/img/coin-png.png";
 import { signIn, signOut, useSession } from 'next-auth/react';
-import googleLogo from '../../../public/img/google logo.png'
-import githubLogo from '../../../public/img/github logo.png'
+import { FcGoogle } from "react-icons/fc";
+import { FaGithub } from "react-icons/fa";
 import { motion } from "framer-motion";
 
 
@@ -149,7 +149,7 @@ const Page = () => {
                     }}
                     className="bg-white text-indigo-700 border mb-4 border-indigo-700 w-full rounded-md font-semibold flex items-center justify-center space-x-2"
                   >
-                    <img src={googleLogo.src} alt="PhonePe" className="w-6 h-6 bg-white " />
+                     <FcGoogle className="w-6 h-6 " />
                     <span>Continue with Google</span>
                   </Button>
 
@@ -161,7 +161,7 @@ const Page = () => {
                     }}
                     className="bg-white text-indigo-700 mb-4 border border-indigo-700 w-full rounded-md font-semibold flex items-center justify-center space-x-2"
                   >
-                    <img src={githubLogo.src} alt="PhonePe" className="w-6 h-6 bg-white " />
+                    <FaGithub className="w-6 h-6 text-black" />
                     <span>Continue with Github</span>
                   </Button>
 

@@ -25,7 +25,7 @@ function ImageUploader({ model, setBase64Image }) {
     <div className="mb-8">
       <label
         htmlFor="image"
-        className="block text-xl font-semibold text-white mb-3"
+        className="block text-xl font-semibold mb-3 text-yellow-300"
       >
         {model.name === "PuLID-Image Editing" ? (
           <>
@@ -36,7 +36,7 @@ function ImageUploader({ model, setBase64Image }) {
         )}
       </label>
 
-      <div className="flex items-center justify-center w-full h-48">
+      <div className="flex items-center justify-center w-full h-36">
         <label
           htmlFor="image"
           className={`relative flex flex-col items-center justify-center w-full h-full ${
@@ -78,7 +78,7 @@ function ImageUploader({ model, setBase64Image }) {
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="lucide lucide-file-image mb-2 text-yellow-400" // Color remains
+                    className="lucide lucide-file-image text-yellow-400" // Color remains
                   >
                     <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
                     <path d="M14 2v4a2 2 0 0 0 2 2h4" />
@@ -86,7 +86,7 @@ function ImageUploader({ model, setBase64Image }) {
                     <path d="m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22" />
                   </svg>
                   {uploadedFileName && (
-                    <div className="mt-4 space-y-2">
+                    <div className="mt-2 space-y-2">
                       <p className="text-center">
                         <span className="text-green-400 font-semibold text-base">
                           Image uploaded,{" "}
@@ -96,9 +96,9 @@ function ImageUploader({ model, setBase64Image }) {
                         </span>
                       </p>
                       <div className="text-center space-y-1">
-                        <p className="text-green-400 text-sm font-medium">
+                        {/* <p className="text-green-400 text-sm font-medium">
                           Uploaded:
-                        </p>
+                        </p> */}
                         <p className="text-white text-sm font-medium">
                           {uploadedFileName}
                         </p>

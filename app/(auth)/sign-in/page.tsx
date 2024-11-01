@@ -23,10 +23,10 @@ import UserJourney from "@/components/UserJourney";
 import { User } from "@/server/payload-types";
 import { verify } from "crypto";
 import { signIn, signOut, useSession } from 'next-auth/react';
-import googleLogo from '../../../public/img/google logo.png'
-import githubLogo from '../../../public/img/github logo.png'
 import { ZodString } from "zod";
 import { motion } from "framer-motion";
+import { FcGoogle } from "react-icons/fc";
+import { FaGithub } from "react-icons/fa";
 
 const Page = () => {
   const searchParams = useSearchParams();
@@ -207,7 +207,7 @@ const Page = () => {
               className=" text-indigo-700 border border-indigo-700 w-full rounded-md font-semibold flex items-center justify-center space-x-2"
               
             >
-              <img src={googleLogo.src} alt="Google" className="w-6 h-6 bg-white " />
+              <FcGoogle className="w-6 h-6 " />
               <span>Continue with Google</span>
             </Button>
           </motion.div>
@@ -219,11 +219,11 @@ const Page = () => {
                 e.preventDefault();
                 signIn("github");
               }}
-              className=" text-indigo-700 border border-indigo-700 w-full rounded-md font-semibold flex items-center justify-center space-x-2"
+              className="  border border-indigo-700 w-full rounded-md font-semibold flex items-center justify-center space-x-2"
               
             >
-              <img src={githubLogo.src} alt="Github" className="w-6 h-6 bg-white " />
-              <span>Continue with Github</span>
+              <FaGithub className="w-6 h-6 text-black" />
+              <span className="text-indigo-700">Continue with Github</span>
             </Button>
           </motion.div>
   
@@ -265,7 +265,7 @@ const Page = () => {
                   {errors?.password && <p className="text-sm text-red-500">{errors.password.message}</p>}
                 </motion.div>
                 <div className="text-right">
-                  <Link href="/forgot-password" className="text-sm text-indigo-500 hover:underline">
+                  <Link href="/forgot-password" className="text-sm text-indigo-400 hover:underline">
                     Forgot Password?
                   </Link>
                 </div>

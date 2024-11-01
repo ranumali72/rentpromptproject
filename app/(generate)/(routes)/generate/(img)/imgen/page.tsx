@@ -5,7 +5,7 @@ import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card"; // 
 import Container from "@/components/ui/container";
 import * as z from "zod";
 //import { useState, useEffect } from 'react';
-import { ImageIcon} from "lucide-react";
+import { ArrowLeft, ImageIcon} from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { formSchema } from "./constants";
@@ -17,11 +17,11 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import coinImage from "../../../../../../public/img/coin-png.png";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 const Imgen = () => {
   const [model, setModel] = useState<any>([]);
-  
+  const router = useRouter();
   const pathname = usePathname();  
   useEffect(() => {
     window.scrollTo(0, 0);  // Scroll to top when the path changes
@@ -34,7 +34,6 @@ const Imgen = () => {
       try {
         const res = await fetch(`/api2/models?type=image`);
         const getdata = await res.json();
-        // console.log("getdata", getdata);
         setModel(getdata.data);
       } catch (err) {
         console.error(err);
@@ -69,7 +68,15 @@ const Imgen = () => {
     <>
       <Loader />
       <Container>
-        <div className="mb-8 md:mt-24 mt-8 py-8 my-4 space-y-4">
+        <div className="mb-8 md:mt-8 py-8 my-4 space-y-4">
+        <div className="flex justify-start">
+          <button
+            onClick={() => router.push("/generate")}
+            className="flex ml-3 md:ml-10 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+        </div>
           <h2 className="text-3xl md:text-5xl font-bold text-center">
             Explore AI Models
           </h2>
@@ -82,7 +89,7 @@ const Imgen = () => {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 px-2 lg:grid-cols-3 items-center justify-center">
           {model?.map((m: any) => (
             <Link href={`/generate/imgen/${m.id}`} key={m.id}>
-              <CardContainer className="inter-var px-2" key={m.id}>
+              <CardContainer className="inter-var p-2" key={m.id}>
                 <CardBody className="bg-indigo-100 relative group/card border-black/[0.1] rounded-xl p-3 border cursor-pointer min-h-[220px] min-w-[390px]">
                 {/* Set a smaller minimum height */}
                   <CardItem

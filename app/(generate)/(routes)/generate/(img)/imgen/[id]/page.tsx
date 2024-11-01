@@ -6,10 +6,10 @@ import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { Copy, Download } from "lucide-react";
+import { ArrowLeft, Copy, Download } from "lucide-react";
 import { Label } from "@radix-ui/react-dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import coinImage from "../../../../../../../public/img/coin-png.png";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -20,8 +20,8 @@ interface Model {
   settings: {
     replicateimagesettings?: string[]; // or any appropriate type
     ModelImageReplicateSettings: any;
+    falaudiosettings: string[];
     // other settings if necessary
-    
   };
   id: string;
   name: string;
@@ -48,7 +48,7 @@ const ModelDetails = () => {
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [settingsValues, setSettingsValues] = useState({});
-
+  const router = useRouter();
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
 
   useEffect(() => {
@@ -71,8 +71,6 @@ const ModelDetails = () => {
     };
     fetchModel();
   }, [id, type]);
-
-  
 
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -192,16 +190,24 @@ const ModelDetails = () => {
   console.log("model", model);
 
   return (
-    <div className="min-h-screen py-10 mt-5 md:mt-10">
-      <div className="max-w-6xl mx-auto grid gap-8 p-6">
+    <div className="min-h-screen py-10 ">
+      <div className="flex justify-start">
+        <button
+          onClick={() => router.push("/generate/imgen")}
+          className="flex ml-3 lg:ml-20 md:mt-12 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+      </div>
+      <div className="max-w-6xl mx-auto grid gap-8 p-3 md:p-6">
         {/* Full-width Model Information */}
         {/* Main Container with Background */}
 
         {/* Model Information Section */}
-        <div className="border border-indigo-500 rounded-lg p-6 shadow-xl bg-indigo-700">
+        <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700">
           <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
             <h2 className="text-3xl font-extrabold text-white">{model.name}</h2>
-            <div className="text-base bg-indigo-600 p-3 rounded-md shadow-md">
+            <div className="text-base bg-indigo-600 px-3 py-2 rounded-md shadow-md">
               <span className="mb-1 flex items-center">
                 Cost :
                 {model.cost + model.commission === 0 ? (
@@ -216,10 +222,10 @@ const ModelDetails = () => {
                         src={coinImage.src}
                         alt="Coin"
                         style={{ width: "17px", height: "20px" }}
-                        className="inline ml-[1px]"
+                        className="inline ml-[1px] mt-[3px]"
                       />
                     </span>
-                    <span className="text-lg ml-1">credits</span>
+                    <span className="text-lg ml-1 mt-[3px]">credits</span>
                   </>
                 )}
               </span>
@@ -228,14 +234,14 @@ const ModelDetails = () => {
           <p className="text-lg text-gray-300 mb-4">{model.description}</p>
           <p className="text-base mb-2">
             <strong>Model Type:</strong>
-            <div className=" px-2 py-[2px] rounded-md w-fit inline ml-2 bg-indigo-600">
+            <div className=" px-2 py-[2px] rounded-md w-fit inline ml-2 bg-indigo-600 uppercase">
               {" "}
               {model.modelType}
             </div>
           </p>
           <p className="text-base">
             <strong>Model Provider:</strong>
-            <div className=" px-2 py-[2px]  rounded-md w-fit inline ml-2 bg-indigo-600">
+            <div className=" px-2 py-[2px]  rounded-md w-fit inline ml-2 bg-indigo-600 uppercase">
               {model.modelType === "text"
                 ? model.provider.text
                 : model.provider.image}
@@ -271,7 +277,7 @@ const ModelDetails = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Form Section */}
           <form
-            className="border border-indigo-500 rounded-lg p-6 shadow-xl bg-indigo-700"
+            className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700 relative"
             onSubmit={handleOnSubmit}
           >
             {model.enablePrompt && (
@@ -283,14 +289,19 @@ const ModelDetails = () => {
                   Enter Prompt:
                 </label>
                 <textarea
-                  // type="text"
-                  rows={2}
+                  rows={4}
                   name="prompt"
                   id="prompt"
                   className="w-full p-3 bg-indigo-600 border border-indigo-400 rounded-lg text-lg text-white focus:outline-none focus:ring-2"
                   placeholder="Type your prompt here..."
                   required
+                  onInput={(e) => {
+                    const target = e.target as HTMLTextAreaElement;
+                    target.style.height = 'auto';
+                    target.style.height = `${target.scrollHeight}px`;
+                  }}
                 />
+
               </div>
             )}
 
@@ -332,7 +343,7 @@ const ModelDetails = () => {
           </form>
 
           {/* Output Section */}
-          <div className="border border-indigo-500 rounded-lg p-6 shadow-xl bg-indigo-700 flex flex-col justify-between h-full">
+          <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700 flex flex-col justify-between h-full">
             {output ? (
               <div className="relative flex flex-col justify-between h-full">
                 {model.modelType === "text" ? (

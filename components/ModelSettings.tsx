@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { motion, AnimatePresence, m } from "framer-motion"; // For animations
-import { Settings, ChevronDown, ChevronUp } from "lucide-react"; // Icons
+import { motion, AnimatePresence } from "framer-motion"; // For animations
+import { Settings } from "lucide-react"; // Icons
 import DynamicFormField from "./ui/DynamicFormField";
 import { seed } from "@/payload/fields/settings/seed";
 
@@ -16,8 +16,10 @@ interface Model {
     examples: { example: string; id: string }[];
     replicatetextsettings: string[];
     settings: {
+      falaudiosettings: string[];
       replicateimagesettings?: string[];
       ModelImageReplicateSettings: Record<string, any>;
+      ModelAudioFalSettings?: Record<string, any>; // Added for audio
     };
   };
   settings: Record<string, string | number>;
@@ -31,7 +33,6 @@ interface FieldConfig {
   max?: number; 
 }
 
-
 const ModelSettings: React.FC<Model> = ({
   settings,
   model,
@@ -40,21 +41,47 @@ const ModelSettings: React.FC<Model> = ({
 }) => {
   const [localSettings, setLocalSettings] = useState(
     filterRelevantSettings(
-      model.settings.ModelImageReplicateSettings,
-      model.settings.replicateimagesettings
+      model.modelType === "audio"
+        ? model.settings.ModelAudioFalSettings // For audio models
+        : model.settings.ModelImageReplicateSettings, // For other models
+      model.modelType === "audio"
+        ? model.settings.falaudiosettings // Audio settings
+        : model.settings.replicateimagesettings // image settings
     )
   );
 
-  const fieldConfigs: Record<string, FieldConfig> = {
-    output_format: {
+  const fieldConfigs: Record<string, FieldConfig> = {};
+
+  if (model.modelType === "audio") {
+    fieldConfigs.seconds_start = {
+      type: "range",
+      min: model.settings.ModelAudioFalSettings?.seconds_start_group
+        ?.seconds_start_min,
+      max: model.settings.ModelAudioFalSettings?.seconds_start_group
+        ?.seconds_start_max,
+    };
+    fieldConfigs.seconds_total = {
+      type: "range",
+      min: model.settings.ModelAudioFalSettings?.seconds_total_group
+        ?.seconds_total_min,
+      max: model.settings.ModelAudioFalSettings?.seconds_total_group
+        ?.seconds_total_max,
+    };
+    fieldConfigs.steps = {
+      type: "range",
+      min: model.settings.ModelAudioFalSettings?.steps_group?.steps_min,
+      max: model.settings.ModelAudioFalSettings?.steps_group?.steps_max,
+    };
+  } else {
+    fieldConfigs.output_format = {
       type: "select",
       options: [
         { value: "jpg", label: "JPG" },
         { value: "png", label: "PNG" },
         { value: "webp", label: "WEBP" },
       ],
-    },
-    aspect_ratio: {
+    };
+    fieldConfigs.aspect_ratio = {
       type: "select",
       options: [
         { value: "1_1", label: "1:1" },
@@ -67,49 +94,57 @@ const ModelSettings: React.FC<Model> = ({
         { value: "3_2", label: "3:2" },
         { value: "2_3", label: "2:3" },
       ],
-    },
-    output_quality: {
+    };
+    fieldConfigs.output_quality = {
       type: "range",
-      min: model?.settings?.ModelImageReplicateSettings?.output_quality_group?.output_quality_min,
-      max: model?.settings?.ModelImageReplicateSettings?.output_quality_group?.output_quality_max,
-    },
-    seed: {
-      type:'range',
-      min:model?.settings?.ModelImageReplicateSettings?.seed_group?.seed_min,
-      max:model?.settings?.ModelImageReplicateSettings?.seed_group?.seed_max,
-    },
-    prompt_strength: {
+      min: model?.settings?.ModelImageReplicateSettings?.output_quality_group
+        ?.output_quality_min,
+      max: model?.settings?.ModelImageReplicateSettings?.output_quality_group
+        ?.output_quality_max,
+    };
+    fieldConfigs.prompt_strength = {
       type: "range",
-      min: model?.settings?.ModelImageReplicateSettings?.prompt_strength_group?.prompt_strength_min,
-      max: model?.settings?.ModelImageReplicateSettings?.prompt_strength_group?.prompt_strength_max,
-    },
-    steps: {
+      min: model?.settings?.ModelImageReplicateSettings?.prompt_strength_group
+        ?.prompt_strength_min,
+      max: model?.settings?.ModelImageReplicateSettings?.prompt_strength_group
+        ?.prompt_strength_max,
+    };
+    fieldConfigs.upscale = {
       type: "range",
-      min: model?.settings?.ModelImageReplicateSettings?.steps_min_group?.steps_min,
-      max: model?.settings?.ModelImageReplicateSettings?.steps_min_group?.steps_max,
-    },
-    upscale: {
+      min: model?.settings?.ModelImageReplicateSettings?.upscale_group
+        ?.upscale_min,
+      max: model?.settings?.ModelImageReplicateSettings?.upscale_group
+        ?.upscale_max,
+    };
+    fieldConfigs.codeformer_fidelity = {
       type: "range",
-      min: model?.settings?.ModelImageReplicateSettings?.upscale_group?.upscale_min,
-      max: model?.settings?.ModelImageReplicateSettings?.upscale_group?.upscale_max,
-    },
-    face_upsample: {
+      min: model?.settings?.ModelImageReplicateSettings
+        ?.codeformer_fidelity_group?.codeformer_fidelity_min,
+      max: model?.settings?.ModelImageReplicateSettings
+        ?.codeformer_fidelity_group?.codeformer_fidelity_max,
+    };
+    fieldConfigs.face_upsample = {
       type: "checkbox",
-    },
-    background_enhance: {
+    };
+    fieldConfigs.background_enhance = {
       type: "checkbox",
-    },
-    codeformer_fidelity: {
+    };
+    fieldConfigs.seed = {
       type: "range",
-      min: model?.settings?.ModelImageReplicateSettings?.codeformer_fidelity_group?.codeformer_fidelity_min,
-      max: model?.settings?.ModelImageReplicateSettings?.codeformer_fidelity_group?.codeformer_fidelity_max,
-    },
-    cfg: {
+      min: model?.settings?.ModelImageReplicateSettings?.seed_group?.seed_min,
+      max: model?.settings?.ModelImageReplicateSettings?.seed_group?.seed_max,
+    };
+    fieldConfigs.cfg = {
       type: "range",
       min: model?.settings?.ModelImageReplicateSettings?.cfg_group?.cfg_min,
       max: model?.settings?.ModelImageReplicateSettings?.cfg_group?.cfg_max,
-    },
-  };
+    };
+    fieldConfigs.steps = {
+      type: "range",
+      min: model?.settings?.ModelImageReplicateSettings?.steps_group?.steps_min,
+      max: model?.settings?.ModelImageReplicateSettings?.steps_group?.steps_max,
+    };
+  }
 
   function filterRelevantSettings(
     allSettings: Record<string, any>,
@@ -121,32 +156,32 @@ const ModelSettings: React.FC<Model> = ({
     );
   }
 
-  const handleSliderChange = (setting: string, value: number) => {
-    const updatedSettings = { ...localSettings, [setting]: value };
-    setLocalSettings(updatedSettings);
-    onSettingsChange(updatedSettings);
-  };
-
-  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    const updatedSettings = { ...localSettings, [name]: value };
-    setLocalSettings(updatedSettings);
-    onSettingsChange(updatedSettings);
-  };
-
-  useEffect(() => {
-    const relevantSettings = filterRelevantSettings(
-      model.settings.ModelImageReplicateSettings,
-      model.settings.replicateimagesettings
-    );
-    setLocalSettings(relevantSettings);
-  }, [model.settings]);
-  
   const handleFieldChange = (name: string, value: any) => {
     const updatedSettings = { ...localSettings, [name]: value };
     setLocalSettings(updatedSettings);
     onSettingsChange(updatedSettings);
   };
+  useEffect(() => {
+    // console.log("Model Type:", model.modelType);
+
+    const audioSettings = model.settings.ModelAudioFalSettings;
+    const settingsArray = model.settings.falaudiosettings;
+
+    // console.log("Model Audio Settings:", audioSettings);
+    // console.log("Audio Settings Array:", settingsArray);
+
+    const relevantSettings = filterRelevantSettings(
+      model.modelType === "audio"
+        ? audioSettings
+        : model.settings.ModelImageReplicateSettings,
+      model.modelType === "audio"
+        ? settingsArray
+        : model.settings.replicateimagesettings
+    );
+  
+    setLocalSettings(relevantSettings);
+  }, []);
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -163,27 +198,51 @@ const ModelSettings: React.FC<Model> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-  {model.settings.replicateimagesettings?.map((setting, i) => (
-    <motion.div
-      key={i}
-      className="p-4 bg-indigo-800 rounded-xl shadow-lg hover:shadow-2xl transition-transform duration-200"
-      whileHover={{ scale: 1.03 }}
-    >
-      <label className="block text-lg font-semibold text-white mb-2">
-        {setting.replace(/_/g, " ")}:
-      </label>
+      {/* Dynamic Form Fields */}
+      {model.modelType === "image" && (
+        <div className="grid grid-cols-1 gap-6">
+          {model.settings.replicateimagesettings?.map((setting, i) => (
+            <motion.div
+              key={i}
+              className="w-100 p-3 bg-indigo-800 rounded-xl shadow-lg hover:shadow-2xl transition-transform duration-200"
+              whileHover={{ scale: 1.03 }}
+            >
+              <label className="block text-lg font-semibold text-white mb-2">
+                {setting.replace(/_/g, " ")}:
+              </label>
 
-      <DynamicFormField
-        setting={setting}
-        value={localSettings[setting]}
-        config={fieldConfigs[setting] || { type: "text" }}
-        onChange={handleFieldChange}
-      />
-    </motion.div>
-  ))}
-</div>
+              <DynamicFormField
+                setting={setting}
+                value={localSettings[setting] || ""}
+                config={fieldConfigs[setting] || { type: "text" }}
+                onChange={handleFieldChange}
+              />
+            </motion.div>
+          ))}
+        </div>
+      )}
+      {model.modelType === "audio" && (
+        <div className="grid grid-cols-1 gap-6">
+          {model.settings.falaudiosettings?.map((setting, i) => (
+            <motion.div
+              key={i}
+              className="p-4 bg-indigo-800 rounded-xl shadow-lg hover:shadow-2xl transition-transform duration-200"
+              whileHover={{ scale: 1.03 }}
+            >
+              <label className="block text-lg font-semibold text-white mb-2">
+                {setting.replace(/_/g, " ")}:
+              </label>
 
+              <DynamicFormField
+                setting={setting}
+                value={localSettings[setting] || ""}
+                config={fieldConfigs[setting] || { type: "text" }}
+                onChange={handleFieldChange}
+              />
+            </motion.div>
+          ))}
+        </div>
+      )}
       {/* Advanced Settings Section with Animation */}
       <AnimatePresence>
         {showAdvancedSettings && (
