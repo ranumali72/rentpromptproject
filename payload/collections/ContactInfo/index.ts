@@ -42,7 +42,7 @@ export const ContactInfo: CollectionConfig = {
       name: "organizationName",
       label: "Organization Name",
       type: "text",
-      required: true,
+      // required: true,
     },
     {
       name: "query",

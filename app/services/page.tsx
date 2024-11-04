@@ -59,7 +59,7 @@ export default function Services() {
       <Counter />
       {/* <HowWeDid /> */}
       <div id="write-to-us">
-      <WriteToUs />
+      <WriteToUs showFields={true} />
       </div>
       </Container>
     </>
