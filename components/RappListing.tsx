@@ -200,8 +200,8 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
               />
               <p className="font-bold">{likes}</p>
             </div> */}
-            <div className="font-bold rounded">
-              <p className="px-2 py-1 text-sm rounded bg-indigo-400 text-white font-bold ">
+            <div className="">
+            <p className="px-2 py-[1px] flex items-center pb-[3px] text-sm rounded bg-indigo-400 text-white font-semibold ">
                 {rapp.modelType}
               </p>
             </div>

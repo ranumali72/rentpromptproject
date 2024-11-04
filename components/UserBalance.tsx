@@ -58,9 +58,9 @@ const UserBalance = ({ user }: any) => {
       <Image
         src={coin.src}
         width={24}
-        height={25}
+        height={24}
         alt="Coin"
-        className={`transition-transform duration-500 ease-in-out ${
+        className={`transition-transform duration-500 ease-in-out${
           loading ? "animate-bounce" : ""
         }`}
       />
@@ -68,7 +68,7 @@ const UserBalance = ({ user }: any) => {
       {/* Coin balance text with animated number change */}
       <span
         className={cn(
-          "text-xl mr-1 font-bold transition-transform duration-500 ease-in-out",
+          "text-xl mr-1 mb-[2px] font-bold transition-transform duration-500 ease-in-out",
           loading ? "text-gray-300" : "text-white"
         )}
       >
