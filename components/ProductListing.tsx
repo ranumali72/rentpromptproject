@@ -213,7 +213,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               <p className="font-bold">{likes}</p>
             </div> */}
             <div className="flex gap-1 items-center justify-between">
-              <p className="px-2 text-sm rounded bg-pink-500 text-white">
+              <p className="px-2 text-sm py-[2px] rounded bg-pink-500 text-white font-semibold">
                 {label}
               </p>
               <div className=" w-auto">
