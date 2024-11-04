@@ -16,7 +16,7 @@ const Bounty = ({ bounties, user }) => {
           {bounties?.map((bounty, i) => (
             <React.Fragment key={i}>
               {bounty.status === "approved" && (
-                <Link href={`/bounties/slug?id=${bounty.id}`}>
+                <Link href={`/bounties/${bounty.slug}`}>
                   <div className="flex w-full">
                     <div className="bg-indigo-700 w-full p-4 rounded-xl shadow-md border border-slate-300 hover:shadow-lg hover:border-indigo-400 transition-all transform hover:-translate-y-1">
                       <div className="flex justify-between items-center mb-4">
