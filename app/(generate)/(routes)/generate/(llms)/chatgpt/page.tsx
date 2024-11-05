@@ -26,7 +26,6 @@ import { AIMessage, HumanMessage } from "@langchain/core/messages";
 import { BytesOutputParser } from "@langchain/core/output_parsers";
 import { ChatRequestOptions } from "ai";
 import Container from "@/components/ui/container";
-import { runModelHandler } from "@/payload/endpoints/runModelHandler";
 
 const Chatgpt = () => {
   const router = useRouter();
@@ -83,19 +82,19 @@ const [isLoading, setIsLoading] = useState(false);
     }
   }, [chatId, isLoading, error]);
 
-  useEffect(() => {
-    if (env === "production") {
-      const newOllama = new ChatOllama({
-        baseUrl: process.env.NEXT_PUBLIC_OLLAMA_URL || "http://localhost:11434",
-        model: selectedModel,
-      });
-      setOllama(newOllama);
-    }
+  // useEffect(() => {
+  //   if (env === "production") {
+  //     const newOllama = new ChatOllama({
+  //       baseUrl: process.env.NEXT_PUBLIC_OLLAMA_URL || "http://localhost:11434",
+  //       model: selectedModel,
+  //     });
+  //     setOllama(newOllama);
+  //   }
 
-    if (!localStorage.getItem("ollama_user")) {
-      setOpen(true);
-    }
-  }, [selectedModel]);
+  //   if (!localStorage.getItem("ollama_user")) {
+  //     setOpen(true);
+  //   }
+  // }, [selectedModel]);
 
   const addMessage = (Message: any) => {
     messages.push(Message);
@@ -177,7 +176,8 @@ const [isLoading, setIsLoading] = useState(false);
         },
         { signal }
       );
-
+      console.log("selectedModel", selectedModel)
+      
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
         {
@@ -357,7 +357,7 @@ const [isLoading, setIsLoading] = useState(false);
             setSelectedModel={setSelectedModel}
             onImageUrlChange={handleImageUrlChange}
             messages={messages}
-            generateType="text"
+            generateType="both"
             input={input}
             handleInputChange={handleInputChange}
             handleSubmit={onSubmit}
