@@ -70,7 +70,7 @@ export function ChatLayout({
   const [fetchedModel, setFetchedModel] = useState<any>(null);
 
   useEffect(() => {
-    if (generateType === "text") {
+    if (generateType === "text" || generateType === "vision"|| generateType === "both") { 
       setSelectedModelId("66b3ca89c94560d255a7f14d");
     } else {
       setSelectedModelId(selectedModel);
@@ -125,11 +125,10 @@ export function ChatLayout({
           res = await fetch(
             `/api2/models/${selectedModelId}?type=${generateType}`
           );
-        } else if (generateType === "text") {
-          //textmodels
+        } else if (generateType === "text" || generateType === "vision"|| generateType === "both") {
+          //textmodels + vision
           res = await fetch(`/api2/models?type=${generateType}`);
         }
-
         if (!res.ok) {
           throw new Error("Network response was not ok");
         }

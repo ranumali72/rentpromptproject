@@ -41,36 +41,36 @@ const ModelSettings: React.FC<Model> = ({
 }) => {
   const [localSettings, setLocalSettings] = useState(
     filterRelevantSettings(
-      model.modelType === "audio"
-        ? model.settings.ModelAudioFalSettings // For audio models
-        : model.settings.ModelImageReplicateSettings, // For other models
-      model.modelType === "audio"
-        ? model.settings.falaudiosettings // Audio settings
-        : model.settings.replicateimagesettings // image settings
+      model?.modelType === "audio"
+        ? model?.settings?.ModelAudioFalSettings // For audio models
+        : model?.settings?.ModelImageReplicateSettings, // For image models
+      model?.modelType === "audio"
+        ? model?.settings?.falaudiosettings // Audio settings
+        : model?.settings?.replicateimagesettings // image settings
     )
   );
 
   const fieldConfigs: Record<string, FieldConfig> = {};
 
-  if (model.modelType === "audio") {
+  if (model?.modelType === "audio") {
     fieldConfigs.seconds_start = {
       type: "range",
-      min: model.settings.ModelAudioFalSettings?.seconds_start_group
+      min: model?.settings?.ModelAudioFalSettings?.seconds_start_group
         ?.seconds_start_min,
-      max: model.settings.ModelAudioFalSettings?.seconds_start_group
+      max: model?.settings?.ModelAudioFalSettings?.seconds_start_group
         ?.seconds_start_max,
     };
     fieldConfigs.seconds_total = {
       type: "range",
-      min: model.settings.ModelAudioFalSettings?.seconds_total_group
+      min: model?.settings?.ModelAudioFalSettings?.seconds_total_group
         ?.seconds_total_min,
-      max: model.settings.ModelAudioFalSettings?.seconds_total_group
+      max: model?.settings?.ModelAudioFalSettings?.seconds_total_group
         ?.seconds_total_max,
     };
     fieldConfigs.steps = {
       type: "range",
-      min: model.settings.ModelAudioFalSettings?.steps_group?.steps_min,
-      max: model.settings.ModelAudioFalSettings?.steps_group?.steps_max,
+      min: model?.settings?.ModelAudioFalSettings?.steps_group?.steps_min,
+      max: model?.settings?.ModelAudioFalSettings?.steps_group?.steps_max,
     };
   } else {
     fieldConfigs.output_format = {
@@ -151,10 +151,28 @@ const ModelSettings: React.FC<Model> = ({
     allowedKeys?: string[]
   ) {
     if (!allowedKeys) return {};
-    return Object.fromEntries(
-      Object.entries(allSettings).filter(([key]) => allowedKeys.includes(key))
+  
+    const flattenedSettings = Object.entries(allSettings).reduce(
+      (acc, [key, value]) => {
+        // Check if the value is a group object (like "steps_group")
+        if (typeof value === "object" && value !== null) {
+          // Add each key-value pair within the group to the accumulator
+          Object.entries(value).forEach(([innerKey, innerValue]) => {
+            if (allowedKeys.includes(innerKey)) {
+              acc[innerKey] = innerValue;
+            }
+          });
+        } else if (allowedKeys.includes(key)) {
+          acc[key] = value;
+        }
+        return acc;
+      },
+      {} as Record<string, any>
     );
+  
+    return flattenedSettings;
   }
+  
 
   const handleFieldChange = (name: string, value: any) => {
     const updatedSettings = { ...localSettings, [name]: value };
@@ -162,25 +180,24 @@ const ModelSettings: React.FC<Model> = ({
     onSettingsChange(updatedSettings);
   };
   useEffect(() => {
-    // console.log("Model Type:", model.modelType);
 
-    const audioSettings = model.settings.ModelAudioFalSettings;
-    const settingsArray = model.settings.falaudiosettings;
-
-    // console.log("Model Audio Settings:", audioSettings);
-    // console.log("Audio Settings Array:", settingsArray);
+    const audioModelSettings = model?.settings?.ModelAudioFalSettings;
+    const imageModelSettings = model?.settings?.ModelImageReplicateSettings;
+    const audioSettings = model?.settings?.falaudiosettings;
+    const imageSettings = model?.settings?.replicateimagesettings;
 
     const relevantSettings = filterRelevantSettings(
       model.modelType === "audio"
-        ? audioSettings
-        : model.settings.ModelImageReplicateSettings,
+        ? audioModelSettings
+        : imageModelSettings,
       model.modelType === "audio"
-        ? settingsArray
-        : model.settings.replicateimagesettings
+        ? audioSettings
+        : imageSettings
     );
   
     setLocalSettings(relevantSettings);
-  }, []);
+  }, [model]);
+  
 
   return (
     <motion.div
@@ -199,16 +216,16 @@ const ModelSettings: React.FC<Model> = ({
       </div>
 
       {/* Dynamic Form Fields */}
-      {model.modelType === "image" && (
+      {model?.modelType === "image" && (
         <div className="grid grid-cols-1 gap-6">
-          {model.settings.replicateimagesettings?.map((setting, i) => (
+          {model?.settings?.replicateimagesettings?.map((setting, i) => (
             <motion.div
               key={i}
               className="w-100 p-3 bg-indigo-800 rounded-xl shadow-lg hover:shadow-2xl transition-transform duration-200"
               whileHover={{ scale: 1.03 }}
             >
               <label className="block text-lg font-semibold text-white mb-2">
-                {setting.replace(/_/g, " ")}:
+                {setting?.replace(/_/g, " ")}:
               </label>
 
               <DynamicFormField
@@ -221,16 +238,16 @@ const ModelSettings: React.FC<Model> = ({
           ))}
         </div>
       )}
-      {model.modelType === "audio" && (
+      {model?.modelType === "audio" && (
         <div className="grid grid-cols-1 gap-6">
-          {model.settings.falaudiosettings?.map((setting, i) => (
+          {model?.settings?.falaudiosettings?.map((setting, i) => (
             <motion.div
               key={i}
               className="p-4 bg-indigo-800 rounded-xl shadow-lg hover:shadow-2xl transition-transform duration-200"
               whileHover={{ scale: 1.03 }}
             >
               <label className="block text-lg font-semibold text-white mb-2">
-                {setting.replace(/_/g, " ")}:
+                {setting?.replace(/_/g, " ")}:
               </label>
 
               <DynamicFormField

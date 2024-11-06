@@ -33,7 +33,7 @@ export const tools = [
     label: "Music Generation",
     icon: Music,
     href: "/generate/musicgen",
-    color: "text-emerald-500",
+    color: "text-green-500",
     bgColor: "bg-emerald-500/10",
     available: "available",
     disc: "Composing symphonies from the whispers of inspiration.",

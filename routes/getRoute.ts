@@ -406,29 +406,33 @@ const Models = async (req: Request, res: Response) => {
   try {
     const payload = await getPayloadClient();
 
+    // Fetch all models from the collection
     const { docs: items } = await payload.find({
       collection: "models",
-      depth: 2,
+      depth: 1,
     });
 
-    const { type } = req.query;
+    const { type } = req.query as { type?: string }; // Extract type from the query
 
-    if (!type) {
-      return res.status(400).json({ error: "Type parameter is required." });
-    }
+    // Filter items based on the type; include both text and vision if 'both' is requested
+    const filteredItems = type === "both"
+      ? items.filter((item) => item.type === "text" || item.type === "vision")
+      : type 
+        ? items.filter((item) => item.type === type)
+        : items; // If no type is specified, return all items
 
-    const filteredItems = items.filter((item) => item.type === type);
-
-    const Models = filteredItems.map((item: any) => ({
+    // Map filtered items to the desired structure
+    const models = filteredItems.map((item: any) => ({
       id: item.id,
       name: item.name,
       provider: item.provider,
       description: item.description,
       cost: item.cost + item.commision,
+      type: item.type,
     }));
 
     return res.status(200).json({
-      data: Models,
+      data: models,
     });
   } catch (error) {
     console.error("Error fetching models:", error);
