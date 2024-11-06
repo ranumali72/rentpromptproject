@@ -8,6 +8,7 @@ import { Metadata, ResolvingMetadata } from "next";
 import Image from "next/image";
 import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import { User } from "@/server/payload-types";
+import { Blog, Media } from "@/server/payload-types";
 
 interface PageProps {
   params: {
@@ -69,17 +70,13 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
   if (!blog) {
     return <p>Blog not found</p>;
   }
-  // console.log('====================================');
-  // console.log("blogs",blog);
-  // console.log('====================================');
+
   const blogData = blog.docs[0] as any;
   const userName = (blogData?.user as User).user_name;
   const userEmailName = (blogData?.user as User)?.email?.split("@")[0];
   const userId = (blogData?.user as User)?.id;
   const userImage = (blogData?.user as any)?.profileImage?.url;
-// console.log('====================================');
-// console.log("blogData",blogData);
-// console.log('====================================');
+  const imageUrls = blogData.images.map(item => item.image.url);
 
   return (
     <>
@@ -132,11 +129,11 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
           <div className="text-xl md:text-5xl font-bold text-white mb-4 pt-12 ">
             {blogData?.title}
           </div>
-          <div className="py-4">
+          <div className="">
             <img
               alt={blogData?.title}
-              src={blogData?.images?.image?.url}
-              className=' w-full h-[50vh] object-cover rounded-lg shadow-md'
+              src={imageUrls}
+              className='w-full h-[50vh] py-4 object-cover rounded-lg shadow-md'
             />
           </div>
           <RichText content={blogData?.richText} />

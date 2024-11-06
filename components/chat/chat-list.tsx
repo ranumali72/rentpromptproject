@@ -230,7 +230,7 @@ export default function ChatList({
                       {name && name.substring(0, 2).toUpperCase()}
                     </div>
                     <span className="bg-accent px-3 py-2 rounded-md max-w-xs sm:max-w-2xl overflow-x-auto">
-                      {isUrl(message.content) ? (
+                      {isUrl(message?.content) ? (
                         <Image
                           src={message.content[0]}
                           alt="Image"
@@ -239,7 +239,7 @@ export default function ChatList({
                           className="object-contain rounded-md"
                         />
                       ) : (
-                        message.content.split("```").map((part, index) => {
+                        message?.content?.split("```").map((part, index) => {
                           if (index % 2 === 0) {
                             return (
                               <Markdown key={index} remarkPlugins={[remarkGfm]}>
@@ -256,7 +256,7 @@ export default function ChatList({
                         })
                       )}
                         {isLoading &&
-                      messages.indexOf(message) === messages.length - 1 && (
+                      messages?.indexOf(message) === messages?.length - 1 && (
                         <span className="animate-pulse text-white"  aria-label="Typing">
                           ...asd
                         </span>

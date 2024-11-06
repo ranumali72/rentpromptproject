@@ -46,23 +46,34 @@ const DynamicFormField: React.FC<DynamicFieldProps> = ({
       );
 
     case "range":
+      const isMaxZero = config.max === 0; // Check if max is zero
       return (
         <div className="flex items-center gap-4">
           <input
             type="range"
             name={setting}
             min={config.min || 0}
-            max={config.max || 100}
+            max={isMaxZero ? 0 : config.max || 100} // Set max to 0 if it's zero
             value={value || 0}
-            step={0.5}
-            onChange={handleChange}
-            className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 focus:outline-none scroll-smooth"
+            step={isMaxZero ? 0 : 0.5} 
+            onChange={isMaxZero ? undefined : handleChange}
+            disabled={isMaxZero} 
+            className={`w-full h-2 rounded-lg appearance-none cursor-pointer ${
+              isMaxZero ? "opacity-50 cursor-not-allowed" : "bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"
+            } focus:outline-none scroll-smooth`}
             style={{
-              backgroundSize: `${(((value || 0) - (config.min || 0)) / ((config.max || 100) - (config.min || 0))) * 100}% 100%`,
-              backgroundRepeat: "no-repeat",
+              background: `linear-gradient(to right, #4F46E5 0%, #4F46E5 ${
+                ((value - (config.min || 0)) /
+                  ((config.max || 100) - (config.min || 0))) *
+                100
+              }%, #E5E7EB ${
+                ((value - (config.min || 0)) /
+                  ((config.max || 100) - (config.min || 0))) *
+                100
+              }%, #E5E7EB 100%)`,
             }}
           />
-          <div className="w-10 text-center">
+          <div className="w-20 text-center">
             <span className="text-xl font-medium text-white">{value || 0}</span>
           </div>
         </div>
@@ -86,6 +97,8 @@ const DynamicFormField: React.FC<DynamicFieldProps> = ({
           type="number"
           name={setting}
           value={value}
+          min={0}
+          max={100}
           onChange={handleChange}
           className="w-full p-2 rounded bg-indigo-700 text-white placeholder-gray-300 scroll-smooth"
           placeholder={`Enter ${setting.replace(/_/g, " ")}`}

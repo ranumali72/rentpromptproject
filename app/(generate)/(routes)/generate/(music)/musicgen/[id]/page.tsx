@@ -53,6 +53,9 @@ const ModelDetails = () => {
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
   const router = useRouter();
   const [audioKey, setAudioKey] = useState(0);
+  const [modelSettings, setModelSettings] = useState<
+    Record<string, number | string>
+  >({});
 
   useEffect(() => {
     if (!id) return;
@@ -65,6 +68,10 @@ const ModelDetails = () => {
         }
         const data = await res.json();
         setModel(data.data);
+        const initialSettings = getInitialSettings(data.data.settings.ModelAudioFalSettings);
+        
+        setModelSettings(initialSettings);
+
         // console.log("model", data.data);
       } catch (error) {
         console.error("Error fetching model:", error);
@@ -74,6 +81,18 @@ const ModelDetails = () => {
     };
     fetchModel();
   }, [id, type]);
+
+  const getInitialSettings = (settings) => {
+    const initialSettings = {};
+
+    for (const [key, group] of Object.entries(settings)) {
+      // Get the first key in each group as the initial setting
+      const firstKey = Object.keys(group)[0];
+      initialSettings[key] = group[firstKey];
+    }
+
+    return initialSettings;
+  };
 
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -178,9 +197,6 @@ const ModelDetails = () => {
     }
   };
 
-  const [modelSettings, setModelSettings] = useState<
-    Record<string, number | string>
-  >({});
 
   const handleSettingsChange = (
     updatedSettings: Record<string, number | string>
@@ -195,7 +211,6 @@ const ModelDetails = () => {
 
   if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
   if (!model) return <p>No model found.</p>;
-  console.log("model", model);
 
   return (
     <>
