@@ -22,9 +22,9 @@ const initialFilters = {
       options: [
         { label: "All", value: "all", checked: true },
         { label: "Featured", value: "isFeatured", checked: false },
-        { label: "Most Popular", value: "most popular", checked: false },
-        { label: "Newest", value: "Newest", checked: false },
-        { label: "Trending", value: "trending", checked: false },
+        { label: "Most Popular", value: "purchases", checked: false },
+        // { label: "Newest", value: "newest", checked: false },
+        { label: "Trending", value: "likes", checked: false },
       ],
     },
     {
@@ -32,10 +32,11 @@ const initialFilters = {
       options: [
         { label: "All", value: "all", checked: true },
         { label: "FLUX", value: "flux", checked: false },
-        { label: "GPT", value: "gpt", checked: false },
-        { label: "GPT-4o mini", value: "gpt-4o mini", checked: false },
-        { label: "Llama", value: "llama", checked: false },
-        { label: "PuLID", value: "pulid", checked: false },
+        { label: "GPT 4o Mini", value: "gpt-4o mini", checked: false },
+        { label: "LLAMA3", value: "llama3", checked: false },
+        { label: "llava v1.5", value: "llavav1.5", checked: false },
+        { label: "PuLID-Image Editing", value: "pulid", checked: false },
+        { label: "SDXL", value: "sdxl", checked: false },
       ],
     },
     {
@@ -71,12 +72,13 @@ const initialFilters = {
         { label: "Vehicle", value: "vehicle", checked: false },
         { label: "Wallpaper", value: "wallpaper", checked: false },
         { label: "Writing", value: "writing", checked: false },
+        // { label: "None", value: "none", checked: false },
       ],
     },
   ],
   productsOnly: [
     {
-      title: "products",
+      title: "Products",
       options: [
         { label: "All", value: "all", checked: true },
         { label: "Featured", value: "isFeatured", checked: false },
@@ -94,7 +96,7 @@ const modelFilters = [
   { value: "text-to-image", label: "Text-to-Image" },
   { value: "image-to-text", label: "Image-to-Text" },
   { value: "image-to-image", label: "Image-to-Image" },
-]
+];
 
 interface RentPlaceProps {
   user: any;
@@ -103,6 +105,9 @@ interface RentPlaceProps {
 const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const [filters, setFilters] = useState(initialFilters.productsOnly);
   const [displayProducts, setDisplayProducts] = useState(false);
+  const [sortingString, setSortingString] = useState("");
+  const [modelString, setModelString] = useState("");
+  const [categoryString, setCategoryString] = useState("");
   const [rentReelFilterCriteria, setRentReelFilterCriteria] = useState<{
     [key: string]: string[];
   }>({});
@@ -128,10 +133,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   useEffect(() => {
     if (selectedView === "products") {
       setDisplayProducts(true);
-      setFilters(initialFilters.productsOnly); // Set products filter
+      setFilters(initialFilters.productsOnly);
     } else if (selectedView === "rapps") {
       setDisplayProducts(false);
-      setFilters(initialFilters.all); // Set rapps filter
+      setFilters(initialFilters.all);
     }
   }, [selectedView]);
 
@@ -152,18 +157,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       if (section.title === sectionTitle) {
         return {
           ...section,
-          options: section.options.map((option) => {
-            if (option.value === optionValue) {
-              return { ...option, checked };
-            }
-            if (sectionTitle === "products" && option.value === "all") {
-              return { ...option, checked: false };
-            }
-            if (sectionTitle === "Sort By" && option.value === "all") {
-              return { ...option, checked: false };
-            }
-            return option;
-          }),
+          options: section.options.map((option) => ({
+            ...option,
+            checked: option.value === optionValue ? true : false,
+          })),
         };
       }
       return section;
@@ -171,93 +168,88 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
     setFilters(updatedFilters);
 
-    let newRentReelFilterCriteria: { [key: string]: string[] } = {};
     let newProductReelFilterCriteria: { [key: string]: any } = {};
 
-    const isAllSelected = updatedFilters.some((section) =>
-      section.options.some((option) => option.value === "all" && option.checked)
-    );
+    updatedFilters.forEach((section) => {
+      if (section.title === "Sort By" && sectionTitle === "Sort By") {
+        const activeOptions = section.options
+          .filter((option) => option.checked)
+          .map((option) => option.value);
 
-    if (isAllSelected) {
-      // Reset filters to show all items
-      setRentReelFilterCriteria({});
-      setProductReelFilterCriteria({});
-    } else {
-      updatedFilters.forEach((section) => {
-        updatedFilters.forEach((section) => {
-          if (section.title === "Sort By") {
-            const activeOptions = section.options
-              .filter((option) => option.checked)
-              .map((option) => option.value);
+        if (activeOptions.length > 0) {
+          activeOptions.includes("all")
+            ? setSortingString("")
+            : setSortingString(activeOptions.toString());
+        }
+      } else if (section.title === "Model" && sectionTitle === "Model") {
+        const activeOptions = section.options
+          .filter((option) => option.checked)
+          .map((option) => option.label);
 
-            newRentReelFilterCriteria = {};
+        if (activeOptions.length > 0) {
+          activeOptions.includes("All")
+            ? setModelString("")
+            : setModelString(activeOptions.toString());
+        }
+      } else if (section.title === "Category" && sectionTitle === "Category") {
+        const activeOptions = section.options
+          .filter((option) => option.checked)
+          .map((option) => option.value);
 
-            if (activeOptions.length > 0) {
-              // Check if isFeatured is selected
-              if (activeOptions.includes("isFeatured")) {
-                newRentReelFilterCriteria["isFeatured"] = ["true"];
-              }
+        if (activeOptions.length > 0) {
+          activeOptions.includes("all")
+            ? setCategoryString("")
+            : setCategoryString(activeOptions.toString());
+        }
+      } else if (section.title === "Products" && sectionTitle === "Products") {
+        const activeOptions = section.options
+          .filter((option) => option.checked)
+          .map((option) => option.value);
 
-              // Add model type filters if isFeatured is not selected
-              const modelTypes = activeOptions.filter(
-                (option) => option !== "isFeatured"
-              );
+        if (activeOptions.length > 0) {
+          newProductReelFilterCriteria = {};
 
-              if (modelTypes.length > 0) {
-                newRentReelFilterCriteria["modeltype"] = modelTypes;
-              }
-            }
+          if(activeOptions.includes("all")) {
+            setProductReelFilterCriteria({});
           }
-        });
 
-        if (section.title === "products") {
-          const activeOptions = section.options
-            .filter((option) => option.checked)
-            .map((option) => option.value);
+          // Check if isFeatured is selected
+          if (activeOptions.includes("isFeatured")) {
+            newProductReelFilterCriteria["isFeatured"] = true;
+          }
 
-          if (activeOptions.length > 0) {
-            newProductReelFilterCriteria = {};
+          // Handle Free and Paid filters
+          const isFreeSelected = activeOptions.includes("free");
+          const isPaidSelected = activeOptions.includes("paid");
 
-            // Check if isFeatured is selected
-            if (activeOptions.includes("isFeatured")) {
-              newProductReelFilterCriteria["isFeatured"] = true;
-            }
+          // Set price filter based on selected options
+          if (isFreeSelected && isPaidSelected) {
+            newProductReelFilterCriteria["price"] = {
+              or: [
+                { equals: 0 }, // For free products
+                { greater_than: 0 }, // For paid products
+              ],
+            };
+          } else if (isFreeSelected) {
+            newProductReelFilterCriteria["price"] = 0; // Only free products
+          } else if (isPaidSelected) {
+            newProductReelFilterCriteria["price"] = "gt_0"; // Only paid products
+          }
 
-            // Handle Free and Paid filters
-            const isFreeSelected = activeOptions.includes("free");
-            const isPaidSelected = activeOptions.includes("paid");
+          // Handle category filters only if isFeatured is not selected
+          const categories = activeOptions.filter(
+            (option) =>
+              option !== "free" && option !== "paid" && option !== "isFeatured"
+          );
 
-            // Set price filter based on selected options
-            if (isFreeSelected && isPaidSelected) {
-              newProductReelFilterCriteria["price"] = {
-                or: [
-                  { equals: 0 }, // For free products
-                  { greater_than: 0 }, // For paid products
-                ],
-              };
-            } else if (isFreeSelected) {
-              newProductReelFilterCriteria["price"] = 0; // Only free products
-            } else if (isPaidSelected) {
-              newProductReelFilterCriteria["price"] = "gt_0"; // Only paid products
-            }
-
-            // Handle category filters only if isFeatured is not selected
-            const categories = activeOptions.filter(
-              (option) =>
-                option !== "free" &&
-                option !== "paid" &&
-                option !== "isFeatured"
-            );
-
-            // Add categories to filter criteria if any are selected
-            if (categories.length > 0) {
-              newProductReelFilterCriteria["category"] = categories;
-            }
+          // Add categories to filter criteria if any are selected
+          if (categories.length > 0) {
+            newProductReelFilterCriteria["category"] = categories;
           }
         }
-      });
-    }
-    setRentReelFilterCriteria(newRentReelFilterCriteria);
+      }
+    });
+
     setProductReelFilterCriteria(newProductReelFilterCriteria);
   };
 
@@ -308,7 +300,14 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   //             .filter((option) => option.checked)
   //             .map((option) => option.value);
 
+  //           console.log("Active options:>>>>>>>>>>>>>.", activeOptions);
+
   //           newRentReelFilterCriteria = {}; //reset needed
+
+  //           console.log(
+  //             "Active options length:>>>>>>>>>>>>>.",
+  //             activeOptions.length
+  //           );
 
   //           if (activeOptions.length > 0) {
   //             // Check if isFeatured is selected
@@ -443,10 +442,16 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
               <SearchBar mainheader={false} onSearch={handleSearch} />
             </div>
             <div className="hidden md:hidden lg:block w-24">
-            <Select onValueChange={(value) => setSelectedView(value)} value={selectedView}>
+              <Select
+                onValueChange={(value) => setSelectedView(value)}
+                value={selectedView}
+              >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="View Type">
-                  {selectedView ? selectedView.charAt(0).toUpperCase() + selectedView.slice(1) : "View Type"}
+                    {selectedView
+                      ? selectedView.charAt(0).toUpperCase() +
+                        selectedView.slice(1)
+                      : "View Type"}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -474,22 +479,30 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             />
           ) : (
             <div className="flex flex-col">
-              <div className="grid grid-cols-4 gap-2 mb-4">
+              {/* <div className="grid grid-cols-4 gap-2 mb-4">
                 {modelFilters.map((item, index) => {
-                  return(
-                    <button key={index} className="px-2 py-0.5 rounded-lg bg-indigo-300 text-indigo-800">{item.label}</button>
+                  return (
+                    <button
+                      key={index}
+                      className="px-2 py-0.5 rounded-lg bg-indigo-300 text-indigo-800"
+                    >
+                      {item.label}
+                    </button>
                   );
                 })}
+              </div> */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 border-t-2 border-indigo-600 py-4 items-center justify-between">
+                <RentReel
+                  href=""
+                  query={{ limit: 0 }}
+                  // filters={rentReelFilterCriteria}
+                  sort={sortingString}
+                  model={modelString}
+                  category={categoryString}
+                  className="h-60 md:h-52 lg:h-56 max-w-full"
+                  user={user}
+                />
               </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 border-t-2 border-indigo-600 py-4 items-center justify-between">
-              <RentReel
-                href=""
-                query={{ limit: 0 }}
-                filters={rentReelFilterCriteria}
-                className="h-60 md:h-52 lg:h-56 max-w-full"
-                user={user}
-              />
-            </div>
             </div>
           )}
         </main>

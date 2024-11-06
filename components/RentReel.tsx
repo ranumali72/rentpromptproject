@@ -10,7 +10,11 @@ import { User } from "../server/payload-types";
 interface RentReelProps {
   href?: string;
   query: TQueryValidator;
-  filters?: { [key: string]: string[]};
+  // filters?: { [key: string]: string[]};
+  // filters?: any;
+  sort?: string;
+  model?: string;
+  category?: string;
   className?: string;
   user: User | null;
 }
@@ -20,7 +24,10 @@ const FALLBACK_LIMIT = 4;
 const RentReel: React.FC<RentReelProps> = ({
   href,
   query,
-  filters,
+  // filters,
+  sort,
+  model,
+  category,
   className,
   user,
 }) => {
@@ -33,7 +40,7 @@ const RentReel: React.FC<RentReelProps> = ({
       try {
         const { data } = await axios.post(`/api2/rapps`, {
           limit: query.limit ?? FALLBACK_LIMIT,
-          query: { ...query, filters },
+          query: { ...query, sort, model, category },
         });
         setData(data);
       } catch (error) {
@@ -43,7 +50,7 @@ const RentReel: React.FC<RentReelProps> = ({
       }
     };
     fetchRapps();
-  }, [query, filters]);
+  }, [query, sort, model, category]);
 
   const classes = className;
   const rentProducts = data?.items || [];

@@ -25,7 +25,26 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
     const rapps: any = await req.payload.findByID({
       collection: "rapps",
       id: RappsId,
-    });
+    }); 
+
+    const purchasesList = 
+    (rapps?.purchases as { user?: { id: string } }[])
+      ?.filter(purchaseUser => purchaseUser && purchaseUser.user?.id) // Filter out invalid liked users
+      .map(purchaseUser => purchaseUser.user.id) ?? [];
+
+    if(userId !== rapps?.creator?.id) {
+      const updatedPurchases = [...purchasesList, userId];
+      const updatedPurchasesArray = updatedPurchases?.map((id) => {
+        return { user: id };
+      });
+
+      const updatedRappsPurchases: any = await req.payload.update({
+        collection: "rapps",
+        id: RappsId,
+        data: { purchases: updatedPurchasesArray },
+        depth: 2,
+      });
+    }
 
     //Get the wallet info
     const walletInfos: any = await req.payload.find({

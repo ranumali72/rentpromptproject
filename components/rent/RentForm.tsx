@@ -25,6 +25,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
+  const rappsPurchasesCount = rapp?.purchases?.length;
+  // const rappsPurchasesCount = (rapp?.purchases as string[])?.length ?? 0;
+
   const handleOnSubmit = async (e: any) => {
     e.preventDefault();
 
