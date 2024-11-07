@@ -329,7 +329,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </DrawerDescription>
 
                 <DrawerTitle className="mb-3 hover:text-indigo-400">
-                  <Link href={`/users/${product?.user_id}`}>
+                  <Link href={`/users/${product?.user_name}`}>
                     @{" "}
                     {product?.user_name ||
                       (product?.user_email
