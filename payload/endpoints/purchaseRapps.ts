@@ -39,14 +39,21 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
 
     const walletInfo = walletInfos.docs[0];
     const computeCost = walletInfo.totalComputeCostReceived + rapps.computationcost;
-    const commision = walletInfo.totalCommisionReceived + rapps.commission;
+
+    //if rapp commission is undefined / null 
+    const commission = (rapps.commission != null || rapps.commission != undefined )
+     ?  rapps.commission
+     : 0;
+
+    const commision = walletInfo.totalCommisionReceived + commission;
 
     if (
       isDashboard ||
       user.id === rapps?.creator?.id ||
       user.role === "admin"
-    ) {
-      const totalPrice = rapps.computationcost + rapps.commission;
+    ) 
+    {
+      const totalPrice = rapps.computationcost + commission;
 
       if (user.coinBalance < totalPrice) {
         return res

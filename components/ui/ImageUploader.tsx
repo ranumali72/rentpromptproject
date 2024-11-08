@@ -4,6 +4,7 @@ function ImageUploader({ model, setBase64Image }) {
   const [uploadedFileName, setUploadedFileName] = useState("");
   const [loading, setLoading] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [isDragOver, setIsDragOver] = useState(false);
 
   const handleFileChange = (event) => {
     const file = event.target.files[0];
@@ -19,6 +20,35 @@ function ImageUploader({ model, setBase64Image }) {
       };
       reader.readAsDataURL(file);
     }
+    else if (!file && uploadedFileName) 
+      resetFile();
+  };
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+    setIsDragOver(false);
+    const file = event.dataTransfer.files[0];
+    if (file) processFile(file);
+    else resetFile();
+  };
+
+  const resetFile = () => {
+    setBase64Image("");
+    setUploadedFileName("");
+    setImageFile(null);
+  };
+
+  const processFile = (file) => {
+    setLoading(true);
+    setUploadedFileName(file.name);
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setBase64Image(reader.result as string);
+      setImageFile(file);
+      setLoading(false);
+    };
+    reader.readAsDataURL(file);
   };
 
   return (
@@ -32,11 +62,23 @@ function ImageUploader({ model, setBase64Image }) {
             Upload Face Image <span className="text-red-500">*</span>
           </>
         ) : (
-          "Upload Image"
+          <>
+            Upload Image <span className="text-red-500">*</span>
+          </>
         )}
       </label>
 
-      <div className="flex items-center justify-center w-full h-36">
+      <div
+        className={`flex items-center justify-center w-full h-48 border border-dashed rounded-xl transition-shadow duration-300 ${
+          isDragOver ? "bg-indigo-700 border-white shadow-lg" : "border-indigo-500 bg-gradient-to-br from-indigo-700 to-indigo-800"
+        }`}
+        onDragOver={(event) => {
+          event.preventDefault();
+          setIsDragOver(true);
+        }}
+        onDragLeave={() => setIsDragOver(false)}
+        onDrop={handleDrop}
+      >
         <label
           htmlFor="image"
           className={`relative flex flex-col items-center justify-center w-full h-full ${
@@ -66,7 +108,9 @@ function ImageUploader({ model, setBase64Image }) {
             </div>
           ) : (
             <>
-              {uploadedFileName ? (
+              {isDragOver ? (
+                <p className="text-xl text-white font-semibold">Drop the image here!</p>
+              ) : uploadedFileName ? (
                 <div className="flex flex-col items-center p-2">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -85,26 +129,19 @@ function ImageUploader({ model, setBase64Image }) {
                     <circle cx="10" cy="12" r="2" />
                     <path d="m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22" />
                   </svg>
-                  {uploadedFileName && (
-                    <div className="mt-2 space-y-2">
-                      <p className="text-center">
-                        <span className="text-green-400 font-semibold text-base">
-                          Image uploaded,{" "}
-                        </span>
-                        <span className="text-white font-semibold text-base italic underline decoration-dotted">
-                          Tap to change
-                        </span>
-                      </p>
-                      <div className="text-center space-y-1">
-                        {/* <p className="text-green-400 text-sm font-medium">
-                          Uploaded:
-                        </p> */}
-                        <p className="text-white text-sm font-medium">
-                          {uploadedFileName}
-                        </p>
-                      </div>
-                    </div>
-                  )}
+                  <div className="mt-4 space-y-2 text-center">
+                    <p>
+                      <span className="text-green-400 font-semibold text-base">
+                        Image uploaded,{" "}
+                      </span>
+                      <span className="text-white font-semibold text-base italic underline decoration-dotted">
+                        Tap to change
+                      </span>
+                    </p>
+                    <p className="text-green-400 text-sm font-medium">
+                      Uploaded: <span className="text-white">{uploadedFileName}</span>
+                    </p>
+                  </div>
                 </div>
               ) : (
                 <>
@@ -127,7 +164,7 @@ function ImageUploader({ model, setBase64Image }) {
                     <circle cx="9" cy="9" r="2" />
                   </svg>
                   <p className="text-base text-gray-200 font-semibold">
-                    Tap to upload
+                    Tap or Drop to upload
                   </p>
                   <p className="text-xs text-gray-400">
                     Accepted formats: PNG, JPG, & WEBP

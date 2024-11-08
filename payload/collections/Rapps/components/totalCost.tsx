@@ -16,7 +16,6 @@ const totalCost = ({ path }) => {
 
   useEffect(() => {
     //setValue(ComputationCost + estimatedPrice + commision);
-
     if (commision !== null && commision !== undefined) {
       // If commission is not null/undefined, include it in the total cost
       setValue(ComputationCost + estimatedPrice + commision);
@@ -24,7 +23,6 @@ const totalCost = ({ path }) => {
       // If commission is null/undefined, exclude it from the total cost
       setValue(ComputationCost + estimatedPrice);
     }
-
   }, [ComputationCost, estimatedPrice, commision]);
 
   // return <div>Total Cost:{value}</div>;

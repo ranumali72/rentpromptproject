@@ -1,11 +1,8 @@
+import WriteToUs from "@/components/services/writetous";
+import AboutUsQueries from "@/components/ui/aboutus/aboutusqueries";
 import { BackgroundBeamsWithCollision } from "@/components/ui/aboutus/background-beams-with-collision";
-import { BackgroundLines } from "@/components/ui/aboutus/backgroundlines";
 import HeroSection1 from "@/components/ui/aboutus/herosection1";
-import HeroSection2 from "@/components/ui/aboutus/herosection2";
 import HorizontalScrollGrid from "@/components/ui/aboutus/horizontal";
-import OurProgress from "@/components/ui/aboutus/ourProgress";
-import OurTeam from "@/components/ui/aboutus/ourteam";
-import Vision from "@/components/ui/aboutus/vision";
 import VisionMission from "@/components/ui/aboutus/VisionMission";
 import React from "react";
 
@@ -52,8 +49,6 @@ const About = () => {
   return (
     <>
       <BackgroundBeamsWithCollision className="bg-gradient-to-br from-[#160c99] to-[#2921ad] shadow-xl p-8 mb-[50px]">
-        {/* <HeroSection2/> */}
-
         <HeroSection1 />
       </BackgroundBeamsWithCollision>
 
@@ -80,16 +75,17 @@ const About = () => {
         />
       </section>
 
-
       {/* <section className="container my-[50px]">
         <OurProgress />
       </section> */}
-      <section className="my-[80px]">
-        <HorizontalScrollGrid/>
+      <section className="mt-[80px] mb-[50px]">
+        <HorizontalScrollGrid />
       </section>
-      {/* <section className="container my-[80px]">
-        <OurTeam />
-      </section> */}
+      <section>
+      {/* <WriteToUs showFields={false}/> */}
+      <AboutUsQueries showFields/>
+
+      </section>
     </>
   );
 };
