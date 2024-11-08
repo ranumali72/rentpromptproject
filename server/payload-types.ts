@@ -35,7 +35,7 @@ export interface Config {
  */
 export interface User {
   id:string;
-  AuthProvider?: string | null;
+  user_name?: string | null;
   coinBalance: number;
   role: 'admin' | 'user';
   products?: (string | Product)[] | null;
