@@ -89,6 +89,7 @@ export const Products: CollectionConfig = {
                   : commentedUser
               )
             : [...userIds, { user: user?.id, comment: comments }];
+            
           // console.log("updatedComment+++", updatedComment);
 
           // Ensure updatedComment matches the expected structure for userComment
