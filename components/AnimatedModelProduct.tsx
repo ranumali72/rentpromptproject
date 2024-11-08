@@ -18,6 +18,9 @@ export function AnimatedModelProduct({ user, productId, product }) {
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
 
+// console.log("+++++productId+++++",productId);
+
+
   const handleAddComment = async () => {
     if (!user?.id || !productId) {
       toast.error("You are not logged in.");
@@ -61,6 +64,8 @@ export function AnimatedModelProduct({ user, productId, product }) {
       );
 
       const data = await result.json();
+      console.log("++++result+++",result);
+      
       if (data.success) {
         setUserComments(data.comments);
       }

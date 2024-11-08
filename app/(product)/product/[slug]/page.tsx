@@ -110,6 +110,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   const [product]: any = products;
 
+  // console.log("======product======");
+  // console.log("product",product);
+  
   if (!product) return notFound();
 
   const label = PRODUCT_CATEGORIES.find(
