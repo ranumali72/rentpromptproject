@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { extractVariablesInBrackets } from "../../app/utils/extractVariables";
 import Description from "../Description";
@@ -16,6 +16,7 @@ import coinImage from "../../public/img/coin-png.png";
 import { Copy, Download, Play } from "lucide-react";
 import Skeleton from "../Skeleton/index";
 import DescriptionToggle from "../DescriptionToggle";
+import totalCost from "@/payload/collections/Rapps/components/totalCost";
 
 
 interface Rapp {
@@ -239,6 +240,10 @@ const SerializeRapp = (
     setImageFile(e.target.files?.[0] || null);
   };
 
+  //const totalcost = {children.commission + children.computationcost} ; 
+  // console.log("computation cost : " , children.computationcost);
+  // console.log("commission cost ",children.commission);
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-white p-6">
       <div className="bg-indigo-800 h-fit border-2 border-indigo-600 text-white px-6 py-4 rounded-lg shadow-lg">
@@ -335,7 +340,11 @@ const SerializeRapp = (
                 ) : (
                   <p className="text-2xl font-bold text-center mt-28 animate-pulse">
                     Running this rapp will deduct {"  "}
-                    {children.commission + children.computationcost}
+                    {(children.commission != null || children.commission != undefined) ? (
+                        children.computationcost + children.commission
+                      ) : (
+                        children.computationcost
+                      )}
                     <img
                       src={coinImage.src}
                       alt="Coin"
