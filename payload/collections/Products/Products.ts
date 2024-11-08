@@ -51,12 +51,14 @@ export const Products: CollectionConfig = {
         const { comments } = req.body;
         const { productId } = req.params;
         const { payload, user } = req;
+        // console.log("productId collection",productId);
 
         try {
           const product: any = await payload.findByID({
             collection: "products",
             id: productId,
           });
+          // console.log("product post", product);
 
           if (!product) {
             return res.status(404).json({ error: "Product not found." });
@@ -64,15 +66,20 @@ export const Products: CollectionConfig = {
 
           const userIds =
             (
-              product?.userComment as { user: { id: string }; comment: {} }[]
+              product?.userComment as { user: { }; comment: {} }[]
             )?.map((commentedUser) => ({
-              user: commentedUser?.user?.id,
+              user: commentedUser?.user,
               comment: commentedUser?.comment,
             })) ?? [];
 
           const isCommented = userIds.some(
             (commentedUser) => commentedUser.user === user?.id
           );
+          // console.log("isCommented",isCommented);
+          
+
+
+          // console.log("check userIds", userIds);
 
           // Update or add comment
           const updatedComment = isCommented
@@ -82,6 +89,7 @@ export const Products: CollectionConfig = {
                   : commentedUser
               )
             : [...userIds, { user: user?.id, comment: comments }];
+          // console.log("updatedComment+++", updatedComment);
 
           // Ensure updatedComment matches the expected structure for userComment
           const comment = await payload.update({
