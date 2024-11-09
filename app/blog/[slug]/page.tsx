@@ -106,7 +106,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
             </div>
             <Link
               className="text-sm md:text-lg text-white font-bold ml-2"
-              href={`/users/${userId}`}
+              href={`/users/${userName}`}
             >
               {userName ?? userEmailName}
             </Link>
