@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import axios from "axios";
 import Container from "@/components/ui/container";
 import { BackgroundBeams } from "@/components/ui/background-beams";
 import SearchBar from "@/components/ui/searchbar";
@@ -42,37 +43,6 @@ const initialFilters = {
     {
       title: "Category",
       options: [
-        { label: "All", value: "all", checked: true },
-        { label: "3D", value: "3d", checked: false },
-        { label: "Animal", value: "animal", checked: false },
-        { label: "Art", value: "art", checked: false },
-        { label: "Avatar", value: "avatar", checked: false },
-        { label: "Business", value: "business", checked: false },
-        { label: "Cartoon", value: "cartoon", checked: false },
-        { label: "Chatbot", value: "chatbot", checked: false },
-        { label: "Code", value: "code", checked: false },
-        { label: "Drawing", value: "drawing", checked: false },
-        { label: "Fashion", value: "fashion", checked: false },
-        { label: "Finance", value: "finance", checked: false },
-        { label: "Food", value: "food", checked: false },
-        { label: "Games", value: "games", checked: false },
-        { label: "Graphic Design", value: "graphic design", checked: false },
-        { label: "Health", value: "health", checked: false },
-        { label: "Logo", value: "logo", checked: false },
-        { label: "Music", value: "music", checked: false },
-        { label: "Nature", value: "nature", checked: false },
-        { label: "Pattern", value: "pattern", checked: false },
-        { label: "Photography", value: "photography", checked: false },
-        { label: "Prompts", value: "prompts", checked: false },
-        { label: "SEO", value: "seo", checked: false },
-        { label: "Sport", value: "sport", checked: false },
-        { label: "Study", value: "study", checked: false },
-        { label: "Translate", value: "translate", checked: false },
-        { label: "Travel", value: "travel", checked: false },
-        { label: "Vehicle", value: "vehicle", checked: false },
-        { label: "Wallpaper", value: "wallpaper", checked: false },
-        { label: "Writing", value: "writing", checked: false },
-        // { label: "None", value: "none", checked: false },
       ],
     },
   ],
@@ -103,7 +73,8 @@ interface RentPlaceProps {
 }
 
 const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
-  const [filters, setFilters] = useState(initialFilters.productsOnly);
+  const [categories, setCategories] = useState();
+  const [filters, setFilters] = useState(initialFilters.all);
   const [displayProducts, setDisplayProducts] = useState(false);
   const [sortingString, setSortingString] = useState("");
   const [modelString, setModelString] = useState("");
@@ -115,6 +86,39 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     [key: string]: string[];
   }>({});
   const [selectedView, setSelectedView] = useState("rapps");
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await axios.get(`/api/category`);
+        
+        const categoryOptions = response.data.docs.map((category) => ({
+          label: category.label,
+          value: category.value,
+          checked: false,
+        }));
+
+        setCategories(categoryOptions);
+        
+        const filterResponse = filters.map((section) =>
+        section.title === "Category"
+          ? {
+              ...section,
+              options: [
+                { label: "All", value: "all", checked: true },
+                ...categoryOptions,
+              ],
+            }
+          : section
+      )
+      setFilters(filterResponse);
+      } catch (error) {
+        console.error("Error fetching categories:", error);
+      }
+    };
+
+    fetchCategories();
+  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -252,131 +256,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
     setProductReelFilterCriteria(newProductReelFilterCriteria);
   };
-
-  // const handleOptionChange = (
-  //   sectionTitle: string,
-  //   optionValue: string,
-  //   checked: boolean
-  // ) => {
-  //   const updatedFilters = filters.map((section) => {
-  //     if (section.title === sectionTitle) {
-  //       return {
-  //         ...section,
-  //         options: section.options.map((option) => {
-  //           if (option.value === optionValue) {
-  //             return { ...option, checked };
-  //           }
-  //           if (sectionTitle === "products" && option.value === "all") {
-  //             return { ...option, checked: false };
-  //           }
-  //           if (sectionTitle === "Model Type" && option.value === "all") {
-  //             return { ...option, checked: false };
-  //           }
-  //           return option;
-  //         }),
-  //       };
-  //     }
-  //     return section;
-  //   });
-
-  //   setFilters(updatedFilters);
-
-  //   let newRentReelFilterCriteria: { [key: string]: string[] } = {};
-  //   let newProductReelFilterCriteria: { [key: string]: any } = {};
-
-  //   const isAllSelected = updatedFilters.some((section) =>
-  //     section.options.some((option) => option.value === "all" && option.checked)
-  //   );
-
-  //   if (isAllSelected) {
-  //     // Reset filters to show all items
-  //     setRentReelFilterCriteria({});
-  //     setProductReelFilterCriteria({});
-  //   } else {
-  //     updatedFilters.forEach((section) => {
-  //       updatedFilters.forEach((section) => {
-  //         if (section.title === "Model Type") {
-  //           const activeOptions = section.options
-  //             .filter((option) => option.checked)
-  //             .map((option) => option.value);
-
-  //           console.log("Active options:>>>>>>>>>>>>>.", activeOptions);
-
-  //           newRentReelFilterCriteria = {}; //reset needed
-
-  //           console.log(
-  //             "Active options length:>>>>>>>>>>>>>.",
-  //             activeOptions.length
-  //           );
-
-  //           if (activeOptions.length > 0) {
-  //             // Check if isFeatured is selected
-  //             if (activeOptions.includes("isFeatured")) {
-  //               newRentReelFilterCriteria["isFeatured"] = ["true"];
-  //             }
-
-  //             // Add model type filters if isFeatured is not selected
-  //             const modelTypes = activeOptions.filter(
-  //               (option) => option !== "isFeatured"
-  //             );
-
-  //             if (modelTypes.length > 0) {
-  //               newRentReelFilterCriteria["modeltype"] = modelTypes;
-  //             }
-  //           }
-  //         }
-  //       });
-
-  //       if (section.title === "products") {
-  //         const activeOptions = section.options
-  //           .filter((option) => option.checked)
-  //           .map((option) => option.value);
-
-  //         if (activeOptions.length > 0) {
-  //           newProductReelFilterCriteria = {};
-
-  //           // Check if isFeatured is selected
-  //           if (activeOptions.includes("isFeatured")) {
-  //             newProductReelFilterCriteria["isFeatured"] = true;
-  //           }
-
-  //           // Handle Free and Paid filters
-  //           const isFreeSelected = activeOptions.includes("free");
-  //           const isPaidSelected = activeOptions.includes("paid");
-
-  //           // Set price filter based on selected options
-  //           if (isFreeSelected && isPaidSelected) {
-  //             newProductReelFilterCriteria["price"] = {
-  //               or: [
-  //                 { equals: 0 }, // For free products
-  //                 { greater_than: 0 }, // For paid products
-  //               ],
-  //             };
-  //           } else if (isFreeSelected) {
-  //             newProductReelFilterCriteria["price"] = 0; // Only free products
-  //           } else if (isPaidSelected) {
-  //             newProductReelFilterCriteria["price"] = "gt_0"; // Only paid products
-  //           }
-
-  //           // Handle category filters only if isFeatured is not selected
-  //           const categories = activeOptions.filter(
-  //             (option) =>
-  //               option !== "free" &&
-  //               option !== "paid" &&
-  //               option !== "isFeatured"
-  //           );
-
-  //           // Add categories to filter criteria if any are selected
-  //           if (categories.length > 0) {
-  //             newProductReelFilterCriteria["category"] = categories;
-  //           }
-  //         }
-  //       }
-  //     });
-  //   }
-  //   setRentReelFilterCriteria(newRentReelFilterCriteria);
-  //   setProductReelFilterCriteria(newProductReelFilterCriteria);
-  // };
 
   const handleSearch = (query: string) => {
     setRentReelFilterCriteria({

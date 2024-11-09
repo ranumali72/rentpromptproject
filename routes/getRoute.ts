@@ -230,14 +230,11 @@ const rapps = async (req: Request, res: Response) => {
         },
         newest: item.createdAt,
         isFeatured: item.isFeatured,
-        category: item.category,
+        category: item.category?.map((c: any) => c.value),
         likesCount: item.likes?.length || 0,
         purchasesCount: item.purchases?.length || 0,
         rating: item.rating,
       }));
-
-      // console.log("finalItems>>>>>>>>>>>>>", finalItems);
-      
 
       if (sort) {
         if (sort === "likes") {
@@ -252,7 +249,7 @@ const rapps = async (req: Request, res: Response) => {
         finalItems = finalItems.filter((item: any) => item.modelName === model);
       }
       if(category) {
-        finalItems = finalItems.filter((item: any) => item.category.toString() === category);
+        finalItems = finalItems.filter((item: any) => item.category?.includes(category));
       }
 
       return res.json({
@@ -439,3 +436,9 @@ router.get("/models", Models);
 router.get("/models/:id", ModelsById);
 
 export default router;
+
+
+
+
+// finalItems = finalItems.filter((item: any) => item.category === category);
+// category: item.category?.map((c: any) => c.value),

@@ -33,6 +33,7 @@ import { Nav } from "./payload/components/Nav";
 import { Payout } from "./payload/collections/Payout";
 import { runModelHandler } from "./payload/endpoints/runModelHandler";
 import purchaseGenerateText from "./payload/endpoints/purchaseGenerateText";
+import { Category } from "./payload/collections/Category/Category";
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
@@ -49,6 +50,7 @@ export default buildConfig({
     Bounties,
     Blogs,
     Rapps,
+    Category,
     Purchases,
     RappsPurchase,
     Prices,
