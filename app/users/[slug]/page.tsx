@@ -63,7 +63,6 @@ const page = async ({ params }: PageProps) => {
         equals: false,
       },
     },
-    limit:4
   });
   
 
@@ -78,7 +77,6 @@ const page = async ({ params }: PageProps) => {
         equals: "approved",
       },
     },
-    limit:4
   });
 
   const { docs: blogs }: any = await payload.find({
@@ -91,7 +89,6 @@ const page = async ({ params }: PageProps) => {
         equals: "approved",
       },
     },
-    limit:4
   });
 
   const { docs: courses }: any = await payload.find({
@@ -104,7 +101,6 @@ const page = async ({ params }: PageProps) => {
         equals: "approved",
       },
     },
-    limit:4
   });
   const { docs: bounties }: any = await payload.find({
     collection: "bounties",
@@ -116,7 +112,6 @@ const page = async ({ params }: PageProps) => {
         equals: "approved",
       },
     },
-    limit:4
   });
 
  

@@ -66,9 +66,9 @@ export const Products: CollectionConfig = {
 
           const userIds =
             (
-              product?.userComment as { user: { }; comment: {} }[]
+              product?.userComment as { user: {id: string }; comment: {} }[]
             )?.map((commentedUser) => ({
-              user: commentedUser?.user,
+              user: commentedUser?.user?.id,
               comment: commentedUser?.comment,
             })) ?? [];
 
