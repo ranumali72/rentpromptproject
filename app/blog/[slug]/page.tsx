@@ -32,7 +32,7 @@ export async function generateMetadata(
   });
 const blogData= blog?.docs[0] as any;
   const img = blog?.docs[0]?.images[0]?.image?.url;
-  const blogUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/blog/slug?id=${blog.id}`;
+  const blogUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/blog/slug?id=${blog.slug}`;
   const blogimg = img ? img : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
 
   const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
@@ -106,7 +106,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
             </div>
             <Link
               className="text-sm md:text-lg text-white font-bold ml-2"
-              href={`/users/${userId}`}
+              href={`/users/${userName}`}
             >
               {userName ?? userEmailName}
             </Link>

@@ -46,19 +46,20 @@ export const Users: CollectionConfig = {
     defaultColumns: ["user_name", "email", "coinBalance"],
   },
   auth: {
-        verify: {
-          generateEmailHTML: ({ token }) => {
-            return PrimaryActionEmailHtml({
-              actionLabel: "verify your account",
-              buttonText: "Verify Account",
-              href: `${process.env.NEXT_PUBLIC_SERVER_URL}/verify-email?token=${token}`
-            })
-          },
-        },
+    maxLoginAttempts: 7,
+    verify: {
+      generateEmailHTML: ({ token }) => {
+        return PrimaryActionEmailHtml({
+          actionLabel: "verify your account",
+          buttonText: "Verify Account",
+          href: `${process.env.NEXT_PUBLIC_SERVER_URL}/verify-email?token=${token}`,
+        });
+      },
+    },
 
-        forgotPassword: {
-          generateEmailHTML: ({ token, user }) => {
-            return `<div style="font-family: 'Helvetica', sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: linear-gradient(135deg, #3730a3, #9d50bb);  color: #ffffff;">
+    forgotPassword: {
+      generateEmailHTML: ({ token, user }) => {
+        return `<div style="font-family: 'Helvetica', sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: linear-gradient(135deg, #3730a3, #9d50bb);  color: #ffffff;">
             <h1 style="color: #ffffff; text-align: center;">Forgot Your Password?</h1>
             <p style="color: #f4f4f4; text-align: center; font-size: 16px; line-height: 1.6;">No worries! You can reset your password with a single click. Just hit the button below and follow the instructions.</p>
             <div style="text-align: center; margin: 30px 0;">
@@ -71,10 +72,10 @@ export const Users: CollectionConfig = {
               <p style="color: #ccc; font-size: 12px;">© 2024 RentPrompts. All rights reserved.</p>
             </div>
           </div> `;
-          },
-          generateEmailSubject: () => 'Your Password Reset Request',
-        },
       },
+      generateEmailSubject: () => "Your Password Reset Request",
+    },
+  },
 
   access: {
     read: adminsAndUser,

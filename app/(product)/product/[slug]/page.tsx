@@ -41,9 +41,9 @@ export async function generateMetadata(
   const payload = await getPayloadClient();
   const previousImage = (await parent).openGraph?.images || [];
 
-  const { docs: products } = await payload.find({
+  const products: any = await payload.find({
     collection: "products",
-    limit: 1,
+    // limit: 1,
     where: {
       slug: {
         equals: slug,
@@ -53,26 +53,30 @@ export async function generateMetadata(
       },
     },
   });
-
-  const [product]: any = products;
-  const producturl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/product/${product.slug}`;
-  const validUrls = product.images[0].image?.url;
-  // .map(({ image }: any) => (typeof image === "string" ? image : image.url))
+  const ProductData = products?.docs[0] || "";
+ 
+  const producturl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/product/${ProductData.slug}`;
+  // const validUrls = ProductData.images?.image?.url;
+  const validUrls = ProductData.images
+    ? (ProductData.images
+        .map((img: any) => img.image?.url) // Access only `image.url`
+        .filter(Boolean)[0] as string[]) // Filter out any undefined or null URLs
+    : [];
+  // console.log("validUrls", validUrls);
 
   const metadata =
     process.env.SERVER_ENV === "prod"
       ? {
-          title: product?.name,
-          description: product?.description,
+          title: ProductData?.name,
+          description: ProductData?.description,
           alternates: {
-            canonical: `/product/${product.slug}`,
+            canonical: `/product/${ProductData.slug}`,
           },
           openGraph: {
-            title: product.title,
-            description: product?.description,
+            title: ProductData.title,
             url: producturl,
             siteName: "Rentprompt.com",
-            images: [validUrls],
+            images: validUrls,
           },
           verification: {
             google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
@@ -106,6 +110,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   const [product]: any = products;
 
+  // console.log("======product======");
+  // console.log("product",product);
+  
   if (!product) return notFound();
 
   const label = PRODUCT_CATEGORIES.find(

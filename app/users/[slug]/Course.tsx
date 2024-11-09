@@ -1,12 +1,18 @@
+"use client";
+
 import coinImg from "../../../public/img/coin-png.png";
 import Link from "next/link";
-import React from "react";
+import React, { useState } from "react";
 import { MessageSquarePlus, Rocket, Dot, Star } from "lucide-react";
 
 import { Clock4, SignalMedium } from "lucide-react";
 import coinImage from "../../../public/img/coin-png.png";
 
-const  Course = ({ courses, user }) => {
+const Course = ({ courses, user }) => {
+
+  const [isExpanded, setIsExpanded] = useState(false);
+  const coursesToShow = isExpanded ? courses : courses.slice(0, 4);
+
   return (
     <>
       <div className="flex gap-2 items-center mt-5 text-neo-foreground">
@@ -15,7 +21,7 @@ const  Course = ({ courses, user }) => {
       </div>
       {courses?.length !== 0 ? (
         <div className="w-full grid grid-cols-1 sm:grid-cols-1  sm:gap-x-6 md:grid-cols-2 lg:grid-cols-2 md:gap-y-6 lg:gap-x-8">
-          {courses.map((course: any, index: any) => (
+          {coursesToShow.map((course: any, index: any) => (
             <div key={index}>
               <Link href="/academy">
                 <div
@@ -29,23 +35,27 @@ const  Course = ({ courses, user }) => {
               "
                   >
                     <div className="relative">
-                    {course.isFeatured === true && (
-  <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-    <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
-      FEATURED
-      <span className="absolute inset-0 bg-gradient-to-r from-transparent to-indigo-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-    </div>
-  </div>
-)}
+                      {course.isFeatured === true && (
+                        <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+                          <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+                            FEATURED
+                            <span className="absolute inset-0 bg-gradient-to-r from-transparent to-indigo-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     <div className=" flex flex-col justify-between p-4 md:p-6 gap-1">
                       <div className="flex justify-between">
                         <div className="flex items-center">
                           <p className="text-4xl font-bold">
-                            {course.cost === 0 ? <div className="px-3 py-1 rounded-full bg-gradient-to-r  text-white text-xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
-                            FREE
-                          </div> : course.cost}
+                            {course.cost === 0 ? (
+                              <div className="px-3 py-1 rounded-full bg-gradient-to-r  text-white text-xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
+                                FREE
+                              </div>
+                            ) : (
+                              course.cost
+                            )}
                           </p>
                           {course.cost === 0 ? (
                             ""
@@ -86,7 +96,7 @@ const  Course = ({ courses, user }) => {
                           }`}
                         </h4>
                         {/* <div className=" flex justify-end gap-5 z-10"> */}
-                          {/* <button
+                        {/* <button
                           className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 items-center gap-1 hidden md:flex"
                           onClick={(e) => handleBuyNow(course, e)}
                         >
@@ -112,6 +122,19 @@ const  Course = ({ courses, user }) => {
         </div>
       ) : (
         <p className="text-gray-200">No Courses yet.</p>
+      )}
+
+      {courses.length > 4 && (
+        <div className="text-center mt-6 flex items-center justify-center">
+          <div className="flex-grow border-t border-gray-300"></div>
+          <button
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="text-white font-bold cursor-pointer mx-4"
+          >
+            {isExpanded ? "▲ View Less" : "▼ View More"}
+          </button>
+          <div className="flex-grow border-t border-gray-300"></div>
+        </div>
       )}
     </>
   );

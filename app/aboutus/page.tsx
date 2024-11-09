@@ -1,4 +1,5 @@
 import WriteToUs from "@/components/services/writetous";
+import AboutUsQueries from "@/components/ui/aboutus/aboutusqueries";
 import { BackgroundBeamsWithCollision } from "@/components/ui/aboutus/background-beams-with-collision";
 import HeroSection1 from "@/components/ui/aboutus/herosection1";
 import HorizontalScrollGrid from "@/components/ui/aboutus/horizontal";
@@ -81,7 +82,8 @@ const About = () => {
         <HorizontalScrollGrid />
       </section>
       <section>
-      <WriteToUs showFields={false}/>
+      {/* <WriteToUs showFields={false}/> */}
+      <AboutUsQueries showFields/>
 
       </section>
     </>

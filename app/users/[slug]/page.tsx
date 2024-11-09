@@ -20,7 +20,7 @@ import Bounty from "./Bounty";
 
 interface PageProps {
   params: {
-    userId: string;
+    slug: string;
   };
 }
 
@@ -28,19 +28,24 @@ const page = async ({ params }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
 
-  const { userId } = params;
+  const { slug } = params;
+
+  console.log("slug",slug);
 
   const payload = await getPayloadClient();
   const { docs: portfolioUsers }: any = await payload.find({
     collection: "users",
     limit: 1,
     where: {
-      id: {
-        equals: userId,
+      user_name: {
+        equals: slug,
       },
     },
   });
   const [portfolioUser] = portfolioUsers;
+  console.log("portfolioUser",portfolioUser.id);
+  
+  const userId = portfolioUser?.id
 
   if (!portfolioUser) return notFound();
 
@@ -58,7 +63,6 @@ const page = async ({ params }: PageProps) => {
         equals: false,
       },
     },
-    limit:4
   });
   
 
@@ -73,7 +77,6 @@ const page = async ({ params }: PageProps) => {
         equals: "approved",
       },
     },
-    limit:4
   });
 
   const { docs: blogs }: any = await payload.find({
@@ -86,7 +89,6 @@ const page = async ({ params }: PageProps) => {
         equals: "approved",
       },
     },
-    limit:4
   });
 
   const { docs: courses }: any = await payload.find({
@@ -99,7 +101,6 @@ const page = async ({ params }: PageProps) => {
         equals: "approved",
       },
     },
-    limit:4
   });
   const { docs: bounties }: any = await payload.find({
     collection: "bounties",
@@ -111,7 +112,6 @@ const page = async ({ params }: PageProps) => {
         equals: "approved",
       },
     },
-    limit:4
   });
 
  

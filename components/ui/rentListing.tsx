@@ -60,7 +60,6 @@ const RentListing = ({
     //   );
     // }
 
-console.log("rentproduct >>>>>",rentproduct);
 
     if (rentproduct?.likes_id && user?.id) {
       setIsLike(
@@ -279,7 +278,7 @@ console.log("rentproduct >>>>>",rentproduct);
                   </span>
                 </DrawerDescription>
 
-                <Link href={`/users/${rentproduct?.creator?.id}`}>
+                <Link href={`/users/${rentproduct?.creator?.user_name}`}>
                   <p className="my-2 hover:text-indigo-400">
                     @{rentproduct?.creator?.user_name || "Anonymous"}
                   </p>
