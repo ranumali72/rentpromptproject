@@ -17,6 +17,8 @@ import React from "react";
 import Blog from "./Blog";
 import Course from "./Course";
 import Bounty from "./Bounty";
+import ExpandableList from "@/components/ui/ExpandableList";
+import ProductExpandableList from "@/components/ui/productExpandableList";
 
 interface PageProps {
   params: {
@@ -30,7 +32,7 @@ const page = async ({ params }: PageProps) => {
 
   const { slug } = params;
 
-  console.log("slug",slug);
+  
 
   const payload = await getPayloadClient();
   const { docs: portfolioUsers }: any = await payload.find({
@@ -43,9 +45,9 @@ const page = async ({ params }: PageProps) => {
     },
   });
   const [portfolioUser] = portfolioUsers;
-  console.log("portfolioUser",portfolioUser.id);
   
-  const userId = portfolioUser?.id
+
+  const userId = portfolioUser?.id;
 
   if (!portfolioUser) return notFound();
 
@@ -64,7 +66,6 @@ const page = async ({ params }: PageProps) => {
       },
     },
   });
-  
 
   //fetching products
   const { docs: products }: any = await payload.find({
@@ -114,19 +115,17 @@ const page = async ({ params }: PageProps) => {
     },
   });
 
- 
-
   const userImage = portfolioUser?.profileImage?.url;
   const userCoverImage = portfolioUser?.coverImage?.url;
   const followers = (portfolioUser?.followers as string[])?.length ?? 0;
   const following = (portfolioUser?.following as string[])?.length ?? 0;
   const likes = (portfolioUser?.likes as string[])?.length ?? 0;
   const interests =
-  typeof portfolioUser?.genInfo?.interests === 'string'
-    ? portfolioUser.genInfo.interests.split(",")
-    : Array.isArray(portfolioUser?.genInfo?.interests)
-    ? portfolioUser.genInfo.interests
-    : [];
+    typeof portfolioUser?.genInfo?.interests === "string"
+      ? portfolioUser.genInfo.interests.split(",")
+      : Array.isArray(portfolioUser?.genInfo?.interests)
+        ? portfolioUser.genInfo.interests
+        : [];
   const skills = portfolioUser?.genInfo?.skills
     ? portfolioUser?.genInfo.skills.split(",")
     : [];
@@ -160,144 +159,121 @@ const page = async ({ params }: PageProps) => {
       </div>
 
       <div className="sm:flex sm:gap-5 mt-12 md:mt-16 px-4 sm:px-6 lg:px-12 ">
-      <div className="flex flex-col gap-8 w-full sm:w-[30%]">
-
-  <div className="bg-indigo-700 border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
-    <div className="flex items-center gap-2 mb-4">
-      <Heart className="text-white w-6 h-6" /> 
-      <div className="text-white text-xl sm:text-2xl font-semibold">Interests</div>
-    </div>
-    <div className="text-white text-base font-light">
-      {interests.length === 0 ? (
-        <p className="italic">None yet.</p>
-      ) : (
-        <div className="flex flex-wrap gap-2">
-          {interests.map((interest, i) => (
-            <div
-              key={i}
-              className="bg-white/20 text-white px-2 py-1 rounded-full text-sm"
-            >
-              {interest.trim()}
+        <div className="flex flex-col gap-8 w-full sm:w-[30%]">
+          <div className="bg-indigo-700 border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <Heart className="text-white w-6 h-6" />
+              <div className="text-white text-xl sm:text-2xl font-semibold">
+                Interests
+              </div>
             </div>
-          ))}
-        </div>
-      )}
-    </div>
-  </div>
-
-  <div className="bg-indigo-700 border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
-    <div className="flex items-center gap-2 mb-4">
-      <Wrench className="text-white w-6 h-6" /> 
-      <div className="text-white text-xl sm:text-2xl font-semibold">Skills</div>
-    </div>
-    <div className="text-white text-base font-light">
-      {skills.length === 0 ? (
-        <p className="italic">None yet.</p>
-      ) : (
-        <div className="flex flex-wrap gap-2">
-          {skills.map((skill, i) => (
-            <div
-              key={i}
-              className="bg-white/20 text-white px-2 py-1 rounded-full text-sm"
-            >
-              {skill}
+            <div className="text-white text-base font-light">
+              {interests.length === 0 ? (
+                <p className="italic">None yet.</p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {interests.map((interest, i) => (
+                    <div
+                      key={i}
+                      className="bg-white/20 text-white px-2 py-1 rounded-full text-sm"
+                    >
+                      {interest.trim()}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-          ))}
-        </div>
-      )}
-    </div>
-  </div>
+          </div>
 
-  <div className="bg-indigo-700 border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
-    <div className="flex items-center gap-2 mb-4">
-      <User className="text-white w-6 h-6" /> 
-      <div className="text-white text-xl sm:text-2xl font-semibold">About</div>
-    </div>
-    <div className="text-white text-base font-light">
-      {profession === "" && experience === "" ? (
-        <p className="italic">None yet.</p>
-      ) : (
-        <div>
-          {profession && <p>Working as <strong>{profession}</strong></p>}
-          {experience && <p>{experience} years experienced</p>}
+          <div className="bg-indigo-700 border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <Wrench className="text-white w-6 h-6" />
+              <div className="text-white text-xl sm:text-2xl font-semibold">
+                Skills
+              </div>
+            </div>
+            <div className="text-white text-base font-light">
+              {skills.length === 0 ? (
+                <p className="italic">None yet.</p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {skills.map((skill, i) => (
+                    <div
+                      key={i}
+                      className="bg-white/20 text-white px-2 py-1 rounded-full text-sm"
+                    >
+                      {skill}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="bg-indigo-700 border hover:border hover:border-gray-400 transition-all duration-200 rounded-xl shadow-md p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <User className="text-white w-6 h-6" />
+              <div className="text-white text-xl sm:text-2xl font-semibold">
+                About
+              </div>
+            </div>
+            <div className="text-white text-base font-light">
+              {profession === "" && experience === "" ? (
+                <p className="italic">None yet.</p>
+              ) : (
+                <div>
+                  {profession && (
+                    <p>
+                      Working as <strong>{profession}</strong>
+                    </p>
+                  )}
+                  {experience && <p>{experience} years experienced</p>}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
-      )}
-    </div>
-  </div>
-</div>
 
         <div className="bg-gradient-to-t from-transparent via-neutral-300 dark:via-neutral-700 to-transparent md:mx-2 sm:mx-2 w-[1px]" />
 
         <div className="flex flex-col gap-6 mt-10 sm:mt-0 md:w-[75%]">
-          {
-            rapps.length > 0 &&
-            <>
-            <div className="flex gap-2 items-center">
-            <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
-            <div className="sm:text-3xl text-2xl font-medium">Rapps</div>
-          </div>
-          {rapps.length !== 0 ? (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {rapps.map((rentproduct, i) => (
-                <RentListing
-                  key={`product-${i}`}
-                  rentproduct={rentproduct}
-                  index={i}
-                  user={user}
-                  className={"m-2 h-64 sm:h-60 md:h-72 lg:h-56"}
-                  component="userPortfolio"
-                />
-              ))}
-            </div>
-          ) : (
-            <p className="text-gray-200">No Spaces yet.</p>
-          )}
-            </>
-          }
-          
-          
-          {
-            products.length > 0 && 
+          {rapps.length > 0 && (
             <>
               <div className="flex gap-2 items-center">
-              <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
-              <div className="sm:text-3xl text-2xl font-medium">Products</div>
-            </div>
-            {products.length !== 0 ? (
-              <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 md:gap-y-10 lg:gap-x-8 hover:to-bg-indigo-400 from-bg-indigo-600">
-                {products.map((product, i) => (
-                  <ProductListing
-                    key={`product-${i}`}
-                    product={product}
-                    index={i}
-                    user={user}
-                  />
-                ))}
+                <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
+                <div className="sm:text-3xl text-2xl font-medium">Rapps</div>
               </div>
-            ) : (
-              <p className="text-gray-200">No Products yet.</p>
-            )}
+              {rapps.length !== 0 ? (
+                <ExpandableList items={rapps} user={user} />
+              ) : (
+                <p className="text-gray-200">No Spaces yet.</p>
+              )}
             </>
-          }
+          )}
 
-          {
-            bounties.length > 0 && <Bounty bounties={bounties} user={user}/>
-          }
-          
-          {
-            blogs.length > 0 && <Blog blogs={blogs} user={user}/>
-          }
-         
-          {
-            courses.length > 0 && <Course courses={courses} user={user}/>
-          }
-          
+          {products.length > 0 && (
+            <>
+              <div className="flex gap-2 items-center">
+                <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
+                <div className="sm:text-3xl text-2xl font-medium">Products</div>
+              </div>
+              {products.length !== 0 ? (
+                <ProductExpandableList items={products} user={user} />
+              ) : (
+                <p className="text-gray-200">No Spaces yet.</p>
+              )}
+            </>
+          )}
+
+          {bounties.length > 0 && <Bounty bounties={bounties} user={user} />}
+
+          {blogs.length > 0 && <Blog blogs={blogs} user={user} />}
+
+          {courses.length > 0 && <Course courses={courses} user={user} />}
         </div>
-      </div> 
+      </div>
 
       <div></div>
-
-
     </>
   );
 };
