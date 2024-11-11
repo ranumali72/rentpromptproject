@@ -49,7 +49,7 @@ const Page = () => {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors , touchedFields  },
     setValue
   } = useForm<TAuthCredentialsValidator>({
     resolver: zodResolver(AuthCredentialsValidator),
@@ -90,7 +90,7 @@ const Page = () => {
         }
       );
 
-      console.log('data:', data)
+    //  console.log('data:', data)
       setIsLoading(false);
       if (data.success === false) {
         toast.error("Invalid email or password.");
@@ -108,7 +108,7 @@ const Page = () => {
         const data = await res.json();
         setUser(data?.user);
 
-        console.log("data:", data.user)
+      //  console.log("data:", data.user)
         
       } catch (error) {
         console.error("Error fetching user data:", error);
@@ -232,7 +232,7 @@ const Page = () => {
           </motion.div>
   
           <motion.div className="grid gap-6" variants={itemVariants}>
-            <form onSubmit={handleSubmit(onSubmit)}>
+            <form onSubmit={handleSubmit(onSubmit) }>
               <motion.div className="grid gap-2" variants={itemVariants}>
                 <motion.div className="grid gap-1 pb-2" variants={itemVariants}>
                   <Label htmlFor="email">Email</Label>
@@ -253,6 +253,12 @@ const Page = () => {
                       className={cn({ "focus-visible:ring-red-500": errors?.password })}
                       placeholder="Password"
                       onChange={(e) => setPasswordValue(e.target.value)}
+                      
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                        }
+                      }}
                     />
                     <button
                       type="button"
@@ -262,7 +268,8 @@ const Page = () => {
                       {showPassword ? <EyeOff className="h-5 w-5 text-indigo-400" /> : <Eye className="h-5 w-5 text-indigo-400" />}
                     </button>
                   </div>
-                  {errors?.password && <p className="text-sm text-red-500">{errors.password.message}</p>}
+                  {touchedFields.password && errors?.password && <p className="text-sm text-red-500">{errors.password.message}</p>} 
+                  {/* {errors?.password && <p className="text-sm text-red-500">{errors.password.message}</p>} */}
                 </motion.div>
                 <div className="text-right">
                   <Link href="/forgot-password" className="text-sm text-indigo-400 hover:underline">
