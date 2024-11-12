@@ -52,6 +52,10 @@ const ProductReel = (props: ProductReelProps) => {
   const products = data ? data?.items : [];
 
   let map: (Product | null)[] = [];
+// console.log("map=map",map);
+// console.log("productsmap",products);
+
+
 
   if (products && products.length) {
     map = products;
@@ -71,7 +75,7 @@ const ProductReel = (props: ProductReelProps) => {
       <div className="flex mb-4 justify-between items-center">
         <div className="max-w-2xl lg:max-w-4xl lg:px-0">
           {title ? (
-            <h1 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h1>
+            <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h3>
           ) : null}
           {subtitle ? (
             <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>

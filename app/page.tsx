@@ -69,9 +69,9 @@ const Home = async () => {
                 <h1 className="text-4xl pt-4 font-bold md:text-7xl max-w-[650px] tracking-normal md:leading-[78px] justify text-primary sm:text-5xl">
                   One Stop Marketplace for Generative AI
                 </h1>
-                <p className="mt-6 text-xl leading-8 text-gray-300 dark:text-gray-400">
+                <h2 className="mt-6 text-xl leading-8 text-gray-300 dark:text-gray-400">
                   Create, Explore, Sell & Rent Your Prompts
-                </p>
+                </h2>
                 <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
                   <GetStarted />
                   <Link href="/community">
@@ -151,9 +151,9 @@ const Home = async () => {
       
         </div>
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
+          <h3 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
             Top Generations
-          </h1>
+          </h3>
           <ParallaxScroll images={homeImages} />
         </div>
         <WhoWeAre />
