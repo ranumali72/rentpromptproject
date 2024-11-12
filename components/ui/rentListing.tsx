@@ -60,7 +60,6 @@ const RentListing = ({
     //   );
     // }
 
-console.log("rentproduct >>>>>",rentproduct);
 
     if (rentproduct?.likes_id && user?.id) {
       setIsLike(
