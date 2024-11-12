@@ -79,6 +79,7 @@ const page = async ({ params }: PageProps) => {
       },
     },
   });
+// console.log("products+products+products",products);
 
   const { docs: blogs }: any = await payload.find({
     collection: "blogs",
