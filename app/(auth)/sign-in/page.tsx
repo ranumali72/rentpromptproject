@@ -79,8 +79,7 @@ const Page = () => {
 
   
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
-    //setIsLoading(true);
-    console.log("calling onsubmit function");
+    setIsLoading(true);
     try {
       const { data }: { data: CustomEndPointResponse } = await axios.post(
         `/api2/user/signin`,
@@ -89,7 +88,6 @@ const Page = () => {
           password,
         }
       );
-      console.log("calling afte api call");
       setIsLoading(false);
       if (data.success === false) {
         toast.error("Invalid email or password.");
@@ -106,8 +104,6 @@ const Page = () => {
         
         const data = await res.json();
         setUser(data?.user);
-
-      //  console.log("data:", data.user)
         
       } catch (error) {
         console.error("Error fetching user data:", error);
@@ -232,13 +228,12 @@ const Page = () => {
           </motion.div>
   
           <motion.div className="grid gap-6" variants={itemVariants}>
-            {/* <form onSubmit={handleSubmit(onSubmit) }> */}
-            <form
-  onSubmit={(e) => {
-    e.preventDefault();
-    handleSubmit(onSubmit)();
-  }}
->
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSubmit(onSubmit)();
+                }}
+              >
               <motion.div className="grid gap-2" variants={itemVariants}>
                 <motion.div className="grid gap-1 pb-2" variants={itemVariants}>
                   <Label htmlFor="email">Email</Label>
@@ -258,7 +253,6 @@ const Page = () => {
                       type={showPassword ? "text" : "password"}
                       className={cn({ "focus-visible:ring-red-500": errors?.password })}
                       placeholder="Password"
-                      //onChange={(e) => setPasswordValue(e.target.value)}
                     />
                     <button
                       type="button"
@@ -269,7 +263,6 @@ const Page = () => {
                     </button>
                   </div>
                   {touchedFields.password && errors?.password && <p className="text-sm text-red-500">{errors.password.message}</p>}  
-                   {/* {errors?.password && <p className="text-sm text-red-500">{errors.password.message}</p>}  */}
                 </motion.div>
                 <div className="text-right">
                   <Link href="/forgot-password" className="text-sm text-indigo-400 hover:underline">
@@ -283,7 +276,7 @@ const Page = () => {
                 disabled={isLoading}
                 
               >
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 spin-animation" />}
                 Sign in
                 <BottomGradient />
               </Button>
