@@ -79,8 +79,8 @@ const Page = () => {
 
   
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
-    setIsLoading(true);
-    
+    //setIsLoading(true);
+    console.log("calling onsubmit function");
     try {
       const { data }: { data: CustomEndPointResponse } = await axios.post(
         `/api2/user/signin`,
@@ -89,8 +89,7 @@ const Page = () => {
           password,
         }
       );
-
-    //  console.log('data:', data)
+      console.log("calling afte api call");
       setIsLoading(false);
       if (data.success === false) {
         toast.error("Invalid email or password.");
@@ -127,6 +126,7 @@ const Page = () => {
       toast.error(e.response.data.message);
     }
   };
+
 
   const BottomGradient = () => {
     return (
@@ -232,7 +232,13 @@ const Page = () => {
           </motion.div>
   
           <motion.div className="grid gap-6" variants={itemVariants}>
-            <form onSubmit={handleSubmit(onSubmit) }>
+            {/* <form onSubmit={handleSubmit(onSubmit) }> */}
+            <form
+  onSubmit={(e) => {
+    e.preventDefault();
+    handleSubmit(onSubmit)();
+  }}
+>
               <motion.div className="grid gap-2" variants={itemVariants}>
                 <motion.div className="grid gap-1 pb-2" variants={itemVariants}>
                   <Label htmlFor="email">Email</Label>
@@ -252,13 +258,7 @@ const Page = () => {
                       type={showPassword ? "text" : "password"}
                       className={cn({ "focus-visible:ring-red-500": errors?.password })}
                       placeholder="Password"
-                      onChange={(e) => setPasswordValue(e.target.value)}
-                      
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                        }
-                      }}
+                      //onChange={(e) => setPasswordValue(e.target.value)}
                     />
                     <button
                       type="button"
@@ -268,8 +268,8 @@ const Page = () => {
                       {showPassword ? <EyeOff className="h-5 w-5 text-indigo-400" /> : <Eye className="h-5 w-5 text-indigo-400" />}
                     </button>
                   </div>
-                  {touchedFields.password && errors?.password && <p className="text-sm text-red-500">{errors.password.message}</p>} 
-                  {/* {errors?.password && <p className="text-sm text-red-500">{errors.password.message}</p>} */}
+                  {touchedFields.password && errors?.password && <p className="text-sm text-red-500">{errors.password.message}</p>}  
+                   {/* {errors?.password && <p className="text-sm text-red-500">{errors.password.message}</p>}  */}
                 </motion.div>
                 <div className="text-right">
                   <Link href="/forgot-password" className="text-sm text-indigo-400 hover:underline">
