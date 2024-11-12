@@ -83,7 +83,7 @@ const About = () => {
       </section>
       <section>
       {/* <WriteToUs showFields={false}/> */}
-      <AboutUsQueries showFields/>
+     {/* <AboutUsQueries showFields/>         */}
 
       </section>
     </>
