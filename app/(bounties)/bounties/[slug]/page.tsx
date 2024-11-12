@@ -147,7 +147,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               />
             )}
 
-            <Link href={`/users/${(bounty?.user as { id: string })?.id}`}>
+            <Link href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}>
               {(bounty?.user as { user_name: string })?.user_name ? (
                 <p className="text-lg md:text-lg text-gray-300 font-bold">
                   {" "}

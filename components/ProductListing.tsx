@@ -36,8 +36,9 @@ interface ProductListingProps {
 }
 
 const ProductListing = ({ product, index, user }: ProductListingProps) => {
+  // console.log("productproductproductproduct", product);
+  // console.log("useruseruseruser", user);
 
-  
   const validUrls = product?.images
     .map(({ image }: any) => (typeof image === "string" ? image : image.url))
     .filter(Boolean) as string[];
@@ -56,7 +57,6 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   const handleRatingFetched = (rating: number) => {
     setTotalRating(rating); // Store the total rating in parent state
   };
-
 
   useEffect(() => {
     // if (product?.likes_id && user?.id) {
@@ -105,7 +105,6 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
     }
 
     setLoading(true);
-   
 
     try {
       const result = await fetch(
@@ -119,8 +118,6 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
           credentials: "include",
         }
       );
-
-     
 
       if (!result.ok) {
         console.log("Server error. Are you online?", result);
@@ -176,7 +173,9 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
             <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
 
             {/* Like Button and Likes Count */}
-            <div className={`absolute z-10 backdrop-blur-sm bottom-1 left-1 flex ${totalRating ? 'gap-2' : 'gap-0'} items-center bg-black bg-opacity-50 rounded-md px-2 py-[2px]`}>
+            <div
+              className={`absolute z-10 backdrop-blur-sm bottom-1 left-1 flex ${totalRating ? "gap-2" : "gap-0"} items-center bg-black bg-opacity-50 rounded-md px-2 py-[2px]`}
+            >
               <div className="flex gap-1 rounded-lg items-center">
                 <Heart
                   className={`cursor-pointer h-4 w-4  ${
@@ -191,7 +190,11 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 <p className="font-semibold text-sm">{likes}</p>
               </div>
               <div className="hover:cursor-default">
-                <ProductTotalRating productId={product.id} user={user} onRatingFetched={handleRatingFetched}/>
+                <ProductTotalRating
+                  productId={product.id}
+                  user={user}
+                  onRatingFetched={handleRatingFetched}
+                />
               </div>
             </div>
           </div>
@@ -217,7 +220,9 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 {label}
               </p>
               <div className=" w-auto">
-                <p className={`rounded px-1 pl-[5px] ${product.price === 0 ? 'bg-green-500 pl-[7px] tracking-wider' : 'bg-white/30'} text-white flex items-center justify-center font-bold`}>
+                <p
+                  className={`rounded px-1 pl-[5px] ${product.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}
+                >
                   <span className="mb-[1px] text-md pr-[2px]">
                     {product.price === 0 ? "FREE" : product.price}
                   </span>
@@ -329,16 +334,23 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </DrawerDescription>
 
                 <DrawerTitle className="mb-3 hover:text-indigo-400">
-                  <Link href={`/users/${product?.user_name}`}>
+                  <Link
+                    href={`/users/${product?.user?.user_name ?? product?.user_name}`}
+                  >
                     @{" "}
-                    {product?.user_name ||
-                      (product?.user_email
-                        ? product?.user_email.split("@")[0]
+                    {product?.user?.user_name ??
+                      product?.user_name ??
+                      (product?.user?.user_email || product?.user_email
+                        ? (
+                            product?.user?.user_email || product?.user_email
+                          ).split("@")[0]
                         : "Anonymous")}
                   </Link>
                 </DrawerTitle>
                 <div className="flex justify-between items-center mb-2 lg:mb-3">
-                  <p className={`text-xl font-bold flex gap-[2px] items-center rounded px-3 ${product.price === 0 ? 'bg-green-500 pl-[7px] tracking-wider' : 'bg-white/30'} justify-center`}>
+                  <p
+                    className={`text-xl font-bold flex gap-[2px] items-center rounded px-3 ${product.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} justify-center`}
+                  >
                     <span className="mb-[1px]">
                       {product.price === 0 ? "FREE" : product.price}
                     </span>
@@ -353,21 +365,17 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                     )}
                   </p>
                   <p className="flex items-center gap-[2px] fade-in-right">
-                     
-                      <>
-                        <span className="text-xl font-semibold">1</span>
-                        <img
-                          src={coinImage.src}
-                          alt="Coin"
-                          style={{ width: "20px", height: "20px" }}
-                          
-                        />{" "}
-                        = <span className="text-xl font-semibold">1</span> 
-                        <span className="font-medium mt-[2px]">₹</span> 
-                      </>
-                    
+                    <>
+                      <span className="text-xl font-semibold">1</span>
+                      <img
+                        src={coinImage.src}
+                        alt="Coin"
+                        style={{ width: "20px", height: "20px" }}
+                      />{" "}
+                      = <span className="text-xl font-semibold">1</span>
+                      <span className="font-medium mt-[2px]">₹</span>
+                    </>
                   </p>
-
                 </div>
 
                 <p className="pb-16 lg:pb-20">
