@@ -337,7 +337,7 @@ const bounties = async (req: Request, res: Response) => {
       const { docs: items,} = await payload.find({
         collection: "bounties",
         where: {
-          status: { equals: "approved" },
+          status: { in: ["approved", "completed"] },
         },
         depth: 3,
       });

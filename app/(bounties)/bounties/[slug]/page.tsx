@@ -78,6 +78,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
     return currentDate > completionDate;
   };
   const applicant = bounty.applicants as string;
+
+  const isCompleted=bounty.status==="completed"
+  
   return (
     <>
       <Loader />
@@ -200,7 +203,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
             <div className="text-lg text-indigo-200">
               {isExpired ? " " : ``}
             </div>
-            {!isExpired ? (
+            {!isCompleted && !isExpired ? (
               <ApplyBounty
                 bounty={bounty}
                 index={0}

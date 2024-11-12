@@ -241,7 +241,7 @@ export interface Bounty {
   slug?: string | null;
   content: string;
   completionDate: string;
-  status?: ('pending' | 'approved' | 'denied') | null;
+  status?: ('pending' | 'approved' | 'denied'|'completed') | null;
   needsApproval?: boolean | null;
   isFeatured?: boolean | null;
   estimatedPrice: number;
