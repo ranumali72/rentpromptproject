@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import { Newspaper, FolderSearch, FileSearch, BookOpenIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";
-import SearchBar from "./ui/searchbar";
 
 const BlogSidebar = ({ className, onFilterChange = () => {} }: { className?: string, onFilterChange: (tag: string) => void }) => {
   const pathname = usePathname();
