@@ -157,7 +157,7 @@ module.exports = {
 		  pulse: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite "
 		},
   },
-  plugins: [require("tailwindcss-animate"), addVariablesForColors,
+  plugins: [require("tailwindcss-animate"), require('tailwindcss-motion'), addVariablesForColors,
   function ({ addUtilities }:any) {
     addUtilities({
       '.no-scrollbar': {
@@ -168,7 +168,9 @@ module.exports = {
         'display': 'none', /* Safari and Chrome */
       },
     });
-  },],
+  },
+ ],
+ 
 };
 
 function addVariablesForColors({ addBase, theme }: any) {
