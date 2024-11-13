@@ -283,7 +283,7 @@ const RentListing = ({
                     @{rentproduct?.creator?.user_name || "Anonymous"}
                   </p>
                 </Link>
-                <div className={`flex flex-row rounded ${rentproduct.totalCost === 0 ? 'bg-green-500 pl-[7px] tracking-wider' : 'bg-white/30'} w-fit mb-16 px-2 items-center lg:mb-16`}>
+                <div className={`flex flex-row rounded ${rentproduct.totalCost === 0 ? 'bg-green-500 pl-[7px] tracking-wider' : 'bg-white/30'} w-fit mb-3 px-2 items-center lg:mb-3`}>
                   <p className="text-xl font-bold">
                     {" "}
                     {rentproduct.totalCost === 0 ? "FREE" : rentproduct.totalCost}
@@ -298,6 +298,22 @@ const RentListing = ({
                     />
                   )}
                 </div>
+                <p className="pb-16 lg:pb-16">
+                  {rentproduct.affiliated_with ? (
+                    <div>
+                      Affiliated With :{" "}
+                      <a
+                        href={rentproduct.affiliated_with}
+                        className="text-green-500 underline "
+                        target="_blank"
+                      >
+                        {rentproduct.affiliated_with.substring(0, 30) + "..."}
+                      </a>
+                    </div>
+                  ) : (
+                    ""
+                  )}
+                </p>
                 <div className="absolute bottom-2 w-full">
                   <button
                     className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle"

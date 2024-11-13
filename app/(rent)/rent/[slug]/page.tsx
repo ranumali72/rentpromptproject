@@ -130,6 +130,23 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
                 </div>
               </div>
+              <div className="mt-4">
+                      <div>
+                        {rapp.affiliated_with && (
+                          <div>
+                            Affiliated With :{" "}
+                            <a
+                              href={rapp.affiliated_with}
+                              className="text-green-500 underline"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {rapp.affiliated_with.substring(0, 30) + "..."}
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    </div>
             </div>
           </div>
           <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded pl-[10px] text-lg font-bold pr-[-3px]">

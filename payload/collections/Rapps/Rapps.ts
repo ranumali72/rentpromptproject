@@ -249,6 +249,7 @@ export const Rapps: CollectionConfig = {
             imageinput: rappData.imageinput,
             isFeatured: rappData.isFeatured,
             rating: rappData.rating,
+            affiliated_with:rappData.affiliated_with
           });
         } catch (error) {
           res.status(500).json({ message: "An error occurred", error: error.message });
@@ -473,6 +474,12 @@ export const Rapps: CollectionConfig = {
       },
       defaultValue: false,
       required: true,
+    },
+    {
+      name: "affiliated_with",
+      label: "Affiliated With",
+      type: "text",
+      required: false,
     },
     {
       name: "likes",

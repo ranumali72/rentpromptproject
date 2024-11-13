@@ -33,7 +33,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       return;
     }
 
-
     if (user.coinBalance <= rapp.totalCost) {
       toast.error("Insufficient Credits to Run this rapps");
       return;
@@ -242,10 +241,15 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     <div>
       <div className="flex justify-between items-center mb-2 px-4">
         <h2 className="text-xl font-bold">Try this Rapp</h2>
-        {/* <span className="flex ">
-         <Pencil size={23}/>
-        <h2 className="flex flex-wrap text-xl font-bold">Edit</h2>
-        </span> */}
+        {rapp.creatorId === user.id && (
+          <a
+            href={`${process.env.PAYLOAD_PUBLIC_SERVER_URL}/sell/collections/rapps/${rapp.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Pencil size={23} />
+          </a>
+        )}
       </div>
       <form className="flex flex-col" onSubmit={handleOnSubmit}>
         <div className="bg-indigo-600 px-4">{systemPrompt}</div>
