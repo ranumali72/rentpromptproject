@@ -258,6 +258,7 @@ const rapps = async (req: Request, res: Response) => {
           slug:item.slug,
           modelType: item.modelType,
           modelName : item.model.name , 
+          affiliated_with:item.affiliated_with,
           id: item.id,
           description: item.description,
           price: item.price,
@@ -311,6 +312,7 @@ const rapps = async (req: Request, res: Response) => {
         id: rapp.id,
         description: rapp.description,
         price: rapp.price,
+        affiliated_with:rapp.affiliated_with,
         totalCost: rapp.totalCost,
         creator: {
           user_name: rapp.creator.user_name,
