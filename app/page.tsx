@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import ProductReel from "@/components/ProductReel";
 import Link from "next/link";
 import { Illustration } from "@/components/ui/glowing-stars";
-import { ParallaxScroll } from "@/components/ui/parallax-scroll";
 import { LayoutGridDemo } from "@/components/ui/layoutgridelem";
 import { homeImages } from "@/constants";
 import WhoWeAre from "../components/ui/whoweare";
@@ -15,6 +14,9 @@ import Loader from "@/components/Loader";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../lib/payload-utils";
 import RappReel from "@/components/Rappreel";
+import Goo from 'gooey-react'
+import { WigetBoarder } from "@/components/home/Wiget";
+
 
 export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
   ? { 
@@ -69,9 +71,9 @@ const Home = async () => {
                 <h1 className="text-4xl pt-4 font-bold md:text-7xl max-w-[650px] tracking-normal md:leading-[78px] justify text-primary sm:text-5xl">
                   One Stop Marketplace for Generative AI
                 </h1>
-                <p className="mt-6 text-xl leading-8 text-gray-300 dark:text-gray-400">
+                <h2 className="mt-6 text-xl leading-8 text-gray-300 dark:text-gray-400">
                   Create, Explore, Sell & Rent Your Prompts
-                </p>
+                </h2>
                 <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
                   <GetStarted />
                   <Link href="/community">
@@ -87,20 +89,6 @@ const Home = async () => {
               <LayoutGridDemo />
             </div>
           </div>
-          {/* <ContainerScroll
-                titleComponent={
-                  <div></div>
-                }
-              >
-                <Image
-                  src={image}
-                  alt="hero"
-                  height={720}
-                  width={1400}
-                  className="mx-auto rounded-xl object-cover h-full object-left-top"
-                  draggable={false}
-                />
-          </ContainerScroll> */}
           <div className="absolute top-10 -z-10 left-0 right-0 md:top-32 w-full">
             <Illustration mouseEnter={false} />
           </div>
@@ -151,10 +139,12 @@ const Home = async () => {
       
         </div>
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
+          <h3 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
             Top Generations
-          </h1>
-          <ParallaxScroll images={homeImages} />
+          </h3>
+          
+          <WigetBoarder />
+          
         </div>
         <WhoWeAre />
         <JoinOurCommunity />

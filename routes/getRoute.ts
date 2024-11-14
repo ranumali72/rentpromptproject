@@ -1,6 +1,7 @@
 import { Rapp } from "@/server/payload-types";
 import { getPayloadClient } from "../server/get-payload";
 import express, { Request, Response } from "express";
+import { userAgent } from "next/server";
 
 const router = express.Router();
 
@@ -266,13 +267,13 @@ const bounties = async (req: Request, res: Response) => {
   try {
     const payload = await getPayloadClient();
 
-    const { docs: items } = await payload.find({
-      collection: "bounties",
-      where: {
-        status: { equals: "approved" },
-      },
-      depth: 3,
-    });
+      const { docs: items } = await payload.find({
+        collection: "bounties",
+        where: {
+          status: { in: ["approved", "completed"] },
+        },
+        depth: 3,
+      });
 
     const Bounties = items.map((bounty: any) => ({
       id: bounty.id,
@@ -428,12 +429,56 @@ const ModelsById = async (req: Request, res: Response) => {
   }
 };
 
+const Prompts = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    const payload = await getPayloadClient();
+
+      // const { docs: items,} = await payload.find({
+      //   collection: "rapps",
+      //   where: {
+      //     status: { equals: "approved" },
+      //   },
+      //   depth: 2,
+      // });
+      
+      const rapp= await payload.findByID({
+        collection: "rapps",
+        id,
+        depth: 2,
+      });
+      
+    const Prompts = {
+       id: rapp.id , 
+       promptcost : rapp.promptcost ,
+       modelType : rapp.modelType ,
+       prompt: rapp.prompt ,
+       negativeprompt : rapp.negativeprompt ,
+       systemprompt : rapp.systemprompt,
+       getprompt : rapp.getprompt,
+       textsettings : rapp.textreplicatesettings,
+       imagesettings : rapp.imagereplicatesettings,
+       promptpurchase : rapp.promptpurchase,
+      //  promptpurchase_user_id : rapp?.promptpurchase?.map(purchase => purchase.user?.id).filter(id => id !== undefined),
+    }; 
+
+      return res.status(200).json({
+        data: Prompts,
+      });
+    }
+  catch (error) {
+    console.error("Error fetching :", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+};
+
 router.post("/products", products);
 router.post("/rapps", rapps);
 router.get("/bounties", bounties);
 router.get("/courses", Courses);
 router.get("/models", Models);
 router.get("/models/:id", ModelsById);
+router.get("/prompts/:id", Prompts);
 
 export default router;
 

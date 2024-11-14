@@ -10,7 +10,9 @@ import { admins } from "../../access/admins";
 import ComputationCost from "./components/computeCost";
 import { extractVariablesInBrackets } from "../../../app/utils/extractVariables";
 import { getRappRating, rappRating } from "../../endpoints/rappRating";
-import { Rapp_Category } from "../../../constants";
+import fieldReadAccess from "../../access/fieldReadAccess";
+import { purchasePrompt } from "@/payload/endpoints/purchasePrompt";
+//import { purchasePrompt } from '../../endpoints/purchasePrompt';
 
 const mongoose = require("mongoose");
 
@@ -96,6 +98,7 @@ export const Rapps: CollectionConfig = {
           imageinput: rapp.imageinput,
           isFeatured: rapp.isFeatured,
           rating: rapp.rating,
+          getprompt : rapp.getprompt,
           userRating: rapp.userRatings,
           // comment: rapp.comment,
         });
@@ -248,6 +251,7 @@ export const Rapps: CollectionConfig = {
             imageinput: rappData.imageinput,
             isFeatured: rappData.isFeatured,
             rating: rappData.rating,
+            affiliated_with:rappData.affiliated_with
           });
         } catch (error) {
           res.status(500).json({ message: "An error occurred", error: error.message });
@@ -263,6 +267,11 @@ export const Rapps: CollectionConfig = {
       path: "/rating/:rappId",
       method: "get",
       handler: getRappRating,
+    },
+    {
+      path: '/purchasePrompt',
+      method: 'post',
+      handler: purchasePrompt,
     },
   ],
 
@@ -472,6 +481,12 @@ export const Rapps: CollectionConfig = {
       },
       defaultValue: false,
       required: true,
+    },
+    {
+      name: "affiliated_with",
+      label: "Affiliated With",
+      type: "text",
+      required: false,
     },
     {
       name: "likes",

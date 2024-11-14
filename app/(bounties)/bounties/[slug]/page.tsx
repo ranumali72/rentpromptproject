@@ -78,6 +78,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
     return currentDate > completionDate;
   };
   const applicant = bounty.applicants as string;
+
+  const isCompleted=bounty.status==="completed"
+  
   return (
     <>
       <Loader />
@@ -147,7 +150,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               />
             )}
 
-            <Link href={`/users/${(bounty?.user as { id: string })?.id}`}>
+            <Link href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}>
               {(bounty?.user as { user_name: string })?.user_name ? (
                 <p className="text-lg md:text-lg text-gray-300 font-bold">
                   {" "}
@@ -200,7 +203,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
             <div className="text-lg text-indigo-200">
               {isExpired ? " " : ``}
             </div>
-            {!isExpired ? (
+            {!isCompleted && !isExpired ? (
               <ApplyBounty
                 bounty={bounty}
                 index={0}

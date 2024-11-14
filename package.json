@@ -1,4 +1,3 @@
-
 {
   "name": "rent-prompts-app",
   "version": "0.1.0",
@@ -27,7 +26,7 @@
     "@aws-sdk/lib-storage": "^3.614.0",
     "@emoji-mart/data": "^1.2.1",
     "@emoji-mart/react": "^1.1.1",
-    "@fal-ai/client": "^1.0.2",
+    "@fal-ai/client": "^1.0.4",
     "@hookform/resolvers": "^3.3.2",
     "@langchain/community": "^0.2.13",
     "@langchain/groq": "^0.0.13",
@@ -77,6 +76,7 @@
     "express": "^4.18.2",
     "file-saver": "^2.0.5",
     "framer-motion": "^11.9.0",
+    "gooey-react": "^1.1.0",
     "gsap": "^3.12.5",
     "jszip": "^3.10.1",
     "lodash.debounce": "^4.0.8",
@@ -118,6 +118,7 @@
     "swiper": "^11.0.5",
     "tailwind-merge": "^1.14.0",
     "tailwindcss-animate": "^1.0.7",
+    "tailwindcss-motion": "^0.4.1-beta",
     "tsconfig-paths": "^4.2.0",
     "tslib": "^2.6.2",
     "url": "^0.11.4",
