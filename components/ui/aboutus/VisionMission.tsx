@@ -72,6 +72,7 @@ const VisionMission: React.FC<VisionMissionProps> = ({
             src={imgSrc}
             alt={isVision ? "Vision Image" : "Mission Image"}
             className="w-full h-full object-cover rounded-md"
+             loading="lazy"
           />
         </div>
 

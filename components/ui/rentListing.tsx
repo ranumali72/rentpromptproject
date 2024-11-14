@@ -295,6 +295,7 @@ const RentListing = ({
                       src={coinImage.src}
                       alt="Coin"
                       style={{ width: "23px", height: "23px" }}
+                       loading="lazy"
                     />
                   )}
                 </div>

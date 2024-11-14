@@ -123,7 +123,8 @@ export default function ChatBottombar({
                 <img
                   src={imagePreview}
                   alt="Preview"
-                  className="w-24 h-24 object-cover rounded-lg "
+                  className="w-24 h-24 object-cover rounded-lg"
+                   loading="lazy"
                 />
                 <button
                   onClick={handleClearImage}

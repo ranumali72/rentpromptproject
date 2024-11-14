@@ -262,6 +262,7 @@ export function ChatLayout({
                                 alt="Coin"
                                 style={{ width: "17px", height: "20px" }}
                                 className="inline"
+                                loading="lazy"
                               />
                             </div>
                           )}</p>

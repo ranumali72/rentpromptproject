@@ -34,6 +34,7 @@ function HeroSection1() {
                 src="/img/aboutus-rentprompts.png"
                 alt=""
                 className="object-contain h-72 sm:h-80 lg:h-96 xl:h-112 2xl:h-128 rounded-md"
+                 loading="lazy"
               />
             </div>
           </div>

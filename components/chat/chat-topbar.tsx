@@ -138,6 +138,7 @@ export default function ChatTopbar({
                   alt="Coin"
                   style={{ width: "17px", height: "20px" }}
                   className="inline ml-[2px]"
+                  loading="lazy"
                 /></>} </div>
                 )}
                

@@ -36,6 +36,7 @@ export const Banner: React.FC= (prop : Props) => {
             className="header-desktop"
             src="https://github.com/ecemgo/mini-samples-great-tricks/assets/13468728/cce4084a-01a4-428d-961f-935bafe7a6e3"
             alt=""
+             loading="lazy"
       />
 
       </span>

@@ -142,7 +142,7 @@ const TiltCard = ({ plan, user }: { plan: Plan, user: string }) => {
             </div>
             <div className={`flex gap-1 items-center ${plan.packageName === 'Enterprise' ? 'hidden' : ''}`}>
               <p>Get {Math.round(plan.numberOfCoins + (plan.numberOfCoins * plan.discount)/100)}</p>
-              <img src={coinImage.src} alt="Coin" style={{ width: '20px', height: '20px' }} />
+              <img src={coinImage.src} alt="Coin" style={{ width: '20px', height: '20px' }}  loading="lazy"/>
             </div>
             <div className={`md:mt-8 ${plan.packageName === 'Enterprise' ? 'mt-12' : 'mt-4'}`}>
               <div className="flex flex-col gap-1">
