@@ -115,6 +115,53 @@ export const listing: Field[] = [
       position: "sidebar",
     },
   },
+   //get prompt checkbox for user 
+   {
+    name: "getprompt",
+    defaultValue: false,
+    //required: true,
+    label: "Sell Prompt",
+    type: "checkbox",
+    admin: {
+      description: "Do you want to sell this prompt. ",
+      position: "sidebar",
+    },
+  },
+  //field for revealing prompt cost 
+  {
+    name: "promptcost",
+    label: "Cost",
+    type: "number",
+    admin: {
+      condition: (data) => data.getprompt === true, // Field only visible when "Sell Prompt" is checked
+      position: "sidebar",
+      description: "Mention the cost required to buy this prompt. ",
+    },
+    required: true, // Make it required when visible
+    validate: (value, { data }) => {
+      if (data.getprompt && !value) {
+        return 'Cost is required when selling this prompt.';
+      }
+      return true;
+    }
+  },
+  //prompt purchases field
+  {
+    name: "promptpurchase",
+    type: "array",
+    admin: {
+      hidden: true,
+    },
+    fields: [
+      {
+        name: "user",
+        type: "relationship",
+        relationTo: "users",
+        required: true,
+      },
+    ],
+  },
+
   {
     name: "images",
     type: "array",

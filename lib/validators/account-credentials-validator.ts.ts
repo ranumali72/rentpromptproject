@@ -7,6 +7,7 @@ export const AuthCredentialsValidator = z.object({
   }),
 });
 
+
 export const userprofile = z.object({
   email: z.string().email({ message: "Please enter a valid Email" }),
   password: z.string().min(8, {
