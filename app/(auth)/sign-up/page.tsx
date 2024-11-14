@@ -108,6 +108,7 @@ const Page = () => {
               alt="Coin"
               style={{ width: "35px", height: "36px" }}
               className="inline mb-1  animate-bounce"
+               loading="lazy"
             />
             <span className="animate-blink animate-[colorChange_2s_ease-in-out_infinite]">
               Credits Free

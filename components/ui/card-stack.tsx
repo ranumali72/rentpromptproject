@@ -60,7 +60,7 @@ export const CardStack = ({
             }}
           >
           <div className="p-4">
-            <img src={card.image} alt="" className="w-full h-32 rounded-xl px-4 object-cover" />
+            <img src={card.image} alt="" className="w-full h-32 rounded-xl px-4 object-cover" loading="lazy"/>
 
             <h1 className="pt-2 text-bold text-lg text-center">Basics of</h1>
             <h1 className="font-bold text-center text-white dark:text-neutral-200">{card.content}</h1>

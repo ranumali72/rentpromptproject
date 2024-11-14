@@ -333,7 +333,7 @@ const SerializeRapp = (
                             <Download className="" />
                           )}
                         </div>
-                        <img src={output} alt="" className="rounded-lg" />
+                        <img src={output} alt="" className="rounded-lg" loading="lazy" />
                       </div>
                     ) : null}
                   </div>
@@ -354,6 +354,7 @@ const SerializeRapp = (
                         display: "inline",
                         margin: "0px 4px 4px 2px",
                       }}
+                       loading="lazy"
                     />
                     from your account.
                   </p>

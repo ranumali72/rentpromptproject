@@ -65,6 +65,7 @@ const Course = ({ courses, user }) => {
                               alt="Coin"
                               style={{ width: "35px", height: "39px" }}
                               className=""
+                               loading="lazy"
                             />
                           )}
                         </div>

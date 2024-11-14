@@ -59,7 +59,7 @@ const Custom_test = () => {
             <h2>ACTIVITY</h2>
             <div className="cards-container">
                 {cards.map((card, index) => (
-                <div>
+                <>
                     <div key={index} className="card" style={{ backgroundColor: card.bgColor, borderColor: card.borderColor }}>
                         <div className="card-header">
                             <h3>{card.title}</h3>
@@ -82,7 +82,7 @@ const Custom_test = () => {
                             <h4>{card.description}</h4>
                             {/* <p>{card.detail}</p> */}
                         </div>
-                </div>
+                </>
                 ))}
             </div>
           

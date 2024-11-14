@@ -248,6 +248,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                             alt="Coin"
                             style={{ width: "30px", height: "31px" }}
                             className="mt-[2px]"
+                             loading="lazy"
                           />
                         )}
                       </div>
@@ -269,6 +270,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                         alt="Product image"
                         // width={410}
                         // height={410}
+                         loading="lazy"
                       />
                     </div>
                   ))}

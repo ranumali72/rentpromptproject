@@ -323,6 +323,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       alt=""
                       className="rounded-lg cursor-pointer"
                       onClick={handleImageClick}
+                       loading="lazy"
                     />
                   </div>
                 ) : null}
@@ -340,6 +341,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     display: "inline",
                     margin: "0px 4px 4px 2px",
                   }}
+                   loading="lazy"
                 />
                 from your account.
               </p>
@@ -360,6 +362,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           src={output}
           alt="Output in modal"
           className="w-full h-auto object-contain"
+           loading="lazy"
         />
       </RentModal>
     </div>

@@ -134,6 +134,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
               alt={blogData?.title}
               src={imageUrls}
               className='w-full h-[50vh] py-4 object-cover rounded-lg shadow-md'
+               loading="lazy"
             />
           </div>
           <RichText content={blogData?.richText} />

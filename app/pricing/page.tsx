@@ -181,7 +181,7 @@ const Pricing: React.FC = () => {
               <div className="flex flex-col p-3 gap-2 px-4 rounded-lg bg-white text-black" key={index}>
                 <div className={`flex justify-between items-center`}>
                   <p><span className="text-4xl font-extrabold ">₹{topUp.numberOfCoins}</span></p>
-                  <p className="flex gap-1">Get <span className="font-bold flex gap-[2px] items-center"> {topUp.numberOfCoins} <img src={coinImage.src} alt="Coin" style={{ width: '20px', height: '20px' }} /></span></p>
+                  <p className="flex gap-1">Get <span className="font-bold flex gap-[2px] items-center"> {topUp.numberOfCoins} <img src={coinImage.src} alt="Coin"  loading="lazy" style={{ width: '20px', height: '20px' }} /></span></p>
                 </div>
                 <div className="flex gap-2">
                   <button

@@ -223,6 +223,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                       src={coinImage.src}
                       alt="Coin"
                       style={{ width: "20px", height: "20px" }}
+                       loading="lazy"
                     />
                   )}
                 </p>
@@ -343,6 +344,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                       src={coinImage.src}
                       alt="Coin"
                       style={{ width: "23px", height: "23px" }}
+                      loading="lazy"
                     />
                   )}
                 </div>

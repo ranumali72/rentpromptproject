@@ -29,6 +29,7 @@ const Vision = () => {
             src="/img/mision.png"
             alt="Person in mountains"
             className="w-full h-full object-cover rounded-none"
+             loading="lazy"
           />
         </div>
  {/* Left Section (Vision & Mission) */}

@@ -297,6 +297,7 @@ const AcademyChild = ({user}:AcademyChildProps) => {
                             alt="Coin"
                             style={{ width: "44px", height: "50px" }}
                             className=""
+                             loading="lazy"
                           />
                         )}
                       </div>
@@ -394,6 +395,7 @@ const AcademyChild = ({user}:AcademyChildProps) => {
                       display: "inline",
                       margin: "0px 4px 4px 2px",
                     }}
+                     loading="lazy"
                   />
                   Credits will be deducted from your account for this purchase.
                 </div>

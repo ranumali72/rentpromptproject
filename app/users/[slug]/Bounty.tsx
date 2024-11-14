@@ -50,6 +50,7 @@ const Bounty = ({ bounties, user }) => {
                               src={coinImg.src}
                               style={{ width: "35px", height: "39px" }}
                               alt="coin"
+                               loading="lazy"
                             />
                           )}
                         </div>

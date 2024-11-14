@@ -107,6 +107,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   src={coinImage.src}
                   alt="Coin"
                   className="w-8 h-9 md:w-11 md:h-12"
+                   loading="lazy"
                 />
               </>
             )}
@@ -139,6 +140,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 src={userImage}
                 alt={`${userName}'s Profile`}
                 className="w-8 h-8 md:w-10 md:h-10 rounded-full"
+                 loading="lazy"
               />
             ) : (
               <img
@@ -147,6 +149,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 }
                 alt={`${userName}'s Profile`}
                 className="w-8 h-8 md:w-10 md:h-10 rounded-full"
+                 loading="lazy"
               />
             )}
 
