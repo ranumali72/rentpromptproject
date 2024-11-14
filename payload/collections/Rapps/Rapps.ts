@@ -13,6 +13,8 @@ import Commission from "./components/commision";
 import { extractVariablesInBrackets } from "../../../app/utils/extractVariables";
 import { getRappRating, rappRating } from "../../endpoints/rappRating";
 import fieldReadAccess from "../../access/fieldReadAccess";
+import { purchasePrompt } from "@/payload/endpoints/purchasePrompt";
+//import { purchasePrompt } from '../../endpoints/purchasePrompt';
 
 const mongoose = require("mongoose");
 
@@ -98,6 +100,7 @@ export const Rapps: CollectionConfig = {
           imageinput: rapp.imageinput,
           isFeatured: rapp.isFeatured,
           rating: rapp.rating,
+          getprompt : rapp.getprompt,
           userRating: rapp.userRatings,
           // comment: rapp.comment,
         });
@@ -265,6 +268,11 @@ export const Rapps: CollectionConfig = {
       path: "/rating/:rappId",
       method: "get",
       handler: getRappRating,
+    },
+    {
+      path: '/purchasePrompt',
+      method: 'post',
+      handler: purchasePrompt,
     },
   ],
 

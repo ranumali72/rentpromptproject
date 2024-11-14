@@ -223,10 +223,11 @@ export interface Media {
  */
 export interface Purchase {
   id: string;
-  purchaseType: 'bounty' | 'assets' | 'course';
+  purchaseType: 'bounty' | 'assets' | 'course' | 'prompt';
   product?: (string | null) | Product;
   bounty?: (string | null) | Bounty;
   course?: (string | null) | Course;
+  prompt?: (string | null) | Course;
   user: string | User;
   updatedAt: string;
   createdAt: string;
@@ -329,7 +330,7 @@ export interface RappsPurchase {
  */
 export interface Rapp {
   id: string;
-  modelType: 'text' | 'image';
+  modelType: 'text' | 'image' | 'music' | 'audio' | 'vedio' ;   
   model: string | Model;
   computationcost?: number | null;
   commission?: number | null;
@@ -355,6 +356,14 @@ export interface Rapp {
   affiliated_with?: string | null;
   needsApproval?: boolean | null;
   isFeatured?: boolean | null;
+  getprompt?: boolean | null;
+  promptcost?: boolean | null;
+  promptpurchase?:
+  | {
+      user: string | User;
+      id?: number | null;
+    }[]
+  | null;
   imageinput: boolean;
   likes?:
     | {
@@ -409,7 +418,7 @@ export interface Model {
   id: string;
   name: string;
   description: string;
-  type: 'text' | 'image' | 'audio' | 'video' | 'vision';
+  type: 'text' | 'image' | 'audio' | 'video' | 'vision' | 'music' ;
   cost: number;
   commision: number;
   provider?: {
@@ -418,6 +427,7 @@ export interface Model {
     video?: 'falai' | null;
     vision?: 'groq' | null;
     audio?: 'falai' | null;
+    music?: 'falai' | null;
   };
   settings?: {
     groqtextsettings?: ('maxtokens' | 'temperature' | 'stopsequences' | 'streaming')[] | null;
@@ -453,6 +463,7 @@ export interface Model {
       | null;
     falvideosettings?: ('seconds_start' | 'seconds_total' | 'steps')[] | null;
     falaudiosettings?: ('seconds_start' | 'seconds_total' | 'steps')[] | null;
+    falmusicsettings?: ('seconds_start' | 'seconds_total' | 'steps')[] | null;
     ModelImageReplicateSettings?: {
       prompt_strength_group?: {
         prompt_strength: number;
@@ -510,6 +521,23 @@ export interface Model {
       };
     };
     ModelAudioFalSettings?: {
+      steps_group?: {
+        steps: number;
+        steps_min: number;
+        steps_max: number;
+      };
+      seconds_start_group?: {
+        seconds_start?: number | null;
+        seconds_start_min?: number | null;
+        seconds_start_max?: number | null;
+      };
+      seconds_total_group?: {
+        seconds_total?: number | null;
+        seconds_total_min?: number | null;
+        seconds_total_max?: number | null;
+      };
+    };
+    ModelMusicFalSettings?: {
       steps_group?: {
         steps: number;
         steps_min: number;

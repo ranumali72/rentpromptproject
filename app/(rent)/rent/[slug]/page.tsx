@@ -12,12 +12,12 @@ import LikeButton from "@/components/RappLikeButton";
 import axios from "axios";
 import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import DescriptionToggle from "@/components/DescriptionToggle";
-
 import { metadata } from "@/app/layout";
 import ImageGallery from "@/components/ImageGallery";
 import StarRating from "@/components/RatingStar";
 import { log } from "node:console";
 import { AnimatedModalDemo } from "@/components/AnimatedModalDemo";
+import GetPrompt from "@/components/ui/GetPrompt";
 
 interface PageProps {
   params: {
@@ -35,7 +35,6 @@ export async function generateMetadata({
   const { data: rapp } = await axios.get(
     `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`
   );
-  // console.log("rapp", rapp);
 
   if (!rapp) return notFound();
 
@@ -43,7 +42,7 @@ export async function generateMetadata({
   const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/rent/${rapp.slug}`;
   const rappsimg = img
     ? img
-    : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
+    : "https ://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
 
   const metadata: Metadata =
     process.env.SERVER_ENV === "prod"
@@ -153,6 +152,14 @@ const Page = async ({ params: { slug } }: PageProps) => {
             <Price price={rapp.totalCost} />
             &nbsp;
           </div>
+
+          {rapp.getprompt && (
+            <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded p-1 text-lg font-bold">
+              <GetPrompt user={user} rapp={rapp} id={rapp.id} />
+              &nbsp;
+            </div>
+          )}
+
           <div className="flex flex-row gap-2">
             <h1 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
               {rapp.modelType}
