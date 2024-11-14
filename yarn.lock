@@ -1517,10 +1517,10 @@
   resolved "https://registry.yarnpkg.com/@faceless-ui/window-info/-/window-info-2.1.2.tgz#75d72f5e1384490754c7b910649e2e0b6c8e428e"
   integrity sha512-IvZM6mLWFRin904180115Y6BgsvAN9M5uCMJEHhiQgTgzDMiYVtUww7GlWRsvemubMRF6c9Q+j79qW7uPPuMBg==
 
-"@fal-ai/client@^1.0.2":
-  version "1.1.0"
-  resolved "https://registry.yarnpkg.com/@fal-ai/client/-/client-1.1.0.tgz#c52e1d158293a42ba65214bd35ce34bf6e174d30"
-  integrity sha512-SXAytyB2PB/l+X9uBu9IJnRBH5PyRye1lj5vuV3cFnC18wLE4HJpRKQamQU0Y70y/SIYjb9GfgoFD489VIkJBw==
+"@fal-ai/client@^1.0.4":
+  version "1.1.1"
+  resolved "https://registry.yarnpkg.com/@fal-ai/client/-/client-1.1.1.tgz#ed4c5e1c8b006cdaedb8fefa7330f582af371bb9"
+  integrity sha512-rGd4IuX2t5RReKS281shpBb9xxCgfN7Ay5kqZ1MmZ7goAyFuuLfPtZubIJuoE9+MMJEwJV7O3tDs7QcEhhhX+w==
   dependencies:
     "@msgpack/msgpack" "^3.0.0-beta2"
     eventsource-parser "^1.1.2"
