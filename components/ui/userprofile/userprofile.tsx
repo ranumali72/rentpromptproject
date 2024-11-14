@@ -308,7 +308,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
       value: displaycoinBalance,
       label: "Credits",
       image: (
-        <Image
+        <img
           src={coinImage.src}
           className="w-5 md:w-6 h-5 md:h-7 mt-1 md:mt-0 "
           alt=""
