@@ -82,7 +82,7 @@ const VisionMission: React.FC<VisionMissionProps> = ({
             isVision ? "order-1" : "order-1 md:order-3"
           }`}
         >
-          <h1 className="text-3xl font-bold mb-4">{title}</h1>
+          <h2 className="text-3xl font-bold mb-4">{title}</h2>
           <p className="text-white text-sm">{description}</p>
         </div>
       </div>

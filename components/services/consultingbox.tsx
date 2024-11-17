@@ -54,9 +54,9 @@ const CunsultingBox = () => {
     <>
       <div className="my-[100px]">
         <div className=" mb-10 text-center">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-3xl">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-3xl">
             Gen AI Consulting Services
-          </h1>
+          </h2>
         </div>
         {/* <Swiper
             modules={[Navigation, Pagination, A11y, Autoplay]}
@@ -143,9 +143,9 @@ const CunsultingBox = () => {
                       className="mx-auto flex justify-center bg-white rounded-full p-3 text-indigo-600"
                     />
                   </div>
-                  <div className="font-bold text-white font-sans">
+                  <h3 className="font-bold text-white font-sans">
                     {url.title}
-                  </div>
+                  </h3>
                   <p className="text-indigo-300 text-sm text-center">{url.description}</p>
                 </div>
               </div>

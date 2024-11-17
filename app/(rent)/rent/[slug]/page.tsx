@@ -90,6 +90,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
   );
 
   const Profile = (rapp.creatorProfile as any)?.url;
+// console.log("rapp",rapp);
 
   return (
     <Container>
@@ -161,12 +162,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
           )}
 
           <div className="flex flex-row gap-2">
-            <h1 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
+            <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
               {rapp.modelType}
-            </h1>
-            <h1 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
+            </h2>
+            <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
               {rapp.modelName}
-            </h1>
+            </h2>
           </div>
           <div className="flex items-center mt-4 mb-4">
             <Image
@@ -178,7 +179,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               className="w-10 h-10 rounded-full mr-2 object-cover"
             />
             <Link
-              href={`/users/${rapp.creatorId}`}
+              href={`/users/${rapp.creatorName}`}
               // target="_blank"
               className="bg-white text-indigo-600 px-2 py-1 rounded"
             >
@@ -193,13 +194,13 @@ const Page = async ({ params: { slug } }: PageProps) => {
           </div>
           <p className="-mb-5 mt-3 text-center">
             Need help?{" "}
-            <a
+            <Link
               href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
               target="_blank"
               className="ml-1 underline text-green-400"
             >
               Contact Support Team
-            </a>
+            </Link>
           </p>
         </div>
       </div>

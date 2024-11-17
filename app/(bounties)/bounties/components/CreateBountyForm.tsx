@@ -167,9 +167,9 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
     <>
       <div className="w-11/12 mx-auto py-10 md:py-20 md:pt-28 rounded-md overflow-hidden flex flex-col items-center justify-center">
         <BackgroundBeams className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
-        <h2 className="text-white text-4xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
+        <h1 className="text-white text-4xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
           Generative AI Bounties: Where Creativity Meets Challenges
-        </h2>
+        </h1>
         <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center ">
           Be part of a vibrant Bounty Program where every challenge is a chance
           for innovation. Let&apos;s advance generative AI together!
