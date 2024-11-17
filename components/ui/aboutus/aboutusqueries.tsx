@@ -27,9 +27,9 @@ const AboutUsQueries = ({showFields}) => {
               {/* <!-- Add your image here --> */}
               <div className="w-3/4 h-full m-auto py-4 md:py-8">
                 <div className="mb-3">
-                  <h1 className="text-3xl font-bold tracking-tight sm:text-3xl text-center mb-8">
+                  <h2 className="text-3xl font-bold tracking-tight sm:text-3xl text-center mb-8">
                     Connect to us
-                  </h1>
+                  </h2>
                 </div>
                 <div className="mb-3">
                   <Link href="mailto:business@rentprompts.com" target="_blank">

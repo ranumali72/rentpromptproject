@@ -174,11 +174,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
                         </div>
                         <Link
                           className="text-white ml-2 text-base md:text-xl"
-                          href={`/users/${userId}`}
+                          href={`/users/${userName}`}
                         >
-                          {(userName ?? userEmailName == undefined)
+                          {/* {(userName ?? userEmailName == undefined)
                             ? "Anonymous"
-                            : (userEmailName ?? userName)}
+                            : (userEmailName ?? userName)} */}
+                            {userName ? userName : "Anonymous"}
                         </Link>
                       </div>
                       <div className="flex items-center flex-col">

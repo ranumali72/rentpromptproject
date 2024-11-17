@@ -107,9 +107,9 @@ export function QuerieForm() {
 
   return (
     <div className="w-full mx-auto rounded-none md:rounded-md pt-10 px-4 md:p-8">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-3xl text-center">
+      <h2 className="text-3xl font-bold tracking-tight sm:text-3xl text-center">
         Write to us
-      </h1>
+      </h2>
 
       {/* <form className="my-8" onSubmit={handleSubmit}>
         <div className="flex flex-col md:flex-row md:space-x-4">
