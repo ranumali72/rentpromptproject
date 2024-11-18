@@ -5,10 +5,10 @@ export const stepsGroup: Field = {
   type: "group",
   name: "steps_group",
   label: "Steps Settings",
-  admin: {
-    condition: (data) =>
-      data?.settings?.falaudiosettings?.includes("steps"),
-  },
+  // admin: {
+  //   condition: (data) =>
+  //     data?.settings?.falaudiosettings?.includes("steps"),
+  // },
   fields: [
     {
       type: "number",
@@ -38,10 +38,10 @@ export const secondsStartGroup: Field = {
   type: "group",
   name: "seconds_start_group",
   label: "Seconds start Settings",
-  admin: {
-    condition: (data) =>
-      data?.settings?.falaudiosettings?.includes("seconds_start"),
-  },
+  // admin: {
+  //   condition: (data) =>
+  //     data?.settings?.falaudiosettings?.includes("seconds_start"),
+  // },
   fields: [
     {
       type: "number",
@@ -69,11 +69,11 @@ export const secondsStartGroup: Field = {
 export const secondsTotalGroup: Field = {
   type: "group",
   name: "seconds_total_group",
-  label: "Seconds start Settings",
-  admin: {
-    condition: (data) =>
-      data?.settings?.falaudiosettings?.includes("seconds_total"),
-  },
+  label: "Seconds Total Settings",
+  // admin: {
+  //   condition: (data) =>
+  //     data?.settings?.falaudiosettings?.includes("seconds_total"),
+  // },
   fields: [
     {
       type: "number",

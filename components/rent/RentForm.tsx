@@ -26,6 +26,15 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
+  const [audioKey, setAudioKey] = useState(0);
+  const [audioFile, setAudioFile] = useState<string | null>(null);
+  // setAudioFile(null);
+  // setAudioFile(newAudioFile);
+  // setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
+  const [modelSettings, setModelSettings] = useState<
+    Record<string, number | string>
+  >({});
+
   const handleOnSubmit = async (e: any) => {
     e.preventDefault();
 
@@ -72,6 +81,28 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         formData.entries()
       );
 
+      //for audio generation model 
+      // const { data: Response } = await axios.post(
+      //   `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${rapp.id}`,
+      //   { obj: formObject,
+      //       settings: modelSettings, 
+      //    // url: base64Image 
+      //   }
+      // );
+
+      // if (Response.success === false || Response.audio_file === null) {
+      //   toast.error(Response.message);
+      //   return;
+      // }
+      // const { output } = Response;
+      // const newAudioFile = output?.audio_file?.url;
+
+      // setAudioFile(null);
+      // setAudioFile(newAudioFile);
+      // setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
+
+      //ends here 
+
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
         {
@@ -84,6 +115,16 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         toast.error(runResponse.message);
         return;
       }
+
+      //audio generation model 
+      const { output } = runResponse;
+      const newAudioFile = output?.audio_file?.url;
+
+      setAudioFile(null);
+      setAudioFile(newAudioFile);
+      setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
+
+      //ends here 
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
@@ -169,20 +210,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const handleImageClick = () => {
     setIsModalOpen(true);
   };
-  // const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   e.preventDefault();
-  //   const file = e.target.files?.[0] || null;
-  //   if (file) {
-  //     const reader = new FileReader();
-  //     reader.onloadend = () => {
-  //       const base64String = reader.result as string;
-  //       setImageFile(base64String);
-  //     };
-  //     reader.readAsDataURL(file);
-  //   } else {
-  //     setImageFile(null);
-  //   }
-  // };
+
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setImageFile(e.target.files?.[0] || null);
   };
@@ -328,7 +356,40 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     />
                   </div>
                 ) : null}
+
+                {/* audio output generation model */}
+                {/* { rapp.modelType === "audio" ? ( */}
+                <div className="border border-indigo-500 rounded-lg p-3 md:p-6  shadow-xl bg-indigo-700 flex flex-col justify-between h-full">
+             {audioFile ? (
+                <div className="relative flex flex-col justify-between h-full">
+                  <div className="relative flex-1">
+                    <h2 className="text-lg font-semibold text-yellow-400 mb-4">
+                      Audio Output:
+                    </h2>
+                    <audio key={audioKey} controls className="w-full">
+                      <source src={audioFile} type="audio/mpeg" />
+                      Your browser does not support the audio tag.
+                    </audio>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
+                  No output generated yet.
+                </p>
+              )} 
+
+
               </div>
+              </div>
+
+              
+
+
+
+
+
+
+
             ) : (
               <p className="text-2xl font-bold text-center mt-28 animate-pulse">
                 Running this rapp will deduct {"  "}
