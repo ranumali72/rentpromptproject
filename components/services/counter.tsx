@@ -38,9 +38,9 @@ const Counter = () => {
         <div className="relative font-inter antialiased mt-[50px]">
           <main className="relative flex flex-col justify-center overflow-hidden">
             <div className="mb-8 text-center">
-              <h1 className="text-3xl mb-5 font-bold tracking-tight sm:text-3xl">
+              <h2 className="text-3xl mb-5 font-bold tracking-tight sm:text-3xl">
                 Strong Community and Developers
-              </h1>
+              </h2>
               <p>
                   RentPrompt thrives on collaboration and innovation, evident in
                   our vibrant developer community. Together, we shape the future
@@ -66,7 +66,7 @@ const Counter = () => {
                           dangerouslySetInnerHTML={{ __html: item.icon }}
                           className="mx-auto mb-4 flex justify-center"
                         />
-                        <h2>
+                        <h3>
                           <CounterNum
                             finalValue={item.number} // Example final value
                             duration={3000} // Example duration
@@ -74,7 +74,7 @@ const Counter = () => {
                           <span className="inline-flex font-semibold mb-2">
                             {item.headline}
                           </span>
-                        </h2>
+                        </h3>
                       </div>
                     </article>
                   ))}

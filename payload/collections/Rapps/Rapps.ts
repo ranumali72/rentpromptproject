@@ -11,8 +11,8 @@ import ComputationCost from "./components/computeCost";
 import { extractVariablesInBrackets } from "../../../app/utils/extractVariables";
 import { getRappRating, rappRating } from "../../endpoints/rappRating";
 import fieldReadAccess from "../../access/fieldReadAccess";
-import { purchasePrompt } from "@/payload/endpoints/purchasePrompt";
-//import { purchasePrompt } from '../../endpoints/purchasePrompt';
+// import { purchasePrompt } from "@/payload/endpoints/purchasePrompt";
+import { purchasePrompt } from '../../endpoints/purchasePrompt';
 
 const mongoose = require("mongoose");
 

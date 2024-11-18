@@ -233,6 +233,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                       src={coinImage.src}
                       alt="Coin"
                       style={{ width: "20px", height: "20px" }}
+                       loading="lazy"
                     />
                   )}
                 </p>
@@ -361,6 +362,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                         src={coinImage.src}
                         alt="Coin"
                         style={{ width: "23px", height: "23px" }}
+                         loading="lazy"
                       />
                     )}
                   </p>
@@ -371,6 +373,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                         src={coinImage.src}
                         alt="Coin"
                         style={{ width: "20px", height: "20px" }}
+                         loading="lazy"
                       />{" "}
                       = <span className="text-xl font-semibold">1</span>
                       <span className="font-medium mt-[2px]">₹</span>

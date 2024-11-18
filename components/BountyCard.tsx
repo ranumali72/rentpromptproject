@@ -93,6 +93,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
                         src={coinImage.src}
                         alt="Coin"
                         style={{ width: "50px", height: "55px" }}
+                         loading="lazy"
                       />
                     )}
 
@@ -206,6 +207,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
                         src={coinImage.src}
                         alt="Coin"
                         style={{ width: "50px", height: "55px" }}
+                         loading="lazy"
                       />
                     )}
 

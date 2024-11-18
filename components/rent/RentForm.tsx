@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import coinImage from "../../public/img/coin-png.png";
 import { User } from "@/server/payload-types";
 import RentModal from "./RentModal";
+import Link from "next/link";
 
 interface RentFormProps {
   rapp: any;
@@ -244,14 +245,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     <div>
       <div className="flex justify-between items-center mb-2 px-4">
         <h2 className="text-xl font-bold">Try this Rapp</h2>
-        {rapp.creatorId === user.id && (
-          <a
+        {rapp.creatorId === user?.id && (
+          <Link
             href={`${process.env.PAYLOAD_PUBLIC_SERVER_URL}/sell/collections/rapps/${rapp.id}`}
             target="_blank"
             rel="noopener noreferrer"
           >
             <Pencil size={23} />
-          </a>
+          </Link>
         )}
       </div>
       <form className="flex flex-col" onSubmit={handleOnSubmit}>
@@ -326,6 +327,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       alt=""
                       className="rounded-lg cursor-pointer"
                       onClick={handleImageClick}
+                       loading="lazy"
                     />
                   </div>
                 ) : null}
@@ -343,6 +345,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     display: "inline",
                     margin: "0px 4px 4px 2px",
                   }}
+                   loading="lazy"
                 />
                 from your account.
               </p>
@@ -363,6 +366,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           src={output}
           alt="Output in modal"
           className="w-full h-auto object-contain"
+           loading="lazy"
         />
       </RentModal>
     </div>

@@ -107,6 +107,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   src={coinImage.src}
                   alt="Coin"
                   className="w-8 h-9 md:w-11 md:h-12"
+                   loading="lazy"
                 />
               </>
             )}
@@ -139,6 +140,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 src={userImage}
                 alt={`${userName}'s Profile`}
                 className="w-8 h-8 md:w-10 md:h-10 rounded-full"
+                 loading="lazy"
               />
             ) : (
               <img
@@ -147,6 +149,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 }
                 alt={`${userName}'s Profile`}
                 className="w-8 h-8 md:w-10 md:h-10 rounded-full"
+                 loading="lazy"
               />
             )}
 
@@ -216,12 +219,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
           </div>
         </div>
         <div className="py-4">
-          <h1 className="text-xl font-bold mb-1">Information :</h1>
+          <h2 className="text-xl font-bold mb-1">Information :</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 justify-center gap-4">
             {/* APPLICANTS */}
             <div className="text-center bg-gradient-to-r from-indigo-900 to-indigo-600 border border-cyan-200 rounded-lg shadow shadow-indigo-900">
               <div className="py-2">
-                <h1 className="text-lg font-bold pb-1 ">APPLICANTS</h1>
+                <h3 className="text-lg font-bold pb-1 ">APPLICANTS</h3>
                 <p className="text-lg text-indigo-200 ">
                   {applicant.length !== 0
                     ? `${applicant.length} Applied`
@@ -232,7 +235,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
             {/* TIME */}
             <div className="text-center bg-gradient-to-l from-indigo-900 to-indigo-600 border border-cyan-200 rounded-lg shadow shadow-indigo-900">
               <div className="py-2">
-                <h1 className="text-lg font-bold pb-1">TIME</h1>
+                <h3 className="text-lg font-bold pb-1">TIME</h3>
                 <div className="flex flex-wrap justify-center ">
                   <div className="text-lg text-indigo-200">
                     {isExpired ? "Expired" : ``}
@@ -249,7 +252,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
           </div>
           {/* BOUNTY DESCRIPTION */}
           <div className="border border-cyan-200 rounded-lg p-3 md:p-6 flex flex-col gap-2 md:gap-4  w-full my-4 bg-indigo-900 to-indigo-700">
-            <h1 className="text-xl font-bold ">BOUNTY DESCRIPTION</h1>
+            <h2 className="text-xl font-bold ">BOUNTY DESCRIPTION</h2>
             <h3 className=" font-bold">Requirements:</h3>
             <div
               className="text-indigo-200 md:-mt-2"

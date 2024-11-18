@@ -250,6 +250,7 @@ const ModelDetails = () => {
                           alt="Coin"
                           style={{ width: "17px", height: "20px" }}
                           className="inline ml-[1px] mt-[3px]"
+                           loading="lazy"
                         />
                       </span>
                       <span className="text-lg ml-1 mt-[3px]">credits</span>

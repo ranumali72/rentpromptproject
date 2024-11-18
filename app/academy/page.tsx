@@ -45,13 +45,13 @@ const AcademyPage = async () => {
         <Loader />
         <BackgroundGradientAnimation>
           <div className="absolute mt-32 inset-0 items-center justify-center font-bold px-4 pointer-events-none text-3xl text-center md:text-4xl lg:text-7xl">
-            <div className="sm:text-5xl text-weight lg:text-6xl mx-auto font-normal text-white dark:text-neutral-400">
+            <h1 className="sm:text-5xl text-weight lg:text-6xl mx-auto font-normal text-white dark:text-neutral-400">
               Learn & Become
               <FlipWords words={words} /> <br />
-            </div>
-            <h1 className="text-xl md:text-3xl py-4 text-cyan-300 md:w-10/12 mx-auto">
-              Explore the possibilities and start learning today!
             </h1>
+            <h2 className="text-xl md:text-3xl py-4 text-cyan-300 md:w-10/12 mx-auto">
+              Explore the possibilities and start learning today!
+            </h2>
           </div>
         </BackgroundGradientAnimation>
 

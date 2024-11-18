@@ -38,6 +38,7 @@ export const EmailTemplate = ({
               height="auto"
               alt="RentPrompts"
               style={logo}
+               loading="lazy"
             />
           </Section>
 

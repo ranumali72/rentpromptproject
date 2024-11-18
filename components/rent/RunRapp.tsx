@@ -145,6 +145,7 @@ const RunRapp = ({ rentproduct }: RunRappProps) => {
                   display: "inline",
                   margin: "0px 4px 4px 2px",
                 }}
+                 loading="lazy"
               />
               will be deducted from your account for running this Rapp.
             </p>

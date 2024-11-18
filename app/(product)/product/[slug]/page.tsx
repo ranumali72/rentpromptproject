@@ -174,11 +174,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
                         </div>
                         <Link
                           className="text-white ml-2 text-base md:text-xl"
-                          href={`/users/${userId}`}
+                          href={`/users/${userName}`}
                         >
-                          {(userName ?? userEmailName == undefined)
+                          {/* {(userName ?? userEmailName == undefined)
                             ? "Anonymous"
-                            : (userEmailName ?? userName)}
+                            : (userEmailName ?? userName)} */}
+                            {userName ? userName : "Anonymous"}
                         </Link>
                       </div>
                       <div className="flex items-center flex-col">
@@ -248,6 +249,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                             alt="Coin"
                             style={{ width: "30px", height: "31px" }}
                             className="mt-[2px]"
+                             loading="lazy"
                           />
                         )}
                       </div>
@@ -269,6 +271,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                         alt="Product image"
                         // width={410}
                         // height={410}
+                         loading="lazy"
                       />
                     </div>
                   ))}

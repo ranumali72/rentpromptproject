@@ -17,6 +17,7 @@ const Price = ({ price }: props) => {
           display: "inline",
           margin: "4px 4px 4px 2px",
         }}
+         loading="lazy"
       />
     </div>
   );

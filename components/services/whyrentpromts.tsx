@@ -25,9 +25,9 @@ export default function WhyrentPromts() {
     <>
       <MaxWidthWrapper className="md:px-10 rounded md:rounded-lg">
         <div className="my-100 md:mt-4 mb-12 text-center">
-          <h1 className="text-3xl mb-10 font-bold tracking-tight sm:text-3xl">
+          <h2 className="text-3xl mb-10 font-bold tracking-tight sm:text-3xl">
             Why Rentprompts?
-          </h1>
+          </h2>
           <p className=" mb-4">
             At Rentprompts, we believe that the transformative power of
             generative AI should be accessible to everyone. Our platform is
