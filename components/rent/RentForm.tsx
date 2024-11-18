@@ -270,14 +270,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     <div>
       <div className="flex justify-between items-center mb-2 px-4">
         <h2 className="text-xl font-bold">Try this Rapp</h2>
-        {rapp.creatorId === user?.id && (
-          <Link
+        {user && rapp.creatorId === user?.id && (
+          <a
             href={`${process.env.PAYLOAD_PUBLIC_SERVER_URL}/sell/collections/rapps/${rapp.id}`}
             target="_blank"
             rel="noopener noreferrer"
           >
             <Pencil size={23} />
-          </Link>
+          </a>
         )}
       </div>
       <form className="flex flex-col" onSubmit={handleOnSubmit}>
@@ -302,6 +302,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             />
           </div>
         ) : null}
+        <div className="w-full text-center">
+          <button
+            type="submit"
+            className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white px-10 py-4 mb-2 rounded  w-[300px] mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+          >
+            {spinLoading ? <div>Running...</div> : <div>Run</div>}
+          </button>
+        </div>
 
         <div className="bg-indigo-800 px-4 py-4 min-h-80 h-fit rounded">
           <div className="">
@@ -323,7 +331,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       </div>
                     </div>
                     <div className="pt-12">
-                      <div className="overflow-y-scroll max-h-80 custom-scrollbar p-2 rounded-lg shadow-md">
+                      <div className=" p-2 rounded-lg shadow-md">
                         <ReactMarkdown
                           rehypePlugins={[rehypeSanitize]}
                           remarkPlugins={[remarkGfm]}
@@ -352,7 +360,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       alt=""
                       className="rounded-lg cursor-pointer"
                       onClick={handleImageClick}
-                       loading="lazy"
+                      loading="lazy"
                     />
                   </div>
                 ) : null}
@@ -403,20 +411,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     display: "inline",
                     margin: "0px 4px 4px 2px",
                   }}
-                   loading="lazy"
+                  loading="lazy"
                 />
                 from your account.
               </p>
             )}
           </div>
-        </div>
-        <div className="w-full text-center">
-          <button
-            type="submit"
-            className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded w-fit mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
-          >
-            {spinLoading ? <div>Running...</div> : <div>Run</div>}
-          </button>
         </div>
       </form>
       <RentModal isOpen={isModalOpen} onClose={closeModal}>
@@ -424,7 +424,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           src={output}
           alt="Output in modal"
           className="w-full h-auto object-contain"
-           loading="lazy"
+          loading="lazy"
         />
       </RentModal>
     </div>
