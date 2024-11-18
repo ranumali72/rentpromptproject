@@ -24,6 +24,8 @@ import { motion } from "framer-motion";
 import GithubSvg from "../public/svg/githubs.svg";
 import { OssChip } from "@/components/home/OssChips";
 import FUICTAWithGithub from "@/components/home/cta";
+import SVGComponent from "@/components/home/SvgComponent";
+import Bot from "@/components/home/Bot";
 
 export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
   ? { 
@@ -91,8 +93,12 @@ const Home = async () => {
                     </Button>
                   </Link>
                 </div>
+                
+                <SVGComponent className="absolute -z-20 motion-preset-pulse motion-duration-[5000ms] top-[100px] w-[200%] h-auto"/>
             </div>
-            <FUICTAWithGithub />
+
+            <Bot />
+       
             
           {/* <LayoutGridDemo /> */}
           {/* <div className="group bg-gradient-to-t from-[#1C1B1A]/90 from-30% to-[#1C1B1A]/60 backdrop-blur-sm flex flex-col gap-1 justify-end text-white pt-0 p-3 rounded-md outline outline-4 outline-[#1C1B1A]/25">
@@ -185,9 +191,7 @@ const Home = async () => {
           <h3 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
             Top Generations
           </h3>
-          
           <WigetBoarder />
-          
         </div>
         <WhoWeAre />
         <JoinOurCommunity />

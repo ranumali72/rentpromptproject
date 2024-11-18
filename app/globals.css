@@ -295,3 +295,94 @@ input[type='range']:hover::-moz-range-thumb {
   animation: fade-in-right 1s ease-out 1; /* Run the animation once */
 
 }
+
+@layer demo {
+  /* Global Custom Properties */
+  :root {
+    --speed: 3.5s; /* Animation speed */
+    --hue-start: 350; /* Starting hue value */
+    --hue-end: 40; /* Ending hue value */
+    --span-count: 10; /* Number of spans */
+    --loader-size: 100%; /* Base size of the loader */
+  }
+
+  /* Loader Container */
+  .loaders {
+    width: var(--loader-size); /* Make size dynamic */
+    aspect-ratio: 1 / 1; /* Keep it square */
+    position: relative;
+    scale: 1 -1; /* Flip vertically */
+    transform-style: preserve-3d;
+  }
+
+  /* Loader Span Styles */
+  .loaders span {
+    width: 90%; /* Relative to the loader's width */
+    aspect-ratio: 10 / 2.25; /* Maintain the aspect ratio */
+    position: absolute;
+    top: 0%;
+    left: 50%;
+    transform: translate(-50%, 0%) scale(0.25); /* Initial transform state */
+    border-radius: 50%;
+    border: calc(1% * var(--loader-size)) solid hsl(0 0% 50%); /* Scaled border */
+
+    /* Background and Border Colors */
+    --bg: hsl(var(--hue) 85% 58% / 0.85);
+    background: radial-gradient(hsl(0 0% 100% / 0.25), #0000), var(--bg);
+    border-color: color-mix(in hsl, var(--bg), white 20%);
+
+    /* Animations */
+    /* animation:
+      hue var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite ease-in-out reverse,
+      travel var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite linear,
+      scale calc(var(--speed) * 0.5) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite alternate; */
+    animation:travels var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite linear,
+    hue var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite ease-in-out reverse,
+    scale calc(var(--speed) * 0.5) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite alternate;  
+  }
+
+  /* Define Animatable Property */
+  @property --hue {
+    syntax: '<number>';
+    initial-value: 0;
+    inherits: true;
+  }
+
+  /* Animations */
+  @keyframes hue {
+    0% {
+      --hue: var(--hue-start);
+    }
+    100% {
+      --hue: var(--hue-end);
+    }
+  }
+
+  @keyframes scale {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, 0%) scale(0);
+    }
+    15%, 25% {
+      opacity: 1;
+      transform: translate(-50%, 0%) scale(0.75);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(-50%, 0%) scale(1);
+    }
+  }
+
+  @keyframes travels {
+    0% {
+      transform: translate(-50%, 0%) scale(0.25); /* Start at the top */
+    }
+    50% {
+      transform: translate(-50%, 50%) scale(0.25); /* Middle of the loader */
+    }
+    100% {
+      transform: translate(-50%, 100%) scale(0.25); /* Bottom of the loader */
+    }
+  }
+}
+
