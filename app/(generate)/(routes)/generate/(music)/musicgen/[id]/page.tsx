@@ -72,7 +72,6 @@ const ModelDetails = () => {
         
         setModelSettings(initialSettings);
 
-        // console.log("model", data.data);
       } catch (error) {
         console.error("Error fetching model:", error);
       } finally {
@@ -202,7 +201,6 @@ const ModelDetails = () => {
     updatedSettings: Record<string, number | string>
   ) => {
     setModelSettings(updatedSettings);
-    // console.log("modelset", modelSettings);
   };
 
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

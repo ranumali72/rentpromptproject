@@ -15,6 +15,10 @@ import { getRappRating, rappRating } from "../../endpoints/rappRating";
 import fieldReadAccess from "../../access/fieldReadAccess";
 // import { purchasePrompt } from "@/payload/endpoints/purchasePrompt";
 import { purchasePrompt } from '../../endpoints/purchasePrompt';
+import { ModelAudioFalSettings } from "@/payload/fields/settings/ModelAudioSettings/ModelAudioFalSettings";
+import { FalSettingsFields } from "@/payload/fields/settings/ModelAudioSettings/FalSettingsFields";
+import { falAudioSettings } from "../Models/modelSettings/falAudio";
+//import { purchasePrompt } from '../../endpoints/purchasePrompt';
 
 const mongoose = require("mongoose");
 
@@ -504,9 +508,10 @@ export const Rapps: CollectionConfig = {
         },
       ],
     },
-    // textGroqSettings,
     textReplicateSettings,
     imageReplicateSettings,
+    ModelAudioFalSettings,
+    // falAudioSettings,
     ...listing,
   ],
 };

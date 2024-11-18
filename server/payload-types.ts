@@ -394,6 +394,24 @@ export interface Rapp {
     steps?: number | null;
     prompt_strength?: number | null;
   };
+  falaudiosettings?: ('seconds_start' | 'seconds_total' | 'steps')[] | null;
+  ModelAudioFalSettings?: {
+    steps_group?: {
+      steps: number;
+      steps_min: number;
+      steps_max: number;
+    };
+    seconds_start_group?: {
+      seconds_start?: number | null;
+      seconds_start_min?: number | null;
+      seconds_start_max?: number | null;
+    };
+    seconds_total_group?: {
+      seconds_total?: number | null;
+      seconds_total_min?: number | null;
+      seconds_total_max?: number | null;
+    };
+  };
   name: string;
   slug?: string | null;
   description: string;

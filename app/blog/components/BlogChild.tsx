@@ -38,7 +38,7 @@ const BlogChild = () => {
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const response = await axios.get(`/api/blogs`);
+        const response = await axios.get(`/api/blogs?limit=25`);
         setBlogs(response.data.docs);
         // console.log("response ", response.data.docs);
         setFilteredBlogs(response.data.docs);
@@ -98,6 +98,7 @@ const BlogChild = () => {
   const handleSearch = (query: string) => {
     setSearchQuery(query.toLowerCase());
   };
+  
   return (
     <div className="container md:flex lg:space-x-12 sm:space-x-2">
       <div className="mt-3 hidden md:block">
