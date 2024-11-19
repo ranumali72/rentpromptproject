@@ -147,8 +147,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         }
         return section;
       });
-
-      console.log("Category filterResponse>>>>>>>>>>>>>>", filterResponse);
       
       setFilters(filterResponse);
 
@@ -159,44 +157,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
     fetchCategories();
   }, []);
-
-  // useEffect(() => {
-  //   const fetchTags = async () => {
-  //     try {
-  //       const response = await axios.get(`/api/tags`);
-        
-  //       const tagOptions = response.data.docs.map((tag) => ({
-  //         label: tag.label,
-  //         value: tag.value,
-  //         checked: false,
-  //       }));
-
-  //       console.log("Tag options::::::::::::::::::", tagOptions);
-        
-
-  //       setTags(tagOptions);
-        
-  //       const filterResponse = filters.map((section) =>
-  //       section.title === "Tags"
-  //         ? {
-  //             ...section,
-  //             options: [
-  //               { label: "All", value: "all", checked: true },
-  //               ...tagOptions,
-  //             ],
-  //           }
-  //         : section
-  //     )
-  //     console.log("Tags filterResponse>>>>>>>>>>>>>>", filterResponse);
-
-  //     setFilters(filterResponse);
-  //     } catch (error) {
-  //       console.error("Error fetching categories:", error);
-  //     }
-  //   };
-
-  //   fetchTags();
-  // }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
