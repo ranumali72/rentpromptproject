@@ -61,7 +61,7 @@ const BlogSidebar = ({ className, onFilterChange = () => {} }: { className?: str
       </div>
       {/* laptops */}
       <div className="hidden md:flex flex-col gap-4 relative">
-        <h1 className="text-lg font-bold text-indigo-200 mx-4 mt-4">Read Blogs</h1>
+        <h2 className="text-lg font-bold text-indigo-200 mx-4 mt-4">Read Blogs</h2>
         {menus.map((menu, i) => (
           <button
             key={menu.id}
@@ -71,9 +71,9 @@ const BlogSidebar = ({ className, onFilterChange = () => {} }: { className?: str
             }`}
           >
             <div>{menu.icon && React.createElement(menu.icon, { size: "20" })}</div>
-            <h2 style={{ transitionDelay: `${i + 3}00ms` }} className="whitespace-pre duration-500">
+            <h3 style={{ transitionDelay: `${i + 3}00ms` }} className="whitespace-pre duration-500">
               {menu.name}
-            </h2>
+            </h3>
           </button>
         ))}
       </div>

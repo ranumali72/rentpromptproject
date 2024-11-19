@@ -28,9 +28,9 @@ const RentPageClient = ({user}: RentPageClientProps) => {
   return (
     <>
       <div className="mx-auto">
-        <h1 className="text-3xl font-bold sm:text-3xl px-4 md:px-8 py-4">
+        <h2 className="text-3xl font-bold sm:text-3xl px-4 md:px-8 py-4">
           Top Featured
-        </h1>
+        </h2>
         <div className="relative px-4 md:px-8">
           <button
             onClick={() => scrollLeft(scrollContainerRefTopFeatured)}
@@ -65,9 +65,9 @@ const RentPageClient = ({user}: RentPageClientProps) => {
         </div>
       </div>
       <div className="mx-auto">
-        <h1 className="text-3xl font-bold sm:text-3xl px-4 py-4 md:px-8">
+        <h2 className="text-3xl font-bold sm:text-3xl px-4 py-4 md:px-8">
           Newest App
-        </h1>
+        </h2>
         <div className="relative px-4 md:px-8">
           <button
             onClick={() => scrollLeft(scrollContainerRefNewestApp)}

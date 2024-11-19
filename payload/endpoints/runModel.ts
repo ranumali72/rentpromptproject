@@ -5,18 +5,16 @@ import replicateChatClient from "../utilities/replicateChatClient";
 import replicateImageClient from "../utilities/replicateImageClient";
 import openAIModelCall from "../utilities/openaiModel";
 import groqImageChatClient from "../utilities/groqImageChatClient";
+import falAIClient from "../utilities/falChatClient";
 
 export const handler: PayloadHandler = async (req, res) => {
   const { obj, url }: { obj: any; url: string | null } = req.body;
   const payload = req.payload;
-  // console.log("runModel obj", obj);
-  // console.log("payload", payload);
   const id = req.params.id;
   const urls = req.headers.referer || "";
   const isDashboard = urls.includes("/livepreview/rapps");
   const isStoreFront = urls.includes("/rent");
 
-  // console.log("url", url);
   if (!id) {
     return res.status(400).send({ success: false, message: "Missing id" });
   }
@@ -136,6 +134,24 @@ export const handler: PayloadHandler = async (req, res) => {
             seed: rapp.imagereplicatesettings?.seed,
             steps: rapp.imagereplicatesettings?.steps,
             image: image,
+          },
+        });
+      }
+    }else if(rapp.modelType==="audio"){
+      if(rapp.model.provider.audio==="falai"){
+        console.log("run model modelaudiofalsetings data >>> " , rapp.ModelAudioFalSettings);
+        modelOutput = await falAIClient({
+          userPrompt: rapp.prompt,
+          settings: {
+            apiKey: rapp.model.keys.audiofalai?.testapikey ?? "",
+            model: rapp.model.keys.audiofalai?.testname ?? "",
+            steps: rapp.ModelAudioFalSettings?.steps??100,
+            seconds_start:rapp.ModelAudioFalSettings?.seconds_start??0,
+            seconds_total:rapp.ModelAudioFalSettings?.seconds_total??30,
+            // num_inference_steps: rapp.falaudiosettings?.num_inference_steps || 4,
+            // guidance_scale: rapp.falaudiosettings?.guidance_scale || 7.5,
+            // num_frames: rapp.falaudiosettings?.num_frames || 16,
+            // export_fps: rapp.falaudiosettings?.export_fps || 8,
           },
         });
       }

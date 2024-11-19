@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
@@ -12,6 +12,13 @@ import { Input } from "@/components/ui/input";
 import coinImage from "../../public/img/coin-png.png";
 import { User } from "@/server/payload-types";
 import RentModal from "./RentModal";
+import Link from "next/link";
+import { jsPDF } from "jspdf";
+import { saveAs } from "file-saver";
+import { GrDocumentPdf } from "react-icons/gr";
+
+import { SpaceModal } from "@/components/SpaceModal";
+import { FaRegFileWord } from "react-icons/fa";
 
 interface RentFormProps {
   rapp: any;
@@ -24,6 +31,11 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   // const [imageFile, setImageFile] = useState<String | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [audioKey, setAudioKey] = useState(0);
+  const [audioFile, setAudioFile] = useState<string | null>(null);
+  const [modelSettings, setModelSettings] = useState<
+    Record<string, number | string>
+  >({});
 
   const handleOnSubmit = async (e: any) => {
     e.preventDefault();
@@ -55,11 +67,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           }
         );
         imageUrl = res.data.doc.url;
-
-        // if (!imageFile) {
-        //   toast.error("Unable to upload image. Please retry.");
-        //   return;
-        // }
         if (!imageUrl) {
           toast.error("Unable to upload image. Please retry.");
           return;
@@ -83,6 +90,13 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         toast.error(runResponse.message);
         return;
       }
+
+      //audio generation model 
+      const { output } = runResponse;
+      const newAudioFile = output?.audio_file?.url;
+      setAudioFile(null);
+      setAudioFile(newAudioFile);
+      setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
@@ -141,6 +155,39 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     }
   };
 
+    const [text, setText] = useState("");
+    const [showOptions, setShowOptions] = useState(false);
+
+    const handleDownloadPdf = () => {
+      const doc = new jsPDF();
+      doc.text(output, 10, 10);
+      doc.save("output.pdf");
+      setShowOptions(false); 
+    };
+
+  const handleDownloadWord = () => {
+    const blob = new Blob([output], {
+      type: "application/msword",
+    });
+    saveAs(blob, "output.doc");
+    setShowOptions(false); 
+  };
+
+  const optionsRef = useRef(null); 
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (optionsRef.current && !optionsRef.current.contains(event.target)) {
+        setShowOptions(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+
+
   const handleDownload = async () => {
     setSpinLoading(true);
     if (output) {
@@ -168,20 +215,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const handleImageClick = () => {
     setIsModalOpen(true);
   };
-  // const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   e.preventDefault();
-  //   const file = e.target.files?.[0] || null;
-  //   if (file) {
-  //     const reader = new FileReader();
-  //     reader.onloadend = () => {
-  //       const base64String = reader.result as string;
-  //       setImageFile(base64String);
-  //     };
-  //     reader.readAsDataURL(file);
-  //   } else {
-  //     setImageFile(null);
-  //   }
-  // };
+
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setImageFile(e.target.files?.[0] || null);
   };
@@ -240,8 +274,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   return (
     <div>
       <div className="flex justify-between items-center mb-2 px-4">
-        <h2 className="text-xl font-bold">Try this Rapp</h2>
-        {rapp.creatorId === user.id && (
+        <h2 className="text-xl font-bold">Try this Rapp </h2>
+        {user && rapp.creatorId === user?.id && (
           <a
             href={`${process.env.PAYLOAD_PUBLIC_SERVER_URL}/sell/collections/rapps/${rapp.id}`}
             target="_blank"
@@ -273,6 +307,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             />
           </div>
         ) : null}
+        <div className="w-full text-center">
+          <button
+            type="submit"
+            className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white px-10 py-4 mb-2 rounded  w-[300px] mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+          >
+            {spinLoading ? <div>Running...</div> : <div>Run</div>}
+          </button>
+        </div>
 
         <div className="bg-indigo-800 px-4 py-4 min-h-80 h-fit rounded">
           <div className="">
@@ -282,19 +324,55 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                   <div className="text-sm rounded-lg h-fit relative">
                     <div className="bg-indigo-600 z-10 w-full absolute">
                       <h2 className="text-lg mt-1 absolute">Output Section:</h2>
-                      <div
-                        className="absolute mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                        onClick={handleCopy}
-                      >
-                        {spinLoading ? (
-                          <div className="loader"></div>
-                        ) : (
-                          <Copy className="" />
-                        )}
+
+                      <div className="flex items-center justify-end space-x-2 bg-indigo-800">
+                        <div
+                          className="flex items-centermx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                          onClick={handleCopy}
+                        >
+                          {spinLoading ? (
+                            <div className="loader"></div>
+                          ) : (
+                            <Copy className="" />
+                          )}
+                        </div>
+
+                        <div
+                          className="flex items-center p-1 bp-1 shadow-lg rounded cursor-pointer bg-indigo-600"
+                          onClick={() => setShowOptions(!showOptions)}
+                        >
+                          {spinLoading ? (
+                            <div className="loader"></div>
+                          ) : (
+                            <Download className="text-white" />
+                          )}
+                        </div>
                       </div>
+
+                      {showOptions && (
+                        <div
+                          ref={optionsRef} 
+                          className="absolute right-0 bg-indigo-700 shadow-lg rounded border p-3  ">
+                          <div
+                            className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-indigo-600 rounded"
+                            onClick={handleDownloadPdf}
+                          >
+                            <GrDocumentPdf className="text-white" />
+                            <span>Download as PDF</span>
+                          </div>
+                          <div
+                            className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-indigo-600 rounded"
+                            onClick={handleDownloadWord}
+                          >
+                            <FaRegFileWord className="text-white" />
+                            <span>Download as Word</span>
+                          </div>
+                        </div>
+                      )}
+
                     </div>
                     <div className="pt-12">
-                      <div className="overflow-y-scroll max-h-80 custom-scrollbar p-2 rounded-lg shadow-md">
+                      <div className=" p-2 rounded-lg shadow-md">
                         <ReactMarkdown
                           rehypePlugins={[rehypeSanitize]}
                           remarkPlugins={[remarkGfm]}
@@ -323,10 +401,24 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       alt=""
                       className="rounded-lg cursor-pointer"
                       onClick={handleImageClick}
-                       loading="lazy"
+                      loading="lazy"
                     />
                   </div>
                 ) : null}
+
+             {audioFile ? (
+                <div className="relative flex flex-col justify-between h-full">
+                  <div className="relative flex-1">
+                    <h2 className="text-lg font-semibold text-yellow-400 mb-4">
+                      Audio Output:
+                    </h2>
+                    <audio key={audioKey} controls className="w-full">
+                      <source src={audioFile} type="audio/mpeg" />
+                      Your browser does not support the audio tag.
+                    </audio>
+                  </div>
+                </div>
+              ) : null }
               </div>
             ) : (
               <p className="text-2xl font-bold text-center mt-28 animate-pulse">
@@ -341,20 +433,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     display: "inline",
                     margin: "0px 4px 4px 2px",
                   }}
-                   loading="lazy"
+                  loading="lazy"
                 />
                 from your account.
               </p>
             )}
           </div>
-        </div>
-        <div className="w-full text-center">
-          <button
-            type="submit"
-            className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded w-fit mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
-          >
-            {spinLoading ? <div>Running...</div> : <div>Run</div>}
-          </button>
         </div>
       </form>
       <RentModal isOpen={isModalOpen} onClose={closeModal}>
@@ -362,7 +446,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           src={output}
           alt="Output in modal"
           className="w-full h-auto object-contain"
-           loading="lazy"
+          loading="lazy"
         />
       </RentModal>
     </div>

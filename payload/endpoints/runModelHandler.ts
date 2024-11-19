@@ -211,7 +211,7 @@ export const runModelHandler: PayloadHandler = async (
         });
       }
     }
-    console.log("modeloutput \n", modelOutput);
+    //console.log("modeloutput \n", modelOutput);
     // Return success with the model output
     res.status(200).send({
       success: true,

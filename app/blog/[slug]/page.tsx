@@ -126,9 +126,9 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
               </h3>
           </div>
 
-          <div className="text-xl md:text-5xl font-bold text-white mb-4 pt-12 ">
+          <h1 className="text-xl md:text-5xl font-bold text-white mb-4 pt-12 ">
             {blogData?.title}
-          </div>
+          </h1>
           <div className="">
             <img
               alt={blogData?.title}

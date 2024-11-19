@@ -74,9 +74,9 @@ const RentPage = async () => {
             backgroundColor="black"
             className="flex items-center flex-col justify-center px-4 md:px-10 h-full"
           >
-            <h2 className="text-white text-4xl md:text-6xl md:mt-10 font-bold text-center">
+            <h1 className="text-white text-4xl md:text-6xl md:mt-10 font-bold text-center">
               Rent your Generative Spaces
-            </h2>
+            </h1>
             <p className="text-white text-lg md:text-2xl max-w-xl mt-6 text-center">
               Create and monetize AI apps with ease
             </p>

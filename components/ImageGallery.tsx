@@ -2,24 +2,40 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import { ChevronLeft, ChevronRight, Cross } from "lucide-react";
+import { Cross1Icon } from "@radix-ui/react-icons";
 
 interface ImageGalleryProps {
   images: string[];
 }
 
 const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
-  const [selectedImage, setSelectedImage] = useState<string>(
-    images[0] ||
-      "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"
-  );
+  const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
   const [isFullImageOpen, setIsFullImageOpen] = useState<boolean>(false);
-  const handleImageClick = (url: string) => {
-    setSelectedImage(url);
+
+  const selectedImage =
+    images[selectedImageIndex] ||
+    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png";
+
+  const handleImageClick = (index: number) => {
+    setSelectedImageIndex(index);
     setIsFullImageOpen(true); // Open the popup
   };
 
   const closePopup = () => {
     setIsFullImageOpen(false); // Close the popup
+  };
+
+  const handleNextImage = () => {
+    setSelectedImageIndex((prevIndex) =>
+      prevIndex === images.length - 1 ? 0 : prevIndex + 1
+    );
+  };
+
+  const handlePreviousImage = () => {
+    setSelectedImageIndex((prevIndex) =>
+      prevIndex === 0 ? images.length - 1 : prevIndex - 1
+    );
   };
 
   // Handle closing the popup with the ESC key
@@ -39,7 +55,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
 
   return (
     <div>
-      <div className="mb-4">
+      <div className="mb-4 relative">
         <Image
           width="500"
           height="500"
@@ -48,6 +64,20 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
           className="h-60 lg:h-96 object-cover rounded mr-3 mb-3 w-full cursor-pointer"
           onClick={() => setIsFullImageOpen(true)}
         />
+        {/* <button
+          className="absolute top-1/2 left-2 transform -translate-y-1/2 bg-white text-black rounded-full p-2"
+          onClick={handlePreviousImage}
+          aria-label="Previous Image"
+        >
+          &larr;
+        </button>
+        <button
+          className="absolute top-1/2 right-2 transform -translate-y-1/2 bg-white text-black rounded-full p-2"
+          onClick={handleNextImage}
+          aria-label="Next Image"
+        >
+          &rarr;
+        </button> */}
       </div>
       <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4 no-scrollbar">
         {images.map((url, i) => (
@@ -57,9 +87,10 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
               height="500"
               src={url}
               alt={`Thumbnail ${i}`}
-              className="object-cover min-w-36 h-28 cursor-pointer"
-              // onClick={() => setSelectedImage(url)}
-              onClick={() => handleImageClick(url)}
+              className={`object-cover min-w-36 h-28 cursor-pointer ${
+                i === selectedImageIndex ? "border-2 border-indigo-500" : ""
+              }`}
+              onClick={() => handleImageClick(i)}
             />
           </div>
         ))}
@@ -77,7 +108,33 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
             className="absolute top-4 right-4 bg-white text-black rounded-full p-2 text-2xl font-bold z-60"
             aria-label="Close full image"
           >
-            &times;
+            <Cross1Icon />
+           
+          </button>
+
+          {/* Previous Button */}
+          <button
+            className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white text-black rounded-full p-2 text-2xl"
+            onClick={(e) => {
+              e.stopPropagation(); // Prevent popup from closing
+              handlePreviousImage();
+            }}
+            aria-label="Previous Image"
+          >
+            <ChevronLeft />
+            
+          </button>
+
+          {/* Next Button */}
+          <button
+            className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white text-black rounded-full p-2 text-2xl"
+            onClick={(e) => {
+              e.stopPropagation(); // Prevent popup from closing
+              handleNextImage();
+            }}
+            aria-label="Next Image"
+          >
+            <ChevronRight />
           </button>
 
           {/* Full Image */}

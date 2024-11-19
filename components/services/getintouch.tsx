@@ -163,9 +163,9 @@ export function GetInTouch({ showFields }) {
     <>
       <>
         <div className="w-full mx-auto rounded-none md:rounded-md pt-10 px-4 md:p-8">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-3xl text-center">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-3xl text-center">
             Write to us
-          </h1>
+          </h2>
 
           <form className="my-8" onSubmit={handleSubmit}>
             <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2 mb-4">
