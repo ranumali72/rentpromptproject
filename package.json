@@ -78,6 +78,7 @@
     "framer-motion": "^11.9.0",
     "gooey-react": "^1.1.0",
     "gsap": "^3.12.5",
+    "jspdf": "^2.5.2",
     "jszip": "^3.10.1",
     "lodash.debounce": "^4.0.8",
     "lucide-react": "0.263.1",

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
@@ -13,6 +13,12 @@ import coinImage from "../../public/img/coin-png.png";
 import { User } from "@/server/payload-types";
 import RentModal from "./RentModal";
 import Link from "next/link";
+import { jsPDF } from "jspdf";
+import { saveAs } from "file-saver";
+import { GrDocumentPdf } from "react-icons/gr";
+
+import { SpaceModal } from "@/components/SpaceModal";
+import { FaRegFileWord } from "react-icons/fa";
 
 interface RentFormProps {
   rapp: any;
@@ -25,12 +31,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   // const [imageFile, setImageFile] = useState<String | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-
   const [audioKey, setAudioKey] = useState(0);
   const [audioFile, setAudioFile] = useState<string | null>(null);
-  // setAudioFile(null);
-  // setAudioFile(newAudioFile);
-  // setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
@@ -65,11 +67,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           }
         );
         imageUrl = res.data.doc.url;
-
-        // if (!imageFile) {
-        //   toast.error("Unable to upload image. Please retry.");
-        //   return;
-        // }
         if (!imageUrl) {
           toast.error("Unable to upload image. Please retry.");
           return;
@@ -80,28 +77,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       const formObject: Record<string, any> = Object.fromEntries(
         formData.entries()
       );
-
-      //for audio generation model 
-      // const { data: Response } = await axios.post(
-      //   `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${rapp.id}`,
-      //   { obj: formObject,
-      //       settings: modelSettings, 
-      //    // url: base64Image 
-      //   }
-      // );
-
-      // if (Response.success === false || Response.audio_file === null) {
-      //   toast.error(Response.message);
-      //   return;
-      // }
-      // const { output } = Response;
-      // const newAudioFile = output?.audio_file?.url;
-
-      // setAudioFile(null);
-      // setAudioFile(newAudioFile);
-      // setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
-
-      //ends here 
 
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
@@ -119,12 +94,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       //audio generation model 
       const { output } = runResponse;
       const newAudioFile = output?.audio_file?.url;
-
       setAudioFile(null);
       setAudioFile(newAudioFile);
       setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
-
-      //ends here 
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
@@ -182,6 +154,39 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       );
     }
   };
+
+    const [text, setText] = useState("");
+    const [showOptions, setShowOptions] = useState(false);
+
+    const handleDownloadPdf = () => {
+      const doc = new jsPDF();
+      doc.text(output, 10, 10);
+      doc.save("output.pdf");
+      setShowOptions(false); 
+    };
+
+  const handleDownloadWord = () => {
+    const blob = new Blob([output], {
+      type: "application/msword",
+    });
+    saveAs(blob, "output.doc");
+    setShowOptions(false); 
+  };
+
+  const optionsRef = useRef(null); 
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (optionsRef.current && !optionsRef.current.contains(event.target)) {
+        setShowOptions(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+
 
   const handleDownload = async () => {
     setSpinLoading(true);
@@ -269,7 +274,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   return (
     <div>
       <div className="flex justify-between items-center mb-2 px-4">
-        <h2 className="text-xl font-bold">Try this Rapp</h2>
+        <h2 className="text-xl font-bold">Try this Rapp </h2>
         {user && rapp.creatorId === user?.id && (
           <a
             href={`${process.env.PAYLOAD_PUBLIC_SERVER_URL}/sell/collections/rapps/${rapp.id}`}
@@ -319,16 +324,52 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                   <div className="text-sm rounded-lg h-fit relative">
                     <div className="bg-indigo-600 z-10 w-full absolute">
                       <h2 className="text-lg mt-1 absolute">Output Section:</h2>
-                      <div
-                        className="absolute mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                        onClick={handleCopy}
-                      >
-                        {spinLoading ? (
-                          <div className="loader"></div>
-                        ) : (
-                          <Copy className="" />
-                        )}
+
+                      <div className="flex items-center justify-end space-x-2 bg-indigo-800">
+                        <div
+                          className="flex items-centermx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                          onClick={handleCopy}
+                        >
+                          {spinLoading ? (
+                            <div className="loader"></div>
+                          ) : (
+                            <Copy className="" />
+                          )}
+                        </div>
+
+                        <div
+                          className="flex items-center p-1 bp-1 shadow-lg rounded cursor-pointer bg-indigo-600"
+                          onClick={() => setShowOptions(!showOptions)}
+                        >
+                          {spinLoading ? (
+                            <div className="loader"></div>
+                          ) : (
+                            <Download className="text-white" />
+                          )}
+                        </div>
                       </div>
+
+                      {showOptions && (
+                        <div
+                          ref={optionsRef} 
+                          className="absolute right-0 bg-indigo-700 shadow-lg rounded border p-3  ">
+                          <div
+                            className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-indigo-600 rounded"
+                            onClick={handleDownloadPdf}
+                          >
+                            <GrDocumentPdf className="text-white" />
+                            <span>Download as PDF</span>
+                          </div>
+                          <div
+                            className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-indigo-600 rounded"
+                            onClick={handleDownloadWord}
+                          >
+                            <FaRegFileWord className="text-white" />
+                            <span>Download as Word</span>
+                          </div>
+                        </div>
+                      )}
+
                     </div>
                     <div className="pt-12">
                       <div className=" p-2 rounded-lg shadow-md">
@@ -365,9 +406,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                   </div>
                 ) : null}
 
-                {/* audio output generation model */}
-                {/* { rapp.modelType === "audio" ? ( */}
-                <div className="border border-indigo-500 rounded-lg p-3 md:p-6  shadow-xl bg-indigo-700 flex flex-col justify-between h-full">
              {audioFile ? (
                 <div className="relative flex flex-col justify-between h-full">
                   <div className="relative flex-1">
@@ -380,24 +418,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     </audio>
                   </div>
                 </div>
-              ) : (
-                <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
-                  No output generated yet.
-                </p>
-              )} 
-
-
+              ) : null }
               </div>
-              </div>
-
-              
-
-
-
-
-
-
-
             ) : (
               <p className="text-2xl font-bold text-center mt-28 animate-pulse">
                 Running this rapp will deduct {"  "}
