@@ -18,6 +18,7 @@ import StarRating from "@/components/RatingStar";
 import { log } from "node:console";
 import { AnimatedModalDemo } from "@/components/AnimatedModalDemo";
 import GetPrompt from "@/components/ui/GetPrompt";
+// import { AppleCardsCarouselDemo } from "@/components/AppleCardCarousel";
 
 interface PageProps {
   params: {
@@ -90,7 +91,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
   );
 
   const Profile = (rapp.creatorProfile as any)?.url;
-// console.log("rapp",rapp);
+  // console.log("rapp",rapp);
 
   return (
     <Container>
@@ -125,28 +126,24 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   {/* Add Star Rating here */}
                   <StarRating rappId={rapp.id} user={user} />
                 </div>
-
-                <div className="-mt-2">
-                  <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
-                </div>
               </div>
               <div className="mt-4">
-                      <div>
-                        {rapp.affiliated_with && (
-                          <div>
-                            Affiliated With :{" "}
-                            <a
-                              href={rapp.affiliated_with}
-                              className="text-green-500 underline"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              {rapp.affiliated_with.substring(0, 30) + "..."}
-                            </a>
-                          </div>
-                        )}
-                      </div>
+                <div>
+                  {rapp.affiliated_with && (
+                    <div>
+                      Affiliated With :{" "}
+                      <a
+                        href={rapp.affiliated_with}
+                        className="text-green-500 underline"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {rapp.affiliated_with.substring(0, 30) + "..."}
+                      </a>
                     </div>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
           <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded pl-[10px] text-lg font-bold pr-[-3px]">
@@ -186,6 +183,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
               @{rapp.creatorName == undefined ? "Anonymous" : rapp.creatorName}
             </Link>
           </div>
+          <div className="-mt-14 md:block hidden ">
+            <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
+          </div>
         </div>
         <div className="w-full md:w-1/2 mx-auto">
           <div className="bg-indigo-600 border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg w-full ">
@@ -203,6 +203,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
             </Link>
           </p>
         </div>
+      </div>
+      {/* <div className="-mt-20">
+        <AppleCardsCarouselDemo user={user} rappId={rapp.id} />
+      </div> */}
+      <div className=" md:hidden sm:block p-1">
+        <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
       </div>
     </Container>
   );
