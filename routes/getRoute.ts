@@ -191,7 +191,7 @@ const products = async (req: Request, res: Response) => {
 const rapps = async (req: Request, res: Response) => {
   try {
     const { query, cursor } = req.body;
-    const { sort, model, category, limit, ...queryOpts } = query;
+    const { sort, model, category, tags, limit, ...queryOpts } = query;
 
     const payload = await getPayloadClient();
 
@@ -251,6 +251,9 @@ const rapps = async (req: Request, res: Response) => {
       }
       if(category) {
         finalItems = finalItems.filter((item: any) => item.category?.includes(category));
+      }
+      if(tags) {
+        finalItems = finalItems.filter((item: any) => item.tags?.includes(tags));
       }
 
       return res.json({

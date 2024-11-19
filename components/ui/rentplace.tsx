@@ -45,6 +45,11 @@ const initialFilters = {
       options: [
       ],
     },
+    {
+      title: "Tags",
+      options: [
+      ],
+    },
   ],
   productsOnly: [
     {
@@ -74,10 +79,12 @@ interface RentPlaceProps {
 
 const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const [categories, setCategories] = useState();
+  const [tags, setTags] = useState();
   const [filters, setFilters] = useState(initialFilters.all);
   const [displayProducts, setDisplayProducts] = useState(false);
   const [sortingString, setSortingString] = useState("");
   const [modelString, setModelString] = useState("");
+  const [tagsString, setTagsString] = useState("");
   const [categoryString, setCategoryString] = useState("");
   const [rentReelFilterCriteria, setRentReelFilterCriteria] = useState<{
     [key: string]: string[];
@@ -118,6 +125,39 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     };
 
     fetchCategories();
+  }, []);
+
+  useEffect(() => {
+    const fetchTags = async () => {
+      try {
+        const response = await axios.get(`/api/tags`);
+        
+        const tagOptions = response.data.docs.map((tag) => ({
+          label: tag.label,
+          value: tag.value,
+          checked: false,
+        }));
+
+        setTags(tagOptions);
+        
+        const filterResponse = filters.map((section) =>
+        section.title === "Tags"
+          ? {
+              ...section,
+              options: [
+                { label: "All", value: "all", checked: true },
+                ...tagOptions,
+              ],
+            }
+          : section
+      )
+      setFilters(filterResponse);
+      } catch (error) {
+        console.error("Error fetching categories:", error);
+      }
+    };
+
+    fetchTags();
   }, []);
 
   useEffect(() => {
@@ -204,6 +244,16 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           activeOptions.includes("all")
             ? setCategoryString("")
             : setCategoryString(activeOptions.toString());
+        }
+      } else if (section.title === "Tags" && sectionTitle === "Tags") {
+        const activeOptions = section.options
+          .filter((option) => option.checked)
+          .map((option) => option.value);
+
+        if (activeOptions.length > 0) {
+          activeOptions.includes("all")
+            ? setTagsString("")
+            : setTagsString(activeOptions.toString());
         }
       } else if (section.title === "Products" && sectionTitle === "Products") {
         const activeOptions = section.options
@@ -374,6 +424,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
                   sort={sortingString}
                   model={modelString}
                   category={categoryString}
+                  tags={tagsString}
                   className="h-60 md:h-52 lg:h-56 max-w-full"
                   user={user}
                 />

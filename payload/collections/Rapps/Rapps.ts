@@ -540,6 +540,13 @@ export const Rapps: CollectionConfig = {
       //   description: "Select categories for this Rapp",
       // },
     },
+    {
+      name: "tags",
+      type: "relationship",
+      relationTo: "tags",
+      hasMany: true,
+      label: "Tags",
+    },
     // textGroqSettings,
     textReplicateSettings,
     imageReplicateSettings,

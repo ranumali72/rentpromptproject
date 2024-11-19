@@ -15,6 +15,7 @@ interface RentReelProps {
   sort?: string;
   model?: string;
   category?: string;
+  tags?: string;
   className?: string;
   user: User | null;
 }
@@ -28,6 +29,7 @@ const RentReel: React.FC<RentReelProps> = ({
   sort,
   model,
   category,
+  tags,
   className,
   user,
 }) => {
@@ -40,7 +42,7 @@ const RentReel: React.FC<RentReelProps> = ({
       try {
         const { data } = await axios.post(`/api2/rapps`, {
           limit: query.limit ?? FALLBACK_LIMIT,
-          query: { ...query, sort, model, category },
+          query: { ...query, sort, model, category, tags, },
         });
         setData(data);
       } catch (error) {
@@ -50,7 +52,7 @@ const RentReel: React.FC<RentReelProps> = ({
       }
     };
     fetchRapps();
-  }, [query, sort, model, category]);
+  }, [query, sort, model, category, tags]);
 
   const classes = className;
   const rentProducts = data?.items || [];

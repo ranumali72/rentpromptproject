@@ -34,6 +34,7 @@ import { Payout } from "./payload/collections/Payout";
 import { runModelHandler } from "./payload/endpoints/runModelHandler";
 import purchaseGenerateText from "./payload/endpoints/purchaseGenerateText";
 import { Category } from "./payload/collections/Category/Category";
+import { Tags } from "./payload/collections/Tags/Tags";
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
@@ -51,6 +52,7 @@ export default buildConfig({
     Blogs,
     Rapps,
     Category,
+    Tags,
     Purchases,
     RappsPurchase,
     Prices,
