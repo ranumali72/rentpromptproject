@@ -11,8 +11,10 @@ import ComputationCost from "./components/computeCost";
 import { extractVariablesInBrackets } from "../../../app/utils/extractVariables";
 import { getRappRating, rappRating } from "../../endpoints/rappRating";
 import fieldReadAccess from "../../access/fieldReadAccess";
-// import { purchasePrompt } from "@/payload/endpoints/purchasePrompt";
 import { purchasePrompt } from '../../endpoints/purchasePrompt';
+import { FalSettingsFields } from "../../fields/settings/ModelAudioSettings/FalSettingsFields";
+import { falAudioSettings } from "../Models/modelSettings/falAudio";
+import { ModelAudioFalSettings } from "../../fields/settings/ModelAudioSettings/ModelAudioFalSettings";
 
 const mongoose = require("mongoose");
 
@@ -541,6 +543,8 @@ export const Rapps: CollectionConfig = {
     // textGroqSettings,
     textReplicateSettings,
     imageReplicateSettings,
+    ModelAudioFalSettings,
+    // falAudioSettings,
     ...listing,
   ],
 }; 
