@@ -1,7 +1,5 @@
-import { Rapp } from "@/server/payload-types";
 import { getPayloadClient } from "../server/get-payload";
 import express, { Request, Response } from "express";
-import { userAgent } from "next/server";
 
 const router = express.Router();
 
