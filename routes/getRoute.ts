@@ -193,6 +193,12 @@ const rapps = async (req: Request, res: Response) => {
     const { query, cursor } = req.body;
     const { sort, model, category, tags, limit, ...queryOpts } = query;
 
+    console.log("sort>>>>>>>>>>>>>>>>>>>>", sort);
+    console.log("model>>>>>>>>>>>>>>>>>>>>", model);
+    console.log("category>>>>>>>>>>>>>>>>>>>>", category);
+    console.log("tags>>>>>>>>>>>>>>>>>>>>", tags);
+    
+
     const payload = await getPayloadClient();
 
     const page = cursor || 1;
@@ -232,6 +238,7 @@ const rapps = async (req: Request, res: Response) => {
         newest: item.createdAt,
         isFeatured: item.isFeatured,
         category: item.category?.map((c: any) => c.value),
+        tags: item.tags?.map((t: any) => t.value),
         likesCount: item.likes?.length || 0,
         purchasesCount: item.purchases?.length || 0,
         rating: item.rating,
@@ -245,15 +252,21 @@ const rapps = async (req: Request, res: Response) => {
         } else if (sort === "isFeatured") {
           finalItems = finalItems.filter((item: any) => item.isFeatured === true);        
         }
+        console.log("finalItems Sort after***************", finalItems);
+        
       }
       if(model) {
         finalItems = finalItems.filter((item: any) => item.modelName === model);
       }
       if(category) {
+        console.log("finalItems Category before***************", finalItems);
         finalItems = finalItems.filter((item: any) => item.category?.includes(category));
+        console.log("finalItems Category after***************", finalItems);
       }
       if(tags) {
+        console.log("finalItems Tags before***************", finalItems);
         finalItems = finalItems.filter((item: any) => item.tags?.includes(tags));
+        console.log("finalItems Tags after***************", finalItems);
       }
 
       return res.json({

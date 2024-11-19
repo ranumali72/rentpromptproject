@@ -81,6 +81,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const [categories, setCategories] = useState();
   const [tags, setTags] = useState();
   const [filters, setFilters] = useState(initialFilters.all);
+  const [categoryFilterResponse, setCategoryFilterResponse] = useState([]);
   const [displayProducts, setDisplayProducts] = useState(false);
   const [sortingString, setSortingString] = useState("");
   const [modelString, setModelString] = useState("");
@@ -97,28 +98,60 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await axios.get(`/api/category`);
+        const categoryResponse = await axios.get(`/api/category`);
         
-        const categoryOptions = response.data.docs.map((category) => ({
+        const categoryOptions = categoryResponse.data.docs.map((category) => ({
           label: category.label,
           value: category.value,
           checked: false,
         }));
 
-        setCategories(categoryOptions);
+        const tagResponse = await axios.get(`/api/tags`);
         
-        const filterResponse = filters.map((section) =>
-        section.title === "Category"
-          ? {
-              ...section,
-              options: [
-                { label: "All", value: "all", checked: true },
-                ...categoryOptions,
-              ],
-            }
-          : section
-      )
+        const tagOptions = tagResponse.data.docs.map((tag) => ({
+          label: tag.label,
+          value: tag.value,
+          checked: false,
+        }));
+        
+      //   const filterResponse = filters.map((section) =>
+      //   section.title === "Category"
+      //     ? {
+      //         ...section,
+      //         options: [
+      //           { label: "All", value: "all", checked: true },
+      //           ...categoryOptions,
+      //         ],
+      //       }
+      //     : section
+      // )
+
+      const filterResponse = filters.map((section) => {
+        if (section.title === "Category") {
+          return {
+            ...section,
+            options: [
+              { label: "All", value: "all", checked: true },
+              ...categoryOptions,
+            ],
+          };
+        }
+        if (section.title === "Tags") {
+          return {
+            ...section,
+            options: [
+              { label: "All", value: "all", checked: true },
+              ...tagOptions,
+            ],
+          };
+        }
+        return section;
+      });
+
+      console.log("Category filterResponse>>>>>>>>>>>>>>", filterResponse);
+      
       setFilters(filterResponse);
+
       } catch (error) {
         console.error("Error fetching categories:", error);
       }
@@ -127,38 +160,43 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     fetchCategories();
   }, []);
 
-  useEffect(() => {
-    const fetchTags = async () => {
-      try {
-        const response = await axios.get(`/api/tags`);
+  // useEffect(() => {
+  //   const fetchTags = async () => {
+  //     try {
+  //       const response = await axios.get(`/api/tags`);
         
-        const tagOptions = response.data.docs.map((tag) => ({
-          label: tag.label,
-          value: tag.value,
-          checked: false,
-        }));
+  //       const tagOptions = response.data.docs.map((tag) => ({
+  //         label: tag.label,
+  //         value: tag.value,
+  //         checked: false,
+  //       }));
 
-        setTags(tagOptions);
+  //       console.log("Tag options::::::::::::::::::", tagOptions);
         
-        const filterResponse = filters.map((section) =>
-        section.title === "Tags"
-          ? {
-              ...section,
-              options: [
-                { label: "All", value: "all", checked: true },
-                ...tagOptions,
-              ],
-            }
-          : section
-      )
-      setFilters(filterResponse);
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-      }
-    };
 
-    fetchTags();
-  }, []);
+  //       setTags(tagOptions);
+        
+  //       const filterResponse = filters.map((section) =>
+  //       section.title === "Tags"
+  //         ? {
+  //             ...section,
+  //             options: [
+  //               { label: "All", value: "all", checked: true },
+  //               ...tagOptions,
+  //             ],
+  //           }
+  //         : section
+  //     )
+  //     console.log("Tags filterResponse>>>>>>>>>>>>>>", filterResponse);
+
+  //     setFilters(filterResponse);
+  //     } catch (error) {
+  //       console.error("Error fetching categories:", error);
+  //     }
+  //   };
+
+  //   fetchTags();
+  // }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
