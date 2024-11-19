@@ -16,6 +16,17 @@ import { getServerSideUser } from "../lib/payload-utils";
 import RappReel from "@/components/Rappreel";
 import Goo from 'gooey-react'
 import { WigetBoarder } from "@/components/home/Wiget";
+import { FeatureBg, FeatureWidget } from "@/components/home/featuredWiget";
+import AnimatedDiv from "@/components/home/AnimatedDiv";
+import { OssLight } from "@/components/home/OssLights";
+import { HeroMainboardStuff } from "@/components/home/ShinyLighs";
+import { motion } from "framer-motion";
+import GithubSvg from "../public/svg/githubs.svg";
+import { OssChip } from "@/components/home/OssChips";
+import FUICTAWithGithub from "@/components/home/cta";
+import SVGComponent from "@/components/home/SvgComponent";
+import Bot from "@/components/home/Bot";
+import Wiget from "@/components/home/scrollwiget"
 
 
 export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
@@ -62,17 +73,16 @@ const Home = async () => {
     <Container>
       
       <Loader />
-      <div className="space-y-10 pt-6 pb-4 px-4">
-        <div className="relative isolate px-6 lg:px-2">
-          <div className="mx-auto sm:max-w-2xl md:max-w-full lg:max-w-full mt-20 sm:my-0 gap-10 ">
-            <div className="hidden sm:mb-16 sm:flex sm:justify-center"></div>
-            <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
-              <div className="md:pl-10">
-                <h1 className="text-4xl pt-4 font-bold md:text-7xl max-w-[650px] tracking-normal md:leading-[78px] justify text-primary sm:text-5xl">
-                  One Stop Marketplace for Generative AI
+      <div className="space-y-10 px-4">
+        <div className="relative isolate px-6 ">
+            {/* <div className="flex flex-col items-center justify-center mt-64 md:pl-10 ">
+               <AnimatedDiv>
+                <h1 className="text-4xl text-center font-bold md:text-8xl md:leading-[78px] text-primary sm:text-5xl">
+                  From Anything
                 </h1>
-                <h2 className="mt-6 text-xl leading-8 text-gray-300 dark:text-gray-400">
-                  Create, Explore, Sell & Rent Your Prompts
+                </AnimatedDiv>
+                <h2 className="mt-6 text-2xl leading-8 text-gray-300 dark:text-gray-400">
+                  To 
                 </h2>
                 <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
                   <GetStarted />
@@ -85,13 +95,11 @@ const Home = async () => {
                     </Button>
                   </Link>
                 </div>
-              </div>
-              <LayoutGridDemo />
-            </div>
-          </div>
-          <div className="absolute top-10 -z-10 left-0 right-0 md:top-32 w-full">
-            <Illustration mouseEnter={false} />
-          </div>
+                <Bot />
+            </div> */}
+            <SVGComponent className="absolute -z-20  top-[100px] h-auto"/>
+          <Wiget />
+      
           <div
             className="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]"
             aria-hidden="true"
@@ -105,9 +113,9 @@ const Home = async () => {
             <div className="relative left-[0] aspect-[1155/678] w-[40px] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[0] sm:w-[100.1875rem]"></div>
           </div>
         </div>
-        <div className="relative ">
+        {/* <div className="relative ">
           <CustomTools />
-        </div>
+        </div> */}
         <div className="flex relative flex-col gap-y-16 md:gap-y-0   sm:px-6 lg:px-8">
           <RappReel
             query={{ limit: 4 }}
