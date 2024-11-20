@@ -1,15 +1,14 @@
-// thanks to oliver: https://www.youtube.com/@olivierlarose1
 'use client';
 
 import { ReactLenis } from 'lenis/dist/lenis-react'
 import { useTransform, motion, useScroll, MotionValue } from 'framer-motion';
 import { useRef } from 'react';
 import Image from 'next/image';
-import AnimatedDiv from './AnimatedDiv';
+import AnimatedDiv from "./AnimatedDiv"
 import GetStarted from '../GetStarted';
 import { Button } from '../ui/button';
 import Link from 'next/link';
-import { FeatureBg, FeatureWidget } from './featuredWiget';
+import { FeatureBg, FeatureWidget } from "./featuredWiget";
 import { Illustration } from '../ui/glowing-stars';
 import Bot from './Bot';
 const projects = [

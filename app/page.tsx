@@ -16,17 +16,13 @@ import { getServerSideUser } from "../lib/payload-utils";
 import RappReel from "@/components/Rappreel";
 import Goo from 'gooey-react'
 import { WigetBoarder } from "@/components/home/Wiget";
-import { FeatureBg, FeatureWidget } from "@/components/home/featuredWiget";
-import AnimatedDiv from "@/components/home/AnimatedDiv";
-import { OssLight } from "@/components/home/OssLights";
-import { HeroMainboardStuff } from "@/components/home/ShinyLighs";
 import { motion } from "framer-motion";
 import GithubSvg from "../public/svg/githubs.svg";
-import { OssChip } from "@/components/home/OssChips";
-import FUICTAWithGithub from "@/components/home/cta";
 import SVGComponent from "@/components/home/SvgComponent";
 import Bot from "@/components/home/Bot";
 import Wiget from "@/components/home/scrollwiget"
+import Drag from "@/components/home/DragElement";
+import Liquid from "@/components/home/Liquid";
 
 
 export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
@@ -148,9 +144,9 @@ const Home = async () => {
         </div>
         <div>
           <h3 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
-            Top Generations
+            A new Kind of WorkBench
+            <Drag />
           </h3>
-          <WigetBoarder />
         </div>
         <WhoWeAre />
         <JoinOurCommunity />
