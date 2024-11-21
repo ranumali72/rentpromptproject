@@ -17,6 +17,7 @@ import { purchasePrompt } from '../../endpoints/purchasePrompt';
 import { FalSettingsFields } from "../../fields/settings/ModelAudioSettings/FalSettingsFields";
 import { falAudioSettings } from "../Models/modelSettings/falAudio";
 import { ModelAudioFalSettings } from "../../fields/settings/ModelAudioSettings/ModelAudioFalSettings";
+import { pdfimport } from "../../endpoints/pdf-import";
 
 const mongoose = require("mongoose");
 
@@ -100,6 +101,7 @@ export const Rapps: CollectionConfig = {
           creatorId: rapp.creator.id,
           creatorProfile: rapp.creator.profileImage,
           imageinput: rapp.imageinput,
+          PDFinput:rapp.PDFinput,
           isFeatured: rapp.isFeatured,
           rating: rapp.rating,
           getprompt : rapp.getprompt,
@@ -207,7 +209,6 @@ export const Rapps: CollectionConfig = {
       method: "get",
       handler: async (req, res) => {
         const slug = req.params.slug;
-    
         try {
           const rapp: any = await req.payload.find({
             collection: "rapps",
@@ -254,7 +255,9 @@ export const Rapps: CollectionConfig = {
             imageinput: rappData.imageinput,
             isFeatured: rappData.isFeatured,
             rating: rappData.rating,
-            affiliated_with:rappData.affiliated_with
+            affiliated_with:rappData.affiliated_with,
+            PDFinput : rappData.PDFinput,
+            getprompt : rappData.getprompt,
           });
         } catch (error) {
           res.status(500).json({ message: "An error occurred", error: error.message });
@@ -275,6 +278,11 @@ export const Rapps: CollectionConfig = {
       path: '/purchasePrompt',
       method: 'post',
       handler: purchasePrompt,
+    },
+    {
+      path: '/pdf-import',
+      method: 'post',
+      handler: pdfimport,
     },
   ],
 
@@ -480,6 +488,17 @@ export const Rapps: CollectionConfig = {
       label: "Allow user to send image as Input",
       admin: {
         description: "User will be able to give image as input to your Rapp",
+        // condition: (data) => data.modelType === "image",
+      },
+      defaultValue: false,
+      required: true,
+    },
+    {
+      type: "checkbox",
+      name: "PDFinput",
+      label: "Allow user to import PDF as Input",
+      admin: {
+        description: "User will be able to import PDF as input to your Rapp",
         // condition: (data) => data.modelType === "image",
       },
       defaultValue: false,
