@@ -190,7 +190,7 @@ const rapps = async (req: Request, res: Response) => {
   try {
     const { query, cursor } = req.body;
     const { sort, model, category, tags, limit, ...queryOpts } = query;
-
+    
     const payload = await getPayloadClient();
 
     const page = cursor || 1;
@@ -253,6 +253,9 @@ const rapps = async (req: Request, res: Response) => {
       }
       if(tags) {
         finalItems = finalItems.filter((item: any) => item.tags?.includes(tags));
+      }
+      if(limit) {
+        finalItems = finalItems.slice(0, limit);
       }
 
       return res.json({

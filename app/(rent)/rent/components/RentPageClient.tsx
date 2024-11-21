@@ -50,7 +50,7 @@ const RentPageClient = ({ user }: RentPageClientProps) => {
             aria-label="Top Featured AI apps"
           >
             <RentReel
-              query={{ sort: "desc", limit: 10 }}
+              query={{ limit: 10 }}
               sort={sortingString}
               className="inline-block mr-2 w-full lg:w-72 h-48"
               user={user}
@@ -84,7 +84,6 @@ const RentPageClient = ({ user }: RentPageClientProps) => {
           >
             <RentReel
               query={{ limit: 10 }}
-              // filters={{ status: ["approved"] }}
               className="inline-block mr-2 w-full lg:w-72 h-48"
               user={user}
             />
