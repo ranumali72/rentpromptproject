@@ -17,7 +17,7 @@ import { purchasePrompt } from '../../endpoints/purchasePrompt';
 import { FalSettingsFields } from "../../fields/settings/ModelAudioSettings/FalSettingsFields";
 import { falAudioSettings } from "../Models/modelSettings/falAudio";
 import { ModelAudioFalSettings } from "../../fields/settings/ModelAudioSettings/ModelAudioFalSettings";
-import { pdfimport } from "../../endpoints/pdf-import";
+//import { pdfimport } from "../../endpoints/pdf-import";
 
 const mongoose = require("mongoose");
 
@@ -279,11 +279,11 @@ export const Rapps: CollectionConfig = {
       method: 'post',
       handler: purchasePrompt,
     },
-    {
-      path: '/pdf-import',
-      method: 'post',
-      handler: pdfimport,
-    },
+    // {
+    //   path: '/pdf-import',
+    //   method: 'post',
+    //   handler: pdfimport,
+    // },
   ],
 
   fields: [
