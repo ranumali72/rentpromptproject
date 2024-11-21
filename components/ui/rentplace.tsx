@@ -113,18 +113,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           value: tag.value,
           checked: false,
         }));
-        
-      //   const filterResponse = filters.map((section) =>
-      //   section.title === "Category"
-      //     ? {
-      //         ...section,
-      //         options: [
-      //           { label: "All", value: "all", checked: true },
-      //           ...categoryOptions,
-      //         ],
-      //       }
-      //     : section
-      // )
 
       const filterResponse = filters.map((section) => {
         if (section.title === "Category") {
