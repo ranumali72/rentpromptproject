@@ -79,6 +79,7 @@ interface RentPlaceProps {
 
 const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const [filters, setFilters] = useState(initialFilters.all);
+  const [finalFilters, setFinalFilters] = useState(initialFilters.all);
   const [displayProducts, setDisplayProducts] = useState(false);
   const [sortingString, setSortingString] = useState("");
   const [modelString, setModelString] = useState("");
@@ -132,7 +133,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         }
         return section;
       });
-      
+      setFinalFilters(filterResponse);
       setFilters(filterResponse);
 
       } catch (error) {
@@ -169,9 +170,12 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
   const handleClearFilters = () => {
     setFilters(
-      displayProducts ? initialFilters.productsOnly : initialFilters.all
+      displayProducts ? initialFilters.productsOnly : finalFilters
     );
-    setRentReelFilterCriteria({});
+    setSortingString("")
+    setModelString("")
+    setCategoryString("")
+    setTagsString("")
     setProductReelFilterCriteria({});
   };
 
