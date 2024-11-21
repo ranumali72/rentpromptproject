@@ -1,7 +1,6 @@
 import { CollectionConfig } from "payload/types";
 import { modelType } from "../../fields/modelType";
 import { listing } from "../../fields/list";
-import { textGroqSettings } from "../../fields/settings/textGroqSettings";
 import { textReplicateSettings } from "../../fields/settings/textReplicateSettings";
 import { imageReplicateSettings } from "../../fields/settings/imageReplicateSettings";
 import { rappsLikes } from "../../endpoints/rappsLikes";
@@ -9,7 +8,6 @@ import readAccess from "./access/readAccess";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import { admins } from "../../access/admins";
 import ComputationCost from "./components/computeCost";
-import Commission from "./components/commision";
 import { extractVariablesInBrackets } from "../../../app/utils/extractVariables";
 import { getRappRating, rappRating } from "../../endpoints/rappRating";
 import fieldReadAccess from "../../access/fieldReadAccess";
@@ -235,6 +233,7 @@ export const Rapps: CollectionConfig = {
     
           res.json({
             likes: rappData.likes,
+            purchases: rappData.purchases,
             images: rappData.images,
             name: rappData.name,
             slug: rappData.slug,
@@ -525,10 +524,53 @@ export const Rapps: CollectionConfig = {
         },
       ],
     },
+    // {
+    //   name: "category",
+    //   type: "select",
+    //   label: "Category",
+    //   hasMany: true,
+    //   options: Rapp_Category.map(({ label, value }) => ({ label, value })),
+    //   defaultValue: "none",
+    // }, 
+    {
+      name: "purchases",
+      label: "Purchases",
+      type: "array",
+      fields: [
+        {
+          name: "user",
+          type: "relationship",
+          relationTo: "users",
+          required: true,
+        },
+      ],
+      admin: {
+        hidden: true,
+      },
+    },
+    {
+      name: "category",
+      type: "relationship",
+      relationTo: "category",
+      hasMany: true,
+      label: "Category",
+      // required: true,
+      // admin: {
+      //   description: "Select categories for this Rapp",
+      // },
+    },
+    {
+      name: "tags",
+      type: "relationship",
+      relationTo: "tags",
+      hasMany: true,
+      label: "Tags",
+    },
+    // textGroqSettings,
     textReplicateSettings,
     imageReplicateSettings,
     ModelAudioFalSettings,
     // falAudioSettings,
     ...listing,
   ],
-};
+}; 

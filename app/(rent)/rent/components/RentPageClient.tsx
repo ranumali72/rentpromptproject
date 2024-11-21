@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import RentReel from "@/components/RentReel";
 import { User } from "../../../../server/payload-types";
@@ -10,6 +10,8 @@ interface RentPageClientProps {
   user: User| null;
 }
 const RentPageClient = ({user}: RentPageClientProps) => {
+  const [sortingString, setSortingString] = useState("isFeatured");
+  
   const scrollContainerRefTopFeatured = useRef(null);
   const scrollContainerRefNewestApp = useRef(null);
 
@@ -53,11 +55,7 @@ const RentPageClient = ({user}: RentPageClientProps) => {
             <RentReel
               href=""
               query={{ sort: "desc", limit: 10 }}
-              // filters={{ status: ["approved"] }}
-              filters={{
-                status: ["approved"],
-                isFeatured: ["true"] 
-              }}
+              sort={sortingString}
               className="inline-block mr-2 w-full lg:w-72 h-48 transition-transform duration-500"
               user={user}
             />
@@ -90,7 +88,7 @@ const RentPageClient = ({user}: RentPageClientProps) => {
             <RentReel
               href=""
               query={{ limit: 10 }}
-              filters={{ status: ["approved"] }}
+              // filters={{ status: ["approved"] }}
               className="inline-block mr-2 w-full lg:w-72 h-48 transition-transform duration-500"
               user={user}
             />
