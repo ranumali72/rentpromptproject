@@ -23,6 +23,7 @@ import Bot from "@/components/home/Bot";
 import Wiget from "@/components/home/scrollwiget"
 import Drag from "@/components/home/DragElement";
 import Liquid from "@/components/home/Liquid";
+import DragHomeWiget from "@/components/home/DragElementHome";
 
 
 export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
@@ -145,7 +146,7 @@ const Home = async () => {
         <div>
           <h3 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
             A new Kind of WorkBench
-            <Drag />
+            <DragHomeWiget />
           </h3>
         </div>
         <WhoWeAre />
