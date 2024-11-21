@@ -121,7 +121,7 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
 
   return (
     <>
-      {purchase_userIds == user.id ?
+    {purchase_userIds == user.id ?
       <button
       onClick={handleViewPrompt}
       // className="bg-white w-full text-indigo-600 rounded-md h-10 font-semibold"
@@ -136,16 +136,6 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
         Get Prompt
       </button>
       }
-
-
-      {/* {rapps.getprompt && (
-        <button
-          onClick={handleBuyNow}
-         className="bg-white/30 text-white max-w-fit rounded p-1 text-lg font-bold"
-        >
-          Get Prompt
-        </button>
-      ) } */}
 
       {isModalOpen && (
         <SpaceModal
@@ -278,7 +268,7 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
             // ) : rapps.textsettings ? (
             ) : (rapps.textsettings && Object.keys(rapps.textsettings).length > 0) ? (
               <div>
-                {rapps.textsettings !== undefined && (
+                {(rapps.textsettings !== undefined || rapps.textsettings === rapps?.textsettings?.stopsequences ) && (
                   <h2 className="text-xl font-bold text-neo-foreground mt-4">
                     Settings
                     <button onClick={() => copyToClipboard(rapps.textsettings)} title="Copy Text Settings" style={{ marginLeft: '10px' }}>

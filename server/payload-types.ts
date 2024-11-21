@@ -365,6 +365,7 @@ export interface Rapp {
     }[]
   | null;
   imageinput: boolean;
+  PDFinput: boolean;
   likes?:
     | {
         user: string | User;
