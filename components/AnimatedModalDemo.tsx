@@ -230,9 +230,9 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
                       </Link>
                     </div>
                     <p className="text-indigo-200 text-sm italic break-words">
-                      "{expandedComments.has(commentData.id)
+                      {expandedComments.has(commentData.id)
                         ? commentData.comment
-                        : `${commentData.comment.slice(0, 500)}`}"
+                        : `${commentData.comment.slice(0, 500)}`}
                     </p>
 
                     {commentData.comment.length > 500 && (
