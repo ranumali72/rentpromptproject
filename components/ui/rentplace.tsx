@@ -78,10 +78,8 @@ interface RentPlaceProps {
 }
 
 const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
-  const [categories, setCategories] = useState();
-  const [tags, setTags] = useState();
   const [filters, setFilters] = useState(initialFilters.all);
-  const [categoryFilterResponse, setCategoryFilterResponse] = useState([]);
+  const [finalFilters, setFinalFilters] = useState(initialFilters.all);
   const [displayProducts, setDisplayProducts] = useState(false);
   const [sortingString, setSortingString] = useState("");
   const [modelString, setModelString] = useState("");
@@ -113,18 +111,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           value: tag.value,
           checked: false,
         }));
-        
-      //   const filterResponse = filters.map((section) =>
-      //   section.title === "Category"
-      //     ? {
-      //         ...section,
-      //         options: [
-      //           { label: "All", value: "all", checked: true },
-      //           ...categoryOptions,
-      //         ],
-      //       }
-      //     : section
-      // )
 
       const filterResponse = filters.map((section) => {
         if (section.title === "Category") {
@@ -147,7 +133,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         }
         return section;
       });
-      
+      setFinalFilters(filterResponse);
       setFilters(filterResponse);
 
       } catch (error) {
@@ -184,9 +170,12 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
   const handleClearFilters = () => {
     setFilters(
-      displayProducts ? initialFilters.productsOnly : initialFilters.all
+      displayProducts ? initialFilters.productsOnly : finalFilters
     );
-    setRentReelFilterCriteria({});
+    setSortingString("")
+    setModelString("")
+    setCategoryString("")
+    setTagsString("")
     setProductReelFilterCriteria({});
   };
 
@@ -418,7 +407,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
                 <RentReel
                   href=""
                   query={{ limit: 0 }}
-                  // filters={rentReelFilterCriteria}
                   sort={sortingString}
                   model={modelString}
                   category={categoryString}

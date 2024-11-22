@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useMemo, act } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import {
@@ -11,19 +11,17 @@ import {
 } from "@/components/ui/drawer";
 import Link from "next/link";
 import { Skeleton } from "./skeleton";
-import { Rapp } from "@/server/payload-types";
-import RentProduct from "../RentProducts";
+import { Rapp, User } from "@/server/payload-types";
+import TotalRating from "../TotalRating";
 import coinImage from "../../public/img/coin-png.png";
 import Container from "./container";
-import { Heart, Sparkles, Star } from "lucide-react";
-import { User } from "../../server/payload-types";
+import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import { CreateSessionOutputFilterSensitiveLog } from "@aws-sdk/client-s3";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
-import TotalRating from "../TotalRating";
+import { actionAsyncStorage } from "next/dist/client/components/action-async-storage.external";
 
 interface RentListingProps {
   rentproduct: Rapp | any;
@@ -40,27 +38,73 @@ const RentListing = ({
   component,
   user,
 }: RentListingProps) => {
+  const router = useRouter();
+  const validUrls = useMemo(
+    () =>
+      rentproduct?.images
+        ?.map(({ image }) => (typeof image === "string" ? image : image?.url))
+        .filter(Boolean) || [],
+    [rentproduct]
+  );
+
   const [isVisible, setIsVisible] = useState<boolean>(false);
-  const [isSuccess, setIsSuccess] = useState<boolean>(false);
-  const [loading, setLoading] = useState<boolean>(true);
   const [likes, setLikes] = useState(rentproduct?.likes_length ?? 0);
   const [isLike, setIsLike] = useState(false);
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
-  const router = useRouter();
   const [totalRating, setTotalRating] = useState<number>(0);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [activeImage, setActiveImage] = useState(validUrls[0] ?? "");
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 
-  const handleRatingFetched = (rating: number) => {
-    setTotalRating(rating); // Store the total rating in parent state
-  };
+  const toggleDescription = () =>
+    setIsDescriptionExpanded(!isDescriptionExpanded);
+
+    const handleImageClick = useCallback(
+      (imageSrc: string) => setActiveImage(imageSrc),
+      []
+    );
+
+    const handleLikeClick = useCallback(async() => {
+      if (!user?.id) {
+        toast.error("You are not logged in.");
+        return;
+      }
+  
+      try {
+        const result = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${rentproduct?.id}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+          }
+        );
+    
+        if (!result.ok) {
+          console.log("Server error. Are you online?");
+          return;
+        }
+    
+        const body = await result.json();
+        setLikes(body.likeCount);
+        setIsLike(body.isLikeUpdated);
+      } catch (error) {
+        console.error("Error updating likes:", error);
+      }
+    }, [rentproduct, user]);
+
+    const handleLinkClick = useCallback(() => {
+      setbuttonLoading(true);
+      router.push(`/rent/${rentproduct?.slug}`);
+    }, [rentproduct, router]);
+
+  const handleRatingFetched = useCallback((rating: number) => {
+    setTotalRating(rating);
+  }, []);
 
   useEffect(() => {
-    // if (rentproduct?.likes_id && user?.id) {
-    //   setIsLike(
-    //     rentproduct.likes_id.some((like: any) =>  rentproduct.likes_user_id === user.id)
-    //   );
-    // }
-
-
     if (rentproduct?.likes_id && user?.id) {
       setIsLike(
         rentproduct?.likes_user_id?.includes(user.id) // Check if user.id is in likes_user_id array
@@ -72,14 +116,6 @@ const RentListing = ({
   }, [rentproduct, user]);
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      setIsSuccess(false);
-    }, 2000);
-
-    return () => clearTimeout(timeout);
-  }, [isSuccess]);
-
-  useEffect(() => {
     const timer = setTimeout(() => {
       setIsVisible(true);
     }, index * 75);
@@ -87,53 +123,7 @@ const RentListing = ({
     return () => clearTimeout(timer);
   }, [index]);
 
-  const validUrls = rentproduct?.images
-    .map(({ image }) => (typeof image === "string" ? image : image.url))
-    .filter(Boolean) as string[];
-
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [activeImage, setActiveImage] = useState(validUrls ? validUrls[0] : "");
-  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
-
-  const handleImageClick = (imageSrc: string) => setActiveImage(imageSrc);
-
   if (!rentproduct || !isVisible) return <ProductPlaceholder />;
-
-  const toggleDescription = () =>
-    setIsDescriptionExpanded(!isDescriptionExpanded);
-
-  const handleLikeClick = async (rentproductId: string) => {
-    if (!user?.id) {
-      toast.error("You are not logged in.");
-      return;
-    }
-
-    const result = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${rentproductId}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
-        },
-        credentials: "include",
-      }
-    );
-
-    if (!result.ok) {
-      console.log("Server error. Are you online?");
-      return;
-    }
-
-    const body = await result.json();
-    setLikes(body.likeCount);
-    setIsLike(body.isLikeUpdated);
-  };
-
-  const handleLinkClick = () => {
-    setbuttonLoading(true);
-    router.push(`/rent/${rentproduct.slug}`);
-  };
 
   return (
     <>
@@ -141,14 +131,14 @@ const RentListing = ({
         className={cn(
           `w-auto ${
             component === "userPortfolio" ? "" : "max-w-96"
-          } bg-transparent rounded-lg overflow-hidden  relative cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out`,
+          } bg-transparent rounded-lg overflow-hidden relative cursor-pointer hover:shadow-xl`,
           className
         )}
         onClick={() => setIsDrawerOpen(true)}
       >
-        {rentproduct.isFeatured === true && (
-          <div className="absolute top-0 right-0 w-auto  z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-            <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-bl-lg shadow-lg overflow-hidden animate-pulse-glow">
+        {rentproduct.isFeatured && (
+          <div className="absolute top-0 right-0 w-auto  z-20 text-sm font-bold rounded-xl flex justify-center items-center">
+            <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-xs px-2 py-1 rounded-bl-lg overflow-hidden animate-pulse-glow">
               FEATURED
               <span className="absolute inset-0 bg-gradient-to-r from-transparent to-blue-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
             </div>
@@ -156,23 +146,25 @@ const RentListing = ({
         )}
         <div className="h-full aspect-ratio-3/2">
           <Image
-            alt="image"
+            alt={rentproduct.name || "Product Image"}
             className="h-full w-full object-cover object-center"
             width="1000"
             height="1000"
-            src={
-              validUrls[0]
-                ? validUrls[0]
-                : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"
-            }
+            src={activeImage || "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"}
+            loading="lazy"
           />
           <div className="text-white absolute bg-indigo-500 bg-black/[0.4] p-2 backdrop-blur-md w-full h-10 bottom-0 left-0 z-20">
-            <div className="flex flex-row justify-between gap-2">
+            <div className="flex justify-between items-center gap-2">
               <p className="font-bold text-md truncate">{rentproduct.name}</p>
-              <div className={`flex ${totalRating ? 'gap-2' : 'gap-0'} items-center bg-black/35 px-2 rounded-md`}>
-                
+              <div
+                className={`flex ${totalRating ? "gap-2" : "gap-0"} items-center bg-black/35 px-2 rounded-md`}
+              >
                 <div className=" flex items-center rounded-md gap-1">
-                  <TotalRating rappId={rentproduct.id} user={rentproduct} onRatingFetched={handleRatingFetched}/>
+                  <TotalRating
+                    rappId={rentproduct.id}
+                    user={rentproduct}
+                    onRatingFetched={handleRatingFetched}
+                  />
                 </div>
                 <div className="flex items-center rounded-md gap-[3px]">
                   <Heart
@@ -180,7 +172,7 @@ const RentListing = ({
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      handleLikeClick(rentproduct.id);
+                      handleLikeClick();
                     }}
                   />
                   <p className="font-semibold text-xs sm:text-sm md:text-sm">
@@ -243,7 +235,7 @@ const RentListing = ({
                         isLike ? "text-red-500 fill-red-500" : ""
                       }`}
                       onClick={(e) => {
-                        handleLikeClick(rentproduct.id);
+                        handleLikeClick();
                       }}
                     />
                     <p className="font-bold">{likes}</p>
@@ -283,10 +275,14 @@ const RentListing = ({
                     @{rentproduct?.creator?.user_name || "Anonymous"}
                   </p>
                 </Link>
-                <div className={`flex flex-row rounded ${rentproduct.totalCost === 0 ? 'bg-green-500 pl-[7px] tracking-wider' : 'bg-white/30'} w-fit mb-3 px-2 items-center lg:mb-3`}>
+                <div
+                  className={`flex flex-row rounded ${rentproduct.totalCost === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} w-fit mb-3 px-2 items-center lg:mb-3`}
+                >
                   <p className="text-xl font-bold">
                     {" "}
-                    {rentproduct.totalCost === 0 ? "FREE" : rentproduct.totalCost}
+                    {rentproduct.totalCost === 0
+                      ? "FREE"
+                      : rentproduct.totalCost}
                   </p>
                   {rentproduct.totalCost === 0 ? (
                     ""
@@ -295,7 +291,7 @@ const RentListing = ({
                       src={coinImage.src}
                       alt="Coin"
                       style={{ width: "23px", height: "23px" }}
-                       loading="lazy"
+                      loading="lazy"
                     />
                   )}
                 </div>
