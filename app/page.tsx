@@ -108,7 +108,7 @@ const Home = async () => {
         <div className="relative ">
           <CustomTools />
         </div>
-        <div className="flex relative flex-col gap-y-16 md:gap-y-0   sm:px-6 lg:px-8">
+        <div className="flex relative flex-col gap-y-16 md:gap-y-0 sm:px-6 lg:px-8">
           <RappReel
             query={{ limit: 4 }}
             href="/explore"
@@ -139,11 +139,11 @@ const Home = async () => {
       
         </div>
         <div>
-          <h3 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
+          {/* <h3 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
             Top Generations
           </h3>
           
-          <WigetBoarder />
+          <WigetBoarder /> */}
           
         </div>
         <WhoWeAre />
