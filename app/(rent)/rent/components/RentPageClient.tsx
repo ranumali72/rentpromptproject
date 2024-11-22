@@ -117,5 +117,6 @@ const ScrollButton = React.memo(
     </button>
   )
 );
+ScrollButton.displayName = "ScrollButton";
 
 export default RentPageClient;
