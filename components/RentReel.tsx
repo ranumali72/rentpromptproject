@@ -69,8 +69,7 @@ const RentReel: React.FC<RentReelProps> = ({
     return (
       <div className="flex justify-center items-center min-h-[200px] ">
         <p>Loading...</p>
-    </div>
-    
+      </div>
     );
   }
 
@@ -86,11 +85,9 @@ const RentReel: React.FC<RentReelProps> = ({
     <>
       {rentProducts.map((rentProduct, i) => (
         <React.Suspense
+          key={`product-placeholder-${i}`}
           fallback={
-            <div
-              key={`product-placeholder-${i}`}
-              className="bg-gray-200 animate-pulse rounded-md h-48 w-full lg:w-72 inline-block mr-2"
-            />
+            <div className="bg-gray-200 animate-pulse rounded-md h-48 w-full lg:w-72 inline-block mr-2" />
           }
         >
           <RentListing
