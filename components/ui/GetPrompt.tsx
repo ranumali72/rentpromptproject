@@ -173,7 +173,7 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
               <Button variant="outline" onClick={() => setIsModalOpen(false)}>
                 Cancel
               </Button>
-              <Button variant="outline" onClick={handleConfirmPurchase}>
+              <Button variant="outline" onClick={handleConfirmPurchase} className="bg-white text-indigo-800">
                 Get Prompt
               </Button>
             </div>
