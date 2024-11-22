@@ -12,7 +12,6 @@ interface RappReelProps {
   title: string;
   subtitle?: string;
   href?: string;
-  filters?: { [key: string]: string[] };
   query: TQueryValidator;
   user: User;
 }
@@ -34,6 +33,7 @@ const RappReel = (props: RappReelProps) => {
         const result = await axios.post(`/api2/rapps`, {
           query,
           limit: query.limit,
+          sort: query.sort,
         });
 
         setData(result.data);

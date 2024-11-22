@@ -1,7 +1,6 @@
 import { CollectionConfig } from "payload/types";
 import { modelType } from "../../fields/modelType";
 import { listing } from "../../fields/list";
-import { textGroqSettings } from "../../fields/settings/textGroqSettings";
 import { textReplicateSettings } from "../../fields/settings/textReplicateSettings";
 import { imageReplicateSettings } from "../../fields/settings/imageReplicateSettings";
 import { rappsLikes } from "../../endpoints/rappsLikes";
@@ -9,10 +8,14 @@ import readAccess from "./access/readAccess";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import { admins } from "../../access/admins";
 import ComputationCost from "./components/computeCost";
-import Commission from "./components/commision";
 import { extractVariablesInBrackets } from "../../../app/utils/extractVariables";
 import { getRappRating, rappRating } from "../../endpoints/rappRating";
 import fieldReadAccess from "../../access/fieldReadAccess";
+import { purchasePrompt } from '../../endpoints/purchasePrompt';
+import { FalSettingsFields } from "../../fields/settings/ModelAudioSettings/FalSettingsFields";
+import { falAudioSettings } from "../Models/modelSettings/falAudio";
+import { ModelAudioFalSettings } from "../../fields/settings/ModelAudioSettings/ModelAudioFalSettings";
+//import { pdfimport } from "../../endpoints/pdf-import";
 
 const mongoose = require("mongoose");
 
@@ -96,8 +99,10 @@ export const Rapps: CollectionConfig = {
           creatorId: rapp.creator.id,
           creatorProfile: rapp.creator.profileImage,
           imageinput: rapp.imageinput,
+          PDFinput:rapp.PDFinput,
           isFeatured: rapp.isFeatured,
           rating: rapp.rating,
+          getprompt : rapp.getprompt,
           userRating: rapp.userRatings,
           // comment: rapp.comment,
         });
@@ -202,7 +207,6 @@ export const Rapps: CollectionConfig = {
       method: "get",
       handler: async (req, res) => {
         const slug = req.params.slug;
-    
         try {
           const rapp: any = await req.payload.find({
             collection: "rapps",
@@ -229,6 +233,7 @@ export const Rapps: CollectionConfig = {
     
           res.json({
             likes: rappData.likes,
+            purchases: rappData.purchases,
             images: rappData.images,
             name: rappData.name,
             slug: rappData.slug,
@@ -249,6 +254,9 @@ export const Rapps: CollectionConfig = {
             imageinput: rappData.imageinput,
             isFeatured: rappData.isFeatured,
             rating: rappData.rating,
+            affiliated_with:rappData.affiliated_with,
+            PDFinput : rappData.PDFinput,
+            getprompt : rappData.getprompt,
           });
         } catch (error) {
           res.status(500).json({ message: "An error occurred", error: error.message });
@@ -265,6 +273,16 @@ export const Rapps: CollectionConfig = {
       method: "get",
       handler: getRappRating,
     },
+    {
+      path: '/purchasePrompt',
+      method: 'post',
+      handler: purchasePrompt,
+    },
+    // {
+    //   path: '/pdf-import',
+    //   method: 'post',
+    //   handler: pdfimport,
+    // },
   ],
 
   fields: [
@@ -475,6 +493,23 @@ export const Rapps: CollectionConfig = {
       required: true,
     },
     {
+      type: "checkbox",
+      name: "PDFinput",
+      label: "Allow user to import PDF as Input",
+      admin: {
+        description: "User will be able to import PDF as input to your Rapp",
+        // condition: (data) => data.modelType === "image",
+      },
+      defaultValue: false,
+      required: true,
+    },
+    {
+      name: "affiliated_with",
+      label: "Affiliated With",
+      type: "text",
+      required: false,
+    },
+    {
       name: "likes",
       type: "array",
       admin: {
@@ -489,9 +524,53 @@ export const Rapps: CollectionConfig = {
         },
       ],
     },
+    // {
+    //   name: "category",
+    //   type: "select",
+    //   label: "Category",
+    //   hasMany: true,
+    //   options: Rapp_Category.map(({ label, value }) => ({ label, value })),
+    //   defaultValue: "none",
+    // }, 
+    {
+      name: "purchases",
+      label: "Purchases",
+      type: "array",
+      fields: [
+        {
+          name: "user",
+          type: "relationship",
+          relationTo: "users",
+          required: true,
+        },
+      ],
+      admin: {
+        hidden: true,
+      },
+    },
+    {
+      name: "category",
+      type: "relationship",
+      relationTo: "category",
+      hasMany: true,
+      label: "Category",
+      // required: true,
+      // admin: {
+      //   description: "Select categories for this Rapp",
+      // },
+    },
+    {
+      name: "tags",
+      type: "relationship",
+      relationTo: "tags",
+      hasMany: true,
+      label: "Tags",
+    },
     // textGroqSettings,
     textReplicateSettings,
     imageReplicateSettings,
+    ModelAudioFalSettings,
+    // falAudioSettings,
     ...listing,
   ],
-};
+}; 

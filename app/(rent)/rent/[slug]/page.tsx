@@ -12,12 +12,13 @@ import LikeButton from "@/components/RappLikeButton";
 import axios from "axios";
 import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import DescriptionToggle from "@/components/DescriptionToggle";
-
 import { metadata } from "@/app/layout";
 import ImageGallery from "@/components/ImageGallery";
 import StarRating from "@/components/RatingStar";
 import { log } from "node:console";
 import { AnimatedModalDemo } from "@/components/AnimatedModalDemo";
+import GetPrompt from "@/components/ui/GetPrompt";
+// import { AppleCardsCarouselDemo } from "@/components/AppleCardCarousel";
 
 interface PageProps {
   params: {
@@ -35,7 +36,6 @@ export async function generateMetadata({
   const { data: rapp } = await axios.get(
     `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`
   );
-  // console.log("rapp", rapp);
 
   if (!rapp) return notFound();
 
@@ -43,7 +43,7 @@ export async function generateMetadata({
   const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/rent/${rapp.slug}`;
   const rappsimg = img
     ? img
-    : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
+    : "https ://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
 
   const metadata: Metadata =
     process.env.SERVER_ENV === "prod"
@@ -125,9 +125,22 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   {/* Add Star Rating here */}
                   <StarRating rappId={rapp.id} user={user} />
                 </div>
-
-                <div className="-mt-2">
-                  <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
+              </div>
+              <div className="mt-4">
+                <div>
+                  {rapp.affiliated_with && (
+                    <div>
+                      Affiliated With :{" "}
+                      <a
+                        href={rapp.affiliated_with}
+                        className="text-green-500 underline"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {rapp.affiliated_with.substring(0, 30) + "..."}
+                      </a>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -136,13 +149,23 @@ const Page = async ({ params: { slug } }: PageProps) => {
             <Price price={rapp.totalCost} />
             &nbsp;
           </div>
+
+          {rapp.getprompt && (
+            <div className="flex items-center mb-4 bg-indigo-900 border border-violet-400
+             hover:bg-indigo-700 text-white max-w-fit rounded p-1 px-1 text-lg font-bold ">
+              <GetPrompt user={user} rapp={rapp} id={rapp.id} />
+              &nbsp;
+            </div>
+            
+          )}
+
           <div className="flex flex-row gap-2">
-            <h1 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
+            <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
               {rapp.modelType}
-            </h1>
-            <h1 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
+            </h2>
+            <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
               {rapp.modelName}
-            </h1>
+            </h2>
           </div>
           <div className="flex items-center mt-4 mb-4">
             <Image
@@ -154,12 +177,15 @@ const Page = async ({ params: { slug } }: PageProps) => {
               className="w-10 h-10 rounded-full mr-2 object-cover"
             />
             <Link
-              href={`/users/${rapp.creatorId}`}
+              href={`/users/${rapp.creatorName}`}
               // target="_blank"
               className="bg-white text-indigo-600 px-2 py-1 rounded"
             >
               @{rapp.creatorName == undefined ? "Anonymous" : rapp.creatorName}
             </Link>
+          </div>
+          <div className="-mt-14 md:block hidden ">
+            <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
           </div>
         </div>
         <div className="w-full md:w-1/2 mx-auto">
@@ -169,15 +195,21 @@ const Page = async ({ params: { slug } }: PageProps) => {
           </div>
           <p className="-mb-5 mt-3 text-center">
             Need help?{" "}
-            <a
+            <Link
               href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
               target="_blank"
               className="ml-1 underline text-green-400"
             >
               Contact Support Team
-            </a>
+            </Link>
           </p>
         </div>
+      </div>
+      {/* <div className="-mt-20">
+        <AppleCardsCarouselDemo user={user} rappId={rapp.id} />
+      </div> */}
+      <div className=" md:hidden sm:block p-1">
+        <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
       </div>
     </Container>
   );

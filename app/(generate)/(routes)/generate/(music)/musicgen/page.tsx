@@ -2,10 +2,10 @@
 
 import * as z from "zod";
 //import { useState, useEffect } from 'react';
-import { ArrowLeft, ArrowRight, Music} from "lucide-react";
+import { ArrowLeft, ArrowRight, Music } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React from 'react'
+import React from "react";
 
 import { formSchema } from "./constants";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { SpacesHeading } from "@/components/SpacesHeading";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
@@ -40,10 +40,10 @@ const MusicGen = () => {
   const [model, setModel] = useState<any>([]);
   const router = useRouter();
 
-  const pathname = usePathname();  
+  const pathname = usePathname();
   useEffect(() => {
-    window.scrollTo(0, 0);  // Scroll to top when the path changes
-  }, [pathname]); 
+    window.scrollTo(0, 0); // Scroll to top when the path changes
+  }, [pathname]);
 
   useEffect(() => {
     const fetchModels = async () => {
@@ -60,19 +60,18 @@ const MusicGen = () => {
   }, []);
   // console.log("models", model);
   return (
-   
     <>
       <Loader />
       <Container>
         <div className="mb-8 md:mt-8 py-8 my-4 px-4 md:px-0 space-y-4">
-        <div className="flex justify-start">
-          <button
-            onClick={() => router.push("/generate")}
-            className="flex ml-3 md:ml-10 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-        </div>
+          <div className="flex justify-start">
+            <button
+              onClick={() => router.push("/generate")}
+              className="flex ml-3 md:ml-10 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+          </div>
           <h2 className="text-3xl md:text-5xl font-bold text-center">
             Explore AI Models
           </h2>
@@ -87,7 +86,7 @@ const MusicGen = () => {
             <Link href={`/generate/musicgen/${m.id}`} key={m.id}>
               <CardContainer className="inter-var px-2 " key={m.id}>
                 <CardBody className="bg-indigo-100  relative group/card border-black/[0.1] rounded-xl p-3 border cursor-pointer min-h-[220px] min-w-[390px]">
-                {/* Set a smaller minimum height */}
+                  {/* Set a smaller minimum height */}
                   <CardItem
                     translateZ="40"
                     className="text-xl font-bold text-neutral-600"
@@ -107,12 +106,23 @@ const MusicGen = () => {
                     translateZ="40"
                     className="text-neutral-500 text-sm max-w-sm mt-2"
                   >
-                    <p className="truncate text-medium font-bold flex items-center">Cost: {m.cost === 0 ? <span className="ml-1">Free</span> : <>{m.cost} <img
-                  src={coinImage.src}
-                  alt="Coin"
-                  style={{ width: "15px", height: "16px" }}
-                  className="inline ml-[2px]"
-                /></>} </p>
+                    <p className="truncate text-medium font-bold flex items-center">
+                      Cost:{" "}
+                      {m.cost === 0 ? (
+                        <span className="ml-1">Free</span>
+                      ) : (
+                        <>
+                          {m.cost}{" "}
+                          <img
+                            src={coinImage.src}
+                            alt="Coin"
+                            style={{ width: "15px", height: "16px" }}
+                            className="inline ml-[2px]"
+                            loading="lazy"
+                          />
+                        </>
+                      )}{" "}
+                    </p>
                   </CardItem>
                   <div className="absolute bottom-5 right-5 flex justify-end items-end mt-4">
                     <CardItem

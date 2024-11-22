@@ -32,6 +32,7 @@ const ImagesSliderDemo = () => {
         src={url}
         alt="events"
         className="rounded-xl w-full h-52 object-cover"
+         loading="lazy"
       />
     </div>
   );

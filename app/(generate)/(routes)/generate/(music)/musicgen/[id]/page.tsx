@@ -72,7 +72,6 @@ const ModelDetails = () => {
         
         setModelSettings(initialSettings);
 
-        // console.log("model", data.data);
       } catch (error) {
         console.error("Error fetching model:", error);
       } finally {
@@ -202,7 +201,6 @@ const ModelDetails = () => {
     updatedSettings: Record<string, number | string>
   ) => {
     setModelSettings(updatedSettings);
-    // console.log("modelset", modelSettings);
   };
 
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -250,6 +248,7 @@ const ModelDetails = () => {
                           alt="Coin"
                           style={{ width: "17px", height: "20px" }}
                           className="inline ml-[1px] mt-[3px]"
+                           loading="lazy"
                         />
                       </span>
                       <span className="text-lg ml-1 mt-[3px]">credits</span>

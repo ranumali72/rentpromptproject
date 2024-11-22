@@ -45,6 +45,8 @@ const SerializeRapp = (
   const [output, setOutput] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [audioKey, setAudioKey] = useState(0);
+  const [audioFile, setAudioFile] = useState<string | null>(null);
 
   if (!children) {
     return null;
@@ -155,6 +157,14 @@ const SerializeRapp = (
         // console.log("runresponse", runResponse);
         return;
       }
+
+      const { output } = runResponse;
+      const newAudioFile = output?.audio_file?.url;
+
+      setAudioFile(null);
+      setAudioFile(newAudioFile);
+      setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
+
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
@@ -333,9 +343,26 @@ const SerializeRapp = (
                             <Download className="" />
                           )}
                         </div>
-                        <img src={output} alt="" className="rounded-lg" />
+                        <img src={output} alt="" className="rounded-lg" loading="lazy" />
                       </div>
                     ) : null}
+                    {audioFile ? (
+                <div className="relative flex flex-col justify-between h-full">
+                  <div className="relative flex-1">
+                    <h2 className="text-lg font-semibold text-yellow-400 mb-4">
+                      Audio Output:
+                    </h2>
+                    <audio key={audioKey} controls className="w-full">
+                      <source src={audioFile} type="audio/mpeg" />
+                      Your browser does not support the audio tag.
+                    </audio>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
+                  No output generated yet.
+                </p>
+              )}
                   </div>
                 ) : (
                   <p className="text-2xl font-bold text-center mt-28 animate-pulse">
@@ -354,6 +381,7 @@ const SerializeRapp = (
                         display: "inline",
                         margin: "0px 4px 4px 2px",
                       }}
+                       loading="lazy"
                     />
                     from your account.
                   </p>

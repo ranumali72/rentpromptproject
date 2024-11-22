@@ -65,9 +65,9 @@ const OurStrengths = () => {
         {/* <div className="container mx-auto w-full h-full mt-100"> */}
         {/* <div className="container mx-auto w-full h-full mt-100 border border-white"> */}
           <div className="mb-8 text-center">
-            <h1 className="text-3xl mb-4 font-bold tracking-tight sm:text-3xl">
+            <h2 className="text-3xl mb-4 font-bold tracking-tight sm:text-3xl">
               Our Strengths
-            </h1>
+            </h2>
             <p>
               Rentprompts stands out by providing rapid, versatile, and
               cost-effective generative AI solutions. Supported by a vibrant

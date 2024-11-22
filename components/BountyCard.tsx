@@ -57,6 +57,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
   // const { createdAt, completionDate } = bounty;
   const daysLeft = calculateDaysLeft();
   const isExpired = daysLeft < 0;
+  const isCompleted = bounty.status === "completed";
   return (
     <div>
       {/* ----------------------- First Variation ------------------------ */}
@@ -92,6 +93,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
                         src={coinImage.src}
                         alt="Coin"
                         style={{ width: "50px", height: "55px" }}
+                         loading="lazy"
                       />
                     )}
 
@@ -131,7 +133,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
 
                   <div className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800">
                     <p className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800 text-indigo-200">
-                      {isExpired ? " Expired" : `Open`}
+                      {isCompleted ? "Closed" : isExpired ? "Expired" : "Open"}
                     </p>
                   </div>
                 </div>
@@ -205,6 +207,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
                         src={coinImage.src}
                         alt="Coin"
                         style={{ width: "50px", height: "55px" }}
+                         loading="lazy"
                       />
                     )}
 
@@ -250,7 +253,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
                     bounty.status
                   } */}
                   <p className="bg-indigo-900 px-2 py-1 rounded-full text-sm hover:bg-indigo-800 text-indigo-200">
-                    {isExpired ? " Expired" : `Open`}
+                    {isCompleted ? "Closed" : isExpired ? "Expired" : "Open"}
                   </p>
                   {/* </button> */}
                 </div>

@@ -1,10 +1,17 @@
+import dynamic from "next/dynamic";
 import Container from "@/components/ui/container";
-import Loader from "@/components/Loader";
+// import Loader from "@/components/Loader";
 import { Metadata } from "next";
-import RentPageClient from "./components/RentPageClient";
+// import RentPageClient from "./components/RentPageClient";
 import { Vortex } from "@/components/ui/vortex";
 import Link from "next/link";
 import fetchUser from "@/app/(explore)/explore/fetchUser";
+
+const RentPageClient = dynamic(() => import("./components/RentPageClient"), {
+  ssr: false, // Only load on the client side
+  loading: () => <div>Loading...</div>, // Placeholder while loading
+});
+const Loader = dynamic(() => import("@/components/Loader"), { ssr: false });
 
 export const metadata: Metadata = process.env.SERVER_ENV === 'prod' 
  ? {
@@ -62,21 +69,20 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
   },
 } : null;
 
-
 const RentPage = async () => {
   const user = await fetchUser();
   return (
     <Container>
       <Loader />
       <div>
-        <div className="w-[calc(100%)] mx-auto rounded-md h-[20rem] md:h-[24rem] overflow-hidden">
+        <div className="w-full mx-auto rounded-md h-[20rem] md:h-[24rem] overflow-hidden">
           <Vortex
             backgroundColor="black"
             className="flex items-center flex-col justify-center px-4 md:px-10 h-full"
           >
-            <h2 className="text-white text-4xl md:text-6xl md:mt-10 font-bold text-center">
+            <h1 className="text-white text-4xl md:text-6xl md:mt-10 font-bold text-center">
               Rent your Generative Spaces
-            </h2>
+            </h1>
             <p className="text-white text-lg md:text-2xl max-w-xl mt-6 text-center">
               Create and monetize AI apps with ease
             </p>
@@ -85,16 +91,15 @@ const RentPage = async () => {
             </p>
             <div className="flex flex-row items-center gap-4 mt-6">
               <Link href="/explore">
-                <button className="text-sm font-extrabold text-primary-muted md:block bg-white border border-transparent text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
+                <button className="text-sm font-extrabold text-primary-muted md:block bg-white border border-transparent text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 py-3 px-6 transition-all hover:scale-[1.02] hover:shadow-lg">
                   Explore
                 </button>
               </Link>
               <Link href="/sell/collections/rapps"  target="_blank">
-                <button className="text-sm font-extrabold text-primary-muted md:block bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none">
+                <button className="text-sm font-extrabold text-white md:block bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 py-3 px-6 transition-all hover:scale-[1.02] hover:shadow-lg">
                   Rent Now
                 </button>
               </Link>
-
             </div>
           </Vortex>
         </div>

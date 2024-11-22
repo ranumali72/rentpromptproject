@@ -11,9 +11,9 @@ export const falAudioSettings: Field = {
   ],
   hasMany: true,
   required: false,
-  admin: {
-    condition: (data) =>
-      data.type === "audio" && data.provider.audio === "falai",
-    description: "Add settings to your audio model",
-  },
+  // admin: {
+  //   condition: (data) =>
+  //     data.type === "audio" && data.provider.audio === "falai",
+  //   description: "Add settings to your audio model",
+  // },
 };

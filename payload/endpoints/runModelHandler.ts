@@ -141,6 +141,23 @@ export const runModelHandler: PayloadHandler = async (
           },
         });
       } 
+      else{
+        modelOutput = await groqChatClient({
+          userPrompt: prompt,
+          // systemPrompt: rapp.systemprompt,
+          settings: {
+            // need to add prod logic also
+            apiKey: model.keys.visiongroq?.testapikey ?? "",
+            model: model.keys.visiongroq?.testname ?? "",
+
+            // maxTokens: rapp.textreplicatesettings?.maxtokens,
+            // stopSequences: rapp.textreplicatesettings?.stopSequences,
+            // streaming: rapp.textreplicatesettings?.streaming,
+            // temperature: rapp.textreplicatesettings?.temperature,
+          },
+        },
+        )
+      }
     }
     else if (model.type === "image") {
       // console.log("here");
@@ -194,7 +211,7 @@ export const runModelHandler: PayloadHandler = async (
         });
       }
     }
-    console.log("modeloutput \n", modelOutput);
+    //console.log("modeloutput \n", modelOutput);
     // Return success with the model output
     res.status(200).send({
       success: true,

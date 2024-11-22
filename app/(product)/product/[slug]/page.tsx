@@ -54,7 +54,7 @@ export async function generateMetadata(
     },
   });
   const ProductData = products?.docs[0] || "";
- 
+
   const producturl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/product/${ProductData.slug}`;
   // const validUrls = ProductData.images?.image?.url;
   const validUrls = ProductData.images
@@ -112,7 +112,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   // console.log("======product======");
   // console.log("product",product);
-  
+
   if (!product) return notFound();
 
   const label = PRODUCT_CATEGORIES.find(
@@ -174,11 +174,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
                         </div>
                         <Link
                           className="text-white ml-2 text-base md:text-xl"
-                          href={`/users/${userId}`}
+                          href={`/users/${userName}`}
                         >
-                          {(userName ?? userEmailName == undefined)
+                          {/* {(userName ?? userEmailName == undefined)
                             ? "Anonymous"
-                            : (userEmailName ?? userName)}
+                            : (userEmailName ?? userName)} */}
+                          {userName ? userName : "Anonymous"}
                         </Link>
                       </div>
                       <div className="flex items-center flex-col">
@@ -201,13 +202,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
                     <div className="mt-2 flex gap-3">
                       <div>
                         <StarRating user={user} productId={product.id} />
-                      </div>
-                      <div className="-mt-2">
-                        <AnimatedModelProduct
-                          user={user}
-                          productId={product.id}
-                          product={product}
-                        />
                       </div>
                     </div>
                     <div className="mt-4">
@@ -248,6 +242,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                             alt="Coin"
                             style={{ width: "30px", height: "31px" }}
                             className="mt-[2px]"
+                            loading="lazy"
                           />
                         )}
                       </div>
@@ -256,6 +251,13 @@ const Page = async ({ params: { slug } }: PageProps) => {
                       </div>
                     </div>
                     <BuyNowProductWrapper product={product} user={user} />
+                  </div>
+                  <div className="">
+                    <AnimatedModelProduct
+                      user={user}
+                      productId={product.id}
+                      product={product}
+                    />
                   </div>
                 </div>
               </div>
@@ -269,6 +271,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                         alt="Product image"
                         // width={410}
                         // height={410}
+                        loading="lazy"
                       />
                     </div>
                   ))}

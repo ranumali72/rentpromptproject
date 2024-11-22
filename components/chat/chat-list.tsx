@@ -208,6 +208,7 @@ export default function ChatList({
                       width={40}
                       height={40}
                       className="object-contain rounded-full"
+                      loading="lazy"
                     />
                     <div className="ml-2">
                       {name && name.substring(0, 2).toUpperCase()}
@@ -225,6 +226,7 @@ export default function ChatList({
                       width={40}
                       height={40}
                       className="object-contain rounded-full"
+                      loading="lazy"
                     />
                     <div className="ml-2">
                       {name && name.substring(0, 2).toUpperCase()}

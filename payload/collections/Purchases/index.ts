@@ -5,13 +5,15 @@ import type { CollectionConfig } from 'payload/types';
 import readAccess from './access/readAccess';
 import { adminsOrLoggedIn } from '../../../payload/access/adminsOrLoggedIn';
 import { admins } from '../../../payload/access/admins';
+// import { purchasePrompt } from '@/payload/endpoints/purchasePrompt';
+import { purchasePrompt } from '../../endpoints/purchasePrompt';
 
 export const Purchases: CollectionConfig = {
   slug: 'purchases',
   admin: {
     useAsTitle: 'purchaseType',
     group: "User",
-    defaultColumns: ["purchaseType", "product", "bounty" , "course"]
+    defaultColumns: ["purchaseType", " prompt " , "product", "bounty" , "course"]
   },
   access: {
     read: readAccess,
@@ -34,6 +36,11 @@ export const Purchases: CollectionConfig = {
       path: '/purchasecourse',
       method: 'post',
       handler: purchaseCourse,
+    },
+    {
+      path: '/purchasePrompt',
+      method: 'post',
+      handler: purchasePrompt,
     }
   ],
   fields: [
@@ -58,7 +65,21 @@ export const Purchases: CollectionConfig = {
           label: 'Course Purchase',
           value: 'course',
         },
+        {
+          label: 'Prompt Purchase',
+          value: 'prompt',
+        },
       ],
+    },
+    {
+      name: 'prompt',
+      label: 'Prompt Purchased',
+      type: 'relationship',
+      relationTo: 'rapps',
+      // required: true,
+      admin: {
+        condition: (data) => data.purchaseType === 'prompts',
+      },
     },
     {
       name: 'product',

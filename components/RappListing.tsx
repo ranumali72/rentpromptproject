@@ -124,9 +124,10 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
   const handleLinkClick = () => {
     setbuttonLoading(true);
-    router.push(`/rent/${rapp.slug}`);
+    // router.push(`/rent/${rapp.slug}`);
+    window.location.href=`/rent/${rapp.slug}`
   };
-  // console.log("rapp", rapp);
+
   return (
     <React.Fragment>
       <GlowingStarsBackgroundCard className="relative">
@@ -222,6 +223,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                       src={coinImage.src}
                       alt="Coin"
                       style={{ width: "20px", height: "20px" }}
+                       loading="lazy"
                     />
                   )}
                 </p>
@@ -330,7 +332,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   </Link>
                 </DrawerTitle>
 
-                <div className={`flex flex-row rounded ${rapp.totalCost === 0 ? 'bg-green-500 pl-[7px] tracking-wider' : 'bg-white/30'} w-fit mb-16 px-2 items-center`}>
+                <div className={`flex flex-row rounded ${rapp.totalCost === 0 ? 'bg-green-500 pl-[7px] tracking-wider' : 'bg-white/30'} w-fit mb-3 px-2 items-center`}>
                   <p className="text-xl font-bold">
                     {" "}
                     {rapp.totalCost === 0 ? "FREE" : rapp.totalCost}
@@ -342,9 +344,26 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                       src={coinImage.src}
                       alt="Coin"
                       style={{ width: "23px", height: "23px" }}
+                      loading="lazy"
                     />
                   )}
                 </div>
+                <p className="pb-16 lg:pb-16">
+                  {rapp.affiliated_with ? (
+                    <div>
+                      Affiliated With :{" "}
+                      <a
+                        href={rapp.affiliated_with}
+                        className="text-green-500 underline "
+                        target="_blank"
+                      >
+                        {rapp.affiliated_with.substring(0, 30) + "..."}
+                      </a>
+                    </div>
+                  ) : (
+                    ""
+                  )}
+                </p>
 
                 <div className="absolute bottom-2 w-full">
                   <button

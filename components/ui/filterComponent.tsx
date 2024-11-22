@@ -62,29 +62,29 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
           <div className="mb-4" key={section.title}>
             <h3 className="font-bold mb-2">{section.title}</h3>
             {section.options.map((option) => (
-              <label className="flex items-center mb-2" key={option.value}>
+              <label className="flex items-center mb-2 ml-2" key={option.value}>
                 <input
                   type="checkbox"
                   className="form-checkbox text-white bg-zinc-800 border-zinc-600"
                   checked={option.checked}
                   onChange={(e) => handleCheckboxChange(section.title, option.value, e.target.checked)}
                 />
-                <span className="ml-2">{option.label}</span>
+                <span className="ml-2 text-sm">{option.label}</span>
               </label>
             ))}
           </div>
         ))}
-        <div className="mb-4">
+        {/* <div className="mb-4">
           <h3 className="font-bold mb-2">Assets Type</h3>
           <div className="flex items-center mb-2">
             <button
               className={`py-2 px-4 rounded w-full ${displayProducts ? 'bg-gray-300 text-black' : 'bg-blue-500 text-white'}`}
               onClick={onToggleDisplay}
             >
-              {displayProducts ? 'Show Rapps' : 'Show Products'}
+              {displayProducts ? 'Show Rapps' : 'Show Products'} 
             </button>
           </div>
-        </div>
+        </div> */}
       </div>
 
       {/* Popover for medium and small devices */}
