@@ -21,6 +21,7 @@ interface Rapp {
   id: string;
   promptcost : number ;
   prompt: string;
+  promptpurchase : any
 }
 
 interface User {
@@ -38,7 +39,6 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
   const [data, setData] = useState<any>();
 
   //----------------- Fetching Rapp prompt -----------------
-    useEffect(() => {
       const fetchPrompts = async () => {
         try {
           setIsLoading(true);
@@ -50,8 +50,6 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
           setIsLoading(false);
         }
       };
-      fetchPrompts();
-    }, []);
     const rapps = data ? data?.data : [];                   //not getting rapps 
 
   const handleBuyNow = () => {
@@ -68,6 +66,7 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
 
   const handleViewPrompt = () => {
     if (user) {
+      fetchPrompts();
       setPromptIsModalOpen(true);
     } 
     else {
@@ -98,17 +97,17 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
         toast.success(
           "Prompt Purchase Successful and Credits have been deducted."
         );
+        fetchPrompts();
         setPromptIsModalOpen(true);
       } else {
-        // throw new Error(result.message);
         toast.dismiss();
         toast.error(result.message);
       }
     } catch (error) {
       toast.error(`An error occurred while purchasing the prompt.`);
-    }
+    }  
   };
-
+  
   //copy prompt settings 
     const copyToClipboard = (text) => {
       const settingsText = JSON.stringify(text, null, 2); // Format settings as JSON
@@ -117,11 +116,12 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
         .catch((error) => console.error("Failed to copy settings:", error));
     };
 
-  const purchase_userIds = rapps?.promptpurchase?.map(purchase => purchase.user?.id).filter(id => id !== undefined);
+  //const purchase_userIds = rapps?.promptpurchase?.map(purchase => purchase.user?.id).filter(id => id !== undefined);
+  const purchaseuserIds = rapp?.promptpurchase?.map(purchase => purchase?.user?.id).filter(id => id !== undefined);
 
   return (
     <>
-    {purchase_userIds?.includes(user?.id) ?
+    {purchaseuserIds?.includes(user?.id) ?
       <button
       onClick={handleViewPrompt}
       // className="bg-white w-full text-indigo-600 rounded-md h-10 font-semibold"
