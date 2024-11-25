@@ -121,7 +121,7 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
 
   return (
     <>
-    {purchase_userIds == user?.id ?
+    {purchase_userIds?.includes(user?.id) ?
       <button
       onClick={handleViewPrompt}
       // className="bg-white w-full text-indigo-600 rounded-md h-10 font-semibold"
