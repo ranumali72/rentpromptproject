@@ -56,6 +56,7 @@ export const Bounties: CollectionConfig = {
        
       },
       admin: {
+        hidden: true,
         readOnly: true,
         position: "sidebar", // Make it read-only so users cannot change it manually
       },

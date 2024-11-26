@@ -385,6 +385,7 @@ export const Products: CollectionConfig = {
         beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
       },
       admin: {
+        hidden:true,
         readOnly: true,
         position: "sidebar", // Make it read-only so users cannot change it manually
       },
