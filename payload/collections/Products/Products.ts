@@ -66,7 +66,7 @@ export const Products: CollectionConfig = {
 
           const userIds =
             (
-              product?.userComment as { user: {id: string }; comment: {} }[]
+              product?.userComment as { user: { id: string }; comment: {} }[]
             )?.map((commentedUser) => ({
               user: commentedUser?.user?.id,
               comment: commentedUser?.comment,
@@ -76,8 +76,6 @@ export const Products: CollectionConfig = {
             (commentedUser) => commentedUser.user === user?.id
           );
           // console.log("isCommented",isCommented);
-          
-
 
           // console.log("check userIds", userIds);
 
@@ -248,10 +246,26 @@ export const Products: CollectionConfig = {
       label: "Model Category",
       type: "select",
       options: PRODUCT_CATEGORIES.map(({ label, value }) => ({ label, value })),
-      required: true,
+      required: false,
       admin: {
         description:
           "Choose the model category that best fits for the application.",
+      },
+    },
+    {
+      name: "listingCategory",
+      label: "Listing Category",
+      type: "select",
+      options: [
+        { label: "Asset", value: "asset" },
+        { label: "Prompt", value: "prompt" },
+      ],
+      defaultValue: ({ data }) => (data?.category ? "asset" : "prompt"),
+      access: {
+        create: admins,
+        read: admins,
+        update: admins,
+        // create: ({ req }) => req.user.role === 'admin',
       },
     },
     {
@@ -371,6 +385,7 @@ export const Products: CollectionConfig = {
         beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
       },
       admin: {
+        hidden:true,
         readOnly: true,
         position: "sidebar", // Make it read-only so users cannot change it manually
       },

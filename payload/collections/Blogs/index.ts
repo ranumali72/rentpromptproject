@@ -84,6 +84,7 @@ export const Blogs: CollectionConfig = {
         beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
       },
       admin: {
+        hidden: true,
         readOnly: true, // Make it read-only so users cannot change it manually
         position: "sidebar",
       },

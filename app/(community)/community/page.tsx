@@ -128,7 +128,7 @@ const page = async () => {
       <CommunityAcademy />
 
       {/*-------------------------Events Section------------------------*/}
-{/*       <CommunityEvents /> */}
+      {/* <CommunityEvents /> */}
 
       {/*-------------------------Discussion Section--------------------*/}
       <CommunityDiscussion />

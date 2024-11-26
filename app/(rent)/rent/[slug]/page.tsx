@@ -91,7 +91,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
   );
 
   const Profile = (rapp.creatorProfile as any)?.url;
-  // console.log("rapp",rapp);
 
   return (
     <Container>
@@ -152,10 +151,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
           </div>
 
           {rapp.getprompt && (
-            <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded p-1 text-lg font-bold">
+            <div className="flex items-center mb-4 bg-indigo-900 border border-violet-400
+             hover:bg-indigo-700 text-white max-w-fit rounded p-1 px-1 text-lg font-bold ">
               <GetPrompt user={user} rapp={rapp} id={rapp.id} />
               &nbsp;
             </div>
+            
           )}
 
           <div className="flex flex-row gap-2">
