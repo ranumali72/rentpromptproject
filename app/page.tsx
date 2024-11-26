@@ -24,6 +24,7 @@ import Wiget from "@/components/home/scrollwiget"
 import Drag from "@/components/home/DragElement";
 import Liquid from "@/components/home/Liquid";
 import DragHomeWiget from "@/components/home/DragElementHome";
+import NodeUI from "@/components/home/node-ui";
 
 
 export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
@@ -148,6 +149,7 @@ const Home = async () => {
             A new Kind of WorkBench
             <DragHomeWiget />
           </h3>
+          <NodeUI />
         </div>
         <WhoWeAre />
         <JoinOurCommunity />

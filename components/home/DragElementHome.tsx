@@ -3,9 +3,49 @@
 import ExampleWrapper from "./ExampleWrapper";
 import { motion } from "framer-motion";
 import Goo from "gooey-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Drag from "./DragElement";
 import { Skeleton } from "../ui/skeleton";
+import { Card } from "../ui/card";
+import { Button } from "../ui/button";
+import { ArrowRight, ImageIcon, Redo, Type } from "lucide-react";
+import Image from "next/image";
+
+interface Node {
+  id: string
+  type: "text-to-text" | "text-to-image" | "image-to-image"
+  position: { x: number; y: number }
+  content: {
+    input?: string
+    output?: string
+    image?: string
+  }
+  zIndex: number
+}
+
+const [nodes, setNodes] = useState<Node[]>([
+  {
+    id: "node1",
+    type: "text-to-text",
+    position: { x: 20, y: 20 },
+    content: {
+      input: "Write a description of a cozy house",
+      output: "The living room is a cozy, inviting space filled with warmth and character. Soft, plush furnishings in earthy tones create a comfortable atmosphere, while a crackling fireplace serves as the room's focal point. Large windows allow natural light to flood in, illuminating the carefully curated decor that includes family photos, vintage books, and handmade quilts. The overall ambiance is one of relaxation and homeliness, perfect for unwinding after a long day."
+    },
+    zIndex: 1
+  },
+  {
+    id: "node2",
+    type: "text-to-image",
+    position: { x: 20, y: 300 },
+    content: {
+      input: "A cozy craftsman house with a porch",
+      image: "/placeholder.svg?height=200&width=300"
+    },
+    zIndex: 1
+  }
+])
+
 
 export default function DragHomeWiget( {
   children,
@@ -50,12 +90,74 @@ export default function DragHomeWiget( {
         layout
         className="flex"
       >
-        <Drag className="p-10" constraintsRef={constraintsRef}>
+
+         {nodes.map((node) => (
+          <Drag className="h-fit" constraintsRef={constraintsRef}>
+          <Card 
+          key={node.id}
+          ref={constraintsRef}
+          className="absolute w-[400px] bg-gray-900 border-gray-800 text-white cursor-move"
+          style={{
+            left: node.position.x,
+            top: node.position.y,
+            zIndex: node.zIndex
+          }}
+          // onMouseDown={(e) => handleMouseDown(e, node.id)}
+        >
+          <div className="p-4 space-y-4">
+            <div className="flex items-center gap-2 text-sm text-gray-400">
+              {node.type === "text-to-text" ? (
+                <Type className="w-4 h-4" />
+              ) : (
+                <ImageIcon className="w-4 h-4" />
+              )}
+              {node.type}
+            </div>
+            
+            <div className="space-y-2">
+              {node.content.input && (
+                <div className="p-2 bg-gray-800 rounded text-sm">
+                  {node.content.input}
+                </div>
+              )}
+              
+              {node.content.output && (
+                <div className="p-2 bg-gray-800 rounded text-sm">
+                  {node.content.output}
+                </div>
+              )}
+              
+              {node.content.image && (
+                <div className="relative h-[200px] rounded overflow-hidden">
+                  <Image src="/mailly.png" fill alt="email sent image" />
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-between items-center">
+              <Button
+                variant="outline"
+                size="icon"
+                className="bg-gray-800 border-gray-700 hover:bg-gray-700"
+              >
+                <Redo className="w-4 h-4" />
+              </Button>
+              
+              <Button className="bg-teal-500 hover:bg-teal-600">
+                Generate
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </div>
+          </div>
+        </Card>
+        </Drag>
+      ))}
+        {/* <Drag className="p-10" constraintsRef={constraintsRef}>
         hi
-        </Drag>
-        <Drag className="h-fit" constraintsRef={constraintsRef}>
+        </Drag> */}
+        {/* <Drag className="h-fit" constraintsRef={constraintsRef}>
               yo
-        </Drag>
+        </Drag> */}
         </motion.div>
       </div>
       
