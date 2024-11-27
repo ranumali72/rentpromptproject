@@ -463,6 +463,7 @@ const Prompts = async (req: Request, res: Response) => {
        getprompt : rapp.getprompt,
        textsettings : rapp.textreplicatesettings,
        imagesettings : rapp.imagereplicatesettings,
+       audiosettings : rapp.ModelAudioFalSettings,
        promptpurchase : rapp.promptpurchase,
       //  promptpurchase_user_id : rapp?.promptpurchase?.map(purchase => purchase.user?.id).filter(id => id !== undefined),
     }; 

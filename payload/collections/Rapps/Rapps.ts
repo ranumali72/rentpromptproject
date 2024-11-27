@@ -257,6 +257,7 @@ export const Rapps: CollectionConfig = {
             affiliated_with:rappData.affiliated_with,
             PDFinput : rappData.PDFinput,
             getprompt : rappData.getprompt,
+            promptpurchase : rappData.promptpurchase,
           });
         } catch (error) {
           res.status(500).json({ message: "An error occurred", error: error.message });
@@ -416,6 +417,9 @@ export const Rapps: CollectionConfig = {
       label: "user comment",
       type: "array",
       required: false,
+      admin: {
+        hidden: true,
+      },
       fields: [
         {
           name: "user",
@@ -429,7 +433,6 @@ export const Rapps: CollectionConfig = {
         },
       ],
     },
-
     {
       name: "status",
       label: "Rapps Status",

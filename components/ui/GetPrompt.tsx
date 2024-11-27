@@ -9,28 +9,28 @@ import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 import { Copy } from "lucide-react";
-import coinImage from "../../public/img/coin-png.png"
+import coinImage from "../../public/img/coin-png.png";
 
 interface BuyNowPromptProps {
   rapp: Rapp;
   user: User;
-  id : any ;
+  id: any;
 }
 interface Rapp {
   price: number;
   id: string;
-  promptcost : number ;
+  promptcost: number;
   prompt: string;
-  promptpurchase : any
+  promptpurchase: any;
 }
 
 interface User {
-  id: string ;
+  id: string;
   coinBalance: number;
   // Add other properties if needed
 }
 
-const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
+const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPromptModalOpen, setPromptIsModalOpen] = useState(false);
@@ -39,18 +39,18 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
   const [data, setData] = useState<any>();
 
   //----------------- Fetching Rapp prompt -----------------
-      const fetchPrompts = async () => {
-        try {
-          setIsLoading(true);
-          const result = await axios.get(`/api2/prompts/${id}`);
-          setData(result.data);
-        } catch (error) {
-          console.error("Error fetching prompts:", error);
-        } finally {
-          setIsLoading(false);
-        }
-      };
-    const rapps = data ? data?.data : [];                   //not getting rapps 
+  const fetchPrompts = async () => {
+    try {
+      setIsLoading(true);
+      const result = await axios.get(`/api2/prompts/${id}`);
+      setData(result.data);
+    } catch (error) {
+      console.error("Error fetching prompts:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  const rapps = data ? data?.data : []; //not getting rapps
 
   const handleBuyNow = () => {
     if (user) {
@@ -68,8 +68,7 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
     if (user) {
       fetchPrompts();
       setPromptIsModalOpen(true);
-    } 
-    else {
+    } else {
       toast.error("Please login to view prompt");
     }
   };
@@ -105,38 +104,41 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
       }
     } catch (error) {
       toast.error(`An error occurred while purchasing the prompt.`);
-    }  
+    }
   };
-  
-  //copy prompt settings 
-    const copyToClipboard = (text) => {
-      const settingsText = JSON.stringify(text, null, 2); // Format settings as JSON
-      navigator.clipboard.writeText(settingsText)
-        .then(() => alert("Settings copied to clipboard!"))
-        .catch((error) => console.error("Failed to copy settings:", error));
-    };
+
+  //copy prompt settings
+  const copyToClipboard = (text) => {
+    const settingsText = JSON.stringify(text, null, 2); // Format settings as JSON
+    navigator.clipboard
+      .writeText(settingsText)
+      .then(() => alert("Settings copied to clipboard!"))
+      .catch((error) => console.error("Failed to copy settings:", error));
+  };
 
   //const purchase_userIds = rapps?.promptpurchase?.map(purchase => purchase.user?.id).filter(id => id !== undefined);
-  const purchaseuserIds = rapp?.promptpurchase?.map(purchase => purchase?.user?.id).filter(id => id !== undefined);
+  const purchaseuserIds = rapp?.promptpurchase
+    ?.map((purchase) => purchase?.user?.id)
+    .filter((id) => id !== undefined);
 
   return (
     <>
-    {purchaseuserIds?.includes(user?.id) ?
-      <button
-      onClick={handleViewPrompt}
-      // className="bg-white w-full text-indigo-600 rounded-md h-10 font-semibold"
-    >
-      View Prompt
-    </button>
-      : 
-      <button
-        onClick={handleBuyNow}
-        // className="bg-white w-full text-indigo-600 rounded-md h-10 font-semibold"
-        className=""
-      >
-        Get Prompt
-      </button>
-      }
+      {purchaseuserIds?.includes(user?.id) ? (
+        <button
+          onClick={handleViewPrompt}
+          // className="bg-white w-full text-indigo-600 rounded-md h-10 font-semibold"
+        >
+          View Prompt
+        </button>
+      ) : (
+        <button
+          onClick={handleBuyNow}
+          // className="bg-white w-full text-indigo-600 rounded-md h-10 font-semibold"
+          className=""
+        >
+          Get Prompt
+        </button>
+      )}
 
       {isModalOpen && (
         <SpaceModal
@@ -150,30 +152,36 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
         >
           <div className="space-y-3 py-2 pb-2">
             <p className="text-2xl font-bold">
-              {
-                rapp.promptcost === 0 ? "This asset is free and No credits will be deducted for this asset. Confirm your purchase" 
-                : <div>The Prompt Price of 
-                {rapps.promptcost}
-                <img
-                  src={coinImage.src}
-                  alt="Coin"
-                  style={{
-                    width: "25px",
-                    height: "27px",
-                    display: "inline",
-                    margin: "0px 4px 4px 2px",
-                  }}
-                />
-                Credits will be deducted from your account.</div>
-              }
-            
+              {rapp.promptcost === 0 ? (
+                "This asset is free and No credits will be deducted for this asset. Confirm your purchase"
+              ) : (
+                <div>
+                  The Prompt Price of
+                  {rapps.promptcost}
+                  <img
+                    src={coinImage.src}
+                    alt="Coin"
+                    style={{
+                      width: "25px",
+                      height: "27px",
+                      display: "inline",
+                      margin: "0px 4px 4px 2px",
+                    }}
+                  />
+                  Credits will be deducted from your account.
+                </div>
+              )}
             </p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
             <div className="pt-6 space-x-2 flex items-center justify-end">
               <Button variant="outline" onClick={() => setIsModalOpen(false)}>
                 Cancel
               </Button>
-              <Button variant="outline" onClick={handleConfirmPurchase} className="bg-white text-indigo-800">
+              <Button
+                variant="outline"
+                onClick={handleConfirmPurchase}
+                className="bg-white text-indigo-800"
+              >
                 Get Prompt
               </Button>
             </div>
@@ -193,21 +201,22 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
           }}
         >
           <div className="space-y-1 h-[400px] overflow-auto mb-2">
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <p className="text-xl font-bold text-neo-foreground">User Prompt</p>
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <p className="text-xl font-bold text-neo-foreground">
+                User Prompt
+              </p>
               <button
                 onClick={() => copyToClipboard(rapps.prompt)}
                 title="Copy Prompt"
-                style={{ marginLeft: '10px', cursor: 'pointer' }}
+                style={{ marginLeft: "10px", cursor: "pointer" }}
               >
                 <Copy size={18} />
               </button>
             </div>
             <p className="text-sm font-semibold"> {rapps.prompt}</p>
 
-            {rapps.modelType === "text" ? (
+            {/* {rapps.modelType === "text" ? (
               <>
-                {/* <h3 className="text-xl font-bold text-neo-foreground  ">System Prompt</h3> */}
                 <div style={{ display: 'flex', alignItems: 'center' }}>
                   <p className="text-xl font-bold text-neo-foreground mt-4">System Prompt</p>
                   <button
@@ -222,7 +231,6 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
               </>
             ) : (
               <>
-                {/* <h3 className="text-xl font-bold text-neo-foreground ">Negative Prompt</h3> */}
                 <div style={{ display: 'flex', alignItems: 'center' }}>
                   <p className="text-xl font-bold text-neo-foreground mt-4">Negative Prompt</p>
                   <button
@@ -237,14 +245,64 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
               </>
             )}
 
-            {/*------------------------------ Prompt Setting---------------------------- */}
+
+            
+
             {/* {rapps?.imagesettings ? ( */}
-            {(rapps.imagesettings && Object.keys(rapps.imagesettings).length > 0) ? (
+
+            {rapps.modelType === "text" ? (
+              <>
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <p className="text-xl font-bold text-neo-foreground mt-4">
+                    System Prompt
+                  </p>
+                  <button
+                    onClick={() => copyToClipboard(rapps.systemprompt)}
+                    title="Copy Prompt"
+                    style={{ marginLeft: "10px", cursor: "pointer" }}
+                  >
+                    <Copy size={18} />
+                  </button>
+                </div>
+                <p className="text-sm font-semibold"> {rapps.systemprompt} </p>
+              </>
+            ) : rapps.modelType === "image" ? (
+              <>
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <p className="text-xl font-bold text-neo-foreground mt-4">
+                    Negative Prompt
+                  </p>
+                  <button
+                    onClick={() => copyToClipboard(rapps.negativeprompt)}
+                    title="Copy Prompt"
+                    style={{ marginLeft: "10px", cursor: "pointer" }}
+                  >
+                    <Copy size={18} />
+                  </button>
+                </div>
+                <p className="text-sm font-semibold">
+                  {" "}
+                  {rapps.negativeprompt}{" "}
+                </p>
+              </>
+            ) : null}
+
+
+
+            {/*------------------------------ Prompt Setting---------------------------- */}
+
+            {rapps.modelType === "image" &&
+            rapps.imagesettings &&
+            Object.keys(rapps.imagesettings).length > 0 ? (
               <div>
                 {rapps.imagesettings !== undefined && (
                   <h2 className="text-xl font-bold text-neo-foreground mt-4">
-                    Prompt Settings
-                    <button onClick={() => copyToClipboard(rapps.imagesettings)} title="Copy Image Settings" style={{ marginLeft: '10px' }}>
+                    Image Settings
+                    <button
+                      onClick={() => copyToClipboard(rapps.imagesettings)}
+                      title="Copy Image Settings"
+                      style={{ marginLeft: "10px" }}
+                    >
                       <Copy size={18} />
                     </button>
                   </h2>
@@ -266,13 +324,20 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
                   <p>Prompt Strength: {rapps.imagesettings.prompt_strength}</p>
                 )}
               </div>
-            // ) : rapps.textsettings ? (
-            ) : (rapps.textsettings && Object.keys(rapps.textsettings).length > 0) ? (
+            ) : rapps.modelType === "text" &&
+              rapps.textsettings &&
+              Object.keys(rapps.textsettings).length > 0 ? (
               <div>
-                {(rapps.textsettings !== undefined || rapps.textsettings === rapps?.textsettings?.stopsequences ) && (
+                {(rapps.textsettings !== undefined ||
+                  rapps.textsettings ===
+                    rapps?.textsettings?.stopsequences) && (
                   <h2 className="text-xl font-bold text-neo-foreground mt-4">
-                    Settings
-                    <button onClick={() => copyToClipboard(rapps.textsettings)} title="Copy Text Settings" style={{ marginLeft: '10px' }}>
+                    Text Settings
+                    <button
+                      onClick={() => copyToClipboard(rapps.textsettings)}
+                      title="Copy Text Settings"
+                      style={{ marginLeft: "10px" }}
+                    >
                       <Copy size={18} />
                     </button>
                   </h2>
@@ -303,12 +368,84 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
                   <p>Presence Penalty: {rapps.textsettings.presense_penalty}</p>
                 )}
               </div>
-            ) : null}
+            ) : rapps.modelType === "audio" &&
+              rapps.audiosettings &&
+              Object.keys(rapps.audiosettings).length > 0 ? (
+              <div>
+                {rapps.audiosettings !== undefined && (
+                  <h2 className="text-xl font-bold text-neo-foreground mt-4">
+                    Audio Settings
+                    <button
+                      onClick={() => copyToClipboard(rapps.audiosettings)}
+                      title="Copy Audio Settings"
+                      style={{ marginLeft: "10px" }}
+                    >
+                      <Copy size={18} />
+                    </button>
+                  </h2>
+                )}
+                <p className="text-lg font-bold">Steps Groups</p>
+                {rapps.audiosettings.steps_group?.steps !== undefined && (
+                  <p>Steps: {rapps.audiosettings.steps_group.steps}</p>
+                )}
+                {rapps.audiosettings.steps_group?.steps_min !== undefined && (
+                  <p>Steps Min: {rapps.audiosettings.steps_group.steps_min}</p>
+                )}
 
+                {rapps.audiosettings.steps_group?.steps_max !== undefined && (
+                  <p>Steps Max: {rapps.audiosettings.steps_group.steps_max}</p>
+                )}
+                <p className="text-lg font-bold">Second Start Groups </p>
+
+                {rapps.audiosettings.seconds_start_group?.seconds_start !==
+                  undefined && (
+                  <p>
+                    Seconds Start:{" "}
+                    {rapps.audiosettings.seconds_start_group.seconds_start}
+                  </p>
+                )}
+                {rapps.audiosettings.seconds_start_group?.seconds_start_min !==
+                  undefined && (
+                  <p>
+                    Seconds Start Min:{" "}
+                    {rapps.audiosettings.seconds_start_group.seconds_start_min}
+                  </p>
+                )}
+                {rapps.audiosettings.seconds_start_group?.seconds_start_max !==
+                  undefined && (
+                  <p>
+                    Seconds Start Max:{" "}
+                    {rapps.audiosettings.seconds_start_group.seconds_start_max}
+                  </p>
+                )}
+                <p className="text-lg font-bold">Second Total Groups </p>
+
+                {rapps.audiosettings.seconds_total_group?.seconds_total !==
+                  undefined && (
+                  <p>
+                    Seconds Total:{" "}
+                    {rapps.audiosettings.seconds_total_group.seconds_total}
+                  </p>
+                )}
+                {rapps.audiosettings.seconds_total_group?.seconds_total_min !==
+                  undefined && (
+                  <p>
+                    Seconds Total Min:{" "}
+                    {rapps.audiosettings.seconds_total_group.seconds_total_min}
+                  </p>
+                )}
+                {rapps.audiosettings.seconds_total_group?.seconds_total_max !==
+                  undefined && (
+                  <p>
+                    Seconds Total Max:{" "}
+                    {rapps.audiosettings.seconds_total_group.seconds_total_max}
+                  </p>
+                )}
+              </div>
+            ) : null}
           </div>
         </SpaceModal>
       )}
-
     </>
   );
 };
