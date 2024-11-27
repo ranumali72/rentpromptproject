@@ -149,7 +149,7 @@ const Home = async () => {
             A new Kind of WorkBench
             <DragHomeWiget />
           </h3>
-          <NodeUI />
+          
         </div>
         <WhoWeAre />
         <JoinOurCommunity />

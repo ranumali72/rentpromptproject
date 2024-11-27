@@ -4,7 +4,7 @@ import ExampleWrapper from "./ExampleWrapper";
 import { motion } from "framer-motion";
 import Goo from "gooey-react";
 import { useRef, useState } from "react";
-import Drag from "./DragElement";
+import {Drag} from "./DragElement";
 import { Skeleton } from "../ui/skeleton";
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
@@ -23,29 +23,6 @@ interface Node {
   zIndex: number
 }
 
-const [nodes, setNodes] = useState<Node[]>([
-  {
-    id: "node1",
-    type: "text-to-text",
-    position: { x: 20, y: 20 },
-    content: {
-      input: "Write a description of a cozy house",
-      output: "The living room is a cozy, inviting space filled with warmth and character. Soft, plush furnishings in earthy tones create a comfortable atmosphere, while a crackling fireplace serves as the room's focal point. Large windows allow natural light to flood in, illuminating the carefully curated decor that includes family photos, vintage books, and handmade quilts. The overall ambiance is one of relaxation and homeliness, perfect for unwinding after a long day."
-    },
-    zIndex: 1
-  },
-  {
-    id: "node2",
-    type: "text-to-image",
-    position: { x: 20, y: 300 },
-    content: {
-      input: "A cozy craftsman house with a porch",
-      image: "/placeholder.svg?height=200&width=300"
-    },
-    zIndex: 1
-  }
-])
-
 
 export default function DragHomeWiget( {
   children,
@@ -54,12 +31,35 @@ export default function DragHomeWiget( {
 }) {
   const constraintsRef = useRef(null);
   const traintsRef = useRef(null);
+  const [nodes, setNodes] = useState<any>([
+    {
+      id: "node1",
+      type: "text-to-text",
+      position: { x: 20, y: 20 },
+      content: {
+        input: "Write a description of a cozy house",
+        output: "The living room is a cozy, inviting space filled with warmth and character. Soft, plush furnishings in earthy tones create a comfortable atmosphere, while a crackling fireplace serves as the room's focal point. lluminating the carefully curated decor that includes family photos, vintage books, and handmade quilts."
+      },
+      zIndex: 1
+    },
+    {
+      id: "node2",
+      type: "text-to-image",
+      position: { x: 200, y: 300 },
+      content: {
+        input: "A cozy craftsman house with a porch",
+        image: "/placeholder.svg?height=200&width=300"
+      },
+      zIndex: 1
+    }
+  ])
+  
   return (
     <ExampleWrapper
     >
       <div
         ref={constraintsRef}
-        className="w-full h-full flex items-center justify-center gap-8"
+        className="w-full h-full flex gap-8"
       >
         <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -92,19 +92,14 @@ export default function DragHomeWiget( {
       >
 
          {nodes.map((node) => (
-          <Drag className="h-fit" constraintsRef={constraintsRef}>
+          <Drag ref={constraintsRef} >
           <Card 
           key={node.id}
           ref={constraintsRef}
-          className="absolute w-[400px] bg-gray-900 border-gray-800 text-white cursor-move"
-          style={{
-            left: node.position.x,
-            top: node.position.y,
-            zIndex: node.zIndex
-          }}
+          className="absolute w-[240px] bg-gray-900 border-gray-800 text-white cursor-move"
           // onMouseDown={(e) => handleMouseDown(e, node.id)}
         >
-          <div className="p-4 space-y-4">
+          <div className="p-4 space-y-2">
             <div className="flex items-center gap-2 text-sm text-gray-400">
               {node.type === "text-to-text" ? (
                 <Type className="w-4 h-4" />

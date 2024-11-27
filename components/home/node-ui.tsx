@@ -19,7 +19,7 @@ interface Node {
 }
 
 export default function NodeUI() {
-  const [nodes, setNodes] = useState<Node[]>([
+  const [nodes, setNodes] = useState<any>([
     {
       id: "node1",
       type: "text-to-text",
