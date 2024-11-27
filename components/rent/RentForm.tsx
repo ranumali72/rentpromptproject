@@ -15,8 +15,8 @@ import RentModal from "./RentModal";
 import Link from "next/link";
 import { jsPDF } from "jspdf";
 import { saveAs } from "file-saver";
+import { Document, Packer, Paragraph, TextRun } from "docx";
 import { GrDocumentPdf } from "react-icons/gr";
-
 import { SpaceModal } from "@/components/SpaceModal";
 import { FaRegFileWord } from "react-icons/fa";
 
@@ -142,7 +142,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   };
 
   const handleCopy = () => {
-    setSpinLoading(true);
+  setSpinLoading(true);
     if (output) {
       navigator.clipboard.writeText(output).then(
         () => {
@@ -162,13 +162,64 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     const [showOptions, setShowOptions] = useState(false);
 
     const handleDownloadPdf = () => {
+      // const doc = new jsPDF();
+      // doc.text(output, 10, 10 , {maxWidth: 190});
+
       const doc = new jsPDF();
-      doc.text(output, 10, 10);
+      const pageHeight = doc.internal.pageSize.getHeight(); // Get the height of a page
+      const pageWidth = doc.internal.pageSize.getWidth(); // Get the width of a page
+      const margin = 10; // Define margin
+      const maxWidth = pageWidth - margin * 2; // Available width for text
+      const lineHeight = 10; // Line height for each line of text
+    
+      let cursorY = margin; // Start Y position for text
+    
+      // Split text into lines that fit the page width
+      const lines = doc.splitTextToSize(output, maxWidth);
+    
+      // Loop through each line and handle page breaks
+      lines.forEach((line) => {
+        if (cursorY + lineHeight > pageHeight - margin) {
+          // If the current line exceeds the page height, add a new page
+          doc.addPage();
+          cursorY = margin; // Reset Y position to the top margin
+        }
+        doc.text(line, margin, cursorY); // Add text to the current page
+        cursorY += lineHeight; // Move cursor to the next line
+      });
+
       doc.save("output.pdf");
       setShowOptions(false); 
     };
 
   const handleDownloadWord = () => {
+  // Create a new document
+  // const doc = new Document({
+  //   sections: [
+  //     {
+  //       properties: {}, // Optional: You can define section properties like page size here
+  //       children: [
+  //         new Paragraph({
+  //           children: [
+  //             new TextRun({
+  //               text: output, // Your content
+  //               font: "Times New Roman", // Specify the font
+  //               size: 24, // Font size in half-points (12pt = 24)
+  //             }),
+  //           ],
+  //         }),
+  //       ],
+  //     },
+  //   ],
+  // });
+
+  //  Create the Word file
+  //  Packer.toBlob(doc).then((blob) => {
+  //   saveAs(blob, "output.docx"); // Save the file as "output.docx"
+  //   setShowOptions(false);
+  // });
+//}
+
     const blob = new Blob([output], {
       type: "application/msword",
     });
@@ -189,10 +240,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     };
   }, []);
 
-
-
   const handleDownload = async () => {
-    setSpinLoading(true);
+  setSpinLoading(true);
     if (output) {
       try {
         const response = await axios.get(output, {

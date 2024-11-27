@@ -217,6 +217,9 @@ export const Products: CollectionConfig = {
       label: "user comment",
       type: "array",
       required: false,
+      admin: {
+        hidden: true,
+      },
       fields: [
         {
           name: "user",

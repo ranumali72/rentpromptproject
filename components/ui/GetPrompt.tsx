@@ -236,6 +236,7 @@ const BuyPrompt = ({ rapp, user , id  }: BuyNowPromptProps) => {
                 <p className="text-sm font-semibold"> {rapps.negativeprompt} </p>
               </>
             )}
+            
 
             {/*------------------------------ Prompt Setting---------------------------- */}
             {/* {rapps?.imagesettings ? ( */}
