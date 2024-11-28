@@ -6,6 +6,8 @@ import { admins } from "../../access/admins";
 export const Tags: CollectionConfig = {
   slug: "tags",
   admin: {
+    hidden: ({ user }) => user.role !== "admin",
+    group: "Admin",
     useAsTitle: "label",
   },
   access: {
