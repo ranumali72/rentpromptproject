@@ -457,7 +457,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     />
                   </div>
                 ) : null}
-
+                
              {audioFile ? (
                 <div className="relative flex flex-col justify-between h-full">
                   <div className="relative flex-1">
