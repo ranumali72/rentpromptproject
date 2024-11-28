@@ -349,7 +349,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         </aside>
 
         <main className="flex-1">
-          <div className="flex flex-row gap-2 items-center">
+          <div className="flex flex-row gap-2 lg:items-center">
             <div className="w-full md:w-[50%] md:-mt-6 py-4">
               <SearchBar mainheader={false} onSearch={handleSearch} />
             </div>

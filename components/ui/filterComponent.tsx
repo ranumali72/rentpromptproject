@@ -1,6 +1,5 @@
-
 "use client";
-import React, { useState } from 'react';
+import React, { useState } from "react";
 
 interface FilterOption {
   label: string;
@@ -16,7 +15,11 @@ export interface FilterSection {
 interface FilterComponentProps {
   sections: FilterSection[];
   onClearFilters: () => void;
-  onOptionChange: (sectionTitle: string, optionValue: string, checked: boolean) => void;
+  onOptionChange: (
+    sectionTitle: string,
+    optionValue: string,
+    checked: boolean
+  ) => void;
   displayProducts: boolean;
   onToggleDisplay: () => void;
 }
@@ -30,7 +33,11 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
-  const handleCheckboxChange = (sectionTitle: string, optionValue: string, checked: boolean) => {
+  const handleCheckboxChange = (
+    sectionTitle: string,
+    optionValue: string,
+    checked: boolean
+  ) => {
     onOptionChange(sectionTitle, optionValue, checked);
   };
 
@@ -46,12 +53,14 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
           className="bg-transparent border border-white text-white py-2 px-4 rounded w-full text-sm"
           onClick={toggleDropdown}
         >
-          {isOpen ? 'Filters ▲' : 'Filters ▼'}
+          {isOpen ? "Filters ▲" : "Filters ▼"}
         </button>
       </div>
 
       {/* Filters container for large devices */}
-      <div className={`hidden lg:block ${isOpen ? 'block' : 'hidden'} lg:mt-0 mt-4`}>
+      <div
+        className={`hidden lg:block ${isOpen ? "block" : "hidden"} lg:mt-0 mt-4`}
+      >
         <button
           className="bg-transparent border border-white text-white py-2 px-2 rounded mb-4 w-full"
           onClick={onClearFilters}
@@ -67,7 +76,13 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                   type="checkbox"
                   className="form-checkbox text-white bg-zinc-800 border-zinc-600"
                   checked={option.checked}
-                  onChange={(e) => handleCheckboxChange(section.title, option.value, e.target.checked)}
+                  onChange={(e) =>
+                    handleCheckboxChange(
+                      section.title,
+                      option.value,
+                      e.target.checked
+                    )
+                  }
                 />
                 <span className="ml-2 text-sm">{option.label}</span>
               </label>
@@ -97,7 +112,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
             >
               Clear Filters ✖
             </button>
-            {sections.map((section) => (
+            {/* {sections.map((section) => (
               <div className="mb-4" key={section.title}>
                 <h3 className="font-bold mb-2">{section.title}</h3>
                 {section.options.map((option) => (
@@ -112,15 +127,90 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                   </label>
                 ))}
               </div>
-            ))}
+            ))} */}
+            {/* <div className="grid grid-cols-2 gap-4">
+              {sections.map((section) => (
+                <div className="mb-4" key={section.title}>
+                  <h3 className="font-bold mb-2">{section.title}</h3>
+                  <div>
+                    {section.options.map((option) => (
+                      <label
+                        className="flex items-center mb-2"
+                        key={option.value}
+                      >
+                        <input
+                          type="checkbox"
+                          className="form-checkbox text-white bg-white border-gray-600"
+                          checked={option.checked}
+                          onChange={(e) =>
+                            handleCheckboxChange(
+                              section.title,
+                              option.value,
+                              e.target.checked
+                            )
+                          }
+                        />
+                        <span className="ml-2">{option.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div> */}
+
+            <div>
+              <style jsx>{`
+                #filterScroll::-webkit-scrollbar {
+                  display: none;
+                }
+
+                #filterScroll {
+                  -ms-overflow-style: none;
+                  scrollbar-width: none;
+                }
+              `}</style>
+              <div className="grid grid-cols-2 gap-4">
+                {sections.map((section) => (
+                  <div className="mb-4" key={section.title}>
+                    <h3 className="font-bold mb-2">{section.title}</h3>
+                    <div
+                      id="filterScroll"
+                      className="h-36 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300"
+                    >
+                      {section.options.map((option) => (
+                        <label
+                          className="flex items-center mb-2"
+                          key={option.value}
+                        >
+                          <input
+                            type="checkbox"
+                            className="form-checkbox text-white bg-white border-gray-600"
+                            checked={option.checked}
+                            onChange={(e) =>
+                              handleCheckboxChange(
+                                section.title,
+                                option.value,
+                                e.target.checked
+                              )
+                            }
+                          />
+                          <span className="ml-2">{option.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             <div className="mb-4">
               <h3 className="font-bold mb-2">Assets Type</h3>
               <div className="flex items-center mb-2">
                 <button
-                  className={`py-2 px-4 rounded w-full ${displayProducts ? 'bg-gray-300 text-black' : 'bg-blue-500 text-white'}`}
+                  className={`py-2 px-4 rounded w-full ${displayProducts ? "bg-gray-300 text-black" : "bg-blue-500 text-white"}`}
                   onClick={onToggleDisplay}
                 >
-                  {displayProducts ? 'Show Rapps' : 'Show Products'}
+                  {displayProducts ? "Show Rapps" : "Show Products"}
                 </button>
               </div>
             </div>
