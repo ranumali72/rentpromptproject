@@ -101,26 +101,6 @@ const Footer = () => {
                 </svg>
               </Link>
 
-              {/* <Link
-                className="hover:text-indigo-500"
-                href="#"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <span className="sr-only"> Discord </span>
-                <svg
-                  className="w-6 h-6"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M21.385 7.162a19.155 19.155 0 0 0-4.766-2.212 13.719 13.719 0 0 0-.659 1.388 17.38 17.38 0 0 0-5.516 0 13.384 13.384 0 0 0-.667-1.388 18.883 18.883 0 0 0-4.78 2.212c-3.042 4.626-3.876 9.146-3.47 13.68a19.107 19.107 0 0 0 5.772 2.928 13.392 13.392 0 0 0 1.175-1.906 10.024 10.024 0 0 1-1.74-.85c.147-.11.291-.223.428-.336 2.08 1.407 4.538 1.423 6.652 0 .137.116.281.227.428.336-.553.327-1.126.612-1.741.851.35.689.786 1.33 1.29 1.906a18.982 18.982 0 0 0 5.779-2.928c.462-5.058-.795-9.53-3.488-13.68zM8.324 14.2c-1.05 0-1.907-.953-1.907-2.12 0-1.167.84-2.121 1.907-2.121s1.907.954 1.907 2.12c0 1.168-.841 2.121-1.907 2.121zm7.336 0c-1.05 0-1.907-.953-1.907-2.12 0-1.167.84-2.121 1.907-2.121s1.907.954 1.907 2.12c0 1.168-.841 2.121-1.907 2.121z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </Link> */}
             </div>
             <p className="mt-5 text-xs hidden lg:flex">
               © 2024 CREX RentPrompts Pvt Ltd. All rights reserved.
@@ -137,20 +117,6 @@ const Footer = () => {
                   {" "}
                   Community{" "}
                 </Link>
-                {/* <Link
-                  className="hover:text-indigo-500 text-center"
-                  href="/generate"
-                >
-                  {" "}
-                  Media{" "}
-                </Link> */}
-                {/* <Link
-                  className="hover:text-indigo-500 text-center"
-                  href="/rent"
-                >
-                  {" "}
-                  Prompts{" "}
-                </Link> */}
                 <Link
                   className="hover:text-indigo-500 text-center"
                   href="/explore"
@@ -210,10 +176,10 @@ const Footer = () => {
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
-                  href="/rent"
+                  href="/ai-apps"
                 >
                   {" "}
-                  Rent{" "}
+                  AI Apps{" "}
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"

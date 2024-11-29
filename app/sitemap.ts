@@ -31,9 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   });
   const getRappsDetailsUrl = rapps?.docs?.map((rapps: any) => {
     return {
-      //   url: `http://localhost:3000/rent/${rapps.id}`,
-
-      url: `${url}/rent/${rapps.id}`,
+      url: `${url}/ai-apps/${rapps.id}`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.5,
@@ -71,7 +69,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     },
     {
-      url: `${url}/rent`,
+      url: `${url}/ai-apps`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.5,

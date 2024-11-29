@@ -1,12 +1,12 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import RentForm from "../../../../components/rent/RentForm";
+import RentForm from "../../../components/rent/RentForm";
 import Container from "@/components/ui/container";
 import Price from "@/components/Price";
 import Loader from "@/components/Loader";
 import { Metadata, ResolvingMetadata } from "next";
 import { cookies } from "next/headers";
-import { getServerSideUser } from "../../../../lib/payload-utils";
+import { getServerSideUser } from "../../../lib/payload-utils";
 import Link from "next/link";
 import LikeButton from "@/components/RappLikeButton";
 import axios from "axios";
@@ -27,7 +27,7 @@ interface PageProps {
 }
 const BREADCRUMBS = [
   { id: 1, name: "Home", href: "/" },
-  { id: 2, name: "Rent", href: "/rent" },
+  { id: 2, name: "AI Apps", href: "/ai-apps" },
 ];
 
 export async function generateMetadata({
@@ -40,7 +40,7 @@ export async function generateMetadata({
   if (!rapp) return notFound();
 
   const img = rapp.images[0]?.image?.url;
-  const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/rent/${rapp.slug}`;
+  const rentUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/ai-apps/${rapp.slug}`;
   const rappsimg = img
     ? img
     : "https ://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
@@ -51,7 +51,7 @@ export async function generateMetadata({
           title: rapp.name,
           description: rapp?.description,
           alternates: {
-            canonical: `/rent/${rapp.slug}`,
+            canonical: `/ai-apps/${rapp.slug}`,
           },
           openGraph: {
             title: rapp.name,
