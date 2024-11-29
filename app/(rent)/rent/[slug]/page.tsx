@@ -60,6 +60,12 @@ export async function generateMetadata({
             siteName: "Rentprompt.com",
             images: [rappsimg],
           },
+          twitter: {
+            card: "summary_large_image",
+            title: rapp.name,
+            description: rapp?.description,
+            images: [rappsimg]
+          },
           verification: {
             google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
           },
@@ -79,7 +85,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
     `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`
   );
   if (!rapp) return notFound();
-console.log("rapp data",rapp);
+// console.log("rapp data",rapp);
 
   const validUrls = rapp.images
     .map(({ image }: any) => (typeof image === "string" ? image : image.url))

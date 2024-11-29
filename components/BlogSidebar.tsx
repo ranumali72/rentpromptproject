@@ -28,9 +28,9 @@ const BlogSidebar = ({ className, onFilterChange = () => {} }: { className?: str
     { name: "research", id: 2, icon: FolderSearch },
   ];
 
-  const handleSearch = (query: string) => {
-    setSearchQuery(query.toLowerCase());
-  };
+  // const handleSearch = (query: string) => {
+  //   setSearchQuery(query.toLowerCase());
+  // };
 
   return (
     <div className={cn(`pb-8 md:mr-4 ${className} ${pathname === "/blog" ? "block" : "hidden lg:block"}`)}>
