@@ -2,13 +2,17 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Media } from "@/server/payload-types";
-import BlogSidebar from "@/components/BlogSidebar";
+// import BlogSidebar from "@/components/BlogSidebar";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
 import { Badge } from "@/components/ui/badge";
-import SearchBar from "@/components/ui/searchbar";
+// import SearchBar from "@/components/ui/searchbar";
 import { Icons } from "@/components/Icons";
 import ReactMarkdown from "react-markdown";
 import axios from "axios";
+import { debounce } from "lodash";
+import Image from "next/image";
+import placeholderImg from "@/public/png/blog-placeholder-img.png"
+import dynamic from "next/dynamic";
 
 const bgColors = [
   "bg-custom-bg4",
@@ -18,6 +22,10 @@ const bgColors = [
   "bg-custom-bg2",
   "bg-custom-bg3",
 ];
+
+const BlogSidebar = dynamic(() => import("@/components/BlogSidebar"), { ssr: false });
+const SearchBar = dynamic(() => import("@/components/ui/searchbar"), { ssr: false });
+
 
 type Tags =
   | "research"
@@ -50,24 +58,31 @@ const BlogChild = () => {
     fetchBlogs();
   }, []);
 
-  useEffect(() => {
-    if (selectedTags === "All Blogs" || selectedTags === "") {
-      setFilteredBlogs(blogs);
-    } else {
-      setFilteredBlogs(
-        blogs.filter((blog) => blog.tags.includes(selectedTags))
-      );
-    }
-  }, [selectedTags, blogs]);
+  // useEffect(() => {
+  //   if (selectedTags === "All Blogs" || selectedTags === "") {
+  //     setFilteredBlogs(blogs);
+  //   } else {
+  //     setFilteredBlogs(
+  //       blogs.filter((blog) => blog.tags.includes(selectedTags))
+  //     );
+  //   }
+  // }, [selectedTags, blogs]);
+
+  // useEffect(() => {
+  //   const filtered = blogs.filter(
+  //     (blog) =>
+  //       blog.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+  //       blog.content.toLowerCase().includes(searchQuery.toLowerCase())
+  //   );
+  //   setFilteredBlogs(filtered);
+  // }, [searchQuery, blogs]);
 
   useEffect(() => {
-    const filtered = blogs.filter(
-      (blog) =>
-        blog.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        blog.content.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const filtered = selectedTags === "All Blogs" || selectedTags === ""
+      ? blogs
+      : blogs.filter((blog) => blog.tags.includes(selectedTags));
     setFilteredBlogs(filtered);
-  }, [searchQuery, blogs]);
+  }, [selectedTags, blogs]);
 
   const handleFilter = (Tags: Tags) => {
     setSelectedTags(Tags);
@@ -88,17 +103,28 @@ const BlogChild = () => {
   //------------------------------for image render---------------------------------------
   const renderImage = (image: string | Media | undefined) => {
     if (typeof image === "string") {
-      return <img src={image ?? undefined} />;
+      // return <img src={image ?? undefined} />;
+      return <Image src={image ?? placeholderImg} alt="Blog Image" layout="fill" objectFit="cover" loading="lazy" />;
     } else if (image && image.sizes && image.sizes.thumbnail) {
-      return <img src={image.sizes.thumbnail.url ?? undefined} />;
+      // return <img src={image.sizes.thumbnail.url ?? undefined} />;
+      return <Image src={image.sizes.thumbnail.url ?? placeholderImg} alt="Blog Thumbnail" layout="fill" objectFit="cover" loading="lazy" />;
     }
     return null;
   };
 
-  const handleSearch = (query: string) => {
-    setSearchQuery(query.toLowerCase());
-  };
-  
+  // const handleSearch = (query: string) => {
+  //   setSearchQuery(query.toLowerCase());
+  // };
+  const handleSearch = debounce((query: string) => {
+    const lowerCaseQuery = query.toLowerCase();
+    const filtered = blogs.filter(
+      (blog) =>
+        blog.title.toLowerCase().includes(lowerCaseQuery) ||
+        blog.content.toLowerCase().includes(lowerCaseQuery)
+    );
+    setFilteredBlogs(filtered);
+  }, 300);
+
   return (
     <div className="container md:flex lg:space-x-12 sm:space-x-2">
       <div className="mt-3 hidden md:block">

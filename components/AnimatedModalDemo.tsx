@@ -102,6 +102,8 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
 
       const data = await result.json();
       if (data.success) {
+        console.log("data.comments",data.comments);
+        
         setUserComments(data.comments);
       }
     } catch (error) {
