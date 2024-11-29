@@ -97,7 +97,7 @@ const RentListing = ({
 
     const handleLinkClick = useCallback(() => {
       setbuttonLoading(true);
-      router.push(`/rent/${rentproduct?.slug}`);
+      router.push(`/ai-apps/${rentproduct?.slug}`);
     }, [rentproduct, router]);
 
   const handleRatingFetched = useCallback((rating: number) => {

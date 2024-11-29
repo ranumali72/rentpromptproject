@@ -5,6 +5,54 @@ import { getServerSideUser } from "../../../lib/payload-utils";
 import Container from "@/components/ui/container";
 import CreateBountyForm from "./components/CreateBountyForm";
 import BountyFiltersCards from "./components/BountyFiltersCards";
+import { Metadata } from "next";
+
+
+export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
+  ? { 
+      title: {
+        absolute: "RentPrompts Bounties - Explore AI Opportunities",
+      },
+      keywords: [
+        "Generative AI Bounties", 
+        "AI Projects", 
+        "RentPrompts Bounties", 
+        "AI Job Listings", 
+        "AI Marketplace Jobs", 
+        "AI Freelance Opportunities"
+      ],
+      alternates: {
+        canonical: "/bounties",
+      },
+      description: "Discover the latest AI-related bounty opportunities on RentPrompts. Browse and participate in innovative AI projects.",
+      openGraph: {
+        title: "RentPrompts Bounties - Explore AI Opportunities",
+        description: "Explore the latest AI-related bounty opportunities and freelance projects on RentPrompts.",
+        url: "/bounties",
+        siteName: "RentPrompts",
+        images: [
+          {
+            url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png",
+            alt: "RentPrompts Bounties Banner",
+          },
+        ],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: "RentPrompts Bounties - Explore AI Opportunities",
+        description: "Browse the latest bounty opportunities in AI and contribute to innovative projects on RentPrompts.",
+        images: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png",
+      },
+      verification: {
+        google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+      },
+      robots: {
+        index: true,
+        follow: true,
+      },
+    } 
+  : null;
+
 
 const Page = async () => {
   const nextCookies = cookies();

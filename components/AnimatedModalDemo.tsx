@@ -12,21 +12,7 @@ import Image from "next/image";
 import { toast } from "sonner";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-
-
-import { AnimatePresence } from "framer-motion";
-import { PlusIcon, SquareIcon } from "lucide-react";
-import { cn } from "@/lib/utils"
-import RatingStar from "./RatingStar";
-import TotalRating from "./TotalRating";
-//import { cn } from "@/cuicui/utils/cn/cn";
-
-const menuCategories = [
-  { label: "Comment", slug: "", menuWidth: 320, menuHeight: 240 },
-] as const;
-
 export function AnimatedModalDemo({ user, rappId, rapp }) {
-
   const [comments, setComments] = useState("");
   const [userComments, setUserComments] = useState([]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -35,12 +21,6 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [expandedComments, setExpandedComments] = useState(new Set());
   const [isReviewOpen, setIsReviewOpen] = useState(false);
-
-  const [isOpen, setIsOpen] = useState(false);
-  const [subMenuSelected, setSubMenuSelected] = useState("dimensions");
-  const handleOpenSettings = () => {
-    setIsOpen(!isOpen);
-  };
 
   const toggleExpanded = (commentId) => {
     setExpandedComments((prev) => {
@@ -104,6 +84,8 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
 
       const data = await result.json();
       if (data.success) {
+        console.log("data.comments",data.comments);
+        
         setUserComments(data.comments);
       }
     } catch (error) {
@@ -139,167 +121,30 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
     setIsEditing(true);
   };
 
-
-  function NavigationMenu({
-    setSubMenuSelected,
-    subMenuSelected,
-  }: Readonly<{
-    setSubMenuSelected: (slug: string) => void;
-    subMenuSelected: string;
-  }>) {
-    return (
-      <nav className="flex flex-row">
-        {menuCategories.map((button, _index) => (
-          <button
-            className={cn(
-              "relative inline-flex w-fit transform-gpu whitespace-nowrap rounded-md px-2 py-1 font-medium text-indigo-200 text-sm transition-colors duration-300 hover:text-neutral-50",
-              subMenuSelected === button.slug && "text-neutral-200",
-            )}
-            key={button.label}
-            onClick={() => setSubMenuSelected(button.slug)}
-            type="button"
-          >
-            <p className="z-20">{button.label}</p>
-            <AnimatePresence>
-              {subMenuSelected === button.slug && (
-                <motion.div
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="absolute top-0 right-0 bottom-0 left-0 z-10 rounded-md bg-neutral-700 dark:bg-neutral-800"
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  layout={true}
-                  layoutId="focused-element"
-                  transition={{ duration: 0.3, ease: "easeInOut" }}
-                />
-              )}
-            </AnimatePresence>
-          </button>
-        ))}
-      </nav>
-    );
-  }
-
   return (
     <>
       <div className="flex flex-col mt-24 mb-4">
-        <div className="flex items-center justify-between text-lg">
-          <h2 className="text-lg">Reviews</h2>
-          <span className="text-lg"> Comments </span>
-        </div>
-
-
-
-        <div className="border-t-2 border-gray-300 my-2"></div>
+        <div className="border-t-2 border-gray-300 m-4"></div>
         <div className="flex items-center justify-between">
+          <h2 className="text-lg">Reviews </h2>
 
           <Modal>
-            <span
-              onClick={handleReviewClick}
-              className="text-center transition duration-500"
-            >
-              <span className="flex gap-1">
-                <motion.div
-                  animate={{
-                    height: isOpen
-                      ? menuCategories.find((item) => item.slug === subMenuSelected)
-                        ?.menuHeight
-                      : 52,
-                    width: isOpen
-                      ? menuCategories.find((item) => item.slug === subMenuSelected)
-                        ?.menuWidth
-                      : 400,
-                  }}
-                  className={cn(
-                    "items-center justify-between overflow-hidden rounded-lg bg-black/30  text-indigo-400 p-2 border border-violet-400 hover:border-neo-foreground shadow-lg",
-                    !isOpen,
-                  )}
-                  transition={{
-                    type: "spring",
-                    duration: 0.6,
-                    // damping: 8,
-                    // stiffness: 120,
-                  }}
-                >
-                  <div className="h-full">
-                    <div
-                      className={cn(
-                        "flex h-full transform-gpu flex-col justify-between gap-2 transition-all duration-300",
-                      )}
-                    >
-                      <div
-                        className={cn(
-                          "group flex transform-gpu items-center justify-between gap-2 transition-all duration-300",
-                        )}
-                      >
-                        {isOpen
-                          ? (
-                            <NavigationMenu
-                              setSubMenuSelected={setSubMenuSelected}
-                              subMenuSelected={subMenuSelected}
-                            />
-                          ) : (
-                            <button
-                              className={cn(
-                                "flex transform-gpu gap-2 text-nowrap p-2 font-medium text-indigo-200 text-sm transition-all group-hover:text-indigo-100",
-                              )}
-                              onClick={() => setIsOpen(true)}
-                              type="button"
-                            >Add Review
-                            </button>
-                          )}
-                        <button
-                          className="size-8 transform-gpu text-neutral-400 transition-colors duration-500 hover:text-neutral-300"
-                          onClick={() => handleOpenSettings()}
-                          type="button"
-                        >
-                          <PlusIcon
-                            className={cn(
-                              " text-indigo-200 transform-gpu transition-transform duration-300",
-                              isOpen ? "rotate-45" : "rotate-0",
-                            )}
-                          />
-                        </button>
-                      </div>
-
-                      <motion.div
-                        animate={{ opacity: 1, filter: "blur(0px)" }}
-                        className="flex h-full flex-col justify-between gap-4"
-                        initial={{ opacity: 0, filter: "blur(4px)" }}
-                        transition={{ duration: 1.2, type: "spring" }}
-                      >
-                        <textarea
-                          value={comments}
-                          onChange={(e) => setComments(e.target.value)}
-                          className="h-[50px] w-[520px] resize-none rounded-[6px] bg-indigo-900 px-2 mx-2 py-[6px] text-sm text-white
-                    placeholder:text-white/30 "
-                          placeholder="Add a new comment"
-                        />
-                        <div className="flex justify-between">
-                          <div className="ml-2 flex items-center gap-2">
-                            {/* <div className="size-2 rounded-full bg-yellow-200"  /> 
-                  <p className="text-neutral-500 text-sm">Changes</p> */}
-                          </div>
-                          <button
-                            className="rounded-lg bg-indigo-900 px-2 py-1 font-medium text-indigo-200"
-                            onClick={() => {
-                              handleAddComment();
-                              handleOpenSettings();
-                            }}
-                            type="submit"
-                          >
-                            Comment
-                          </button>
-                        </div>
-                      </motion.div>
-                    </div>
-                  </div>
-                </motion.div>
-
+            <ModalTrigger className="bg-indigo-700 dark:bg-white dark:text-black text-white flex justify-center group/modal-btn">
+              <span
+                onClick={handleReviewClick}
+                className="text-center transition duration-500"
+              >
+                <span className="flex gap-1">
+                  Comment{" "}
+                  <span>
+                    <Plus />
+                  </span>
+                </span>
               </span>
-            </span>
+            </ModalTrigger>
 
             {isReviewOpen && (
-              <ModalBody className="bg-indigo-800">
+              <ModalBody className="bg-indigo-600">
                 <ModalContent>
                   <div className="flex flex-col mt-4">
                     {userComments.map((commentData) =>
@@ -327,7 +172,7 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
                         onInput={(e) => {
                           const target = e.target as HTMLTextAreaElement;
                           target.style.height = "auto";
-                          target.style.height = `${target.scrollHeight}px`;
+                          target.style.height =` ${target.scrollHeight}px`;
                         }}
                         placeholder="Write your comment here..."
                         className="w-full max-h-40 h-32 p-2 border bg-indigo-700 rounded mb-4 outline-none text-white resize-none overflow-y-auto"
@@ -391,7 +236,7 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
                   <p className="text-indigo-200 text-sm italic break-words">
                     {expandedComments.has(commentData.id)
                       ? commentData.comment
-                      : `${commentData.comment.slice(0, 500)}`}
+                      :`${commentData.comment.slice(0, 500)}`}
                   </p>
 
                   {commentData.comment.length > 500 && (
