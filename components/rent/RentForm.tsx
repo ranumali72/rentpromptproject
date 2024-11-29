@@ -15,7 +15,7 @@ import RentModal from "./RentModal";
 import Link from "next/link";
 import { jsPDF } from "jspdf";
 import { saveAs } from "file-saver";
-import { Document, Packer, Paragraph, TextRun } from "docx";
+// import { Document, Packer, Paragraph, TextRun } from "docx";
 import { GrDocumentPdf } from "react-icons/gr";
 import { SpaceModal } from "@/components/SpaceModal";
 import { FaRegFileWord } from "react-icons/fa";
