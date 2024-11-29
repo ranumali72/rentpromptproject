@@ -79,6 +79,7 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
       toast.success("Comment added successfully!");
       fetchComments();
       setComments("");
+      window.location.reload();
     } catch (error) {
       toast.error("Failed to add comment. Please try again.");
     } finally {
@@ -273,6 +274,17 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
                           <div className="ml-2 flex items-center gap-2">
                             {/* <div className="size-2 rounded-full bg-yellow-200"  /> 
                   <p className="text-neutral-500 text-sm">Changes</p> */}
+                            {userComments.map((commentData) =>
+                              commentData.user.id === user?.id ? (
+                                <button
+                                  key={commentData.id}
+                                  onClick={() => handleEditClick(commentData)}
+                                  className="text-white underline text-end mb-2"
+                                >
+                                  Edit
+                                </button>
+                              ) : null
+                            )}
                           </div>
                           <button
                             className="rounded-lg bg-indigo-900 px-2 py-1 font-medium text-indigo-200"
