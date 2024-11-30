@@ -45,7 +45,7 @@ const CommunityBlog = () => {
     if (typeof image === "string") {
       return <img src={image ?? undefined} />;
     } else if (image && image.sizes && image.sizes.thumbnail) {
-      return <img src={image.sizes.thumbnail.url ?? undefined} />;
+      return <img src={image.sizes.thumbnail.url ?? image?.url} />;
     }
     return null;
   };
