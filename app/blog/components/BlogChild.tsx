@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Icons } from "@/components/Icons";
 import ReactMarkdown from "react-markdown";
 import axios from "axios";
-import { debounce } from "lodash";
+import { debounce, isUndefined } from "lodash";
 import Image from "next/image";
 import placeholderImg from "@/public/png/blog-placeholder-img.png"
 import dynamic from "next/dynamic";
@@ -104,17 +104,15 @@ const BlogChild = () => {
   const renderImage = (image: string | Media | undefined) => {
     if (typeof image === "string") {
       // return <img src={image ?? undefined} />;
-      return <Image src={image ?? placeholderImg} alt="Blog Image" layout="fill" objectFit="cover" loading="lazy" />;
+      return <Image src={image ?? placeholderImg }  alt="Blog Image" layout="fill" objectFit="cover" loading="lazy" className="px-6" />;
     } else if (image && image.sizes && image.sizes.thumbnail) {
       // return <img src={image.sizes.thumbnail.url ?? undefined} />;
-      return <Image src={image.sizes.thumbnail.url ?? placeholderImg} alt="Blog Thumbnail" layout="fill" objectFit="cover" loading="lazy" />;
+      return <Image src={image.sizes.thumbnail.url ?? placeholderImg } alt="Blog Thumbnail" layout="fill" 
+      objectFit="cover" loading="lazy" className="px-6" />;
     }
     return null;
   };
 
-  // const handleSearch = (query: string) => {
-  //   setSearchQuery(query.toLowerCase());
-  // };
   const handleSearch = debounce((query: string) => {
     const lowerCaseQuery = query.toLowerCase();
     const filtered = blogs.filter(
