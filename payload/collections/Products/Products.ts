@@ -249,7 +249,7 @@ export const Products: CollectionConfig = {
       label: "Model Category",
       type: "select",
       options: PRODUCT_CATEGORIES.map(({ label, value }) => ({ label, value })),
-      required: false,
+      required: true,
       admin: {
         description:
           "Choose the model category that best fits for the application.",
