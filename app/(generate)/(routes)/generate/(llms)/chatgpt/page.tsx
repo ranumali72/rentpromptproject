@@ -2,7 +2,7 @@
 
 import * as z from "zod";
 import axios from "axios";
-import { MessageSquare } from "lucide-react";
+import { ArrowLeft, MessageSquare } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -43,7 +43,6 @@ const Chatgpt = () => {
   } = useChat({
     onResponse: (response) => {
       if (response) {
-        // console.log("res", response);
         setLoadingSubmit(false);
       }
     },
@@ -67,7 +66,6 @@ const [isLoading, setIsLoading] = useState(false);
   useEffect(() => {
     if (messages.length < 1) {
       // Generate a random id for the chat
-      console.log("Generating chat id");
       const id = uuidv4();
       setChatId(id);
     }
@@ -176,7 +174,6 @@ const [isLoading, setIsLoading] = useState(false);
         },
         { signal }
       );
-      console.log("selectedModel", selectedModel)
       
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
@@ -351,6 +348,14 @@ const [isLoading, setIsLoading] = useState(false);
             ))}
           </div>
         </div> */}
+        <div className="flex justify-start mt-8">
+            <button
+              onClick={() => router.push("/generate")}
+              className="flex ml-3 md:ml-10 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+          </div>
         <main className="flex h-[calc(90vh)] mx-4 flex-col items-center">
           <ChatLayout
             chatId=""

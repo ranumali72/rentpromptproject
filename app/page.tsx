@@ -38,7 +38,7 @@ export const metadata:Metadata = process.env.SERVER_ENV === 'prod'
     description: "Create, Explore and Monetize AI Apps. Generate and Sell Assets. Learn with Community and Earn with AI Bounties ",
     openGraph: {
       title: "RentPrompts - We’re RARE! One Stop Marketplace for AI Services ",
-      description: "One Stop Marketplace for Generative AI",
+      description: "Create, Explore and Monetize AI Apps. Generate and Sell Assets. Learn with Community and Earn with AI Bounties.",
       url: "/",
       siteName: "RentPrompts",
       images: [

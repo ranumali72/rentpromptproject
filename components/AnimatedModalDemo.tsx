@@ -38,12 +38,19 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
     setIsReviewOpen(true);
     setIsEditing(false);
   };
+
+  const [error, setError] = useState("");
+
   const handleAddComment = async () => {
     if (!user?.id || !rappId) {
       toast.error("You are not logged in.");
       return;
     }
-
+    else if (!comments.trim()) {
+      setError("Comment cannot be empty.");
+      toast.error("Comment cannot be empty!");
+      return;
+    }
     setLoading(true);
 
     try {
@@ -84,8 +91,6 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
 
       const data = await result.json();
       if (data.success) {
-        console.log("data.comments",data.comments);
-        
         setUserComments(data.comments);
       }
     } catch (error) {
