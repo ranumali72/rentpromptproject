@@ -34,9 +34,15 @@ export function AnimatedModelProduct({ user, productId, product }) {
     });
   };
 
+  const [error, setError] = useState("");
   const handleAddComment = async () => {
     if (!user?.id || !productId) {
       toast.error("You are not logged in.");
+      return;
+    }
+    else if (!comments.trim()) {
+      setError("Comment cannot be empty.");
+      toast.error("Comment cannot be empty!");
       return;
     }
     setLoading(true);
