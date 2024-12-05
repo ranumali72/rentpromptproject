@@ -6,6 +6,7 @@ import { Metadata } from "next";
 import { Vortex } from "@/components/ui/vortex";
 import Link from "next/link";
 import fetchUser from "@/app/(explore)/explore/fetchUser";
+import DynamicSquareBackground from "@/components/landingWiget";
 
 const RentPageClient = dynamic(() => import("./components/RentPageClient"), {
   ssr: false, // Only load on the client side
@@ -75,8 +76,16 @@ const RentPage = async () => {
     <Container>
       <Loader />
       <div>
-        <div className="w-full mx-auto rounded-md h-[20rem] md:h-[24rem] overflow-hidden">
-          <Vortex
+      
+        <div className="w-full mx-auto rounded-md overflow-hidden">
+        <DynamicSquareBackground
+        buttonHref="#"
+        buttonText="Rent Now"
+        description="Create and monetize AI apps with ease"
+        tag="Alpha"
+        title="AI Apps"
+        />
+          {/* <Vortex
             backgroundColor="black"
             className="flex items-center flex-col justify-center px-4 md:px-10 h-full"
           >
@@ -101,7 +110,7 @@ const RentPage = async () => {
                 </button>
               </Link>
             </div>
-          </Vortex>
+          </Vortex> */}
         </div>
         <RentPageClient user={user} />
       </div>
