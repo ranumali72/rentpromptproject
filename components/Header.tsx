@@ -41,9 +41,8 @@ const arr = [
   { name: "videos", path: "/explore" },
   { name: "profile", path: "/profile" },
   { name: "dashboard", path: "/sell" },
-  // { name: "recentprojects", path: "/rent" },
-  { name: "rent", path: "/rent" },
-  { name: "rentspace", path: "/rent" },
+  { name: "ai-apps", path: "/ai-apps" },
+  { name: "rentspace", path: "/ai-apps" },
   { name: "spaces", path: "/generate" },
   { name: "academy", path: "/academy" },
   { name: "blogs", path: "/blog" },
@@ -124,11 +123,11 @@ const Header = async () => {
                     </SheetClose>
                     <SheetClose asChild>
                       <Link
-                        href="/rent"
+                        href="/ai-apps"
                         className="font-bold hover:bg-secondary/80  rounded-md text-base py-2 px-4 flex flex-row gap-4"
                       >
                         <Icons.renticon />
-                        Rent
+                        AI-Apps
                       </Link>
                     </SheetClose>
                     <SheetClose asChild>

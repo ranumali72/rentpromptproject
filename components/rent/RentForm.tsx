@@ -382,22 +382,18 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           className="flex items-centermx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
                           onClick={handleCopy}
                         >
-                          {spinLoading ? (
+                          {/* {spinLoading ? (
                             <div className="loader"></div>
-                          ) : (
+                          ) : ( */}
                             <Copy className="" />
-                          )}
+                          {/* )} */}
                         </div>
 
                         <div
                           className="flex items-center p-1 bp-1 shadow-lg rounded cursor-pointer bg-indigo-600"
                           onClick={() => setShowOptions(!showOptions)}
                         >
-                          {spinLoading ? (
-                            <div className="loader"></div>
-                          ) : (
                             <Download className="text-white" />
-                          )}
                         </div>
                       </div>
 
@@ -421,14 +417,13 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           </div>
                         </div>
                       )}
-
                     </div>
-                    <div className="pt-12">
-                      <div className=" p-2 rounded-lg shadow-md">
+                    <div className="pt-12 ">
+                     <div className=" overflow-x-auto thin-scrollbar"   >  
                         <ReactMarkdown
                           rehypePlugins={[rehypeSanitize]}
                           remarkPlugins={[remarkGfm]}
-                          className="prose lg:prose-xl text-lg font-medium leading-relaxed"
+                          className="prose lg:prose-xl text-lg font-medium leading-relaxed  break-words"
                         >
                           {output}
                         </ReactMarkdown>
@@ -457,7 +452,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     />
                   </div>
                 ) : null}
-
+                
              {audioFile ? (
                 <div className="relative flex flex-col justify-between h-full">
                   <div className="relative flex-1">

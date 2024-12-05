@@ -358,11 +358,13 @@ const SerializeRapp = (
                     </audio>
                   </div>
                 </div>
-              ) : (
-                <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
-                  No output generated yet.
-                </p>
-              )}
+              ) : null
+              // (
+              //   <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
+              //     No output generated yet.
+              //   </p>
+              // )
+              }
                   </div>
                 ) : (
                   <p className="text-2xl font-bold text-center mt-28 animate-pulse">

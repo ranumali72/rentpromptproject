@@ -6,6 +6,7 @@ import Loader from "@/components/Loader";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../lib/payload-utils";
 import AcademyChild from "./components/AcademyChild";
+import { Metadata } from "next";
 
 const words = ["Better", "Strong", "Advance", "Modern"];
 
@@ -35,9 +36,57 @@ const words = ["Better", "Strong", "Advance", "Modern"];
 // });
 // ListItem.displayName = "ListItem";
 
+export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
+  ? { 
+      title: {
+        absolute: "RentPrompts Academy - Learn & Advance Your Skills",
+      },
+      keywords: [
+        "Online Learning Academy", 
+        "Generative AI Courses", 
+        "AI Education", 
+        "RentPrompts Academy", 
+        "Learn AI Online", 
+        "AI Courses", 
+        "Learn Generative AI"
+      ],
+      alternates: {
+        canonical: "/academy",
+      },
+      description: "Join RentPrompts Academy to explore a variety of courses on Generative AI, machine learning, and more. Learn from industry experts and advance your skills.",
+      openGraph: {
+        title: "RentPrompts Academy - Learn & Advance Your Skills",
+        description: "Explore cutting-edge courses on AI and Generative AI at RentPrompts Academy. Start learning today and advance your career.",
+        url: "/academy",
+        siteName: "RentPrompts Academy",
+        images: [
+          {
+            url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png",
+            alt: "RentPrompts Academy Banner",
+          },
+        ],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: "RentPrompts Academy - Learn & Advance Your Skills",
+        description: "Unlock your potential with expert-led AI courses at RentPrompts Academy. Explore now.",
+        images: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png",
+      },
+      verification: {
+        google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+      },
+      robots: {
+        index: true,
+        follow: true,
+      },
+    } 
+  : null;
+
 const AcademyPage = async () => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
+
+ 
 
   return (
     <>

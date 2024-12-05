@@ -164,6 +164,11 @@
     max-height: 200px; /* Minimum height of the thumb handle */
 }
 
+/* Webkit Browsers (Chrome, Edge, Safari) */
+.thin-scrollbar::-webkit-scrollbar {
+  height: 6px; /* Thin scrollbar height */
+}
+
 @keyframes slide-glow {
   0% {
     transform: translateX(-100%) skewX(-20deg);

@@ -125,7 +125,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
   const handleLinkClick = () => {
     setbuttonLoading(true);
     // router.push(`/rent/${rapp.slug}`);
-    window.location.href=`/rent/${rapp.slug}`
+    window.location.href=`/ai-apps/${rapp.slug}`
   };
 
   return (

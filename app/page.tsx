@@ -30,16 +30,24 @@ import NodeUI from "@/components/home/node-ui";
 export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
   ? { 
     title: {
-      absolute: "RentPrompts - We’re RARE",
+      absolute: "RentPrompts - We’re RARE! One Stop Marketplace for AI Services",
     },
-    keywords: ["Generative AI", "AI Marketplace", "RentPrompts", "AI Tools", "AI Services", "Creative AI", "AI Prompt Marketplace"],
+    keywords: ["Rentprompts","prompts","sell prompts", "sell Al assets", "generate content","AI prompts","monetize AI apps", "create AI apps", 
+      "learn and earn", "AI Bounties", "bounty rewards" , "All AI Models", "gpt-4","gpt", "flux", "llama", "sdxl", "pulid","codeformer",
+      "stable audio open","stable audio","stable diffusion","llama vision model", "gpt-4o","gemini","groq models","replicate models","copilot",
+      "AI apps", "Free AI Apps", "Free Prompts", "Free AI Courses", "Free AI Learning Materials", "create content with AI", "Branding and Marketing with AI",
+      "generate lead with AI","AI in finance", "AI in healthcare","AI in awareness", "AI for content creation", "AI for automations",
+      "Rentprompts","lease prompts", "no code AI App builder", "AI Agents" , "generate audio" , "generate music" , "generate images",
+      "edit images", "enhance images","generate vedio", "generate 3D", "generate text", "text to image", "text to audio", "text to music",
+      "no subscription AI tools","easy AI tools","AI use cases","fast AI prototyping","fast POCs"
+    ],
     alternates: {
       canonical: "/",
     },
-    description: "One Stop Marketplace for Generative AI",
+    description: "Create, Explore and Monetize AI Apps. Generate and Sell Assets. Learn with Community and Earn with AI Bounties ",
     openGraph: {
-      title: "RentPrompts - We’re RARE",
-      description: "One Stop Marketplace for Generative AI",
+      title: "RentPrompts - We’re RARE! One Stop Marketplace for AI Services ",
+      description: "Create, Explore and Monetize AI Apps. Generate and Sell Assets. Learn with Community and Earn with AI Bounties.",
       url: "/",
       siteName: "RentPrompts",
       images: [
@@ -82,6 +90,7 @@ const Home = async () => {
                 <h2 className="mt-6 text-2xl leading-8 text-gray-300 dark:text-gray-400">
                   To 
                 </h2>
+
                 <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
                   <GetStarted />
                   <Link href="/community">

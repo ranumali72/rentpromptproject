@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
-import { Newspaper, FolderSearch, FileSearch, BookOpenIcon } from "lucide-react";
+import { Newspaper, FolderSearch, FileSearch, BookOpenIcon , TrendingUp } from "lucide-react";
+import { FaChartLine } from "react-icons/fa";
 import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";
 
@@ -24,13 +25,14 @@ const BlogSidebar = ({ className, onFilterChange = () => {} }: { className?: str
   const menus = [
     { name: "All Blogs", id: 1, icon: Newspaper },
     { name: "casestudy", id: 3, icon: FileSearch },
+    { name: "development", id: 2, icon: TrendingUp },
     { name: "learning", id: 4, icon: BookOpenIcon },
     { name: "research", id: 2, icon: FolderSearch },
   ];
 
-  const handleSearch = (query: string) => {
-    setSearchQuery(query.toLowerCase());
-  };
+  // const handleSearch = (query: string) => {
+  //   setSearchQuery(query.toLowerCase());
+  // };
 
   return (
     <div className={cn(`pb-8 md:mr-4 ${className} ${pathname === "/blog" ? "block" : "hidden lg:block"}`)}>

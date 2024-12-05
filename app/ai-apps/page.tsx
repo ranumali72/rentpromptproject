@@ -19,7 +19,7 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
   description:
     "Explore the best rental Gen AI apps at RentPrompts, Featured text-to-text, text-image, text-audio Gen AI Apps.",
   alternates: {
-    canonical: "/rent",
+    canonical: "/ai-apps",
   },
   keywords: [
     "Top rental AI apps",
@@ -56,7 +56,7 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
     title: "Explore Top Rental Gen AI Apps",
     description:
       "Explore the best rental AI apps at RentPrompts, Featured text-to-text, text-image, text-audio Gen AI Apps.",
-    url: "/rent",
+    url: "/ai-apps",
     siteName: "RentPrompts",
     images: [
       {

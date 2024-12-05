@@ -13,11 +13,58 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
+import { Metadata } from "next";
 
 interface PageProps {
   params: {
     slug: string;
   };
+}
+
+export async function generateMetadata(
+  { params }
+): Promise<Metadata> {
+  const payload = await getPayloadClient();
+  // const previousImage = (await parent).openGraph?.images || [];
+
+  const bountie: any = await payload.find({
+    collection: "bounties",
+    where: {
+      slug: {
+        equals: params.slug,
+      },
+    },
+  });
+const bountieData= bountie?.docs[0] as any;
+
+// console.log("bountieData===>>",bountieData);
+
+const bountieTitle = bountieData?.title ?? "Default Blog Title"; // Fallback title
+  const bountieContent = bountieData?.content?.slice(0, 150) ?? "Default description";
+  // const img = bountie?.docs[0]?.images[0]?.image?.url;
+  const bountieUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/bounties/${bountie.slug}`;
+  const bountieimg = "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
+
+  const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
+  ? {
+    title: bountieTitle,
+    description: bountieContent,
+    alternates: {
+      canonical: `/bounties/${bountieData?.slug}`,
+    },
+    openGraph: {
+      title: bountieTitle,
+      description: bountieContent,
+      url: bountieUrl,
+      siteName: "Rentprompt.com",
+      images: [bountieimg],
+    },
+    verification: {
+      google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+    },
+  } : null;
+
+  return metadata;
 }
 
 const Page = async ({ params: { slug } }: PageProps) => {
