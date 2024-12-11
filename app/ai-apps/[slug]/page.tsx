@@ -78,14 +78,10 @@ export async function generateMetadata({
 const Page = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
-
-  console.log("user from cookie", user)
-
   const { data: rapp } = await axios.get(
     `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`
   );
   if (!rapp) return notFound();
-// console.log("rapp data",rapp);
 
   const validUrls = rapp.images
     .map(({ image }: any) => (typeof image === "string" ? image : image.url))

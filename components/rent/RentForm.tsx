@@ -38,21 +38,17 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   >({});
 
   const rappsPurchasesCount = rapp?.purchases?.length;
-  // const rappsPurchasesCount = (rapp?.purchases as string[])?.length ?? 0;
 
   const handleOnSubmit = async (e: any) => {
     e.preventDefault();
-
     if (!user) {
       toast.error("Please login to use this space");
       return;
     }
-
     if (user.coinBalance <= rapp.totalCost) {
       toast.error("Insufficient Credits to Run this rapps");
       return;
     }
-
     try {
       setSpinLoading(true);
       toast.loading("Running...");
@@ -162,64 +158,27 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     const [showOptions, setShowOptions] = useState(false);
 
     const handleDownloadPdf = () => {
-      // const doc = new jsPDF();
-      // doc.text(output, 10, 10 , {maxWidth: 190});
-
       const doc = new jsPDF();
-      const pageHeight = doc.internal.pageSize.getHeight(); // Get the height of a page
-      const pageWidth = doc.internal.pageSize.getWidth(); // Get the width of a page
-      const margin = 10; // Define margin
-      const maxWidth = pageWidth - margin * 2; // Available width for text
-      const lineHeight = 10; // Line height for each line of text
-    
-      let cursorY = margin; // Start Y position for text
-    
-      // Split text into lines that fit the page width
+      const pageHeight = doc.internal.pageSize.getHeight(); 
+      const pageWidth = doc.internal.pageSize.getWidth(); 
+      const margin = 10; 
+      const maxWidth = pageWidth - margin * 2; 
+      const lineHeight = 10; 
+      let cursorY = margin;
       const lines = doc.splitTextToSize(output, maxWidth);
-    
-      // Loop through each line and handle page breaks
       lines.forEach((line) => {
         if (cursorY + lineHeight > pageHeight - margin) {
-          // If the current line exceeds the page height, add a new page
           doc.addPage();
-          cursorY = margin; // Reset Y position to the top margin
+          cursorY = margin; 
         }
-        doc.text(line, margin, cursorY); // Add text to the current page
-        cursorY += lineHeight; // Move cursor to the next line
+        doc.text(line, margin, cursorY);
+        cursorY += lineHeight; 
       });
-
       doc.save("output.pdf");
       setShowOptions(false); 
     };
 
   const handleDownloadWord = () => {
-  // Create a new document
-  // const doc = new Document({
-  //   sections: [
-  //     {
-  //       properties: {}, // Optional: You can define section properties like page size here
-  //       children: [
-  //         new Paragraph({
-  //           children: [
-  //             new TextRun({
-  //               text: output, // Your content
-  //               font: "Times New Roman", // Specify the font
-  //               size: 24, // Font size in half-points (12pt = 24)
-  //             }),
-  //           ],
-  //         }),
-  //       ],
-  //     },
-  //   ],
-  // });
-
-  //  Create the Word file
-  //  Packer.toBlob(doc).then((blob) => {
-  //   saveAs(blob, "output.docx"); // Save the file as "output.docx"
-  //   setShowOptions(false);
-  // });
-//}
-
     const blob = new Blob([output], {
       type: "application/msword",
     });
@@ -382,11 +341,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           className="flex items-centermx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
                           onClick={handleCopy}
                         >
-                          {/* {spinLoading ? (
-                            <div className="loader"></div>
-                          ) : ( */}
                             <Copy className="" />
-                          {/* )} */}
                         </div>
 
                         <div
@@ -452,6 +407,33 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     />
                   </div>
                 ) : null}
+
+                {rapp.modelType === "video" ? (
+                  <div className="rounded-lg relative h-fit">
+                    <div
+                      className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                      onClick={handleDownload}
+                    >
+                      {spinLoading ? (
+                        <div className="loader"></div>
+                      ) : (
+                        <Download className="" />
+                      )}
+                    </div>
+                    <video
+                      className="rounded-lg shadow-lg"
+                      controls
+                      width="640"
+                      height="360"
+                    >
+                      <source
+                        src={output}
+                        type="video/mp4"
+                      />
+                      Your browser does not support the video tag.
+                    </video>
+                  </div>
+                ) : null}
                 
              {audioFile ? (
                 <div className="relative flex flex-col justify-between h-full">
@@ -488,6 +470,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           </div>
         </div>
       </form>
+
       <RentModal isOpen={isModalOpen} onClose={closeModal}>
         <img
           src={output}
@@ -496,6 +479,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           loading="lazy"
         />
       </RentModal>
+
     </div>
   );
 };

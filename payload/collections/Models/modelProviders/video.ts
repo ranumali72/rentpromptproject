@@ -8,6 +8,7 @@ export const videoProviders: Field = {
   options: [
     // { value: "huggingface", label: "Hugging Face" },
     { value: "falai", label: "Fal.AI" },
+    { value: "replicate", label: "Replicate" },
   ],
   admin: {
     condition: (data) => data.type === "video",

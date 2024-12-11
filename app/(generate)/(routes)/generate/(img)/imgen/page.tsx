@@ -1,10 +1,9 @@
 "use client";
 
 import Loader from "@/components/Loader";
-import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card"; // Adjust path as necessary
+import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card"; 
 import Container from "@/components/ui/container";
 import * as z from "zod";
-//import { useState, useEffect } from 'react';
 import { ArrowLeft, ImageIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,7 +23,7 @@ const Imgen = () => {
   const router = useRouter();
   const pathname = usePathname();
   useEffect(() => {
-    window.scrollTo(0, 0); // Scroll to top when the path changes
+    window.scrollTo(0, 0); 
   }, [pathname]);
 
   useEffect(() => {
@@ -39,24 +38,6 @@ const Imgen = () => {
     };
     fetchModels();
   }, []);
-
-  // const handleMouseDown = (e) => {
-  //   const startY = e.clientY;
-  //   const startHeight = iframeHeight;
-
-  //   const handleMouseMove = (e) => {
-  //     const newHeight = startHeight + (e.clientY - startY);
-  //     setIframeHeight(newHeight);
-  //   };
-
-  //   const handleMouseUp = () => {
-  //     window.removeEventListener('mousemove', handleMouseMove);
-  //     window.removeEventListener('mouseup', handleMouseUp);
-  //   };
-
-  //   window.addEventListener('mousemove', handleMouseMove);
-  //   window.addEventListener('mouseup', handleMouseUp);
-  // };
 
   return (
     <>

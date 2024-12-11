@@ -413,6 +413,7 @@ export interface Rapp {
       seconds_total_max?: number | null;
     };
   };
+  vedioReplicateSettings ?: ('seed' | 'cnf' | 'target_size' )[] | null;
   name: string;
   slug?: string | null;
   description: string;
@@ -443,7 +444,7 @@ export interface Model {
   provider?: {
     text?: ('groq' | 'replicate' | 'openai') | null;
     image?: 'replicate' | null;
-    video?: 'falai' | null;
+    video?: ('falai' | 'replicate') | null;
     vision?: 'groq' | null;
     audio?: 'falai' | null;
     music?: 'falai' | null;
@@ -480,6 +481,7 @@ export interface Model {
           | 'codeformer_fidelity'
         )[]
       | null;
+    replicatevediosettings?:  ('seed' | 'cnf' | 'target_size' | 'length' | 'aspect_ratio'  ) []  | null ;
     falvideosettings?: ('seconds_start' | 'seconds_total' | 'steps')[] | null;
     falaudiosettings?: ('seconds_start' | 'seconds_total' | 'steps')[] | null;
     falmusicsettings?: ('seconds_start' | 'seconds_total' | 'steps')[] | null;
@@ -608,6 +610,12 @@ export interface Model {
       prodapikey: string;
     };
     imagereplicate?: {
+      testname: string;
+      testapikey: string;
+      prodname: string;
+      prodapikey: string;
+    };
+    videoreplicate?: {
       testname: string;
       testapikey: string;
       prodname: string;

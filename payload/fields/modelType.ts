@@ -21,10 +21,10 @@ export const modelType: Field = {
       label: "Audio Generation Application",
       value: "audio",
     },
-    // {
-    //   label: "Video Generation Application",
-    //   value: "video",
-    // },
+    {
+      label: "Video Generation Application",
+      value: "video",
+    },
     // {
     //   label: "3D Generation Application",
     //   value: "3d",
