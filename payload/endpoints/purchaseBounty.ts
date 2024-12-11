@@ -29,19 +29,12 @@ export const purchaseBounty: any = async ({
         id: userId,
       });
 
-      // Get the Bounty
-
       if (!user) {
-        // toast.error("You must be logged in to create a bounty.")
-
         throw new CustomError("You must be logged in to create a bounty.", 403);
       }
 
       // Check if user has enough balance
       if (user.coinBalance < bounty.estimatedPrice) {
-        // alert("Insufficient balance Please recharge")
-        // toast.error("Insufficient balance Please recharge")
-
         throw new CustomError("Insufficient balance Please recharge", 403);
       }
 
@@ -59,12 +52,19 @@ export const purchaseBounty: any = async ({
 
       // Deduct the balance and update the user's purchases
       const purchaseIds = user.purchases
-        ? user.purchases.map((purchase: Purchase) => purchase.id)
-        : [];
+      ? user.purchases
+          .filter((purchase: Purchase) => purchase && purchase.id != null) // Filter out null or undefined purchases
+          .map((purchase: Purchase) => purchase.id) // Map to purchase IDs
+      : [];
+
       const OldBounties = user.bounties
-        ? user.bounties.map((bounty: any) => bounty.id)
-        : [];
-      // console.log("purchases", purchaseIds);
+      ? user.bounties
+          .filter((bounty: any) => bounty && bounty.id != null) // Filter out null or undefined bounties
+          .map((bounty: any) => bounty.id) // Map to bounty IDs
+      : [];
+
+      
+
       try {
         const updatedUser = await payload.update({
           collection: "users",
@@ -72,13 +72,10 @@ export const purchaseBounty: any = async ({
           data: {
             coinBalance: updatedCoinBalance,
             bounties: user.bounties ? [...OldBounties, bounty.id] : [bounty.id],
-            purchases: user.purchases
-              ? [...purchaseIds, purchase.id]
-              : [purchase.id],
+            purchases: user.purchases ? [...purchaseIds, purchase.id] : [purchase.id],
           },
         });
 
-        // console.log("updated user", updatedUser)
         return res;
       } catch (error) {
         // delete the existing bounty from the user account
@@ -86,7 +83,6 @@ export const purchaseBounty: any = async ({
           collection: "bounties",
           id: bounty.id,
         });
-        // toast.error("Bounty Creation Failed, while updating the user account",)
 
         throw new CustomError(
           "Bounty Creation Failed, while updating the user account",
@@ -94,17 +90,47 @@ export const purchaseBounty: any = async ({
         );
       }
     } catch (error) {
-      //   console.error('Purchase error:', error);
+      console.log("error:", error)
       return res.status(500).json({ message: "Internal server error" });
     }
   } else {
-    // res.setHeader('Allow', ['POST']);
-    // res.status(405).end(`Method ${req.method} Not Allowed`);
     if (req.method === "PATCH" && operation === "update") {
-      return bounty;
+        if (bounty.status === "denied") {
+          // Fetch the user document
+          const userDoc: any = await req.payload.findByID({
+            collection: "users",
+            id: userId,
+          });
+      
+          if (!userDoc) {
+            throw new CustomError("User not found.");
+          }
+      
+          // Add the bounty's estimated coin value to the user's coinBalance
+          const updatedCoinBalance = (userDoc.coinBalance || 0) + bounty.estimatedPrice;
+      
+          // Update the user's coin balance in the database
+          try {
+            await req.payload.update({
+              collection: "users",
+              id: userId,
+              data: {
+                coinBalance: updatedCoinBalance,
+              },
+            });
+          } catch (error) {
+            throw new CustomError("Error updating user document.");
+           }
+      
+      
+          }
+          
+        else{
+          return bounty;
+        }
+  
+     
     } else {
-      // toast.error("Bounty Creation Failed")
-
       throw new CustomError("Bounty Creation Failed", 403);
     }
   }

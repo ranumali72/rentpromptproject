@@ -55,7 +55,7 @@ return (
             />
             <div className="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-black bg-opacity-75 transition-opacity duration-300 opacity-0 hover:opacity-100">
               <div className="text-white text-center">
-                <h2 className="text-xl px-5 font-bold">{el.prompt}</h2>
+                <h3 className="text-xl px-5 font-bold">{el.prompt}</h3>
                 {/* <p className="text-sm">Description goes here...</p> */}
               </div>
             </div>
@@ -74,7 +74,7 @@ return (
             />
             <div className="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-black bg-opacity-75 transition-opacity duration-300 opacity-0 hover:opacity-100">
               <div className="text-white text-center">
-                <h2 className="text-xl px-5 font-bold">{el.prompt}</h2>
+                <h3 className="text-xl px-5 font-bold">{el.prompt}</h3>
                 {/* <p className="text-sm">Description goes here...</p> */}
               </div>
             </div>
@@ -93,7 +93,7 @@ return (
             />
             <div className="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-black bg-opacity-75 transition-opacity duration-300 opacity-0 hover:opacity-100">
               <div className="text-white text-center">
-                <h2 className="text-xl px-5 font-bold">{el.prompt}</h2>
+                <h3 className="text-xl px-5 font-bold">{el.prompt}</h3>
                 {/* <p className="text-sm">Description goes here...</p> */}
               </div>
             </div>
@@ -112,7 +112,7 @@ return (
             />
             <div className="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-black bg-opacity-75 transition-opacity duration-300 opacity-0 hover:opacity-100">
               <div className="text-white text-center">
-                <h2 className="text-xl px-5 font-bold">{el.prompt}</h2>
+                <h3 className="text-xl px-5 font-bold">{el.prompt}</h3>
                 {/* <p className="text-sm">Description goes here...</p> */}
               </div>
             </div>
@@ -147,7 +147,7 @@ return (
             </div>
             {popoverIndex === i && (
               <div className="absolute top-11 right-2 left-2 bg-black bg-opacity-75 text-white rounded p-3 shadow-lg z-10">
-                <h2 className="text-xl px-5 font-bold">{e.prompt}</h2>
+                <h3 className="text-xl px-5 font-bold">{e.prompt}</h3>
               </div>
                           )}
                           <div className="flex items-center justify-center bg-black bg-opacity-75 transition-opacity duration-300 opacity-0 hover:opacity-100">

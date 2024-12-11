@@ -7,13 +7,11 @@ import image2 from "../../../public/png/avatar/2.png";
 import image3 from "../../../public/png/avatar/3.png";
 import image4 from "../../../public/png/avatar/4.png";
 import coinImage from "../../../public/img/coin-png.png";
-import { Input } from "../input";
 import { toast } from "sonner";
 import axios from "axios";
 import { Button } from "../button";
 import { useForm, SubmitHandler } from "react-hook-form";
-import { getPayloadClient } from "@/server/get-payload";
-import { Rapp } from "@/server/payload-types";
+import debounce from "lodash.debounce";
 
 interface UserProfileProps {
   user: any;
@@ -22,27 +20,36 @@ interface UserProfileProps {
 interface FormData {
   coverImage: FileList;
   profileImage: FileList;
+  user_name: string;
   // other fields...
 }
 
 const UserProfile = ({ user }: UserProfileProps) => {
   const [color, setColor] = useState("");
-  const [profileImageFile, setProfileImageFile] = useState<File | null>(null);
-  const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
-  const [coverImageUrl, setCoverImageUrl] = useState(user?.coverImage?.url);
-  const [profileImagePreview, setprofileImagePreview] = useState<string | null>(
-    null
-  );
-  const [coverImagePreview, setCoverImagePreview] = useState<string | null>(
-    null
-  );
+  const [coverImageUrl, setCoverImageUrl] = useState(user?.coverImage);
+  const [profileImagePreview, setprofileImagePreview] = useState<string | null>(null);
+  const [coverImagePreview, setCoverImagePreview] = useState<string | null>(null);
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [showUpdateButton, setShowUpdateButton] = useState<boolean>(false);
+  const [username, setUsername] = useState(user?.name);
+  const [rappCount, setRappCount] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [fnLoading, setFnLoading] = useState(false);
+  const [productCount, setProductCount] = useState(0);
+  const [isEditing, setIsEditing] = useState(false);
+  const [usernameExists, setUsernameExists] = useState(false);
   const images = [image1, image2, image3, image4];
   const colors = ["#6EACDA", "#E3A5C7", "#E2E2B6", "#088395", "#824D74"];
 
-  const { register, handleSubmit, setValue, reset, formState, watch } =
-    useForm<FormData>();
+  const userId = user.id;
+  const email = user?.email?.split("@")[0];
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    clearErrors
+  } = useForm<FormData>();
 
   const getRandomImage = () => {
     const randomIndex = Math.floor(Math.random() * images.length);
@@ -59,15 +66,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
   useEffect(() => {
     setColor(getRandomColor());
   }, []);
-
-  const userId = user.id;
-  const username = user?.user_name;
-  const email = user?.email.split("@")[0];
-
-  // Fetch the rapps where creatorId matches the userId
-  const [rappCount, setRappCount] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [productCount, setProductCount] = useState(0);
 
   useEffect(() => {
     const fetchRappCount = async () => {
@@ -88,7 +86,9 @@ const UserProfile = ({ user }: UserProfileProps) => {
   useEffect(() => {
     const fetchProductCount = async () => {
       try {
-        const { data } = await axios.get(`/api/users/getProductCount/${userId}`);
+        const { data } = await axios.get(
+          `/api/users/getProductCount/${userId}`
+        );
         const count = data.count.totalDocs;
         setProductCount(count);
       } catch (err) {
@@ -101,14 +101,10 @@ const UserProfile = ({ user }: UserProfileProps) => {
     fetchProductCount();
   }, [userId]);
 
-  const follower = user?.followers ? user.followers.length : 0;
-  const following = user?.following ? user.following.length : 0;
   const coinBalance = user?.coinBalance ?? 0;
-  const products = user?.products ? user.products.length : 0;
-
-  // const coverImage = user?.coverImage?.url ?? color;
-  // setCoverImageUrl(user?.coverImage?.url);
-  const profileImage = user?.profileImage?.url ?? randomImage;
+  const follower = user?.followersLength;
+  const following = user?.followingLength;
+  const profileImage = user?.profileImage ?? randomImage;
 
   const facebookLink = user?.socialMediaLinks?.facebook
     ? user.socialMediaLinks.facebook.startsWith("http")
@@ -145,7 +141,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
   ) => {
     setShowUpdateButton(true);
     const file = e.target.files?.[0] || null;
-    setCoverImageFile(file);
 
     if (file) {
       const reader = new FileReader();
@@ -163,7 +158,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
   ) => {
     setShowUpdateButton(true);
     const file = e.target.files?.[0] || null;
-    setProfileImageFile(file);
 
     if (file) {
       const reader = new FileReader();
@@ -296,7 +290,10 @@ const UserProfile = ({ user }: UserProfileProps) => {
     }
   };
 
-  const displaycoinBalance = Math.floor(coinBalance);
+  const displaycoinBalance =
+    coinBalance % 1 === 0
+      ? coinBalance.toFixed(0)
+      : coinBalance.toFixed(1);
 
   const userInfo = [
     {
@@ -313,7 +310,8 @@ const UserProfile = ({ user }: UserProfileProps) => {
       image: (
         <img
           src={coinImage.src}
-          className="w-5 md:w-6 h-5 md:h-6 mt-1 md:mt-0 md:w-8 md:h-8"
+          className="w-5 md:w-6 h-5 md:h-7 mt-1 md:mt-0 "
+          alt=""
         />
       ),
     },
@@ -326,6 +324,72 @@ const UserProfile = ({ user }: UserProfileProps) => {
       label: "Rapps",
     },
   ];
+
+  const checkUsernameExists = async (user_name: string) => {
+    try {
+      const { data }: { data: CustomEndPointResponse } = await axios.post(
+        `/api2/user/check-username`,
+        {
+          user_name,
+        }
+      );
+      if (data.success === false) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (error) {
+      console.error("Error checking username:", error);
+      return false;
+    }
+  };
+
+  const debouncedCheckUsernameExists = debounce(async (user_name) => {
+    setLoading(true);
+    try {
+      const exists = await checkUsernameExists(user_name);
+      setUsernameExists(exists); // Update the state based on response
+      setLoading(false);
+    } catch (error) {
+      setLoading(false);
+      console.error("Error checking username:", error);
+    }
+  }, 200);
+
+  const handleSubmitUserName: SubmitHandler<FormData> = async (
+    formData,
+    event
+  ) => {
+    if (!user) {
+      toast.error("Please login to use this space");
+      return;
+    }
+
+    setFnLoading(true);
+
+    try {
+      const req = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            user_name: formData.user_name,
+          }),
+        }
+      );
+      const data = await req.json();
+      setIsEditing(false);
+      setFnLoading(false);
+      toast.success("Username Updated Successfully");
+    } catch (err) {
+      console.log(err);
+      toast.error("User Update Failed, Please try again");
+    }
+  };
 
   return (
     <>
@@ -393,11 +457,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
                     type="submit"
                     className="text-[#1e1b4b] text-[12px] h-8 px-2"
                   >
-                    {spinLoading ? (
-                      "Updating Image..."
-                    ) : (
-                      "Update Image"
-                    )}
+                    {spinLoading ? "Updating Image..." : "Update Image"}
                   </Button>
                 </div>
               )}
@@ -407,9 +467,83 @@ const UserProfile = ({ user }: UserProfileProps) => {
 
         {/* Name and position */}
         <div className="mt-14 flex flex-col items-center">
-          <h4 className="text-xl font-bold text-navy-700 dark:text-white capitalize">
-            {username}
-          </h4>
+          <form onSubmit={handleSubmit(handleSubmitUserName)}>
+            <div className="flex">
+              {isEditing ? (
+                <div>
+                  <div className="flex">
+                    <input
+                      type="text"
+                      {...register("user_name", {
+                        required: {
+                          value: true,
+                          message: "Please enter a username",
+                        },
+                        minLength: {
+                          value: 4,
+                          message:
+                            "Username must be at least 4 characters long",
+                        },
+                        validate: () => {
+                          if (usernameExists) return "Username already exists";
+                          return true;
+                        },
+                      })}
+                      onChange={(e) => {
+                        const enteredUsername = e.target.value;
+                        setUsername(enteredUsername);
+                        if (
+                          errors.user_name?.type === "required" &&
+                          enteredUsername.length > 0
+                        ) {
+                          clearErrors("user_name");
+                        }
+                        debouncedCheckUsernameExists(enteredUsername);
+                      }}
+                      value={username}
+                      className="border border-gray-300 px-2 py-1 rounded text-indigo-900"
+                      autoFocus
+                    />
+                    <button
+                      type="submit"
+                      className="ml-2 text-white bg-blue-500 px-3 py-1 rounded"
+                    >
+                      {fnLoading ? 'Saving...' : 'Save'}
+                    </button>
+                  </div>
+                  <div className="min-h-[20px]">
+                    {loading && (
+                      <p className="text-yellow-200 text-sm">
+                        checking username...
+                      </p>
+                    )}
+                    {/* {errors.user_name && (
+                      <p className="text-yellow-200 text-xs mt-1">
+                        {errors.user_name.message}
+                      </p>
+                    )} */}
+                    {!loading && usernameExists && (
+                      <p className="text-yellow-200 text-xs mt-1">
+                        Username already exists. Please choose another.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <h4 className="text-xl font-bold">{username}</h4>
+              )}
+
+              {!isEditing && (
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(true)}
+                  className="ml-2"
+                >
+                  <PencilIcon className="w-4 h-5" />
+                </button>
+              )}
+            </div>
+          </form>
           <div className="flex mt-8 lg:mt-4 items-center lg:items-start lg:justify-start justify-center space-x-6 text-primary">
             <Link
               className="hover:text-indigo-500"

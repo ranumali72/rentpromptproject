@@ -12,7 +12,8 @@ import { Metadata } from "next";
 import Loader from "@/components/Loader";
 import Container from "@/components/ui/container";
 
-  export const metadata: Metadata = {
+  export const metadata: Metadata = process.env.SERVER_ENV === 'prod' 
+  ? {
     title: "Services - Prompt as a Service",
     description:"Discover the innovative Gen AI through Rental services offering 'Prompt as a Service' to Unqic 'AI Labs' Offer by Rentprompts.",
     alternates: {
@@ -40,7 +41,7 @@ import Container from "@/components/ui/container";
     verification: {
       google: 's_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo',
     },
-  };
+  } : null;
 
 export default function Services() {
   return (
@@ -58,7 +59,7 @@ export default function Services() {
       <Counter />
       {/* <HowWeDid /> */}
       <div id="write-to-us">
-      <WriteToUs />
+      <WriteToUs showFields={true} />
       </div>
       </Container>
     </>

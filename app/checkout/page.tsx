@@ -151,7 +151,7 @@ const Checkout = () => {
         const paymentObject = new window.Razorpay(options);
         paymentObject.open();
       } else {
-        console.log("some error loading razor pay");
+        // console.log("some error loading razor pay");
         toast.error(
           "Something went wrong while processing your request, Please reach out to support team. "
         );
@@ -248,6 +248,7 @@ const Checkout = () => {
                 src={coinImage.src}
                 alt="Coin"
                 style={{ width: "20px", height: "20px" }}
+                 loading="lazy"
               />
             </span>
           </div>
@@ -272,7 +273,7 @@ const Checkout = () => {
               })
             }
           >
-            <img src={Phoenepelogo.src} alt="PhonePe" className="w-6 h-6" />
+            <img src={Phoenepelogo.src} alt="PhonePe" className="w-6 h-6" loading="lazy"/>
             <span>Pay with PhonePe</span>
           </button>
           <button
@@ -284,7 +285,7 @@ const Checkout = () => {
               })
             }
           >
-            <img src={razorpaylogo.src} alt="Razorpay" className="w-6 h-6" />
+            <img src={razorpaylogo.src} alt="Razorpay" className="w-6 h-6" loading="lazy"/>
             <span>Pay with Razorpay</span>
           </button>
         </div>

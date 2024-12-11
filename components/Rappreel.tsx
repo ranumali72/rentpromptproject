@@ -12,7 +12,6 @@ interface RappReelProps {
   title: string;
   subtitle?: string;
   href?: string;
-  filters?: { [key: string]: string[] };
   query: TQueryValidator;
   user: User;
 }
@@ -34,6 +33,7 @@ const RappReel = (props: RappReelProps) => {
         const result = await axios.post(`/api2/rapps`, {
           query,
           limit: query.limit,
+          sort: query.sort,
         });
 
         setData(result.data);
@@ -47,6 +47,7 @@ const RappReel = (props: RappReelProps) => {
   }, []);
 
   const rapps = data ? data?.items : [];
+// console.log("rapps+++",rapps);
 
   let map: (Rapp | null)[] = [];
 
@@ -61,9 +62,9 @@ const RappReel = (props: RappReelProps) => {
       <div className="flex mb-4 justify-between items-center">
         <div className="max-w-2xl lg:max-w-4xl lg:px-0 flex flex-row items-center gap-2">
           {title ? (
-            <h1 className="text-3xl md:text-2xl font-bold sm:text-3xl">
+            <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">
               {title}
-            </h1>
+            </h3>
           ) : null}
           {subtitle ? (
             <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
@@ -76,7 +77,7 @@ const RappReel = (props: RappReelProps) => {
                   A Rapp is a RentPrompts AI app that can be created in few
                   minutes with live preview feature.
                 </p>
-                <a href="/sell/collections/rapps" className="underline block">
+                <a href="/sell/collections/rapps" className="underline block" target="_blank">
                   Visit Seller platform to know more.
                 </a>
               </div>

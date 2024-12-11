@@ -28,9 +28,9 @@ const WhoWeAre = () => {
             <div className="md:max-w-lg md:self-end h-full">
               <div>
                 <div className="mt-2 md:mt-4">
-                  <h1 className="text-3xl font-bold tracking-tight sm:text-3xl">
-                    Who We Are
-                  </h1>
+                  <h2 className="text-3xl font-bold tracking-tight sm:text-3xl">
+                    Who We Are ?
+                  </h2>
                 </div>
 
                 <section className="mt-2 md:mt-4">

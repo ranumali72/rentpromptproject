@@ -1,4 +1,5 @@
-import { CollectionConfig } from "payload/types";
+import { BeforeChangeHook } from 'payload/dist/collections/config/types';
+import { CollectionConfig, FieldHook } from "payload/types";
 import { addAuditLogs } from "./hooks/auditlog";
 import { BLOG_TAGS } from "../../../constants";
 import { slateEditor } from "@payloadcms/richtext-slate";
@@ -6,6 +7,42 @@ import { admins } from "../../access/admins";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import isAdminOrHasAccess from "./access/isAdminOrHasAccess";
 import beforeDeleteHook from "./hooks/beforeDelete";
+import fieldReadAccess from "../../access/fieldReadAccess";
+import slugify from "slugify";
+
+const autoGenerateSlug: FieldHook = ({ data, value }) => {
+  if (data?.title && !value) {
+    return slugify(data.title, { lower: true, strict: true });
+  }
+  return value; // Return the current value if no title or value already exists
+};
+
+const generateUniqueSlug: BeforeChangeHook = async ({ data, req, originalDoc }) => {
+  if (data.slug) {
+    let slug = slugify(data.slug, { lower: true, strict: true });
+
+    // If we are updating the document, and the slug hasn't changed, return early
+    if (originalDoc && originalDoc.slug === slug) {
+      return data;
+    }
+
+    // Check if a document with the same slug already exists
+    const existingDoc = await req.payload.find({
+      collection: 'blogs',
+      where: { slug: { equals: slug } },
+    });
+
+    if (existingDoc.totalDocs > 0) {
+      // Append a unique identifier to the slug if it already exists
+      slug = `${slug}-${Date.now()}`;
+    }
+
+    // Assign the unique slug to the data object
+    data.slug = slug;
+  }
+
+  return data;
+};
 
 export const Blogs: CollectionConfig = {
   slug: "blogs",
@@ -27,7 +64,7 @@ export const Blogs: CollectionConfig = {
   },
 
   hooks: {
-    beforeChange: [addAuditLogs],
+    beforeChange: [addAuditLogs,generateUniqueSlug],
     beforeDelete: [beforeDeleteHook],
   },
   fields: [
@@ -36,6 +73,21 @@ export const Blogs: CollectionConfig = {
       label: "Title of the Blog",
       type: "text",
       required: true,
+    },
+    {
+      name: "slug",
+      label: "Slug",
+      type: "text",
+      required: false,
+      unique: true,
+      hooks: {
+        beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
+      },
+      admin: {
+        hidden: true,
+        readOnly: true, // Make it read-only so users cannot change it manually
+        position: "sidebar",
+      },
     },
     {
       name: "content",
@@ -48,6 +100,7 @@ export const Blogs: CollectionConfig = {
       label: "Write your blog",
       type: "richText",
       editor: slateEditor({}),
+      required:true,
     },
     {
       name: "status",
@@ -97,13 +150,14 @@ export const Blogs: CollectionConfig = {
         // readOnly :true,
       },
       access: {
+        read:fieldReadAccess,
         create:admins,
         update: admins,
       },
     },
     {
       name: "time",
-      label: "Mention reading time for this blog(in mins)",
+      label: "Mention reading time for this blog (in mins)",
       type: "number",
       required: true,
     },
@@ -131,7 +185,6 @@ export const Blogs: CollectionConfig = {
       name: "tags",
       label: "Tag",
       type: "select",
-      hasMany: true,
       options: BLOG_TAGS.map(({ label, value }) => ({ label, value })),
       required: true,
       admin:{
@@ -146,6 +199,9 @@ export const Blogs: CollectionConfig = {
       defaultValue: ({ user }) => {
         if (user) return user.id;
         return "";
+      },
+      access: {
+        read:fieldReadAccess,
       },
       hasMany: false,
       admin: {

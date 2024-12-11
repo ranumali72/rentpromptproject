@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import ProductReel from "@/components/ProductReel";
 import Link from "next/link";
 import { Illustration } from "@/components/ui/glowing-stars";
-import { ParallaxScroll } from "@/components/ui/parallax-scroll";
 import { LayoutGridDemo } from "@/components/ui/layoutgridelem";
 import { homeImages } from "@/constants";
 import WhoWeAre from "../components/ui/whoweare";
@@ -15,41 +14,52 @@ import Loader from "@/components/Loader";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../lib/payload-utils";
 import RappReel from "@/components/Rappreel";
+import Goo from 'gooey-react'
+import { WigetBoarder } from "@/components/home/Wiget";
 
 
-export const metadata: Metadata = {
-  // title: "Services",
-  title: {
-    absolute: "RentPrompts - We’re RARE",
-  },
-  keywords: ["Generative AI", "AI Marketplace", "RentPrompts", "AI Tools", "AI Services", "Creative AI", "AI Prompt Marketplace"],
-  alternates: {
-    canonical: "/",
-  },
-  description: "One Stop Marketplace for Generative AI",
-  openGraph: {
-    title: "RentPrompts - We’re RARE",
-    description: "One Stop Marketplace for Generative AI",
-    url: "/",
-    siteName: "RentPrompts",
-    images: [
-      {
-        url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png",
-      },
+export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
+  ? { 
+    title: {
+      absolute: "RentPrompts - We’re RARE! One Stop Marketplace for AI Services",
+    },
+    keywords: ["Rentprompts","prompts","sell prompts", "sell Al assets", "generate content","AI prompts","monetize AI apps", "create AI apps", 
+      "learn and earn", "AI Bounties", "bounty rewards" , "All AI Models", "gpt-4","gpt", "flux", "llama", "sdxl", "pulid","codeformer",
+      "stable audio open","stable audio","stable diffusion","llama vision model", "gpt-4o","gemini","groq models","replicate models","copilot",
+      "AI apps", "Free AI Apps", "Free Prompts", "Free AI Courses", "Free AI Learning Materials", "create content with AI", "Branding and Marketing with AI",
+      "generate lead with AI","AI in finance", "AI in healthcare","AI in awareness", "AI for content creation", "AI for automations",
+      "Rentprompts","lease prompts", "no code AI App builder", "AI Agents" , "generate audio" , "generate music" , "generate images",
+      "edit images", "enhance images","generate vedio", "generate 3D", "generate text", "text to image", "text to audio", "text to music",
+      "no subscription AI tools","easy AI tools","AI use cases","fast AI prototyping","fast POCs"
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
-  },
-  verification: {
-    google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
-
+    alternates: {
+      canonical: "/",
+    },
+    description: "Create, Explore and Monetize AI Apps. Generate and Sell Assets. Learn with Community and Earn with AI Bounties ",
+    openGraph: {
+      title: "RentPrompts - We’re RARE! One Stop Marketplace for AI Services ",
+      description: "Create, Explore and Monetize AI Apps. Generate and Sell Assets. Learn with Community and Earn with AI Bounties.",
+      url: "/",
+      siteName: "RentPrompts",
+      images: [
+        {
+          url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+    },
+    verification: {
+      google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+   } 
+  : null;
+    
 const Home = async () => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
@@ -67,11 +77,18 @@ const Home = async () => {
             <div className="text-center lg:text-left md:mx-10 items-center justify-center md:flex md:flex-cols-2">
               <div className="md:pl-10">
                 <h1 className="text-4xl pt-4 font-bold md:text-7xl max-w-[650px] tracking-normal md:leading-[78px] justify text-primary sm:text-5xl">
-                  One Stop Marketplace for Generative AI
+                  One Stop Marketplace for AI Services
                 </h1>
-                <p className="mt-6 text-xl leading-8 text-gray-300 dark:text-gray-400">
-                  Create, Explore, Sell & Rent Your Prompts
-                </p>
+                <h2 className="mt-6 text-xl leading-8 text-gray-300 dark:text-gray-400">
+                  Create, Explore and Monetize AI Apps
+                </h2>
+                <h2 className="mt-1 text-xl leading-8 text-gray-300 dark:text-gray-400">
+                Generate and Sell Assets
+                </h2>
+                <h2 className="mt-1 text-xl leading-8 text-gray-300 dark:text-gray-400">
+                Learn with Community and Earn with AI Bounties
+                </h2>
+
                 <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
                   <GetStarted />
                   <Link href="/community">
@@ -87,20 +104,6 @@ const Home = async () => {
               <LayoutGridDemo />
             </div>
           </div>
-          {/* <ContainerScroll
-                titleComponent={
-                  <div></div>
-                }
-              >
-                <Image
-                  src={image}
-                  alt="hero"
-                  height={720}
-                  width={1400}
-                  className="mx-auto rounded-xl object-cover h-full object-left-top"
-                  draggable={false}
-                />
-          </ContainerScroll> */}
           <div className="absolute top-10 -z-10 left-0 right-0 md:top-32 w-full">
             <Illustration mouseEnter={false} />
           </div>
@@ -120,35 +123,7 @@ const Home = async () => {
         <div className="relative ">
           <CustomTools />
         </div>
-        <div className="flex relative flex-col gap-y-16 md:gap-y-0   sm:px-6 lg:px-8">
-          {/* <ProductReel
-            query={{  sort: "desc", limit: 4 }}
-            href="/explore"
-            title="Brand new"
-            user={user}
-          />
-          <ProductReel
-            query={{ sort: "likes" , limit: 4 }}
-            href="/explore"
-            title="Trending Products"
-            user={user}
-          />
-          <ProductReel
-            query={{ sort: "price" , limit: 4 }}
-            href="/explore"
-            title="Popular Products"
-            user={user}
-          /> */}
-
-          {/*         
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 border-t-2 border-indigo-600 py-6 items-center justify-between">
-                <RentReel
-                  href=""
-                  query={{limit:4}}
-                  className="h-60 md:h-52 lg:h-56 max-w-full"
-                />
-          </div> */}
-
+        <div className="flex relative flex-col gap-y-16 md:gap-y-0 sm:px-6 lg:px-8">
           <RappReel
             query={{ limit: 4 }}
             href="/explore"
@@ -164,7 +139,7 @@ const Home = async () => {
           />
 
           <RappReel
-            query={{ sort: "-likes", limit: 4 }}
+            query={{ limit: 4, sort: "likes" }}
             href="/explore"
             title="Trending Rapps"
             user={user}
@@ -176,18 +151,15 @@ const Home = async () => {
             title="Trending Products"
             user={user}
           />
-          {/* <ProductReel
-            query={{ sort: "price" , limit: 4 }}
-            href="/explore"
-            title="Popular Products"
-            user={user}
-          />  */}
+      
         </div>
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
+          {/* <h3 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
             Top Generations
-          </h1>
-          <ParallaxScroll images={homeImages} />
+          </h3>
+          
+          <WigetBoarder /> */}
+          
         </div>
         <WhoWeAre />
         <JoinOurCommunity />

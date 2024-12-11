@@ -1,7 +1,6 @@
 import { CollectionConfig } from "payload/types";
 import { modelType } from "../../fields/modelType";
 import { listing } from "../../fields/list";
-import { textGroqSettings } from "../../fields/settings/textGroqSettings";
 import { textReplicateSettings } from "../../fields/settings/textReplicateSettings";
 import { imageReplicateSettings } from "../../fields/settings/imageReplicateSettings";
 import { rappsLikes } from "../../endpoints/rappsLikes";
@@ -9,8 +8,16 @@ import readAccess from "./access/readAccess";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import { admins } from "../../access/admins";
 import ComputationCost from "./components/computeCost";
-import Commission from "./components/commision";
 import { extractVariablesInBrackets } from "../../../app/utils/extractVariables";
+import { getRappRating, rappRating } from "../../endpoints/rappRating";
+import fieldReadAccess from "../../access/fieldReadAccess";
+import { purchasePrompt } from '../../endpoints/purchasePrompt';
+import { FalSettingsFields } from "../../fields/settings/ModelAudioSettings/FalSettingsFields";
+import { falAudioSettings } from "../Models/modelSettings/falAudio";
+import { ModelAudioFalSettings } from "../../fields/settings/ModelAudioSettings/ModelAudioFalSettings";
+//import { pdfimport } from "../../endpoints/pdf-import";
+
+const mongoose = require("mongoose");
 
 export const Rapps: CollectionConfig = {
   slug: "rapps",
@@ -27,7 +34,7 @@ export const Rapps: CollectionConfig = {
         return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/livepreview/${documentInfo.slug}?id=${data.id}`;
       },
     },
-    defaultColumns: ["name", "description"],
+    defaultColumns: ["name", "description", "status"],
   },
   access: {
     create: adminsOrLoggedIn,
@@ -76,6 +83,7 @@ export const Rapps: CollectionConfig = {
           likes: rapp.likes,
           images: rapp.images,
           name: rapp.name,
+          slug:rapp.slug,
           modelType: rapp.modelType,
           modelName: rapp.model?.name,
           id: rapp.id,
@@ -89,12 +97,193 @@ export const Rapps: CollectionConfig = {
           negativeVariables: negativeVariables,
           creatorName: rapp.creator.user_name,
           creatorId: rapp.creator.id,
-          creatorProfile:rapp.creator.profileImage,
+          creatorProfile: rapp.creator.profileImage,
           imageinput: rapp.imageinput,
+          PDFinput:rapp.PDFinput,
           isFeatured: rapp.isFeatured,
+          rating: rapp.rating,
+          getprompt : rapp.getprompt,
+          userRating: rapp.userRatings,
+          // comment: rapp.comment,
         });
       },
     },
+    {
+      path: "/comment/:rappId",
+      method: "post",
+      handler: async (req, res) => {
+        const { comments } = req.body;
+        const { rappId } = req.params;
+        const { payload, user } = req;
+
+        try {
+          const rapp: any = await payload.findByID({
+            collection: "rapps",
+            id: rappId,
+          });
+
+          if (!rapp) {
+            return res.status(404).json({ error: "Rapp not found." });
+          }
+
+          // Extract userComments from the rapp document
+          const userIds =
+            (rapp?.userComment as { user: { id: string }; comment: {} }[])?.map(
+              (commentedUser) => ({
+                user: commentedUser?.user?.id,
+                comment: commentedUser?.comment, // Update to match your schema
+              })
+            ) ?? [];
+
+          // Check if the current user has already commented
+
+          const isCommented = userIds.some(
+            (commentedUser) => commentedUser.user === user?.id
+          );
+
+          // Update or add comment
+          const updatedComment = isCommented
+            ? userIds.map((commentedUser) =>
+                commentedUser.user === user?.id
+                  ? { ...commentedUser, comment: comments }
+                  : commentedUser
+              )
+            : [...userIds, { user: user?.id, comment: comments }];
+
+          // Ensure updatedComment matches the expected structure for userComment
+          const comment = await payload.update({
+            collection: "rapps",
+            id: rappId,
+            data: {
+              userComment: updatedComment,
+            },
+          });
+
+          return res.status(201).json({ success: true, comment });
+        } catch (error) {
+          console.error("Error updating comment:", error);
+          return res
+            .status(500)
+            .json({ error: error.message || "Failed to comment." });
+        }
+      },
+    },
+
+    {
+      path: "/comment/:rappId",
+      method: "get",
+      handler: async (req, res) => {
+        const { rappId } = req.params;
+        const { payload, user } = req;
+
+        try {
+          const rapp: any = await payload.findByID({
+            collection: "rapps",
+            id: rappId,
+          });
+          if (!rapp) {
+            return res.status(404).json({ error: "Rapp not found." });
+          }
+
+          // Extract userComments from the rapp document
+          const userComments =
+            (rapp?.userComment as { user: { id: string }; comment: {} }[]) ??
+            [];
+
+          return res
+            .status(200)
+            .json({ success: true, comments: userComments });
+        } catch (error) {
+          console.error("Error retrieving comments:", error);
+          return res
+            .status(500)
+            .json({ error: error.message || "Failed to retrieve comments." });
+        }
+      },
+    },
+
+    {
+      path: "/getRappSlug/:slug",
+      method: "get",
+      handler: async (req, res) => {
+        const slug = req.params.slug;
+        try {
+          const rapp: any = await req.payload.find({
+            collection: "rapps",
+            where: {
+              slug: {
+                equals: slug, // Match the slug in the collection
+              },
+            },
+            depth: 2,
+          });
+    
+          // Check if the Rapp was found
+          if (!rapp || rapp.totalDocs === 0) {
+            return res.status(404).json({ message: "Rapp not found" });
+          }
+    
+          const rappData = rapp.docs[0]; // The first document from the search result
+    
+          const systemVariables = extractVariablesInBrackets(rappData.systemprompt);
+          const userVariables = extractVariablesInBrackets(rappData.prompt);
+          const negativeVariables = extractVariablesInBrackets(
+            rappData.negativeprompt
+          );
+    
+          res.json({
+            likes: rappData.likes,
+            purchases: rappData.purchases,
+            images: rappData.images,
+            name: rappData.name,
+            slug: rappData.slug,
+            modelType: rappData.modelType,
+            modelName: rappData.model?.name,
+            id: rappData.id,
+            description: rappData.description,
+            price: rappData.price,
+            totalCost: rappData.totalCost,
+            user: rappData.creator.user_name,
+            userId: rappData.creator.id,
+            systemVariables: systemVariables,
+            userVariables: userVariables,
+            negativeVariables: negativeVariables,
+            creatorName: rappData.creator.user_name,
+            creatorId: rappData.creator.id,
+            creatorProfile: rappData.creator.profileImage,
+            imageinput: rappData.imageinput,
+            isFeatured: rappData.isFeatured,
+            rating: rappData.rating,
+            affiliated_with:rappData.affiliated_with,
+            PDFinput : rappData.PDFinput,
+            getprompt : rappData.getprompt,
+            promptpurchase : rappData.promptpurchase,
+          });
+        } catch (error) {
+          res.status(500).json({ message: "An error occurred", error: error.message });
+        }
+      },
+    },
+    {
+      path: "/rating/:rappId",
+      method: "post",
+      handler: rappRating,
+    },
+    {
+      path: "/rating/:rappId",
+      method: "get",
+      handler: getRappRating,
+    },
+    {
+      path: '/purchasePrompt',
+      method: 'post',
+      handler: purchasePrompt,
+    },
+    // {
+    //   path: '/pdf-import',
+    //   method: 'post',
+    //   handler: pdfimport,
+    // },
   ],
 
   fields: [
@@ -108,7 +297,7 @@ export const Rapps: CollectionConfig = {
       required: true,
       admin: {
         allowCreate: false,
-        description: "Select the AI model",
+        description: "Select the AI model ",
       },
       filterOptions: ({ data }) => {
         return {
@@ -138,15 +327,17 @@ export const Rapps: CollectionConfig = {
       name: "commission",
       label: "Commision",
       admin: {
-        components: {
-          Field: Commission,
-        },
+        hidden: true,
+        // components: {
+        //   Field: Commission,
+        // },
       },
       // validate: (val) => {
       //   console.log("val", val);
       //   return true;
       // },
     },
+
     // systemprompt
     {
       name: "systemprompt",
@@ -184,6 +375,65 @@ export const Rapps: CollectionConfig = {
       },
     },
     {
+      name: "rating",
+      label: "Rating",
+      type: "number",
+      required: false,
+      min: 0,
+      max: 5,
+      defaultValue: 0,
+      admin: {
+        description: "Rate between 1 and 5 stars",
+        step: 0.1,
+        hidden: true,
+      },
+    },
+
+    {
+      name: "userRatings",
+      label: "User Ratings",
+      type: "array",
+      admin: {
+        hidden: true,
+      },
+      fields: [
+        {
+          name: "user",
+          type: "relationship",
+          relationTo: "users",
+          required: true,
+        },
+        {
+          name: "rating",
+          type: "number",
+          required: true,
+          min: 0,
+          max: 5,
+        },
+      ],
+    },
+    {
+      name: "userComment",
+      label: "user comment",
+      type: "array",
+      required: false,
+      admin: {
+        hidden: true,
+      },
+      fields: [
+        {
+          name: "user",
+          type: "relationship",
+          relationTo: "users",
+          required: true,
+        },
+        {
+          name: "comment",
+          type: "text",
+        },
+      ],
+    },
+    {
       name: "status",
       label: "Rapps Status",
       type: "select",
@@ -196,16 +446,16 @@ export const Rapps: CollectionConfig = {
       },
       options: [
         {
-          label: "Pending verification",
-          value: "pending",
-        },
-        {
           label: "Approved",
           value: "approved",
         },
         {
           label: "Denied",
           value: "denied",
+        },
+        {
+          label: "Pending verification",
+          value: "pending",
         },
       ],
     },
@@ -226,8 +476,9 @@ export const Rapps: CollectionConfig = {
       label: "Is Featured",
       defaultValue: false,
       //required: true,
-      admin:{
-        description:"Highlight the rapp in the list by marking it as featured."
+      admin: {
+        description:
+          "Highlight the rapp in the list by marking it as featured.",
       },
       access: {
         read: admins,
@@ -244,6 +495,23 @@ export const Rapps: CollectionConfig = {
       defaultValue: false,
       required: true,
     },
+    // {
+    //   type: "checkbox",
+    //   name: "PDFinput",
+    //   label: "Allow user to import PDF as Input",
+    //   admin: {
+    //     description: "User will be able to import PDF as input to your Rapp",
+    //     // condition: (data) => data.modelType === "image",
+    //   },
+    //   defaultValue: false,
+    //   required: true,
+    // },
+    {
+      name: "affiliated_with",
+      label: "Affiliated With",
+      type: "text",
+      required: false,
+    },
     {
       name: "likes",
       type: "array",
@@ -259,9 +527,53 @@ export const Rapps: CollectionConfig = {
         },
       ],
     },
+    // {
+    //   name: "category",
+    //   type: "select",
+    //   label: "Category",
+    //   hasMany: true,
+    //   options: Rapp_Category.map(({ label, value }) => ({ label, value })),
+    //   defaultValue: "none",
+    // }, 
+    {
+      name: "purchases",
+      label: "Purchases",
+      type: "array",
+      fields: [
+        {
+          name: "user",
+          type: "relationship",
+          relationTo: "users",
+          required: true,
+        },
+      ],
+      admin: {
+        hidden: true,
+      },
+    },
+    {
+      name: "category",
+      type: "relationship",
+      relationTo: "category",
+      hasMany: true,
+      label: "Category",
+      // required: true,
+      // admin: {
+      //   description: "Select categories for this Rapp",
+      // },
+    },
+    {
+      name: "tags",
+      type: "relationship",
+      relationTo: "tags",
+      hasMany: true,
+      label: "Tags",
+    },
     // textGroqSettings,
     textReplicateSettings,
     imageReplicateSettings,
+    ModelAudioFalSettings,
+    // falAudioSettings,
     ...listing,
   ],
-};
+}; 

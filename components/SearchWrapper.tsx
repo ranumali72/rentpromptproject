@@ -79,6 +79,20 @@ const Autocomplete: React.FC<AutocompleteProps> = ({ suggestions }) => {
     window.location.href = suggestion.path;
   };
 
+ // Prevent programmatic focus by overriding the focus method
+ useEffect(() => {
+  if (inputRef.current) {
+    // Override the default focus method to prevent programmatic focus
+    const originalFocus = inputRef.current.focus;
+    inputRef.current.focus = () => {
+      console.warn("Programmatic focus is disabled for this input.");
+    };
+
+    // Optionally, prevent the input from being focusable by tabbing
+    inputRef.current.tabIndex = -1;
+  }
+}, []);
+
   const renderSuggestions = () => {
     if (!filteredSuggestions.length) return null;
 
@@ -114,6 +128,7 @@ const Autocomplete: React.FC<AutocompleteProps> = ({ suggestions }) => {
           value={inputValue}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
+         // onFocus={handleFocus} // Prevent focus event
           className=" text-white bg-transparent w-full pl-6 focus:outline-none text-lg"
         />
         <div className="absolute inset-y-0 start-0 flex items-center pointer-events-none">
@@ -133,7 +148,7 @@ const Autocomplete: React.FC<AutocompleteProps> = ({ suggestions }) => {
               ></path>
             </svg>
           </div>
-        {renderSuggestions()}
+         {renderSuggestions()} 
       </div>
     </form>
   );

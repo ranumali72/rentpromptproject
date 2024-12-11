@@ -2,33 +2,39 @@ import { CollectionConfig } from "payload/types";
 import { admins } from "../../access/admins";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import readAccess from "./access/readAccess";
+import beforeChange from "./access/beforeChange";
+import createAccess from "./access/createAccess";
 
 
 export const Payout: CollectionConfig = {
   slug: "payout",
   admin: {
-    defaultColumns: ["withdrawAmount", "status", "user"],
+    defaultColumns: ["username", "status", "user"],
     group:"User",
   },
 
   access: {
     read: readAccess,
-    create: admins,
+    // create: adminsOrLoggedIn,
+    create: createAccess,
     update: adminsOrLoggedIn, 
     delete: adminsOrLoggedIn, 
   },
+  hooks: {
+    beforeChange: [beforeChange]
+  },
 
   fields: [
+    {
+      name: "username",
+      type: "text",
+      label: "Account Holder Name",
+    },
     {
         name: "bankDetails",
         label: "Bank Details",
         type: "group",
         fields: [
-          {
-            name: "username",
-            type: "text",
-            label: "User Name",
-          },
           {
             name: "accountNumber",
             type: "number",
@@ -44,6 +50,12 @@ export const Payout: CollectionConfig = {
             type: "text",
             label: "IFSC Code",
           },
+          {
+            name: "withdrawAmountBank",
+            label: "Withdraw Amount",
+            type: "number",
+            min: 500,
+        },
         ],
     },
 
@@ -52,11 +64,6 @@ export const Payout: CollectionConfig = {
         label: "UPI Details",
         type: "group",
         fields: [
-          {
-            name: "username",
-            type: "text",
-            label: "User Name",
-          },
           {
             name: "upiAddress",
             type: "text",
@@ -67,16 +74,39 @@ export const Payout: CollectionConfig = {
             type: "text",
             label: "Confirm UPI Address",
           },
+          {
+            name: "withdrawAmountUpi",
+            label: "Withdraw Amount",
+            type: "number",
+            min: 500,
+        },
         ],
     },
-
     {
-        name: "withdrawAmount",
-        label: "Withdraw Amount",
-        type: "number",
-        required: true,
-    },
+      name : "international",
+      label: "International Details",
+      type: "group",
+        fields: [
+          {
+            name: "internationalDetails",
+            type: "text",
+            label: "InternationDetails",
+          },
+          {
+            name: "withdrawAmountInternational",
+            label: "Withdraw Amount",
+            type: "number",
+            min: 1000,
+        },
+        ],
 
+    },
+    // {
+    //     name: "withdrawAmount",
+    //     label: "Withdraw Amount",
+    //     type: "number",
+    //     required: true,
+    // },
     {
         name: "status",
         label: "Payout Status",

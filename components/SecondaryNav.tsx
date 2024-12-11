@@ -1,26 +1,33 @@
-// components/SecondaryNav.tsx
 "use client"
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, useAnimation } from 'framer-motion';
 import Link from 'next/link';
 
 const SecondaryNav: React.FC = () => {
-  const [prevScrollPos, setPrevScrollPos] = useState<number>(0);
   const [visible, setVisible] = useState<boolean>(true);
+  const prevScrollPosRef = useRef<number>(0);
   const controls = useAnimation();
 
   const handleScroll = () => {
     const currentScrollPos = window.pageYOffset;
-    setVisible(prevScrollPos > currentScrollPos || currentScrollPos < 10);
-    setPrevScrollPos(currentScrollPos);
+    const isVisible = prevScrollPosRef.current > currentScrollPos || currentScrollPos < 10;
+
+    // Update visibility state only if it has changed
+    if (isVisible !== visible) {
+      setVisible(isVisible);
+    }
+
+    // Update the previous scroll position reference without causing a re-render
+    prevScrollPosRef.current = currentScrollPos;
   };
 
   useEffect(() => {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [prevScrollPos]);
+  }, [visible]); // Only include `visible` to control state changes
 
   useEffect(() => {
+    // Animate the visibility changes
     if (visible) {
       controls.start({ opacity: 1, y: 0 });
     } else {
@@ -38,14 +45,8 @@ const SecondaryNav: React.FC = () => {
         <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/">
           Home
         </Link>
-        <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/rent">
-          Rent
-        </Link>
-        <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/bounties">
-          Bounty
-        </Link>
-        <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/blog">
-          Blog
+        <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/ai-apps">
+          AI Apps
         </Link>
         <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 bg-[#ffffff04] shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out hover:bg-[#ffffff12]" href="/explore">
           Explore
@@ -53,8 +54,17 @@ const SecondaryNav: React.FC = () => {
         <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/generate">
           Generate
         </Link>
+        <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/bounties">
+          Bounty
+        </Link>
+        <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/blog">
+          Blogs
+        </Link>
         <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-lg transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/academy">
           Academy
+        </Link>
+        <Link className="px-3 py-2 inline-flex items-center text-sm text-white-500 shadow rounded-xl cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out bg-[#ffffff04] hover:bg-[#ffffff12]" href="/aboutus">
+          About Us
         </Link>
       </nav>
     </motion.div>

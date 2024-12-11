@@ -59,7 +59,7 @@ const serialize = (children: Children): React.ReactNode[] => {
     } else if (node) {
       switch (node.type) {
         case 'upload':
-          serializedChildren.push(<img key={i} src={node.value?.url} className='py-6' />);
+          serializedChildren.push(<img key={i} src={node.value?.url} alt="" className='py-6' loading="lazy" />);
           break;
         case 'h1':
           serializedChildren.push(<h1 className='text-4xl mb-4' key={i}>{serialize(node.children || [])}</h1>);

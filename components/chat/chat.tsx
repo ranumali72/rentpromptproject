@@ -10,7 +10,9 @@ export interface ChatProps {
   chatId?: string;
   setSelectedModel: React.Dispatch<React.SetStateAction<string>>;
   messages: Message[];
+  models?:any;
   input: string;
+  onImageUrlChange?: (url: string) => void;
   handleInputChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   handleSubmit: (
     e: React.FormEvent<HTMLFormElement>,
@@ -23,13 +25,18 @@ export interface ChatProps {
   formRef: React.RefObject<HTMLFormElement>;
   isMobile?: boolean;
   setInput?: React.Dispatch<React.SetStateAction<string>>;
+  model?: any;
+  generateType?: string;
 }
 
 export default function Chat({
   messages,
+  generateType,
   input,
   handleInputChange,
   handleSubmit,
+  onImageUrlChange,
+  models,
   isLoading,
   error,
   stop,
@@ -39,6 +46,7 @@ export default function Chat({
   formRef,
   isMobile,
   setInput,
+  model
 }: ChatProps) {
   return (
     <div className="flex flex-col justify-between w-full max-w-3xl h-full ">
@@ -46,12 +54,15 @@ export default function Chat({
         setSelectedModel={setSelectedModel}
         isLoading={isLoading}
         chatId={chatId}
+        models={models}
         messages={messages}
+        model = {model}
       />
 
       <ChatList
         setSelectedModel={setSelectedModel}
         messages={messages}
+        generateType={generateType}
         input={input}
         handleInputChange={handleInputChange}
         handleSubmit={handleSubmit}
@@ -67,9 +78,11 @@ export default function Chat({
         setSelectedModel={setSelectedModel}
         messages={messages}
         input={input}
+        onImageUrlChange={onImageUrlChange}
         handleInputChange={handleInputChange}
         handleSubmit={handleSubmit}
         isLoading={isLoading}
+        loadingSubmit={loadingSubmit}
         error={error}
         stop={stop}
         formRef={formRef}

@@ -17,8 +17,8 @@ export const imageReplicateSettings: Field = {
     cfg,
     steps,
     promptStrength,
-    aspectRatio,
-    outputFormat,
+    // aspectRatio,
+    // outputFormat,
   ],
   admin: {
     condition: (data) => {

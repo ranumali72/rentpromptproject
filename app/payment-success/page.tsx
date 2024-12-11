@@ -71,7 +71,7 @@ const Page = async ({ searchParams }: PageProps) => {
                 'pending' ? "Pending" : "Initiated"}
               </p>
               {order.status === 'completed' ? <p className="text-lg font-semibold text-yellow-300 flex items-center gap-1">
-                You Got {order.totalCoins} <img src={coinImage.src} alt="Coin" width={20} height={20} />
+                You Got {order.totalCoins} <img src={coinImage.src} alt="Coin" width={20} height={20} loading="lazy" />
               </p> : ""}
               
               <div className="border-t border-indigo-500 mt-2 pt-2">
@@ -95,8 +95,8 @@ const Page = async ({ searchParams }: PageProps) => {
               <div className="pt-4 flex items-center justify-between mt-3">
                 <div className="flex items-center gap-1">
                   <p className="text-lg font-semibold text-gray-100">CREDIT BALANCE:</p>
-                  <p className="text-lg font-semibold text-gray-300">{user?.coinBalance}</p>
-                  <img src={coinImage.src} alt="Coin" width={25} height={25} />
+                  <p className="text-lg font-semibold text-yellow-300">{user?.coinBalance.toFixed(2)}</p>
+                  <img src={coinImage.src} alt="Coin" width={22} height={22}  loading="lazy" />
                 </div>
               </div>
             </div>

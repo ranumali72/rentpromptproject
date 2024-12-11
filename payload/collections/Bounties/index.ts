@@ -1,4 +1,4 @@
-import { CollectionConfig } from "payload/types";
+import { CollectionConfig, FieldHook, GlobalBeforeChangeHook } from "payload/types";
 import { BOUNTY_TAGS, Bounty_Type } from "../../../constants";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import { admins } from "../../access/admins";
@@ -9,13 +9,18 @@ import readAccess from "./hooks/readAccess";
 import { purchaseBounty } from "../../endpoints/purchaseBounty";
 import { addAuditLogs } from "./hooks/auditlog";
 import beforeChange from "./hooks/beforeChange";
+import fieldReadAccess from "../../access/fieldReadAccess";
+import slugify from "slugify";
+import autoGenerateSlug from "./hooks/generateSlug";
+
+
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
     useAsTitle: "title",
     group: "Community",
-    defaultColumns: ["title", "status", "estimatedPrice" , "description"],
+    defaultColumns: ["title", "status", "estimatedPrice"],
   },
   access: {
     read: readAccess,
@@ -41,6 +46,22 @@ export const Bounties: CollectionConfig = {
       }
     },
     {
+      name: "slug",
+      label: "Slug",
+      type: "text",
+      required: false,
+      unique: true,
+      hooks: {
+        beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
+       
+      },
+      admin: {
+        hidden: true,
+        readOnly: true,
+        position: "sidebar", // Make it read-only so users cannot change it manually
+      },
+    },
+    {
       name: "content", // required
       type: "textarea", // required
       label: "Bounty Requirements.",
@@ -55,7 +76,10 @@ export const Bounties: CollectionConfig = {
       label: "Completion Date",
       required: true,
       admin: {
-        description :"Specify the deadline by which the bounty must be completed."
+        description :"Specify the deadline by which the bounty must be completed.",
+        date: {
+          minDate: new Date() // today's date as the minimum
+        }
       }
     },
     {
@@ -84,6 +108,10 @@ export const Bounties: CollectionConfig = {
           label: "Denied",
           value: "denied",
         },
+        {
+          label: "Completed",
+          value: "completed",
+        },
       ],
     },
     {
@@ -96,7 +124,21 @@ export const Bounties: CollectionConfig = {
       },
       defaultValue: false,
     },
-
+    {
+      name: "isFeatured",
+      type: "checkbox",
+      label: "Is Featured",
+      defaultValue: false,
+      //required: true,
+      access: {
+        read:fieldReadAccess,
+        create:admins,
+        update: admins,
+      },
+      admin:{
+        description:"Highlight the bounty in the list by marking it as featured. (Allowed to admin only)"
+      },
+    },
     {
       name: "estimatedPrice",
       label: "Bounty Price",
@@ -116,7 +158,7 @@ export const Bounties: CollectionConfig = {
       name: "bountyType",
       label: "Bounty Related To",
       type: "select",
-      defaultValue: "AI",
+      // defaultValue: "AI",
       options: Bounty_Type.map(({ label, value }) => ({ label, value })),
       required: true,
       admin:{
@@ -151,6 +193,9 @@ export const Bounties: CollectionConfig = {
         if (user) return user.id;
         return "";
       },
+      access: {
+        read:fieldReadAccess,
+      },
       hasMany: false,
       admin: {
         allowCreate: false,
@@ -172,9 +217,19 @@ export const Bounties: CollectionConfig = {
         {
           name: "userId",
           label: "User IDs",
-          type: "relationship",
-          relationTo: "users",
+          type: "text",
+          // relationTo: "users",
           required: true,
+          access: {
+            read: ({ req: { user } }) => user?.role === "admin",
+          },
+        },
+        {
+          name: "userName",
+          label: "User Name",
+          type: "text",
+          // relationTo: "users",
+          required: false,
         },
         {
           name: "linkedin",
@@ -199,6 +254,14 @@ export const Bounties: CollectionConfig = {
           name: "approach",
           label: "Approach",
           type: "text",
+        },
+        {
+          name: "relatedFile",
+          label: "Related Product Files",
+          type: "relationship",
+          required: false,
+          relationTo: "product_files",
+          hasMany: true,
         },
       ],
     },

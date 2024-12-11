@@ -50,6 +50,7 @@ export const ReceiptEmail = ({
                 width="100"
                 height="100"
                 alt="DigitalHippo"
+                loading="lazy"
               />
             </Column>
 
@@ -105,6 +106,7 @@ export const ReceiptEmail = ({
                       height="64"
                       alt="Product Image"
                       style={productIcon}
+                      loading="lazy"
                     />
                   ) : null}
                 </Column>

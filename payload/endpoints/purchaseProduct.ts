@@ -8,7 +8,7 @@ export const purchaseProduct = async (req: PayloadRequest, res: any) => {
 
   const {  user}: {user: User} = req;
     const userId = user?.id;
-
+console.log("getting user:", user)
 
   if (req.method === 'POST') {
     const { productId } = req.body;
@@ -17,12 +17,14 @@ export const purchaseProduct = async (req: PayloadRequest, res: any) => {
       const payload = await getPayloadClient();
 
       // Get the user
+      console.log('Fetching user with ID:', userId);
       const user:any = await payload.findByID({
         collection: 'users',
         id: userId,
       });
 
       // Get the Product
+      console.log('Fetching product with ID:', productId);
       const product:any = await payload.findByID({
         collection: 'products',
         id: productId,
@@ -48,7 +50,11 @@ export const purchaseProduct = async (req: PayloadRequest, res: any) => {
       });
 
       // Deduct the balance and update the user's purchases
-      const purchaseIds = user.purchases ? user.purchases.map((purchase: any) => purchase.id) : [];
+      const purchaseIds = user.purchases
+      ? user.purchases
+          .filter((purchase: any) => purchase && purchase.id) // Filter out null or invalid purchases
+          .map((purchase: any) => purchase.id)
+      : [];
       // console.log("purchases", purchaseIds);
 
       // if owner itself will purchase

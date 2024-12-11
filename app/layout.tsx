@@ -9,7 +9,8 @@ import Footer from "@/components/Footer";
 import SecondaryNav from "@/components/SecondaryNav";
 import Script from "next/script";
 
-export const metadata: Metadata = {
+export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
+? {
   title: {
     default: "RentPrompts - We’re RARE",
     template: "RentPrompts - %s",
@@ -17,10 +18,6 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://rentprompts.com"),
   alternates: {
     canonical: "/",
-    languages: {
-      "en-US": "/en-US",
-      "de-DE": "/de-DE",
-    },
   },
   description: "One Stop Marketplace for Generative AI",
     twitter: {
@@ -36,7 +33,8 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
-};
+}
+: null;
 
 export default function RootLayout({
   children,

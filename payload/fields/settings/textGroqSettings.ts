@@ -10,7 +10,7 @@ async function name(model: string) {
     method: "GET",
   });
   const res = await response.json();
-  console.log(res);
+  // console.log(res);
   arr = res.settings.text;
   // const array: Array<string> = res.settings.text;
   // array.forEach((ele) => {
@@ -36,7 +36,21 @@ export const textGroqSettings: Field = {
   type: "group",
   name: "textgroqsettings",
   label: "Settings",
-  fields: [temperature, maxTokens, stopSequences, streaming],
+  fields: [temperature, 
+    {
+      name: "maxtokens",
+      type: "number",
+      label: "Max Tokensss",
+      
+      admin: {
+        description: "Maximum tokens to be generatedddd",
+        placeholder: "number of tokens",
+      },
+      
+      max: 8000,
+    }
+    
+    , stopSequences, streaming],
   admin: {
     condition: (data) => {
       return data.modelType === "text";

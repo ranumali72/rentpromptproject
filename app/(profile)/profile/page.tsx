@@ -21,21 +21,16 @@ export default function ProfilePage() {
   const fetchUserData = async () => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`,
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,               //calling custom me api endpoint to prevent data leak
         {
           method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
-          },
-          credentials: "include",
         }
       );
       if (!response.ok) {
-        // throw new Error("Network response was not ok");
+         throw new Error("Network response was not ok");
       }
-      const data = await response.json();
-      setUser(data.user);
+      const data = await response.json();                                      //getting logged in  user details in the data 
+      setUser(data.data);
     } catch (error) {
       console.error("Error fetching user data:", error);
     } finally {
@@ -63,7 +58,7 @@ export default function ProfilePage() {
               </div>
               <div className="col-span-3 lg:col-span-4 lg:border-l">
                 <div className="h-full px-4 py-6 lg:px-8">
-                  <UserProfile user={user} />
+                  <UserProfile user={user} /> 
                   <GeneralInfo user={user} />
                   <SocialMediaIcon user={user} />
                   {/* AllProject component */}

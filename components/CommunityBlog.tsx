@@ -45,7 +45,7 @@ const CommunityBlog = () => {
     if (typeof image === "string") {
       return <img src={image ?? undefined} />;
     } else if (image && image.sizes && image.sizes.thumbnail) {
-      return <img src={image.sizes.thumbnail.url ?? undefined} />;
+      return <img src={image.sizes.thumbnail.url ?? image?.url} />;
     }
     return null;
   };
@@ -58,7 +58,7 @@ const CommunityBlog = () => {
             Featured Blogs
           </div>
           <Link href={"/blog"}>
-            <button className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-2 px-4 rounded-full">
+            <button className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-2 px-4 rounded-full text-sm md:text-md">
               READ MORE →
             </button>
           </Link>
@@ -72,7 +72,7 @@ const CommunityBlog = () => {
                     bgColors[index % bgColors.length]
                   }`}
                 >
-                  <Link href={`/blog/slug?id=${blog.id}`}>
+                  <Link href={`/blog/${blog.slug}`}>
                   <CardItem>
                     <div className="flex flex-wrap px-6 py-4 justify-between md:space-x-2 sm:justify-between">
                       <h1 className="text-sm text-indigo-800 font-bold">
@@ -86,14 +86,14 @@ const CommunityBlog = () => {
                       <Badge className="bg-indigo-300 rounded-lg">
                         {blog.tags}{" "}
                       </Badge>
-                      {blog.isFeatured==true
-                            ? 
-                            <div className="absolute top-1 right-1 text-yellow-500 rounded text-xs z-10">
-                            {/* <Sparkles className="w-6 h-6 text-yellow-500 fill-current" /> */}
-                            <Star className="w-6 h-6 text-yellow-500 fill-current" />
-                          </div>
-                            : ``
-                      }
+                      {blog.isFeatured === true && (
+  <div className="absolute top-[-10px] -left-5 md:-left-7 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+    <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+      FEATURED
+      <span className="absolute inset-0 bg-gradient-to-r from-transparent to-indigo-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+    </div>
+  </div>
+)}
                     </div>
                   </CardItem>
                   <CardItem>

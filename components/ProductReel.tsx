@@ -26,14 +26,17 @@ const ProductReel = (props: ProductReelProps) => {
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
 
-  //----------------- Fetching Logged in User -----------------
   useEffect(() => {
     setIsLoading(true);
-  
     const fetchProducts = async () => {
       try {
         const result = await axios.post(`/api2/products`, {
-          query: { ...query, filters }, 
+          query: {
+            ...query,
+            filters: {
+              ...filters,
+            }
+          }, 
           limit: query.limit ?? FALLBACK_LIMIT,
         });
         setData(result.data);
@@ -43,13 +46,16 @@ const ProductReel = (props: ProductReelProps) => {
         setIsLoading(false);
       }
     };
-
     fetchProducts();
   }, [query, filters]);
 
   const products = data ? data?.items : [];
 
   let map: (Product | null)[] = [];
+// console.log("map=map",map);
+// console.log("productsmap",products);
+
+
 
   if (products && products.length) {
     map = products;
@@ -57,12 +63,19 @@ const ProductReel = (props: ProductReelProps) => {
     map = new Array<null>(query.limit ?? FALLBACK_LIMIT).fill(null);
   }
 
+  if (!isLoading && products.length === 0) {
+    return (
+      <div className="text-center text-white py-6">
+        No items available, try another filter.
+      </div>
+    );
+  }
   return (
     <section className="md:py-1">
       <div className="flex mb-4 justify-between items-center">
         <div className="max-w-2xl lg:max-w-4xl lg:px-0">
           {title ? (
-            <h1 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h1>
+            <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">{title}</h3>
           ) : null}
           {subtitle ? (
             <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>

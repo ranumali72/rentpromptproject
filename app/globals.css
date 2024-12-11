@@ -55,8 +55,12 @@
     --primary: 225.9 100% 96.7%;
     --primary-foreground: 242.2 47.4% 34.3%;
 
-    --secondary: 243.7 60.5% 41.4%;
-    --secondary-foreground: 225.9 100% 96.7%;
+  
+    --secondary-foreground: 225.9 100% 96.7%;     
+    --secondary-foreground: 250 92% 66%;                      
+
+    --neo: 250 92% 66%;
+    --neo-foreground: 127 64% 86%;
 
     --accent: 243.7 54.5% 41.4%;
     --accent-foreground: 225.9 100% 96.7%;
@@ -107,6 +111,9 @@
     --secondary: 243.7 60.5% 41.4%;
     --secondary-foreground: 225.9 100% 96.7%;
 
+    --neo: 250 92% 66%;
+    --neo-foreground: 127 64% 86%;
+
     --accent: 243.7 54.5% 41.4%;
     --accent-foreground: 225.9 100% 96.7%;
 
@@ -155,4 +162,141 @@
 /* To handle height for vertical scrollbar, you can control the thumb height */
 ::-webkit-scrollbar-thumb {
     max-height: 200px; /* Minimum height of the thumb handle */
+}
+
+/* Webkit Browsers (Chrome, Edge, Safari) */
+.thin-scrollbar::-webkit-scrollbar {
+  height: 6px; /* Thin scrollbar height */
+}
+
+@keyframes slide-glow {
+  0% {
+    transform: translateX(-100%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(100%) skewX(-12deg);
+  }
+}
+
+
+.animate-slide-glow {
+  animation: slide-glow 2s linear infinite;
+}
+
+.hide-scrollbar {
+  /* Hide scrollbar in Internet Explorer and Edge */
+  -ms-overflow-style: none;
+  /* Hide scrollbar in Firefox */
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  /* Hide scrollbar in Chrome, Safari, and WebKit-based browsers */
+  display: none;
+}
+
+.spin-animation {
+  animation: spins 1s linear infinite;
+}
+
+/* Custom CSS */
+@keyframes spins {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Webkit (Chrome, Safari) */
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  height: 20px;  /* Taller height */
+  width: 20px;   /* Slim width for a rectangular look */
+  background-color: #ffffff; /* White thumb */
+  border-radius: 2px;  /* Minimal rounding */
+  border: 2px solid #e5e7eb; /* Light gray border */
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+input[type='range']:hover::-webkit-slider-thumb {
+  transform: scale(1.1); /* Subtle hover effect */
+}
+
+/* Firefox */
+input[type='range']::-moz-range-thumb {
+  height: 28px;
+  width: 12px;
+  background-color: #ffffff;
+  border-radius: 2px;
+  border: 2px solid #e5e7eb;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+input[type='range']:hover::-moz-range-thumb {
+  transform: scale(1.1); /* Subtle hover effect */
+}
+
+@keyframes rapidBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  20% {
+    transform: translateY(-20px);
+  }
+  40% {
+    transform: translateY(10px);
+  }
+  60% {
+    transform: translateY(-15px);
+  }
+  80% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes colorChange {
+  0% {
+    color: #f06e46; /* Bright Red */
+  }
+  25% {
+    color: #f4c53a; /* Bright Orange */
+  }
+  50% {
+    color: #8cc34e; /* Bright Green */
+  }
+  75% {
+    color: #44a4f1; /* Bright Blue */
+  }
+  100% {
+    color: #f26e46; /* Back to Bright Red */
+  }
+}
+
+@keyframes fade-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(50px); /* Start from the right */
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0); /* End at the original position */
+  }
+}
+
+.fade-in-right {
+  animation: fade-in-right 1s ease-out 1; /* Run the animation once */
+
 }

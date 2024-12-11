@@ -25,7 +25,26 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
     const rapps: any = await req.payload.findByID({
       collection: "rapps",
       id: RappsId,
-    });
+    }); 
+
+    const purchasesList = 
+    (rapps?.purchases as { user?: { id: string } }[])
+      ?.filter(purchaseUser => purchaseUser && purchaseUser.user?.id) // Filter out invalid liked users
+      .map(purchaseUser => purchaseUser.user.id) ?? [];
+
+    if(userId !== rapps?.creator?.id) {
+      const updatedPurchases = [...purchasesList, userId];
+      const updatedPurchasesArray = updatedPurchases?.map((id) => {
+        return { user: id };
+      });
+
+      const updatedRappsPurchases: any = await req.payload.update({
+        collection: "rapps",
+        id: RappsId,
+        data: { purchases: updatedPurchasesArray },
+        depth: 2,
+      });
+    }
 
     //Get the wallet info
     const walletInfos: any = await req.payload.find({
@@ -38,13 +57,22 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
     });
 
     const walletInfo = walletInfos.docs[0];
+    const computeCost = walletInfo.totalComputeCostReceived + rapps.computationcost;
+
+    //if rapp commission is undefined / null 
+    const commission = (rapps.commission != null || rapps.commission != undefined )
+     ?  rapps.commission
+     : 0;
+
+    const commision = walletInfo.totalCommisionReceived + commission;
 
     if (
       isDashboard ||
       user.id === rapps?.creator?.id ||
       user.role === "admin"
-    ) {
-      const totalPrice = rapps.computationcost + rapps.commission;
+    ) 
+    {
+      const totalPrice = rapps.computationcost + commission;
 
       if (user.coinBalance < totalPrice) {
         return res
@@ -70,10 +98,8 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
           collection: "wallet",
           id: walletInfo.id,
           data: {
-            totalComputeCostReceived:
-              walletInfo.totalComputeCostReceived + rapps.computationcost,
-            totalCommisionReceived:
-              walletInfo.totalCommisionReceived + rapps.commission,
+            totalComputeCostReceived: computeCost.toFixed(2),
+            totalCommisionReceived: commision.toFixed(2),
           },
         });
         return res.status(200).json({ message: "rapp run successful" });
@@ -98,10 +124,12 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
       });
 
       // Deduct the balance and update the user's purchases
-      const rappsPurchaseIds = user.rappsPurchases
-        ? user.rappsPurchases.map((purchase: any) => purchase.id)
-        : [];
-
+      const rappsPurchaseIds = Array.isArray(user.rappsPurchases)
+      ? user.rappsPurchases
+          .filter((purchase: any) => purchase && purchase.id) // Filter out invalid purchases
+          .map((purchase: any) => purchase.id) // Extract the id
+      : [];
+      
       // updating buyer account
       try {
         const updatedUser = await req.payload.update({
@@ -137,10 +165,8 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
           collection: "wallet",
           id: walletInfo.id,
           data: {
-            totalComputeCostReceived:
-              walletInfo.totalComputeCostReceived + rapps.computationcost,
-            totalCommisionReceived:
-              walletInfo.totalCommisionReceived + rapps.commission,
+            totalComputeCostReceived: computeCost.toFixed(2),
+            totalCommisionReceived: commision.toFixed(2),
           },
         });
       } catch (error) {

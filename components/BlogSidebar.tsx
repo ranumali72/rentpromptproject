@@ -1,9 +1,9 @@
 "use client";
 import React, { useState } from "react";
-import { Newspaper, FolderSearch, FileSearch, BookOpenIcon } from "lucide-react";
+import { Newspaper, FolderSearch, FileSearch, BookOpenIcon , TrendingUp } from "lucide-react";
+import { FaChartLine } from "react-icons/fa";
 import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";
-import SearchBar from "./ui/searchbar";
 
 const BlogSidebar = ({ className, onFilterChange = () => {} }: { className?: string, onFilterChange: (tag: string) => void }) => {
   const pathname = usePathname();
@@ -24,14 +24,15 @@ const BlogSidebar = ({ className, onFilterChange = () => {} }: { className?: str
 
   const menus = [
     { name: "All Blogs", id: 1, icon: Newspaper },
-    { name: "research", id: 2, icon: FolderSearch },
     { name: "casestudy", id: 3, icon: FileSearch },
+    { name: "development", id: 2, icon: TrendingUp },
     { name: "learning", id: 4, icon: BookOpenIcon },
+    { name: "research", id: 2, icon: FolderSearch },
   ];
 
-  const handleSearch = (query: string) => {
-    setSearchQuery(query.toLowerCase());
-  };
+  // const handleSearch = (query: string) => {
+  //   setSearchQuery(query.toLowerCase());
+  // };
 
   return (
     <div className={cn(`pb-8 md:mr-4 ${className} ${pathname === "/blog" ? "block" : "hidden lg:block"}`)}>
@@ -62,7 +63,7 @@ const BlogSidebar = ({ className, onFilterChange = () => {} }: { className?: str
       </div>
       {/* laptops */}
       <div className="hidden md:flex flex-col gap-4 relative">
-        <h1 className="text-lg font-bold text-indigo-200 mx-4 mt-4">Read Blogs</h1>
+        <h2 className="text-lg font-bold text-indigo-200 mx-4 mt-4">Read Blogs</h2>
         {menus.map((menu, i) => (
           <button
             key={menu.id}
@@ -72,9 +73,9 @@ const BlogSidebar = ({ className, onFilterChange = () => {} }: { className?: str
             }`}
           >
             <div>{menu.icon && React.createElement(menu.icon, { size: "20" })}</div>
-            <h2 style={{ transitionDelay: `${i + 3}00ms` }} className="whitespace-pre duration-500">
+            <h3 style={{ transitionDelay: `${i + 3}00ms` }} className="whitespace-pre duration-500">
               {menu.name}
-            </h2>
+            </h3>
           </button>
         ))}
       </div>

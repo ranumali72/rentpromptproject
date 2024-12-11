@@ -70,25 +70,47 @@ const Pricing: React.FC = () => {
     fetchPrices();
   }, []);
   
-  //----------------- Fetching Logged in User -----------------
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
-        const data = await response.json();
+  // //----------------- Fetching Logged in User -----------------
+  // useEffect(() => {
+  //   const fetchUserData = async () => {
+  //     try {
+  //       const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
+  //       const data = await response.json();
   
-        if (!data) {
-          setLoading(false);
+  //       if (!data) {
+  //         setLoading(false);
+  //       }
+  //       setUser(data?.user);
+  //     } catch (error) {
+  //       console.error("Error fetching user data:", error);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+  //   fetchUserData();
+  // }, []);
+
+    //----------------- Fetching Logged inUser with custom endpoint -----------------
+    useEffect(() => {
+      const fetchUserData = async () => {
+        try {
+          const response = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,              
+            {
+              method: "GET",
+            }
+          );
+          if (!response.ok) {
+             throw new Error("Network response was not ok");
+          }
+          const data = await response.json();                                    
+          setUser(data.data);
+        } catch (error) {
+          console.error("Error fetching user data:", error);
         }
-        setUser(data?.user);
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchUserData();
-  }, []);
+      };
+      fetchUserData();
+    }, []);
   
 
   if (loading)
@@ -128,9 +150,9 @@ const Pricing: React.FC = () => {
   return (
     <>
       <Container>
-      <div>
-        <h2 className="text-5xl font-bold text-center my-12 md:mt-24">Pricing</h2>
-      </div>
+      
+        <h1 className="text-5xl font-bold text-center my-12 md:mt-24">Pricing</h1>
+
 
       <Tabs defaultValue="account" className="w-11/12 mx-auto md:w-full">
         <TabsList className="grid w-full md:w-[50%] mx-auto grid-cols-2 bg-indigo-500 text-white">
@@ -159,7 +181,7 @@ const Pricing: React.FC = () => {
               <div className="flex flex-col p-3 gap-2 px-4 rounded-lg bg-white text-black" key={index}>
                 <div className={`flex justify-between items-center`}>
                   <p><span className="text-4xl font-extrabold ">₹{topUp.numberOfCoins}</span></p>
-                  <p className="flex gap-1">Get <span className="font-bold flex gap-[2px] items-center"> {topUp.numberOfCoins} <img src={coinImage.src} alt="Coin" style={{ width: '20px', height: '20px' }} /></span></p>
+                  <p className="flex gap-1">Get <span className="font-bold flex gap-[2px] items-center"> {topUp.numberOfCoins} <img src={coinImage.src} alt="Coin"  loading="lazy" style={{ width: '20px', height: '20px' }} /></span></p>
                 </div>
                 <div className="flex gap-2">
                   <button

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { ReactNode } from "react";
 import Link from "next/link";
 import { getPayloadClient } from "@/server/get-payload";
 import { User } from "@/server/payload-types";
@@ -12,21 +12,86 @@ import { getServerSideUser } from "../../../../lib/payload-utils";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
+import { Metadata } from "next";
 
-const Page = async (args) => {
-  const {
-    searchParams: { id },
-    onEdit,
-  } = args;
+interface PageProps {
+  params: {
+    slug: string;
+  };
+}
+
+export async function generateMetadata(
+  { params }
+): Promise<Metadata> {
+  const payload = await getPayloadClient();
+  // const previousImage = (await parent).openGraph?.images || [];
+
+  const bountie: any = await payload.find({
+    collection: "bounties",
+    where: {
+      slug: {
+        equals: params.slug,
+      },
+    },
+  });
+const bountieData= bountie?.docs[0] as any;
+
+// console.log("bountieData===>>",bountieData);
+
+const bountieTitle = bountieData?.title ?? "Default Blog Title"; // Fallback title
+  const bountieContent = bountieData?.content?.slice(0, 150) ?? "Default description";
+  // const img = bountie?.docs[0]?.images[0]?.image?.url;
+  const bountieUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/bounties/${bountie.slug}`;
+  const bountieimg = "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
+
+  const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
+  ? {
+    title: bountieTitle,
+    description: bountieContent,
+    alternates: {
+      canonical: `/bounties/${bountieData?.slug}`,
+    },
+    openGraph: {
+      title: bountieTitle,
+      description: bountieContent,
+      url: bountieUrl,
+      siteName: "Rentprompt.com",
+      images: [bountieimg],
+    },
+    verification: {
+      google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+    },
+  } : null;
+
+  return metadata;
+}
+
+const Page = async ({ params: { slug } }: PageProps) => {
+  // const {
+  //   searchParams: { id },
+  //   onEdit,
+  // } = args;
 
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
 
   const payload = await getPayloadClient();
-  const bounty: any = await payload.findByID({
+  // const bounty: any = await payload.findByID({
+  //   collection: "bounties",
+  //   id: id,
+  // });
+  const bountyData = await payload.find({
     collection: "bounties",
-    id: id,
+    where: {
+      slug: {
+        equals: slug,
+      },
+    },
   });
+  const bounty = bountyData.docs[0];
+  // console.log(">>>>>bountybountybountybounty");
+  // console.log("bounty", bounty);
 
   if (!bounty) {
     return <div>Bounty not found</div>;
@@ -60,6 +125,9 @@ const Page = async (args) => {
     return currentDate > completionDate;
   };
   const applicant = bounty.applicants as string;
+
+  const isCompleted=bounty.status==="completed"
+  
   return (
     <>
       <Loader />
@@ -75,12 +143,21 @@ const Page = async (args) => {
 
         <div className="pt-8 md:pt-12">
           <span className="text-4xl md:text-5xl font-extrabold mt-8 flex items-center">
-            Earn {bounty.estimatedPrice as number}{" "}
-            <img
-              src={coinImage.src}
-              alt="Coin"
-              className="w-8 h-9 md:w-11 md:h-12"
-            />
+            {bounty.estimatedPrice === 0 ? (
+              <div className="px-4 py-2 rounded-full bg-gradient-to-r from-indigo-600 to-indigo-700  text-white text-2xl font-bold uppercase tracking-wider shadow-xl  transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
+                FREE
+              </div>
+            ) : (
+              <>
+                {bounty.estimatedPrice as ReactNode}
+                <img
+                  src={coinImage.src}
+                  alt="Coin"
+                  className="w-8 h-9 md:w-11 md:h-12"
+                   loading="lazy"
+                />
+              </>
+            )}
           </span>
           <h1 className="text-3xl py-2 mt-2 md:text-4xl">
             {bounty.title as string}
@@ -88,18 +165,19 @@ const Page = async (args) => {
         </div>
         <div className="my-2 mb-2 space-x-2">
           <span className="px-3 py-1 rounded-lg text-indigo-700 bg-white">
-            {bounty.bountyType}
+            {bounty.bountyType as string}
           </span>
           <span className="space-x-2">
-            {bounty.tags.map((item, index) => (
-              <span
-                key={item}
-                className="px-3 py-1 rounded-lg text-indigo-700 bg-white space-x-2"
-              >
-                {item}
-                {index < bounty.tags.length - 1}
-              </span>
-            ))}
+            {Array.isArray(bounty?.tags) &&
+              bounty.tags.map((item, index) => (
+                <span
+                  key={item}
+                  className="px-3 py-1 rounded-lg text-indigo-700 bg-white space-x-2"
+                >
+                  {item}
+                  {index < (bounty.tags as string[]).length - 1}
+                </span>
+              ))}
           </span>
         </div>
         <div className="flex flex-col md:flex-row md:justify-between md:items-center py-4 gap-1 md:space-y-0 md:space-x-4">
@@ -109,6 +187,7 @@ const Page = async (args) => {
                 src={userImage}
                 alt={`${userName}'s Profile`}
                 className="w-8 h-8 md:w-10 md:h-10 rounded-full"
+                 loading="lazy"
               />
             ) : (
               <img
@@ -117,14 +196,15 @@ const Page = async (args) => {
                 }
                 alt={`${userName}'s Profile`}
                 className="w-8 h-8 md:w-10 md:h-10 rounded-full"
+                 loading="lazy"
               />
             )}
 
-            <Link href={`/users/${bounty?.user?.id}`}>
-              {bounty?.user?.user_name ? (
+            <Link href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}>
+              {(bounty?.user as { user_name: string })?.user_name ? (
                 <p className="text-lg md:text-lg text-gray-300 font-bold">
                   {" "}
-                  {bounty?.user?.user_name}
+                  {(bounty?.user as { user_name: string })?.user_name}
                 </p>
               ) : (
                 <p className="text-lg md:text-lg text-gray-300 font-bold">
@@ -173,7 +253,7 @@ const Page = async (args) => {
             <div className="text-lg text-indigo-200">
               {isExpired ? " " : ``}
             </div>
-            {!isExpired ? (
+            {!isCompleted && !isExpired ? (
               <ApplyBounty
                 bounty={bounty}
                 index={0}
@@ -186,12 +266,12 @@ const Page = async (args) => {
           </div>
         </div>
         <div className="py-4">
-          <h1 className="text-xl font-bold mb-1">Information :</h1>
+          <h2 className="text-xl font-bold mb-1">Information :</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 justify-center gap-4">
             {/* APPLICANTS */}
             <div className="text-center bg-gradient-to-r from-indigo-900 to-indigo-600 border border-cyan-200 rounded-lg shadow shadow-indigo-900">
               <div className="py-2">
-                <h1 className="text-lg font-bold pb-1 ">APPLICANTS</h1>
+                <h3 className="text-lg font-bold pb-1 ">APPLICANTS</h3>
                 <p className="text-lg text-indigo-200 ">
                   {applicant.length !== 0
                     ? `${applicant.length} Applied`
@@ -202,7 +282,7 @@ const Page = async (args) => {
             {/* TIME */}
             <div className="text-center bg-gradient-to-l from-indigo-900 to-indigo-600 border border-cyan-200 rounded-lg shadow shadow-indigo-900">
               <div className="py-2">
-                <h1 className="text-lg font-bold pb-1">TIME</h1>
+                <h3 className="text-lg font-bold pb-1">TIME</h3>
                 <div className="flex flex-wrap justify-center ">
                   <div className="text-lg text-indigo-200">
                     {isExpired ? "Expired" : ``}
@@ -219,21 +299,42 @@ const Page = async (args) => {
           </div>
           {/* BOUNTY DESCRIPTION */}
           <div className="border border-cyan-200 rounded-lg p-3 md:p-6 flex flex-col gap-2 md:gap-4  w-full my-4 bg-indigo-900 to-indigo-700">
-            <h1 className="text-xl font-bold ">BOUNTY DESCRIPTION</h1>
+            <h2 className="text-xl font-bold ">BOUNTY DESCRIPTION</h2>
             <h3 className=" font-bold">Requirements:</h3>
-            <div className="text-indigo-200 md:-mt-2">
+            <div
+              className="text-indigo-200 md:-mt-2"
+              style={{
+                wordBreak: "break-word",
+                overflowWrap: "break-word",
+                whiteSpace: "pre-wrap",
+              }}
+            >
               <ReactMarkdown
                 components={{
-                  a: ({ href, children }) => (
-                    <a href={href} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
-                      {children}
+                  a: ({
+                    href,
+                    children,
+                  }: {
+                    href?: string;
+                    children?: React.ReactNode;
+                  }) => (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-500 hover:underline"
+                    >
+                      {children as ReactNode}
                     </a>
                   ),
                 }}
+                // rehypePlugins={[rehypeSanitize]}
                 remarkPlugins={[remarkGfm]}
                 rehypePlugins={[rehypeRaw]}
               >
-                {bounty.content}
+                {typeof bounty?.content === "string"
+                  ? bounty.content
+                  : "No content available"}
               </ReactMarkdown>
             </div>
           </div>

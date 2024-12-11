@@ -2,6 +2,7 @@ import { CollectionConfig } from "payload/types";
 import { buyCoins } from "../../endpoints/buy-coins";
 import { admins } from "../../access/admins";
 import readAccess from "./access/readAccess";
+import fieldReadAccess from "../../access/fieldReadAccess";
 
 export const Orders: CollectionConfig = {
   slug: "orders",
@@ -58,6 +59,7 @@ export const Orders: CollectionConfig = {
       label: "Total Tax Paid",
       min: 0,
       required: false,
+      
     },
     {
       name: "paymentMethod",
@@ -122,14 +124,12 @@ export const Orders: CollectionConfig = {
     {
       name: "_isPaid",
       type: "checkbox",
+      label: "Is Paid",
       defaultValue: false,
       access: {
-        read: () => true,
+        read: fieldReadAccess,
         create: admins,
         update: admins,
-      },
-      admin: {
-        hidden: true,
       },
       required: true,
     },
@@ -138,6 +138,9 @@ export const Orders: CollectionConfig = {
       type: "relationship",
       relationTo: "users",
       required: true,
+      access: {
+        read: fieldReadAccess,
+      },
     },
     {
       name: "createdBy",

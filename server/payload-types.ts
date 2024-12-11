@@ -5,7 +5,6 @@
  * DO NOT MODIFY IT BY HAND. Instead, modify your source Payload config,
  * and re-run `payload generate:types` to regenerate this file.
  */
-
 export interface Config {
   collections: {
     users: User;
@@ -35,7 +34,7 @@ export interface Config {
  * via the `definition` "users".
  */
 export interface User {
-  id: string;
+  id:string;
   user_name?: string | null;
   coinBalance: number;
   role: 'admin' | 'user';
@@ -47,15 +46,25 @@ export interface User {
   rapps?: (string | Rapp)[] | null;
   profileImage?: string | Media | null;
   coverImage?: string | Media | null;
-  genInfo: {
+  genInfo?: {
     education?: string | null;
     skills?: string | null;
-    gender?: ('male' | 'female' | 'other') | null;
-    age: number;
-    birthdate?: string | null;
+    gender?: ('male' | 'female' | 'other')[] | null;
+    age?: number | null;
     profession?: string | null;
-    workExperience?: string | null;
-    interests?: string | null;
+    workExperience?: number | null;
+    interests?:
+      | (
+          | 'prompt engineering'
+          | 'content creation'
+          | 'assets'
+          | 'ai applications'
+          | 'learning and courses'
+          | 'blogs'
+          | 'bounties'
+          | 'community collaboration'
+        )[]
+      | null;
   };
   socialMediaLinks?: {
     facebook?: string | null;
@@ -83,6 +92,8 @@ export interface User {
       }[]
     | null;
   productListing?: number | null;
+  userType?: ('individual' | 'enterprise') | null;
+  over18?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -90,6 +101,8 @@ export interface User {
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  _verified?: boolean | null;
+  _verificationToken?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   password: string | null;
@@ -100,21 +113,39 @@ export interface User {
  */
 export interface Product {
   id: string;
-  user?: (string | null) | User;
   name: string;
   description?: string | null;
   price: number;
+  rating?: number | null;
+  userRatings?:
+    | {
+        user?: (string | null) | User;
+        rating?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  userComment?:
+    | {
+        user: string | User;
+        comment?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   product_type: '3D' | 'gpt' | 'image' | 'music' | 'video';
   category: 'all' | 'gpt' | 'image';
   product_files: string | ProductFile;
   approvedForSale?: ('pending' | 'approved' | 'denied') | null;
+  isFeatured?: boolean | null;
   priceId?: string | null;
   stripeId?: string | null;
   images: {
     image: string | Media;
     id?: string | null;
   }[];
+  needsApproval?: boolean | null;
+  slug?: string | null;
   affiliated_with?: string | null;
+  user: string | User;
   likes?:
     | {
         user: string | User;
@@ -123,7 +154,6 @@ export interface Product {
     | null;
   updatedAt: string;
   createdAt: string;
-  isFeatured:boolean;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -193,10 +223,11 @@ export interface Media {
  */
 export interface Purchase {
   id: string;
-  purchaseType: 'bounty' | 'assets' | 'course';
+  purchaseType: 'bounty' | 'assets' | 'course' | 'prompt';
   product?: (string | null) | Product;
   bounty?: (string | null) | Bounty;
   course?: (string | null) | Course;
+  prompt?: (string | null) | Course;
   user: string | User;
   updatedAt: string;
   createdAt: string;
@@ -208,37 +239,75 @@ export interface Purchase {
 export interface Bounty {
   id: string;
   title: string;
+  slug?: string | null;
   content: string;
   completionDate: string;
-  status?: ('pending' | 'approved' | 'denied') | null;
+  status?: ('pending' | 'approved' | 'denied'|'completed') | null;
+  needsApproval?: boolean | null;
+  isFeatured?: boolean | null;
   estimatedPrice: number;
-  bountyType: 'web' | 'mobile' | 'blockchain' | 'ai' | 'ml';
+  bountyType: 'ai' | 'blockchain' | 'mobile' | 'ml' | 'web';
   product_files?: (string | null) | ProductFile;
   tags?:
     | (
-        | 'ui/ux'
-        | 'frontend'
-        | 'backend'
-        | 'fullstack'
-        | 'design'
-        | 'testing'
-        | 'prompt'
+        | 'ai/ml'
         | 'assets'
+        | 'blockchain'
+        | 'backend'
         | 'bug'
         | 'chatbot'
+        | 'design'
         | 'finetuning'
+        | 'frontend'
+        | 'fullstack'
+        | 'prompt'
+        | 'testing'
+        | 'ui/ux'
       )[]
     | null;
   user: string | User;
   applicants?:
     | {
-        userId: string | User;
+        userId: string;
+        userName?: string | null;
         linkedin: string;
         phone: number;
         approach: string;
+        relatedFile?: (string | ProductFile)[] | null;
         id?: string | null;
       }[]
     | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "courses".
+ */
+export interface Course {
+  id: string;
+  title: string;
+  description: string;
+  cost: number;
+  level?: ('beginner' | 'intermediate' | 'advance') | null;
+  status?: ('pending' | 'approved' | 'denied') | null;
+  needsApproval?: boolean | null;
+  slug?: string | null;
+  isFeatured?: boolean | null;
+  attachment?: (string | Media)[] | null;
+  time?: ('1day' | '2days' | '4days' | '1week' | '2week' | '1month' | 'above 1month') | null;
+  type: (
+    | 'AI Assistants / Agents'
+    | 'Basics of DL'
+    | 'Agent Graph'
+    | 'Advance Prompt Eng'
+    | 'RAG'
+    | 'Basics of Prompt Eng'
+  )[];
+  pdf: string | ProductFile;
+  user: string | User;
   createdBy?: string | null;
   updatedBy?: string | null;
   updatedAt: string;
@@ -255,30 +324,48 @@ export interface RappsPurchase {
   updatedAt: string;
   createdAt: string;
 }
-export interface Wallet {
-  id: string;
-  commisionFrom: 'rapps' |'bounty' | 'assets' | 'course';
-  totalComputeCostReceived?:number | null;
-  totalCommisionReceived: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rapps".
  */
 export interface Rapp {
   id: string;
-  modelType: 'text' | 'image';
+  modelType: 'text' | 'image' | 'music' | 'audio' | 'vedio' ;   
   model: string | Model;
   computationcost?: number | null;
   commission?: number | null;
   systemprompt?: string | null;
   prompt: string;
   negativeprompt?: string | null;
-  status: 'pending' | 'approved' | 'denied';
-  isFeatured:boolean;
+  rating?: number | null;
+  userRatings?:
+    | {
+        user: string | User;
+        rating: number;
+        id?: string | null;
+      }[]
+    | null;
+  userComment?:
+    | {
+        user: string | User;
+        comment?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  status: 'approved' | 'denied' | 'pending';
+  affiliated_with?: string | null;
+  needsApproval?: boolean | null;
+  isFeatured?: boolean | null;
+  getprompt?: boolean | null;
+  promptcost?: boolean | null;
+  promptpurchase?:
+  | {
+      user: string | User;
+      id?: number | null;
+    }[]
+  | null;
   imageinput: boolean;
+  PDFinput: boolean;
   likes?:
     | {
         user: string | User;
@@ -289,7 +376,7 @@ export interface Rapp {
     temperature?: number | null;
     mintokens?: number | null;
     maxtokens?: number | null;
-    seed?: string | null;
+    seed?: number | null;
     stopsequences?:
       | {
           sequence: string;
@@ -303,14 +390,32 @@ export interface Rapp {
   };
   imagereplicatesettings?: {
     quality?: number | null;
-    seed?: string | null;
+    seed?: number | null;
     cfg?: number | null;
     steps?: number | null;
     prompt_strength?: number | null;
-    aspect_ratio?: ('1_1' | '16_9' | '21_9' | '2_3' | '3_2' | '4_5' | '5_4' | '9_16' | '9_21') | null;
-    output_format?: ('webp' | 'jpg' | 'png') | null;
   };
+  falaudiosettings?: ('seconds_start' | 'seconds_total' | 'steps')[] | null;
+  ModelAudioFalSettings?: {
+    steps_group?: {
+      steps: number;
+      steps_min: number;
+      steps_max: number;
+    };
+    seconds_start_group?: {
+      seconds_start?: number | null;
+      seconds_start_min?: number | null;
+      seconds_start_max?: number | null;
+    };
+    seconds_total_group?: {
+      seconds_total?: number | null;
+      seconds_total_min?: number | null;
+      seconds_total_max?: number | null;
+    };
+  };
+  vedioReplicateSettings ?: ('seed' | 'cnf' | 'target_size' )[] | null;
   name: string;
+  slug?: string | null;
   description: string;
   price: number;
   totalCost?: number | null;
@@ -333,15 +438,20 @@ export interface Model {
   id: string;
   name: string;
   description: string;
-  type: 'text' | 'image';
+  type: 'text' | 'image' | 'audio' | 'video' | 'vision' | 'music' ;
   cost: number;
   commision: number;
   provider?: {
     text?: ('groq' | 'replicate' | 'openai') | null;
     image?: 'replicate' | null;
+    video?: ('falai' | 'replicate') | null;
+    vision?: 'groq' | null;
+    audio?: 'falai' | null;
+    music?: 'falai' | null;
   };
   settings?: {
     groqtextsettings?: ('maxtokens' | 'temperature' | 'stopsequences' | 'streaming')[] | null;
+    groqvisionsettings?: ('maxtokens' | 'temperature' | 'stopsequences' | 'streaming')[] | null;
     openaitextsettings?: ('maxtokens' | 'temperature' | 'stopsequences' | 'streaming')[] | null;
     replicatetextsettings?:
       | (
@@ -357,9 +467,117 @@ export interface Model {
         )[]
       | null;
     replicateimagesettings?:
-      | ('output_quality' | 'aspect_ratio' | 'seed' | 'cfg' | 'steps' | 'output_format' | 'prompt_strength')[]
+      | (
+          | 'output_quality'
+          | 'aspect_ratio'
+          | 'seed'
+          | 'cfg'
+          | 'steps'
+          | 'output_format'
+          | 'prompt_strength'
+          | 'upscale'
+          | 'face_upsample'
+          | 'background_enhance'
+          | 'codeformer_fidelity'
+        )[]
       | null;
+    replicatevediosettings?:  ('seed' | 'cnf' | 'target_size' | 'length' | 'aspect_ratio'  ) []  | null ;
+    falvideosettings?: ('seconds_start' | 'seconds_total' | 'steps')[] | null;
+    falaudiosettings?: ('seconds_start' | 'seconds_total' | 'steps')[] | null;
+    falmusicsettings?: ('seconds_start' | 'seconds_total' | 'steps')[] | null;
+    ModelImageReplicateSettings?: {
+      prompt_strength_group?: {
+        prompt_strength: number;
+        prompt_strength_min: number;
+        prompt_strength_max: number;
+      };
+      seed_group?: {
+        seed: number;
+        seed_min: number;
+        seed_max: number;
+      };
+      output_quality_group?: {
+        output_quality: number;
+        output_quality_min: number;
+        output_quality_max: number;
+      };
+      cfg_group?: {
+        cfg: number;
+        cfg_min: number;
+        cfg_max: number;
+      };
+      steps_group?: {
+        steps: number;
+        steps_min: number;
+        steps_max: number;
+      };
+      upscale_group?: {
+        upscale: number;
+        upscale_min: number;
+        upscale_max: number;
+      };
+      codeformer_fidelity_group?: {
+        codeformer_fidelity?: number | null;
+        codeformer_fidelity_min?: number | null;
+        codeformer_fidelity_max?: number | null;
+      };
+      aspect_ratio?: ('1_1' | '16_9' | '21_9' | '2_3' | '3_2' | '4_5' | '5_4' | '9_16' | '9_21') | null;
+      output_format?: ('webp' | 'jpg' | 'png') | null;
+    };
+    ModelVideoFalSettings?: {
+      steps_group?: {
+        steps: number;
+        steps_min: number;
+        steps_max: number;
+      };
+      seconds_start?: {
+        seconds_start?: number | null;
+        seconds_start_min?: number | null;
+        seconds_start_max?: number | null;
+      };
+      seconds_total?: {
+        seconds_total?: number | null;
+        seconds_total_min?: number | null;
+        seconds_total_max?: number | null;
+      };
+    };
+    ModelAudioFalSettings?: {
+      steps_group?: {
+        steps: number;
+        steps_min: number;
+        steps_max: number;
+      };
+      seconds_start_group?: {
+        seconds_start?: number | null;
+        seconds_start_min?: number | null;
+        seconds_start_max?: number | null;
+      };
+      seconds_total_group?: {
+        seconds_total?: number | null;
+        seconds_total_min?: number | null;
+        seconds_total_max?: number | null;
+      };
+    };
+    ModelMusicFalSettings?: {
+      steps_group?: {
+        steps: number;
+        steps_min: number;
+        steps_max: number;
+      };
+      seconds_start_group?: {
+        seconds_start?: number | null;
+        seconds_start_min?: number | null;
+        seconds_start_max?: number | null;
+      };
+      seconds_total_group?: {
+        seconds_total?: number | null;
+        seconds_total_min?: number | null;
+        seconds_total_max?: number | null;
+      };
+    };
   };
+  enablePrompt: boolean;
+  imageinput: boolean;
   examples?:
     | {
         example: string;
@@ -368,6 +586,12 @@ export interface Model {
     | null;
   keys?: {
     textgroq?: {
+      testname: string;
+      testapikey: string;
+      prodname: string;
+      prodapikey: string;
+    };
+    visiongroq?: {
       testname: string;
       testapikey: string;
       prodname: string;
@@ -386,6 +610,24 @@ export interface Model {
       prodapikey: string;
     };
     imagereplicate?: {
+      testname: string;
+      testapikey: string;
+      prodname: string;
+      prodapikey: string;
+    };
+    videoreplicate?: {
+      testname: string;
+      testapikey: string;
+      prodname: string;
+      prodapikey: string;
+    };
+    videofalai?: {
+      testname: string;
+      testapikey: string;
+      prodname: string;
+      prodapikey: string;
+    };
+    audiofalai?: {
       testname: string;
       testapikey: string;
       prodname: string;
@@ -446,24 +688,20 @@ export interface Paymentdetail {
 export interface Blog {
   id: string;
   title: string;
+  slug?: string | null;
   content: string;
-  richText?:
-    | {
-        [k: string]: unknown;
-      }[]
-    | null;
+  richText: {
+    [k: string]: unknown;
+  }[];
   status?: ('pending' | 'approved' | 'denied') | null;
-  isFeatured:boolean;
-  time: string;
-  images?:
-    | {
-        image: string | Media;
-        id?: string | null;
-        url?: string| null;
-      }[]
-    | null;
-  url?: string | null;
-  tags: ('research' | 'casestudy' | 'learning' | 'development')[];
+  needsApproval?: boolean | null;
+  isFeatured?: boolean | null;
+  time: number;
+  images: {
+    image: string | Media;
+    id?: string | null;
+  }[];
+  tags: 'casestudy' | 'development' | 'learning' | 'research';
   user: string | User;
   createdBy?: string | null;
   updatedBy?: string | null;
@@ -488,57 +726,56 @@ export interface Price {
   updatedAt: string;
   createdAt: string;
 }
-
-export interface Payout {
-  id: string;
-  bankDetails?: {
-    username?: string | null;
-    accountNumber?: number | null;
-    confirmAccountNumber?: number | null;
-    ifscCode?: string | null;
-  };
-  upiDetails?: {
-    username?: string | null;
-    upiAddress?: string | null;
-    confirmUpiAddress?: string | null;
-  };
-  withdrawAmount: number;
-  status?: ('submitted' | 'processed' | 'completed' | 'denied') | null;
-  user: string | User;
-  updatedAt: string;
-  createdAt: string;
-}
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contactInfo".
  */
 export interface ContactInfo {
   id: string;
-  userName: string;
-  email: string;
-  phoneNumber: number;
-  organizationName: string;
+  userName?: string | null;
+  email?: string | null;
+  phoneNumber?: number | null;
+  organizationName?: string | null;
   query: string;
   updatedAt: string;
   createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "courses".
+ * via the `definition` "wallet".
  */
-export interface Course {
+export interface Wallet {
   id: string;
-  title: string;
-  description: string;
-  cost: number;
-  level?: ('beginner' | 'intermediate' | 'advance') | null;
-  status?: ('pending' | 'approved' | 'denied') | null;
-  attachment?: (string | Media)[] | null;
-  time?: ('2days' | '4days' | '1week' | '2week' | '1month') | null;
-  pdf: string | ProductFile;
+  commisionFrom: 'rapps' | 'generate' | 'assets' | 'course' | 'bounty';
+  totalComputeCostReceived: number;
+  totalCommisionReceived: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payout".
+ */
+export interface Payout {
+  id: string;
+  username?: string | null;
+  bankDetails?: {
+    accountNumber?: number | null;
+    confirmAccountNumber?: number | null;
+    ifscCode?: string | null;
+    withdrawAmountBank?: number | null;
+  };
+  upiDetails?: {
+    upiAddress?: string | null;
+    confirmUpiAddress?: string | null;
+    withdrawAmountUpi?: number | null;
+  };
+  international?: {
+    internationalDetails?: string | null;
+    withdrawAmountInternational?: number | null;
+  };
+  status?: ('submitted' | 'processed' | 'completed' | 'denied') | null;
   user: string | User;
-  createdBy?: string | null;
-  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -565,6 +802,22 @@ export interface PayloadPreference {
   updatedAt: string;
   createdAt: string;
 }
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-migrations".
+ */
+export interface PayloadMigration {
+  id: string;
+  name?: string | null;
+  batch?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+
+
+// declare module 'payload' {
+//   export interface GeneratedTypes extends Config {}
+// }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-migrations".

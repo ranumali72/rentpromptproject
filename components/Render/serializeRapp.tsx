@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { extractVariablesInBrackets } from "../../app/utils/extractVariables";
 import Description from "../Description";
@@ -16,6 +16,7 @@ import coinImage from "../../public/img/coin-png.png";
 import { Copy, Download, Play } from "lucide-react";
 import Skeleton from "../Skeleton/index";
 import DescriptionToggle from "../DescriptionToggle";
+import totalCost from "@/payload/collections/Rapps/components/totalCost";
 
 
 interface Rapp {
@@ -44,6 +45,8 @@ const SerializeRapp = (
   const [output, setOutput] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [audioKey, setAudioKey] = useState(0);
+  const [audioFile, setAudioFile] = useState<string | null>(null);
 
   if (!children) {
     return null;
@@ -151,9 +154,17 @@ const SerializeRapp = (
 
       if (runResponse.success === false) {
         toast.error(runResponse.message);
-        console.log("runresponse", runResponse);
+        // console.log("runresponse", runResponse);
         return;
       }
+
+      const { output } = runResponse;
+      const newAudioFile = output?.audio_file?.url;
+
+      setAudioFile(null);
+      setAudioFile(newAudioFile);
+      setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
+
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
@@ -174,7 +185,7 @@ const SerializeRapp = (
       if (response.ok) {
         toast.success("Rapp Run Successful and Credits have been deducted.");
       } else {
-        console.log("second", result);
+        // console.log("second", result);
         toast.error(result.message);
       }
 
@@ -238,6 +249,10 @@ const SerializeRapp = (
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setImageFile(e.target.files?.[0] || null);
   };
+
+  //const totalcost = {children.commission + children.computationcost} ; 
+  // console.log("computation cost : " , children.computationcost);
+  // console.log("commission cost ",children.commission);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-white p-6">
@@ -328,14 +343,37 @@ const SerializeRapp = (
                             <Download className="" />
                           )}
                         </div>
-                        <img src={output} alt="" className="rounded-lg" />
+                        <img src={output} alt="" className="rounded-lg" loading="lazy" />
                       </div>
                     ) : null}
+                    {audioFile ? (
+                <div className="relative flex flex-col justify-between h-full">
+                  <div className="relative flex-1">
+                    <h2 className="text-lg font-semibold text-yellow-400 mb-4">
+                      Audio Output:
+                    </h2>
+                    <audio key={audioKey} controls className="w-full">
+                      <source src={audioFile} type="audio/mpeg" />
+                      Your browser does not support the audio tag.
+                    </audio>
+                  </div>
+                </div>
+              ) : null
+              // (
+              //   <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
+              //     No output generated yet.
+              //   </p>
+              // )
+              }
                   </div>
                 ) : (
                   <p className="text-2xl font-bold text-center mt-28 animate-pulse">
                     Running this rapp will deduct {"  "}
-                    {children.commission + children.computationcost}
+                    {(children.commission != null || children.commission != undefined) ? (
+                        children.computationcost + children.commission
+                      ) : (
+                        children.computationcost
+                      )}
                     <img
                       src={coinImage.src}
                       alt="Coin"
@@ -345,6 +383,7 @@ const SerializeRapp = (
                         display: "inline",
                         margin: "0px 4px 4px 2px",
                       }}
+                       loading="lazy"
                     />
                     from your account.
                   </p>
@@ -361,6 +400,7 @@ const SerializeRapp = (
             </div>
           </form>
         </div>
+        <p className="-mb-5 mt-3 text-center">Need help? <a href="https://discordapp.com/channels/1179720072370065428/1280188340108525661" target="_blank" className="ml-1 underline text-green-400">Contact Support Team</a></p>
       </div>
     </div>
   );

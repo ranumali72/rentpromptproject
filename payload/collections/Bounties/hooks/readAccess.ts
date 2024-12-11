@@ -6,8 +6,8 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
   const user = req.user as User | undefined;
   
   const allBounties = await payload.find({
-    collection: "bounties", // Adjust this to match your actual collection name
-    limit: 0, // Setting limit to 0 will fetch all documents
+    collection: "bounties",
+    limit: 0,
   });
   const allBountiesData = allBounties.docs;
 
@@ -22,7 +22,9 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
     uniqueBountiesMap.set(bounty.id, bounty)
   );
   (user?.bounties || []).forEach((bounty: any) => {
-    uniqueBountiesMap.set(bounty.id, bounty);
+    if (bounty && bounty.id) {
+      uniqueBountiesMap.set(bounty.id, bounty);
+    }
   });
 
   const combinedBounties = Array.from(uniqueBountiesMap.values());
@@ -44,25 +46,24 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
     };
   }
 
-
   // Means user is in dashboard
   if (isDashboard) {
     if (isAdmin) {
-      // Admins should see:
-      // 1. Items that require approval
-      // 2. Their own items that are pending or approved
       return {
         or: [
           { needsApproval: { equals: true } }, // Items needing approval
+          {
+            or: [{status: {equals: "approved"}}]
+          },
           { 
-            and: [
+            or: [
               { user: { equals: user.id } }, // Admin's own items
-              { 
-                or: [
-                  { status: { equals: "pending" } }, 
-                  { status: { equals: "approved" } }, 
-                ]
-              }
+              // { 
+              //   or: [
+              //     { status: { equals: "pending" } }, 
+              //     { status: { equals: "approved" } }, 
+              //   ]
+              // }
             ]
           }
         ],
@@ -89,7 +90,6 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
       };
     }
   } else {
-    // Frontend logic: show only approved bounties
     return {
       id: {
         in: combinedBountiesIDs,

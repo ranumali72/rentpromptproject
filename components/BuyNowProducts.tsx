@@ -59,10 +59,12 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
 
       if (response.ok) {
         setIsModalOpen(false);
-        toast.success("Product Purchase Successful and Credits have been deducted.");
-          router.push(
-            `${process.env.NEXT_PUBLIC_SERVER_URL}/thank-you?purchaseId=${result.purchase.id}`
-          );
+        toast.success(
+          "Product Purchase Successful and Credits have been deducted."
+        );
+        router.push(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/thank-you?purchaseId=${result.purchase.id}`
+        );
       } else {
         // throw new Error(result.message);
         toast.dismiss();
@@ -93,18 +95,23 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
         >
           <div className="space-y-3 py-2 pb-2">
             <p className="text-2xl font-bold">
-              The Assets Price of {product.price}
-              <img
-                src={coinImage.src}
-                alt="Coin"
-                style={{
-                  width: "25px",
-                  height: "27px",
-                  display: "inline",
-                  margin: "0px 4px 4px 2px",
-                }}
-              />
-              Credits will be deducted from your account for this purchase.
+              {
+                product.price === 0 ? "This asset is free and No credits will be deducted for this asset. Confirm your purchase" 
+                : <div>The Assets Price of {product.price}
+                <img
+                  src={coinImage.src}
+                  alt="Coin"
+                  style={{
+                    width: "25px",
+                    height: "27px",
+                    display: "inline",
+                    margin: "0px 4px 4px 2px",
+                  }}
+                   loading="lazy"
+                />
+                Credits will be deducted from your account for this purchase.</div>
+              }
+            
             </p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
             <div className="pt-6 space-x-2 flex items-center justify-end">

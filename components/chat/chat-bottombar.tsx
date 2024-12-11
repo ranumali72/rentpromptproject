@@ -8,6 +8,7 @@ import { Button, buttonVariants } from "../ui/button";
 import TextareaAutosize from "react-textarea-autosize";
 import { motion, AnimatePresence } from "framer-motion";
 import { ImageIcon, PaperPlaneIcon, StopIcon } from "@radix-ui/react-icons";
+import { StopCircleIcon } from "lucide-react";
 import { Mic, SendHorizonal } from "lucide-react";
 // import useSpeechToText from "@/app/hooks/useSpeechRecognition";
 
@@ -16,7 +17,9 @@ export default function ChatBottombar({
   input,
   handleInputChange,
   handleSubmit,
+  onImageUrlChange,
   isLoading,
+  loadingSubmit,
   error,
   stop,
   formRef,
@@ -25,6 +28,9 @@ export default function ChatBottombar({
   const [message, setMessage] = React.useState(input);
   const [isMobile, setIsMobile] = React.useState(false);
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
+
+  const [selectedImage, setSelectedImage] = React.useState<File | null>(null);
+  const [imagePreview, setImagePreview] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     const checkScreenWidth = () => {
@@ -72,6 +78,35 @@ export default function ChatBottombar({
     }
   }, []);
 
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        onImageUrlChange(base64String);
+        setImagePreview(base64String); // Set the base64 image preview
+      };
+      reader.readAsDataURL(file); // Convert image to Base64
+    }
+  };
+
+  const handleClearImage = () => {
+    setImagePreview(null);
+  };
+
+  const submitForm = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const formData = {
+      message: input,
+      image: imagePreview,//base64 image url
+    };
+    setInput("");
+    handleClearImage();
+    handleSubmit(e); 
+  };
+
   // useEffect(() => {
   //   if (isLoading) {
   //     stopVoiceInput();
@@ -82,49 +117,72 @@ export default function ChatBottombar({
     <div className="p-4 pb-7 flex justify-between w-full items-center gap-2">
       <AnimatePresence initial={false}>
         <div className="w-full items-center flex relative gap-2">
+          {imagePreview && (
+            <div className="absolute top-[-115px] left-[16px] flex justify-start">
+              <div className="relative">
+                <img
+                  src={imagePreview}
+                  alt="Preview"
+                  className="w-24 h-24 object-cover rounded-lg"
+                   loading="lazy"
+                />
+                <button
+                  onClick={handleClearImage}
+                  className="absolute top-0 right-0 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs"
+                >
+                  X
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="absolute left-3 z-10">
             <Button
-              className="shrink-0 rounded-full"
+              className="shrink-0 rounded-full hover:bg-indigo-600 p-2"
               variant="ghost"
               size="icon"
             >
-              <ImageIcon className="w-5 h-5" />
+              <label htmlFor="image-upload" className="cursor-pointer ">
+                <ImageIcon className="w-5 h-5" />
+              </label>
+              <input
+                type="file"
+                id="image-upload"
+                accept="image/*"
+                className="hidden"
+                onChange={handleImageUpload}
+              />
             </Button>
           </div>
           <form
-            onSubmit={handleSubmit}
+            onSubmit={submitForm}
             className="w-full items-center flex relative gap-2"
           >
             <TextareaAutosize
               autoComplete="off"
-              value={
-                  input
-              }
+              value={input}
               ref={inputRef}
               onKeyDown={handleKeyPress}
               onChange={handleInputChange}
               name="message"
-              placeholder={
-                "Enter your prompt here" 
-              }
+              placeholder={"Enter your prompt here"}
               className=" max-h-24 px-14 bg-accent py-[22px] text-sm placeholder:text-muted-foreground border-2 border-muted-foreground focus-visible:outline-none focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 w-full  rounded-full flex items-center h-16 resize-none overflow-hidden dark:bg-card"
             />
-            {!isLoading ? (
+            {!loadingSubmit ? (
               <div className="flex absolute right-3 items-center">
-                 
                 <Button
-                  className="shrink-0 rounded-full"
+                  className="shrink-0 rounded-full hover:bg-indigo-600"
                   variant="ghost"
                   size="icon"
                   type="submit"
-                  disabled={isLoading || !input.trim() }
+                  disabled={loadingSubmit || !input.trim()}
                 >
                   <SendHorizonal className="w-5 h-5 " />
                 </Button>
               </div>
             ) : (
               <div className="flex absolute right-3 items-center">
-                <Button
+                {/* <Button
                   className="shrink-0 rounded-full"
                   variant="ghost"
                   size="icon"
@@ -132,7 +190,7 @@ export default function ChatBottombar({
                   disabled={true}
                 >
                   <Mic className="w-5 h-5 " />
-                </Button>
+                </Button> */}
                 <Button
                   className="shrink-0 rounded-full"
                   variant="ghost"
@@ -143,7 +201,7 @@ export default function ChatBottombar({
                     stop();
                   }}
                 >
-                  <StopIcon className="w-5 h-5  " />
+                  <StopCircleIcon className="w-5 h-5  " />
                 </Button>
               </div>
             )}
