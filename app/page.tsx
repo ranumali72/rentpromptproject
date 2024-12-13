@@ -21,7 +21,6 @@ import GithubSvg from "../public/svg/githubs.svg";
 import SVGComponent from "@/components/home/SvgComponent";
 import Bot from "@/components/home/Bot";
 import Wiget from "@/components/home/scrollwiget"
-import Drag from "@/components/home/DragElement";
 import Liquid from "@/components/home/Liquid";
 import DragHomeWiget from "@/components/home/DragElementHome";
 import NodeUI from "@/components/home/node-ui";
@@ -80,7 +79,7 @@ const Home = async () => {
       
       <Loader />
       <div className="space-y-10 px-4">
-        <div className="relative isolate px-6 ">
+        <div className="relative isolate px-4">
             {/* <div className="flex flex-col items-center justify-center mt-64 md:pl-10 ">
                <AnimatedDiv>
                 <h1 className="text-4xl text-center font-bold md:text-8xl md:leading-[78px] text-primary sm:text-5xl">
@@ -104,7 +103,7 @@ const Home = async () => {
                 </div>
                 <Bot />
             </div> */}
-            <SVGComponent className="absolute -z-20  top-[100px] h-auto"/>
+          <SVGComponent className="absolute -z-20  top-[100px] h-auto"/>
           <Wiget />
       
           <div
