@@ -1,3 +1,4 @@
+"use client"
 import UserAccountNav from './UserAccountNav';
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
@@ -5,9 +6,9 @@ import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
 import NavLoginButtonWrapper from "./NavLoginButtonWrapper"; // Import the new client-side wrapper
 
-const NavIteams = async () => {
-  const nextCookies = cookies();
-  const { user } = await getServerSideUser(nextCookies);
+const NavIteams = async ({user}) => {
+  // const nextCookies = cookies();
+  // const { user } = await getServerSideUser(nextCookies);
 
   return (
     <div className="flex md:ml-2 space-x-2 items-center md:mr-0">
