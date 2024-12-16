@@ -79,8 +79,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
 
-  console.log("user from cookie", user)
-
   const { data: rapp } = await axios.get(
     `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`
   );
@@ -96,9 +94,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const isInitiallyLiked = rapp.likes.some(
     (like: any) => like.user?.id === user?.id
   );
-
   const Profile = (rapp.creatorProfile as any)?.url;
-
+  
   return (
     <Container>
       <Loader />
@@ -158,7 +155,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
           </div>
 
         
-          { (rapp.getprompt && user.id !== rapp.creatorId) &&
+          { (rapp.getprompt && user?.id !== rapp.creatorId) &&
           (
             <div className="flex items-center mb-4 bg-indigo-900 border border-violet-400
              hover:bg-indigo-700 text-white max-w-fit rounded p-1 px-1 text-lg font-bold ">
