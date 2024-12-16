@@ -96,16 +96,14 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const categoryResponse = await axios.get(`/api/category`);
-        
+        const categoryResponse = await axios.get(`/api/category?limit=100`);
         const categoryOptions = categoryResponse.data.docs.map((category) => ({
           label: category.label,
           value: category.value,
           checked: false,
         }));
 
-        const tagResponse = await axios.get(`/api/tags`);
-        
+        const tagResponse = await axios.get(`/api/tags?limit=100`);
         const tagOptions = tagResponse.data.docs.map((tag) => ({
           label: tag.label,
           value: tag.value,
