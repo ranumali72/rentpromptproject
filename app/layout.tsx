@@ -1,13 +1,16 @@
 import "./globals.css";
-import Header from "@/components/Header";
+// import Header from "@/components/Header";
 import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
 import Providers from "@/components/Providers";
 const cabin = Cabin({ subsets: ["latin"] });
 import { Toaster } from "sonner";
 import Footer from "@/components/Footer";
-import SecondaryNav from "@/components/SecondaryNav";
+// import SecondaryNav from "@/components/SecondaryNav";
 import Script from "next/script";
+import { cookies } from "next/headers";
+import HeaderItems from "@/components/ui/header/headeritems";
+import { getServerSideUser } from "@/lib/payload-utils";
 
 export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
 ? {
@@ -36,11 +39,15 @@ export const metadata:Metadata = process.env.SERVER_ENV === 'prod'
 }
 : null;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const nextCookies = cookies();
+  const { user } = await getServerSideUser(nextCookies);
+  
+
   return (
     <html lang="en">
       <Script
@@ -59,8 +66,9 @@ export default function RootLayout({
       </Script>
       <body className={cabin.className}>
         <Providers>
-          <Header />
-          <SecondaryNav />
+          {/* <Header nextCookies={nextCookies}/>
+          <SecondaryNav /> */}
+          <HeaderItems user={user} />
           {/* <MainMenu sidebarnav={false}/> */}
           {children}
           <Footer />

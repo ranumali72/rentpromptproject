@@ -44,7 +44,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
             pathname === "/profile" ? "block lg:hidden" : ""
           } `}
         >
-          Profile
+         {pathname === "/profile" ? "Profile" : "Dashboard"}
         </h1>
 
         <div
@@ -73,7 +73,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
               </Button>
               </Link>
 
-
+              {pathname === "/profile" ?
               <Link href="/sell" target="_blank">
               <Button variant="ghost" className="w-full justify-start my-2 hover:bg-popover">
                 <svg
@@ -93,7 +93,74 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
                 </svg>
                 Dashboard
               </Button>
-              </Link>
+              </Link> : ""}
+
+              {pathname === "/dashboard" && (
+  <>
+    <Link href="/allproducts">
+      <Button variant="ghost" className="w-full justify-start my-2 hover:bg-popover">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="mr-2 h-4 w-4"
+        >
+          <rect width="7" height="7" x="3" y="3" rx="1" />
+          <rect width="7" height="7" x="14" y="3" rx="1" />
+          <rect width="7" height="7" x="14" y="14" rx="1" />
+          <rect width="7" height="7" x="3" y="14" rx="1" />
+        </svg>
+        All Products
+      </Button>
+    </Link>
+    <Link href="/sell" target="_blank">
+      <Button variant="ghost" className="w-full justify-start  hover:bg-popover">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="mr-2 h-4 w-4"
+        >
+          <rect width="7" height="7" x="3" y="3" rx="1" />
+          <rect width="7" height="7" x="14" y="3" rx="1" />
+          <rect width="7" height="7" x="14" y="14" rx="1" />
+          <rect width="7" height="7" x="3" y="14" rx="1" />
+        </svg>
+        All Bountys
+      </Button>
+    </Link>
+    <Link href="/sell" target="_blank">
+      <Button variant="ghost" className="w-full justify-start my-2 hover:bg-popover">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="mr-2 h-4 w-4"
+        >
+          <rect width="7" height="7" x="3" y="3" rx="1" />
+          <rect width="7" height="7" x="14" y="3" rx="1" />
+          <rect width="7" height="7" x="14" y="14" rx="1" />
+          <rect width="7" height="7" x="3" y="14" rx="1" />
+        </svg>
+        All Blogs
+      </Button>
+    </Link>
+  </>
+)}
+
+              
               <Button variant="ghost" className="w-full justify-start hover:bg-popover" onClick={signOut}>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
