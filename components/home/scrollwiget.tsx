@@ -19,31 +19,31 @@ const projects = [
   {
     title: "Explore The MarketPlace",
     description: "Browse top quality, AI Apps and Assets",
-    src: "rock.jpg",
-    link: "./Generate.png",
+    src: "explore",
+    link: "./explore.png",
     color: "bg-gradient-to-br from-yellow-400 via-orange-500 to-red-500",
   },
   {
     title: "Generate Anything Few Mins",
     description:
       "A new way to generate Assets, encourages rapid experimentation, fast-feedbacks, and easy comparison of models.",
-    src: "tree.jpg",
-    link: "https://images.unsplash.com/photo-1605106250963-ffda6d2a4b32?w=500&auto=format&fit=crop&q=60",
+    src: "generate",
+    link: "./generate.png",
     color: "bg-gradient-to-br from-blue-400 via-teal-500 to-green-500",
   },
   {
     title: "Monetize your AI Apps and Prompts",
     description: "Create, share and Earn",
-    src: "water.jpg",
-    link: "https://images.unsplash.com/photo-1605106901227-991bd663255c?w=500&auto=format&fit=crop",
+    src: "AIapp",
+    link: "./aiapp.png",
     color: "bg-gradient-to-br from-purple-400 via-pink-500 to-red-500",
   },
   {
     title: "Bounties Bring your Ideas to Life",
     description:
       "Imagine a place where you describe your problem and get a tailor solution built for you",
-    src: "house.jpg",
-    link: "https://images.unsplash.com/photo-1605106715994-18d3fecffb98?w=500&auto=format&fit=crop&q=60",
+    src: "bounty",
+    link: "./bounty.png",
     color: "bg-gradient-to-tl from-green-400 via-blue-500 to-purple-500",
   },
   {
@@ -65,7 +65,7 @@ export default function Wiget(): JSX.Element {
       <main className="bg-transparent" ref={container}>
         <>
           <section className="text-white h-[70vh] w-full bg-transparent grid place-content-center ">
-            <div className="absolute -z-10 bottom-0 left-0 right-0 top-0 bg-[linear-gradient(to_right,#808BF7_1px,transparent_1px),linear-gradient(to_bottom,#808BF7_1px,transparent_1px)] bg-[size:54px_54px] [mask-image:radial-gradient(ellipse_50%_10%_at_50%_0%,#000_70%,transparent_100%)]"></div>
+            <div className="absolute -z-10 opacity-60 bottom-0 left-0 right-0 top-0 bg-[linear-gradient(to_right,#808BF7_1px,transparent_1px),linear-gradient(to_bottom,#808BF7_1px,transparent_1px)] bg-[size:54px_54px] [mask-image:radial-gradient(ellipse_50%_10%_at_50%_0%,#000_70%,transparent_100%)]"></div>
 
             <div className="flex flex-col items-center justify-center mt-48 md:pl-10 ">
               <ButtonRotatingBackgroundGradient>
@@ -228,7 +228,7 @@ export const Card: React.FC<CardProps> = ({
               <section
                 className="relative"
                 style={{
-                  aspectRatio: "1213/667",
+                  aspectRatio: "1280/720",
                   backgroundColor: "tomato",
                   maskImage:
                     "url(\"data:image/svg+xml,%3Csvg width='221' height='122' viewBox='0 0 221 122' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fillRule='evenodd' clipRule='evenodd' d='M183 4C183 1.79086 184.791 0 187 0H217C219.209 0 221 1.79086 221 4V14V28V99C221 101.209 219.209 103 217 103H182C179.791 103 178 104.791 178 107V118C178 120.209 176.209 122 174 122H28C25.7909 122 24 120.209 24 118V103V94V46C24 43.7909 22.2091 42 20 42H4C1.79086 42 0 40.2091 0 38V18C0 15.7909 1.79086 14 4 14H24H43H179C181.209 14 183 12.2091 183 10V4Z' fill='%23D9D9D9'/%3E%3C/svg%3E%0A\")",
