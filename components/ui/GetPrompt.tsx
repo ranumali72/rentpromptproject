@@ -157,7 +157,9 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
               ) : (
                 <div>
                   The Prompt Price of
-                  {rapps.promptcost}
+                  <span style={{ marginLeft: "6px", marginRight: "6px" }}>
+                     {rapp?.promptcost}
+                  </span>
                   <img
                     src={coinImage.src}
                     alt="Coin"
@@ -168,7 +170,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                       margin: "0px 4px 4px 2px",
                     }}
                   />
-                  Credits will be deducted from your account.
+                  credits will be deducted from your account.
                 </div>
               )}
             </p>

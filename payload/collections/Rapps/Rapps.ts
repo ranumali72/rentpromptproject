@@ -258,6 +258,7 @@ export const Rapps: CollectionConfig = {
             PDFinput : rappData.PDFinput,
             getprompt : rappData.getprompt,
             promptpurchase : rappData.promptpurchase,
+            promptcost : rappData.promptcost,
           });
         } catch (error) {
           res.status(500).json({ message: "An error occurred", error: error.message });
