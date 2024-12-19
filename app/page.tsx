@@ -1,32 +1,16 @@
 import Container from "@/components/ui/container";
-import { Button } from "@/components/ui/button";
-// import ProductReel from "@/components/ProductReel";
-import Link from "next/link";
-import { Illustration } from "@/components/ui/glowing-stars";
-import { LayoutGridDemo } from "@/components/ui/layoutgridelem";
-import { homeImages } from "@/constants";
-// import WhoWeAre from "../components/ui/whoweare";
-import { CustomTools } from "@/components/ui/custTool";
-// import JoinOurCommunity from "@/components/ui/ourcommunity";
+import ProductReel from "@/components/ProductReel";
+import WhoWeAre from "../components/home/whoweare";
+import JoinOurCommunity from "@/components/ui/ourcommunity";
 import { Metadata } from "next";
-import GetStarted from "@/components/GetStarted";
 import Loader from "@/components/Loader";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../lib/payload-utils";
-// import RappReel from "@/components/Rappreel";
-import Goo from "gooey-react";
-import { WigetBoarder } from "@/components/home/Wiget";
-import dynamic from "next/dynamic";
-import { FC } from "react";
-
-const ProductReel = dynamic(() => import("@/components/ProductReel"));
-const RappReel = dynamic(() => import("@/components/Rappreel"));
-const WhoWeAre = dynamic(() => import("@/components/ui/whoweare"));
-const JoinOurCommunity = dynamic(() => import("@/components/ui/ourcommunity"));
-// const CustomTools = dynamic<FC>(() => import('@/components/ui/custTool'), {
-//   ssr: false,
-// });
-
+import RappReel from "@/components/Rappreel";
+import SVGComponent from "@/components/home/SvgComponent";
+import Bot from "@/components/home/Bot";
+import Wiget from "@/components/home/scrollwiget";
+import DragHomeWiget from "@/components/home/DragElementHome";
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -140,7 +124,7 @@ const Home = async () => {
       <Loader />
       <div className="space-y-10 px-4">
         <div className="relative isolate px-4">
-            {/* <div className="flex flex-col items-center justify-center mt-64 md:pl-10 ">
+          {/* <div className="flex flex-col items-center justify-center mt-64 md:pl-10 ">
                <AnimatedDiv>
                 <h1 className="text-4xl text-center font-bold md:text-8xl md:leading-[78px] text-primary sm:text-5xl">
                   From Anything
@@ -166,9 +150,9 @@ const Home = async () => {
                 </div>
                 <Bot />
             </div> */}
-          <SVGComponent className="absolute -z-20  top-[100px] h-auto"/>
+          <SVGComponent className="absolute -z-20  top-[100px] h-auto" />
           <Wiget />
-      
+
           <div
             className="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]"
             aria-hidden="true"
@@ -214,16 +198,14 @@ const Home = async () => {
             user={user}
           />
         </div>
-        <div>
+        {/* <div>
           <h3 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
             A new Kind of WorkBench
             <DragHomeWiget />
           </h3>
-          
-          <WigetBoarder /> */}
-        </div>
+        </div> */}
         <WhoWeAre />
-        <JoinOurCommunity />
+      
       </div>
     </Container>
   );

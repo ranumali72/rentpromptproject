@@ -1,21 +1,25 @@
 "use client"
 
-"use client"
-
 import { AnimatePresence, motion } from "framer-motion";
 import React from "react";
 
-export default function RotateText({ words }) {
+const RotateText = ({ words }: { words: string[] }) => {
   const [index, setIndex] = React.useState(0);
+  const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => {
+    setMounted(true);
     const interval = setInterval(() => {
       setIndex((prevIndex) => (prevIndex + 1) % words.length);
     }, 3000);
 
-    // Clean up interval on unmount
     return () => clearInterval(interval);
   }, [words.length]);
+
+  // Prevent hydration issues by not rendering until client-side
+  if (!mounted) {
+    return null;
+  }
 
   return (
     <AnimatePresence mode="wait">
@@ -31,4 +35,6 @@ export default function RotateText({ words }) {
       </motion.h1>
     </AnimatePresence>
   );
-}
+};
+
+export default RotateText;
