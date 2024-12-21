@@ -57,7 +57,7 @@ const SVGComponent = (props) => (
           fill="#AEA5FF"
         />
       </g>
-      <g style={{ mixBlendMode: "plus-darker" }} opacity={0.35}>
+      <g style={{ mixBlendMode: "overlay" }} opacity={0.35}>
         <rect width={176} height={176} fill="url(#pattern0_295_22873)" />
       </g>
     </g>
