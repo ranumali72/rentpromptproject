@@ -6,6 +6,7 @@ import replicateImageClient from "../utilities/replicateImageClient";
 import openAIModelCall from "../utilities/openaiModel";
 import groqImageChatClient from "../utilities/groqImageChatClient";
 import falAIClient from "../utilities/falChatClient";
+import replicateVedioClient from "../utilities/replicateVedioClient";
 
 export const handler: PayloadHandler = async (req, res) => {
   const { obj, url }: { obj: any; url: string | null } = req.body;
@@ -137,9 +138,26 @@ export const handler: PayloadHandler = async (req, res) => {
           },
         });
       }
-    }else if(rapp.modelType==="audio"){
+    } else if(rapp.modelType==="video"){
+      //fal vedio model is not working 
+      // if(rapp.model.provider.video==="replicate"){
+        modelOutput = await replicateVedioClient({
+          Prompt: rapp.prompt,
+          negative_prompt : "low quality, worst quality, deformed, distorted, watermark" ,
+          image : image , 
+          settings: {
+            apiKey: rapp.model.keys.videoreplicate?.testapikey ?? "",
+            model: rapp.model.keys.videoreplicate?.testname ?? "",
+            aspect_ratio:"16:9 ",
+            steps: 50,
+            cfg: 3,
+            length: 129,
+            target_size: 640,
+          },
+        });
+    }
+    else if(rapp.modelType==="audio"){
       if(rapp.model.provider.audio==="falai"){
-        console.log("run model modelaudiofalsetings data >>> " , rapp.ModelAudioFalSettings);
         modelOutput = await falAIClient({
           userPrompt: rapp.prompt,
           settings: {
@@ -156,7 +174,6 @@ export const handler: PayloadHandler = async (req, res) => {
         });
       }
     }
-
     res.status(200).send({
       success: true,
       output: modelOutput,
