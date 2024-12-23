@@ -177,12 +177,12 @@ const Home = async () => {
             user={user}
           />
 
-          <ProductReel
+          {/* <ProductReel
             query={{ limit: 4 }}
             href="/explore"
             title="Brand new Products"
             user={user}
-          />
+          /> */}
 
           <RappReel
             query={{ limit: 4, sort: "likes" }}
@@ -191,12 +191,12 @@ const Home = async () => {
             user={user}
           />
 
-          <ProductReel
+          {/* <ProductReel
             query={{ sort: "-likes", limit: 4 }}
             href="/explore"
             title="Trending Products"
             user={user}
-          />
+          /> */}
         </div>
         {/* <div>
           <h3 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
