@@ -110,7 +110,7 @@ export const runModelHandler: PayloadHandler = async (
             // maxTokens: model.textReplicateSettings?.maxTokens,
             // minTokens: model.textReplicateSettings?.minTokens,
             // seed: model.textReplicateSettings?.seed,
-            // presense_penalty: model.textreplicatesettings?.presense_penalty,
+            // presense_penalty: model.textreplicatesettings?.presense_penalreplicatevideosettingsty,
             // stopSequences: model.textReplicateSettings?.stopSequences,
             // temperature: model.textReplicateSettings?.temperature,
             // top_k: model.textreplicatesettings?.top_k,
@@ -202,12 +202,13 @@ export const runModelHandler: PayloadHandler = async (
       else if(model.provider.video === "replicate" ){
         modelOutput = await replicateVedioClient({
           Prompt: prompt,
-          negative_prompt : negative_prompt,
+          //negative_prompt : negative_prompt,
+          image :image,
           settings: {
             apiKey: model.keys.videoreplicate?.testapikey ?? "",
             model: model.keys.videoreplicate?.testname ?? "",
             steps: 30,
-            cnf: 3,
+            cfg: 3,
             length: 97,
             target_size: 640,
             aspect_ratio: formatAspectRatio(settings?.aspect_ratio ?? "16:9"),
