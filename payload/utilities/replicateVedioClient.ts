@@ -1,7 +1,6 @@
 import Replicate from "replicate";
 import { writeFile } from "fs/promises";
 
-
 enum ASRTIO {
 //   "1:1",
   "16:9",
@@ -17,7 +16,7 @@ enum ASRTIO {
 
 interface args {
   Prompt: string;
-  negative_prompt: string;
+  //negative_prompt: string;
   image : any;
   settings: {
     apiKey: string;
@@ -32,7 +31,7 @@ interface args {
 
 export default async function one(arg: args) {
   try {
-    const { Prompt, negative_prompt,image , settings } = arg;
+    const { Prompt,image , settings } = arg;
     const replicate = new Replicate({ auth: settings.apiKey });
     const input = {
       prompt: Prompt,
