@@ -1,9 +1,10 @@
+"use client"
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
 import Container from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
 
-import { cookies } from "next/headers";
+// import { cookies } from "next/headers";
 
 import {
   Sheet,
@@ -57,9 +58,9 @@ const arr = [
   { name: "payout", path: "/payout" },
 ];
 
-const Header = async () => {
-  const nextCookies = cookies();
-  const { user } = await getServerSideUser(nextCookies);
+const Header = async ({user}) => {
+  // const nextCookies = cookies();
+  // const { user } = await getServerSideUser(nextCookies);
   let coinBalance = user?.coinBalance ?? 0;
 
   return (
@@ -220,7 +221,7 @@ const Header = async () => {
                   </Link>
                 )}
               </nav>
-              <NavIteams />
+              <NavIteams user={user}/>
               {user?.id && <UserBalance user={user} />}
             </div>
           </div>

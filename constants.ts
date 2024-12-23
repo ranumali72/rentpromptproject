@@ -22,14 +22,6 @@ export const tools = [
     available: "available",
   },
   {
-    label: "Video Generation",
-    icon: VideoIcon,
-    color: "text-indigo-500",
-    bgColor: "bg-indigo-500/10",
-    href: "/generate/animatediff",
-    disc: "Bringing stories to life through cinematic sorcery.",
-  },
-  {
     label: "Music Generation",
     icon: Music,
     href: "/generate/musicgen",
@@ -37,6 +29,14 @@ export const tools = [
     bgColor: "bg-emerald-500/10",
     available: "available",
     disc: "Composing symphonies from the whispers of inspiration.",
+  },
+  {
+    label: "Video Generation",
+    icon: VideoIcon,
+    color: "text-indigo-500",
+    bgColor: "bg-indigo-500/10",
+    href: "/generate/animatediff",
+    disc: "Bringing stories to life through cinematic sorcery.",
   },
   {
     label: "3D Generation",

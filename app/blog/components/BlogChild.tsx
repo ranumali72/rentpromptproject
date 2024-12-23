@@ -23,7 +23,8 @@ const bgColors = [
   "bg-custom-bg3",
 ];
 
-const BlogSidebar = dynamic(() => import("@/components/BlogSidebar"), { ssr: false });
+// const BlogSidebar = dynamic(() => import("@/components/BlogSidebar"), { ssr: false });
+const BlogSidebar = dynamic(() => import("@/components/BlogSidebar"), { ssr: false, loading: () => <p>Loading...</p> });
 const SearchBar = dynamic(() => import("@/components/ui/searchbar"), { ssr: false });
 
 
@@ -58,24 +59,7 @@ const BlogChild = () => {
     fetchBlogs();
   }, []);
 
-  // useEffect(() => {
-  //   if (selectedTags === "All Blogs" || selectedTags === "") {
-  //     setFilteredBlogs(blogs);
-  //   } else {
-  //     setFilteredBlogs(
-  //       blogs.filter((blog) => blog.tags.includes(selectedTags))
-  //     );
-  //   }
-  // }, [selectedTags, blogs]);
-
-  // useEffect(() => {
-  //   const filtered = blogs.filter(
-  //     (blog) =>
-  //       blog.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-  //       blog.content.toLowerCase().includes(searchQuery.toLowerCase())
-  //   );
-  //   setFilteredBlogs(filtered);
-  // }, [searchQuery, blogs]);
+  
 
   useEffect(() => {
     const filtered = selectedTags === "All Blogs" || selectedTags === ""
@@ -108,7 +92,7 @@ const BlogChild = () => {
     } else if (image && image.sizes && image.sizes.thumbnail) {
       // return <img src={image.sizes.thumbnail.url ?? undefined} />;
       return <Image src={image.sizes.thumbnail.url ?? placeholderImg } alt="Blog Thumbnail" layout="fill" 
-      objectFit="cover" loading="lazy" className="px-6" />;
+      objectFit="cover" loading="lazy" className="px-6" quality={75} />;
     }
     return null;
   };

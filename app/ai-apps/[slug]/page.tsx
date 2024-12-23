@@ -92,9 +92,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const isInitiallyLiked = rapp.likes.some(
     (like: any) => like.user?.id === user?.id
   );
-
   const Profile = (rapp.creatorProfile as any)?.url;
-
+  
   return (
     <Container>
       <Loader />
@@ -153,15 +152,16 @@ const Page = async ({ params: { slug } }: PageProps) => {
             &nbsp;
           </div>
 
-          {rapp.getprompt && (
+        
+          { (rapp.getprompt && user?.id !== rapp.creatorId) &&
+          (
             <div className="flex items-center mb-4 bg-indigo-900 border border-violet-400
              hover:bg-indigo-700 text-white max-w-fit rounded p-1 px-1 text-lg font-bold ">
               <GetPrompt user={user} rapp={rapp} id={rapp.id} />
               &nbsp;
             </div>
-            
           )}
-
+        
           <div className="flex flex-row gap-2">
             <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
               {rapp.modelType}
