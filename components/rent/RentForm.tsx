@@ -433,7 +433,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       Your browser does not support the video tag.
                     </video>
                   </div>
-                ) : null}
+                ) : null
+                }
                 
              {audioFile ? (
                 <div className="relative flex flex-col justify-between h-full">

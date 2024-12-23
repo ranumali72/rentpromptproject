@@ -413,7 +413,7 @@ export interface Rapp {
       seconds_total_max?: number | null;
     };
   };
-  vedioReplicateSettings ?: ('seed' | 'cnf' | 'target_size' )[] | null;
+  vedioReplicateSettings ?: ('seed' | 'cfg' | 'target_size' )[] | null;
   name: string;
   slug?: string | null;
   description: string;

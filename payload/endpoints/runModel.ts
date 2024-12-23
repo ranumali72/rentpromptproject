@@ -139,6 +139,7 @@ export const handler: PayloadHandler = async (req, res) => {
         });
       }
     } else if(rapp.modelType==="video"){
+      //fal vedio model is not working 
       // if(rapp.model.provider.video==="replicate"){
         modelOutput = await replicateVedioClient({
           Prompt: rapp.prompt,

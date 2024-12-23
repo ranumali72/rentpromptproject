@@ -21,6 +21,7 @@ export const modelType: Field = {
       label: "Audio Generation Application",
       value: "audio",
     },
+    //video model 
     {
       label: "Video Generation Application",
       value: "video",

@@ -40,7 +40,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   // console.log("useruseruseruser", user);
 
   const validUrls = product?.images
-    .map(({ image }: any) => (typeof image === "string" ? image : image.url))
+    .map(({ image }: any) => (typeof image === "string" ? image : image?.url))
     .filter(Boolean) as string[];
 
   const [isVisible, setIsVisible] = useState<boolean>(false);
