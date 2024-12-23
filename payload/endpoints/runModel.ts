@@ -143,7 +143,7 @@ export const handler: PayloadHandler = async (req, res) => {
       // if(rapp.model.provider.video==="replicate"){
         modelOutput = await replicateVedioClient({
           Prompt: rapp.prompt,
-          negative_prompt : "low quality, worst quality, deformed, distorted, watermark" ,
+          // negative_prompt : "low quality, worst quality, deformed, distorted, watermark" ,
           image : image , 
           settings: {
             apiKey: rapp.model.keys.videoreplicate?.testapikey ?? "",

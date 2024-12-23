@@ -15,7 +15,7 @@ const ProductsList: React.FC<ItemsListProps> = async ({ userId, title }) => {
   // Fetch data during SSR
   const payload = await getPayloadClient();
 
-  const { docs: products }: any = await payload.find({
+  const { docs: products,totalDocs }: any = await payload.find({
     collection: "products",
     where: {
       user: {
@@ -27,7 +27,7 @@ const ProductsList: React.FC<ItemsListProps> = async ({ userId, title }) => {
     },
   });
 
-//   console.log("==products==",products)
+  // console.log("==products==",products)
   return (
     <div className="relative overflow-x-hidden">
       <h3 className="text-base md:text-3xl font-bold text-white mb-5">

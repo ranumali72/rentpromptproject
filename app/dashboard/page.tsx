@@ -12,6 +12,7 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import ProductsList from "@/components/ui/dashboard/productslist";
 import BlogList from "@/components/ui/dashboard/blogslist";
 import BountyList from "@/components/ui/dashboard/bountylist";
+import EarningsSelect from "@/components/ui/dashboard/earnigcardselect";
 
 const CardData = [
   {
@@ -55,11 +56,7 @@ const DashBoard = async () => {
       <Container>
         <div className="border-t">
           <div className="">
-            {/* <div className="grid lg:grid-cols-5 "> */}
-            {/* <div className="hidden lg:block">
-                <ProfileSidebar playlists={spacelists} />
-              </div> */}
-            {/* <div className="col-span-3 lg:col-span-4 lg:border-l"> */}
+           
             <div className="h-full px-4 py-6 lg:px-8">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Each
@@ -73,6 +70,8 @@ const DashBoard = async () => {
                   )}
                 />
               </div>
+              {/* <EarningsSelect/> */}
+
               <div className="my-10">
                 <h3 className="text-base md:text-3xl font-bold text-white">
                   Getting started

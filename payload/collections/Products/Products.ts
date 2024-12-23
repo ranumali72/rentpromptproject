@@ -18,7 +18,7 @@ export const Products: CollectionConfig = {
   },
   access: {
     create: adminsOrLoggedIn,
-    read: readAccess,
+    read: adminsOrLoggedIn,
     update: adminsOrLoggedIn,
     delete: adminsOrLoggedIn,
   },
@@ -43,7 +43,6 @@ export const Products: CollectionConfig = {
       method: "get",
       handler: getProductRating,
     },
-
     {
       path: "/comment/:productId",
       method: "post",
@@ -147,7 +146,7 @@ export const Products: CollectionConfig = {
       name: "name",
       label: "Product Name",
       type: "text",
-      required: true,
+      // required: true,
       admin: {
         description: "This will be the title of the product.",
       },
@@ -167,7 +166,7 @@ export const Products: CollectionConfig = {
       min: 0,
       max: 100,
       type: "number",
-      required: true,
+      // required: true,
       admin: {
         description: "Price in credit (1 rupee = 1 credit)",
       },
@@ -176,7 +175,7 @@ export const Products: CollectionConfig = {
       name: "rating",
       label: "Rating",
       type: "number",
-      required: false,
+      // required: false,
       min: 0,
       max: 5,
       defaultValue: 0,
@@ -239,7 +238,7 @@ export const Products: CollectionConfig = {
       label: "Product Type",
       type: "select",
       options: Product_Type.map(({ label, value }) => ({ label, value })),
-      required: true,
+      required: false,
       admin: {
         description: "Select the type for the product.",
       },
@@ -249,7 +248,7 @@ export const Products: CollectionConfig = {
       label: "Model Category",
       type: "select",
       options: PRODUCT_CATEGORIES.map(({ label, value }) => ({ label, value })),
-      required: true,
+      required: false,
       admin: {
         description:
           "Choose the model category that best fits for the application.",
@@ -275,7 +274,7 @@ export const Products: CollectionConfig = {
       name: "product_files",
       label: "Product File(s)",
       type: "relationship",
-      required: true,
+      // required: true,
       relationTo: "product_files",
       hasMany: false,
     },
@@ -351,7 +350,7 @@ export const Products: CollectionConfig = {
       label: "Product images",
       minRows: 1,
       maxRows: 4,
-      required: true,
+      // required: true,
       labels: {
         singular: "Image",
         plural: "Images",
@@ -361,7 +360,7 @@ export const Products: CollectionConfig = {
           name: "image",
           type: "upload",
           relationTo: "media",
-          required: true,
+          // required: true,
         },
       ],
       admin: {
@@ -382,7 +381,7 @@ export const Products: CollectionConfig = {
       name: "slug",
       label: "Slug",
       type: "text",
-      required: false,
+      // required: false,
       unique: true,
       hooks: {
         beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
@@ -397,13 +396,13 @@ export const Products: CollectionConfig = {
       name: "affiliated_with",
       label: "Affiliated With",
       type: "text",
-      required: false,
+      // required: false,
     },
     {
       name: "user",
       type: "relationship",
       relationTo: "users",
-      required: true,
+      // required: true,
       defaultValue: ({ user }) => {
         if (user) return user.id;
         return "";
