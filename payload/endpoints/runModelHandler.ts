@@ -7,6 +7,8 @@ import { PayloadRequest } from "payload/types";
 import { User } from "../../server/payload-types";
 import groqImageChatClient from "../utilities/groqImageChatClient";
 import falAIClient from "../utilities/falChatClient";
+import replicateVedioClient from "../utilities/replicateVedioClient";
+import { negativePrompt } from "../fields/settings/imageSettings/negativePrompt";
 
 export const runModelHandler: PayloadHandler = async (
   req: PayloadRequest,
@@ -197,6 +199,24 @@ export const runModelHandler: PayloadHandler = async (
           },
         });
       }
+      else if(model.provider.video === "replicate" ){
+        modelOutput = await replicateVedioClient({
+          Prompt: prompt,
+          negative_prompt : negative_prompt,
+          settings: {
+            apiKey: model.keys.videoreplicate?.testapikey ?? "",
+            model: model.keys.videoreplicate?.testname ?? "",
+            steps: 30,
+            cnf: 3,
+            length: 97,
+            target_size: 640,
+            aspect_ratio: formatAspectRatio(settings?.aspect_ratio ?? "16:9"),
+
+          },
+        });
+      }
+
+
     }else if(model.type==="audio"){
       if(model.provider.audio==="falai"){
         modelOutput = await falAIClient({

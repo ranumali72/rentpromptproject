@@ -460,8 +460,6 @@ const SerializeModel = (model: Model, user: any, id: string) => {
       }
 
       toast.dismiss();
-      console.log("runResponse", runResponse);
-      console.log("output", runResponse.output);
       setOutput(runResponse.output);
     } catch (error) {
       let errorMessage = "An error occurred. Please try again.";
