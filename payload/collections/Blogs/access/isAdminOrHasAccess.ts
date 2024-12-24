@@ -8,6 +8,12 @@ const isAdminOrHasAccess: any = async ({ req }: { req: PayloadRequest }) => {
   const isAdmin = user?.role?.includes("admin");
   const isDashboard = url.includes("/sell/collections/blogs");
 
+    //check to prevent api security 
+    if(req.originalUrl === '/api/blogs')
+      {
+        return false
+      }
+
   if (!user) {
     if (isDashboard) {
       return false;
