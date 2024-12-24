@@ -9,6 +9,11 @@ const readAccess: Access = async ({ req }: { req: PayloadRequest }) => {
   const isAdmin = user?.role?.includes("admin");
   const isDashboard = url.includes("/sell/collections/rapps");
 
+    //check to prevent api security 
+    if(req.originalUrl === '/api/rapps')
+      {
+        return false
+      }
   
   if (!user) {
     if (isDashboard) {
