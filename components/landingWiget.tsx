@@ -1,6 +1,7 @@
-"use client"
+"use client";
 
 import Link from "next/link";
+import ButtonRotatingBackgroundGradient from "./home/moderngradiant";
 
 export default function DynamicSquareBackground({
   title,
@@ -8,12 +9,16 @@ export default function DynamicSquareBackground({
   description,
   buttonText,
   buttonHref,
+  image,
+  image1,
 }: Readonly<{
   title: string;
   tag: string;
   description: string;
   buttonText: string;
   buttonHref: string;
+  image: string;
+  image1: string;
 }>) {
   return (
     <>
@@ -31,25 +36,46 @@ export default function DynamicSquareBackground({
       </style>
       <div className="relative flex w-full mt-20 flex-col gap-8 overflow-hidden rounded-xl border border-neutral-400/20 px-8 py-4 shadow-sm dark:shadow-black">
         <DecorativeTilesBackground />
-        <div className="z-20">
-          <div className="">
-            <h3 className="inline font-semibold text-xl text-neutral-100">
-              {title}
-            </h3>
-            <p className="ml-2 inline rounded-sm border px-0.5 align-top font-medium text-xs uppercase tracking-tight border-neutral-400">
-              {tag}
+        <div className="flex justify-between">
+          <div className="z-20">
+            <div className="">
+              <h3 className="inline font-semibold text-2xl text-neutral-100">
+                {title}
+              </h3>
+              <p className="ml-2 inline rounded-sm border px-0.5 align-top font-medium text-xs uppercase tracking-tight border-neutral-400">
+                {tag}
+              </p>
+            </div>
+            <p className="mt-1 text-neutral-400 break-words whitespace-normal w-full sm:w-80 md:w-96 lg:w-[35rem]">
+              {description}
             </p>
+            {buttonText && (
+              <Link
+                className="z-20 inline-flex h-12 w-48 items-center justify-center"
+                href={buttonHref}
+              >
+                <ButtonRotatingBackgroundGradient>
+                  {buttonText}
+                </ButtonRotatingBackgroundGradient>
+              </Link>
+            )}
           </div>
-          <p className="mt-1 text-neutral-400">
-            {description}
-          </p>
+          <div className="relative">
+            {/* First Image */}
+            {image && (
+              <div className="absolute object-fill h-40 w-40 right-5 hidden md:block">
+                <img src={image} alt="" className="object-fill" />
+              </div>
+            )}
+
+            {/* Second Image */}
+            {image1 && (
+              <div className="absolute top-20 right-32 h-52 w-40 hidden md:block">
+                <img src={image1} alt="" className="object-fill" />
+              </div>
+            )}
+          </div>
         </div>
-        <Link
-          className="z-20 inline-flex h-12 w-48 items-center justify-center rounded-lg border border-neutral-500/15 bg-neutral-200/20 font-medium  backdrop-blur-md transition-colors hover:border-neutral-500/30 hover:bg-neutral-200/50 dark:bg-neutral-500/20 text-neutral-300 dark:hover:bg-neutral-500/40"
-          href={buttonHref}
-        >
-          {buttonText}
-        </Link>
       </div>
     </>
   );

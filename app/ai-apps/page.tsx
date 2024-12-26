@@ -84,6 +84,8 @@ const RentPage = async () => {
         description="Create and monetize AI apps with ease"
         tag="Alpha"
         title="AI Apps"
+        image=""
+        image1=""
         />
           {/* <Vortex
             backgroundColor="black"
