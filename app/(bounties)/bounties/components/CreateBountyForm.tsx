@@ -15,6 +15,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { User } from "@/server/payload-types";
+import DynamicSquareBackground from "@/components/landingWiget";
 
 interface CreateBountyFormProps {
   user: User | null;
@@ -165,15 +166,27 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
 
   return (
     <>
-      <div className="w-11/12 mx-auto py-10 md:py-20 md:pt-28 rounded-md overflow-hidden flex flex-col items-center justify-center">
+      <div className="w-11/12 mx-auto py-5 md:py-20 md:pt-10 rounded-md overflow-hidden flex flex-col items-center justify-center">
         <BackgroundBeams className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
-        <h1 className="text-white text-4xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
+        {/* <h1 className="text-white text-4xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
           Generative AI Bounties: Where Creativity Meets Challenges
         </h1>
         <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center ">
           Be part of a vibrant Bounty Program where every challenge is a chance
           for innovation. Let&apos;s advance generative AI together!
-        </p>
+        </p> */}
+        <div className="w-11/12 mx-auto">
+          <DynamicSquareBackground
+            buttonHref="#"
+            buttonText=""
+            description=" Be part of a vibrant Bounty Program where every challenge is a chance
+          for innovation. Let's advance generative AI together!"
+            tag="Expore"
+            title="Generative AI Bounties: Where Creativity Meets Challenges"
+            image="https://media.istockphoto.com/id/1065043970/photo/young-woman-sitting-on-edge-looks-out-at-view.jpg?s=612x612&w=0&k=20&c=zXlF6EJwCHDAtEJ_kh8zs6PqliCKZA75F93ffAkJURY="
+            image1=""
+          />
+        </div>
         <div className="flex flex-row items-center gap-4 mt-8">
           <Button
             size="lg"
@@ -192,7 +205,7 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
           </Button>
 
           <a
-            className="py-2 md:py-3 px-4 md:px-6 text-sm lg:text-xl font-extrabold text-primary-muted bg-white text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none hover:cursor-pointer"
+            className="py-2 md:py-2 px-4 md:px-6 text-sm lg:text-xl font-extrabold text-primary-muted bg-white text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none hover:cursor-pointer"
             href="https://discord.gg/kPkYbzMvN3"
             target="_blank"
             rel="noopener noreferrer"

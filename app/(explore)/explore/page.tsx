@@ -3,6 +3,7 @@
 import RentPlace from "@/components/ui/rentplace";
 import fetchUser from "./fetchUser";
 import { Metadata } from "next";
+import DynamicSquareBackground from "@/components/landingWiget";
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -64,5 +65,20 @@ export const metadata: Metadata =
 export default async function ExplorePage() {
   const user = await fetchUser();
 
-  return <RentPlace user={user} />;
+  return (
+    <>
+      <div className="w-[80%] mx-auto">
+        <DynamicSquareBackground
+          buttonHref="#"
+          buttonText="Expore Now"
+          description="Search, buy, and utilize AI-generated digital assets, creative prompts, and innovative applications (Rapps) in our marketplace. Discover top-tier AI resources to enhance your projects effortlessly. Unlock the full potential of AI-driven solutions today!"
+          tag="Expore"
+          title="Explore AI-Generated Digital Assets, Prompts, and Applications (Rapps) Marketplace"
+          image="https://media.istockphoto.com/id/1065043970/photo/young-woman-sitting-on-edge-looks-out-at-view.jpg?s=612x612&w=0&k=20&c=zXlF6EJwCHDAtEJ_kh8zs6PqliCKZA75F93ffAkJURY="
+          image1="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfrNwNS5KfQPYi3SqnXViCj5yC7RgxAz089A&s"
+        />
+      </div>
+      <RentPlace user={user} />
+    </>
+  );
 }
