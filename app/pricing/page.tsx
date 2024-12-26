@@ -215,7 +215,7 @@ const Pricing: React.FC = () => {
 
     // Handle button actions based on the plan's button type
     if (plan.button === "Catch Now") {
-      router.push("/sign-in");
+      router.push("/");
     } else if (plan.button === "Choose Plan") {
       setIsPopupOpen(true);
     } else if (plan.button === "Contact Sales") {
@@ -261,7 +261,7 @@ const Pricing: React.FC = () => {
                 key={plan.id}
                 className={`p-6 rounded-xl shadow-lg ${
                   index === Math.floor(plansDummyData.length / 2)
-                    ? "bg-gradient-to-r from-[#ff4694] to-[#776fff] text-white border-2 border-white"
+                    ? "bg-gradient-to-r from-black/[0.3] via-black/[0.1] to-black/[0.4] text-white border-2 border-white"
                     : "bg-white text-black border-2 border-black"
                 } w-full max-w-sm  transform hover:scale-105 transition-transform duration-300`}
               >
@@ -363,7 +363,7 @@ const Pricing: React.FC = () => {
                           </p>
                           <p>
                             <span className="text-lg md:text-2xl font-extrabold ">
-                              ₹{topUpItem.numberOfCoins} Joules
+                              ₹{topUpItem.numberOfCoins} 
                             </span>
                           </p>
                         </div>
