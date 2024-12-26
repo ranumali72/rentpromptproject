@@ -1,29 +1,8 @@
 import { CollectionConfig } from "payload/types";
-import { textProviders } from "./modelProviders/text";
-import { imageProviders } from "./modelProviders/image";
-import { replicateTextSettings } from "./modelSettings/replicatetext";
-import { replicateImageSettings } from "./modelSettings/replicateimage";
-import { groqTextKeys } from "./modelKeys/textGroq";
-import { replicateTextKeys } from "./modelKeys/textReplicate";
-import { replicateImageKeys } from "./modelKeys/imageReplicate";
-import { groqTextSettings } from "./modelSettings/groqtext";
-import { openaiTextSettings } from "./modelSettings/openaiText";
-import { openaiTextKeys } from "./modelKeys/textopenai";
-import { Settings } from "lucide-react";
-import Commission from "../Rapps/components/commision";
-import { ModelImageReplicateSettings } from "../../fields/settings/ModeImageSettings/ModelImageReplicateSettings";
-import { videoProviders } from "./modelProviders/video";
-import { falaiVideoKeys } from "./modelKeys/videoFalAi";
-import { ModelVideoFalSettings } from "../../fields/settings/ModelVideoSettings/ModelVideoFalSettings";
-import { falVideoSettings } from "./modelSettings/falVideo";
-import { groqVisionSettings } from "./modelSettings/groqVision";
-import { visionProviders } from "./modelProviders/vision";
-import { groqVisionKeys } from "./modelKeys/visionGroq";
-import { audioProviders } from "./modelProviders/audio";
-import Model from "@/components/Model";
-import { falAudioSettings } from "./modelSettings/falAudio";
-import { ModelAudioFalSettings } from "../../fields/settings/ModelAudioSettings/ModelAudioFalSettings";
-import { falaiAudioKeys } from "./modelKeys/audioFalAi";
+import { slateEditor } from "@payloadcms/richtext-slate";
+import { groq } from "./providers/Groq/field";
+import { replicate } from "./providers/Replicate/field";
+import { openai } from "./providers/Openai/field";
 export const Models: CollectionConfig = {
   slug: "models",
   admin: {
@@ -51,7 +30,7 @@ export const Models: CollectionConfig = {
           modelType: model.type,
           cost: model.cost,
           commission: model.commision,
-          ModelImageReplicateSettings: model.ModelImageReplicateSettings,
+          // ModelImageReplicateSettings: model.ModelImageReplicateSettings,
           provider: model.provider,
           settings: model.settings,
           examples: model.examples,
@@ -80,6 +59,14 @@ export const Models: CollectionConfig = {
       required: true,
       admin: { placeholder: "About the model" },
     },
+    // about model Page (seo benefit)
+    {
+      type: "richText",
+      name: "about",
+      editor: slateEditor({}),
+      required: true,
+      label: "About Model Page",
+    },
     // model type
     {
       name: "type",
@@ -105,65 +92,14 @@ export const Models: CollectionConfig = {
           value: "video",
         },
         {
-          label:"Vision Model",
-          value:"vision",
-        }
+          label: "Vision Model",
+          value: "vision",
+        },
         // {
         //   label: "3D Model",
         //   value: "threed",
         // },
       ],
-      required: true,
-    },
-    {
-      type: "number",
-      name: "cost",
-      label: "Computation Cost",
-      required: true,
-    },
-    {
-      type: "number",
-      name: "commision",
-      label: "Commision",
-      required: true,
-    },
-    // model provider
-    {
-      type: "group",
-      name: "provider",
-      admin: { description: "Select the provider hosting your model" },
-      label: "Model Provider",
-      fields: [textProviders, imageProviders,videoProviders,visionProviders,audioProviders], //, video, music, threed],
-    },
-    // model settings
-    {
-      type: "group",
-      name: "settings",
-      admin: { description: "Select the settings that apply to your model" },
-      label: "Model Settings",
-      fields: [
-        groqTextSettings,
-        groqVisionSettings,
-        openaiTextSettings,
-        replicateTextSettings,
-        replicateImageSettings,
-        falVideoSettings,
-        falAudioSettings,
-        ModelImageReplicateSettings,
-        ModelVideoFalSettings,
-        ModelAudioFalSettings,
-      ],
-    },
-    
-    {
-      type: "checkbox",
-      name: "enablePrompt",
-      label: "Allow user to send prompt as Input",
-      admin: {
-        description: "User will be able to give image as input to your Rapp",
-        // condition: (data) => data.modelType === "image",
-      },
-      defaultValue: false,
       required: true,
     },
     {
@@ -176,6 +112,162 @@ export const Models: CollectionConfig = {
       },
       defaultValue: false,
       required: true,
+    },
+    // provider
+    {
+      name: "provider",
+      type: "select",
+      label: "Model Provider",
+      defaultValue: "groq",
+      required: true,
+      options: [
+        { label: "Groq", value: "groq" },
+        { label: "OpenAI", value: "openai" },
+        { label: "Replicate", value: "replicate" },
+        // { label: 'Azure OpenAI', value: 'azureopenai' },
+        // { label: 'Hugging Face', value: 'huggingface' },
+      ],
+      admin: {
+        description: "Select where your model is hosted",
+      },
+    },
+    // settings
+    {
+      name: "settings",
+      type: "array",
+      required: true,
+      defaultValue: [],
+      label: "Model Settings",
+      admin: { description: "Select the settings that your model accepts" },
+      fields: [
+        {
+          type: "text",
+          name: "name",
+          label: "Setting Name",
+          required: true,
+          admin: { placeholder: `Name as mentioned in model's docs` },
+        },
+        {
+          type: "select",
+          name: "type",
+          label: "Setting Type",
+          required: true,
+          defaultValue: "integer",
+          admin: { description: `Data type as mentioned in model's docs` },
+          options: [
+            { label: "integer", value: "integer" },
+            { label: "string", value: "string" },
+            { label: "boolean", value: "boolean" },
+            { label: "select", value: "select" },
+          ],
+        },
+        {
+          type: "text",
+          label: "Setting Description",
+          name: "description",
+          required: true,
+          admin: {
+            placeholder: "Add information like the range of input",
+            description: `Description as mentioned in model's docs`,
+          },
+        },
+        {
+          name: "options",
+          type: "text",
+          hasMany: true,
+          // required: true,
+          // defaultValue: [],
+          label: 'Options for "select" type',
+        },
+        {
+          name: "allowMultiple",
+          type: "checkbox",
+          label: "Allow Multiple",
+          required: true,
+          defaultValue: false,
+          admin: {
+            description:
+              'Allow user to select multiple options for "select" type',
+          },
+        },
+      ],
+    },
+    {
+      type: "checkbox",
+      name: "enablePrompt",
+      label: "Accepts Prompt",
+      defaultValue: true,
+      required: true,
+    },
+    {
+      type: "checkbox",
+      name: "systemprompt",
+      label: "Accepts System Prompt",
+      defaultValue: false,
+      required: true,
+    },
+    {
+      type: "checkbox",
+      name: "negativeprompt",
+      label: "Accepts Negative Prompt",
+      defaultValue: false,
+      required: true,
+    },
+    // prodkeys
+    {
+      name: "prodkeys",
+      label: "Prod Provider Keys",
+      type: "group",
+      fields: [groq, replicate, openai],
+    },
+    // testkeys
+    {
+      name: "testkeys",
+      label: "Test Provider Keys",
+      type: "group",
+      fields: [groq, replicate, openai],
+    },
+    {
+      type: "number",
+      name: "cost",
+      label: "Computation Cost",
+      required: true,
+      defaultValue: 0,
+      validate: (val) => {
+        if (val < 0) {
+          return "Cost cannot be negative";
+        }
+        return true;
+      },
+      admin: {
+        description: "Enter the cost of your model",
+      },
+    },
+    // applicable or not
+    {
+      type: "checkbox",
+      label: "Commission Applicable",
+      name: "commissionapplicable",
+      required: true,
+      defaultValue: false,
+    },
+    // commission
+    {
+      type: "number",
+      name: "commision",
+      label: "Commission",
+      required: true,
+      defaultValue: 0,
+      validate: (val) => {
+        if (val < 0) {
+          return "Commission cannot be negative";
+        }
+        return true;
+      },
+      admin: {
+        condition: (data) => data.commissionapplicable,
+        description: "Enter the commission",
+      },
     },
     // model examples
     {
@@ -192,31 +284,6 @@ export const Models: CollectionConfig = {
             placeholder: "your prompt",
           },
         },
-      ],
-    },
-    // model keys
-    {
-      type: "group",
-      name: "keys",
-      label: "Model Keys",
-      fields: [
-        {
-          type: "ui",
-          name: "text",
-          admin: {
-            components: { Field: () => "Please select a model provider" },
-            condition: (data) => !data.provider.text && !data.provider.image && !data.provider.video && !data.provider.vision && !data.provider.audio,
-          },
-        },
-        groqTextKeys,
-        groqVisionKeys,
-        replicateTextKeys,
-        openaiTextKeys,
-        // huggingfaceTextKeys,
-        replicateImageKeys,
-        falaiVideoKeys,
-        falaiAudioKeys,
-        // huggingfaceImageKeys,
       ],
     },
   ],

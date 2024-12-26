@@ -13,7 +13,12 @@ const autoGenerateSlug: FieldHook = ({ data, value }) => {
   return value; // Return the current value if no name or value already exists
 };
 
-const generateUniqueSlug: FieldHook = async ({ data, value, req, originalDoc }) => {
+const generateUniqueSlug: FieldHook = async ({
+  data,
+  value,
+  req,
+  originalDoc,
+}) => {
   let slug = value;
 
   if (slug) {
@@ -26,7 +31,7 @@ const generateUniqueSlug: FieldHook = async ({ data, value, req, originalDoc }) 
 
     // Check if a document with the same slug already exists
     const existingDoc = await req.payload.find({
-      collection: 'rapps', // or your specific collection
+      collection: "rapps", // or your specific collection
       where: { slug: { equals: slug } },
     });
 
@@ -79,12 +84,22 @@ export const listing: Field[] = [
     },
     required: true,
   },
+  // applicable or not (you want to sell this ?)
+  {
+    type: "checkbox",
+    name: "priceapplicable",
+    label: "You want to sell this ?",
+    required: true,
+    defaultValue: false,
+  },
+  // estimatedPrice
   {
     label: "Estimated Price",
     name: "price",
     type: "number",
     defaultValue: 0,
     admin: {
+      condition: (data) => data.priceapplicable,
       description:
         "What do you think the price of this application should as per Cycle",
       placeholder: "Mention estimated price in coins",
@@ -92,11 +107,12 @@ export const listing: Field[] = [
     },
     required: true,
   },
+  // totalCost (cost + commission) and estimated if applicable
   {
     type: "number",
     name: "totalCost",
     defaultValue: 0,
-    // required: true,
+    required: true,
     admin: {
       position: "sidebar",
       readOnly: true,
@@ -105,22 +121,22 @@ export const listing: Field[] = [
       },
     },
   },
+  // {
+  //   name: "private",
+  //   defaultValue: false,
+  //   required: true,
+  //   label: "Private",
+  //   type: "checkbox",
+  //   admin: {
+  //     description: "Make this Rapp private",
+  //     position: "sidebar",
+  //   },
+  // },
+  //get prompt checkbox for user
   {
-    name: "private",
-    defaultValue: false,
-    required: true,
-    label: "Private",
-    type: "checkbox",
-    admin: {
-      description: "Make this Rapp private",
-      position: "sidebar",
-    },
-  },
-   //get prompt checkbox for user 
-   {
     name: "getprompt",
     defaultValue: false,
-    //required: true,
+    required: true,
     label: "Sell Prompt",
     type: "checkbox",
     admin: {
@@ -128,7 +144,7 @@ export const listing: Field[] = [
       position: "sidebar",
     },
   },
-  //field for revealing prompt cost 
+  //field for revealing prompt cost
   {
     name: "promptcost",
     label: "Cost",
@@ -141,10 +157,10 @@ export const listing: Field[] = [
     required: true, // Make it required when visible
     validate: (value, { data }) => {
       if (data.getprompt && !value) {
-        return 'Cost is required when selling this prompt.';
+        return "Cost is required when selling this prompt.";
       }
       return true;
-    }
+    },
   },
   //prompt purchases field
   {
@@ -193,16 +209,254 @@ export const listing: Field[] = [
     relationTo: "users",
     required: true,
     defaultValue: ({ user }) => {
-      if (user)
-         return user.id;
-      else
-        return "";
+      if (user) return user.id;
+      else return "";
     },
     hasMany: false,
     admin: {
       allowCreate: false,
       readOnly: true,
       position: "sidebar",
+    },
+  },
+  // systemVariables
+  {
+    type: "array",
+    name: "systemVariables",
+    label: "Variables",
+    // required: true,
+    // defaultValue: [],
+    fields: [
+      {
+        name: "name",
+        label: "Name",
+        type: "text",
+        required: true,
+      },
+      {
+        name: "identifier",
+        type: "text",
+        required: true,
+        label: "Identifier",
+      },
+      {
+        name: "displayName",
+        type: "text",
+        required: true,
+        label: "Display Name",
+      },
+      {
+        name: "description",
+        type: "text",
+        required: true,
+        label: "Description",
+      },
+      {
+        name: "placeholder",
+        type: "text",
+        label: "Placeholder",
+      },
+      {
+        name: "type",
+        label: "Type",
+        type: "select",
+        options: [
+          {
+            label: "String",
+            value: "string",
+          },
+          {
+            label: "Number",
+            value: "number",
+          },
+          {
+            label: "Boolean",
+            value: "boolean",
+          },
+          {
+            label: "Select",
+            value: "select",
+          },
+        ],
+        required: true,
+      },
+      {
+        name: "allowMultiple",
+        type: "checkbox",
+        label: "Allow Multiple",
+        required: true,
+        defaultValue: false,
+      },
+      {
+        name: "options",
+        type: "text",
+        hasMany: true,
+      },
+    ],
+  },
+  // promptVariables
+  {
+    type: "array",
+    name: "promptVariables",
+    label: "Variables",
+    // required: true,
+    // defaultValue: [],
+    fields: [
+      {
+        name: "name",
+        label: "Name",
+        type: "text",
+        required: true,
+      },
+      {
+        name: "identifier",
+        type: "text",
+        required: true,
+        label: "Identifier",
+      },
+      {
+        name: "displayName",
+        type: "text",
+        required: true,
+        label: "Display Name",
+      },
+      {
+        name: "description",
+        type: "text",
+        required: true,
+        label: "Description",
+      },
+      {
+        name: "placeholder",
+        type: "text",
+        label: "Placeholder",
+      },
+      {
+        name: "type",
+        label: "Type",
+        type: "select",
+        options: [
+          {
+            label: "String",
+            value: "string",
+          },
+          {
+            label: "Number",
+            value: "number",
+          },
+          {
+            label: "Boolean",
+            value: "boolean",
+          },
+          {
+            label: "Select",
+            value: "select",
+          },
+        ],
+        required: true,
+      },
+      {
+        name: "allowMultiple",
+        type: "checkbox",
+        label: "Allow Multiple",
+        required: true,
+        defaultValue: false,
+      },
+      {
+        name: "options",
+        type: "text",
+        hasMany: true,
+      },
+    ],
+  },
+  // negativeVariables
+  {
+    type: "array",
+    name: "negativeVariables",
+    label: "Variables",
+    // required: true,
+    // defaultValue: [],
+    fields: [
+      {
+        name: "name",
+        label: "Name",
+        type: "text",
+        required: true,
+      },
+      {
+        name: "identifier",
+        type: "text",
+        required: true,
+        label: "Identifier",
+      },
+      {
+        name: "displayName",
+        type: "text",
+        required: true,
+        label: "Display Name",
+      },
+      {
+        name: "description",
+        type: "text",
+        required: true,
+        label: "Description",
+      },
+      {
+        name: "placeholder",
+        type: "text",
+        label: "Placeholder",
+      },
+      {
+        name: "type",
+        label: "Type",
+        type: "select",
+        options: [
+          {
+            label: "String",
+            value: "string",
+          },
+          {
+            label: "Number",
+            value: "number",
+          },
+          {
+            label: "Boolean",
+            value: "boolean",
+          },
+          {
+            label: "Select",
+            value: "select",
+          },
+        ],
+        required: true,
+      },
+      {
+        name: "allowMultiple",
+        type: "checkbox",
+        label: "Allow Multiple",
+        required: true,
+        defaultValue: false,
+      },
+      {
+        name: "options",
+        type: "text",
+        hasMany: true,
+      },
+    ],
+  },
+  // settings
+  {
+    name: "settings",
+    type: "json",
+    label: "Settings",
+    jsonSchema: {
+      fileMatch: ["a://b/foo.json"],
+      schema: {
+        type: "object",
+        additionalProperties: true,
+        properties: {},
+      },
+      uri: "a://b/foo.json",
     },
   },
 ];

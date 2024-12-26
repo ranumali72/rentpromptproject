@@ -11,7 +11,7 @@ import ComputationCost from "./components/computeCost";
 import { extractVariablesInBrackets } from "../../../app/utils/extractVariables";
 import { getRappRating, rappRating } from "../../endpoints/rappRating";
 import fieldReadAccess from "../../access/fieldReadAccess";
-import { purchasePrompt } from '../../endpoints/purchasePrompt';
+import { purchasePrompt } from "../../endpoints/purchasePrompt";
 import { FalSettingsFields } from "../../fields/settings/ModelAudioSettings/FalSettingsFields";
 import { falAudioSettings } from "../Models/modelSettings/falAudio";
 import { ModelAudioFalSettings } from "../../fields/settings/ModelAudioSettings/ModelAudioFalSettings";
@@ -83,7 +83,7 @@ export const Rapps: CollectionConfig = {
           likes: rapp.likes,
           images: rapp.images,
           name: rapp.name,
-          slug:rapp.slug,
+          slug: rapp.slug,
           modelType: rapp.modelType,
           modelName: rapp.model?.name,
           id: rapp.id,
@@ -99,10 +99,10 @@ export const Rapps: CollectionConfig = {
           creatorId: rapp.creator.id,
           creatorProfile: rapp.creator.profileImage,
           imageinput: rapp.imageinput,
-          PDFinput:rapp.PDFinput,
+          PDFinput: rapp.PDFinput,
           isFeatured: rapp.isFeatured,
           rating: rapp.rating,
-          getprompt : rapp.getprompt,
+          getprompt: rapp.getprompt,
           userRating: rapp.userRatings,
           // comment: rapp.comment,
         });
@@ -217,20 +217,22 @@ export const Rapps: CollectionConfig = {
             },
             depth: 2,
           });
-    
+
           // Check if the Rapp was found
           if (!rapp || rapp.totalDocs === 0) {
             return res.status(404).json({ message: "Rapp not found" });
           }
-    
+
           const rappData = rapp.docs[0]; // The first document from the search result
-    
-          const systemVariables = extractVariablesInBrackets(rappData.systemprompt);
+
+          const systemVariables = extractVariablesInBrackets(
+            rappData.systemprompt
+          );
           const userVariables = extractVariablesInBrackets(rappData.prompt);
           const negativeVariables = extractVariablesInBrackets(
             rappData.negativeprompt
           );
-    
+
           res.json({
             likes: rappData.likes,
             purchases: rappData.purchases,
@@ -254,14 +256,16 @@ export const Rapps: CollectionConfig = {
             imageinput: rappData.imageinput,
             isFeatured: rappData.isFeatured,
             rating: rappData.rating,
-            affiliated_with:rappData.affiliated_with,
-            PDFinput : rappData.PDFinput,
-            getprompt : rappData.getprompt,
-            promptpurchase : rappData.promptpurchase,
-            promptcost : rappData.promptcost,
+            affiliated_with: rappData.affiliated_with,
+            PDFinput: rappData.PDFinput,
+            getprompt: rappData.getprompt,
+            promptpurchase: rappData.promptpurchase,
+            promptcost: rappData.promptcost,
           });
         } catch (error) {
-          res.status(500).json({ message: "An error occurred", error: error.message });
+          res
+            .status(500)
+            .json({ message: "An error occurred", error: error.message });
         }
       },
     },
@@ -276,8 +280,8 @@ export const Rapps: CollectionConfig = {
       handler: getRappRating,
     },
     {
-      path: '/purchasePrompt',
-      method: 'post',
+      path: "/purchasePrompt",
+      method: "post",
       handler: purchasePrompt,
     },
     // {
@@ -308,36 +312,54 @@ export const Rapps: CollectionConfig = {
         };
       },
     },
+    // key
     {
-      type: "number",
-      name: "computationcost",
-      label: "Computation Cost",
-      defaultValue: 0,
-      admin: {
-        components: {
-          Field: ComputationCost,
+      name: "key",
+      label: "Model key to run this Rapp",
+      type: "select",
+      required: true,
+      defaultValue: "test",
+      options: [
+        {
+          label: "Test",
+          value: "test",
         },
-      },
-      // validate: (val) => {
-      //   console.log("val", val);
-      //   return true;
-      // },
+        {
+          label: "Prod",
+          value: "prod",
+        },
+      ],
     },
-    {
-      type: "number",
-      name: "commission",
-      label: "Commision",
-      admin: {
-        hidden: true,
-        // components: {
-        //   Field: Commission,
-        // },
-      },
-      // validate: (val) => {
-      //   console.log("val", val);
-      //   return true;
-      // },
-    },
+    // {
+    //   type: "number",
+    //   name: "computationcost",
+    //   label: "Computation Cost",
+    //   defaultValue: 0,
+    //   admin: {
+    //     components: {
+    //       Field: ComputationCost,
+    //     },
+    //   },
+    //   // validate: (val) => {
+    //   //   console.log("val", val);
+    //   //   return true;
+    //   // },
+    // },
+    // {
+    //   type: "number",
+    //   name: "commission",
+    //   label: "Commision",
+    //   admin: {
+    //     hidden: true,
+    //     // components: {
+    //     //   Field: Commission,
+    //     // },
+    //   },
+    //   // validate: (val) => {
+    //   //   console.log("val", val);
+    //   //   return true;
+    //   // },
+    // },
 
     // systemprompt
     {
@@ -356,7 +378,7 @@ export const Rapps: CollectionConfig = {
       type: "textarea",
       name: "prompt",
       label: "User Prompt",
-      required: true,
+      // required: true,
       admin: {
         placeholder:
           "a cute minimalistic simple [hedgehog] side profile Clipart",
@@ -375,11 +397,12 @@ export const Rapps: CollectionConfig = {
         condition: (data) => data.modelType === "image",
       },
     },
+    // average rating
     {
       name: "rating",
       label: "Rating",
       type: "number",
-      required: false,
+      required: true,
       min: 0,
       max: 5,
       defaultValue: 0,
@@ -389,7 +412,7 @@ export const Rapps: CollectionConfig = {
         hidden: true,
       },
     },
-
+    // user ratings
     {
       name: "userRatings",
       label: "User Ratings",
@@ -413,6 +436,7 @@ export const Rapps: CollectionConfig = {
         },
       ],
     },
+    // user comments
     {
       name: "userComment",
       label: "user comment",
@@ -431,9 +455,11 @@ export const Rapps: CollectionConfig = {
         {
           name: "comment",
           type: "text",
+          required: true,
         },
       ],
     },
+    // status
     {
       name: "status",
       label: "Rapps Status",
@@ -460,6 +486,7 @@ export const Rapps: CollectionConfig = {
         },
       ],
     },
+    // needsApproval only public rapp
     {
       type: "checkbox",
       name: "needsApproval",
@@ -469,14 +496,15 @@ export const Rapps: CollectionConfig = {
         position: "sidebar",
       },
       defaultValue: false,
+      required: true,
     },
-
+    // isFeatured (no need for private)
     {
       name: "isFeatured",
       type: "checkbox",
       label: "Is Featured",
       defaultValue: false,
-      //required: true,
+      required: true,
       admin: {
         description:
           "Highlight the rapp in the list by marking it as featured.",
@@ -485,6 +513,7 @@ export const Rapps: CollectionConfig = {
         read: admins,
       },
     },
+    // imageinput (disables if model doesn't accept image)
     {
       type: "checkbox",
       name: "imageinput",
@@ -535,7 +564,7 @@ export const Rapps: CollectionConfig = {
     //   hasMany: true,
     //   options: Rapp_Category.map(({ label, value }) => ({ label, value })),
     //   defaultValue: "none",
-    // }, 
+    // },
     {
       name: "purchases",
       label: "Purchases",
@@ -571,10 +600,10 @@ export const Rapps: CollectionConfig = {
       label: "Tags",
     },
     // textGroqSettings,
-    textReplicateSettings,
-    imageReplicateSettings,
-    ModelAudioFalSettings,
+    // textReplicateSettings,
+    // imageReplicateSettings,
+    // ModelAudioFalSettings,
     // falAudioSettings,
     ...listing,
   ],
-}; 
+};
