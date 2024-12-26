@@ -96,9 +96,9 @@ const Pricing: React.FC = () => {
         "Free updates for life",
         "Easy-to-use interface",
         "Secure and private access",
-        "No credit card required",
+        // "No credit card required",
         "Available on all devices",
-        "Access to community forums",
+        // "Access to community forums",
       ],
     },
     {
@@ -128,7 +128,7 @@ const Pricing: React.FC = () => {
     {
       id: "6672b7713e006fe4c6411256",
       packageName: "Enterprises",
-      numberOfCoins: "",
+      numberOfCoins: 0,
       isTopUp: false,
       active: true,
       button: "Contact Sales",
@@ -143,6 +143,7 @@ const Pricing: React.FC = () => {
         "Dedicated account manager for premium users",
         "Integration with third-party tools",
         "Regular updates and new features",
+        "Comprehensive training and onboarding support",
       ],
       priceInDollars: "0",
     },
@@ -214,7 +215,7 @@ const Pricing: React.FC = () => {
 
     // Handle button actions based on the plan's button type
     if (plan.button === "Catch Now") {
-      router.push("/sign-in");
+      router.push("/");
     } else if (plan.button === "Choose Plan") {
       setIsPopupOpen(true);
     } else if (plan.button === "Contact Sales") {
@@ -260,35 +261,38 @@ const Pricing: React.FC = () => {
                 key={plan.id}
                 className={`p-6 rounded-xl shadow-lg ${
                   index === Math.floor(plansDummyData.length / 2)
-                    ? "bg-gradient-to-r from-[#ff4694] to-[#776fff] text-white border-2 border-white"
+                    ? "bg-gradient-to-r from-black/[0.3] via-black/[0.1] to-black/[0.4] text-white border-2 border-white"
                     : "bg-white text-black border-2 border-black"
                 } w-full max-w-sm  transform hover:scale-105 transition-transform duration-300`}
               >
                 <h2 className={`text-3xl font-bold mb-4 `}>
                   {plan.packageName}
                 </h2>
-                <p className="text-2xl flex text-center align-middle gap-2 font-bold mb-2">
-                  <span className={`font-bold flex gap-[2px] items-center `}>
-                    {" "}
-                    ₹{plan.priceInDollars}{" "}
-                    <img
-                      src={coinImage.src}
-                      alt="Coin"
-                      loading="lazy"
-                      style={{ width: "20px", height: "20px" }}
-                    />
-                  </span>
-                </p>
+                {plan.numberOfCoins !== 0 ? (
+                  <>
+                    <p className="text-2xl flex text-center align-middle gap-2 font-bold mb-2">
+                      <span className={`font-bold flex gap-[2px] items-center`}>
+                        ₹{plan.priceInDollars}
+                        <img
+                          src={coinImage.src}
+                          alt="Coin"
+                          loading="lazy"
+                          style={{ width: "20px", height: "20px" }}
+                        />
+                      </span>
+                    </p>
 
-                <p
-                  className={`text-lg  mb-4 ${
-                    index === Math.floor(plansDummyData.length / 2)
-                      ? "  text-white "
-                      : " text-gray-800"
-                  }`}
-                >
-                  Get {plan.numberOfCoins} Coins
-                </p>
+                    <p
+                      className={`text-lg mb-4 ${
+                        index === Math.floor(plansDummyData.length / 2)
+                          ? "text-white"
+                          : "text-gray-800"
+                      }`}
+                    >
+                      Get {plan.numberOfCoins} Coins
+                    </p>
+                  </>
+                ) : null}
 
                 {Array.isArray(plan.benefits) ? (
                   <ul
@@ -329,15 +333,15 @@ const Pricing: React.FC = () => {
           <div>
             {isPopupOpen && (
               <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-                <div className="bg-indigo-950 p-6 rounded-lg max-w-4xl w-[350px] md:w-[550px] relative">
+                <div className="bg-indigo-950 p-6 rounded-lg max-w-4xl w-[350px] md:w-[490px] relative">
                   <button
                     onClick={handleClosePopup} // Close the popup
-                    className="absolute top-4 right-2 text-2xl font-bold text-white"
+                    className="absolute -top-2 right-2 text-4xl font-bold text-white"
                   >
                     ×
                   </button>
 
-                  <div className=" h-[450px] md:h-[500px] lg:h-[550px] p-3 overflow-auto w-[300px] md:w-[500px] mx-auto border-white">
+                  <div className=" h-[450px] md:h-[500px] lg:h-[550px] p-3 overflow-auto w-[300px] md:w-[450px] mx-auto border-white">
                     {topUp.map((topUpItem, index) => (
                       <div
                         className=" p-5 gap-2 mb-5 rounded-lg bg-indigo-700 text-white"
@@ -358,12 +362,12 @@ const Pricing: React.FC = () => {
                             </span>
                           </p>
                           <p>
-                          <span className="text-lg md:text-2xl font-extrabold ">
-                            ₹{topUpItem.numberOfCoins} Joules
-                          </span>
-                        </p>
+                            <span className="text-lg md:text-2xl font-extrabold ">
+                              ₹{topUpItem.numberOfCoins} 
+                            </span>
+                          </p>
                         </div>
-                       
+
                         <div className="flex justify-end gap-2">
                           <button
                             onClick={() => handlePayClick(topUpItem)}
