@@ -62,22 +62,22 @@ const serialize = (children: Children): React.ReactNode[] => {
           serializedChildren.push(<img key={i} src={node.value?.url} alt="" className='py-6' loading="lazy" />);
           break;
         case 'h1':
-          serializedChildren.push(<h1 className=' text-muted-foreground font-sans font-semibold text-5xl mb-4' key={i}>{serialize(node.children || [])}</h1>);
+          serializedChildren.push(<h1 className='text-4xl mb-4' key={i}>{serialize(node.children || [])}</h1>);
           break;
         case 'h2':
-          serializedChildren.push(<h2 className='text-muted-foreground font-sans font-semibold text-3xl mb-3' key={i}>{serialize(node.children || [])}</h2>);
+          serializedChildren.push(<h2 className='text-2xl mb-3' key={i}>{serialize(node.children || [])}</h2>);
           break;
         case 'h3':
-          serializedChildren.push(<h3 className='text-muted-foreground font-sans font-semibold text-xl mb-3' key={i}>{serialize(node.children || [])}</h3>);
+          serializedChildren.push(<h3 className='text-xl mb-3' key={i}>{serialize(node.children || [])}</h3>);
           break;
         case 'h4':
-          serializedChildren.push(<h4 className='text-muted-foreground font-sans font-semibold text-lg mb-2' key={i}>{serialize(node.children || [])}</h4>);
+          serializedChildren.push(<h4 className='text-xl mb-2' key={i}>{serialize(node.children || [])}</h4>);
           break;
         case 'h5':
-          serializedChildren.push(<h5 className='text-muted-foreground font-sans font-semibold text-[20px] mb-2' key={i}>{serialize(node.children || [])}</h5>);
+          serializedChildren.push(<h5 className='text-xl mb-2' key={i}>{serialize(node.children || [])}</h5>);
           break;
         case 'h6':
-          serializedChildren.push(<p className='text-muted-foreground font-sans font-semibold text-[15px] mb-2' key={i}>{serialize(node.children || [])}</p>);
+          serializedChildren.push(<h6 className='text-xl mb-2' key={i}>{serialize(node.children || [])}</h6>);
           break;
         case 'blockquote':
           serializedChildren.push(<blockquote className="mb-4" key={i}>{serialize(node.children || [])}</blockquote>);
