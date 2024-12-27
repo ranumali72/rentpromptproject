@@ -11,6 +11,7 @@ import { User } from "@/server/payload-types";
 import Inception from "../../public/png/Inception.png";
 import AILetters from "../../public/png/AILetters.png";
 import Winner from "../../public/png/Winner.png";
+import Image from "next/image";
 
 interface Plan {
   id: string;
@@ -42,13 +43,15 @@ const Pricing: React.FC = () => {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [topUp, setTopUp] = useState<TopUp[]>([]);
   const router = useRouter();
-  
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState(null);
+
   // ------------------- Fetching the plans and top-up details --------------
   useEffect(() => {
     const fetchPrices = async () => {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/prices`
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/prices?limit=20`
         );
         const data = await response.json();
 
@@ -66,12 +69,85 @@ const Pricing: React.FC = () => {
       } catch (error) {
         console.error("Error fetching prices:", error);
       } finally {
-        setLoading(false); // Ensure loading is turned off regardless of success or failure
+        setLoading(false);
       }
     };
 
     fetchPrices();
   }, []);
+
+  const plansDummyData = [
+    {
+      id: "6769498eee4aaad54fc1fcd4",
+      packageName: "Starter",
+      numberOfCoins: 25,
+      priceInDollars: "0",
+      isTopUp: false,
+      rate: 0,
+      tax: 0,
+      discount: 0,
+      active: false,
+      button: "Catch Now",
+      benefits: [
+        "Unlimited access to free content",
+        "No hidden charges",
+        "Ad-free experience",
+        "Basic customer support",
+        "Free updates for life",
+        "Easy-to-use interface",
+        "Secure and private access",
+        // "No credit card required",
+        "Available on all devices",
+        // "Access to community forums",
+      ],
+    },
+    {
+      id: "7678698abc8edf123fc1fcd5",
+      packageName: "Pro",
+      numberOfCoins: 0,
+      priceInDollars: "0",
+      isTopUp: false,
+      rate: 0,
+      tax: 0,
+      discount: 0,
+      active: true,
+      button: "Choose Plan",
+      benefits: [
+        "Free recharge credits",
+        "No additional charges",
+        "Access to basic recharge tools",
+        "Support for essential services",
+        "Easy to redeem",
+        "Instant activation of the plan",
+        "No expiry date for the plan",
+        "Supports multiple platforms and devices",
+        "Simple and hassle-free setup process",
+        "24/7 access to recharge services",
+      ],
+    },
+    {
+      id: "6672b7713e006fe4c6411256",
+      packageName: "Enterprises",
+      numberOfCoins: 0,
+      isTopUp: false,
+      active: true,
+      button: "Contact Sales",
+      benefits: [
+        "Advanced security features",
+        "Granular access control with Resource groups",
+        "Dataset Viewer for private datasets",
+        "Managed billing with yearly commits",
+        "Priority support",
+        "Customizable reporting and analytics",
+        "Access to exclusive enterprise-only features",
+        "Dedicated account manager for premium users",
+        "Integration with third-party tools",
+        "Regular updates and new features",
+        "Comprehensive training and onboarding support",
+      ],
+      priceInDollars: "0",
+    },
+  ];
 
   //----------------- Fetching Logged inUser with custom endpoint -----------------
   useEffect(() => {
@@ -130,6 +206,27 @@ const Pricing: React.FC = () => {
     }
   };
 
+  const handleButtonClick = (plan: any) => {
+    if (!user) {
+      toast.error("Please login to continue.");
+      router.push("/sign-in");
+      return;
+    }
+
+    // Handle button actions based on the plan's button type
+    if (plan.button === "Catch Now") {
+      router.push("/");
+    } else if (plan.button === "Choose Plan") {
+      setIsPopupOpen(true);
+    } else if (plan.button === "Contact Sales") {
+      router.push("/services#write-to-us");
+    }
+  };
+
+  const handleClosePopup = () => {
+    setIsPopupOpen(false);
+  };
+
   return (
     <>
       <Container>
@@ -142,48 +239,40 @@ const Pricing: React.FC = () => {
           contracts, no extra charges, no complexity—just straightforward
           pricing.
         </p>
-        <div className="flex justify-center  mb-10">
-          <img src={Winner.src} alt="sisi" className="h-52" />
+        <div className="flex justify-center mb-10 relative">
+          <div className="absolute w-64 h-64 rounded-full bg-gradient-to-r from-blue-400 to-purple-400 blur-3xl opacity-90"></div>
+          <Image
+            src={Winner.src}
+            alt="pricing logo"
+            width={200}
+            height={100}
+            className="relative z-10"
+          />
         </div>
 
-        <Tabs defaultValue="account" className="w-11/12 mx-auto md:w-full ">
-          <TabsList className="grid w-full md:w-[50%] rounded-full mx-auto grid-cols-2 bg-indigo-500 text-white">
-            <TabsTrigger value="account" className="font-bold rounded-full ">
-              Plans
-            </TabsTrigger>
-            <TabsTrigger value="password" className="font-bold rounded-full">
-              Top-ups (Rupees)
-            </TabsTrigger>
-          </TabsList>
+        <div defaultValue="account" className="w-11/12 mx-auto md:w-full ">
+          <div className="text-4xl text-center font-extrabold text-white">
+            <h1>Plans</h1>
+          </div>
 
-          {/* // ---------------------- plan details ----------------- */}
-          <TabsContent value="account">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full md:w-11/12 mx-auto place-items-center bg-gradient-to-br px-0 md:px-4 py-12 text-slate-900">
-              {plans.map((plan) => (
-                <TiltCard key={plan.id} plan={plan} user={user} />
-              ))}
-            </div>
-          </TabsContent>
-
-          {/* // ---------------------- Top-up details ----------------- */}
-          <TabsContent value="password">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full md:w-[80%] mx-auto my-12 border-white">
-              {topUp.map((topUp, index) => (
-                <div
-                  className="flex flex-col p-3 gap-2 px-4 rounded-lg bg-white text-black"
-                  key={index}
-                >
-                  <div className={`flex justify-between items-center`}>
-                    <p>
-                      <span className="text-4xl font-extrabold ">
-                        ₹{topUp.numberOfCoins}
-                      </span>
-                    </p>
-                    <p className="flex gap-1">
-                      Get{" "}
-                      <span className="font-bold flex gap-[2px] items-center">
-                        {" "}
-                        {topUp.numberOfCoins}{" "}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full md:w-11/12 mx-auto place-items-center bg-gradient-to-br px-0 md:px-4 py-12 text-slate-900">
+            {plansDummyData.map((plan, index) => (
+              <div
+                key={plan.id}
+                className={`p-6 rounded-xl shadow-lg ${
+                  index === Math.floor(plansDummyData.length / 2)
+                    ? "bg-gradient-to-r from-black/[0.3] via-black/[0.1] to-black/[0.4] text-white border-2 border-white"
+                    : "bg-white text-black border-2 border-black"
+                } w-full max-w-sm  transform hover:scale-105 transition-transform duration-300`}
+              >
+                <h2 className={`text-3xl font-bold mb-4 `}>
+                  {plan.packageName}
+                </h2>
+                {plan.numberOfCoins !== 0 ? (
+                  <>
+                    <p className="text-2xl flex text-center align-middle gap-2 font-bold mb-2">
+                      <span className={`font-bold flex gap-[2px] items-center`}>
+                        ₹{plan.priceInDollars}
                         <img
                           src={coinImage.src}
                           alt="Coin"
@@ -192,20 +281,109 @@ const Pricing: React.FC = () => {
                         />
                       </span>
                     </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => handlePayClick(topUp)}
-                      className="border bg-indigo-500 text-uration-200 hover:bg-indigo-700 py-1 px-16 rounded-md text-white font-bold w-full md:w-auto"
+
+                    <p
+                      className={`text-lg mb-4 ${
+                        index === Math.floor(plansDummyData.length / 2)
+                          ? "text-white"
+                          : "text-gray-800"
+                      }`}
                     >
-                      Pay
-                    </button>
+                      Get {plan.numberOfCoins} Coins
+                    </p>
+                  </>
+                ) : null}
+
+                {Array.isArray(plan.benefits) ? (
+                  <ul
+                    className={`text-sm  mb-6 ${
+                      index === Math.floor(plansDummyData.length / 2)
+                        ? "  text-white "
+                        : " text-gray-800"
+                    }`}
+                  >
+                    {plan.benefits.map((benefit, index) => (
+                      <li key={index} className="flex items-center mb-1">
+                        <span className="text-green-500 mr-2 text-xl">✔</span>{" "}
+                        {benefit}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p
+                    className={`text-sm  mb-6 ${
+                      index === Math.floor(plansDummyData.length / 2)
+                        ? "  text-white "
+                        : " text-gray-800"
+                    }`}
+                  >
+                    {plan.benefits}
+                  </p>
+                )}
+                <button
+                  onClick={() => handleButtonClick(plan)} // Function to open the popup
+                  className="bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium py-2 px-4 rounded-md w-full"
+                >
+                  {plan.button}
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <div>
+            {isPopupOpen && (
+              <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+                <div className="bg-indigo-950 p-6 rounded-lg max-w-4xl w-[350px] md:w-[490px] relative">
+                  <button
+                    onClick={handleClosePopup} // Close the popup
+                    className="absolute -top-2 right-2 text-4xl font-bold text-white"
+                  >
+                    ×
+                  </button>
+
+                  <div className=" h-[450px] md:h-[500px] lg:h-[550px] p-3 overflow-auto w-[300px] md:w-[450px] mx-auto border-white">
+                    {topUp.map((topUpItem, index) => (
+                      <div
+                        className=" p-5 gap-2 mb-5 rounded-lg bg-indigo-700 text-white"
+                        key={index}
+                      >
+                        <div className={`flex justify-between items-center`}>
+                          <p className="flex text-xl md:text-4xl gap-1">
+                            Get{" "}
+                            <span className="font-bold flex gap-[2px] text-xl md:text-4xl items-center">
+                              {" "}
+                              {topUpItem.numberOfCoins}{" "}
+                              <img
+                                src={coinImage.src}
+                                alt="Coin"
+                                loading="lazy"
+                                style={{ width: "30px", height: "30px" }}
+                              />
+                            </span>
+                          </p>
+                          <p>
+                            <span className="text-lg md:text-2xl font-extrabold ">
+                              ₹{topUpItem.numberOfCoins} 
+                            </span>
+                          </p>
+                        </div>
+
+                        <div className="flex justify-end gap-2">
+                          <button
+                            onClick={() => handlePayClick(topUpItem)}
+                            className="border bg-indigo-500 hover:bg-indigo-700 text-white py-1 px-16 rounded-md font-bold w-full md:w-auto"
+                          >
+                            Pay
+                          </button>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              ))}
-            </div>
-          </TabsContent>
-        </Tabs>
+              </div>
+            )}
+          </div>
+        </div>
       </Container>
     </>
   );

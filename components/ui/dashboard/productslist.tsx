@@ -1,8 +1,11 @@
+
 import { getPayloadClient } from "@/server/get-payload";
 import React from "react";
 import Link from "next/link";
 import { Pencil, PlusCircle, Trash } from "lucide-react";
 import { Each } from "@/components/each";
+import { toast } from "sonner";
+import ActionBtn from "./actionbtn";
 
 interface ItemsListProps {
   userId: string; // Assuming userProducts is the user ID
@@ -15,7 +18,7 @@ const ProductsList: React.FC<ItemsListProps> = async ({ userId, title }) => {
   // Fetch data during SSR
   const payload = await getPayloadClient();
 
-  const { docs: products }: any = await payload.find({
+  const { docs: products, totalDocs }: any = await payload.find({
     collection: "products",
     where: {
       user: {
@@ -27,7 +30,28 @@ const ProductsList: React.FC<ItemsListProps> = async ({ userId, title }) => {
     },
   });
 
-//   console.log("==products==",products)
+  // console.log("==products==",products)
+
+  // const handleDelete = async (productId: string) => {
+  //   try {
+  //     const payload = await getPayloadClient();
+  //     const response = await payload.delete({
+  //       collection: "products",
+  //       id: productId,
+  //     });
+
+  //     if (response) {
+  //       toast.success("Product deleted successfully.");
+  //       // Update the products state to remove the deleted product
+  //       // setProducts((prevProducts) =>
+  //       //   prevProducts.filter((product) => product.id !== productId)
+  //       // );
+  //     }
+  //   } catch (error) {
+  //     console.error("Error deleting product:", error);
+  //     toast.error("Failed to delete the product. Please try again.");
+  //   }
+  // };
   return (
     <div className="relative overflow-x-hidden">
       <h3 className="text-base md:text-3xl font-bold text-white mb-5">
@@ -85,13 +109,15 @@ const ProductsList: React.FC<ItemsListProps> = async ({ userId, title }) => {
                   )}
                   <td className="px-6 py-1 text-base ">
                     <div className="flex gap-2">
-                      <Link href="/createproducts">
+                      <Link
+                        href={`/dashboard/createproducts?Id=${product?.id}`}
+                      >
                         <Pencil className="text-white h-5 w-5" />
                       </Link>
-                      <Link href="/createproducts">
-                        <Trash className="text-white h-5 w-5" />
-                      </Link>
+                    <ActionBtn slug={product.id} />
+                     
                     </div>
+
                   </td>
                 </tr>
               )}

@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { IconArrowLeft, IconUserBolt } from "@tabler/icons-react";
-import { Box, Kanban, LayoutDashboard, LogOut, Users } from "lucide-react";
+import { Box, Kanban, LayoutDashboard, LogOut, Slack, Users } from "lucide-react";
 import { Icons } from "../Icons";
 import { toast } from "sonner";
 
@@ -9,6 +9,7 @@ import { Sidebar, SidebarBody, SidebarLink } from "../siderbar";
 import { useUser } from "@/provider/User";
 import { useAuth } from "@/app/hooks/use-auth";
 import { useRouter } from "next/navigation";
+import { FaHouseUser } from "react-icons/fa";
 
 export function SidebarComponent() {
   const [open, setOpen] = useState(false);
@@ -23,10 +24,24 @@ export function SidebarComponent() {
   };
   const links = [
     {
+      label: "Home",
+      href: "/",
+      icon: (
+        <FaHouseUser className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+      ),
+    },
+    {
       label: "Dashboard",
       href: "/dashboard",
       icon: (
         <LayoutDashboard className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+      ),
+    },
+    {
+      label: "Products",
+      href: "/dashboard/allproducts",
+      icon: (
+        <Kanban className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
       ),
     },
     {
@@ -36,19 +51,18 @@ export function SidebarComponent() {
         <IconUserBolt className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
       ),
     },
-
-    {
-      label: "Products",
-      href: "/dashboard/allproducts",
-      icon: (
-        <Kanban className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
-      ),
-    },
     {
       label: "Bounty",
       href: "/dashboard/allbounty",
       icon: (
         <Box className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+      ),
+    },
+    {
+      label: "Discover",
+      href: "/explore",
+      icon: (
+        <Slack className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
       ),
     },
     // {

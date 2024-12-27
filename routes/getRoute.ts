@@ -349,14 +349,8 @@ const Models = async (req: Request, res: Response) => {
     });
 
     const { type } = req.query as { type?: string }; // Extract type from the query
-
-    // Filter items based on the type; include both text and vision if 'both' is requested
-    const filteredItems = type === "both"
-      ? items.filter((item) => item.type === "text" || item.type === "vision")
-      : type 
-        ? items.filter((item) => item.type === type)
-        : items; // If no type is specified, return all items
-
+    const filteredItems = items.filter((item) => item.type === type);
+  
     // Map filtered items to the desired structure
     const models = filteredItems.map((item: any) => ({
       id: item.id,
@@ -366,7 +360,6 @@ const Models = async (req: Request, res: Response) => {
       cost: item.cost + item.commision,
       type: item.type,
     }));
-
     return res.status(200).json({
       data: models,
     });
@@ -383,7 +376,7 @@ const ModelsById = async (req: Request, res: Response) => {
     const { id } = req.params;
     const { type } = req.query;
 
-    // console.log("Fetching model with ID:", id, "and type:", type);
+    //console.log("Fetching vedio model with ID:", id, "and type:", type);
 
     if (!id) {
       return res.status(400).json({ error: "Model ID parameter is required." });

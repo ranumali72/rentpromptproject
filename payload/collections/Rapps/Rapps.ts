@@ -496,17 +496,17 @@ export const Rapps: CollectionConfig = {
       defaultValue: false,
       required: true,
     },
-    // {
-    //   type: "checkbox",
-    //   name: "PDFinput",
-    //   label: "Allow user to import PDF as Input",
-    //   admin: {
-    //     description: "User will be able to import PDF as input to your Rapp",
-    //     // condition: (data) => data.modelType === "image",
-    //   },
-    //   defaultValue: false,
-    //   required: true,
-    // },
+    {
+      type: "checkbox",
+      name: "PDFinput",
+      label: "Allow user to import PDF as Input",
+      admin: {
+        description: "User will be able to import PDF as input to your Rapp",
+        // condition: (data) => data.modelType === "image",
+      },
+      defaultValue: false,
+      required: true,
+    },
     {
       name: "affiliated_with",
       label: "Affiliated With",

@@ -186,20 +186,21 @@ export const runModelHandler: PayloadHandler = async (
           },
         });
       }
-    } else if(model.type==="video"){
-      if(model.provider.video==="falai"){
-        modelOutput = await falAIClient({
-          userPrompt: prompt,
-          settings: {
-            apiKey: model.keys.videofalai?.testapikey ?? "",
-            model: model.keys.videofalai?.testname ?? "",
-            seconds_start: settings?.seconds_start,
-            seconds_total: settings?.seconds_end,
-            seed: settings?.seed,
-          },
-        });
-      }
-      else if(model.provider.video === "replicate" ){
+    } 
+    else if(model.type==="video"){
+      // if(model.provider.video==="falai"){
+      //   modelOutput = await falAIClient({
+      //     userPrompt: prompt,
+      //     settings: {
+      //       apiKey: model.keys.videofalai?.testapikey ?? "",
+      //       model: model.keys.videofalai?.testname ?? "",
+      //       seconds_start: settings?.seconds_start,
+      //       seconds_total: settings?.seconds_end,
+      //       seed: settings?.seed,
+      //     },
+      //   });
+      // }
+      // else if(model.provider.video === "replicate" ){
         modelOutput = await replicateVedioClient({
           Prompt: prompt,
           //negative_prompt : negative_prompt,
@@ -212,13 +213,11 @@ export const runModelHandler: PayloadHandler = async (
             length: 97,
             target_size: 640,
             aspect_ratio: formatAspectRatio(settings?.aspect_ratio ?? "16:9"),
-
           },
         });
-      }
-
-
-    }else if(model.type==="audio"){
+        }
+    //}
+    else if(model.type==="audio"){
       if(model.provider.audio==="falai"){
         modelOutput = await falAIClient({
           userPrompt: prompt,
@@ -239,7 +238,10 @@ export const runModelHandler: PayloadHandler = async (
       output: modelOutput,
       message: "Model run successfully",
     });
-  } catch (error) {
+  } 
+  
+  
+  catch (error) {
     console.error("Error in runModelHandler:", error);
     res.status(500).send({ success: false, message: error.message });
   }

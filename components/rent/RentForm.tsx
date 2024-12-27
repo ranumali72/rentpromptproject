@@ -265,6 +265,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       />
     </div>
   ));
+  
   const negativePrompt = rapp.negativeVariables.map((variable, i) => (
     <div key={i} className="mb-4">
       <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>

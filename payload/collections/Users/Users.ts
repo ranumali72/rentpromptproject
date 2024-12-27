@@ -131,9 +131,9 @@ export const Users: CollectionConfig = {
       name: "user_name",
       type: "text",
       label: "User Name",
-      hooks: {
-        beforeChange: [setDefaultUsername],
-      },
+      // hooks: {
+      //   beforeChange: [setDefaultUsername],
+      // },
     },
     {
       name: "AuthProvider",
