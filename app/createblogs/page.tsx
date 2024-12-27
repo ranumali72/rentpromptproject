@@ -252,7 +252,7 @@ const BlogMultiStepForm = () => {
   };
 
   return (
-    <div className="flex p-5">
+    <div className="flex p-5 mt-24">
       {/* Left Panel */}
       <div className="w-1/2 p-6">
         {step === 1 && (
@@ -355,6 +355,13 @@ const BlogMultiStepForm = () => {
                 {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
               </div>
             </div>
+
+            <label
+                  htmlFor=""
+                  className="block text-sm font-medium mt-10 mb-2"
+                >
+                  Choose a tag
+            </label>
             <div className="flex flex-wrap gap-3">
               {tagOptions.map((option, index) => (
                 <div
@@ -371,7 +378,7 @@ const BlogMultiStepForm = () => {
               ))}
             </div>
 
-            <div className="mb-6">
+            <div className="mt-10 mb-6">
               <label className="block text-sm font-medium mb-2">
                 Reading Time (in minutes)
               </label>
