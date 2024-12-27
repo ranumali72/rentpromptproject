@@ -12,8 +12,9 @@ import { FeatureBg, FeatureWidget } from "./featuredWiget";
 import { Illustration } from "../ui/glowing-stars";
 import Bot from "./Bot";
 import { ChevronsRight } from "lucide-react";
-import RotateText from "./rotatetext";
 import ButtonRotatingBackgroundGradient from "./moderngradiant";
+import { Icons } from "../Icons";
+import MorphingText from "./morphingtext";
 
 const projects = [
   {
@@ -62,9 +63,9 @@ export default function Wiget(): JSX.Element {
   });
   return (
     <ReactLenis root>
-      <main className="bg-transparent" ref={container}>
+      <main className="bg-transparent " ref={container}>
         <>
-          <section className="text-white h-[70vh] w-full bg-transparent grid place-content-center ">
+          <section className="text-white h-[50vh] w-full bg-transparent grid place-content-center ">
             <div className="absolute -z-10 opacity-60 bottom-0 left-0 right-0 top-0 bg-[linear-gradient(to_right,#808BF7_1px,transparent_1px),linear-gradient(to_bottom,#808BF7_1px,transparent_1px)] bg-[size:54px_54px] [mask-image:radial-gradient(ellipse_50%_10%_at_50%_0%,#000_70%,transparent_100%)]"></div>
 
             <div className="flex flex-col items-center justify-center mt-48 md:pl-10 ">
@@ -101,28 +102,20 @@ export default function Wiget(): JSX.Element {
                 <div className="select-none ">
                   <h1 className="mt-6 mb-16 text-2xl text-gray-200">
                     The Next-Gen AI platform for{" "}
-                    <RotateText
-                      words={[
-                        "AI Enthusiasts",
+                    <MorphingText texts={[
+                        "Enthusiasts",
                         "Developers",
                         "Businesses",
                         "Creators",
                         "Communities",
-                      ]}
-                    />
+                      ]}/>
                     to efficiently Create, Explore, and Monetize AI.
                   </h1>
-                </div>
+                </div>                
               </div>
+              
               <AnimatedDiv>
-                <h2 className="text-5xl text-center font-bold sm:text-6xl md:leading-[78px] text-primary">
-                  From Anything
-                </h2>
-              </AnimatedDiv>
-              <h2 className="mt-2 text-2xl leading-8 text-gray-300 dark:text-gray-400">
-                To
-              </h2>
-              <div className="mt-4 flex justify-center lg:block items-center gap-x-6">
+              <div className="mt-4 flex items-center gap-x-6">
                 <GetStarted />
                 <Link href="/community">
                   <Button
@@ -133,9 +126,17 @@ export default function Wiget(): JSX.Element {
                   </Button>
                 </Link>
               </div>
-              <h2 className="text-6xl pt-12 text-center font-bold sm:text-8xl md:leading-[78px] text-primary sm:text-5xl">
-                Everything
+              </AnimatedDiv>
+              <MorphingText className="my-20" texts={[
+                        "Anything to Everything",
+                        "Everthing to Anything",
+                      ]}/>
+                <h2 className="text-5xl text-center font-bold sm:text-6xl md:leading-[78px] text-primary">
+                   
+                </h2>
+              <h2 className="text-6xl text-center font-bold md:leading-[78px] text-primary sm:text-5xl">
               </h2>
+              <Icons.herobg className="absolute -z-10 w-auto  top-44"/>
             </div>
           </section>
         </>
@@ -208,12 +209,12 @@ export const Card: React.FC<CardProps> = ({
   return (
     <div
       ref={container}
-      className="h-screen w-full flex items-center justify-center sticky top-0 w-full"
+      className="h-screen w-full flex items-center justify-center sticky top-0"
     >
       <motion.div
         style={{
           scale,
-          top: `calc(-2vh + ${i * 25}px)`,
+          top: `calc(-3vh + ${i * 25}px)`,
         }}
         className={`flex flex-col relative -top-[25%] w-full rounded-md origin-top`}
       >

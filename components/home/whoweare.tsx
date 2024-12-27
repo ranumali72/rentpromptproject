@@ -21,9 +21,8 @@ import { BounceCard, CardTitle } from "./BounceCard";
 const WhoWeAre = () => {
   return (
     <>
-      <MaxWidthWrapper className="px-0 md:px-10 rounded md:rounded-lg">
-        
-      <div className="relative pt-14">
+      <MaxWidthWrapper className="px-0 md:px-4 rounded md:rounded-lg">       
+      <div className="relative pt-6">
           <div
             className="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80"
             aria-hidden="true"
@@ -36,7 +35,7 @@ const WhoWeAre = () => {
               }}
             />
           </div>
-          <section className="relative px-4 py-20 md:py-32">
+          <section className="relative px-4 py-16 md:py-16">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-12 md:grid-cols-2 md:gap-16">
             <div className="flex flex-col justify-center">
@@ -73,7 +72,6 @@ const WhoWeAre = () => {
           </div>
         </div>
       </section>
-
           <div
             className="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]"
             aria-hidden="true"
@@ -242,13 +240,16 @@ const WhoWeAre = () => {
     {/* Text Overlay with Background Change */}
     
   </div>
-  <span className="absolute -bottom-1 left-2 right-2 text-center group-hover:scale-110 transition-all duration-200 font-semibold text-indigo-600 bg-white/70 backdrop-blur-sm p-2 rounded-md  duration-[250ms] group-hover:opacity-100 group-hover:text-indigo-800 ">
+  <div className="absolute bottom-4 left-4 right-4 pb-6 translate-y-8 rounded-t-2xl bg-gradient-to-br from-violet-400 p-2 to-indigo-400 transition-transform duration-[250ms] group-hover:translate-y-6 group-hover:rotate-[-2deg]">
+            <span className="block text-center font-semibold text-emerald-50">
+            Buy and sell prompts, models, and complete AI applications
+            </span>
+          </div>
+  {/* <span className="absolute -bottom-1 left-2 right-2 text-center group-hover:scale-110 transition-all duration-200 font-semibold text-indigo-600 bg-white/70 backdrop-blur-sm p-2 rounded-md  duration-[250ms] group-hover:opacity-100 group-hover:text-indigo-800 ">
       Buy and sell prompts, models, and complete AI applications
-    </span>
+    </span> */}
 </BounceCard>
-
-
-        <BounceCard className="col-span-12 md:col-span-8">
+    <BounceCard className="col-span-12 md:col-span-8">
           <CardTitle>Launch your Ideas with a One click</CardTitle>
           <div className="absolute bottom-0 left-4 right-4 top-16 translate-y-8 rounded-t-2xl bg-gradient-to-br from-violet-400 to-indigo-400 p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
     {/* Responsive Background Image */}
@@ -261,24 +262,38 @@ const WhoWeAre = () => {
     {/* Text Overlay with Background Change */}
     
   </div>
-  <span className="absolute -bottom-1 left-2 right-2 text-center group-hover:scale-110 transition-all duration-200 font-semibold text-indigo-600 bg-white/70 backdrop-blur-sm p-2 rounded-md  duration-[250ms] group-hover:opacity-100 group-hover:text-indigo-800 ">
-  Create and deploy AI applications with our powerful tools
-    </span>
+  <div className="absolute bottom-4 left-4 right-4 pb-6 translate-y-8 rounded-t-2xl bg-gradient-to-br from-amber-400 to-orange-400 transition-transform duration-[250ms] group-hover:translate-y-6 group-hover:rotate-[-2deg]">
+            <span className="block text-center font-semibold text-emerald-50">
+            Create and deploy AI applications with our powerful tools
+            </span>
+          </div>
          
         </BounceCard>
       </div>
       <div className="grid grid-cols-12 gap-4">
         <BounceCard className="col-span-12 md:col-span-8">
-          <CardTitle>Custom Agents</CardTitle>
-          <div className="absolute bottom-0 left-4 right-4 top-32 translate-y-8 rounded-t-2xl bg-gradient-to-br from-green-400 to-emerald-400 p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
+          <CardTitle>Share your Work. Get Paid.</CardTitle>
+          <div className="absolute bottom-0 left-4 right-4 top-16 translate-y-8 rounded-t-2xl bg-gradient-to-br from-violet-400 to-indigo-400 p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
+          <Image
+      fill
+      src="./shareEarn.png"
+      alt="image"
+      className="-z-10 object-cover object-right-top rounded-t-2xl transition-transform duration-[250ms]"
+    /> 
+          </div>
+          <div className="absolute bottom-4 left-4 right-4 pb-6 translate-y-8 rounded-t-2xl bg-gradient-to-br from-green-400 to-emerald-400 transition-transform duration-[250ms] group-hover:translate-y-6 group-hover:rotate-[-2deg]">
             <span className="block text-center font-semibold text-emerald-50">
             Build and train AI agents for your specific needs
             </span>
           </div>
         </BounceCard>
         <BounceCard className="col-span-12 md:col-span-4">
-          <CardTitle>API Access</CardTitle>
-          <div className="absolute bottom-0 left-4 right-4 top-32 translate-y-8 rounded-t-2xl bg-gradient-to-br from-pink-400 to-red-400 p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
+          <CardTitle>Simless Integration</CardTitle>
+          <div className="absolute bottom-0 left-4 right-4 top-16 translate-y-8 rounded-t-2xl bg-gradient-to-br from-gray-950 to-indigo-400 p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
+          <Icons.easyIng className="w-full"/>
+          </div>
+          <div className="absolute bottom-4 pb-6 left-4 right-4 translate-y-8 rounded-t-2xl bg-gradient-to-br from-pink-400 to-red-400 transition-transform duration-[250ms] group-hover:translate-y-6 group-hover:rotate-[-2deg]">
+          
             <span className="block text-center font-semibold text-red-50">
             Integrate AI capabilities directly into your applications
             </span>
@@ -286,169 +301,6 @@ const WhoWeAre = () => {
         </BounceCard>
       </div>
     </section>
-
-
-      
-
-      {/* Platform Showcase */}
-      {/* <section className="px-4 py-20">
-        <div className="mx-auto max-w-6xl">
-          <Tabs defaultValue="marketplace" className="mx-auto max-w-3xl">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="marketplace" className="text-lg">
-                Marketplace
-              </TabsTrigger>
-              <TabsTrigger value="studio" className="text-lg">
-                AI Studio
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent value="marketplace" className="mt-8">
-              <div className="grid gap-8 md:grid-cols-3">
-                <Card className="overflow-hidden bg-white/5 backdrop-blur-lg">
-                  <CardContent className="p-0">
-                    <div className="aspect-video w-full bg-purple-800">
-                      <Image
-                        src="/placeholder.svg"
-                        alt="Prompt Preview"
-                        width={400}
-                        height={225}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <div className="p-4">
-                      <h4 className="mb-2 font-semibold">Premium Prompts</h4>
-                      <p className="text-sm text-gray-300">
-                        High-quality prompts for various AI models
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-                <Card className="overflow-hidden bg-white/5 backdrop-blur-lg">
-                  <CardContent className="p-0">
-                    <div className="aspect-video w-full bg-purple-800">
-                      <Image
-                        src="/placeholder.svg"
-                        alt="Model Preview"
-                        width={400}
-                        height={225}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <div className="p-4">
-                      <h4 className="mb-2 font-semibold">Fine-tuned Models</h4>
-                      <p className="text-sm text-gray-300">
-                        Specialized models for specific use cases
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-                <Card className="overflow-hidden bg-white/5 backdrop-blur-lg">
-                  <CardContent className="p-0">
-                    <div className="aspect-video w-full bg-purple-800">
-                      <Image
-                        src="/placeholder.svg"
-                        alt="Dataset Preview"
-                        width={400}
-                        height={225}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <div className="p-4">
-                      <h4 className="mb-2 font-semibold">Training Data</h4>
-                      <p className="text-sm text-gray-300">
-                        Curated datasets for model training
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            </TabsContent>
-            <TabsContent value="studio" className="mt-8">
-              <div className="grid gap-8">
-                <Card className="overflow-hidden bg-white/5 backdrop-blur-lg">
-                  <CardContent className="p-6">
-                    <div className="mb-6 flex items-center gap-4">
-                      <Sparkles className="h-8 w-8 text-purple-400" />
-                      <h4 className="text-xl font-semibold">AI Application Builder</h4>
-                    </div>
-                    <p className="mb-4 text-gray-300">
-                      Create powerful AI applications with our intuitive drag-and-drop interface. No coding
-                      required.
-                    </p>
-                    <div className="aspect-video w-full overflow-hidden rounded-lg bg-purple-800">
-                      <Image
-                        src="/placeholder.svg"
-                        alt="Studio Interface"
-                        width={800}
-                        height={450}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            </TabsContent>
-          </Tabs>
-        </div>
-      </section> */}
-
-      {/* Comparison Section */}
-      
-      {/* Categories Section */}
-      {/* <section className="px-4 py-20">
-        <div className="mx-auto max-w-6xl">
-          <h2 className="mb-12 text-center text-3xl font-bold md:text-4xl">
-            Explore Categories
-          </h2>
-          <div className='grid grid-rows-10  grid-cols-12 grid-flow-col gap-2  pt-10'>
-        <div className='row-start-1 col-span-2 row-end-6  dark:bg-gray-800 bg-gray-100 grid place-content-center h-full lg:rounded-xl rounded-md'>
-        <Grid className="mb-4 h-8 w-8 text-purple-400" />
-              <h3 className="mb-2 text-xl font-semibold">Prompts</h3>
-              <p className="text-gray-300">
-                Discover and share powerful prompts for any use case
-              </p>
-        </div>
-        <div className='row-start-6 row-end-11  col-span-2 dark:bg-gray-800 bg-gray-100 grid place-content-center h-full lg:rounded-xl rounded-md'>
-        <Library className="mb-4 h-8 w-8 text-purple-400" />
-              <h3 className="mb-2 text-xl font-semibold">Assets</h3>
-              <p className="text-gray-300">
-                Browse our collection of AI-ready assets and resources
-              </p>
-        </div>
-        <div className='row-start-3 row-end-9  col-span-2 dark:bg-gray-800 bg-gray-100 grid place-content-center h-full lg:rounded-xl rounded-md'>
-        <Database className="mb-4 h-8 w-8 text-purple-400" />
-              <h3 className="mb-2 text-xl font-semibold">Datasets</h3>
-              <p className="text-gray-300">
-                Find the perfect training data for your AI models
-              </p>
-        </div>
-        <div className='row-start-1 col-span-2 row-end-6  dark:bg-gray-800 bg-gray-100 grid place-content-center h-full lg:rounded-xl rounded-md'>
-        <Grid className="mb-4 h-8 w-8 text-purple-400" />
-              <h3 className="mb-2 text-xl font-semibold">Prompts</h3>
-              <p className="text-gray-300">
-                Discover and share powerful prompts for any use case
-              </p>
-        </div>
-        <div className='row-start-6 row-end-11  col-span-2 dark:bg-gray-800 bg-gray-100 grid place-content-center h-full lg:rounded-xl rounded-md'>
-        <Library className="mb-4 h-8 w-8 text-purple-400" />
-              <h3 className="mb-2 text-xl font-semibold">Assets</h3>
-              <p className="text-gray-300">
-                Browse our collection of AI-ready assets and resources
-              </p>
-        </div>
-        <div className='row-start-3 row-end-9  col-span-2 dark:bg-gray-800 bg-gray-100 grid place-content-center h-full lg:rounded-xl rounded-md'>
-        <Database className="mb-4 h-8 w-8 text-purple-400" />
-              <h3 className="mb-2 text-xl font-semibold">Datasets</h3>
-              <p className="text-gray-300">
-                Find the perfect training data for your AI models
-              </p>
-        </div>
-       
-      </div>
-        </div>
-      </section> */}
-       
-      
       {/* CTA Section */}
       <section className="px-4">
         <div className="mx-auto max-w-6xl">
@@ -483,4 +335,6 @@ const WhoWeAre = () => {
     </>
   );
 };
+
+
 export default WhoWeAre;

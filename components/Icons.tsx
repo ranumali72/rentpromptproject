@@ -15,6 +15,219 @@ export const Icons = {
         <path d="M34.3699 258.91C5.65994 236.34 -5.12005 200.38 6.77995 165.86C6.86661 165.62 7.03661 165.5 7.28994 165.5H87.7099C87.7626 165.5 87.8144 165.514 87.86 165.54C87.9057 165.566 87.9435 165.604 87.9699 165.65C87.9962 165.696 88.0101 165.747 88.0101 165.8C88.0101 165.853 87.9963 165.904 87.9699 165.95L35.2 258.75C34.9866 259.123 34.7099 259.177 34.3699 258.91Z" />
     </svg>
   ),
+  herobg: (props: LucideProps)=> (
+    <svg
+    width={1200}
+    height={1165}
+    viewBox="0 0 1200 1165"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    {...props}
+  >
+    <mask
+      id="mask0_2020_544"
+      style={{
+        maskType: "alpha",
+      }}
+      maskUnits="userSpaceOnUse"
+      x={0}
+      y={0}
+      width={1200}
+      height={1165}
+    >
+      <rect width={1200} height={1165} fill="#D9D9D9" />
+    </mask>
+    <g mask="url(#mask0_2020_544)">
+      <g filter="url(#filter0_f_2020_544)">
+        <circle cx={601.5} cy={692.5} r={284.5} fill="#622A9A" />
+      </g>
+      <g opacity={0.3}>
+        <circle opacity={0.1} cx={600} cy={711} r={515.5} stroke="white" />
+        <circle
+          opacity={0.15}
+          cx={600}
+          cy={711}
+          r={399.373}
+          stroke="white"
+          strokeDasharray="4 4"
+        />
+        <circle opacity={0.2} cx={600} cy={711} r={282.15} stroke="white" />
+        <circle cx={261.478} cy={322.083} r={10.4554} stroke="#fff" />
+        <circle
+          cx={261.478}
+          cy={322.083}
+          r={3.88217}
+          fill="#fff"
+          stroke="#fff"
+        />
+      </g>
+    </g>
+    <defs>
+      <filter
+        id="filter0_f_2020_544"
+        x={93}
+        y={184}
+        width={1017}
+        height={1017}
+        filterUnits="userSpaceOnUse"
+        colorInterpolationFilters="sRGB"
+      >
+        <feFlood floodOpacity={0} result="BackgroundImageFix" />
+        <feBlend
+          mode="normal"
+          in="SourceGraphic"
+          in2="BackgroundImageFix"
+          result="shape"
+        />
+        <feGaussianBlur
+          stdDeviation={112}
+          result="effect1_foregroundBlur_2020_544"
+        />
+      </filter>
+    </defs>
+  </svg>
+  ),
+  easyIng : (props: LucideProps) => (
+    <svg
+    width={176}
+    height={154}
+    viewBox="0 0 176 154"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    {...props}
+  >
+    <mask
+      id="mask0_542_7089"
+      style={{
+        maskType: "alpha",
+      }}
+      maskUnits="userSpaceOnUse"
+      x={0}
+      y={0}
+      width={176}
+      height={154}
+    >
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M57.2026 2.70234C56.4813 3.94644 54.6672 7.08664 53.1717 9.68014C51.6759 12.2736 48.9582 16.9814 47.1317 20.1415C45.3057 23.302 43.8898 26.0924 43.9857 26.3427C44.0812 26.593 46.2317 30.3734 48.7643 34.7431C55.0915 45.6602 58.333 51.322 58.333 51.4548C58.333 51.5164 51.7136 51.6097 43.6229 51.6619L28.9123 51.7566L25.2645 58.1326C23.258 61.6391 20.8618 65.8014 19.9397 67.3822C19.018 68.9626 14.0817 77.5095 8.97066 86.3757C1.11945 99.995 -0.266381 102.611 0.0382043 103.243C0.236438 103.653 6.81143 115.089 14.6496 128.655L28.9008 153.32L43.6478 153.502C53.2654 153.62 58.4947 153.557 58.6814 153.32C58.8391 153.121 60.8819 149.612 63.2216 145.522C65.561 141.432 68.7143 135.923 70.2285 133.28C71.7424 130.636 73.0819 128.474 73.2049 128.474C73.3279 128.474 76.6657 134.103 80.6217 140.983L87.8149 153.493L117.33 153.497L146.845 153.502L153.473 141.985C157.119 135.651 160.866 129.163 161.8 127.567C167.765 117.377 176.01 102.844 176 102.539C175.989 102.229 171.957 95.155 163.339 80.3254L161.391 76.9742L146.804 76.8795L132.217 76.7848L139.407 64.3389C143.362 57.4935 146.598 51.7254 146.598 51.5204C146.598 51.3155 145.116 48.5914 143.305 45.4672C138.856 37.7937 137.896 36.1288 126.942 17.116L117.433 0.611941L87.9737 0.525941L58.5139 0.439941L57.2026 2.70234ZM71.7786 28.6326C63.5638 42.82 58.6948 51.3021 58.6948 51.4258C58.6948 51.5077 65.2235 51.5752 73.2031 51.5752C86.6201 51.5752 87.6941 51.6209 87.4792 52.1824C87.2451 52.7936 86.5806 53.9645 78.7638 67.5352C76.4078 71.625 74.225 75.4177 73.9128 75.9632L73.3453 76.9553L58.5653 77.0514L43.7849 77.1475L38.8504 85.7188C33.6392 94.77 31.6464 98.22 30.059 100.935L29.0881 102.596L36.4 115.263L43.7119 127.929L58.2574 128.024C68.1756 128.089 72.8027 127.999 72.8027 127.741C72.8027 127.533 71.3192 124.797 69.5061 121.661C67.6927 118.525 64.9004 113.674 63.3008 110.881C61.7016 108.088 60.0108 105.194 59.5438 104.45C59.0768 103.707 58.6948 103.011 58.6948 102.905C58.6948 102.799 65.3121 102.754 73.3995 102.807L88.1043 102.901L92.3851 110.337C94.7397 114.427 98.0116 120.096 99.6561 122.935L102.646 128.097L117.35 128.104L132.052 128.111L137.942 117.864C141.18 112.228 144.453 106.566 145.214 105.282C145.975 103.998 146.598 102.802 146.598 102.625C146.598 102.299 133.064 78.6282 132.389 77.7725C131.931 77.1918 132.348 76.5084 119.535 98.821C118.418 100.766 117.417 102.355 117.31 102.352C117.203 102.35 115.847 100.105 114.296 97.365C112.745 94.624 110.858 91.321 110.104 90.024C103.125 78.0293 102.739 77.2665 103.174 76.31C103.405 75.8022 106.68 70.0319 110.452 63.4872L117.31 51.5875L113.088 44.2361C110.765 40.1928 107.49 34.4773 105.81 31.5345L102.754 26.1842H87.9751H73.1962L71.7786 28.6326Z"
+        fill="white"
+      />
+    </mask>
+    <g mask="url(#mask0_542_7089)">
+      <g filter="url(#filter0_f_542_7089)">
+        <path
+          d="M139.04 188.038C190.071 188.038 231.44 146.437 231.44 95.1191C231.44 43.8013 190.071 2.19995 139.04 2.19995C88.0085 2.19995 46.6396 43.8013 46.6396 95.1191C46.6396 146.437 88.0085 188.038 139.04 188.038Z"
+          fill="#D9D7FF"
+        />
+      </g>
+      <g filter="url(#filter1_f_542_7089)">
+        <path
+          d="M77.4401 71.7199C120.695 71.7199 155.76 36.4579 155.76 -7.04005C155.76 -50.538 120.695 -85.8 77.4401 -85.8C34.1852 -85.8 -0.879883 -50.538 -0.879883 -7.04005C-0.879883 36.4579 34.1852 71.7199 77.4401 71.7199Z"
+          fill="#CC81F4"
+        />
+      </g>
+      <g filter="url(#filter2_f_542_7089)">
+        <path
+          d="M23.7595 144.76C67.0144 144.76 102.079 109.498 102.079 66C102.079 22.502 67.0144 -12.76 23.7595 -12.76C-19.4955 -12.76 -54.5605 22.502 -54.5605 66C-54.5605 109.498 -19.4955 144.76 23.7595 144.76Z"
+          fill="#F8C3F9"
+        />
+      </g>
+      <g filter="url(#filter3_f_542_7089)">
+        <path
+          d="M67.7595 249.48C111.014 249.48 146.079 214.218 146.079 170.72C146.079 127.222 111.014 91.96 67.7595 91.96C24.5045 91.96 -10.5605 127.222 -10.5605 170.72C-10.5605 214.218 24.5045 249.48 67.7595 249.48Z"
+          fill="#AEA5FF"
+        />
+      </g>
+    </g>
+    <defs>
+      <filter
+        id="filter0_f_542_7089"
+        x={-19.4277}
+        y={-63.8674}
+        width={316.935}
+        height={317.973}
+        filterUnits="userSpaceOnUse"
+        colorInterpolationFilters="sRGB"
+      >
+        <feFlood floodOpacity={0} result="BackgroundImageFix" />
+        <feBlend
+          mode="normal"
+          in="SourceGraphic"
+          in2="BackgroundImageFix"
+          result="shape"
+        />
+        <feGaussianBlur
+          stdDeviation={33.0337}
+          result="effect1_foregroundBlur_542_7089"
+        />
+      </filter>
+      <filter
+        id="filter1_f_542_7089"
+        x={-56.8799}
+        y={-141.8}
+        width={268.64}
+        height={269.52}
+        filterUnits="userSpaceOnUse"
+        colorInterpolationFilters="sRGB"
+      >
+        <feFlood floodOpacity={0} result="BackgroundImageFix" />
+        <feBlend
+          mode="normal"
+          in="SourceGraphic"
+          in2="BackgroundImageFix"
+          result="shape"
+        />
+        <feGaussianBlur
+          stdDeviation={28}
+          result="effect1_foregroundBlur_542_7089"
+        />
+      </filter>
+      <filter
+        id="filter2_f_542_7089"
+        x={-110.561}
+        y={-68.76}
+        width={268.64}
+        height={269.52}
+        filterUnits="userSpaceOnUse"
+        colorInterpolationFilters="sRGB"
+      >
+        <feFlood floodOpacity={0} result="BackgroundImageFix" />
+        <feBlend
+          mode="normal"
+          in="SourceGraphic"
+          in2="BackgroundImageFix"
+          result="shape"
+        />
+        <feGaussianBlur
+          stdDeviation={28}
+          result="effect1_foregroundBlur_542_7089"
+        />
+      </filter>
+      <filter
+        id="filter3_f_542_7089"
+        x={-66.5605}
+        y={35.96}
+        width={268.64}
+        height={269.52}
+        filterUnits="userSpaceOnUse"
+        colorInterpolationFilters="sRGB"
+      >
+        <feFlood floodOpacity={0} result="BackgroundImageFix" />
+        <feBlend
+          mode="normal"
+          in="SourceGraphic"
+          in2="BackgroundImageFix"
+          result="shape"
+        />
+        <feGaussianBlur
+          stdDeviation={28}
+          result="effect1_foregroundBlur_542_7089"
+        />
+      </filter>
+    </defs>
+  </svg>
+  ),
   communityLogo: (props: LucideProps) => (
   <svg
     width={176}

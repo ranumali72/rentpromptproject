@@ -11,6 +11,9 @@ import SVGComponent from "@/components/home/SvgComponent";
 import Bot from "@/components/home/Bot";
 import Wiget from "@/components/home/scrollwiget";
 import DragHomeWiget from "@/components/home/DragElementHome";
+import Hero from "@/components/home/hero";
+import Slider from "@/components/home/SlideWiget";
+import HeroSlider from "@/components/home/heroSlider";
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -120,52 +123,16 @@ const Home = async () => {
   const image = "/png/Dashboard.png";
 
   return (
+    <>
+    <div className="relative isolate bg-gray-900">
+          {/* <SVGComponent className="absolute -z-20 top-[100px] h-auto" /> */}
+          <HeroSlider />
+          {/* <Wiget /> */}
+        </div>
     <Container>
       <Loader />
       <div className="space-y-10 px-4">
-        <div className="relative isolate px-4">
-          {/* <div className="flex flex-col items-center justify-center mt-64 md:pl-10 ">
-               <AnimatedDiv>
-                <h1 className="text-4xl text-center font-bold md:text-8xl md:leading-[78px] text-primary sm:text-5xl">
-                  From Anything
-                </h1>
-                <h2 className="mt-6 text-xl leading-8 text-gray-300 dark:text-gray-400">
-                  Create, Explore and Monetize AI Apps <br />
-                  Generate and Sell Assets <br />
-                  Learn with Community and Earn with AI Bounties
-                </h2>
-                <h2 className="mt-1 text-xl leading-8 text-gray-300 dark:text-gray-400"></h2>
-                <h2 className="mt-1 text-xl leading-8 text-gray-300 dark:text-gray-400"></h2>
-
-                <div className="mt-10 flex justify-center lg:block items-center gap-x-6">
-                  <GetStarted />
-                  <Link href="/community">
-                    <Button
-                      size="sm"
-                      className=" py-7 text-sm lg:text-xl font-extrabold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
-                    >
-                      Learn more →
-                    </Button>
-                  </Link>
-                </div>
-                <Bot />
-            </div> */}
-          <SVGComponent className="absolute -z-20  top-[100px] h-auto" />
-          <Wiget />
-
-          <div
-            className="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]"
-            aria-hidden="true"
-          >
-            <div className="relative left-[calc(50%+3rem)] aspect-[1155/678] w-[40.125rem] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%+36rem)] sm:w-[72.1875rem]"></div>
-          </div>
-          <div
-            className="absolute inset-x-0 top-[40px] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]"
-            aria-hidden="true"
-          >
-            <div className="relative left-[0] aspect-[1155/678] w-[40px] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[0] sm:w-[100.1875rem]"></div>
-          </div>
-        </div>
+        
         {/* <div className="relative ">
           <CustomTools />
         </div> */}
@@ -208,6 +175,7 @@ const Home = async () => {
       
       </div>
     </Container>
+    </>
   );
 };
 

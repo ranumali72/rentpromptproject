@@ -1,0 +1,87 @@
+"use client";
+
+import React from 'react';
+import ButtonRotatingBackgroundGradient from './moderngradiant';
+import MorphingText from './morphingtext';
+import AnimatedDiv from './AnimatedDiv';
+import GetStarted from '../GetStarted';
+import Link from 'next/link';
+import { Button } from '../ui/button';
+import { Icons } from '../Icons';
+import Image from 'next/image';
+
+
+const Hero = () => {
+    return (
+        <section className="text-white w-full bg-transparent grid place-content-center ">
+        <div className="absolute -z-10 opacity-60 bottom-0 left-0 right-0 top-0 bg-[linear-gradient(to_right,#808BF7_1px,transparent_1px),linear-gradient(to_bottom,#808BF7_1px,transparent_1px)] bg-[size:54px_54px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_0%,#000_70%,transparent_100%)]"></div>
+        <div className="flex flex-col items-center justify-center mt-32 ">
+          <ButtonRotatingBackgroundGradient>
+            Turn Ideas into Revenue by Bridging AI-Human Collaboration
+          </ButtonRotatingBackgroundGradient>
+          <div className="relative text-4xl">
+            <div className="absolute -left-28 -top-12 flex -rotate-45">
+              <div className=" motion-preset-stretch motion-duration-2000">
+              <Image
+              src="./img/coin-png.png"
+              width={64}
+              height={64}
+              alt="Coin"
+              />
+              </div>
+            </div>
+            <div className="absolute -top-2 -right-24 rotate-12 motion-preset-spin motion-duration-2000">
+            <Image
+              src="./img/aitoolimg/chat-gpt-logo.svg"
+              width={48}
+              height={48}
+              alt="open ai"
+              />
+            </div>
+
+            <div className="absolute text-2xl motion-preset-pulse-sm rotate-12 motion-duration-2000 -right-24 top-1/2 -translate-y-1/2  ">
+             no-code
+            </div>
+
+            <div className="absolute bottom-20 -left-32 -rotate-12 motion-opacity-loop-50 motion-duration-[1s]">
+             LoRAs
+            </div>
+            <div className="select-none ">
+              <h1 className="mt-6 mb-16 text-2xl text-gray-200">
+                The Next-Gen AI platform for{" "}
+                <MorphingText texts={[
+                    "Enthusiasts",
+                    "Developers",
+                    "Businesses",
+                    "Creators",
+                    "Communities",
+                  ]}/>
+                to efficiently Create, Explore, and Monetize AI.
+              </h1>
+            </div>                
+          </div>
+          
+          <AnimatedDiv>
+          <div className="mt-4 flex items-center gap-x-6 sm:gap-x-8">
+            <GetStarted />
+            <Link href="/community">
+              <Button
+                size="sm"
+                className=" py-7 motion-preset-seesaw text-sm lg:text-xl font-extrabold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+              >
+                Learn more →
+              </Button>
+            </Link>
+          </div>
+          </AnimatedDiv>
+          <MorphingText className="my-20 " texts={[
+                    "Anything to Everything",
+                    "Everthing to Anything",
+                  ]}/>
+          <Icons.herobg className="absolute -z-10 w-11/12 top-44"/>
+        </div>
+      </section>
+    );
+};
+
+export default Hero;
