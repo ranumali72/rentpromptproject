@@ -20,8 +20,8 @@ import { useSearchParams } from "next/navigation";
 export default function MultiStepForm() {
   const [step, setStep] = useState(1);
   const searchParams = useSearchParams(); // Use this to get query parameters
-  const slug = searchParams.get('slug');
-  console.log("slug", slug)
+  const id = searchParams.get('Id');
+  console.log("slug", id)
   const [formData, setFormData] = useState({
     product_type: "",
     name: "",
@@ -37,10 +37,10 @@ export default function MultiStepForm() {
 
   useEffect(() => {
     // If there is a slug, fetch the product details based on the slug
-    if (slug) {
+    if (id) {
       const fetchProduct = async () => {
         try {
-          const response = await fetch(`/api/products/${slug}`); // Replace with your API endpoint
+          const response = await fetch(`/api/products/${id}`); // Replace with your API endpoint
           console.log("response",response)
           if (response.ok) {
             const productData = await response.json();
@@ -69,7 +69,7 @@ export default function MultiStepForm() {
 
       fetchProduct();
     }
-  }, [slug]);
+  }, [id]);
   
   console.log("formdata", formData);
   const nextStep = () => {
