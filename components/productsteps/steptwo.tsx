@@ -18,29 +18,34 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           Step 2: Enter Product Details
         </h3>
   
-        <div className="grid gap-6">
+        <div className="grid gap-0">
+          <label htmlFor="" className="">Product Title : </label>
           <input
             type="text"
             name="name"
             value={formData.name}
             onChange={handleChange}
             placeholder="Product Name"
-            className="w-full p-4 rounded-md text-gray-900"
+            className="w-full p-3 border text-white border-gray-300 rounded-xl bg-indigo-900  focus:outline-none focus:ring-2 focus:ring-purple-400"
           />
+
+          <label htmlFor="" className="mt-4">Product Description : </label>
           <textarea
             name="description"
             value={formData.description}
             onChange={handleChange}
             placeholder="Product Description"
-            className="w-full p-4 rounded-md text-gray-900"
+           className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
           ></textarea>
+
+          <label htmlFor="" className="mt-4">Product Price : </label>
           <input
             type="number"
             name="price"
             value={formData.price}
             onChange={handleChange}
             placeholder="Price (in USD)"
-            className="w-full p-4 rounded-md text-gray-900"
+           className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
           />
         </div>
   
