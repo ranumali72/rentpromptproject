@@ -12,7 +12,6 @@ const adminsAndUser: Access = ({ req: { user } }) => {
       },
     };
   }
-
   return false;
 };
 

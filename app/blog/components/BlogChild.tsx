@@ -27,12 +27,11 @@ const bgColors = [
 const BlogSidebar = dynamic(() => import("@/components/BlogSidebar"), { ssr: false, loading: () => <p>Loading...</p> });
 const SearchBar = dynamic(() => import("@/components/ui/searchbar"), { ssr: false });
 
-
 type Tags =
-  | "research"
-  | "casestudy"
-  | "learning"
-  | "development"
+  | "Research"
+  | "Casestudy"
+  | "Learning"
+  | "Development"
   | "All Blogs"
   | "";
 
@@ -58,8 +57,6 @@ const BlogChild = () => {
     };
     fetchBlogs();
   }, []);
-
-  
 
   useEffect(() => {
     const filtered = selectedTags === "All Blogs" || selectedTags === ""

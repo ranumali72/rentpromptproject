@@ -1,7 +1,7 @@
 "use client";
 
 import * as z from "zod";
-import { VideoIcon} from "lucide-react";
+import { ArrowLeft, ArrowRight, VideoIcon} from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useEffect, useRef, useState } from 'react'
@@ -13,14 +13,14 @@ import { SpacesHeading } from "@/components/SpacesHeading";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { cn } from "@/lib/utils";
-import { usePathname, useRouter } from "next/navigation";
-import Link from "next/link";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
 import coinImage from "../../../../../../public/img/coin-png.png";
-import { ArrowLeft, ArrowRight, Music } from "lucide-react";
 import router from "next/router";
+import { usePathname, useRouter } from "next/navigation";
+import Link from 'next/link';
 
 const Video = () =>  {
+
   // const iframeRef = useRef<HTMLIFrameElement>(null);
   // const [iframeHeight, setIframeHeight] = useState(0);
   // useEffect(() => {
@@ -38,7 +38,6 @@ const Video = () =>  {
   //   return () => observer.disconnect();
   // }, []);
 
-
   const [model, setModel] = useState<any>([]);
   const router = useRouter();
 
@@ -50,21 +49,20 @@ const Video = () =>  {
   useEffect(() => {
     const fetchModels = async () => {
       try {
-        const res = await fetch(`/api2/models?type=vedio`);
+        const res = await fetch(`/api2/models?type=video`);
         const getdata = await res.json();
         setModel(getdata.data);
+        // console.log("set modal data >>" , getdata.data);
       } catch (err) {
         console.error(err);
       }
     };
     fetchModels();
   }, []);
-  console.log("model " , model.name);
 
   return (
     <>
       <Loader />
-      <Container>
         {/* <div className="flex md:mt-16  flex-col w-11/12 mx-auto">
           <SpacesHeading
             title="CogVideoX-2B"
@@ -72,7 +70,6 @@ const Video = () =>  {
             icon={VideoIcon}
             iconColor="text-yellow-500"
           />
-        
           <div className={cn('h-[1400px]', iframeHeight > 0 && `h-[${iframeHeight}px]`)}> 
             <iframe
               ref={iframeRef}
@@ -81,10 +78,9 @@ const Video = () =>  {
               scrolling="no"
             />
           </div>
-        </div> 
-        */}
+        </div> */}
 
-
+  <Container>
         <div className="mb-8 md:mt-8 py-8 my-4 px-4 md:px-0 space-y-4">
           <div className="flex justify-start">
             <button
@@ -104,8 +100,9 @@ const Video = () =>  {
 
         {/* Adjusted grid gap and layout */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 px-2 lg:grid-cols-3 items-center justify-center">
+
           {model?.map((m: any) => (
-            <Link href={`/generate/musicgen/${m.id}`} key={m.id}>
+             <Link href={`/generate/videogen/${m.id}`} key={m.id} >
               <CardContainer className="inter-var px-2 " key={m.id}>
                 <CardBody className="bg-indigo-100  relative group/card border-black/[0.1] rounded-xl p-3 border cursor-pointer min-h-[220px] min-w-[390px]">
                   {/* Set a smaller minimum height */}
@@ -143,7 +140,7 @@ const Video = () =>  {
                             loading="lazy"
                           />
                         </>
-                      )}{" "}
+                      )}{" "} 
                     </p>
                   </CardItem>
                   <div className="absolute bottom-5 right-5 flex justify-end items-end mt-4">
@@ -156,12 +153,15 @@ const Video = () =>  {
                   </div>
                 </CardBody>
               </CardContainer>
-            </Link>
+              </Link>
           ))}
         </div>
-
-
       </Container>
+
+
+
+
+      
     </>
   );
 };
