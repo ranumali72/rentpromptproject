@@ -34,18 +34,6 @@ const BountyCard: React.FC<BountyCardProps> = ({
 }) => {
   const [isApplied, setIsApplied] = useState<boolean>(false);
 
-  // useEffect(() => {
-  //   if (
-  //     bounty.applicants.some((applicant: any) => applicant.userId === user?.id)
-  //   ) {
-  //     setIsApplied(true);
-  //     return;
-  //   }
-  // }, []);
-
-  // const createdAtDate = new Date(bounty?.createdAt as string);
-  // const currentDate = new Date();
-
   const calculateDaysLeft = () => {
     const completionDate = new Date(bounty?.completionDate as string);
     const currentDate = new Date();

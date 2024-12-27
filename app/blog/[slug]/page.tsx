@@ -9,6 +9,7 @@ import Image from "next/image";
 import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import { User } from "@/server/payload-types";
 import { Blog, Media } from "@/server/payload-types";
+import { Badge } from "@/components/ui/badge";
 
 interface PageProps {
   params: {
@@ -38,22 +39,22 @@ export async function generateMetadata({ params }): Promise<Metadata> {
   const metadata: Metadata =
     process.env.SERVER_ENV === "prod"
       ? {
-          title: blogData?.title,
+        title: blogData?.title,
+        description: blogData?.content,
+        alternates: {
+          canonical: `/blog/${blogData?.slug}`,
+        },
+        openGraph: {
+          title: blogData.title,
           description: blogData?.content,
-          alternates: {
-            canonical: `/blog/${blogData?.slug}`,
-          },
-          openGraph: {
-            title: blogData.title,
-            description: blogData?.content,
-            url: blogUrl,
-            siteName: "Rentprompt.com",
-            images: [blogimg],
-          },
-          verification: {
-            google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-          },
-        }
+          url: blogUrl,
+          siteName: "Rentprompt.com",
+          images: [blogimg],
+        },
+        verification: {
+          google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+        },
+      }
       : null;
 
   return metadata;
@@ -90,53 +91,53 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
               <button className="text-indigo-200 px-2 bg-indigo-700 py-2 my-2 rounded-lg shadow shadow-indigo-900">
                 <div className="flex items-center text-md font-bold">
                   <ArrowLeft />
-                  <span>Back to Blogs</span>
+                  {/* <span>Back to Blogs</span> */}
                 </div>
               </button>
             </Link>
-
-            <div className="flex md:justify-end mt-4 md:mt-0 items-center">
-              <div className="rounded-full w-10 h-10 overflow-hidden">
-                <Image
-                  className="h-full w-full rounded-full object-cover"
-                  src={userImage ?? userIcon}
-                  alt=""
-                  width={40}
-                  height={40}
-                />
-              </div>
-              <Link
-                className="text-sm md:text-lg text-white font-bold ml-2"
-                href={`/users/${userName}`}
-              >
-                {userName ?? userEmailName}
-              </Link>
-            </div>
           </div>
 
-          <div className="flex md:justify-end gap-2 text-sm md:text-lg text-indigo-200 font-bold">
-            <h3>{blogData?.time} min read</h3>
-            <span> | </span>
-            <h3>
+
+        <div className="mt-12">
+          <Badge className=" bg-black/[0.3] text-indigo-200 rounded-lg my-2 border border-violet-600">
+            {blogData?.tags}{" "}
+          </Badge>
+          <h1 className="text-xl md:text-5xl font-bold text-white/80 mb-4">
+            {blogData?.title}
+          </h1>
+          <h3 className="text-muted-foreground font-bold">
+            {blogData?.content}
+          </h3>
+        </div>
+
+          <div className="text-yellow-400 font-bold text-sm flex space-x-2 py-4">
+            <span>
               {new Date(blogData.createdAt).toLocaleDateString("en-US", {
                 year: "numeric",
                 month: "long",
                 day: "numeric",
               })}
-            </h3>
+            </span>
+            <span>|</span>
+            <span>{blogData?.time} min read</span>
+            {/* <span>|</span> */}
+            <span className="text-yellow-400">
+              <Link
+                className=""
+                href={`/users/${userName}`}
+              >
+                by {userName ?? userEmailName}
+              </Link>
+            </span>
           </div>
 
-          <h1 className="text-xl md:text-5xl font-bold text-white mb-4 pt-12 ">
-            {blogData?.title}
-          </h1>
-          <div className="">
+          <div className="text-white/70">
             <img
               alt={blogData?.title}
               src={imageUrls}
               className="w-full h-[50vh] py-4 object-cover rounded-lg shadow-md"
               loading="lazy"
             />
-         
           </div>
           <RichText content={blogData?.richText} />
         </TracingBeam>

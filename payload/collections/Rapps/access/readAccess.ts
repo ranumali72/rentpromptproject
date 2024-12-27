@@ -8,22 +8,18 @@ const readAccess: Access = async ({ req }: { req: PayloadRequest }) => {
   const url = req.headers.referer || "";
   const isAdmin = user?.role?.includes("admin");
   const isDashboard = url.includes("/sell/collections/rapps");
-
-    //check to prevent api security 
-    if(req.originalUrl === '/api/rapps')
-      {
-        return false
-      }
+  
+  //check to prevent api security 
+  if(req.originalUrl === '/api/rapps')
+  {
+    return false
+  }
   
   if (!user) {
     if (isDashboard) {
       return false;
     }
-    return {
-      status: {
-        equals: "approved",
-      },
-    };
+    return false
   }
 
   if (isDashboard) {

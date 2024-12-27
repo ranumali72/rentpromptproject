@@ -25,6 +25,7 @@ import { falAudioSettings } from "./modelSettings/falAudio";
 import { ModelAudioFalSettings } from "../../fields/settings/ModelAudioSettings/ModelAudioFalSettings";
 import { falaiAudioKeys } from "./modelKeys/audioFalAi";
 import { replicateVedioKeys } from "./modelKeys/vedioReplicate";
+
 export const Models: CollectionConfig = {
   slug: "models",
   admin: {
