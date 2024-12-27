@@ -110,7 +110,7 @@ const ProductsList: React.FC<ItemsListProps> = async ({ userId, title }) => {
                   <td className="px-6 py-1 text-base ">
                     <div className="flex gap-2">
                       <Link
-                        href={`/dashboard/createproducts?slug=${product?.slug}`}
+                        href={`/dashboard/createproducts?Id=${product?.id}`}
                       >
                         <Pencil className="text-white h-5 w-5" />
                       </Link>
