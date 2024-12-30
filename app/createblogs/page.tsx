@@ -356,11 +356,8 @@ const BlogMultiStepForm = () => {
               </div>
             </div>
 
-            <label
-                  htmlFor=""
-                  className="block text-sm font-medium mt-10 mb-2"
-                >
-                  Choose a tag
+            <label htmlFor="" className="block text-sm font-medium mt-10 mb-2">
+              Choose a tag
             </label>
             <div className="flex flex-wrap gap-3">
               {tagOptions.map((option, index) => (
@@ -479,6 +476,18 @@ const BlogMultiStepForm = () => {
                 />
               )}
             </div>
+          </div>
+          <div className="p-4">
+            <p>Content:</p>
+            <div
+              className="text-white"
+              dangerouslySetInnerHTML={{
+                __html: formData.content || "No content available yet.",
+              }}
+            />
+            <p className="text-sm font-semibold mt-2">
+              Status: {formData.approved ? "Approved" : "Pending"}
+            </p>
           </div>
         </div>
       </div>
