@@ -77,7 +77,7 @@ const RentPage = async () => {
       <Loader />
       <div>
       
-        <div className="w-full mx-auto rounded-md overflow-hidden">
+        <div className="w-11/12 mx-auto rounded-md overflow-hidden">
         <DynamicSquareBackground
         buttonHref="#"
         buttonText="Rent Now"

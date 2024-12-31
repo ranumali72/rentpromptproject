@@ -382,7 +382,7 @@ const BlogMultiStepForm = () => {
                 <div
                   key={index}
                   className={`cursor-pointer px-4 py-2 rounded-full ${
-                    formData.tags
+                    formData.tags===option.value
                       ? "bg-blue-600 text-white"
                       : "bg-gray-300 text-black"
                   }`}
