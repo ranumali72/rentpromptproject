@@ -26,9 +26,9 @@ const BlogMultiStepForm = () => {
     title: "",
     // description: "",
     content: "",
-    richText : "" ,
+    richText: "",
     images: [],
-    tags: '',
+    tags: "",
     time: "",
     approved: false,
     user: null,
@@ -121,12 +121,12 @@ const BlogMultiStepForm = () => {
         user: user.id,
       }));
     }
-  }, [user])
+  }, [user]);
 
   const handleTagClick = (tagValue) => {
     setFormData((prevData) => ({
       ...prevData,
-      tags: tagValue ,
+      tags: tagValue,
     }));
   };
 
@@ -182,9 +182,15 @@ const BlogMultiStepForm = () => {
       const doc = parser.parseFromString(htmlString, "text/html");
       const blocks = Array.from(doc.body.childNodes).map((node) => {
         if (node.nodeName === "P") {
-          return { type: "paragraph", children: [{ text: node.textContent || "" }] };
+          return {
+            type: "paragraph",
+            children: [{ text: node.textContent || "" }],
+          };
         } else if (node.nodeName === "H1") {
-          return { type: "heading-one", children: [{ text: node.textContent || "" }] };
+          return {
+            type: "heading-one",
+            children: [{ text: node.textContent || "" }],
+          };
         } else if (node.nodeName === "OL") {
           return {
             type: "ordered-list",
@@ -195,7 +201,10 @@ const BlogMultiStepForm = () => {
           };
         }
         // Add more mappings for other node types as required
-        return { type: "paragraph", children: [{ text: node.textContent || "" }] }; // Default fallback
+        return {
+          type: "paragraph",
+          children: [{ text: node.textContent || "" }],
+        }; // Default fallback
       });
       return blocks;
     } catch (error) {
@@ -203,17 +212,17 @@ const BlogMultiStepForm = () => {
       return [];
     }
   };
-  
+
   const saveBlog = async () => {
     const BlogsTags = new FormData();
-  
+
     const blogImg = formData.images.map((item) => ({
       image: item.id,
     }));
-  
+
     // Convert the rich text field from HTML to JSON
     const richTextPayloadFormat = htmlToPayloadRichText(formData.richText);
-  
+
     const blogData = {
       ...formData,
       tags: formData.tags,
@@ -221,17 +230,20 @@ const BlogMultiStepForm = () => {
       images: blogImg,
       time: parseInt(formData.time, 10) || 0,
     };
-  
+
     console.log("blogData", blogData);
-  
+
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(blogData),
-      });
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(blogData),
+        }
+      );
       console.log("data response", response);
-  
+
       if (response.ok) {
         alert("Blog saved successfully!");
         setFormData({
@@ -253,12 +265,11 @@ const BlogMultiStepForm = () => {
       alert("Failed to save the blog. Please try again.");
     }
   };
-  
 
   return (
-    <div className="flex p-5 mt-24">
+    <div className="md:flex p-5 mt-24">
       {/* Left Panel */}
-      <div className="w-1/2 p-6">
+      <div className="md:w-1/2 p-6">
         {step === 1 && (
           <div>
             <h2 className="text-2xl font-bold text-center mb-4">
@@ -266,7 +277,7 @@ const BlogMultiStepForm = () => {
             </h2>
             <div className="mb-4">
               <label className="block text-sm font-medium mb-2">
-                Blog Title
+                Title of the Blog
               </label>
               <input
                 type="text"
@@ -279,13 +290,11 @@ const BlogMultiStepForm = () => {
             </div>
             <div className="mb-4">
               <label className="block text-sm font-medium mb-2">
-                Blog Description
+                Give a brief of (30–40 words) synopsis of the blog.
               </label>
               <textarea
                 value={formData.content}
-                onChange={(e) =>
-                  handleInputChange("content", e.target.value)
-                }
+                onChange={(e) => handleInputChange("content", e.target.value)}
                 placeholder="Enter description"
                 className="w-full p-3 h-96 border border-gray-300 rounded-lg overflow-y-auto bg-indigo-900 text-white focus:outline-none"
               />
@@ -306,24 +315,29 @@ const BlogMultiStepForm = () => {
             </h2>
             <div className="mb-4">
               <label className="block text-sm font-medium mb-2">
-                Blog Content
+                Write your blog
               </label>
               <ReactQuill
                 theme="snow"
                 value={formData.richText}
-                onChange={(value) => handleInputChange("richText", value)}
+                onChange={(value) => console.log("Rich Text", value)}
                 placeholder="Enter blog content."
                 className="bg-white text-black"
                 modules={modules}
               />
             </div>
             <div className="flex mt-10 justify-between">
-              <button
-                onClick={prevStep}
-                className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-gray-600 hover:bg-gray-700"
-              >
-                Previous
-              </button>
+              <div className="flex gap-4">
+                <button className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-950 hover:bg-indigo-900">
+                  Cancel
+                </button>
+                <button
+                  onClick={prevStep}
+                  className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-950 hover:bg-indigo-900"
+                >
+                  Previous
+                </button>
+              </div>
               <button
                 onClick={nextStep}
                 className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-blue-600 hover:bg-blue-700"
@@ -409,12 +423,17 @@ const BlogMultiStepForm = () => {
             </div>
 
             <div className="flex justify-between mt-6">
-              <button
-                onClick={prevStep}
-                className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-gray-600 hover:bg-gray-700"
-              >
-                Previous
-              </button>
+              <div className="flex gap-4">
+                <button className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-950 hover:bg-indigo-900">
+                  Cancel
+                </button>
+                <button
+                  onClick={prevStep}
+                  className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-950 hover:bg-indigo-900"
+                >
+                  Previous
+                </button>
+              </div>
               <button
                 onClick={saveBlog}
                 className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-blue-600 hover:bg-blue-700"
@@ -427,7 +446,7 @@ const BlogMultiStepForm = () => {
       </div>
       {/* Right Panel */}
       <div
-        className={`w-1/2 p-6 border border-indigo-400 transition-all rounded-lg duration-1000 ${
+        className={`md:w-1/2 p-6 border border-indigo-400 transition-all rounded-lg duration-1000 ${
           isBlurred ? "shadow-2xl blur-md" : "shadow-2xl blur-none"
         }`}
       >
@@ -440,9 +459,7 @@ const BlogMultiStepForm = () => {
               <p className="text-sm font-medium text-white">
                 Tags:{" "}
                 <span className="text-white">
-                  {formData.tags
-                    ? formData.tags
-                    : "No tags"}
+                  {formData.tags ? formData.tags : "No tags"}
                 </span>
               </p>
             </div>
