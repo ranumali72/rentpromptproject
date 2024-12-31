@@ -320,7 +320,7 @@ const BlogMultiStepForm = () => {
               <ReactQuill
                 theme="snow"
                 value={formData.richText}
-                onChange={(value) => console.log("Rich Text", value)}
+                onChange={(value) => handleInputChange("richText", value)}
                 placeholder="Enter blog content."
                 className="bg-white text-black"
                 modules={modules}
