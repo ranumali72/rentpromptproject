@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import "react-quill/dist/quill.snow.css";
 import { Tags } from "lucide-react";
 import { Media } from "@/payload/collections/Media";
+import richText from "@/payload/fields/richText";
 const ReactQuill = dynamic(() => import("react-quill"), { ssr: true });
 
 const BlogMultiStepForm = () => {
@@ -23,17 +24,20 @@ const BlogMultiStepForm = () => {
   ];
   const [formData, setFormData] = useState({
     title: "",
-    description: "",
+    // description: "",
     content: "",
+    richText : "" ,
     images: [],
-    tags: [],
+    tags: '',
     time: "",
     approved: false,
     user: null,
   });
+
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
+
   const fetchUserData = async () => {
     try {
       const response = await fetch(
@@ -53,10 +57,12 @@ const BlogMultiStepForm = () => {
       setLoading(false);
     }
   };
+
   useEffect(() => {
     fetchUserData();
   }, []);
   // console.log("userrrr", user);
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) {
@@ -115,34 +121,12 @@ const BlogMultiStepForm = () => {
         user: user.id,
       }));
     }
-  }, [user]);
+  }, [user])
 
-  // const handleTagClick = (tagValue, tagLabel) => {
-  //   setFormData((prevData) => {
-  //     // Check if a tag is already selected
-  //     const isTagSelected = prevData.tags.length > 0;
-
-  //     if (isTagSelected) {
-  //       // If a tag is already selected, deselect it if the same tag is clicked
-  //       const isSameTag = prevData.tags[0].value === tagValue;
-  //       return {
-  //         ...prevData,
-  //         tags: isSameTag ? [] : prevData.tags, // Only deselect the current tag
-  //       };
-  //     } else {
-  //       // If no tag is selected, select the clicked tag
-  //       return {
-  //         ...prevData,
-  //         tags: [{ value: tagValue, label: tagLabel }],
-  //       };
-  //     }
-  //   });
-  // };
-
-  const handleTagClick = (tagValue, tagLabel) => {
+  const handleTagClick = (tagValue) => {
     setFormData((prevData) => ({
       ...prevData,
-      tags: [{ value: tagValue, label: tagLabel }],
+      tags: tagValue ,
     }));
   };
 
@@ -189,67 +173,87 @@ const BlogMultiStepForm = () => {
     ],
   };
 
+  const htmlToPayloadRichText = (htmlString) => {
+    // Add a library like 'html-to-draftjs' or your custom parser logic here
+    // Example: Using a placeholder for demonstration
+    // Convert HTML string to JSON format that matches the Payload CMS structure
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlString, "text/html");
+      const blocks = Array.from(doc.body.childNodes).map((node) => {
+        if (node.nodeName === "P") {
+          return { type: "paragraph", children: [{ text: node.textContent || "" }] };
+        } else if (node.nodeName === "H1") {
+          return { type: "heading-one", children: [{ text: node.textContent || "" }] };
+        } else if (node.nodeName === "OL") {
+          return {
+            type: "ordered-list",
+            children: Array.from(node.childNodes).map((child) => ({
+              type: "list-item",
+              children: [{ text: child.textContent || "" }],
+            })),
+          };
+        }
+        // Add more mappings for other node types as required
+        return { type: "paragraph", children: [{ text: node.textContent || "" }] }; // Default fallback
+      });
+      return blocks;
+    } catch (error) {
+      console.error("Error converting HTML to Payload rich text:", error);
+      return [];
+    }
+  };
+  
   const saveBlog = async () => {
     const BlogsTags = new FormData();
-
-    const blogImg = formData.images.map((item: { id: string }) => ({
+  
+    const blogImg = formData.images.map((item) => ({
       image: item.id,
     }));
-    console.log("formdata", formData);
-    formData.tags.forEach((tag) => {
-      BlogsTags.append("tags", tag);
-    });
+  
+    // Convert the rich text field from HTML to JSON
+    const richTextPayloadFormat = htmlToPayloadRichText(formData.richText);
+  
     const blogData = {
       ...formData,
-      // tags: formData.tags.map((tag) => ({
-      //   value: tag.value,
-      //   label: tag.label,
-      // })),
-      ...BlogsTags,
-      // Ensure tags are in the expected format (array of values)
-      richText: formData?.content || "", // Ensure richText is either an object or a valid string
-      // images: formData.images
-      //   ? formData.images.map((image) => ({ image: image.image }))
-      //   : [], // Ensure image field is structured properly
+      tags: formData.tags,
+      richText: richTextPayloadFormat, // Updated to use converted JSON
       images: blogImg,
-      time: parseInt(formData.time, 10) || 0, // Ensure time is a valid number
+      time: parseInt(formData.time, 10) || 0,
     };
-
-    // delete blogData.tags; // Remove the unnecessary tag field
-
+  
     console.log("blogData", blogData);
-    console.log("blogData", blogData.tags);
-
+  
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(blogData),
-        }
-      );
+      const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(blogData),
+      });
       console.log("data response", response);
+  
       if (response.ok) {
         alert("Blog saved successfully!");
         setFormData({
           title: "",
-          description: "",
           content: "",
+          richText: "",
           images: [],
-          tags: [],
+          tags: "",
           time: "",
           approved: false,
           user: null,
         });
       } else {
         const errorData = await response.json();
-        // console.log(Error saving blog: ${errorData});
+        console.error("Error saving blog:", errorData);
       }
     } catch (error) {
+      console.error("Failed to save the blog:", error);
       alert("Failed to save the blog. Please try again.");
     }
   };
+  
 
   return (
     <div className="flex p-5 mt-24">
@@ -278,9 +282,9 @@ const BlogMultiStepForm = () => {
                 Blog Description
               </label>
               <textarea
-                value={formData.description}
+                value={formData.content}
                 onChange={(e) =>
-                  handleInputChange("description", e.target.value)
+                  handleInputChange("content", e.target.value)
                 }
                 placeholder="Enter description"
                 className="w-full p-3 h-96 border border-gray-300 rounded-lg overflow-y-auto bg-indigo-900 text-white focus:outline-none"
@@ -306,8 +310,8 @@ const BlogMultiStepForm = () => {
               </label>
               <ReactQuill
                 theme="snow"
-                value={formData.content}
-                onChange={(value) => handleInputChange("content", value)}
+                value={formData.richText}
+                onChange={(value) => handleInputChange("richText", value)}
                 placeholder="Enter blog content."
                 className="bg-white text-black"
                 modules={modules}
@@ -364,11 +368,11 @@ const BlogMultiStepForm = () => {
                 <div
                   key={index}
                   className={`cursor-pointer px-4 py-2 rounded-full ${
-                    formData.tags.some((tag) => tag.value === option.value)
+                    formData.tags
                       ? "bg-blue-600 text-white"
                       : "bg-gray-300 text-black"
                   }`}
-                  onClick={() => handleTagClick(option.value, option.label)} // Pass both value and label
+                  onClick={() => handleTagClick(option.value)} // Pass both value and label
                 >
                   {option.label}
                 </div>
@@ -437,9 +441,7 @@ const BlogMultiStepForm = () => {
                 Tags:{" "}
                 <span className="text-white">
                   {formData.tags
-                    ? formData.tags.map((tag, index) => (
-                        <span key={index}>{tag.value}</span>
-                      ))
+                    ? formData.tags
                     : "No tags"}
                 </span>
               </p>
@@ -448,7 +450,7 @@ const BlogMultiStepForm = () => {
               {formData.title || "Blog Title"}
             </h2>
             <p className="font-semibold text-white mt-2">
-              {formData.description || "Blog Description"}
+              {formData.content || "Blog Content"}
             </p>
           </div>
 
@@ -482,7 +484,7 @@ const BlogMultiStepForm = () => {
             <div
               className="text-white"
               dangerouslySetInnerHTML={{
-                __html: formData.content || "No content available yet.",
+                __html: formData.richText || "No content available yet.",
               }}
             />
             <p className="text-sm font-semibold mt-2">

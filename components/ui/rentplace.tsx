@@ -325,7 +325,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   return (
     <Container>
       <Loader />
-        <div className="w-11/12 mx-auto md:mt-10 py-4 md:py-10 md:pt-10 rounded-md overflow-hidden flex flex-col items-center justify-center">
+        <div className="w-11/12 mx-auto py-4 md:py-10 rounded-md overflow-hidden flex flex-col items-center justify-center">
           <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
           {/* <h1 className="text-white text-3xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
             Explore AI-Generated Digital Assets, Prompts, and Applications (Rapps) Marketplace
