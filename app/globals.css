@@ -394,3 +394,7 @@ input[type='range']:hover::-moz-range-thumb {
   } 
 }
 
+
+#xscroll::-webkit-scrollbar {
+  display: none;
+}

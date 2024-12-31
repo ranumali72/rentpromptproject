@@ -136,9 +136,9 @@ const Home = async () => {
         {/* <div className="relative ">
           <CustomTools />
         </div> */}
-        <div className="flex relative flex-col gap-y-16 md:gap-y-0   sm:px-6 lg:px-8">
+        <div className=" relative gap-y-20 md:gap-y-0   sm:px-6 lg:px-8">
           <RappReel
-            query={{ limit: 4 }}
+            query={{ limit: 8 }}
             href="/explore"
             title="Brand new Rapps"
             user={user}
@@ -152,7 +152,7 @@ const Home = async () => {
           /> */}
 
           <RappReel
-            query={{ limit: 4, sort: "likes" }}
+            query={{ limit: 8, sort: "likes" }}
             href="/explore"
             title="Trending Rapps"
             user={user}
