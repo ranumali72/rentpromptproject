@@ -18,7 +18,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
           <SidebarComponent/>
           <Providers>
-            <div className="flex-1 h-screen flex flex-col overflow-y-auto whitespace-nowrap">
+            <div className="flex-1 h-screen flex flex-col overflow-y-auto whitespace-nowrap" id='dashboardScroll'>
 
               <main >
                 {children}

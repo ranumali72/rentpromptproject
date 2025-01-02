@@ -398,3 +398,7 @@ input[type='range']:hover::-moz-range-thumb {
 #xscroll::-webkit-scrollbar {
   display: none;
 }
+
+#dashboardScroll::-webkit-scrollbar {
+  display: none;
+}
