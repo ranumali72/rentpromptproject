@@ -178,7 +178,6 @@ const ModelDetails = () => {
     updatedSettings: Record<string, number | string>
   ) => {
     setModelSettings(updatedSettings);
-    // console.log("modelset", modelSettings);
   };
 
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -187,7 +186,6 @@ const ModelDetails = () => {
 
   if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
   if (!model) return <p>No model found.</p>;
-  console.log("model", model);
 
   return (
     <div className="min-h-screen py-10 ">

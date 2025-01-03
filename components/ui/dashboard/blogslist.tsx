@@ -28,10 +28,12 @@ const BlogList: React.FC<ItemsListProps> = async ({ userId, title }) => {
   });
   //   console.log("blogs", blogs);
   return (
-    <div className="relative mt-10">
-      <h3 className="text-base md:text-3xl font-bold text-white mb-5">
-        {title}
-      </h3>
+    <div className="relative ">
+      {title && (
+        <h3 className="text-base md:text-3xl font-bold text-white mb-5">
+          {title}
+        </h3>
+      )}
 
       {blogs && blogs.length > 0 ? (
         <table className="w-full text-sm text-left rtl:text-right border-1">

@@ -4,6 +4,12 @@ import payload from "payload";
 
 const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
   const user = req.user as User | undefined;
+
+    //check to prevent api security 
+    if(req.originalUrl === '/api/bounties')
+      {
+        return false
+      }
   
   const allBounties = await payload.find({
     collection: "bounties",

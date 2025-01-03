@@ -3,36 +3,47 @@ import React from "react";
 import Link from "next/link";
 import { Pencil, PlusCircle, Trash } from "lucide-react";
 import { Each } from "@/components/each";
+import { toast } from "sonner";
+import ActionBtn from "./actionbtn";
 
 interface ItemsListProps {
   userId: string; // Assuming userProducts is the user ID
   title?: string;
+  showMore?: string;
 }
 
-const headers = ["Image", "Name", "Category", "Price", "Actions"];
+const headers = ["Image", "Name", "Category", "Status", "Price", "Actions"];
 
-const ProductsList: React.FC<ItemsListProps> = async ({ userId, title }) => {
+const ProductsList: React.FC<ItemsListProps> = async ({
+  userId,
+  title,
+  showMore,
+}) => {
   // Fetch data during SSR
+
   const payload = await getPayloadClient();
 
-  const { docs: products }: any = await payload.find({
+  const { docs: products, totalDocs }: any = await payload.find({
     collection: "products",
     where: {
       user: {
         equals: userId,
       },
-      approvedForSale: {
-        equals: "approved",
-      },
+      // approvedForSale: {
+      //   equals: "approved",
+      // },
     },
   });
 
-//   console.log("==products==",products)
+  // console.log("==products==", products);
+
   return (
     <div className="relative overflow-x-hidden">
-      <h3 className="text-base md:text-3xl font-bold text-white mb-5">
-        {title}
-      </h3>
+      {title && (
+        <h3 className="text-base md:text-3xl font-bold text-white mb-5">
+          {title}
+        </h3>
+      )}
 
       {products && products.length > 0 ? (
         <table className="w-full text-sm text-left rtl:text-right">
@@ -78,6 +89,9 @@ const ProductsList: React.FC<ItemsListProps> = async ({ userId, title }) => {
                   <td className="px-6 py-1 text-base ">
                     {product.category || "Uncategorized"}
                   </td>
+                  <td className="px-6 py-1 text-base ">
+                    {product.approvedForSale || "Uncategorized"}
+                  </td>
                   {product.price ? (
                     <td className="px-6 py-1 text-base ">${product.price}</td>
                   ) : (
@@ -85,12 +99,18 @@ const ProductsList: React.FC<ItemsListProps> = async ({ userId, title }) => {
                   )}
                   <td className="px-6 py-1 text-base ">
                     <div className="flex gap-2">
-                      <Link href="/createproducts">
+                      {/* <Link
+                        href={`/dashboard/createproducts?Id=${product?.id}`}
+                      >
                         <Pencil className="text-white h-5 w-5" />
+                      </Link> */}
+                      <Link
+                        href={`/dashboard/createproducts?Id=${product?.id}`}
+                        className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-1 px-3 rounded flex items-center justify-center"
+                      >
+                        Edit
                       </Link>
-                      <Link href="/createproducts">
-                        <Trash className="text-white h-5 w-5" />
-                      </Link>
+                      <ActionBtn slug={product.id} />
                     </div>
                   </td>
                 </tr>
@@ -99,7 +119,7 @@ const ProductsList: React.FC<ItemsListProps> = async ({ userId, title }) => {
           </tbody>
         </table>
       ) : (
-        <div className="flex flex-col items-center justify-center gap-4 p-6 border-2 border-dotted border-gray-400 rounded-lg bg-black/[0.2]">
+        <div className="container mt-5 px-4 flex flex-col items-center justify-center gap-4 p-6 border-2 border-dotted border-gray-400 rounded-lg bg-black/[0.2]">
           {/* <img
           src="/create-blog-placeholder.png" // Replace this with your "create blog" image URL
           alt="Create New Blog"

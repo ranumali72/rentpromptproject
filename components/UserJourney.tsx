@@ -187,7 +187,6 @@ const UserJourney = ({
   // };
 
   const onSubmit: SubmitHandler<FormData> = async (formData, event) => {
-    console.log("journey formData>>>>>>>>>>>>>", formData);
     if (!formData.interests || formData.interests.includes("false")) {
       formData.interests = [];
     }
@@ -218,7 +217,6 @@ const UserJourney = ({
         }
       );
       const data = await req.json();
-      console.log("data>>>>>>>>>>>>>>>>>", data);
       if (data.message === "Updated successfully.") {
         if (step === 2 && userTypeInput === "enterprise") {
           toast.success("Submitted Successfully!");

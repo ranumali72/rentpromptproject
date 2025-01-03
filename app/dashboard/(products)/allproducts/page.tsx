@@ -14,7 +14,7 @@ async function AllProducts() {
         buttonName="Add Products"
         buttonLink="/dashboard/createproducts"
       />
-      <div className="container px-6 md:px-8">
+      <div className="">
         <ProductsList userId={user?.id} />
       </div>
     </>

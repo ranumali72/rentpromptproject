@@ -6,8 +6,8 @@ export default function CreateBounty() {
     <>
       <TopHeader
         title="Create Bounty"
-        buttonName="Add Bounty"
-        buttonLink="/dashboard/createbounty"
+        buttonName="All Bounty"
+        buttonLink="/dashboard/allbounty"
       />
     </>
   );
