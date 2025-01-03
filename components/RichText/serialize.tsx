@@ -64,6 +64,12 @@ const serialize = (children: Children): React.ReactNode[] => {
         case 'h1':
           serializedChildren.push(<h1 className='text-4xl mb-4' key={i}>{serialize(node.children || [])}</h1>);
           break;
+        case 'heading-one':
+            serializedChildren.push(<h1 className='text-4xl font-bold text-white/70 mb-4' key={i}>{serialize(node.children || [])}</h1>);
+            break;
+        case 'paragraph':
+              serializedChildren.push(<h1 className='text-lg text-white/60 mb-4' key={i}>{serialize(node.children || [])}</h1>);
+              break;
         case 'h2':
           serializedChildren.push(<h2 className='text-2xl mb-3' key={i}>{serialize(node.children || [])}</h2>);
           break;
