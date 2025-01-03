@@ -1,5 +1,6 @@
-"use client"
+"use client";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export const Step1 = ({ nextStep, setFormData, formData }) => {
@@ -98,10 +99,15 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
         </p>
       )}
 
-      <div className="flex justify-end">
+      <div className="flex justify-between">
+        <Link
+          href="/dashboard"
+          className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"  >
+          Cancel
+        </Link>
         <button
           onClick={handleNextStep}
-          className="bg-blue-600 text-white py-3 px-10 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-all duration-300"
+          className="bg-blue-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-all duration-300"
         >
           Next
         </button>
