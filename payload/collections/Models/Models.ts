@@ -3,6 +3,7 @@ import { slateEditor } from "@payloadcms/richtext-slate";
 import { groq } from "./providers/Groq/field";
 import { replicate } from "./providers/Replicate/field";
 import { openai } from "./providers/Openai/field";
+import { falai } from "./providers/FalAi/field";
 export const Models: CollectionConfig = {
   slug: "models",
   admin: {
@@ -124,6 +125,7 @@ export const Models: CollectionConfig = {
         { label: "Groq", value: "groq" },
         { label: "OpenAI", value: "openai" },
         { label: "Replicate", value: "replicate" },
+        { label: "Fal AI", value: "falai" },
         // { label: 'Azure OpenAI', value: 'azureopenai' },
         // { label: 'Hugging Face', value: 'huggingface' },
       ],
@@ -218,14 +220,14 @@ export const Models: CollectionConfig = {
       name: "prodkeys",
       label: "Prod Provider Keys",
       type: "group",
-      fields: [groq, replicate, openai],
+      fields: [groq, replicate, openai, falai],
     },
     // testkeys
     {
       name: "testkeys",
       label: "Test Provider Keys",
       type: "group",
-      fields: [groq, replicate, openai],
+      fields: [groq, replicate, openai, falai],
     },
     {
       type: "number",

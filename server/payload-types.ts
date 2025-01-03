@@ -287,7 +287,7 @@ export interface Rapp {
   slug?: string | null;
   description: string;
   priceapplicable: boolean;
-  price: number;
+  price?: number | null;
   totalCost: number;
   getprompt: boolean;
   promptcost?: number | null;
@@ -368,7 +368,7 @@ export interface Model {
   }[];
   type: 'text' | 'image' | 'audio' | 'video' | 'vision';
   imageinput: boolean;
-  provider: 'groq' | 'openai' | 'replicate';
+  provider: 'groq' | 'openai' | 'replicate' | 'falai';
   settings: {
     name: string;
     type: 'integer' | 'string' | 'boolean' | 'select';
@@ -377,7 +377,7 @@ export interface Model {
     allowMultiple: boolean;
     id?: string | null;
   }[];
-  prompt: boolean;
+  enablePrompt: boolean;
   systemprompt: boolean;
   negativeprompt: boolean;
   prodkeys?: {

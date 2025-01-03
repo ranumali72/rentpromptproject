@@ -1,7 +1,7 @@
 import Groq from "groq-sdk";
 import fs from "fs";
 
-interface ChatGroqInputProps {
+interface GroqInputProps {
   apiKey: string;
   model: string;
   prompt: string;
@@ -19,17 +19,11 @@ interface ChatGroqInputProps {
     presence_penalty?: number;
     top_p?: number;
     maxRetries?: number;
+    language: string;
   };
 }
 
-// const key = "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";
-// const textmodel = "llama3-8b-8192";
-// const imagemodel = "llama-3.2-11b-vision-preview";
-// const negativeprompt = "What's not in this image?";
-// const image =
-//   "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcSZhYCuEkzmA0V4faXsxhUKoiVhJDaVVIiVeNF8N-ZNnie3PkXVZ646xQqobKBAniuL9EvkvwT9QMwG1cD8V78MUw";
-
-const runChatGroq = async (args: ChatGroqInputProps) => {
+const runGroq = async (args: GroqInputProps) => {
   const {
     apiKey,
     model,
@@ -49,6 +43,7 @@ const runChatGroq = async (args: ChatGroqInputProps) => {
     presence_penalty,
     top_p,
     maxRetries,
+    language,
     // streaming,
   } = settings;
   try {
@@ -62,6 +57,7 @@ const runChatGroq = async (args: ChatGroqInputProps) => {
         model: "whisper-large-v3",
         prompt: prompt,
         temperature: temperature,
+        language: language,
       });
 
       result = transcriptions.text;
@@ -93,8 +89,7 @@ const runChatGroq = async (args: ChatGroqInputProps) => {
           frequency_penalty: frequency_penalty,
           presence_penalty: presence_penalty,
           top_p: top_p,
-          //   stream: streaming,
-          // need to add more settings
+          // stream: streaming,
         });
 
         result = res.choices[0].message.content;
@@ -119,8 +114,7 @@ const runChatGroq = async (args: ChatGroqInputProps) => {
           frequency_penalty: frequency_penalty,
           presence_penalty: presence_penalty,
           top_p: top_p,
-          //   stream: streaming,
-          // need to add more settings
+          // stream: streaming,
         });
 
         result = res.choices[0].message.content;
@@ -137,4 +131,4 @@ const runChatGroq = async (args: ChatGroqInputProps) => {
     return { error: e.message };
   }
 };
-export default runChatGroq;
+export default runGroq;

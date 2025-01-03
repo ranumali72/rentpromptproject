@@ -1,20 +1,13 @@
 import { CollectionConfig } from "payload/types";
 import { modelType } from "../../fields/modelType";
 import { listing } from "../../fields/list";
-import { textReplicateSettings } from "../../fields/settings/textReplicateSettings";
-import { imageReplicateSettings } from "../../fields/settings/imageReplicateSettings";
 import { rappsLikes } from "../../endpoints/rappsLikes";
 import readAccess from "./access/readAccess";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import { admins } from "../../access/admins";
-import ComputationCost from "./components/computeCost";
 import { extractVariablesInBrackets } from "../../../app/utils/extractVariables";
 import { getRappRating, rappRating } from "../../endpoints/rappRating";
-import fieldReadAccess from "../../access/fieldReadAccess";
 import { purchasePrompt } from "../../endpoints/purchasePrompt";
-import { FalSettingsFields } from "../../fields/settings/ModelAudioSettings/FalSettingsFields";
-import { falAudioSettings } from "../Models/modelSettings/falAudio";
-import { ModelAudioFalSettings } from "../../fields/settings/ModelAudioSettings/ModelAudioFalSettings";
 //import { pdfimport } from "../../endpoints/pdf-import";
 
 const mongoose = require("mongoose");
@@ -330,37 +323,6 @@ export const Rapps: CollectionConfig = {
         },
       ],
     },
-    // {
-    //   type: "number",
-    //   name: "computationcost",
-    //   label: "Computation Cost",
-    //   defaultValue: 0,
-    //   admin: {
-    //     components: {
-    //       Field: ComputationCost,
-    //     },
-    //   },
-    //   // validate: (val) => {
-    //   //   console.log("val", val);
-    //   //   return true;
-    //   // },
-    // },
-    // {
-    //   type: "number",
-    //   name: "commission",
-    //   label: "Commision",
-    //   admin: {
-    //     hidden: true,
-    //     // components: {
-    //     //   Field: Commission,
-    //     // },
-    //   },
-    //   // validate: (val) => {
-    //   //   console.log("val", val);
-    //   //   return true;
-    //   // },
-    // },
-
     // systemprompt
     {
       name: "systemprompt",
@@ -369,9 +331,9 @@ export const Rapps: CollectionConfig = {
       admin: {
         placeholder: "give instructions to the model",
         description: "Set context for the model",
-        condition: (data) => data.modelType === "text",
+        // condition: (data) => data.modelType === "text",
       },
-      required: true,
+      // required: true,
     },
     // prompt
     {
@@ -390,15 +352,15 @@ export const Rapps: CollectionConfig = {
       type: "textarea",
       name: "negativeprompt",
       label: "Negative Prompt",
-      required: true,
+      // required: true,
       admin: {
         placeholder: "give negative prompt",
         description: "Add something to neglect",
-        condition: (data) => data.modelType === "image",
+        // condition: (data) => data.modelType === "image",
       },
     },
     // average rating
-    {
+    { 
       name: "rating",
       label: "Rating",
       type: "number",

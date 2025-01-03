@@ -1,12 +1,7 @@
 import { PayloadHandler } from "payload/config";
-import groqChatClient from "../utilities/groqChatClient";
-import replicateChatClient from "../utilities/replicateChatClient";
-import replicateImageClient from "../utilities/replicateImageClient";
-import openAIModelCall from "../utilities/openaiModel";
 import { PayloadRequest } from "payload/types";
 import { User } from "../../server/payload-types";
-import groqImageChatClient from "../utilities/groqImageChatClient";
-import falAIClient from "../utilities/falChatClient";
+import getOutput from "../utilities/runClients";
 
 export const runModelHandler: PayloadHandler = async (
   req: PayloadRequest,
@@ -19,7 +14,7 @@ export const runModelHandler: PayloadHandler = async (
   }: { obj: any; url: string | null; settings: any } = req.body;
   const { user }: { user: User } = req;
 
-  const { prompt } = obj;
+  const { prompt, key, negativePrompt, systemPrompt } = obj;
   // console.log("runModelHandler obj", obj);
   // console.log("runModelHandler settings", settings);
   const payload = req.payload;
@@ -44,7 +39,7 @@ export const runModelHandler: PayloadHandler = async (
     image = url;
   }
   try {
-    const model: any = await payload.findByID({
+    const model = await payload.findByID({
       collection: "models",
       id,
     });
@@ -57,160 +52,26 @@ export const runModelHandler: PayloadHandler = async (
         message: "Insufficient credits, please recharge",
       });
     }
-    // Utility to convert aspect ratio from 'x_y' to 'x:y'
-    const formatAspectRatio = (ratio) => ratio.replace("_", ":");
 
-    let modelOutput;
+    const apiKey =
+      (key === "prod"
+        ? model.prodkeys?.groq?.apikey
+        : model.testkeys?.groq?.apikey) ?? "";
+    const modelName =
+      (key === "prod"
+        ? model.prodkeys?.groq?.modelname
+        : model.testkeys?.groq?.modelname) ?? "";
 
-    // Handle different model types (text or image)
-    if (model.type === "text") {
-      // Process text models based on the provider
-      if (model.provider.text === "groq" ) {
-        if (image) {
-          modelOutput = await groqImageChatClient({
-            userPrompt: prompt,
-            //systemPrompt: rapp.systemprompt,
-            image: image,
-            settings: {
-              apiKey: model.keys.textgroq?.testapikey ?? "",
-              model: model.keys.textgroq?.testname ?? "",
-              // maxTokens: model.textreplicatesettings?.maxtokens,
-              // stopSequences: model.textreplicatesettings?.stopSequences,
-              // streaming: model.textreplicatesettings?.streaming,
-              // temperature: model.textreplicatesettings?.temperature,
-            },
-          });
-        } else {
-          // call groq client
-          modelOutput = await groqChatClient({
-            userPrompt: prompt,
-           // systemPrompt: rapp.systemprompt,
-            settings: {
-              // need to add prod logic also
-              apiKey: model.keys.textgroq?.testapikey ?? "",
-              model: model.keys.textgroq?.testname ?? "",
-
-              // maxTokens: rapp.textreplicatesettings?.maxtokens,
-              // stopSequences: rapp.textreplicatesettings?.stopSequences,
-              // streaming: rapp.textreplicatesettings?.streaming,
-              // temperature: rapp.textreplicatesettings?.temperature,
-            },
-          },
-          )}
-      } else if (model.provider.text === "replicate") {
-        modelOutput = await replicateChatClient({
-          userPrompt: prompt,
-          // systemPrompt: model.systemPrompt,
-          settings: {
-            apiKey: model.keys.textReplicate?.testapikey ?? "",
-            model: model.keys.textReplicate?.testname ?? "",
-            // length_penalty: model.textreplicatesettings?.length_penalty,
-            // maxTokens: model.textReplicateSettings?.maxTokens,
-            // minTokens: model.textReplicateSettings?.minTokens,
-            // seed: model.textReplicateSettings?.seed,
-            // presense_penalty: model.textreplicatesettings?.presense_penalty,
-            // stopSequences: model.textReplicateSettings?.stopSequences,
-            // temperature: model.textReplicateSettings?.temperature,
-            // top_k: model.textreplicatesettings?.top_k,
-            // top_p: model.textreplicatesettings?.top_p,
-          },
-        });
-      } else if (model.provider.text === "openai") {
-        modelOutput = await openAIModelCall({
-          apiKey: model.keys.textopenai?.testapikey ?? "",
-          model: model.keys.textopenai?.testname ?? "",
-          prompt: prompt,
-          // maxTokens: model.textReplicateSettings?.maxTokens || 1024,
-          image: image,
-        });
-      }
-    } 
-    else if(model.type==="vision"){
-      if (image) {
-        modelOutput = await groqImageChatClient({
-          userPrompt: prompt,
-          //systemPrompt: rapp.systemprompt,
-          image: image,
-          settings: {
-            apiKey: model.keys.visiongroq?.testapikey ?? "",
-            model: model.keys.visiongroq?.testname ?? "",
-            // maxTokens: model.textreplicatesettings?.maxtokens,
-            // stopSequences: model.textreplicatesettings?.stopSequences,
-            // streaming: model.textreplicatesettings?.streaming,
-            // temperature: model.textreplicatesettings?.temperature,
-          },
-        });
-      } 
-      else{
-        modelOutput = await groqChatClient({
-          userPrompt: prompt,
-          // systemPrompt: rapp.systemprompt,
-          settings: {
-            // need to add prod logic also
-            apiKey: model.keys.visiongroq?.testapikey ?? "",
-            model: model.keys.visiongroq?.testname ?? "",
-
-            // maxTokens: rapp.textreplicatesettings?.maxtokens,
-            // stopSequences: rapp.textreplicatesettings?.stopSequences,
-            // streaming: rapp.textreplicatesettings?.streaming,
-            // temperature: rapp.textreplicatesettings?.temperature,
-          },
-        },
-        )
-      }
-    }
-    else if (model.type === "image") {
-      // console.log("here");
-      // Process image models based on the provider
-      if (model.provider.image === "replicate") {
-        modelOutput = await replicateImageClient({
-          userPrompt: prompt,
-          face_image: image ?? "", // Ensure this property is provided
-          number_of_images: 1,
-          settings: {
-            apiKey: model.keys.imagereplicate?.testapikey ?? "",
-            model: model.keys.imagereplicate?.testname ?? "",
-            aspect_ratio: formatAspectRatio(settings?.aspect_ratio ?? "1_1"), // Convert here
-            output_format: settings?.output_format??"jpg",
-            output_quality: settings?.outputQuality,
-            prompt_strength: settings?.prompt_strength,
-            seed: settings?.seed,
-            steps: settings?.steps,
-            upscale: settings?.upscale??2,
-            face_upsample: settings?.face_upsample??true,
-            background_enhance: settings?.background_enhance??true,
-            codeformer_fidelity: settings?.codeformer_fidelity??0.5,
-            image: image,
-          },
-        });
-      }
-    } else if(model.type==="video"){
-      if(model.provider.video==="falai"){
-        modelOutput = await falAIClient({
-          userPrompt: prompt,
-          settings: {
-            apiKey: model.keys.videofalai?.testapikey ?? "",
-            model: model.keys.videofalai?.testname ?? "",
-            seconds_start: settings?.seconds_start,
-            seconds_total: settings?.seconds_end,
-            seed: settings?.seed,
-          },
-        });
-      }
-    }else if(model.type==="audio"){
-      if(model.provider.audio==="falai"){
-        modelOutput = await falAIClient({
-          userPrompt: prompt,
-          settings: {
-            apiKey: model.keys.audiofalai?.testapikey ?? "",
-            model: model.keys.audiofalai?.testname ?? "",
-            seconds_start: settings?.seconds_start??0,
-            seconds_total: settings?.seconds_total??30,
-            steps: settings?.steps??100,
-          },
-        });
-      }
-    }
+    const modelOutput = await getOutput({
+      modelName: modelName,
+      apiKey: apiKey,
+      provider: model.provider,
+      prompt: prompt,
+      negativePrompt: negativePrompt,
+      systemPrompt: systemPrompt,
+      settings: settings,
+      image: image,
+    });
     //console.log("modeloutput \n", modelOutput);
     // Return success with the model output
     res.status(200).send({

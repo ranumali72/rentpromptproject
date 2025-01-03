@@ -1,6 +1,4 @@
 import { Field, FieldHook } from "payload/types";
-import totalCost from "../collections/Rapps/components/totalCost";
-import { BeforeChangeHook } from "payload/dist/globals/config/types";
 import slugify from "slugify";
 const addTotalCost: FieldHook = async ({ data }) => {
   data.totalCost = data.price;
@@ -99,25 +97,24 @@ export const listing: Field[] = [
     type: "number",
     defaultValue: 0,
     admin: {
-      condition: (data) => data.priceapplicable,
+      // condition: (data) => data.priceapplicable,
       description:
         "What do you think the price of this application should as per Cycle",
       placeholder: "Mention estimated price in coins",
       position: "sidebar",
     },
-    required: true,
+    // required: true,
   },
   // totalCost (cost + commission) and estimated if applicable
   {
     type: "number",
     name: "totalCost",
-    defaultValue: 0,
     required: true,
     admin: {
       position: "sidebar",
       readOnly: true,
       components: {
-        Field: totalCost,
+        // Field: totalCost,
       },
     },
   },

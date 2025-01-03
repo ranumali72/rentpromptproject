@@ -1,12 +1,13 @@
 import { fal } from "@fal-ai/client";
 
-interface FalAIArgs {
-  userPrompt: string;
+interface FalAiInputProps {
+  apiKey: string;
+  model: string;
+  prompt: string;
+  image?: any;
   settings: {
-    apiKey: string;
-    model: string;
     seed?: number | null;
-    steps?: number|1;
+    steps?: number | 1;
     seconds_start?: number;
     seconds_total?: number;
     num_inference_steps?: number;
@@ -16,17 +17,28 @@ interface FalAIArgs {
   };
 }
 
-export default async function falAIClient(arg: FalAIArgs) {
-  const { userPrompt, settings } = arg;
+const runFalAi = async (args: FalAiInputProps) => {
+  const { apiKey, model, prompt, image, settings } = args;
+  const {
+    export_fps,
+    guidance_scale,
+    num_frames,
+    num_inference_steps,
+    seconds_start,
+    seconds_total,
+    seed,
+    steps,
+  } = settings;
+
   try {
     fal.config({
-      credentials: settings.apiKey,
+      credentials: apiKey,
     });
 
     // Submit the request to the Fal AI API
-    const result = await fal.subscribe(settings.model, {
+    const result = await fal.subscribe(model, {
       input: {
-        prompt: userPrompt,
+        prompt: prompt,
         seed: settings.seed ?? 2,
         num_inference_steps: settings.num_inference_steps || 4,
         guidance_scale: settings.guidance_scale || 7.5,
@@ -50,4 +62,5 @@ export default async function falAIClient(arg: FalAIArgs) {
       "Failed to communicate with Fal AI. Please contact support."
     );
   }
-}
+};
+export default runFalAi;
