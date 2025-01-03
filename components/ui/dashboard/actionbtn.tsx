@@ -27,9 +27,11 @@ function ActionBtn({ slug }: { slug: string }) {
   return (
     <button
       onClick={() => handleDelete(slug)} // Call handleDelete on click
-      className="text-white h-5 w-5 cursor-pointer"
+      // className="text-white h-5 w-5 cursor-pointer"
+      className="bg-red-500 hover:bg-red-600 text-white font-medium py-1 px-3 rounded flex items-center justify-center"
     >
-      <Trash className="text-white h-5 w-5" />
+      {/* <Trash className="text-white h-5 w-5" /> */}
+      Delete
     </button>
   );
 }

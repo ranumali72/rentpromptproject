@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { log } from "node:console";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -7,7 +9,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   const [affiliated_with, setaffiliated_with] = useState(
     formData.affiliated_with || ""
   );
-  const [approval, setApproval] = useState(formData.needsApproval || false);
+  // const [approval, setApproval] = useState(formData.needsApproval || false);
   const [listingCategory, setListingCategory] = useState(
     formData.listingCategory || "asset"
   );
@@ -76,6 +78,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    let uploadedFileId = null;
 
     try {
       const fileFormData = new FormData();
@@ -97,14 +100,25 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
       }
 
       const mediaData = await mediaRes.json();
+      // const uploadedFilesIds = Array.isArray(mediaData.doc)
+      //   ? mediaData.doc.map((file: { id: string }) => file.id)
+      //   : mediaData.doc.id;
       const uploadedFilesIds = Array.isArray(mediaData.doc)
-        ? mediaData.doc.map((file: { id: string }) => file.id)
-        : [mediaData.doc.id];
+        ? mediaData.doc.map((file: { id: string; filename: string }) => ({
+            id: file.id,
+            filename: file.filename,
+          }))
+        : mediaData.doc
+          ? {
+              id: mediaData.doc.id,
+              filename: mediaData.doc.filename,
+            }
+          : [];
 
       console.log("Uploaded File IDs:", uploadedFilesIds);
 
       // Update the product file state
-      setProductFile(file);
+      setProductFile(uploadedFilesIds);
     } catch (error) {
       console.error("Media upload error:", error);
       toast.error("Media upload failed. Please try again.");
@@ -125,7 +139,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     setFormData((prevData) => ({
       ...prevData,
       affiliated_with,
-      needsApproval: approval,
+      // needsApproval: approval,
       listingCategory,
       product_files: productFile,
     }));
@@ -140,7 +154,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
       <div className="mb-5">
         <label htmlFor="images" className="block text-sm font-medium mb-2">
-          Upload Images:
+          Upload Images :
         </label>
         <input
           type="file"
@@ -148,29 +162,17 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           accept="image/*"
           multiple
           onChange={handleFileChange}
-          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-black focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
+        <p className="text-sm text-gray-400 mt-1 ms-1">
+          Upload one or more images of the product.
+        </p>
         {/* {error && <p className="mt-2 text-sm text-red-400">{error}</p>} */}
         {formData.images.length > 0 ? (
           <p className="mt-2 text-sm text-green-400">Image already updated!</p>
         ) : error ? (
           <p className="mt-2 text-sm text-red-400">{error}</p>
         ) : null}
-        {/* {images.length > 0 && (
-            <div className="mt-2">
-              <p className="text-sm text-gray-200">Image Previews:</p>
-              <div className="flex flex-wrap gap-3 mt-2">
-                {images.map((image, index) => (
-                  <img
-                    key={index}
-                    src={image}
-                    alt={Uploaded ${index}}
-                    className="w-32 h-32 object-cover rounded-lg"
-                  />
-                ))}
-              </div>
-            </div>
-          )} */}
       </div>
 
       <div className="mb-5">
@@ -178,7 +180,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           htmlFor="affiliated_with"
           className="block text-sm font-medium mb-2"
         >
-          Affiliated With:
+          Affiliated With :
         </label>
         <input
           type="text"
@@ -186,8 +188,11 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           value={affiliated_with}
           onChange={(e) => setaffiliated_with(e.target.value)}
           placeholder="Enter affiliation"
-          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-800 text-black focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-800 text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
+        <p className="text-sm text-gray-400 mt-1 ms-1">
+          Specify the affiliation, if any.
+        </p>
       </div>
 
       <div className="mb-5">
@@ -195,17 +200,20 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           htmlFor="listingCategory"
           className="block text-sm font-medium mb-2"
         >
-          Listing Category:
+          Listing Category :
         </label>
         <select
           id="listingCategory"
           value={listingCategory}
           onChange={(e) => setListingCategory(e.target.value)}
-          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-800 text-black focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-800 text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
         >
           <option value="asset">Asset</option>
           <option value="prompt">Prompt</option>
         </select>
+        <p className="text-sm text-gray-400 mt-1 ms-1">
+          Select the category for the listing.
+        </p>
       </div>
 
       <div className="mb-5">
@@ -213,21 +221,24 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           htmlFor="product_files"
           className="block text-sm font-medium mb-2"
         >
-          Upload Product File:
+          Upload Product File :
         </label>
         <input
           type="file"
           id="product_files"
           accept="application/pdf, application/zip, application/octet-stream"
           onChange={handleProductFileChange}
-          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-black focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
+        <p className="text-sm text-gray-400 mt-1 ms-1">
+          Upload the product file in PDF, ZIP, or other accepted formats.
+        </p>
         {/* {formData.product_files.length > 0 && (
           <p className="mt-2 text-sm text-green-400">file already updated!</p>
         )} */}
       </div>
 
-      <div className="mb-6 flex items-center">
+      {/* <div className="mb-6 flex items-center">
         <input
           type="checkbox"
           id="approval"
@@ -238,18 +249,27 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         <label htmlFor="approval" className="text-sm">
           Send for Approval
         </label>
-      </div>
+      </div> */}
 
-      <div className="flex justify-between mt-6">
-        <button
-          onClick={prevStep}
-          className="btn-primary py-2 px-6 rounded-lg shadow-md"
-        >
-          Previous
-        </button>
+      <div className="flex justify-between mt-6 items-center">
+        <div className="flex gap-3">
+          <button
+            onClick={prevStep}
+            className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"
+          >
+            Previous
+          </button>
+          <Link
+            href="/dashboard"
+            className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"
+          >
+            Cancel
+          </Link>
+        </div>
+
         <button
           onClick={handleNext}
-          className="btn-primary py-2 px-6 rounded-lg shadow-md"
+          className="bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-blue-700 hover:shadow-lg transition-all duration-300 flex items-center justify-center"
         >
           Next
         </button>
