@@ -14,7 +14,7 @@ async function AllBlogs() {
         buttonName="Add Blogs"
         buttonLink="/dashboard/createblogs"
       />
-      <div className="px-6 md:px-8">
+      <div className="px-0">
         <BlogList userId={user?.id} />
       </div>
     </>

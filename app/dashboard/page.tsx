@@ -20,7 +20,7 @@ const CardData = [
     title: "Create Product",
     description: "Easily create and manage your products.",
     Icon: "Speaker",
-    href: "/dashboard/allproducts",
+    href: "/dashboard/createproducts",
     disabled: false,
   },
   {
@@ -34,7 +34,7 @@ const CardData = [
     title: "Create Blog",
     description: "Share your thoughts by creating engaging blogs.",
     Icon: "Speaker",
-    href: "/dashboard/allblogs",
+    href: "/dashboard/createblogs",
     disabled: false,
   },
 ];
