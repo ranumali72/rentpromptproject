@@ -50,7 +50,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
       data: {
         paymentMethod: paymentMethod,
         totalAmountPaid: total,
-        tax: totalTax.toFixed(2),
+        tax: parseFloat(totalTax.toFixed(2)),
         status: "init",
         createdBy: user.id,
       },
@@ -65,7 +65,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
         status: "init",
         totalCoins: totalCoins,
         totalBasePrice: totalBasePrice,
-        tax: totalTax.toFixed(2),
+        tax: parseFloat(totalTax.toFixed(2)),
         total: total, // add user cart total here
         user: user.id,
         paymentId: initpayment.id,
@@ -143,7 +143,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
   } catch (error) {
     console.log("[BUYCOINS_ERROR]", error);
     // payload.logger.info(`razorpay order id :: ${JSON.stringify(error)}`);
-    toast.error("Error initiating payment, Please reach out to support")
+    toast.error("Error initiating payment, Please reach out to support");
     // TODO: Update the status of the document created in payment with status 'error'
     return res.status(500).json({
       success: false,

@@ -12,7 +12,7 @@ const DataTable: React.FC<ItemsListProps> = async ({ userId, title }) => {
   const payload = await getPayloadClient();
 
   // Helper function to count items by status
-  const countByStatus = async (collectionName: string, statusField: string) => {
+  const countByStatus = async (collectionName: any, statusField: string) => {
     const approved = await payload.count({
       collection: collectionName,
       where: {

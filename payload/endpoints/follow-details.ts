@@ -68,7 +68,7 @@ export const followDetails: PayloadHandler = async (
         depth: 2,
       });
 
-      const Followers = (updatedFollowerUser?.followers as string[])?.length;
+      const Followers = updatedFollowerUser?.followers?.length;
       const isFollowingUpdated = false;
 
       return res
@@ -109,7 +109,7 @@ export const followDetails: PayloadHandler = async (
         depth: 2,
       });
 
-      const Followers = (updatedFollowerUser?.followers as string[])?.length;
+      const Followers = updatedFollowerUser?.followers?.length;
       const isFollowingUpdated = true;
 
       return res

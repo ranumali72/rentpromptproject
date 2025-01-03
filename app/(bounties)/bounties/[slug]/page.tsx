@@ -121,10 +121,10 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   const userImage = (bounty?.user as any)?.profileImage?.url;
 
-  const Expired = (date) => {
-    return currentDate > completionDate;
-  };
-  const applicant = bounty.applicants as string;
+  // const Expired = (date) => {
+  //   return currentDate > completionDate;
+  // };
+  const applicant = bounty.applicants;
 
   const isCompleted=bounty.status==="completed"
   
@@ -217,7 +217,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
           <ul>
             <li className="text-gray-300 text-sm md:text-lg md:font-bold md:list-disc">
               {(() => {
-                const createdAtDate = new Date(bounty.createdAt as Date);
+                const createdAtDate = new Date(bounty.createdAt);
                 const currentDate = new Date();
                 const timeDifference =
                   currentDate.getTime() - createdAtDate.getTime();

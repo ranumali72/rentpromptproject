@@ -10,7 +10,7 @@ interface BuyNowProductsProps {
   user: User;
 }
 interface Product {
-  price: number;
+  price?: number;
   id: string;
 }
 
@@ -95,23 +95,25 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
         >
           <div className="space-y-3 py-2 pb-2">
             <p className="text-2xl font-bold">
-              {
-                product.price === 0 ? "This asset is free and No credits will be deducted for this asset. Confirm your purchase" 
-                : <div>The Assets Price of {product.price}
-                <img
-                  src={coinImage.src}
-                  alt="Coin"
-                  style={{
-                    width: "25px",
-                    height: "27px",
-                    display: "inline",
-                    margin: "0px 4px 4px 2px",
-                  }}
-                   loading="lazy"
-                />
-                Credits will be deducted from your account for this purchase.</div>
-              }
-            
+              {product.price === 0 ? (
+                "This asset is free and No credits will be deducted for this asset. Confirm your purchase"
+              ) : (
+                <div>
+                  The Assets Price of {product.price}
+                  <img
+                    src={coinImage.src}
+                    alt="Coin"
+                    style={{
+                      width: "25px",
+                      height: "27px",
+                      display: "inline",
+                      margin: "0px 4px 4px 2px",
+                    }}
+                    loading="lazy"
+                  />
+                  Credits will be deducted from your account for this purchase.
+                </div>
+              )}
             </p>
             {errorMessage && <p className="text-red-500">{errorMessage}</p>}
             <div className="pt-6 space-x-2 flex items-center justify-end">

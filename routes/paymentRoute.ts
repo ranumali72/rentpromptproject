@@ -30,7 +30,7 @@ const createSession = async (req: Request, res: Response) => {
     collection: "orders",
     data: {
       _isPaid: false,
-      products: filteredProducts.map((prod: any) => prod.id),
+      // products: filteredProducts.map((prod: any) => prod.id),
       user: user.id,
       totalCoins: 0,
       totalBasePrice: 0,

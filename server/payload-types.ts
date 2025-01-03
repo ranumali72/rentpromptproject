@@ -117,9 +117,9 @@ export interface User {
  */
 export interface Product {
   id: string;
-  name: string;
+  name?: string | null;
   description?: string | null;
-  price: number;
+  price?: number | null;
   rating?: number | null;
   userRatings?:
     | {
@@ -135,22 +135,24 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
-  product_type: '3D' | 'gpt' | 'image' | 'music' | 'video';
-  category: 'all' | 'gpt' | 'image';
+  product_type?: ('3D' | 'gpt' | 'image' | 'music' | 'video') | null;
+  category?: ('all' | 'gpt' | 'image') | null;
   listingCategory?: ('asset' | 'prompt') | null;
-  product_files: string | ProductFile;
+  product_files?: (string | null) | ProductFile;
   approvedForSale?: ('pending' | 'approved' | 'denied') | null;
   isFeatured?: boolean | null;
   priceId?: string | null;
   stripeId?: string | null;
-  images: {
-    image: string | Media;
-    id?: string | null;
-  }[];
+  images?:
+    | {
+        image?: string | Media | null;
+        id?: string | null;
+      }[]
+    | null;
   needsApproval?: boolean | null;
   slug?: string | null;
   affiliated_with?: string | null;
-  user: string | User;
+  user?: (string | null) | User;
   likes?:
     | {
         user: string | User;
@@ -243,7 +245,7 @@ export interface Purchase {
  */
 export interface Rapp {
   id: string;
-  modelType: 'text' | 'image' | 'audio';
+  modelType: 'text' | 'image' | 'audio' | 'video';
   model: string | Model;
   key: 'test' | 'prod';
   systemprompt?: string | null;
@@ -268,6 +270,7 @@ export interface Rapp {
   needsApproval: boolean;
   isFeatured: boolean;
   imageinput: boolean;
+  PDFinput: boolean;
   affiliated_with?: string | null;
   likes?:
     | {
@@ -393,6 +396,10 @@ export interface Model {
       modelname: string;
       apikey: string;
     };
+    falai?: {
+      modelname: string;
+      apikey: string;
+    };
   };
   testkeys?: {
     groq?: {
@@ -404,6 +411,10 @@ export interface Model {
       apitoken: string;
     };
     openai?: {
+      modelname: string;
+      apikey: string;
+    };
+    falai?: {
       modelname: string;
       apikey: string;
     };
