@@ -1,16 +1,51 @@
+"use client"
 import Link from "next/link";
+import { useState } from "react";
 
+interface FormDataType {
+  name: string;
+  description: string;
+  price: string;
+}
 export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
+  const [errors, setErrors] = useState<Partial<FormDataType>>({});
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+
+    if (value.trim() !== "") {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
   };
 
+  // const handleNextStep = () => {
+  //   if (!formData.name || !formData.description) {
+  //     alert("Please fill all required fields.");
+  //   } else {
+  //     nextStep();
+  //   }
+  // };
+
   const handleNextStep = () => {
-    if (!formData.name || !formData.description) {
-      alert("Please fill all required fields.");
+    const newErrors: Partial<FormDataType> = {};
+
+    // Validation logic for required fields
+    if (!formData.name || formData.name.trim() === "") {
+      newErrors.name = "Product Title is required.";
+    }
+
+    if (!formData.description || formData.description.trim() === "") {
+      newErrors.description = "Product Description is required.";
+    }
+
+    if (!formData.price || formData.price <= 0) {
+      newErrors.price = "Product Price is required and must be greater than 0.";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
     } else {
-      nextStep();
+      nextStep(); // Proceed to the next step if no errors
     }
   };
 
@@ -32,6 +67,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           placeholder="Product Name"
           className="w-full p-3 border text-white border-gray-300 rounded-xl bg-indigo-900  focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
+        {errors.name && <p className="text-sm text-red-500 mt-1">{errors.name}</p>}
         <p className="text-sm text-gray-400 mt-1 ms-1">
           Enter the product title.
         </p>
@@ -46,6 +82,9 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           placeholder="Product Description"
           className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
         ></textarea>
+        {errors.description && (
+          <p className="text-sm text-red-500 mt-1">{errors.description}</p>
+        )}
         <p className="text-sm text-gray-400 mt-1 ms-1">
           Provide a brief description of the product.
         </p>
@@ -61,6 +100,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           placeholder="Price (in USD)"
           className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
+        {errors.price && <p className="text-sm text-red-500 mt-1">{errors.price}</p>}
         <p className="text-sm text-gray-400 mt-1 ms-1">
           Enter the product price.
         </p>
