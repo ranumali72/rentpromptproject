@@ -195,7 +195,7 @@ const BlogMultiStepForm = () => {
     const blogImg = formData.images.map((item: { id: string }) => ({
       image: item.id,
     }));
-    console.log("formdata", formData);
+    // console.log("formdata", formData);
     formData.tags.forEach((tag) => {
       BlogsTags.append("tags", tag);
     });
