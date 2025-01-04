@@ -70,7 +70,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         response = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/${id}`,
           {
-            method: "PUT", // Use PUT to update the existing product
+            method: "PATCH", // Use PUT to update the existing product
             headers: {
               "Content-Type": "application/json",
             },
@@ -152,7 +152,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         response = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/${id}`,
           {
-            method: "PUT", // Use PUT to update the existing product
+            method: "PATCH", // Use PUT to update the existing product
             headers: {
               "Content-Type": "application/json",
             },
