@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { fetchPage } from "../../api/live-preview/fetchPage";
+import { fetchPage } from "../../../api/live-preview/fetchPage";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { RappTemplate, ModelTemplate, BlogsTemplate } from "./page.client";

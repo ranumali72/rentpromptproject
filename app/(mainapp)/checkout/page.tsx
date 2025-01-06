@@ -1,11 +1,11 @@
 "use client";
 import React, { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Phoenepelogo from "../../public/phonepe logo.png";
-import razorpaylogo from "../../public/razorpay logo.png";
+import Phoenepelogo from "../../../public/phonepe logo.png";
+import razorpaylogo from "../../../public/razorpay logo.png";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import coinImage from "../../public/img/coin-png.png";
+import coinImage from "../../../public/img/coin-png.png";
 
 const Checkout = () => {
   const searchParams = useSearchParams();

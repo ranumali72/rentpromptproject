@@ -10,7 +10,6 @@ import RappReel from "@/components/Rappreel";
 import SVGComponent from "@/components/home/SvgComponent";
 import Bot from "@/components/home/Bot";
 import Wiget from "@/components/home/scrollwiget";
-import DragHomeWiget from "@/components/home/DragElementHome";
 import Hero from "@/components/home/hero";
 import Slider from "@/components/home/SlideWiget";
 import HeroSlider from "@/components/home/heroSlider";

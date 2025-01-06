@@ -63,7 +63,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import AccountDropdown4 from "./ui/header/profilenav";
 import Image from "next/image";
 
-const Navbar = () => {
+const Navbar = (user) => {
   const [showLayers, setShowLayers] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);

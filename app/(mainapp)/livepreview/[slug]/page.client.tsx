@@ -4,7 +4,7 @@ import {
   RenderModel,
   RenderRapp,
   RenderBlog,
-} from "../../../components/Render";
+} from "../../../../components/Render";
 import { Blog, Model, Rapp } from "@/server/payload-types";
 import Loader from "@/components/Loader";
 

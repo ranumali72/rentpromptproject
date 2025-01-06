@@ -6,7 +6,7 @@ import React, { useState } from "react";
 import { MessageSquarePlus, Rocket, Dot, Star } from "lucide-react";
 
 import { Clock4, SignalMedium } from "lucide-react";
-import coinImage from "../../../public/img/coin-png.png";
+import coinImage from "../../../../public/img/coin-png.png";
 
 const Course = ({ courses, user }) => {
 
