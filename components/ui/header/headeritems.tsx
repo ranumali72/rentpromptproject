@@ -13,7 +13,7 @@ const HeaderItems = ( {user}) => {
       {pathname.startsWith("/dashboard") ? "" : (
         <>
           <Header user ={user}/>
-          <SecondaryNav />
+          {/* <SecondaryNav /> */}
         </>
       )}
     </div>

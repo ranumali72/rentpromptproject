@@ -1,6 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
-import { Spacelist } from "@/app/(profile)/data/spacelists";
+import { Spacelist } from "@/app/(mainapp)/(profile)/data/spacelists";
 import { useState , useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Button } from "./ui/button";
