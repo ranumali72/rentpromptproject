@@ -14,6 +14,8 @@ import DragHomeWiget from "@/components/home/DragElementHome";
 import Hero from "@/components/home/hero";
 import Slider from "@/components/home/SlideWiget";
 import HeroSlider from "@/components/home/heroSlider";
+import HeaderItems from "@/components/ui/header/headeritems";
+import Footer from "@/components/Footer";
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -124,7 +126,8 @@ const Home = async () => {
 
   return (
     <>
-    <div className="relative isolate bg-gray-900">
+    <HeaderItems user={user} />
+    <div className="relative isolate bg-gray-900 md:pt-[calc(60px+40px)]">
           {/* <SVGComponent className="absolute -z-20 top-[100px] h-auto" /> */}
           <HeroSlider />
           {/* <Wiget /> */}
@@ -174,6 +177,7 @@ const Home = async () => {
         <WhoWeAre />
       
       </div>
+      <Footer />
     </Container>
     </>
   );

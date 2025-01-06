@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-import coinImage from "../../public/img/coin-png.png";
+import coinImage from "../../../public/img/coin-png.png";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRouter } from "next/navigation";
 import { Icons } from "@/components/Icons";
@@ -10,7 +10,7 @@ import TiltCard from "@/components/TiltCard";
 import { User } from "@/server/payload-types";
 import Inception from "../../public/png/Inception.png";
 import AILetters from "../../public/png/AILetters.png";
-import Winner from "../../public/png/Winner.png";
+import Winner from "../../../public/png/Winner.png";
 import Image from "next/image";
 
 interface Plan {

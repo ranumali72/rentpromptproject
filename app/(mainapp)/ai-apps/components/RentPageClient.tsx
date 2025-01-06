@@ -4,7 +4,7 @@ import React, { useRef, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 // import RentReel from "@/components/RentReel";
-import { User } from "../../../server/payload-types";
+import { User } from "../../../../server/payload-types";
 const RentReel = dynamic(() => import("@/components/RentReel"), {
   ssr: false,
 });

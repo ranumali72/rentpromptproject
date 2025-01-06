@@ -2,6 +2,7 @@
 
 "use client";
 import React, { useState, useEffect, useRef } from "react";
+import { toast } from "sonner";
 // Define the interfaces here
 interface SuggestionItem {
   name: string;
@@ -93,15 +94,29 @@ const Autocomplete: React.FC<AutocompleteProps> = ({ suggestions }) => {
   }
 }, []);
 
+const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  if (inputValue.trim()) {
+    const matchedSuggestion = suggestions.find(
+      (suggestion) => suggestion.name.toLowerCase() === inputValue.toLowerCase()
+    );
+    if (matchedSuggestion) {
+      window.location.href = matchedSuggestion.path; // Navigate to the matched suggestion's path
+    } else {
+      toast.error(`No results found for "${inputValue}"`);
+    }
+  }
+};
+
   const renderSuggestions = () => {
     if (!filteredSuggestions.length) return null;
 
     return (
-      <div className="absolute z-10 w-full bg-[#211D61] border rounded-b-md  right-0 mt-2">
+      <div className="absolute z-10 w-full bg-[#211D61] border rounded-b-md  right-0 mt-3">
         {filteredSuggestions.map((suggestion, index) => (
           <div
             key={index}
-            className={`p-2 cursor-pointer bg-[#211D61] hover:bg-indigo-700 ${
+            className={`p-3 cursor-pointer bg-[#211D61] hover:bg-indigo-700 ${
               index === currentFocus ? "bg-blue-500 text-white" : "bg-[#211D61] rounded-md"
             }`}
             onClick={() => handleClick(suggestion)}
@@ -116,8 +131,8 @@ const Autocomplete: React.FC<AutocompleteProps> = ({ suggestions }) => {
   };
 
   return (
-    <form autoComplete="off" action="/action_page.php" className="relative w-full">
-      <div className="autocomplete w-full relative focus:ring-blue-500 focus:border-blue-500 px-3 py-2  border border-gray-300 rounded mt-0 focus:outline-none items-center">
+    <form onSubmit={handleSubmit}  autoComplete="off" action="/action_page.php" className="relative w-full flex ">
+      <div className="autocomplete w-full relative focus:ring-blue-500 focus:border-blue-500 px-3 py-3 border-2 border-r-0 border-indigo-600 rounded-l mt-0 focus:outline-none items-center">
         
         <input
           ref={inputRef}
@@ -129,27 +144,15 @@ const Autocomplete: React.FC<AutocompleteProps> = ({ suggestions }) => {
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
          // onFocus={handleFocus} // Prevent focus event
-          className=" text-white bg-transparent w-full pl-6 focus:outline-none text-lg"
+          className=" text-white bg-transparent w-full focus:outline-none text-lg"
         />
-        <div className="absolute inset-y-0 start-0 flex items-center pointer-events-none">
-            <svg
-              className="w-6 h-4 ps-3 text-gray-500 dark:text-gray-400 "
-              aria-hidden="true"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 20 20"
-            >
-              <path
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"
-              ></path>
-            </svg>
-          </div>
          {renderSuggestions()} 
       </div>
+      <button type="submit" className="autocomplete relative focus:ring-blue-500 focus:border-blue-500 px-3 py-3 border-2 border-indigo-600 rounded-r focus:outline-none items-center w-fit text-center">
+        
+        SEARCH
+
+      </button>
     </form>
   );
 };

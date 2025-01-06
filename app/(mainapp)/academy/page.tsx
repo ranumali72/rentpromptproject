@@ -4,7 +4,7 @@ import { FlipWords } from "@/components/ui/flip-words";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { cookies } from "next/headers";
-import { getServerSideUser } from "../../lib/payload-utils";
+import { getServerSideUser } from "../../../lib/payload-utils";
 import AcademyChild from "./components/AcademyChild";
 import { Metadata } from "next";
 

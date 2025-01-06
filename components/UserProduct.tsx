@@ -13,8 +13,8 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu"
 
-import { Space } from "@/app/(profile)/data/spaces"
-import { spacelists } from "@/app/(profile)/data/spacelists"
+import { Space } from "@/app/(mainapp)/(profile)/data/spaces"
+import { spacelists } from "@/app/(mainapp)/(profile)/data/spacelists"
 
 interface AlbumArtworkProps extends React.HTMLAttributes<HTMLDivElement> {
   album: Space

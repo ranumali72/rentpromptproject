@@ -1,12 +1,12 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import RentForm from "../../../components/rent/RentForm";
+import RentForm from "../../../../components/rent/RentForm";
 import Container from "@/components/ui/container";
 import Price from "@/components/Price";
 import Loader from "@/components/Loader";
 import { Metadata, ResolvingMetadata } from "next";
 import { cookies } from "next/headers";
-import { getServerSideUser } from "../../../lib/payload-utils";
+import { getServerSideUser } from "../../../../lib/payload-utils";
 import Link from "next/link";
 import LikeButton from "@/components/RappLikeButton";
 import axios from "axios";

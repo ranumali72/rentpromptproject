@@ -1,7 +1,7 @@
 import ProfileSidebar from "@/components/ProfileSidebar";
 import { Icons } from "@/components/Icons";
 import Container from "@/components/ui/container";
-import { spacelists } from "@/app/(profile)/data/spacelists";
+import { spacelists } from "@/app/(mainapp)/(profile)/data/spacelists";
 import { Each } from "@/components/each";
 import { DashboardCard } from "@/components/ui/dashboardcard";
 

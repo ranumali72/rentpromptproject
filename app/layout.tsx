@@ -49,7 +49,7 @@ export default async function RootLayout({
   
 
   return (
-    <html lang="en">
+    <html lang="en" className="no-scrollbar">
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=G-S8TFD37YL7`}
         strategy="afterInteractive"
@@ -64,14 +64,16 @@ export default async function RootLayout({
 
         `}
       </Script>
-      <body className={cabin.className}>
+      <body className={`${cabin.className} overflow-hidden`}>
         <Providers>
           {/* <Header nextCookies={nextCookies}/>
           <SecondaryNav /> */}
-          <HeaderItems user={user} />
+          {/* <HeaderItems user={user} /> */}
           {/* <MainMenu sidebarnav={false}/> */}
+          {/* <div className="md:pt-[calc(60px+80px)]"> */}
           {children}
-          <Footer />
+          {/* </div> */}
+          {/* <Footer /> */}
         </Providers>
         <Toaster position="top-center" richColors />
       </body>

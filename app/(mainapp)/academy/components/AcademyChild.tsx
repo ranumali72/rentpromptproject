@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import coinImage from "../../../public/img/coin-png.png";
+import coinImage from "../../../../public/img/coin-png.png";
 import { Course, User } from "@/server/payload-types";
 import { Download } from "lucide-react";
 import { Clock4 } from "lucide-react";

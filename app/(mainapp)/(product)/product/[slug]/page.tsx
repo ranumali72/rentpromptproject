@@ -10,18 +10,18 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import Image from "next/image";
 import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
-import coinImage from "../../../../public/img/coin-png.png";
+import coinImage from "../../../../../public/img/coin-png.png";
 import { Product, User } from "@/server/payload-types";
 import { cookies } from "next/headers";
-import { getServerSideUser } from "../../../../lib/payload-utils";
+import { getServerSideUser } from "../../../../../lib/payload-utils";
 import Loader from "@/components/Loader";
 import Container from "@/components/ui/container";
 import { Metadata, ResolvingMetadata } from "next";
 import ProductLikeButton from "@/components/ProductLikeButton";
-import DescriptionToggle from "../../../../components/DescriptionToggle";
+import DescriptionToggle from "../../../../../components/DescriptionToggle";
 import StarRating from "@/components/RatingStar";
 import { log } from "node:console";
-import { AnimatedModelProduct } from "../../../../components/AnimatedModelProduct";
+import { AnimatedModelProduct } from "../../../../../components/AnimatedModelProduct";
 
 interface PageProps {
   params: {

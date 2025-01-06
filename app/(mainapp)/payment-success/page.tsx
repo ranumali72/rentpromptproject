@@ -3,7 +3,7 @@ import { cookies } from 'next/headers'
 import { getPayloadClient } from '@/server/get-payload'
 import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
-import coinImage from '../../public/img/coin-png.png'
+import coinImage from '../../../public/img/coin-png.png'
 import Loader from '@/components/Loader'
 
 interface PageProps {
