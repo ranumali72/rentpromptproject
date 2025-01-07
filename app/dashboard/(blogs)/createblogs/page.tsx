@@ -1,7 +1,565 @@
-import React from 'react'
+"use client";
 
-export default function CreateBlogs() {
+import React, { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
+import "react-quill/dist/quill.snow.css";
+import StepNavigation from "../../StepNavigation";
+const ReactQuill = dynamic(() => import("react-quill"), { ssr: true });
+
+const BlogMultiStepForm = () => {
+  const [step, setStep] = useState(1);
+
+  const [isBlurred, setIsBlurred] = useState(true);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<any>();
+  const defaultTags = ["Case Study", "Development", "Learning", "Research"];
+  const tagOptions = [
+    { label: "Case Study", value: "casestudy" },
+    { label: "Development", value: "development" },
+    { label: "Learning", value: "learning" },
+    { label: "Research", value: "research" },
+  ];
+  const [formData, setFormData] = useState({
+    title: "",
+    // description: "",
+    content: "",
+    richText: "",
+    images: [],
+    tags: "",
+    time: "",
+    approved: false,
+    user: null,
+  });
+
+  const totalSteps = 3;
+  const handleInputChange = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const fetchUserData = async () => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,
+        {
+          method: "GET",
+        }
+      );
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
+      }
+      const data = await response.json(); //getting logged in  user details in the data
+      setUser(data.data);
+    } catch (error) {
+      console.error("Error fetching user data:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUserData();
+  }, []);
+  // console.log("userrrr", user);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) {
+      setError("No files selected.");
+      return;
+    }
+    const validFiles = Array.from(files);
+
+    if (validFiles.length > 0) {
+      const fileFormData = new FormData();
+      validFiles.forEach((file) => fileFormData.append("file", file));
+
+      try {
+        const mediaRes = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/Media`,
+          {
+            method: "POST",
+            credentials: "include",
+            body: fileFormData,
+          }
+        );
+
+        const mediaData = await mediaRes.json();
+        console.log("mediaRes", mediaRes);
+        if (mediaRes.ok) {
+          const uploadedImages = Array.isArray(mediaData.doc)
+            ? mediaData.doc.map((item: { id: string; url: string }) => ({
+                id: item.id,
+                image: item.url, // Fix: Ensure image is the correct field for image URL
+              }))
+            : mediaData.doc?.url
+              ? [{ id: mediaData.doc.id, image: mediaData.doc.url }] // Fix: Ensure image is the correct field for image URL
+              : [];
+
+          setFormData((prevData) => ({
+            ...prevData,
+            images: [...prevData.images, ...uploadedImages],
+          }));
+
+          setError("");
+        } else {
+          setError("Media upload failed. Please try again.");
+        }
+      } catch (mediaError) {
+        setError("Media upload failed. Please try again.");
+      }
+    } else {
+      setError("Please select valid image files (max 2MB each).");
+    }
+  };
+  // Update formData.user whenever user state changes
+  useEffect(() => {
+    if (user) {
+      setFormData((prev) => ({
+        ...prev,
+        user: user.id,
+      }));
+    }
+  }, [user]);
+
+  const handleTagClick = (tagValue) => {
+    setFormData((prevData) => ({
+      ...prevData,
+      tags: tagValue,
+    }));
+  };
+
+  // const nextStep = () => setStep((prev) => Math.min(prev + 1, 3));
+  // const prevStep = () => setStep((prev) => Math.max(prev - 1, 1));
+  const nextStep = () => {
+    if (step < totalSteps) {
+      setStep(step + 1);
+    }
+  };
+
+  const prevStep = () => {
+    if (step > 1) {
+      setStep(step - 1);
+    }
+  };
+
+  const formatTime = () => {
+    const totalMinutes = parseInt(formData.time) || 0;
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+
+    let formattedTime = "";
+    if (hours) {
+      formattedTime += `${hours} hour ${hours > 1 ? "s" : ""}`;
+    }
+    if (minutes) {
+      if (formattedTime) formattedTime += " and ";
+      formattedTime += `${minutes} minute${minutes > 1 ? "s" : ""}`;
+    }
+    return formattedTime || "0 minutes";
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsBlurred(false);
+    }, 4000);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  // const modules = {
+  //   toolbar: [
+  //     [{ header: [1, 2, 3, 4, 5, 6, false] }],
+  //     [{ font: [] }],
+  //     ["bold", "italic", "underline", "strike", "blockquote"],
+  //     [
+  //       { list: "ordered" },
+  //       { list: "bullet" },
+  //       { indent: "-1" },
+  //       { indent: "+1" },
+  //     ],
+  //     ["link", "image"],
+  //   ],
+  // };
+
+  const modules = {
+    toolbar: [
+      [{ header: [1, 2, 3, 4, 5, 6, false] }],
+      [{ list: "ordered" }],
+      ["bold", "italic", "underline"],
+      ["link", "image"],
+    ],
+  };
+
+  const htmlToPayloadRichText = (htmlString) => {
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlString, "text/html");
+      const blocks = Array.from(doc.body.childNodes).map((node) => {
+        if (node.nodeName === "P") {
+          return {
+            type: "paragraph",
+            children: [{ text: node.textContent || "" }],
+          };
+        } else if (node.nodeName === "P") {
+          return {
+            type: "paragraph",
+            text: "bold",
+            children: [{ text: node.textContent || "" }],
+          }; //para and bold
+        } else if (node.nodeName === "H1") {
+          return {
+            type: "heading-one",
+            text: "bold",
+            children: [{ text: node.textContent || "" }],
+          }; //heading and bold
+        } else if (node.nodeName === "H1") {
+          return {
+            type: "heading-one",
+            children: [{ text: node.textContent || "" }],
+          };
+        } else if (node.nodeName === "OL") {
+          return {
+            type: "ordered-list",
+            children: Array.from(node.childNodes).map((child) => ({
+              type: "list-item",
+              children: [{ text: child.textContent || "" }],
+            })),
+          };
+        }
+        // Add more mappings for other node types as required
+        return {
+          type: "paragraph",
+          children: [{ text: node.textContent || "" }],
+        }; // Default fallback
+      });
+      return blocks;
+    } catch (error) {
+      console.error("Error converting HTML to Payload rich text:", error);
+      return [];
+    }
+  };
+
+  const saveBlog = async () => {
+    const BlogsTags = new FormData();
+
+    const blogImg = formData.images.map((item) => ({
+      image: item.id,
+    }));
+
+    // Convert the rich text field from HTML to JSON
+    const richTextPayloadFormat = htmlToPayloadRichText(formData.richText);
+
+    const blogData = {
+      ...formData,
+      tags: formData.tags,
+      richText: richTextPayloadFormat, // Updated to use converted JSON
+      images: blogImg,
+      time: parseInt(formData.time, 10) || 0,
+    };
+
+    console.log("blogData", blogData);
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(blogData),
+        }
+      );
+      console.log("data response", response);
+
+      if (response.ok) {
+        alert("Blog saved successfully!");
+        setFormData({
+          title: "",
+          content: "",
+          richText: "",
+          images: [],
+          tags: "",
+          time: "",
+          approved: false,
+          user: null,
+        });
+      } else {
+        const errorData = await response.json();
+        console.error("Error saving blog:", errorData);
+      }
+    } catch (error) {
+      console.error("Failed to save the blog:", error);
+      alert("Failed to save the blog. Please try again.");
+    }
+  };
+  // <style jsx>{`
+  //   :global(.ql-snow) {
+  //     @apply flex flex-wrap gap-1 bg-red-500 p-2 overflow-auto rounded-md shadow-md;
+  //   }
+  //   :global(.ql-toolbar .ql-formats) {
+  //     @apply flex gap-2;
+  //   }
+  //   :global(.ql-editor) {
+  //     @apply p-4 bg-white text-black border rounded-lg shadow-inner;
+  //   }
+  // `}</style>;
+
   return (
-    <div>CreateBlogs</div>
-  )
-}
+    <div className="p-5 mt-16">
+      <StepNavigation step={step} totalSteps={totalSteps} />
+      <div className="md:flex  mt-6">
+        {/* Left Panel */}
+        <div className=" md:w-1/2  md:p-6">
+          {step === 1 && (
+            <div>
+              <h2 className="text-2xl font-bold text-center mb-4">
+                Step 1: Blog
+              </h2>
+              <div className="mb-4">
+                <label className="block text-sm font-medium mb-2">
+                  Blog Title
+                </label>
+                <input
+                  type="text"
+                  value={formData.title}
+                  onChange={(e) => handleInputChange("title", e.target.value)}
+                  placeholder="Enter blog title"
+                  required
+                  className="w-full p-3 border border-gray-300 rounded-lg bg-indigo-900 text-white focus:outline-none"
+                />
+              </div>
+              <div className="mb-4">
+                <label className="block text-sm font-medium mb-2">
+                  Blog Description
+                </label>
+                <textarea
+                  value={formData.content}
+                  onChange={(e) => handleInputChange("content", e.target.value)}
+                  placeholder="Enter description"
+                  className="w-full p-3 h-96 border border-gray-300 rounded-lg overflow-y-auto bg-indigo-900 text-white focus:outline-none"
+                />
+              </div>
+              <button
+                onClick={nextStep}
+                className="py-2 px-4 mb-5 md:mb-0 rounded text-white font-bold focus:outline-none bg-blue-600 hover:bg-blue-700"
+              >
+                Next
+              </button>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div>
+              <h2 className="text-2xl font-bold text-center mb-4">
+                Step 2: Content
+              </h2>
+              <div className="mb-4">
+                <label className="block text-sm font-medium mb-2">
+                  Blog Content
+                </label>
+                <ReactQuill
+                  theme="snow"
+                  value={formData.richText}
+                  onChange={(value) => handleInputChange("richText", value)}
+                  placeholder="Enter blog content."
+                  className="bg-white text-black rounded-lg shadow-md"
+                  modules={modules}
+                />
+              </div>
+
+              <div className="flex mt-10 mb-5 md:mb-0 justify-between">
+                <div className="flex gap-4">
+                  <button className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-950 hover:bg-indigo-900">
+                    Cancel
+                  </button>
+                  <button
+                    onClick={prevStep}
+                    className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-950 hover:bg-indigo-900"
+                  >
+                    Previous
+                  </button>
+                </div>
+                <button
+                  onClick={nextStep}
+                  className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-blue-600 hover:bg-blue-700"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div>
+              <h2 className="text-2xl font-bold text-center mb-6">
+                Step 3: Final Details
+              </h2>
+
+              <div className="">
+                <div className="mb-5">
+                  <label
+                    htmlFor="image"
+                    className="block text-sm font-medium mb-2"
+                  >
+                    Upload Images:
+                  </label>
+                  <input
+                    type="file"
+                    id="image"
+                    accept="image/*"
+                    multiple
+                    onChange={handleFileChange}
+                    className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-black focus:outline-none focus:ring-2 focus:ring-purple-400"
+                  />
+                  {error && (
+                    <p className="mt-2 text-sm text-red-400">{error}</p>
+                  )}
+                </div>
+              </div>
+
+              <label
+                htmlFor=""
+                className="block text-sm font-medium mt-10 mb-2"
+              >
+                Choose a tag
+              </label>
+              <div className="flex flex-wrap gap-3">
+                {tagOptions.map((option, index) => (
+                  <div
+                    key={index}
+                    className={`cursor-pointer px-4 py-2 rounded-full ${
+                      formData.tags === option.value
+                        ? "bg-blue-600 text-white"
+                        : "bg-gray-300 text-black"
+                    }`}
+                    onClick={() => handleTagClick(option.value)} // Pass both value and label
+                  >
+                    {option.label}
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-10 mb-6">
+                <label className="block text-sm font-medium mb-2">
+                  Reading Time (in minutes)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={formData.time}
+                  onChange={(e) => handleInputChange("time", e.target.value)}
+                  className="w-full p-3 border border-gray-300 rounded-lg bg-indigo-900 text-white focus:outline-none"
+                  placeholder="Enter total minutes"
+                />
+              </div>
+
+              <div className="mb-6 flex items-center">
+                <input
+                  type="checkbox"
+                  id="approved"
+                  checked={formData.approved}
+                  onChange={() =>
+                    handleInputChange("approved", !formData.approved)
+                  }
+                  className="mr-2"
+                />
+                <label htmlFor="approved" className="text-sm text-white">
+                  Send To Approved
+                </label>
+              </div>
+
+              <div className="flex justify-between mt-6 mb-5 md:mb-0">
+                <div className="flex gap-4">
+                  <button className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-950 hover:bg-indigo-900">
+                    Cancel
+                  </button>
+                  <button
+                    onClick={prevStep}
+                    className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-950 hover:bg-indigo-900"
+                  >
+                    Previous
+                  </button>
+                </div>
+                <button
+                  onClick={saveBlog}
+                  className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-blue-600 hover:bg-blue-700"
+                >
+                  Save
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+        {/* Right Panel */}
+        <div
+          className={`md:w-1/2 p-6 border border-indigo-400 transition-all rounded-lg duration-1000 ${
+            isBlurred ? "shadow-2xl blur-md" : "shadow-2xl blur-none"
+          }`}
+        >
+          <div className="overflow-hidden max-w-2xl w-full">
+            <div className="bg-indigo-800 p-6">
+              <div className="flex justify-between">
+                <p className="text-sm">
+                  Reading Time:{" "}
+                  <span className="text-white">{formatTime()}</span>
+                </p>
+                <p className="text-sm font-medium text-white">
+                  Tags:{" "}
+                  <span className="text-white">
+                    {formData.tags ? formData.tags : "No tags"}
+                  </span>
+                </p>
+              </div>
+              <h2 className="text-3xl font-extrabold text-white mt-2">
+                {formData.title || "Blog Title"}
+              </h2>
+              <p className="font-semibold text-white mt-2">
+                {formData.content || "Blog Content"}
+              </p>
+            </div>
+
+            <div className="w-full overflow-hidden">
+              <div className="mb-6">
+                {formData.images.length > 0 ? (
+                  <div className="mt-2">
+                    <p className="text-sm text-gray-200">Image Previews:</p>
+                    <div className="flex flex-wrap gap-3 mt-2">
+                      {formData.images.map((image, index) => (
+                        <img
+                          key={index}
+                          src={image.image}
+                          // alt={Uploaded ${index}}
+                          className="w-full  object-cover rounded-lg"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <img
+                    src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png"
+                    alt="Placeholder"
+                    className="h-96 mx-auto mt-4 rounded-lg"
+                  />
+                )}
+              </div>
+            </div>
+            <div className="p-4">
+              <p>Content:</p>
+              <div
+                className="text-white"
+                dangerouslySetInnerHTML={{
+                  __html: formData.richText || "No content available yet.",
+                }}
+              />
+              <p className="text-sm font-semibold mt-2">
+                Status: {formData.approved ? "Approved" : "Pending"}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default BlogMultiStepForm;

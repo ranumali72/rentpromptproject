@@ -130,8 +130,8 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
   
     return (
       <div className="p-8 mx-auto text-black">
-        <h3 className="text-3xl font-bold text-center mb-6">
-          Step 4: Confirmation
+        <h3 className="md:text-3xl text-2xl font-bold text-center mb-6">
+          Step 4 : Confirmation
         </h3>
   
         {/* Existing fields */}

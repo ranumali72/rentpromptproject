@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
@@ -61,8 +61,8 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
   };
   return (
     <div className="p-8 rounded-lg max-w-4xl mx-auto text-gray-100">
-      <h3 className="text-4xl font-extrabold text-center mb-8">
-        Step 1: Choose a Product Type
+      <h3 className="md:text-4xl text-2xl font-extrabold text-center mb-8">
+        Step 1 : Choose a Product Type
       </h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10 mb-6">

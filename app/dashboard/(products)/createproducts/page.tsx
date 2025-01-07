@@ -16,12 +16,13 @@ import { Step3 } from "@/components/productsteps/stepthree";
 import { Step4 } from "@/components/productsteps/stepfour";
 import { useParams, useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
+import StepNavigation from "../../StepNavigation";
 
 export default function MultiStepForm() {
   const [step, setStep] = useState(1);
   const searchParams = useSearchParams(); // Use this to get query parameters
-  const id = searchParams.get('Id');
-  console.log("slug", id)
+  const id = searchParams.get("Id");
+  // console.log("slug", id);
   const [formData, setFormData] = useState({
     product_type: "",
     name: "",
@@ -41,7 +42,7 @@ export default function MultiStepForm() {
       const fetchProduct = async () => {
         try {
           const response = await fetch(`/api/products/${id}`); // Replace with your API endpoint
-          console.log("response",response)
+          // console.log("response", response);
           if (response.ok) {
             const productData = await response.json();
             // Assuming the response is in a format similar to the formData shape
@@ -58,7 +59,7 @@ export default function MultiStepForm() {
               product_files: productData.product_files || null,
             });
 
-            console.log("response",response)
+            // console.log("response", response);
           } else {
             console.error("Failed to fetch product data.");
           }
@@ -70,22 +71,36 @@ export default function MultiStepForm() {
       fetchProduct();
     }
   }, [id]);
-  
-  console.log("formdata", formData);
+
+  // console.log("formdata", formData);
+
+  // const nextStep = () => {
+  //   setStep(step + 1);
+  // };
+
+  // const prevStep = () => {
+  //   setStep(step - 1);
+  // };
+  const totalSteps = 4;
   const nextStep = () => {
-    setStep(step + 1);
+    if (step < totalSteps) {
+      setStep(step + 1);
+    }
   };
 
   const prevStep = () => {
-    setStep(step - 1);
+    if (step > 1) {
+      setStep(step - 1);
+    }
   };
-
   // useEffect(() => {
   //   console.log("formData", formData);
   // });
   return (
     <div className="flex justify-center items-center min-h-screen ">
       <div className="max-w-3xl w-full">
+      <StepNavigation step={step} totalSteps={totalSteps} />
+
         {step === 1 && (
           <Step1
             nextStep={nextStep}

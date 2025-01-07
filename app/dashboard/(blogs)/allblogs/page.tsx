@@ -12,7 +12,7 @@ async function AllBlogs() {
       <TopHeader
         title="All Blogs"
         buttonName="Add Blogs"
-        buttonLink="/createblogs"
+        buttonLink="/dashboard/createblogs"
       />
       <div className="px-6 md:px-8">
         <BlogList userId={user?.id} />

@@ -14,8 +14,8 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
   
     return (
       <div className="p-8 rounded-lg max-w-4xl mx-auto text-gray-100">
-        <h3 className="text-4xl font-extrabold text-center mb-8">
-          Step 2: Enter Product Details
+        <h3 className="md:text-4xl text-2xl font-extrabold text-center mb-8">
+          Step 2 : Enter Product Details
         </h3>
   
         <div className="grid gap-0">
