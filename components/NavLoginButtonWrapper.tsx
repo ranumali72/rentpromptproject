@@ -10,7 +10,7 @@ const NavLoginButtonWrapper = () => {
     return null; 
   }
 
-  return <NavLoginButton />;
+  return <NavLoginButton/>;
 };
 
 export default NavLoginButtonWrapper;
