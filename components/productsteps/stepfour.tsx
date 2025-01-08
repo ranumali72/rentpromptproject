@@ -70,7 +70,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         response = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/${id}`,
           {
-            method: "PUT", // Use PUT to update the existing product
+            method: "PATCH", // Use PUT to update the existing product
             headers: {
               "Content-Type": "application/json",
             },
@@ -152,7 +152,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         response = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/${id}`,
           {
-            method: "PUT", // Use PUT to update the existing product
+            method: "PATCH", // Use PUT to update the existing product
             headers: {
               "Content-Type": "application/json",
             },
@@ -186,7 +186,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       setIsSubmitting(false); // Stop Submit button loading
     }
   };
-  console.log("formdata", formData);
+  // console.log("formdata", formData);
   return (
     <div className="p-8 mx-auto text-white">
       <h3 className="text-3xl font-bold text-center mb-6">
@@ -248,13 +248,6 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       <div className="mb-6">
         <label className="block mb-2">Product Categories :</label>
-        {/* <input
-            type="text"
-            name="category"
-            value={formData.category}
-            onChange={handleChange}
-            className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none"
-          /> */}
         <select
           name="category"
           value={formData.category}

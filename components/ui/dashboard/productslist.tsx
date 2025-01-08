@@ -5,6 +5,7 @@ import { Pencil, PlusCircle, Trash } from "lucide-react";
 import { Each } from "@/components/each";
 import { toast } from "sonner";
 import ActionBtn from "./actionbtn";
+import coinImage from "../../../public/img/coin-png.png";
 
 interface ItemsListProps {
   userId: string; // Assuming userProducts is the user ID
@@ -93,7 +94,16 @@ const ProductsList: React.FC<ItemsListProps> = async ({
                     {product.approvedForSale || "Uncategorized"}
                   </td>
                   {product.price ? (
-                    <td className="px-6 py-1 text-base ">${product.price}</td>
+                    <td className="px-6 py-1 text-base ">
+                      <img
+                        src={coinImage.src}
+                        alt="Coin"
+                        style={{ width: "25px", height: "25px" }}
+                        className="inline mb-1  animate-bounce"
+                        loading="lazy"
+                      />
+                      {product.price}
+                    </td>
                   ) : (
                     <td className="px-6 py-1 text-base ">N/A</td>
                   )}

@@ -34,6 +34,7 @@ export default function MultiStepForm() {
     needsApproval: false,
     listingCategory: "asset", // Default value for the new field
     product_files: null, // New field for product files
+    slug: "",
   });
 
   useEffect(() => {
@@ -43,12 +44,15 @@ export default function MultiStepForm() {
       const fetchProduct = async () => {
         try {
           const response = await fetch(`/api/products/${id}`); // Replace with your API endpoint
-          console.log("response", response);
+          // console.log("response", response);
           if (response.ok) {
             const productData = await response.json();
+            // console.log("productData", productData);
+
             // Assuming the response is in a format similar to the formData shape
             setFormData({
               product_type: productData.product_type || "",
+              slug: productData.slug || "",
               name: productData.name || "",
               description: productData.description || "",
               price: productData.price || 0,
@@ -60,7 +64,7 @@ export default function MultiStepForm() {
               product_files: productData.product_files || null,
             });
 
-            console.log("response", response);
+            // console.log("response", response);/
           } else {
             console.error("Failed to fetch product data.");
           }
