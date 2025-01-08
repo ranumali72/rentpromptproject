@@ -29,7 +29,7 @@ const HeroSlider: React.FC<HeroSliderProps> = () => {
     };
 
     return (
-        <div ref={containerRef} className="hero-slider relative h-[180vh]">
+        <div ref={containerRef} className="hero-slider relative h-[120vh] sm:h-[160vh] md:h-[180vh] xl:h-[175vh] 2xl:h-[145vh]">
             <motion.div
                 variants={fadeZoomInVariants}
                 initial="hidden"

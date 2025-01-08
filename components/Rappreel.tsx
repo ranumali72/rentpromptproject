@@ -157,12 +157,12 @@ const RappReel = (props: RappReelProps) => {
         </div>
 
         {/* Selected Item Display */}
-        {selectedItem && (
+        {/* {selectedItem && (
           <div className="mt-4 p-4 bg-gray-100 rounded-lg shadow-md">
             <h3 className="text-lg font-semibold">Selected Item</h3>
             <p>{JSON.stringify(selectedItem)}</p>
           </div>
-        )}
+        )} */}
       </div>
     </section>
   );
