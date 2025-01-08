@@ -13,13 +13,14 @@ import ProductsList from "@/components/ui/dashboard/productslist";
 import BlogList from "@/components/ui/dashboard/blogslist";
 import BountyList from "@/components/ui/dashboard/bountylist";
 import EarningsSelect from "@/components/ui/dashboard/earnigcardselect";
+import DataTable from "@/components/ui/dashboard/datatable";
 
 const CardData = [
   {
     title: "Create Product",
     description: "Easily create and manage your products.",
     Icon: "Speaker",
-    href: "/dashboard/allproducts",
+    href: "/dashboard/createproducts",
     disabled: false,
   },
   {
@@ -33,7 +34,7 @@ const CardData = [
     title: "Create Blog",
     description: "Share your thoughts by creating engaging blogs.",
     Icon: "Speaker",
-    href: "/dashboard/allblogs",
+    href: "/dashboard/createblogs",
     disabled: false,
   },
 ];
@@ -56,7 +57,6 @@ const DashBoard = async () => {
       <Container>
         <div className="border-t">
           <div className="">
-           
             <div className="h-full px-4 py-6 lg:px-8">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Each
@@ -72,12 +72,12 @@ const DashBoard = async () => {
               </div>
               {/* <EarningsSelect/> */}
 
-              <div className="my-10">
+              <div className="mt-10">
                 <h3 className="text-base md:text-3xl font-bold text-white">
                   Getting started
                 </h3>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 my-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-5">
                   <Each
                     of={CardData}
                     render={(item, index) => (
@@ -96,9 +96,10 @@ const DashBoard = async () => {
             </div>
             {/* <ItemsList userId={user?.id}/> */}
             <div className="py-4 px-6 lg:px-8">
-              <ProductsList userId={user?.id} title="Products" />
+              <DataTable userId={user?.id} />
+              {/* <ProductsList userId={user?.id} title="Products" />
               <BlogList userId={user?.id} title="Blogs" />
-              <BountyList userId={user?.id} title="Bounty" />
+              <BountyList userId={user?.id} title="Bounty" /> */}
             </div>
 
             {/* </div> */}

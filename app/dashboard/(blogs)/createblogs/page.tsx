@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import "react-quill/dist/quill.snow.css";
 import StepNavigation from "../../StepNavigation";
 const ReactQuill = dynamic(() => import("react-quill"), { ssr: true });
-
+import TopHeader from '@/components/ui/topheader'
 const BlogMultiStepForm = () => {
   const [step, setStep] = useState(1);
 
@@ -218,7 +218,37 @@ const BlogMultiStepForm = () => {
             type: "heading-one",
             children: [{ text: node.textContent || "" }],
           };
-        } else if (node.nodeName === "OL") {
+        }else if (node.nodeName === "H2") {
+          return {
+            type: "heading-two",
+            children: [{ text: node.textContent || "" }],
+          };
+        }
+        else if (node.nodeName === "H3") {
+          return {
+            type: "heading-three",
+            children: [{ text: node.textContent || "" }],
+          };
+        }
+        else if (node.nodeName === "H4") {
+          return {
+            type: "heading-four",
+            children: [{ text: node.textContent || "" }],
+          };
+        }
+        else if (node.nodeName === "H5") {
+          return {
+            type: "heading-five",
+            children: [{ text: node.textContent || "" }],
+          };
+        }
+        else if (node.nodeName === "H6") {
+          return {
+            type: "heading-six",
+            children: [{ text: node.textContent || "" }],
+          };
+        }
+         else if (node.nodeName === "OL") {
           return {
             type: "ordered-list",
             children: Array.from(node.childNodes).map((child) => ({
@@ -563,3 +593,13 @@ const BlogMultiStepForm = () => {
 };
 
 export default BlogMultiStepForm;
+
+//     <div>
+//       <TopHeader
+//         title="Create Blogs"
+//         buttonName="All Products"
+//         buttonLink="/dashboard/allblogs"
+//       />
+//       CreateBlogs</div>
+//   )
+// }

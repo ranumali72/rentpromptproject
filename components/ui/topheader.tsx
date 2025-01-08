@@ -30,7 +30,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
       )}
       
     </div>
-    <div className="py-1 border-t-2 border-white mx-auto"></div>
+    <div className="border-t-2 border-white mx-auto"></div>
     </>
   );
 };

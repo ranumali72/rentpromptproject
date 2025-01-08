@@ -184,12 +184,6 @@ const BlogMultiStepForm = () => {
         if (node.nodeName === "P") {
           return { type: "paragraph", children: [{ text: node.textContent || "" }] };
         } 
-        else if (node.nodeName === "P") {
-          return { type: "paragraph", text: "bold" , children: [{ text: node.textContent || "" }] };     //para and bold 
-        } 
-        else if (node.nodeName === "H1") {
-          return { type: "heading-one", text:"bold" , children: [{ text: node.textContent || "" }] };            //heading and bold 
-        } 
         else if (node.nodeName === "H1") {
           return { type: "heading-one", children: [{ text: node.textContent || "" }] };
         } 
@@ -211,6 +205,21 @@ const BlogMultiStepForm = () => {
       return [];
     }
   };
+  type TextNode = {
+    text: string;
+    bold?: boolean;
+    italic?: boolean;
+    underline?: boolean;
+  };
+  
+  type Block = {
+    type: string;
+    children: (Block | TextNode)[];
+  };
+  
+
+  
+
   
   const saveBlog = async () => {
     const BlogsTags = new FormData();
@@ -222,6 +231,10 @@ const BlogMultiStepForm = () => {
     // Convert the rich text field from HTML to JSON
     const richTextPayloadFormat = htmlToPayloadRichText(formData.richText);
   
+    // console.log("formdata", formData);
+    // formData.tags.forEach((tag) => {
+    //   BlogsTags.append("tags", tag);
+    // });
     const blogData = {
       ...formData,
       tags: formData.tags,
