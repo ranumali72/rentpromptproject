@@ -1,26 +1,8 @@
-"use client"
+"use client";
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
-import Container from "@/components/ui/container";
-import { Button } from "@/components/ui/button";
-
-// import { cookies } from "next/headers";
-
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import { ChevronRight, Menu, Search, X } from "lucide-react";
-import NavIteams from "./NavItems";
-import ProfileSidebar from "./ProfileSidebar";
-import BlogSidebar from "./BlogSidebar";
-import { spacelists } from "@/app/(mainapp)/(profile)/data/spacelists";
+import { Menu, Search, X } from "lucide-react";
 import SearchWrapper from "./SearchWrapper";
-
-import { getServerSideUser } from "../lib/payload-utils";
-
 import UserBalance from "./UserBalance";
 const arr = [
   { name: "bounties", path: "/bounties" },
@@ -57,31 +39,28 @@ const arr = [
   { name: "discussion", path: "/community" },
   { name: "payout", path: "/payout" },
 ];
-
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AccountDropdown4 from "./ui/header/profilenav";
-import Image from "next/image";
+import ShinnyButton from "./ui/ShinnyButton";
 
-const Navbar = (user) => {
+const Navbar = ({ user }) => {
   const [showLayers, setShowLayers] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [hoveredButton, setHoveredButton] = useState(null);
   const [categories, setCategories] = useState<any[]>([]);
-  const [tags, setTags] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await fetch('/api/category?limit=9');
+        const response = await fetch("/api/category?limit=9");
         const data = await response.json();
         setCategories(data.docs);
         setLoading(false);
       } catch (error) {
-        console.error('Error fetching categories:', error);
+        console.error("Error fetching categories:", error);
         setLoading(false);
       }
     };
@@ -89,26 +68,12 @@ const Navbar = (user) => {
     fetchCategories();
   }, []);
 
-  useEffect(() => {
-    const fetchTags = async () => {
-      try {
-        const response = await fetch('/api/tags');
-        const data = await response.json();
-        setTags(data.docs);
-        setLoading(false);
-      } catch (error) {
-        console.error('Error fetching categories:', error);
-        setLoading(false);
-      }
-    };
-
-    fetchTags();
-  }, []);
+  let coinBalance = user?.coinBalance ?? 0;
 
   const handleScroll = () => {
     if (typeof window !== "undefined") {
       const currentScrollY = window.scrollY;
-  
+
       // Check if the current scroll position is less than 60px
       if (currentScrollY < 60) {
         setShowLayers(true);
@@ -116,11 +81,11 @@ const Navbar = (user) => {
         // Compare with the last scroll position to determine show/hide
         setShowLayers(currentScrollY < lastScrollY);
       }
-  
+
       setLastScrollY(currentScrollY);
     }
   };
-  
+
   useEffect(() => {
     if (typeof window !== "undefined") {
       window.addEventListener("scroll", handleScroll);
@@ -149,6 +114,11 @@ const Navbar = (user) => {
     animate: { height: "50vh" }, // Expand to full screen
     exit: { height: 0 }, // Collapse back
   };
+  const textVariants = {
+    initial: { height: 0 },
+    animate: { height: 20 }, // Expand to full screen
+    exit: { height: 0 }, // Collapse back
+  };
 
   const toggleBodyScroll = () => {
     if (menuOpen || searchOpen) {
@@ -174,84 +144,62 @@ const Navbar = (user) => {
         } bg-indigo-800 py-4 text-white border-b border-gray-800 z-50 relative transition-all duration-300`}
       >
         <div className="container mx-auto flex justify-between items-center px-4">
-          <div className="flex flex-row gap-1 items-center">
+          <div className="flex flex-row gap-1 md:gap-2 items-center">
             {/* Menu Icon / Close X */}
-          {!menuOpen && (
-            <Menu
-              className="text-2xl cursor-pointer"
-              onClick={handleMenuClick}
-            />
-          )}
-          {menuOpen && (
-            <X
-              className="text-3xl cursor-pointer"
-              onClick={() => setMenuOpen(false)}
-            />
-          )}
-          <div className="flex bg-white/[0.2] pl-1 pr-2 rounded-xl py-1">
-          <div className="flex -rotate-45">
-                        <div className=" motion-preset-stretch motion-duration-2000">
-                        <Image
-                        src="./img/coin-png.png"
-                        width={24}
-                        height={24}
-                        alt="Coin"
-                        />
-                        </div>
-                      </div>
-                      <h1>99</h1>
-          </div>
+            {!menuOpen && (
+              <Menu
+                className="md:hidden text-2xl cursor-pointer"
+                onClick={handleMenuClick}
+              />
+            )}
+            {menuOpen && (
+              <X
+                className="md:hidden text-3xl cursor-pointer"
+                onClick={() => setMenuOpen(false)}
+              />
+            )}
+            <Link
+        href='/sell'
+        target="_blank"
+        className="hidden md:block"
+        >
+<ShinnyButton className="bg-white">
+<p className="text-indigo-600 ">Sell</p>
+
+  </ShinnyButton>      </Link>
+            {user?.id && <UserBalance user={user} />}
           </div>
 
-            <Link href="/" className="flex md:mx-6 lg:ml-0">
-                <Icons.betalogo className={`${
-              showLayers ? "h-10" : "h-8"
-            } font-bold transition-all max-sm:h-6 duration-300 fill-primary w-auto`} />
-            {/* <Icons.betalogo className={`${
-              showLayers ? "h-10" : "h-8"
-            } hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto`} />
-                             <Icons.logo className="md:hidden h-8 w-auto fill-primary" /> */}
-              </Link>
+          <Link
+            href="/"
+            className="absolute right-0 left-0 flex justify-self-center my-auto"
+          >
+            <Icons.betalogo
+              className={`${
+                showLayers ? "h-10" : "h-8"
+              } hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto`}
+            />
+            <Icons.logo className="md:hidden h-8 w-auto fill-primary" />
+          </Link>
 
           {/* Search Icon / Close X */}
-          
+
           <div className="flex justify-end items-center">
-          {/* <div>
-          {user?.id ? (
-                  <>
-                    <Link
-                      href="/pricing"
-                      className="text-sm focus:text-muted-foreground font-medium transition-colors"
-                    >
-                      <button>Pricing</button>
-                    </Link>
-                    <UserBalance user={user}/>
-                  </>
-                ) : (
-                  <Link
-                    href="/pricing"
-                    className="text-sm focus:text-muted-foreground font-medium transition-colors"
-                  >
-                    <button>Pricing</button>
-                  </Link>
-                )}
-          </div> */}
-          <div>
-          {!searchOpen && (
-            <Search
-              className="text-2xl cursor-pointer text-white"
-              onClick={handleSearchClick}
-            />
-          )}
-          {searchOpen && (
-            <X
-              className="text-3xl cursor-pointer"
-              onClick={() => setSearchOpen(false)}
-            />
-          )}
-          </div>
-          <AccountDropdown4/>
-          {/* <NavIteams user={user}/> */}
+            <div>
+              {!searchOpen && (
+                <Search
+                  className="text-2xl cursor-pointer text-white"
+                  onClick={handleSearchClick}
+                />
+              )}
+              {searchOpen && (
+                <X
+                  className="text-3xl cursor-pointer"
+                  onClick={() => setSearchOpen(false)}
+                />
+              )}
+            </div>
+            <AccountDropdown4 user={user} />
           </div>
         </div>
       </div>
@@ -293,7 +241,9 @@ const Navbar = (user) => {
               href="/generate"
               className="text-sm font-bold hover:text-muted-foreground transition-colors"
             >
-              <button className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">GENERATE</button>
+              <button className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
+                GENERATE
+              </button>
             </Link>
             <Link
               href="/bounties"
@@ -318,85 +268,26 @@ const Navbar = (user) => {
       </motion.div>
 
       {/* Animated third layer */}
-<motion.div
-  initial={{ y: 0 }}
-  animate={{ y: showLayers ? 0 : -160 }}
-  transition={{ duration: 0.4, ease: "easeInOut" }}
-  className="hidden md:block bg-indigo-800 text-white border-b border-gray-800 border-opacity-40 z-40 w-full relative"
->
-  <div className="container mx-auto flex justify-around w-full">
-    <div className="flex gap-3">
-      {/* Categories Dropdown */}
-      <div
-        className="py-2"
-        onMouseEnter={() => setHoveredButton(1)}
-        onMouseLeave={() => setHoveredButton(null)}
+      <motion.div
+        initial={{ y: 0 }}
+        animate={{ y: showLayers ? 0 : -160 }}
+        transition={{ duration: 0.4, ease: "easeInOut" }}
+        className="hidden md:block bg-indigo-800 text-white border-b border-gray-800 border-opacity-40 py-1 z-40 w-full relative"
       >
-        <button className="text-sm font-bold hover:text-muted-foreground transition-colors">
-          CATEGORIES
-        </button>
-        {hoveredButton === 1 && (
-          <motion.div
-            variants={dropVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            transition={{ duration: 0.2 }}
-            className="absolute left-0 w-screen h-[50vh] bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-md p-4"
-            style={{ top: "100%" }}
-          >
-            <div className="w-1/2 flex flex-col justify-center items-center">
-              {categories?.map((category) => (
-                <a
-                  key={category.id}
-                  href="#0"
-                  className="flex w-2/6 items-center justify-between px-4 py-2 text-sm font-medium text-dark hover:bg-black/[0.1] dark:text-white dark:hover:bg-white/5 rounded-lg"
-                >
-                  {category.label}
-                </a>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </div>
-
-      {/* Tags Dropdown */}
-      <div
-        className="py-2"
-        onMouseEnter={() => setHoveredButton(2)}
-        onMouseLeave={() => setHoveredButton(null)}
-      >
-        <button className="text-sm font-bold hover:text-muted-foreground transition-colors">
-          TAGS
-        </button>
-        {hoveredButton === 2 && (
-          <motion.div
-            variants={dropVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            transition={{ duration: 0.2 }}
-            className="absolute left-0 w-screen h-[50vh] bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-md p-4"
-            style={{ top: "100%" }}
-          >
-            <div className="w-1/2 flex flex-col justify-center items-center">
-              {tags?.map((tag) => (
-                <a
-                  key={tag.id}
-                  href="#0"
-                  className="flex w-2/6 items-center justify-between px-4 py-2 text-sm font-medium text-dark hover:bg-black/[0.1] dark:text-white dark:hover:bg-white/5 rounded-lg"
-                >
-                  {tag.label}
-                </a>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </div>
-    </div>
-  </div>
-</motion.div>
-
+        <div className="container mx-auto flex justify-around w-full">
+          <div className="flex gap-3">
+            {categories?.map((category) => (
+              <Link
+                key={category.id}
+                href="#0"
+                className="flex flex-row items-center justify-between text-sm font-bold hover:text-muted-foreground transition-colors rounded-lg py-1 px-2 bg-white/[0.1]"
+              >
+                {category.label.toUpperCase()}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </motion.div>
 
       {/* Fullscreen Menu Overlay */}
       <AnimatePresence>
@@ -409,12 +300,63 @@ const Navbar = (user) => {
             transition={{ duration: 0.1 }}
             className={`fixed ${
               showLayers ? "md:top-[80px]" : "top-[60px]"
-            } left-0 w-full bg-gray-900 text-white z-50`}
+            } left-0 w-full bg-gray-900 text-white z-50 overflow-y-auto whitespace-nowrap no-scrollbar`}
           >
-            <ul className="text-lg space-y-6">
-              <li>Quick Link 1</li>
-              <li>Quick Link 2</li>
-              <li>Quick Link 3</li>
+            <ul className="text-lg space-y-6 px-4 py-6 mb-10">
+              {/* First Navbar Options */}
+              <li>
+              <Link
+        href='/sell'
+        target="_blank"
+        className="md:hidden"
+        >
+<span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
+                    SELL
+                  </span>
+</Link>
+              </li>
+              <li>
+                <Link href="/community/" onClick={() => setMenuOpen(false)}>
+                  COMMUNITY
+                </Link>
+              </li>
+              <li>
+                <Link href="/aboutus" onClick={() => setMenuOpen(false)}>
+                  ABOUT US
+                </Link>
+              </li>
+              <li>
+                <Link href="/ai-apps" onClick={() => setMenuOpen(false)}>
+                  AI APPS
+                </Link>
+              </li>
+              <li>
+                <Link href="/explore" onClick={() => setMenuOpen(false)}>
+                  EXPLORE
+                </Link>
+              </li>
+              <li>
+                <Link href="/generate" onClick={() => setMenuOpen(false)}>
+                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
+                    GENERATE
+                  </span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/bounties" onClick={() => setMenuOpen(false)}>
+                  BOUNTY
+                </Link>
+              </li>
+              <li>
+                <Link href="/blog" onClick={() => setMenuOpen(false)}>
+                  BLOGS
+                </Link>
+              </li>
+              <li>
+                <Link href="/academy" onClick={() => setMenuOpen(false)}>
+                  ACADEMY
+                </Link>
+              </li>
             </ul>
           </motion.div>
         )}
@@ -434,7 +376,7 @@ const Navbar = (user) => {
             } left-0 w-full bg-gray-900 text-white z-50`}
           >
             <div className="px-4 w-full justify-self-center mt-6 md:w-1/2 max-md:max-w-96">
-             <SearchWrapper suggestions={arr} />
+              <SearchWrapper suggestions={arr} />
             </div>
           </motion.div>
         )}
@@ -444,186 +386,3 @@ const Navbar = (user) => {
 };
 
 export default Navbar;
-
-
-
-
-
-
-
-
-
-// const Header = async ({user}) => {
-//   // const nextCookies = cookies();
-//   // const { user } = await getServerSideUser(nextCookies);
-//   let coinBalance = user?.coinBalance ?? 0;
-
-//   return (
-//     <header className="sm:flex sm:justify-between pt-1 px-4 z-50 border-b border-b-mut mt-14">
-//       <div className="px-4 sm:px-6 lg:px-8 flex h-16 z-50 items-center justify-between w-full fixed top-0 left-0 right-0 bg-black/[0.4] p-2 backdrop-blur-md">
-//         <Container>
-//           <div className="flex flex-row justify-between">
-//             <div className="flex items-center">
-//               <Sheet>
-//                 <SheetTrigger>
-//                   <Menu className="h-6 lg:hidden w-6" />
-//                 </SheetTrigger>
-//                 <SheetContent side="left" className="w-[300px] sm:w-[400px]">
-//                   <SheetClose asChild>
-//                     <Link href="/" className="flex">
-//                       <Icons.betalogo className="h-8 w-auto fill-primary" />
-//                       {/* <h1 className="text-xl ml-2 italic font-semibold">
-//                         RENTPROMPTS
-//                       </h1> */}
-//                     </Link>
-//                   </SheetClose>
-//                   <div className="mt-4">
-//                     <SearchWrapper suggestions={arr} />
-//                   </div>
-//                   <nav className="mt-4 mb-2">
-//                     <SheetClose asChild>
-//                       <Link
-//                         href="/community"
-//                         className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
-//                       >
-//                         <Icons.communtiy />
-//                         Community
-//                       </Link>
-//                     </SheetClose>
-//                     <SheetClose asChild>
-//                       <Link
-//                         href="/services"
-//                         className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
-//                       >
-//                         <Icons.serviceicon />
-//                         Services
-//                       </Link>
-//                     </SheetClose>
-//                     <SheetClose asChild>
-//                       <Link
-//                         href="/explore"
-//                         className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
-//                       >
-//                         <Icons.exploreicon />
-//                         Explore
-//                       </Link>
-//                     </SheetClose>
-//                     <SheetClose asChild>
-//                       <Link
-//                         href="/generate"
-//                         className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
-//                       >
-//                         <Icons.generateicon />
-//                         Generate
-//                       </Link>
-//                     </SheetClose>
-//                     <SheetClose asChild>
-//                       <Link
-//                         href="/ai-apps"
-//                         className="font-bold hover:bg-secondary/80  rounded-md text-base py-2 px-4 flex flex-row gap-4"
-//                       >
-//                         <Icons.renticon />
-//                         AI-Apps
-//                       </Link>
-//                     </SheetClose>
-//                     <SheetClose asChild>
-//                       <Link
-//                         href="/pricing"
-//                         className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
-//                       >
-//                         <Icons.pricingicon />
-//                         Pricing
-//                       </Link>
-//                     </SheetClose>
-//                     <SheetClose asChild>
-//                       <Link
-//                         href="/bounties"
-//                         className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
-//                       >
-//                         <Icons.bountyicon />
-//                         Bounty
-//                       </Link>
-//                     </SheetClose>
-//                     <SheetClose asChild>
-//                       <Link
-//                         href="/blog"
-//                         className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
-//                       >
-//                         <Icons.blogicon />
-//                         Blog
-//                       </Link>
-//                     </SheetClose>
-//                     <SheetClose asChild>
-//                       <Link
-//                         href="/academy"
-//                         className="font-bold hover:bg-secondary/80 rounded-md text-base py-2 px-4 flex flex-row gap-4"
-//                       >
-//                         <Icons.academyicon />
-//                         Academy
-//                       </Link>
-//                     </SheetClose>
-//                   </nav>
-//                   <div>
-//                     <ProfileSidebar
-//                       playlists={spacelists}
-//                       className="bg-card"
-//                     />
-//                     {/* <BlogSidebar className="bg-card" /> */}
-//                   </div>
-//                 </SheetContent>
-//               </Sheet>
-//               <Link href="/" className="flex ml-4 md:mx-6 lg:ml-0">
-//                 <Icons.betalogo className="hidden lg:block h-8 w-auto fill-primary" />
-//                 <Icons.logo className="lg:hidden h-8 w-auto fill-primary" />
-//                 {/* <h1 className="text-xl ml-2 italic font-semibold hidden lg:block">
-//                   RENTPROMPTS
-//                 </h1> */}
-//               </Link>
-//             </div>
-//             <div className="hidden md:block w-full justify-center mx-6 max-w-96">
-//               <SearchWrapper suggestions={arr} />
-//             </div>
-//             <div className="flex items-center">
-//               <nav className="items-center gap-1 lg:gap-1 hidden lg:flex">
-//                 <Link
-//                   href="/community/"
-//                   className="text-base focus:text-muted-foreground font-medium transition-colors"
-//                 >
-//                   <Button variant="ghost">Community</Button>
-//                 </Link>
-//                 <Link
-//                   href="/services"
-//                   className="text-base focus:text-muted-foreground font-medium transition-colors"
-//                 >
-//                   <Button variant="ghost">Services</Button>
-//                 </Link>
-//                 {user?.id ? (
-//                   <>
-//                     <Link
-//                       href="/pricing"
-//                       className="text-base focus:text-muted-foreground font-medium transition-colors"
-//                     >
-//                       <Button variant="ghost">Pricing</Button>
-//                     </Link>
-//                     {/* <UserBalance user={user}/> */}
-//                   </>
-//                 ) : (
-//                   <Link
-//                     href="/pricing"
-//                     className="text-base focus:text-muted-foreground font-medium transition-colors"
-//                   >
-//                     <Button variant="ghost">Pricing</Button>
-//                   </Link>
-//                 )}
-//               </nav>
-//               <NavIteams user={user}/>
-//               {user?.id && <UserBalance user={user} />}
-//             </div>
-//           </div>
-//         </Container>
-//       </div>
-//     </header>
-//   );
-// };
-
-// export default Header;
