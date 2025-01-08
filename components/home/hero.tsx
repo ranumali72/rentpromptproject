@@ -15,11 +15,13 @@ const Hero = () => {
     return (
         <section className="text-white w-full bg-transparent grid place-content-center ">
         <div className="absolute -z-10 opacity-60 bottom-0 left-0 right-0 top-0 bg-[linear-gradient(to_right,#808BF7_1px,transparent_1px),linear-gradient(to_bottom,#808BF7_1px,transparent_1px)] bg-[size:54px_54px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_0%,#000_70%,transparent_100%)]"></div>
-        <div className="flex flex-col items-center justify-center mt-32 ">
+        <div className="flex flex-col items-center justify-center mt-40 md:mt-28 ">
+          <div className='px-4'>
           <ButtonRotatingBackgroundGradient>
             Turn Ideas into Revenue by Bridging AI-Human Collaboration
           </ButtonRotatingBackgroundGradient>
-          <div className="relative text-4xl">
+          </div>
+          <div className="relative text-4xl"> 
             <div className="absolute -left-28 -top-12 flex -rotate-45">
               <div className=" motion-preset-stretch motion-duration-2000">
               <Image
@@ -30,7 +32,7 @@ const Hero = () => {
               />
               </div>
             </div>
-            <div className="absolute -top-2 -right-24 rotate-12 motion-preset-spin motion-duration-2000">
+            <div className="max-sm:hidden absolute -top-2 -right-24 rotate-12 motion-preset-spin motion-duration-2000">
             <Image
               src="./img/aitoolimg/chat-gpt-logo.svg"
               width={48}
@@ -39,14 +41,14 @@ const Hero = () => {
               />
             </div>
 
-            <div className="absolute text-2xl motion-preset-pulse-sm rotate-12 motion-duration-2000 -right-24 top-1/2 -translate-y-1/2  ">
+            <div className="absolute max-sm:hidden text-2xl motion-preset-pulse-sm rotate-12 motion-duration-2000 -right-24 top-1/2 -translate-y-1/2  ">
              no-code
             </div>
 
             <div className="absolute bottom-20 -left-32 -rotate-12 motion-opacity-loop-50 motion-duration-[1s]">
              LoRAs
             </div>
-            <div className="select-none ">
+            <div className="select-none text-center">
               <h1 className="mt-6 mb-16 text-2xl text-gray-200">
                 The Next-Gen AI platform for{" "}
                 <MorphingText texts={[
@@ -74,10 +76,10 @@ const Hero = () => {
             </Link>
           </div>
           </AnimatedDiv>
-          <MorphingText className="my-20 " texts={[
+          {/* <MorphingText className="my-20 md:my-10" texts={[
                     "Anything to Everything",
                     "Everthing to Anything",
-                  ]}/>
+                  ]}/> */}
           <Icons.herobg className="absolute -z-10 w-11/12 top-44"/>
         </div>
       </section>
