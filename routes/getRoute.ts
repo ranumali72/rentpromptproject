@@ -203,7 +203,7 @@ const rapps = async (req: Request, res: Response) => {
         collection: "rapps",
         where: {
           status: { equals: "approved" },
-          private: { equals: false },
+          // private: { equals: false },
         },
         depth: 2,
         limit: 0,

@@ -158,6 +158,9 @@ export const Users: CollectionConfig = {
       type: "select",
       options: [
         { label: "Admin", value: "admin" },
+        { label: "Enterprise Admin", value: "entAdmin" },
+        { label: "Enterprise User", value: "entUser" },
+        { label: 'Member', value: 'member' },
         { label: "User", value: "user" },
       ],
       access: {
@@ -267,7 +270,7 @@ export const Users: CollectionConfig = {
           name: "gender",
           type: "select",
           label: "Gender",
-          hasMany: true,
+          hasMany: false,
           options: [
             { label: "Male", value: "male" },
             { label: "Female", value: "female" },
@@ -421,5 +424,124 @@ export const Users: CollectionConfig = {
       label: "Is Adult",
       defaultValue: false,
     },
+    {
+      name: 'domain',
+      required: false,
+      label: 'Domain',
+      defaultValue: '',
+      type: 'text',
+    },
+    {
+      name: 'members',
+      label: 'Members',
+      type: 'relationship',
+      relationTo: 'users',
+      hasMany: true,
+    },
+    {
+      name: 'associatedWith',
+      label: 'Associated with',
+      type: 'relationship',
+      relationTo: 'users',
+      filterOptions: () => {
+        return {
+          role: {
+            equals: 'enterprise',
+          },
+        }
+      },
+    },
+    // normalize this
+    {
+      name: 'rappAccess',
+      label: 'Rapps Access',
+      type: 'array',
+      required: false,
+      access: {
+        update: () => true,
+      },
+      admin: {
+        readOnly: true,
+      },
+      fields: [
+        {
+          name: 'rappId',
+          label: 'Rapp ID',
+          type: 'relationship',
+          relationTo: 'privateRapps',
+          required: true,
+        },
+        {
+          name: 'getAccess',
+          label: 'Get Access',
+          type: 'select',
+          hasMany: true, // This allows multiple selections
+          required: false,
+          options: [
+            { label: 'Read', value: 'read' },
+            { label: 'Delete', value: 'delete' },
+            { label: 'Create', value: 'create' },
+            { label: 'Update', value: 'update' },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'privateRapps',
+      label: 'Private Rapps',
+      type: 'relationship',
+      relationTo: 'privateRapps',
+      filterOptions: ({ data }) => {
+        return {
+          creator: {
+            equals: data.id,
+          },
+        }
+      },
+      hasMany: true,
+      admin: {
+        hidden: true,
+      },
+    },
+    {
+      name: 'createRappPermission',
+      type: 'checkbox',
+      label: 'Give Create Rapp Permission',
+      required: false,
+      defaultValue: false,
+      access: {
+        update: admins,
+      },
+    },
+    {
+      name: 'tokens',
+      label: 'Tokens (Consumed)',
+      type: 'number',
+      defaultValue: 0,
+      required: true,
+      admin: {
+        readOnly: true,
+      },
+    },
+    {
+      name: 'publicRapps',
+      label: 'Public Rapps',
+      type: 'relationship',
+      relationTo: 'rapps',
+      required: false,
+      defaultValue: [],
+      filterOptions: ({ data }) => {
+        return {
+          creator: {
+            equals: data.id,
+          },
+        };
+      },
+      hasMany: true,
+      admin: {
+        hidden: true,
+      },
+    }
+
   ],
 };
