@@ -16,8 +16,8 @@ import { Step3 } from "@/components/productsteps/stepthree";
 import { Step4 } from "@/components/productsteps/stepfour";
 import { useParams, useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
-import StepNavigation from "../../StepNavigation";
 import TopHeader from "@/components/ui/topheader";
+import StepNavigation from "../../../../components/ui/dashboard/StepNavigation";
 
 export default function MultiStepForm() {
   const [step, setStep] = useState(1);
@@ -94,7 +94,7 @@ export default function MultiStepForm() {
   };
 
   const prevStep = () => {
-    if (step > 1) {
+    if (step > totalSteps) {
       setStep(step - 1);
     }
   };
@@ -109,6 +109,7 @@ export default function MultiStepForm() {
         buttonLink="/dashboard/allproducts"
       />
       <div className="flex justify-center items-center min-h-screen ">
+        <StepNavigation step={step} totalSteps={totalSteps}/>
         <div className="max-w-3xl w-full">
           {step === 1 && (
             <Step1

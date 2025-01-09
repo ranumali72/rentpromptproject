@@ -2,10 +2,10 @@ import { getPayloadClient } from "@/server/get-payload";
 import React from "react";
 import Link from "next/link";
 import { Pencil, PlusCircle, Trash } from "lucide-react";
-import { Each } from "@/components/each";
-
+import { Badge } from "@/components/ui/badge";
+import { DotsHorizontalIcon } from "@heroicons/react/outline";
 interface ItemsListProps {
-  userId: string; // Assuming userProducts is the user ID
+  userId: string;
   title?: string;
 }
 
@@ -26,7 +26,7 @@ const BlogList: React.FC<ItemsListProps> = async ({ userId, title }) => {
       },
     },
   });
-  //   console.log("blogs", blogs);
+  // console.log("blogs", blogs);
   return (
     <div className="relative ">
       {title && (
@@ -36,90 +36,97 @@ const BlogList: React.FC<ItemsListProps> = async ({ userId, title }) => {
       )}
 
       {blogs && blogs.length > 0 ? (
-        <table className="w-full text-sm text-left rtl:text-right border-1">
-          <thead className="text-xs uppercase bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] rounded-lg">
-            <tr>
-              {/* {headers.map((header, index) => (
-                <th key={index} className="px-6 py-3 text-base">
-                  {header}
-                </th>
-              ))} */}
-              <Each
-                of={headers}
-                render={(header, index) => (
-                  <th key={index} className="px-6 py-3 text-base">
-                    {header}
-                  </th>
-                )}
-              />
-            </tr>
-          </thead>
-          <tbody>
-            <Each
-              of={blogs}
-              render={(data: any, index: any) => (
-                <tr
-                  key={data.id}
-                  className={
-                    index % 2 === 1
-                      ? "bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4]"
-                      : ""
-                  } // Apply gradient class for odd rows (0-based index)
-                >
-                  <td className="px-6 py-1">
-                    <Link href={`/blog/${data?.slug}`}>
-                      <img
-                        src={
-                          data.images?.[0]?.image?.url ||
-                          "/placeholder-image.jpg"
-                        } // Fallback to placeholder
-                        alt={data.title || "Unnamed Product"}
-                        className="h-12 w-16 object-cover rounded-lg"
-                      />
-                    </Link>
-                  </td>
-                  <td className="px-6 py-1 text-base text-white font-semibold">
-                    <Link href={`/blog/${data?.slug}`}>
-                      {data.title
-                        ? data.title.split(" ").slice(0, 3).join(" ") +
-                          (data.title.split(" ").length > 3 ? " ..." : "")
-                        : "No Name Available"}
-                    </Link>
-                  </td>
-                  <td className="px-6 py-1 text-base font-semibold">
-                    {data.status || "Uncategorized"}
-                  </td>
-
-                  <td className="px-6 py-1 text-base font-semibold">
-                    {data.tags}
-                  </td>
-                  <td className="px-6 py-1 text-base font-semibold">
-                    <div className="flex gap-2">
-                      <Link href="/createblogs">
-                        <Pencil className="text-white h-5 w-5" />
-                      </Link>
-                      <Link href="/createblogs">
-                        <Trash className="text-white h-5 w-5" />
-                      </Link>
+        <section className="py-2 px-2 w-[90%] mx-auto">
+          <div className="grid gap-4">
+            {" "}
+            {/* Reduced gap for a more compact layout */}
+            {blogs.map((data: any, index: any) => (
+              <article
+                key={data.id}
+                className="md:flex items-center bg-gray-900 rounded-lg shadow-lg overflow-hidden "
+              >
+                {/* Left Image Section */}
+                <div className="md:w-1/4">
+                  {" "}
+                  {/* Reduced width for the image */}
+                  <img
+                    src={
+                      data.images?.[0]?.image?.url || "/placeholder-image.jpg"
+                    }
+                    alt={data.title || "Unnamed Blog"}
+                    className="object-cover w-full md:h-56 h-full md:p-0 p-1"
+                  />
+                </div>
+                {/* Right Content Section */}
+                <div className="md:w-3/4 p-5 text-white">
+                  <div className="flex justify-between text-xs text-gray-400 mb-1">
+                    <div>
+                      {new Date(data.createdAt).toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                      }) || "Unknown Date"}
                     </div>
-                  </td>
-                </tr>
-              )}
-            />
-          </tbody>
-        </table>
+                    <div className="relative group">
+                      <button className="p-2 text-gray-400 hover:bg-gray-800 rounded-full focus:outline-none">
+                        <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
+                      </button>
+                      <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-gray-800 rounded-lg shadow-lg">
+                        <Link
+                          href={`/edit/${data.id}`}
+                          className="flex items-center p-2 hover:bg-gray-700 rounded-t-lg"
+                        >
+                          <Pencil className="text-gray-400 h-4 w-4 mr-2" />
+                          Edit
+                        </Link>
+                        <Link
+                          href={`/delete/${data.id}`}
+                          className="flex items-center p-2 hover:bg-gray-700 rounded-b-lg"
+                        >
+                          <Trash className="text-gray-400 h-4 w-4 mr-2" />
+                          Delete
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                  <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal">
+                    <Link href={`/blog/${data.slug}`}>
+                      {data.title
+                        ? `${data.title.substring(0, 45)}...`
+                        : "No title Available"}
+                    </Link>
+                  </h2>
+                  <p className="text-sm text-gray-300 mb-2 break-all whitespace-normal">
+                    {data.content
+                      ? `${data.content.substring(0, 250)}...`
+                      : "No Content Available"}
+                  </p>
+                  <div className="text-sm font-medium text-gray-400 mb-2 ">
+                    {" "}
+                    Reading time: {data.time} mins
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-gray-400">
+                    <div className="text-sm font-medium mt-2">
+                      <Badge className=" bg-indigo-300 rounded-lg">
+                        {data.tags || "Unknown Tags"}
+                      </Badge>
+                    </div>
+                    <Badge className=" bg-indigo-300 rounded-lg">
+                      {data.status || "Unknown Status"}
+                    </Badge>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
       ) : (
         <div className="flex flex-col items-center justify-center gap-4 p-6 border-2 border-dotted border-gray-400 rounded-lg bg-black/[0.2]">
-          {/* <img
-            src="/create-blog-placeholder.png" // Replace this with your "create blog" image URL
-            alt="Create New Blog"
-            className="h-24 w-24 object-cover"
-          /> */}
           <p className="text-base text-gray-300">
             No blogs available. Create your first blog!
           </p>
           <Link
-            href="/createblog" // Adjust this URL to your "create new blog" page
+            href="/createblogs"
             className="flex items-center gap-2 text-white bg-blue-600 px-4 py-2 rounded-lg hover:bg-blue-700"
           >
             <PlusCircle className="w-5 h-5" />

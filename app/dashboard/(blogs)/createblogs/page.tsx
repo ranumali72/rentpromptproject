@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import "react-quill/dist/quill.snow.css";
-import StepNavigation from "../../StepNavigation";
-const ReactQuill = dynamic(() => import("react-quill"), { ssr: true });
+import StepNavigation from "../../../../components/ui/dashboard/StepNavigation";
+const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
 import TopHeader from '@/components/ui/topheader'
 const BlogMultiStepForm = () => {
   const [step, setStep] = useState(1);
@@ -322,18 +322,7 @@ const BlogMultiStepForm = () => {
       alert("Failed to save the blog. Please try again.");
     }
   };
-  // <style jsx>{`
-  //   :global(.ql-snow) {
-  //     @apply flex flex-wrap gap-1 bg-red-500 p-2 overflow-auto rounded-md shadow-md;
-  //   }
-  //   :global(.ql-toolbar .ql-formats) {
-  //     @apply flex gap-2;
-  //   }
-  //   :global(.ql-editor) {
-  //     @apply p-4 bg-white text-black border rounded-lg shadow-inner;
-  //   }
-  // `}</style>;
-
+ 
   return (
     <div className="p-5 mt-16">
       <StepNavigation step={step} totalSteps={totalSteps} />
