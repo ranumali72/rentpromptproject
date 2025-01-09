@@ -227,6 +227,7 @@ const BlogMultiStepForm = () => {
     const blogImg = formData.images.map((item) => ({
       image: item.id,
     }));
+
   
     // Convert the rich text field from HTML to JSON
     const richTextPayloadFormat = htmlToPayloadRichText(formData.richText);
@@ -235,6 +236,11 @@ const BlogMultiStepForm = () => {
     // formData.tags.forEach((tag) => {
     //   BlogsTags.append("tags", tag);
     // });
+    // console.log("formdata", formData);
+    // formData.tags.forEach((tag) => {
+    //   BlogsTags.append("tags", tag);
+    // });
+
     const blogData = {
       ...formData,
       tags: formData.tags,

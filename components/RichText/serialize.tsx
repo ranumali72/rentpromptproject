@@ -64,8 +64,23 @@ const serialize = (children: Children): React.ReactNode[] => {
         case 'h1':
           serializedChildren.push(<h1 className='text-4xl mb-4' key={i}>{serialize(node.children || [])}</h1>);
           break;
-        case 'heading-one':
-            serializedChildren.push(<h1 className='text-4xl font-bold text-white/70 mb-4' key={i}>{serialize(node.children || [])}</h1>);
+        case 'heading-1':
+            serializedChildren.push(<h1 className='text-4xl font-bold text-white/60 mb-4' key={i}>{serialize(node.children || [])}</h1>);
+            break;
+        case 'heading-2':
+            serializedChildren.push(<h1 className='text-2xl font-bold text-white/60 mb-4' key={i}>{serialize(node.children || [])}</h1>);
+            break;
+        case 'heading-3':
+            serializedChildren.push(<h1 className='text-xl font-bold text-white/60 mb-4' key={i}>{serialize(node.children || [])}</h1>);
+            break;
+        case 'heading-4':
+            serializedChildren.push(<h1 className='text-lg font-bold text-white/60 mb-4' key={i}>{serialize(node.children || [])}</h1>);
+            break;
+        case 'heading-5':
+            serializedChildren.push(<h1 className='text-sm font-bold text-white/60 mb-4' key={i}>{serialize(node.children || [])}</h1>);
+            break;
+        case 'heading-6':
+            serializedChildren.push(<h1 className='text-sm font-bold text-white/60 mb-4' key={i}>{serialize(node.children || [])}</h1>);
             break;
         case 'paragraph':
               serializedChildren.push(<h1 className='text-lg text-white/60 mb-4' key={i}>{serialize(node.children || [])}</h1>);
@@ -97,6 +112,23 @@ const serialize = (children: Children): React.ReactNode[] => {
         case 'li':
           serializedChildren.push(<li className="mb-2" key={i}>{serialize(node.children || [])}</li>);
           break;
+
+        case 'ordered-list': // Ordered list
+          serializedChildren.push(
+            <ol key={i} className="list-decimal list-inside mb-4 text-lg text-white/60">
+              {serialize(node.children || [])}
+            </ol>
+          );
+          break;
+  
+        case 'list-item': // List item
+          serializedChildren.push(
+            <li className="mb-2 text-lg text-white/60" key={i}>
+              {serialize(node.children || [])}
+            </li>
+          );
+          break;
+
         case 'link':
           serializedChildren.push(
             <Link href={escapeHTML(node.url)} key={i} className='italic underline font-bold '>

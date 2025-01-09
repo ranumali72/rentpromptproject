@@ -64,6 +64,7 @@ export default function MultiStepForm() {
               listingCategory: productData.listingCategory || "asset",
               product_files: productData.product_files || null,
             });
+
           } else {
             console.error("Failed to fetch product data.");
           }
@@ -75,6 +76,7 @@ export default function MultiStepForm() {
       fetchProduct();
     }
   }, [id]);
+
 
   // console.log("formdata", formData);
 

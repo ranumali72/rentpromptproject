@@ -191,6 +191,55 @@ const BlogMultiStepForm = () => {
     ],
   };
 
+  // const htmlToPayloadRichText = (htmlString) => {
+  //   try {
+  //     const parser = new DOMParser();
+  //     const doc = parser.parseFromString(htmlString, "text/html");
+  //     const blocks = Array.from(doc.body.childNodes).map((node) => {
+  //       if (node.nodeName === "P") {
+  //         return {
+  //           type: "paragraph",
+  //           children: [{ text: node.textContent || "" }],
+  //         };
+  //       } else if (node.nodeName === "P") {
+  //         return {
+  //           type: "paragraph",
+  //           text: "bold",
+  //           children: [{ text: node.textContent || "" }],
+  //         }; //para and bold
+  //       } else if (node.nodeName === "H1") {
+  //         return {
+  //           type: "heading-one",
+  //           text: "bold",
+  //           children: [{ text: node.textContent || "" }],
+  //         }; //heading and bold
+  //       } else if (node.nodeName === "H1") {
+  //         return {
+  //           type: "heading-one",
+  //           children: [{ text: node.textContent || "" }],
+  //         };
+  //       }
+  //        else if (node.nodeName === "OL") {
+  //         return {
+  //           type: "ordered-list",
+  //           children: Array.from(node.childNodes).map((child) => ({
+  //             type: "list-item",
+  //             children: [{ text: child.textContent || "" }],
+  //           })),
+  //         };
+  //       }
+  //       // Add more mappings for other node types as required
+  //       return {
+  //         type: "paragraph",
+  //         children: [{ text: node.textContent || "" }],
+  //       }; // Default fallback
+  //     });
+  //     return blocks;
+  //   } catch (error) {
+  //     console.error("Error converting HTML to Payload rich text:", error);
+  //     return [];
+  //   }
+  // };
   const htmlToPayloadRichText = (htmlString) => {
     try {
       const parser = new DOMParser();
@@ -201,54 +250,12 @@ const BlogMultiStepForm = () => {
             type: "paragraph",
             children: [{ text: node.textContent || "" }],
           };
-        } else if (node.nodeName === "P") {
+        } else if (/^H[1-6]$/.test(node.nodeName)) {
           return {
-            type: "paragraph",
-            text: "bold",
-            children: [{ text: node.textContent || "" }],
-          }; //para and bold
-        } else if (node.nodeName === "H1") {
-          return {
-            type: "heading-one",
-            text: "bold",
-            children: [{ text: node.textContent || "" }],
-          }; //heading and bold
-        } else if (node.nodeName === "H1") {
-          return {
-            type: "heading-one",
+            type: `heading-${node.nodeName.slice(1)}`, // Extracts the number from H1, H2, etc.
             children: [{ text: node.textContent || "" }],
           };
-        }else if (node.nodeName === "H2") {
-          return {
-            type: "heading-two",
-            children: [{ text: node.textContent || "" }],
-          };
-        }
-        else if (node.nodeName === "H3") {
-          return {
-            type: "heading-three",
-            children: [{ text: node.textContent || "" }],
-          };
-        }
-        else if (node.nodeName === "H4") {
-          return {
-            type: "heading-four",
-            children: [{ text: node.textContent || "" }],
-          };
-        }
-        else if (node.nodeName === "H5") {
-          return {
-            type: "heading-five",
-            children: [{ text: node.textContent || "" }],
-          };
-        }
-        else if (node.nodeName === "H6") {
-          return {
-            type: "heading-six",
-            children: [{ text: node.textContent || "" }],
-          };
-        }
-         else if (node.nodeName === "OL") {
+        } else if (node.nodeName === "OL") {
           return {
             type: "ordered-list",
             children: Array.from(node.childNodes).map((child) => ({
@@ -256,12 +263,20 @@ const BlogMultiStepForm = () => {
               children: [{ text: child.textContent || "" }],
             })),
           };
+        } else if (node.nodeName === "UL") {
+          return {
+            type: "unordered-list",
+            children: Array.from(node.childNodes).map((child) => ({
+              type: "list-item",
+              children: [{ text: child.textContent || "" }],
+            })),
+          };
         }
-        // Add more mappings for other node types as required
+        // Default fallback
         return {
           type: "paragraph",
           children: [{ text: node.textContent || "" }],
-        }; // Default fallback
+        };
       });
       return blocks;
     } catch (error) {
@@ -269,6 +284,7 @@ const BlogMultiStepForm = () => {
       return [];
     }
   };
+  
 
   const saveBlog = async () => {
     const BlogsTags = new FormData();
