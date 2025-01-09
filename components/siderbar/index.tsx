@@ -96,7 +96,7 @@ export const DesktopSidebar = ({
   return (
     <MotionDiv
       className={cn(
-        "h-full px-4 py-4 hidden lg:flex md:flex-col bg-indigo-80 border-r-2 border-black-[0.5] shadow-2xl dark:bg-neutral-800 w-[250px] flex-shrink-0",
+        "px-4 py-4 hidden lg:flex md:flex-col shadow-2xl dark:bg-neutral-800 w-[250px] flex-shrink-0 h-screen",
         className
       )}
       animate={{

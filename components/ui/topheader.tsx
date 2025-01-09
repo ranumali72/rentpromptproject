@@ -2,7 +2,7 @@ import Link from "next/link";
 import React from "react";
 
 interface TopHeaderProps {
-  title: string;
+  title?: string;
   buttonName?: string; // Optional prop
   buttonLink?: string; // Optional prop
 }
@@ -13,25 +13,56 @@ const TopHeader: React.FC<TopHeaderProps> = ({
   buttonLink,
 }) => {
   return (
-    <>
-    <div className="flex items-center justify-between my-6 px-8 w-[90%]  mx-auto">
-      {/* Title */}
-      <h1 className="text-4xl md:text-3xl font-bold text-white">
-        {title}
-      </h1>
+    <nav className="sticky top-4 z-40 m-4 flex flex-row flex-wrap items-center justify-between rounded-xl bg-white/10 p-2 backdrop-blur-xl dark:bg-[#0b14374d] px-4">
+      <div>
+        <div className="h-6 w-[224px] pt-1">
+          {title === "Dashboard" ? (
+            <Link
+              className="text-sm font-normal text-navy-700 hover:underline dark:text-white dark:hover:text-white"
+              href="/dashboard"
+            >
+              Dashboard
+            </Link>
+          ) : (
+            <>
+              <Link
+                className="text-sm font-normal text-navy-700 hover:underline dark:text-white dark:hover:text-white"
+                href="/dashboard"
+              >
+                Dashboard
+              </Link>
+              <span className="mx-1 cursor-default text-sm text-navy-700 hover:text-navy-700 dark:text-white">
+                {" "}
+                /{" "}
+              </span>
+              <Link
+                className="text-sm font-normal capitalize text-navy-700 hover:underline dark:text-white dark:hover:text-white"
+                href="#"
+              >
+                {title}
+              </Link>
+            </>
+          )}
+        </div>
+        <p className="shrink text-[33px] capitalize text-navy-700 dark:text-white">
+          <Link
+            href="#"
+            className="font-bold capitalize hover:text-navy-700 dark:hover:text-white"
+          >
+            {title}
+          </Link>
+        </p>
+      </div>
 
       {/* Button */}
       {buttonName && buttonLink && (
         <Link href={buttonLink}>
           <span className="inline-block px-6 py-2 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition duration-300">
             {buttonName}
-          </span>   
+          </span>
         </Link>
       )}
-      
-    </div>
-    <div className="border-t-2 border-white mx-auto"></div>
-    </>
+    </nav>
   );
 };
 
