@@ -64,7 +64,7 @@ export default async function RootLayout({
 
         `}
       </Script>
-      <body className={`${cabin.className} overflow-hidden`}>
+      <body className={cabin.className}>
         <Providers>
           {/* <Header nextCookies={nextCookies}/>
           <SecondaryNav /> */}

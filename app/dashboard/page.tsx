@@ -52,9 +52,8 @@ const DashBoard = async () => {
 
   // console.log("user DashBoard",user)
   return (
-    <div className="block md:block md:mt-14 items-center">
-      <TopHeader title={"Welcome to RentPrompts"} />
-      <Container>
+    <div className="items-center">
+      <TopHeader title={"Dashboard"} />
         <div className="border-t">
           <div className="">
             <div className="h-full px-4 py-6 lg:px-8">
@@ -106,7 +105,6 @@ const DashBoard = async () => {
             {/* </div> */}
           </div>
         </div>
-      </Container>
     </div>
   );
 };
