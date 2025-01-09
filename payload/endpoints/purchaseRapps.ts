@@ -57,14 +57,14 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
     });
 
     const walletInfo = walletInfos.docs[0];
-    const computeCost = walletInfo.totalComputeCostReceived + rapps.computationcost;
+    const computeCost = (walletInfo?.totalComputeCostReceived || 0) + (rapps?.model.cost || 0);
 
     //if rapp commission is undefined / null 
-    const commission = (rapps.commission != null || rapps.commission != undefined )
-     ?  rapps.commission
+    const commission = (rapps.model.commision != null || rapps.model.commision != undefined )
+     ?  rapps.model.commision
      : 0;
 
-    const commision = walletInfo.totalCommisionReceived + commission;
+    const walletCommision = (walletInfo.totalCommisionReceived || 0) + commission;
 
     if (
       isDashboard ||
@@ -72,7 +72,7 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
       user.role === "admin"
     ) 
     {
-      const totalPrice = rapps.computationcost + commission;
+      const totalPrice = (rapps.model.cost || 0) + commission ;
 
       if (user.coinBalance < totalPrice) {
         return res
@@ -80,16 +80,18 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
           .json({ message: "Insufficient balance, Please recharge" });
       }
 
+      const restBalance = user.coinBalance - totalPrice;
+
       try {
         const updateRappsUser = await req.payload.update({
           collection: "users",
           id: user.id,
           data: {
-            coinBalance: user.coinBalance - totalPrice, // add the estimated price of rapps to rapp owner account
+            coinBalance: restBalance, 
           },
         });
       } catch (error) {
-        console.log("getting error while updating the user/admin account");
+        console.log("getting error while updating the user/admin account", error);
       }
 
       // updating wallet
@@ -99,7 +101,7 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
           id: walletInfo.id,
           data: {
             totalComputeCostReceived: computeCost.toFixed(2),
-            totalCommisionReceived: commision.toFixed(2),
+            totalCommisionReceived: walletCommision.toFixed(2),
           },
         });
         return res.status(200).json({ message: "rapp run successful" });
@@ -166,7 +168,7 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
           id: walletInfo.id,
           data: {
             totalComputeCostReceived: computeCost.toFixed(2),
-            totalCommisionReceived: commision.toFixed(2),
+            totalCommisionReceived: walletCommision.toFixed(2),
           },
         });
       } catch (error) {

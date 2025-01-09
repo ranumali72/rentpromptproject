@@ -188,7 +188,7 @@ const SerializeRapp = (
         toast.error(result.message);
       }
 
-      setOutput(runResponse.output);
+      setOutput(runResponse.output.result);
     } catch (error) {
       console.log("Error caught in catch block:", error); // Check if it enters here
 
@@ -319,7 +319,7 @@ const SerializeRapp = (
                           </div>
                         </div>
                         <div className="pt-12">
-                          <div className="overflow-y-scroll max-h-80 custom-scrollbar">
+                          <div >
                             <ReactMarkdown
                               rehypePlugins={[rehypeSanitize]}
                               remarkPlugins={[remarkGfm]}

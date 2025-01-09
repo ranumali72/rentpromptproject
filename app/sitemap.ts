@@ -23,11 +23,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const rapps: any = await payload.find({
     collection: "rapps",
-    where: {
-      private: {
-        equals: false,
-      },
-    },
   });
   const getRappsDetailsUrl = rapps?.docs?.map((rapps: any) => {
     return {

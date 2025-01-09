@@ -82,7 +82,7 @@ export const handler: PayloadHandler = async (req, res) => {
       prompt: prompt,
       negativePrompt: negativePrompt,
       systemPrompt: systemPrompt,
-      settings: rapp.settings,
+      settings: rapp.settings??{},
       image: image,
     });
 

@@ -61,9 +61,9 @@ const page = async ({ params }: PageProps) => {
       status: {
         equals: "approved",
       },
-      private: {
-        equals: false,
-      },
+      // private: {
+      //   equals: false,
+      // },
     },
   });
 

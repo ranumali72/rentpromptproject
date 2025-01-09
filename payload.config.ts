@@ -35,6 +35,7 @@ import { runModelHandler } from "./payload/endpoints/runModelHandler";
 import purchaseGenerateText from "./payload/endpoints/purchaseGenerateText";
 import { Category } from "./payload/collections/Category/Category";
 import { Tags } from "./payload/collections/Tags/Tags";
+import { PrivateRapps } from "./payload/collections/PrivateRapps";
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
@@ -55,6 +56,7 @@ export default buildConfig({
     Tags,
     Purchases,
     RappsPurchase,
+    PrivateRapps,
     Prices,
     PaymentDetails,
     ContactInfo,

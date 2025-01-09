@@ -131,9 +131,7 @@ export const Users: CollectionConfig = {
       name: "user_name",
       type: "text",
       label: "User Name",
-      // hooks: {
-      //   beforeChange: [setDefaultUsername],
-      // },
+      defaultValue: "",
     },
     {
       name: "AuthProvider",
@@ -160,7 +158,6 @@ export const Users: CollectionConfig = {
         { label: "Admin", value: "admin" },
         { label: "Enterprise Admin", value: "entAdmin" },
         { label: "Enterprise User", value: "entUser" },
-        { label: 'Member', value: 'member' },
         { label: "User", value: "user" },
       ],
       access: {
@@ -529,7 +526,6 @@ export const Users: CollectionConfig = {
       type: 'relationship',
       relationTo: 'rapps',
       required: false,
-      defaultValue: [],
       filterOptions: ({ data }) => {
         return {
           creator: {

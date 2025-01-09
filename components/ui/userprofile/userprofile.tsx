@@ -366,6 +366,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
     }
 
     setFnLoading(true);
+    console.log("formdata.name:", formData)
 
     try {
       const req = await fetch(
@@ -384,7 +385,11 @@ const UserProfile = ({ user }: UserProfileProps) => {
       const data = await req.json();
       setIsEditing(false);
       setFnLoading(false);
-      toast.success("Username Updated Successfully");
+      if(req.ok){
+        toast.success("Username Updated Successfully");
+      }else{
+        toast.error("Failed to update username");
+      }
     } catch (err) {
       console.log(err);
       toast.error("User Update Failed, Please try again");

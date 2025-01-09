@@ -1,5 +1,5 @@
 import { CollectionConfig } from "payload/types";
-import { slateEditor } from "@payloadcms/richtext-slate";
+// import { slateEditor } from "@payloadcms/richtext-slate";
 import { groq } from "./providers/Groq/field";
 import { replicate } from "./providers/Replicate/field";
 import { openai } from "./providers/Openai/field";
@@ -61,13 +61,13 @@ export const Models: CollectionConfig = {
       admin: { placeholder: "About the model" },
     },
     // about model Page (seo benefit)
-    {
-      type: "richText",
-      name: "about",
-      editor: slateEditor({}),
-      required: true,
-      label: "About Model Page",
-    },
+    // {
+    //   type: "richText",
+    //   name: "about",
+    //   editor: slateEditor({}),
+    //   required: true,
+    //   label: "About Model Page",
+    // },
     // model type
     {
       name: "type",
@@ -271,6 +271,7 @@ export const Models: CollectionConfig = {
         description: "Enter the commission",
       },
     },
+    
     // model examples
     {
       type: "array",

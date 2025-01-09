@@ -112,10 +112,6 @@ export const listing: Field[] = [
     required: true,
     admin: {
       position: "sidebar",
-      readOnly: true,
-      components: {
-        // Field: totalCost,
-      },
     },
   },
   // {

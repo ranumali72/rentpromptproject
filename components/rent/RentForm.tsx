@@ -119,7 +119,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         toast.error(result.message);
       }
 
-      setOutput(runResponse.output);
+      console.log("output: ", runResponse.output);
+
+      setOutput(runResponse.output.result);
     } catch (error) {
       toast.dismiss();
       console.log("Error caught in catch block:", error); // Check if it enters here
@@ -248,6 +250,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     e.target.style.height = "auto"; // Reset height to auto to calculate new height
     e.target.style.height = `${e.target.scrollHeight}px`; // Set the height to the scroll height
   };
+  console.log("rapp:", rapp)
   const userPrompt = rapp.userVariables.map((variable, i) => (
     <div key={i} className="mb-4">
       <Label className="block text-sm sm:text-lg font-medium ml-1 mb-1">
