@@ -1,0 +1,336 @@
+"use client";
+import StepOne from "@/components/bountysteps/stepone";
+import StepThree from "@/components/bountysteps/stepthree";
+import StepTwo from "@/components/bountysteps/steptwo";
+import TopHeader from "@/components/ui/topheader";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import React, { useEffect, useState } from "react";
+import { toast } from "sonner";
+
+export default function CreateBountyForm({ user }) {
+  const router = useRouter();
+
+  const searchParams = useSearchParams(); // Use this to get query parameters
+  const id = searchParams.get("Id");
+  const [currentStep, setCurrentStep] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    title: "",
+    content: "",
+    user: "",
+    completionDate: "",
+    estimatedPrice: "",
+    product_files: "",
+    termsAccepted: "",
+    needsApproval: "",
+    tags: [],
+    slug: "",
+    bountyType: "",
+  });
+
+  const [errors, setErrors] = useState({
+    title: "",
+    content: "",
+    tags: "",
+    estimatedPrice: "",
+    completionDate: "",
+    bountyType: "",
+    product_files: "",
+  });
+
+  const validateStepOne = () => {
+    let valid = true;
+    const newErrors = { ...errors };
+
+    if (!formData.title) {
+      newErrors.title = "Bounty Title is required";
+      valid = false;
+    }
+    if (!formData.content) {
+      newErrors.content = "Bounty Description is required";
+      valid = false;
+    }
+    if (!formData.tags || formData.tags.length === 0) {
+      newErrors.tags = "Select at least one tag";
+      valid = false;
+    }
+    setErrors(newErrors);
+    return valid;
+  };
+
+  const validateStepTwo = () => {
+    let valid = true;
+    const newErrors = { ...errors };
+
+    if (!formData.estimatedPrice) {
+      newErrors.estimatedPrice = "Estimated Price is required";
+      valid = false;
+    }
+    if (!formData.completionDate) {
+      newErrors.completionDate = "Please select a completion date.";
+      valid = false;
+    }
+    if (!formData.bountyType) {
+      newErrors.bountyType = "Please select a bounty type.";
+      valid = false;
+    }
+    setErrors(newErrors);
+    return valid;
+  };
+
+  const validateStepThree = () => {
+    let valid = true;
+    const newErrors = { ...errors };
+
+    if (!formData.product_files) {
+      newErrors.product_files = "Bounty Status is required";
+      valid = false;
+    }
+
+    setErrors(newErrors);
+    return valid;
+  };
+
+  useEffect(() => {
+    if (!user) {
+      router.push("/sign-in");
+    }
+  }, [user]);
+
+  // const nextStep = () => {
+  //   if (currentStep < 3) setCurrentStep((prev) => prev + 1);
+  // };
+  const nextStep = () => {
+    let isValid = true;
+
+    if (currentStep === 1) {
+      isValid = validateStepOne();
+    } else if (currentStep === 2) {
+      isValid = validateStepTwo();
+    }
+
+    if (isValid) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep > 1) setCurrentStep((prev) => prev - 1);
+  };
+
+  useEffect(() => {
+    // If there is a slug, fetch the product details based on the slug
+    if (id) {
+      const fetchProduct = async () => {
+        try {
+          const response = await fetch(`/api/bounties/${id}`); // Replace with your API endpoint
+          // console.log("response", response);
+          if (response.ok) {
+            const bountyData = await response.json();
+            // console.log("productData", bountyData);
+
+            const completionDate =
+              bountyData?.completionDate &&
+              new Date(bountyData.completionDate).toISOString().split("T")[0];
+
+            // Assuming the response is in a format similar to the formData shape
+            setFormData({
+              title: bountyData?.title || "",
+              content: bountyData?.content || "",
+              user: bountyData?.user?.id || "",
+              completionDate: completionDate || "",
+              estimatedPrice: bountyData?.estimatedPrice || "",
+              product_files: bountyData?.product_files.id || "",
+              termsAccepted: "",
+              slug: bountyData?.slug || "",
+              needsApproval: bountyData?.needsApproval || "",
+              tags: bountyData?.tags || [],
+              bountyType: bountyData.bountyType,
+            });
+
+            // console.log("response", response);/
+          } else {
+            console.error("Failed to fetch product data.");
+          }
+        } catch (error) {
+          console.error("Error fetching product:", error);
+        }
+      };
+
+      fetchProduct();
+    }
+  }, [id]);
+
+  const handleFormSubmit = async () => {
+    formData.user = user?.id;
+    setIsLoading(true);
+    // console.log("formdata", formData);
+
+    if (!validateStepThree()) {
+      setIsLoading(false); // Stop loading if validation fails
+      return;
+    }
+    try {
+      // Check user coin balance if required
+      const userCoinBalance = user?.coinBalance ?? 0;
+      // Example: Replace with actual user balance
+      const estimatedPrice = parseFloat(formData.estimatedPrice);
+
+      if (userCoinBalance < estimatedPrice) {
+        toast.error("Insufficient balance. Please recharge your account.");
+        return;
+      }
+
+      // Prepare FormData for bounty creation
+      const formDataToSend = new FormData();
+      formDataToSend.append("title", formData.title);
+      formDataToSend.append("content", formData.content);
+      formDataToSend.append("completionDate", formData.completionDate);
+      formDataToSend.append("estimatedPrice", formData.estimatedPrice);
+      formDataToSend.append("bountyType", formData.bountyType);
+      formDataToSend.append("user", formData.user);
+      formDataToSend.append("termsAccepted", formData.termsAccepted.toString());
+      formDataToSend.append("needsApproval", (formData as any).needsApproval);
+      formDataToSend.append("product_files", formData.product_files);
+
+      // Add tags
+      formData.tags.forEach((tag) => {
+        formDataToSend.append("tags", tag);
+      });
+
+      // Submit bounty data
+      let bountyResponse;
+      if (id) {
+        bountyResponse = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${id}`,
+          {
+            method: "PATCH",
+            credentials: "include",
+            body: formDataToSend,
+          }
+        );
+      } else {
+        bountyResponse = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
+          {
+            method: "POST",
+            credentials: "include",
+            body: formDataToSend,
+          }
+        );
+      }
+      if (bountyResponse.ok) {
+        const result = await bountyResponse.json();
+        if (id) {
+          toast.success("Bounty update successfully!");
+          // console.log("Bounty created successfully:", result);
+        } else {
+          toast.success("Bounty created successfully!");
+          // console.log("Bounty created successfully:", result);
+        }
+        router.push("/dashboard/allbounty");
+
+        // // Reset form after submission
+        // setFormData({
+        //   title: "",
+        //   content: "",
+        //   completionDate: "",
+        //   estimatedPrice: "",
+        //   product_files: null,
+        //   termsAccepted: false,
+        //   tags: [],
+        //   bountyType: "",
+        // });
+        // setCurrentStep(1);
+      } else {
+        const error = await bountyResponse.json();
+        console.error("Failed to create bounty:", error);
+        toast.error(
+          error.message || "Failed to create bounty. Please try again."
+        );
+      }
+    } catch (error) {
+      console.error("Error submitting form:", error);
+      toast.error("An error occurred. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const renderStep = () => {
+    switch (currentStep) {
+      case 1:
+        return (
+          <StepOne
+            formData={formData}
+            setFormData={setFormData}
+            errors={errors}
+            setErrors={setErrors}
+            validateStepOne={validateStepOne}
+          />
+        );
+      case 2:
+        return (
+          <StepTwo
+            formData={formData}
+            setFormData={setFormData}
+            errors={errors}
+            setErrors={setErrors}
+          />
+        );
+      case 3:
+        return (
+          <StepThree
+            formData={formData}
+            setFormData={setFormData}
+            errors={errors}
+            setErrors={setErrors}
+          />
+        );
+      default:
+        return null;
+    }
+  };
+  return (
+    <>
+      <TopHeader
+        title="Create Bounty"
+        buttonName="All Bounty"
+        buttonLink="/dashboard/allbounty"
+      />
+      <div className="flex justify-center items-center">
+        <div className="max-w-3xl w-full">
+          <div className="space-y-4 py-4">
+            <div>{renderStep()}</div>
+            <div className="flex justify-between pt-4">
+              <button
+                onClick={prevStep}
+                disabled={currentStep === 1}
+                className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"
+              >
+                Previous
+              </button>
+              {currentStep === 3 ? (
+                <button
+                  onClick={handleFormSubmit}
+                  className="bg-blue-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-all duration-300"
+                >
+                   {isLoading ? "Submitting..." : "Submit"}
+                </button>
+              ) : (
+                <button
+                  onClick={nextStep}
+                  className="bg-blue-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-all duration-300"
+                >
+                  Next
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

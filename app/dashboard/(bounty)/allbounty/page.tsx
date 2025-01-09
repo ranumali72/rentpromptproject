@@ -2,11 +2,16 @@ import BountyList from "@/components/ui/dashboard/bountylist";
 import TopHeader from "@/components/ui/topheader";
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import React from "react";
 
 async function AllBounty() {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
+  if (!user) {
+    redirect("/sign-in"); // Redirect to login page
+    return null; // Ensure no further rendering
+  }
   return (
     <>
       <TopHeader

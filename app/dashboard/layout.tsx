@@ -5,6 +5,7 @@ import '../globals.css'
 import { Toaster } from 'sonner'
 import { SidebarComponent } from '@/components/ui/sidebar'
 import Providers from '@/components/Providers'
+import Footer from '@/components/Footer'
 
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -23,7 +24,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <main >
                 {children}
               </main>
-            
+            <Footer/>
             </div>
           </Providers>
 
