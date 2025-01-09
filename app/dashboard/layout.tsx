@@ -6,7 +6,6 @@ import { Toaster } from 'sonner'
 import { SidebarComponent } from '@/components/ui/sidebar'
 import Providers from '@/components/Providers'
 import Footer from '@/components/Footer'
-import DashNav from '@/components/ui/header/dashboardnav'
 
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
