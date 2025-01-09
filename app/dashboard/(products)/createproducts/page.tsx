@@ -19,6 +19,8 @@ import { useSearchParams } from "next/navigation";
 import TopHeader from "@/components/ui/topheader";
 
 export default function MultiStepForm() {
+    const router = useRouter();
+  
   const [step, setStep] = useState(1);
   const searchParams = useSearchParams(); // Use this to get query parameters
   const id = searchParams.get("Id");
@@ -36,6 +38,8 @@ export default function MultiStepForm() {
     product_files: null, // New field for product files
     slug: "",
   });
+  
+   
 
   useEffect(() => {
     // If there is a slug, fetch the product details based on the slug
@@ -77,7 +81,7 @@ export default function MultiStepForm() {
     }
   }, [id]);
 
-  console.log("formdata", formData);
+  // console.log("formdata", formData);
   const nextStep = () => {
     setStep(step + 1);
   };

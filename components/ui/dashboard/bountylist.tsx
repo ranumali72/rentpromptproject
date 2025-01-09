@@ -3,36 +3,39 @@ import React from "react";
 import Link from "next/link";
 import { Pencil, PlusCircle, Trash } from "lucide-react";
 import { Each } from "@/components/each";
+import ActionBtn from "./actionbtn";
 
 interface ItemsListProps {
   userId: string; // Assuming userProducts is the user ID
   title?: string;
 }
 
-const headers = ["Image", "Name", "Category", "Price", , "Tag"];
+const headers = [ "Name","Bounty Type", "Status", "Price", , "Actions"];
 
 const BountyList: React.FC<ItemsListProps> = async ({ userId, title }) => {
   // Fetch data during SSR
-  const payload = await getPayloadClient();
 
+  const payload = await getPayloadClient();
+  // console.log("+++ userId +++", userId);
   const { docs: bounties }: any = await payload.find({
     collection: "bounties",
     where: {
       user: {
         equals: userId,
       },
-      status: {
-        equals: "approved",
-      },
     },
+    depth: 1,
   });
-  //   console.log("bountiesbountiesbountiesbountiesbounties ++++ ", bounties);
+  
+  // console.log("Fetched bounties: ", bounties);
 
   return (
     <div className="relative overflow-x-hidden mt-10">
-      <h3 className="text-base md:text-3xl font-bold text-white mb-5">
-        {title}
-      </h3>
+      {title && (
+        <h3 className="text-base md:text-3xl font-bold text-white mb-5">
+          {title}
+        </h3>
+      )}
 
       {bounties && bounties.length > 0 ? (
         <table className="w-full text-sm text-left rtl:text-right">
@@ -65,32 +68,33 @@ const BountyList: React.FC<ItemsListProps> = async ({ userId, title }) => {
                       : ""
                   } // Apply gradient class for odd rows (0-based index)
                 >
-                  <td className="px-6 py-1">
-                    <Link href="#">
-                      <img
-                        src={
-                          data.images?.[0]?.image?.url ||
-                          "/placeholder-image.jpg"
-                        } // Fallback to placeholder
-                        alt={data.name || "Unnamed Product"}
-                        className="h-12 w-16 object-cover rounded-lg"
-                      />
-                    </Link>
+                  <td className="px-6 py-1 text-base text-white font-semibold capitalize">
+                    {data.title || "No Name Available"}
                   </td>
-                  <td className="px-6 py-1 text-base text-white font-semibold">
-                    {data.name || "No Name Available"}
+                  <td className="px-6 py-1 capitalize">
+                    {data.bountyType || "No Name Available"}
+                  </td>
+
+                  <td className="px-6 py-1 text-base font-semibold">
+                    {data.status || "Uncategorized"}
                   </td>
                   <td className="px-6 py-1 text-base font-semibold">
-                    {data.category || "Uncategorized"}
+                    {data.estimatedPrice || "Uncategorized"}
                   </td>
-                  <td className="px-6 py-1 text-base font-semibold">
+                  <td className="px-6 py-1 text-base ">
                     <div className="flex gap-2">
-                      <Link href="/dashboard/createbounty">
+                      {/* <Link
+                        href={`/dashboard/createproducts?Id=${product?.id}`}
+                      >
                         <Pencil className="text-white h-5 w-5" />
+                      </Link> */}
+                      <Link
+                        href={`/dashboard/createbounty?Id=${data?.id}`}
+                        className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-1 px-3 rounded flex items-center justify-center"
+                      >
+                        Edit
                       </Link>
-                      <Link href="/dashboard/createbounty">
-                        <Trash className="text-white h-5 w-5" />
-                      </Link>
+                      <ActionBtn slug={data.id} collectionName="bounties" />
                     </div>
                   </td>
                 </tr>

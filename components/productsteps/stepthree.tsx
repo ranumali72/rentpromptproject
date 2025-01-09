@@ -155,9 +155,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           product_files: "File upload failed.",
         }));
       }
-      // const uploadedFilesIds = Array.isArray(mediaData.doc)
-      //   ? mediaData.doc.map((file: { id: string }) => file.id)
-      //   : mediaData.doc.id;
+      
       const uploadedFilesIds = Array.isArray(mediaData.doc)
         ? mediaData.doc.map((file: { id: string; filename: string }) => ({
             id: file.id,
