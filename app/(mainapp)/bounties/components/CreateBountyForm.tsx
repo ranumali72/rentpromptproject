@@ -84,7 +84,7 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
       formData.tags.forEach((tag) => {
         formDataToSend.append("tags", tag);
       });
-
+      console.log("formDataToSend", formDataToSend);
       // Check if the form contains 'product_files'
       if (formData.product_files && formData.product_files.length > 0) {
         const fileFormData = new FormData();
@@ -117,6 +117,7 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
           toast.error("Media upload failed. Please try again.");
         }
       }
+      console.log("formdata",formData)
       try {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,

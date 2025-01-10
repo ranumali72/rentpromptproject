@@ -17,9 +17,13 @@ import { Step4 } from "@/components/productsteps/stepfour";
 import { useParams, useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import TopHeader from "@/components/ui/topheader";
+
 import StepNavigation from "../../../../components/ui/dashboard/StepNavigation";
 
+
 export default function MultiStepForm() {
+    const router = useRouter();
+  
   const [step, setStep] = useState(1);
   const searchParams = useSearchParams(); // Use this to get query parameters
   const id = searchParams.get("Id");
@@ -37,6 +41,8 @@ export default function MultiStepForm() {
     product_files: null, // New field for product files
     slug: "",
   });
+  
+   
 
   useEffect(() => {
     // If there is a slug, fetch the product details based on the slug
@@ -64,7 +70,6 @@ export default function MultiStepForm() {
               listingCategory: productData.listingCategory || "asset",
               product_files: productData.product_files || null,
             });
-
           } else {
             console.error("Failed to fetch product data.");
           }
@@ -78,15 +83,6 @@ export default function MultiStepForm() {
   }, [id]);
 
 
-  // console.log("formdata", formData);
-
-  // const nextStep = () => {
-  //   setStep(step + 1);
-  // };
-
-  // const prevStep = () => {
-  //   setStep(step - 1);
-  // };
   const totalSteps = 4;
 
   const nextStep = () => {
@@ -110,8 +106,10 @@ export default function MultiStepForm() {
         buttonName="All Products"
         buttonLink="/dashboard/allproducts"
       />
+
       <div className="flex-col flex justify-center items-center min-h-screen ">
         <StepNavigation step={step} totalSteps={totalSteps}/>
+
         <div className="max-w-3xl w-full">
           {step === 1 && (
             <Step1

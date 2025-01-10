@@ -11,6 +11,7 @@ import Script from "next/script";
 import { cookies } from "next/headers";
 import HeaderItems from "@/components/ui/header/headeritems";
 import { getServerSideUser } from "@/lib/payload-utils";
+import FooterItems from "@/components/ui/header/footeritems";
 
 export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
 ? {
@@ -66,14 +67,7 @@ export default async function RootLayout({
       </Script>
       <body className={cabin.className}>
         <Providers>
-          {/* <Header nextCookies={nextCookies}/>
-          <SecondaryNav /> */}
-          {/* <HeaderItems user={user} /> */}
-          {/* <MainMenu sidebarnav={false}/> */}
-          {/* <div className="md:pt-[calc(60px+80px)]"> */}
           {children}
-          {/* </div> */}
-          {/* <Footer /> */}
         </Providers>
         <Toaster position="top-center" richColors />
       </body>
