@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
+import StepNavigation from "../ui/dashboard/StepNavigation";
 
 export default function CreateBountyForm({ user }) {
   const router = useRouter();
@@ -102,6 +103,8 @@ export default function CreateBountyForm({ user }) {
   // const nextStep = () => {
   //   if (currentStep < 3) setCurrentStep((prev) => prev + 1);
   // };
+  const totalSteps=3
+
   const nextStep = () => {
     let isValid = true;
 
@@ -303,6 +306,7 @@ export default function CreateBountyForm({ user }) {
       <div className="flex justify-center items-center">
         <div className="max-w-3xl w-full">
           <div className="space-y-4 py-4">
+          <StepNavigation step={currentStep} totalSteps={totalSteps} />
             <div>{renderStep()}</div>
             <div className="flex justify-between pt-4">
               <button
