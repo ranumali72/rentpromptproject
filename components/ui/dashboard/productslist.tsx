@@ -6,7 +6,8 @@ import { Each } from "@/components/each";
 import { toast } from "sonner";
 import ActionBtn from "./actionbtn";
 import coinImage from "../../../public/img/coin-png.png";
-
+import { Badge } from "@/components/ui/badge";
+import { DotsHorizontalIcon } from "@heroicons/react/outline";
 interface ItemsListProps {
   userId: string; // Assuming userProducts is the user ID
   title?: string;
@@ -47,87 +48,96 @@ const ProductsList: React.FC<ItemsListProps> = async ({
       )}
 
       {products && products.length > 0 ? (
-        <table className="w-full text-sm text-left rtl:text-right">
-          <thead className="text-xs uppercase bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] rounded-lg">
-            <tr>
-              <Each
-                of={headers}
-                render={(header, index) => (
-                  <th key={index} className="px-6 py-3 text-base">
-                    {header}
-                  </th>
-                )}
-              />
-            </tr>
-          </thead>
-          <tbody>
-            <Each
-              of={products}
-              render={(product: any, index: number) => (
-                <tr
-                  key={product.id}
-                  className={
-                    index % 2 === 1
-                      ? "bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4]"
-                      : ""
-                  } // Apply gradient class for odd rows (0-based index)
-                >
-                  <td className="px-6 py-1">
-                    <Link href="#">
-                      <img
-                        src={
-                          product.images?.[0]?.image?.url ||
-                          "/placeholder-image.jpg"
-                        } // Fallback to placeholder
-                        alt={product.name || "Unnamed Product"}
-                        className="h-12 w-16 object-cover rounded-lg"
-                      />
+        <section className="py-2 px-2 w-[90%] mx-auto">
+          <div className="grid gap-4">
+            {" "}
+            {/* Reduced gap for a more compact layout */}
+            {products.map((data: any, index: any) => (
+              <article
+                key={data.id}
+                className="md:flex items-center bg-gray-900 rounded-lg shadow-lg overflow-hidden "
+              >
+                {/* Left Image Section */}
+                <div className="md:w-1/4">
+                  {" "}
+                  {/* Reduced width for the image */}
+                  <img
+                    src={
+                      data.images?.[0]?.image?.url || "/placeholder-image.jpg"
+                    }
+                    alt={data.title || "Unnamed Blog"}
+                    className="object-cover w-full md:h-56 h-full md:p-0 p-1"
+                  />
+                </div>
+                {/* Right Content Section */}
+                <div className="md:w-3/4 p-5 text-white">
+                  <div className="flex justify-between text-xs text-gray-400 mb-1">
+                    <div>
+                      {new Date(data.createdAt).toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                      }) || "Unknown Date"}
+                    </div>
+                    <div className="relative group">
+                      <button className="p-2 text-gray-400 hover:bg-gray-800 rounded-full focus:outline-none">
+                        <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
+                      </button>
+                      <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-gray-800 rounded-lg shadow-lg">
+                        <Link
+                          href={`/edit/${data.id}`}
+                          className="flex items-center p-2 hover:bg-gray-700 rounded-t-lg"
+                        >
+                          <Pencil className="text-gray-400 h-4 w-4 mr-2" />
+                          Edit
+                        </Link>
+                        <Link
+                          href={`/delete/${data.id}`}
+                          className="flex items-center p-2 hover:bg-gray-700 rounded-b-lg"
+                        >
+                          <Trash className="text-gray-400 h-4 w-4 mr-2" />
+                          Delete
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                  <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal">
+                    <Link href={`/blog/${data.slug}`}>
+                      {data.name
+                        ? `${data.name.substring(0, 45)}...`
+                        : "No name Available"}
                     </Link>
-                  </td>
-                  <td className="px-6 py-1 text-base text-white font-semibold">
-                    {product.name || "No Name Available"}
-                  </td>
-                  <td className="px-6 py-1 text-base ">
-                    {product.category || "Uncategorized"}
-                  </td>
-                  <td className="px-6 py-1 text-base ">
-                    {product.approvedForSale || "Uncategorized"}
-                  </td>
-                  {product.price ? (
-                    <td className="px-6 py-1 text-base ">
+                  </h2>
+                  <p className="text-sm text-gray-300 mb-2 break-all whitespace-normal">
+                    {data.description
+                      ? `${data.description.substring(0, 250)}...`
+                      : "No description Available"}
+                  </p>
+                  <div className="flex items-center gap-1 items-centertext-base font-medium text-gray-400 mb-2 ">
+                    <div>
                       <img
                         src={coinImage.src}
-                        alt="Coin"
-                        style={{ width: "25px", height: "25px" }}
-                        className="inline mb-1  animate-bounce"
-                        loading="lazy"
+                        alt=""
+                        className="h-5 w-5 rounded-full"
                       />
-                      {product.price}
-                    </td>
-                  ) : (
-                    <td className="px-6 py-1 text-base ">N/A</td>
-                  )}
-                  <td className="px-6 py-1 text-base ">
-                    <div className="flex gap-2">
-                      {/* <Link
-                        href={`/dashboard/createproducts?Id=${product?.id}`}
-                      >
-                        <Pencil className="text-white h-5 w-5" />
-                      </Link> */}
-                      <Link
-                        href={`/dashboard/createproducts?Id=${product?.id}`}
-                        className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-1 px-3 rounded flex items-center justify-center"
-                      >
-                        Edit
-                      </Link>
-                      <ActionBtn slug={product.id} />
                     </div>
-                  </td>
-                </tr>
-              )}
-            />
-          </tbody>
-        </table>
+                    <p> {data.price}</p>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-gray-400">
+                    <div className="text-sm font-medium mt-2">
+                      <Badge className=" bg-indigo-300 rounded-lg">
+                        {data.category || "Unknown category"}
+                      </Badge>
+                    </div>
+                    <Badge className=" bg-indigo-300 rounded-lg">
+                      {data.product_type || "Unknown product_type"}
+                    </Badge>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
       ) : (
         <div className="container mt-5 px-4 flex flex-col items-center justify-center gap-4 p-6 border-2 border-dotted border-gray-400 rounded-lg bg-black/[0.2]">
           {/* <img

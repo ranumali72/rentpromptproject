@@ -96,7 +96,7 @@ export default function MultiStepForm() {
   };
 
   const prevStep = () => {
-    if (step > totalSteps) {
+    if (step > 1) {
       setStep(step - 1);
     }
   };
@@ -110,7 +110,7 @@ export default function MultiStepForm() {
         buttonName="All Products"
         buttonLink="/dashboard/allproducts"
       />
-      <div className="flex justify-center items-center min-h-screen ">
+      <div className="flex-col flex justify-center items-center min-h-screen ">
         <StepNavigation step={step} totalSteps={totalSteps}/>
         <div className="max-w-3xl w-full">
           {step === 1 && (
