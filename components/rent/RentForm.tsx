@@ -94,26 +94,26 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       //audio generation model 
       const { output } = runResponse;
 
-      
-            // Fetch the image from the URL provided in the response
-            const imageUrlFromModel = output;
-            const res = await fetch(imageUrlFromModel);
-        
-            // Check the MIME type of the response
-            const contentType = res.headers.get("content-type");
-            if (!contentType || !contentType.startsWith("image/")) {
-              toast.error("The server returned an invalid image file.");
-              console.error("Invalid MIME type:", contentType);
-              return;
-            }
-        
-            const blob = await res.blob();
-            const reader = new FileReader();
-            reader.onloadend = () => {
-              const base64Image = reader.result as string;
-              setOutput(base64Image); // Set the base64 image as the output
-            };
-            reader.readAsDataURL(blob);
+
+      // Fetch the image from the URL provided in the response
+      const imageUrlFromModel = output;
+      const res = await fetch(imageUrlFromModel);
+
+      // Check the MIME type of the response
+      const contentType = res.headers.get("content-type");
+      if (!contentType || !contentType.startsWith("image/")) {
+        toast.error("The server returned an invalid image file.");
+        console.error("Invalid MIME type:", contentType);
+        return;
+      }
+
+      const blob = await res.blob();
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64Image = reader.result as string;
+        setOutput(base64Image); // Set the base64 image as the output
+      };
+      reader.readAsDataURL(blob);
       const newAudioFile = output?.audio_file?.url;
       setAudioFile(null);
       setAudioFile(newAudioFile);
@@ -160,7 +160,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   };
 
   const handleCopy = () => {
-  setSpinLoading(true);
+    setSpinLoading(true);
     if (output) {
       navigator.clipboard.writeText(output).then(
         () => {
@@ -176,39 +176,39 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     }
   };
 
-    const [text, setText] = useState("");
-    const [showOptions, setShowOptions] = useState(false);
+  const [text, setText] = useState("");
+  const [showOptions, setShowOptions] = useState(false);
 
-    const handleDownloadPdf = () => {
-      const doc = new jsPDF();
-      const pageHeight = doc.internal.pageSize.getHeight(); 
-      const pageWidth = doc.internal.pageSize.getWidth(); 
-      const margin = 10; 
-      const maxWidth = pageWidth - margin * 2; 
-      const lineHeight = 10; 
-      let cursorY = margin;
-      const lines = doc.splitTextToSize(output, maxWidth);
-      lines.forEach((line) => {
-        if (cursorY + lineHeight > pageHeight - margin) {
-          doc.addPage();
-          cursorY = margin; 
-        }
-        doc.text(line, margin, cursorY);
-        cursorY += lineHeight; 
-      });
-      doc.save("output.pdf");
-      setShowOptions(false); 
-    };
+  const handleDownloadPdf = () => {
+    const doc = new jsPDF();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 10;
+    const maxWidth = pageWidth - margin * 2;
+    const lineHeight = 10;
+    let cursorY = margin;
+    const lines = doc.splitTextToSize(output, maxWidth);
+    lines.forEach((line) => {
+      if (cursorY + lineHeight > pageHeight - margin) {
+        doc.addPage();
+        cursorY = margin;
+      }
+      doc.text(line, margin, cursorY);
+      cursorY += lineHeight;
+    });
+    doc.save("output.pdf");
+    setShowOptions(false);
+  };
 
   const handleDownloadWord = () => {
     const blob = new Blob([output], {
       type: "application/msword",
     });
     saveAs(blob, "output.doc");
-    setShowOptions(false); 
+    setShowOptions(false);
   };
 
-  const optionsRef = useRef(null); 
+  const optionsRef = useRef(null);
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (optionsRef.current && !optionsRef.current.contains(event.target)) {
@@ -293,7 +293,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       />
     </div>
   ));
-  
+
   const negativePrompt = rapp.negativeVariables.map((variable, i) => (
     <div key={i} className="mb-4">
       <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>
@@ -370,20 +370,20 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           className="flex items-centermx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
                           onClick={handleCopy}
                         >
-                            <Copy className="" />
+                          <Copy className="" />
                         </div>
 
                         <div
                           className="flex items-center p-1 bp-1 shadow-lg rounded cursor-pointer bg-indigo-600"
                           onClick={() => setShowOptions(!showOptions)}
                         >
-                            <Download className="text-white" />
+                          <Download className="text-white" />
                         </div>
                       </div>
 
                       {showOptions && (
                         <div
-                          ref={optionsRef} 
+                          ref={optionsRef}
                           className="absolute right-0 bg-indigo-700 shadow-lg rounded border p-3  ">
                           <div
                             className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-indigo-600 rounded"
@@ -403,7 +403,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       )}
                     </div>
                     <div className="pt-12 ">
-                     <div className=" overflow-x-auto thin-scrollbar"   >  
+                      <div className=" overflow-x-auto thin-scrollbar"   >
                         <ReactMarkdown
                           rehypePlugins={[rehypeSanitize]}
                           remarkPlugins={[remarkGfm]}
@@ -416,24 +416,26 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                   </div>
                 ) : null}
                 {rapp.modelType === "image" ? (
-                  <div className="relative flex-1">
-                                      <div
-                                        className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
-                                        onClick={handleDownload}
-                                      >
-                                        {spinLoading ? (
-                                          <div className="loader"></div>
-                                        ) : (
-                                          <Download />
-                                        )}
-                                      </div>
-                                      <h1 className="text-xl font-bold mb-4">Output:</h1>
-                  
+                  <>
+                    <h1 className="text-xl font-bold mb-4">Output:</h1>
+                    <div className="relative flex-1">
+                    <div
+                      className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
+                      onClick={handleDownload}
+                    >
+                      {spinLoading ? (
+                        <div className="loader"></div>
+                      ) : (
+                        <Download />
+                      )}
+                    </div>
+
+                    {/* Image Component */}
                     <ImageWithAspectRatio
                       imageSrc={output}
-                      // spinLoading={spinLoading}
                     />
                   </div>
+                  </>
                 ) : null}
 
                 {rapp.modelType === "video" ? (
@@ -463,20 +465,20 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                   </div>
                 ) : null
                 }
-                
-             {audioFile ? (
-                <div className="relative flex flex-col justify-between h-full">
-                  <div className="relative flex-1">
-                    <h2 className="text-lg font-semibold text-yellow-400 mb-4">
-                      Audio Output:
-                    </h2>
-                    <audio key={audioKey} controls className="w-full">
-                      <source src={audioFile} type="audio/mpeg" />
-                      Your browser does not support the audio tag.
-                    </audio>
+
+                {audioFile ? (
+                  <div className="relative flex flex-col justify-between h-full">
+                    <div className="relative flex-1">
+                      <h2 className="text-lg font-semibold text-yellow-400 mb-4">
+                        Audio Output:
+                      </h2>
+                      <audio key={audioKey} controls className="w-full">
+                        <source src={audioFile} type="audio/mpeg" />
+                        Your browser does not support the audio tag.
+                      </audio>
+                    </div>
                   </div>
-                </div>
-              ) : null }
+                ) : null}
               </div>
             ) : (
               <p className="text-2xl font-bold text-center mt-28 animate-pulse">
