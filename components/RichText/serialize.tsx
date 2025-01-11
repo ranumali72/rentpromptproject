@@ -36,7 +36,7 @@ const serialize = (children: Children): React.ReactNode[] => {
       }
 
       if (node.italic) {
-        text = <em key={i}>{text}</em>
+        text = <em key={i}>{ text }</em>
       }
 
       if (node.underline) {
@@ -136,6 +136,7 @@ const serialize = (children: Children): React.ReactNode[] => {
             </Link>
           );
           break;
+
         case 'enter':  
           //  serializedChildren.push(<br key={i} />)
           // break;
@@ -145,9 +146,23 @@ const serialize = (children: Children): React.ReactNode[] => {
           // serializedChildren.push(<br key={i} />);
           serializedChildren.push(<div key={i} className='mb-8'><br /></div>);
           break;
-        default:
-          serializedChildren.push(<div className="mb-4 text-xl" key={i}>{serialize(node.children || [])}</div>);
-          break;
+        //default:
+          // serializedChildren.push(<div className="mb-4 text-xl" key={i}>{serialize(node.children || [])}</div>);
+          //break
+             // Handle text formatting
+             default: {
+              // Handle text formatting
+              const textNode = node.text || '';
+              const styles = [];
+              if (node.bold) styles.push('font-bold');
+              if (node.italic) styles.push('italic');
+              if (node.underline) styles.push('underline');
+          
+              serializedChildren.push(<div className="mb-4 text-xl" key={i}>{serialize(node.children || [])}</div>);
+              break;
+            }
+
+
       }
     }
   }

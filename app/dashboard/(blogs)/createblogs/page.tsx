@@ -301,25 +301,12 @@ const BlogMultiStepForm = () => {
   //           type: "paragraph",
   //           children: [{ text: node.textContent || "" }],
   //         };
-  //       } else if (node.nodeName === "P") {
+  //       } else if (/^H[1-6]$/.test(node.nodeName)) {
   //         return {
-  //           type: "paragraph",
-  //           text: "bold",
-  //           children: [{ text: node.textContent || "" }],
-  //         }; //para and bold
-  //       } else if (node.nodeName === "H1") {
-  //         return {
-  //           type: "heading-one",
-  //           text: "bold",
-  //           children: [{ text: node.textContent || "" }],
-  //         }; //heading and bold
-  //       } else if (node.nodeName === "H1") {
-  //         return {
-  //           type: "heading-one",
+  //           type: `heading-${node.nodeName.slice(1)}`, // Extracts the number from H1, H2, etc.
   //           children: [{ text: node.textContent || "" }],
   //         };
-  //       }
-  //        else if (node.nodeName === "OL") {
+  //       } else if (node.nodeName === "OL") {
   //         return {
   //           type: "ordered-list",
   //           children: Array.from(node.childNodes).map((child) => ({
@@ -327,40 +314,80 @@ const BlogMultiStepForm = () => {
   //             children: [{ text: child.textContent || "" }],
   //           })),
   //         };
+  //       } else if (node.nodeName === "UL") {
+  //         return {
+  //           type: "unordered-list",
+  //           children: Array.from(node.childNodes).map((child) => ({
+  //             type: "list-item",
+  //             children: [{ text: child.textContent || "" }],
+  //           })),
+  //         };
   //       }
-  //       // Add more mappings for other node types as required
+
+  //       // Default fallback
   //       return {
   //         type: "paragraph",
   //         children: [{ text: node.textContent || "" }],
-  //       }; // Default fallback
+  //       };
   //     });
   //     return blocks;
   //   } catch (error) {
   //     console.error("Error converting HTML to Payload rich text:", error);
   //     return [];
   //   }
-  // };
+  // };  
+
   const htmlToPayloadRichText = (htmlString) => {
     try {
       const parser = new DOMParser();
       const doc = parser.parseFromString(htmlString, "text/html");
-      const blocks = Array.from(doc.body.childNodes).map((node) => {
-        if (node.nodeName === "P") {
+  
+      const parseNode = (node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          return { text: node.textContent || "" };
+        } else if (node.nodeName === "B" || node.nodeName === "STRONG") {
+          return {
+            text: node.textContent || "",
+            bold: true,
+          };
+        } else if (node.nodeName === "I" || node.nodeName === "EM") {
+          return {
+            text: node.textContent || "",
+            italic: true,
+          };
+        } else if (node.nodeName === "U") {
+          return {
+            text: node.textContent || "",
+            underline: true,
+          };
+        } 
+
+        else if (node.nodeName === "A") {
+          return {
+            type: "link",
+            url: node.getAttribute("href") || "",
+            children: Array.from(node.childNodes).map(parseNode),
+          };
+        }
+        
+        else if (node.nodeName === "P") {
           return {
             type: "paragraph",
-            children: [{ text: node.textContent || "" }],
+            children: Array.from(node.childNodes).map(parseNode),
           };
-        } else if (/^H[1-6]$/.test(node.nodeName)) {
+        } 
+        
+        else if (/^H[1-6]$/.test(node.nodeName)) {
           return {
             type: `heading-${node.nodeName.slice(1)}`, // Extracts the number from H1, H2, etc.
-            children: [{ text: node.textContent || "" }],
+            children: Array.from(node.childNodes).map(parseNode),
           };
         } else if (node.nodeName === "OL") {
           return {
             type: "ordered-list",
             children: Array.from(node.childNodes).map((child) => ({
               type: "list-item",
-              children: [{ text: child.textContent || "" }],
+              children: Array.from(child.childNodes).map(parseNode),
             })),
           };
         } else if (node.nodeName === "UL") {
@@ -368,16 +395,18 @@ const BlogMultiStepForm = () => {
             type: "unordered-list",
             children: Array.from(node.childNodes).map((child) => ({
               type: "list-item",
-              children: [{ text: child.textContent || "" }],
+              children: Array.from(child.childNodes).map(parseNode),
             })),
           };
         }
-        // Default fallback
+  
+        // Default fallback for any other type
         return {
-          type: "paragraph",
-          children: [{ text: node.textContent || "" }],
+          text: node.textContent || "",
         };
-      });
+      };
+  
+      const blocks = Array.from(doc.body.childNodes).map(parseNode);
       return blocks;
     } catch (error) {
       console.error("Error converting HTML to Payload rich text:", error);
