@@ -120,7 +120,7 @@ const ProductsList: React.FC<ItemsListProps> = async ({
                       >
                         Edit
                       </Link>
-                      <ActionBtn slug={product.id} />
+                      <ActionBtn slug={product.id} collectionName="products"/>
                     </div>
                   </td>
                 </tr>
