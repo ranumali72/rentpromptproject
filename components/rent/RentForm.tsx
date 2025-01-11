@@ -19,6 +19,7 @@ import { saveAs } from "file-saver";
 import { GrDocumentPdf } from "react-icons/gr";
 import { SpaceModal } from "@/components/SpaceModal";
 import { FaRegFileWord } from "react-icons/fa";
+import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 
 interface RentFormProps {
   rapp: any;
@@ -92,6 +93,27 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       //audio generation model 
       const { output } = runResponse;
+
+      
+            // Fetch the image from the URL provided in the response
+            const imageUrlFromModel = output;
+            const res = await fetch(imageUrlFromModel);
+        
+            // Check the MIME type of the response
+            const contentType = res.headers.get("content-type");
+            if (!contentType || !contentType.startsWith("image/")) {
+              toast.error("The server returned an invalid image file.");
+              console.error("Invalid MIME type:", contentType);
+              return;
+            }
+        
+            const blob = await res.blob();
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const base64Image = reader.result as string;
+              setOutput(base64Image); // Set the base64 image as the output
+            };
+            reader.readAsDataURL(blob);
       const newAudioFile = output?.audio_file?.url;
       setAudioFile(null);
       setAudioFile(newAudioFile);
@@ -119,7 +141,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         toast.error(result.message);
       }
 
-      setOutput(runResponse.output);
+      // setOutput(runResponse.output);
     } catch (error) {
       toast.dismiss();
       console.log("Error caught in catch block:", error); // Check if it enters here
@@ -200,26 +222,32 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   }, []);
 
   const handleDownload = async () => {
-  setSpinLoading(true);
+    setSpinLoading(true);
     if (output) {
       try {
-        const response = await axios.get(output, {
-          responseType: "blob",
+        const response = await axios.get(output, { responseType: "blob" });
+        const blob = new Blob([response.data], {
+          type: response.headers["content-type"] || "image/png",
         });
-        const blob = new Blob([response.data], { type: "image/png" });
+
         const url = window.URL.createObjectURL(blob);
+
         const link = document.createElement("a");
+
+        const format = modelSettings.output_format || "png";
         link.href = url;
-        link.download = "output.png";
+        link.download = `output.${format}`;
         document.body.appendChild(link);
         link.click();
+        setSpinLoading(false);
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
-        setSpinLoading(false);
       } catch (error) {
-        console.error("Download failed: ", error);
+        toast.error("Download failed: ", error);
         setSpinLoading(false);
       }
+    } else {
+      toast.error("No output URL provided for download.");
     }
   };
 
@@ -388,23 +416,22 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                   </div>
                 ) : null}
                 {rapp.modelType === "image" ? (
-                  <div className="rounded-lg relative h-fit">
-                    <div
-                      className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                      onClick={handleDownload}
-                    >
-                      {spinLoading ? (
-                        <div className="loader"></div>
-                      ) : (
-                        <Download className="" />
-                      )}
-                    </div>
-                    <img
-                      src={output}
-                      alt=""
-                      className="rounded-lg cursor-pointer"
-                      onClick={handleImageClick}
-                      loading="lazy"
+                  <div className="relative flex-1">
+                                      <div
+                                        className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
+                                        onClick={handleDownload}
+                                      >
+                                        {spinLoading ? (
+                                          <div className="loader"></div>
+                                        ) : (
+                                          <Download />
+                                        )}
+                                      </div>
+                                      <h1 className="text-xl font-bold mb-4">Output:</h1>
+                  
+                    <ImageWithAspectRatio
+                      imageSrc={output}
+                      // spinLoading={spinLoading}
                     />
                   </div>
                 ) : null}
