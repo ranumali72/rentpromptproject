@@ -1,19 +1,23 @@
-
-
 "use client";
-
 
 import React, { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import "react-quill/dist/quill.snow.css";
 import StepNavigation from "../../../../components/ui/dashboard/StepNavigation";
 const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
-import TopHeader from '@/components/ui/topheader'
+import TopHeader from "@/components/ui/topheader";
+import { useRouter, useSearchParams } from "next/navigation";
+import { toast } from "sonner";
 const BlogMultiStepForm = () => {
+  const router = useRouter();
+  const searchParams = useSearchParams(); // Use this to get query parameters
+  const id = searchParams.get("Id");
   const [step, setStep] = useState(1);
 
   const [isBlurred, setIsBlurred] = useState(true);
   const [error, setError] = useState("");
+  const [imageUpload, setImageUpload] = useState(false);
+
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<any>();
   const defaultTags = ["Case Study", "Development", "Learning", "Research"];
@@ -33,11 +37,104 @@ const BlogMultiStepForm = () => {
     time: "",
     approved: false,
     user: null,
+    slug: "",
   });
 
   const totalSteps = 3;
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const payloadRichTextToHTML = (richText) => {
+    if (!Array.isArray(richText)) return "";
+
+    return richText
+      .map((block) => {
+        // Ensure the block has children and type
+        if (block?.children?.length) {
+          const content = block.children
+            .map((child) => child.text || "")
+            .join("");
+          return `<p className="break-words">${content}</p>`; // Assuming it's a paragraph
+        }
+        return "";
+      })
+      .join(""); // Combine all the paragraphs
+  };
+
+  useEffect(() => {
+    // If there is a slug, fetch the product details based on the slug
+    if (id) {
+      // setStep(4);
+      const fetchBlogs = async () => {
+        try {
+          const response = await fetch(`/api/blogs/${id}`); // Replace with your API endpoint
+          // console.log("response", response);
+          if (response.ok) {
+            const blogsData = await response.json();
+            // console.log("productData", blogsData);
+            const richTextHTML = payloadRichTextToHTML(
+              blogsData?.richText || []
+            );
+
+            // console.log("richTextHTML",richTextHTML)
+            // Assuming the response is in a format similar to the formData shape
+            setFormData({
+              title: blogsData?.title || "",
+              // description: "",
+              content: blogsData?.content || "",
+              richText: richTextHTML,
+              images: blogsData?.images || "",
+              tags: blogsData?.tags || "",
+              time: blogsData?.time || "",
+              approved: blogsData?.status || "",
+              user: user?.id,
+              slug: blogsData?.slug || "",
+            });
+            if (formData.images) {
+              setImageUpload(true);
+            }
+          } else {
+            console.error("Failed to fetch product data.");
+          }
+        } catch (error) {
+          console.error("Error fetching product:", error);
+        }
+      };
+
+      fetchBlogs();
+    }
+    // console.log("formData", formData);
+  }, [id]);
+
+  const parseRichText = (richTextArray) => {
+    return richTextArray
+      .map((block) => {
+        if (block.type === "paragraph") {
+          return `<p>${block.children.map((child) => child.text).join("")}</p>`;
+        } else if (block.type.startsWith("heading-")) {
+          const level = block.type.split("-")[1];
+          return `<h${level}>${block.children.map((child) => child.text).join("")}</h${level}>`;
+        } else if (block.type === "ordered-list") {
+          const items = block.children
+            .map(
+              (child) =>
+                `<li>${child.children.map((c) => c.text).join("")}</li>`
+            )
+            .join("");
+          return `<ol>${items}</ol>`;
+        } else if (block.type === "unordered-list") {
+          const items = block.children
+            .map(
+              (child) =>
+                `<li>${child.children.map((c) => c.text).join("")}</li>`
+            )
+            .join("");
+          return `<ul>${items}</ul>`;
+        }
+        return "";
+      })
+      .join("");
   };
 
   const fetchUserData = async () => {
@@ -287,18 +384,29 @@ const BlogMultiStepForm = () => {
       return [];
     }
   };
-  
 
   const saveBlog = async () => {
     const BlogsTags = new FormData();
-
-    const blogImg = formData.images.map((item) => ({
-      image: item.id,
-    }));
+    console.log("formData.richText", formData.richText);
+    // const blogImg = formData.images.map((item) => ({
+    //   image: item.id,
+    // }));
+    const blogImg = formData.images
+      .map((item) => {
+        if (item.image && item.image.id) {
+          // Keep existing images (from the API response format)
+          return { image: item.image.id };
+        } else if (item.id) {
+          // Include new images (uploaded locally)
+          return { image: item.id };
+        }
+        return null; // Filter out invalid entries
+      })
+      .filter(Boolean);
 
     // Convert the rich text field from HTML to JSON
     const richTextPayloadFormat = htmlToPayloadRichText(formData.richText);
-
+    // console.log("richTextPayloadFormat", richTextPayloadFormat);
     const blogData = {
       ...formData,
       tags: formData.tags,
@@ -307,21 +415,40 @@ const BlogMultiStepForm = () => {
       time: parseInt(formData.time, 10) || 0,
     };
 
-    console.log("blogData", blogData);
+    // console.log("blogData", blogData);
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(blogData),
-        }
-      );
-      console.log("data response", response);
+      let response;
+      if (id) {
+        response = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs/${id}`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(blogData),
+          }
+        );
+        console.log("updating....");
+      } else {
+        response = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(blogData),
+          }
+        );
+      }
+
+      // console.log("data response", response);
 
       if (response.ok) {
-        alert("Blog saved successfully!");
+        toast.success(
+          id ? "Blog updated successfully!" : "Blog saved successfully!"
+        );
+        router.push("/dashboard/allblogs");
+
+        // alert("Blog saved successfully!");
         setFormData({
           title: "",
           content: "",
@@ -331,6 +458,7 @@ const BlogMultiStepForm = () => {
           time: "",
           approved: false,
           user: null,
+          slug: "",
         });
       } else {
         const errorData = await response.json();
@@ -341,7 +469,7 @@ const BlogMultiStepForm = () => {
       alert("Failed to save the blog. Please try again.");
     }
   };
- 
+
   return (
     <div className="p-5 mt-16">
       <StepNavigation step={step} totalSteps={totalSteps} />
@@ -453,6 +581,11 @@ const BlogMultiStepForm = () => {
                     <p className="mt-2 text-sm text-red-400">{error}</p>
                   )}
                 </div>
+                {imageUpload && (
+                  <span className="text-green-500 font-medium">
+                    ✅ Image uploaded!
+                  </span>
+                )}
               </div>
 
               <label
@@ -522,7 +655,7 @@ const BlogMultiStepForm = () => {
                   onClick={saveBlog}
                   className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-blue-600 hover:bg-blue-700"
                 >
-                  Save
+                  {id ? "Update" : "Save"}
                 </button>
               </div>
             </div>
@@ -551,7 +684,7 @@ const BlogMultiStepForm = () => {
               <h2 className="text-3xl font-extrabold text-white mt-2">
                 {formData.title || "Blog Title"}
               </h2>
-              <p className="font-semibold text-white mt-2">
+              <p className="font-semibold text-white mt-2 break-words whitespace-pre-wrap w-full overflow-auto">
                 {formData.content || "Blog Content"}
               </p>
             </div>
@@ -565,7 +698,9 @@ const BlogMultiStepForm = () => {
                       {formData.images.map((image, index) => (
                         <img
                           key={index}
-                          src={image.image}
+                          src={
+                            image?.image?.url ? image?.image?.url : image.image
+                          }
                           // alt={Uploaded ${index}}
                           className="w-full  object-cover rounded-lg"
                         />
@@ -584,7 +719,7 @@ const BlogMultiStepForm = () => {
             <div className="p-4">
               <p>Content:</p>
               <div
-                className="text-white"
+                className="text-white break-words whitespace-pre-wrap w-full overflow-auto"
                 dangerouslySetInnerHTML={{
                   __html: formData.richText || "No content available yet.",
                 }}
