@@ -342,7 +342,7 @@ const BlogMultiStepForm = () => {
       const parser = new DOMParser();
       const doc = parser.parseFromString(htmlString, "text/html");
   
-      const parseNode = (node) => {
+      const parseNode = (node: Node): any => {
         if (node.nodeType === Node.TEXT_NODE) {
           return { text: node.textContent || "" };
         } else if (node.nodeName === "B" || node.nodeName === "STRONG") {
@@ -365,7 +365,8 @@ const BlogMultiStepForm = () => {
         else if (node.nodeName === "A") {
           return {
             type: "link",
-            url: node.getAttribute("href") || "",
+            //url: node.getAttribute("href") || "",
+            url: (node as HTMLAnchorElement).getAttribute("href") || "",
             children: Array.from(node.childNodes).map(parseNode),
           };
         }
