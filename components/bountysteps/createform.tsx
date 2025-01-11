@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
+
 import StepNavigation from "../ui/dashboard/StepNavigation";
 
 export default function CreateBountyForm({ user }) {
@@ -104,6 +105,7 @@ export default function CreateBountyForm({ user }) {
   //   if (currentStep < 3) setCurrentStep((prev) => prev + 1);
   // };
   const totalSteps=3
+
 
   const nextStep = () => {
     let isValid = true;

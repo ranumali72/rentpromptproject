@@ -227,10 +227,9 @@ const BlogMultiStepForm = () => {
     const blogImg = formData.images.map((item) => ({
       image: item.id,
     }));
-
-  
     // Convert the rich text field from HTML to JSON
     const richTextPayloadFormat = htmlToPayloadRichText(formData.richText);
+
 
     const blogData = {
       ...formData,

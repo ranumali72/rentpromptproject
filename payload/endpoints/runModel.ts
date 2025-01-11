@@ -23,7 +23,7 @@ export const handler: PayloadHandler = async (req, res) => {
   if (url) {
     image = url
   }
-
+  console.log("req",req.body)
   try {
     const rapp: any = await payload.findByID({
       collection: "rapps",
@@ -179,6 +179,7 @@ export const handler: PayloadHandler = async (req, res) => {
       output: modelOutput,
       message: "Model run successfully",
     });
+    console.log("Model run successfully", modelOutput);
   } catch (error) {
     console.log("Error in runModel", error);
     res.status(500).send({ success: false, message: error.message });

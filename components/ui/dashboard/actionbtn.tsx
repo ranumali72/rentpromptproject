@@ -32,7 +32,6 @@ function ActionBtn({
 }) {
   return (
     <button
-
       onClick={() => handleDelete(slug, collectionName)} // Call handleDelete on click
       // className="text-white h-5 w-5 cursor-pointer"
       className="bg-red-500 hover:bg-red-600 text-white font-medium py-1 px-3 rounded flex items-center justify-center"

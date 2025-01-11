@@ -189,7 +189,6 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
   // console.log("formdata", formData);
   return (
     <div className="p-8 mx-auto text-white">
-
       <h3 className="md:text-4xl text-2xl font-bold text-center mb-6">   
         Step 4: Confirmation
       </h3>

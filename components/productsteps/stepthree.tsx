@@ -304,7 +304,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           name="category"
           value={formData.category}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 bg-indigo-900 rounded-xl bg-indigo-900 text-white focus:outline-none"
+          className="w-full p-3 border border-gray-300 bg-indigo-900 rounded-xl  text-white focus:outline-none"
         >
           <option value="" disabled>
             Select a category
@@ -330,7 +330,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           id="product_files"
           accept="application/pdf, application/zip, application/octet-stream"
           onChange={handleProductFileChange}
-          className="w-full p-3 border border-gray-300 bg-indigo-900 rounded-xl bg-indigo-900 text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 border border-gray-300 bg-indigo-900 rounded-xl  text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
         {errors.product_files && (
           <p className="mt-2 text-sm text-red-400">{errors.product_files}</p>

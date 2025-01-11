@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
 import ImageUploader from "@/components/ui/ImageUploader";
+import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 
 interface Model {
   settings: {
@@ -71,27 +72,46 @@ const ModelDetails = () => {
     };
     fetchModel();
   }, [id, type]);
-
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
+  
     try {
       setSpinLoading(true);
       toast.loading("Running...");
-
+  
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
-
+  
+      // Run the model and get the response
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
         { obj: formObject, settings: modelSettings, url: base64Image }
       );
-
+      
       if (runResponse.success === false) {
         toast.error(runResponse.message);
         return;
       }
-
+  
+      // Fetch the image from the URL provided in the response
+      const imageUrl = runResponse.output;
+      const response = await fetch(imageUrl);
+  
+      const contentType = response.headers.get("content-type");
+      if (!contentType || !contentType.startsWith("image/")) {
+        toast.error("The server returned an invalid image file.");
+        console.error("Invalid MIME type:", contentType);
+        return;
+      }
+  
+      const blob = await response.blob();
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64Image = reader.result as string;
+        setOutput(base64Image); 
+      };
+      reader.readAsDataURL(blob);
+  
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
         {
@@ -104,17 +124,16 @@ const ModelDetails = () => {
           }),
         }
       );
-
-      const data = await purchaseResponse.json();
-
-      if (data.status === "success" && model.cost > 0) {
-        toast.success("Credits has been deducted for this run");
+  
+      const purchaseData = await purchaseResponse.json();
+  
+      if (purchaseData.status === "success" && model.cost > 0) {
+        toast.success("Credits have been deducted for this run");
       }
-      if (data.status === "success" && model.cost === 0) {
+      if (purchaseData.status === "success" && model.cost === 0) {
         toast.success("Successfully run");
       }
-
-      setOutput(runResponse.output);
+  
       toast.dismiss();
     } catch (error) {
       toast.dismiss();
@@ -124,7 +143,6 @@ const ModelDetails = () => {
         toast.error("An error occurred. Please try again.");
       }
     } finally {
-      toast.dismiss();
       setSpinLoading(false);
     }
   };
@@ -221,7 +239,7 @@ const ModelDetails = () => {
                         alt="Coin"
                         style={{ width: "17px", height: "20px" }}
                         className="inline ml-[1px] mt-[3px]"
-                         loading="lazy"
+                        loading="lazy"
                       />
                     </span>
                     <span className="text-lg ml-1 mt-[3px]">credits</span>
@@ -367,23 +385,22 @@ const ModelDetails = () => {
                   </div>
                 ) : (
                   <div className="relative flex-1">
-                    <div
-                      className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
-                      onClick={handleDownload}
-                    >
-                      {spinLoading ? (
-                        <div className="loader"></div>
-                      ) : (
-                        <Download />
-                      )}
-                    </div>
-                    <img
-                      src={output}
-                      alt="Model output"
-                      className="rounded-lg shadow-lg"
-                       loading="lazy"
-                    />
-                  </div>
+      <div
+        className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
+        onClick={handleDownload}
+      >
+        {spinLoading ? (
+          <div className="loader"></div>
+        ) : (
+          <Download />
+        )}
+      </div>
+
+      {/* Image Component */}
+      <ImageWithAspectRatio
+        imageSrc={output}
+      />
+    </div>
                 )}
               </div>
             ) : (
