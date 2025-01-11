@@ -13,6 +13,7 @@ const BlogMultiStepForm = () => {
   const searchParams = useSearchParams(); // Use this to get query parameters
   const id = searchParams.get("Id");
   const [step, setStep] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
 
   const [isBlurred, setIsBlurred] = useState(true);
   const [error, setError] = useState("");
@@ -421,6 +422,7 @@ const BlogMultiStepForm = () => {
     // const blogImg = formData.images.map((item) => ({
     //   image: item.id,
     // }));
+    setIsLoading(true);
     const blogImg = formData.images
       .map((item) => {
         if (item.image && item.image.id) {
@@ -497,6 +499,8 @@ const BlogMultiStepForm = () => {
     } catch (error) {
       console.error("Failed to save the blog:", error);
       alert("Failed to save the blog. Please try again.");
+    } finally {
+      setIsLoading(false); // End loading
     }
   };
 
@@ -685,7 +689,13 @@ const BlogMultiStepForm = () => {
                   onClick={saveBlog}
                   className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-blue-600 hover:bg-blue-700"
                 >
-                  {id ? "Update" : "Save"}
+                  {isLoading
+                    ? id
+                      ? "Updating..."
+                      : "Saving..."
+                    : id
+                      ? "Update"
+                      : "Save"}
                 </button>
               </div>
             </div>
