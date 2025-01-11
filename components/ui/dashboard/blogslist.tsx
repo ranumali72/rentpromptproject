@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Pencil, PlusCircle, Trash } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { DotsHorizontalIcon } from "@heroicons/react/outline";
+import ActionBtn from "./actionbtn";
 interface ItemsListProps {
   userId: string;
   title?: string;
@@ -73,19 +74,20 @@ const BlogList: React.FC<ItemsListProps> = async ({ userId, title }) => {
                       </button>
                       <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-gray-800 rounded-lg shadow-lg">
                         <Link
-                          href={`/edit/${data.id}`}
+                          href={`/dashboard/createblogs?Id=${data?.id}`}
                           className="flex items-center p-2 hover:bg-gray-700 rounded-t-lg"
                         >
                           <Pencil className="text-gray-400 h-4 w-4 mr-2" />
                           Edit
                         </Link>
-                        <Link
-                          href={`/delete/${data.id}`}
-                          className="flex items-center p-2 hover:bg-gray-700 rounded-b-lg"
-                        >
-                          <Trash className="text-gray-400 h-4 w-4 mr-2" />
-                          Delete
-                        </Link>
+                        <div className="flex items-center space-x-2 p-2 hover:bg-gray-700 rounded-b-lg">
+                          <Trash className="text-gray-400 h-4 w-4 " />
+                          <ActionBtn
+                            slug={data.id}
+                            collectionName="blogs"
+                            className="flex items-center "
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>

@@ -3,6 +3,8 @@
 import { Pencil, Trash } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
+import ConfirmationModal from "./confirmdelete";
+import { useState } from "react";
 
 async function handleDelete(Id: string, collectionName: string) {
   try {
@@ -26,19 +28,37 @@ async function handleDelete(Id: string, collectionName: string) {
 function ActionBtn({
   slug,
   collectionName,
+  className,
 }: {
   slug: string;
   collectionName: string;
+  className?: string;
 }) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const openModal = () => setIsModalOpen(true);
+  const closeModal = () => setIsModalOpen(false);
+
+  const confirmDelete = () => {
+    handleDelete(slug, collectionName);
+    closeModal();
+  };
+
+  // console.log("isModalOpen", isModalOpen);
   return (
-    <button
-      onClick={() => handleDelete(slug, collectionName)} // Call handleDelete on click
-      // className="text-white h-5 w-5 cursor-pointer"
-      className="bg-red-500 hover:bg-red-600 text-white font-medium py-1 px-3 rounded flex items-center justify-center"
-    >
-      {/* <Trash className="text-white h-5 w-5" /> */}
-      Delete
-    </button>
+    <>
+      <button onClick={openModal} className={className}>
+        Delete
+      </button>
+
+      <ConfirmationModal
+        isOpen={isModalOpen}
+        onConfirm={confirmDelete}
+        onCancel={closeModal}
+        title="Confirm Deletion"
+        message={`Are you sure you want to delete this ${collectionName}?`}
+      />
+    </>
   );
 }
 
