@@ -41,24 +41,16 @@ const BountyList: React.FC<ItemsListProps> = async ({ userId, title }) => {
       )}
 
       {bounties && bounties.length > 0 ? (
-        <section className="py-2 px-2 w-[90%] mx-auto">
+        <section className="py-2 px-2 ">
           <div className="grid gap-4">
             {bounties.map((data: any, index: any) => (
               <article
                 key={data.id}
-                className="md:flex items-center bg-gray-900 rounded-lg shadow-lg overflow-hidden "
+                className="md:flex items-center bg-gray-900 rounded-lg shadow-lg overflow-hidden  w-[90%] mx-auto"
               >
-                <div className="md:w-1/4">
-                  <img
-                    src={
-                      "https://ideas.darden.virginia.edu/sites/default/files/styles/full_width_1024px_5_3_/public/2024-09/AI%20ART%20ITA.jpg?itok=CIaF2iIX"
-                    }
-                    alt={data.title || "Unnamed Blog"}
-                    className="object-cover w-full md:h-56 h-full md:p-0 p-1"
-                  />
-                </div>
-                <div className="md:w-3/4 p-5 text-white">
-                  <div className="flex justify-between text-xs text-gray-400 mb-1">
+                <div className="p-5 text-white w-full">
+                  {/* Date and Menu Section */}
+                  <div className="flex justify-between text-xs text-gray-400 mb-3">
                     <div>
                       {new Date(data.createdAt).toLocaleDateString("en-US", {
                         year: "numeric",
@@ -70,7 +62,7 @@ const BountyList: React.FC<ItemsListProps> = async ({ userId, title }) => {
                       <button className="p-2 text-gray-400 hover:bg-gray-800 rounded-full focus:outline-none">
                         <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
                       </button>
-                      <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-gray-800 rounded-lg shadow-lg">
+                      <div className="hidden group-hover:block absolute right-0 mt-2 w-32 bg-gray-800 rounded-lg shadow-lg z-10">
                         <Link
                           href={`/dashboard/createbounty?Id=${data?.id}`}
                           className="flex items-center p-2 hover:bg-gray-700 rounded-t-lg"
@@ -78,7 +70,6 @@ const BountyList: React.FC<ItemsListProps> = async ({ userId, title }) => {
                           <Pencil className="text-gray-400 h-4 w-4 mr-2" />
                           Edit
                         </Link>
-
                         <div className="flex items-center space-x-2 p-2 hover:bg-gray-700 rounded-b-lg">
                           <Trash className="text-gray-400 h-4 w-4 " />
                           <ActionBtn
@@ -90,31 +81,37 @@ const BountyList: React.FC<ItemsListProps> = async ({ userId, title }) => {
                       </div>
                     </div>
                   </div>
-                  <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal">
+
+                  {/* Title Section */}
+                  <h2 className="text-lg font-semibold mb-2 break-words">
                     <Link href={`/bounties/${data.slug}`}>
                       {data.title
                         ? `${data.title.substring(0, 45)}...`
-                        : "No title Available"}
+                        : "No Title Available"}
                     </Link>
                   </h2>
-                  <p className="text-sm text-gray-300 mb-2 break-all whitespace-normal">
+
+                  {/* Content Section */}
+                  <p className="text-sm text-gray-300 mb-3 break-all  whitespace-normal">
                     {data.content
-                      ? `${data.content.substring(0, 250)}...`
-                      : "No content Available"}
+                      ? `${data.content.substring(0, 500)}...`
+                      : "No Content Available"}
                   </p>
-                  <div className="flex items-center gap-1 items-centertext-base font-medium text-gray-400 mb-2 ">
-                    <div>$</div>
-                    <p> {data.estimatedPrice}</p>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 text-gray-400">
-                    <div className="text-sm font-medium mt-2">
-                      <Badge className=" bg-indigo-300 rounded-lg">
-                        {data.status || "Unknown status"}
+
+                  {/* Price and Status Section */}
+                  <div className="flex items-center justify-between text-gray-400">
+                    <div className="flex items-center gap-1 text-base font-medium">
+                      <div>$</div>
+                      <p>{data.estimatedPrice}</p>
+                    </div>
+                    <div className="flex gap-2">
+                      <Badge className="bg-indigo-500 text-white px-3 py-1 rounded-md">
+                        {data.status || "Unknown Status"}
+                      </Badge>
+                      <Badge className="bg-indigo-500 text-white px-3 py-1 rounded-md">
+                        {data.bountyType || "Unknown BountyType"}
                       </Badge>
                     </div>
-                    <Badge className=" bg-indigo-300 rounded-lg">
-                      {data.bountyType || "Unknown bountyType"}
-                    </Badge>
                   </div>
                 </div>
               </article>
