@@ -1,5 +1,5 @@
 export function extractVariablesInBrackets(inputString: string): string[] {
-  const regex = /\$\{([^}]+)\}/g; // Regex to match ${variable}
+  const regex = /\$\$([^\s]+)/g; // Regex to match ${variable}
   const variables: string[] = [];
 
   let match

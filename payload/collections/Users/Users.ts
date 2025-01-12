@@ -443,7 +443,7 @@ export const Users: CollectionConfig = {
       filterOptions: () => {
         return {
           role: {
-            equals: 'enterprise',
+            equals: 'entAdmin',
           },
         }
       },
@@ -520,24 +520,6 @@ export const Users: CollectionConfig = {
         readOnly: true,
       },
     },
-    {
-      name: 'publicRapps',
-      label: 'Public Rapps',
-      type: 'relationship',
-      relationTo: 'rapps',
-      required: false,
-      filterOptions: ({ data }) => {
-        return {
-          creator: {
-            equals: data.id,
-          },
-        };
-      },
-      hasMany: true,
-      admin: {
-        hidden: true,
-      },
-    }
 
   ],
 };
