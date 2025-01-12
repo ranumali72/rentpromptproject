@@ -76,7 +76,7 @@ export function SidebarComponent() {
 
   return (
     <Sidebar open={open} setOpen={setOpen}>
-      <SidebarBody className="justify-between gap-10 bg-[#111C44]">
+      <SidebarBody className="justify-between gap-10 bg-dash-foreground">
         <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
           <div className="flex flex-col gap-2">
             <SidebarLink

@@ -1,6 +1,8 @@
 "use client"
 import Link from "next/link";
 import { useState } from "react";
+import { Textarea } from "../ui/textarea";
+import { Input } from "../ui/input";
 
 interface FormDataType {
   name: string;
@@ -59,13 +61,13 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
         <label htmlFor="" className="">
           Product Title :{" "}
         </label>
-        <input
+        <Input
           type="text"
           name="name"
           value={formData.name}
           onChange={handleChange}
           placeholder="Product Name"
-          className="w-full p-3 border text-white border-gray-300 rounded-xl bg-indigo-900  focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
         {errors.name && <p className="text-sm text-red-500 mt-1">{errors.name}</p>}
         <p className="text-sm text-gray-400 mt-1 ms-1">
@@ -75,13 +77,13 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
         <label htmlFor="" className="mt-4">
           Product Description :{" "}
         </label>
-        <textarea
+        <Textarea
           name="description"
           value={formData.description}
           onChange={handleChange}
           placeholder="Product Description"
-          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
-        ></textarea>
+          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+        ></Textarea>
         {errors.description && (
           <p className="text-sm text-red-500 mt-1">{errors.description}</p>
         )}
@@ -92,13 +94,13 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
         <label htmlFor="" className="mt-4">
           Product Price :{" "}
         </label>
-        <input
+        <Input
           type="number"
           name="price"
           value={formData.price}
           onChange={handleChange}
           placeholder="Price (in USD)"
-          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
         {errors.price && <p className="text-sm text-red-500 mt-1">{errors.price}</p>}
         <p className="text-sm text-gray-400 mt-1 ms-1">
@@ -124,7 +126,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
 
         <button
           onClick={handleNextStep}
-          className="bg-blue-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-all duration-300"
+          className="bg-indigo-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-indigo-700 transition-all duration-300"
         >
           Next
         </button>

@@ -49,14 +49,14 @@ const ProductsList: React.FC<ItemsListProps> = async ({
       )}
 
       {products && products.length > 0 ? (
-        <section className="py-2 px-2 w-[90%] mx-auto">
+        <section className="py-2 px-4 md:px-6 w-full mx-auto">
           <div className="grid gap-4">
             {" "}
             {/* Reduced gap for a more compact layout */}
             {products.map((data: any, index: any) => (
               <article
                 key={data.id}
-                className="md:flex items-center bg-gray-900 rounded-lg shadow-lg overflow-hidden "
+                className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden "
               >
                 {/* Left Image Section */}
                 <div className="md:w-1/4">

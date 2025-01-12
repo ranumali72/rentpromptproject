@@ -3,6 +3,7 @@ import Link from "next/link";
 import { log } from "node:console";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Input } from "../ui/input";
 
 type ValidationErrors = {
   images?: string;
@@ -228,13 +229,13 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         <label htmlFor="images" className="block text-sm font-medium mb-2">
           Upload Images :
         </label>
-        <input
+        <Input
           type="file"
           id="images"
           accept="image/*"
           multiple
           onChange={handleFileChange}
-          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
         {errors.images && (
           <p className="mt-2 text-sm text-red-400">{errors.images}</p>
@@ -257,14 +258,14 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         >
           Affiliated With :
         </label>
-        <input
+        <Input
           type="text"
           id="affiliated_with"
           name="affiliated_with"
           value={formData.affiliated_with}
           onChange={handleChange}
           placeholder="Enter affiliation"
-          className="w-full p-3 border border-gray-300 bg-indigo-900 rounded-xl bg-indigo-800 text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
         {errors.affiliated_with && (
           <p className="mt-2 text-sm text-red-400">{errors.affiliated_with}</p>
@@ -285,7 +286,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           id="listingCategory"
           value={listingCategory}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 bg-indigo-900 rounded-xl bg-indigo-800 text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
         >
           <option value="asset">Asset</option>
           <option value="prompt">Prompt</option>
@@ -304,7 +305,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           name="category"
           value={formData.category}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 bg-indigo-900 rounded-xl  text-white focus:outline-none"
+          className="w-full p-3 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none"
         >
           <option value="" disabled>
             Select a category
@@ -325,12 +326,12 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         >
           Upload Product File :
         </label>
-        <input
+        <Input
           type="file"
           id="product_files"
           accept="application/pdf, application/zip, application/octet-stream"
           onChange={handleProductFileChange}
-          className="w-full p-3 border border-gray-300 bg-indigo-900 rounded-xl  text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
         {errors.product_files && (
           <p className="mt-2 text-sm text-red-400">{errors.product_files}</p>

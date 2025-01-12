@@ -3,9 +3,9 @@ import React, { useState } from "react";
 
 function EarningCard({ title, value }) {
   return (
-    <div className="border rounded-lg p-4 bg-gray-50 max-w-sm relative transform transition duration-500 hover:scale-105 hover:shadow-xl hover:scale-105 hover:shadow-xl">
+    <div className="rounded-lg p-4 bg-dash-foreground max-w-sm relative transform transition duration-500 hover:scale-105 hover:shadow-xl">
       <div className="flex items-center space-x-1">
-        <span className="text-gray-700 font-medium">{title}</span>
+        <span className="text-slate-400 font-medium">{title}</span>
         <div className="relative group">
           <button className="flex items-center justify-center text-gray-600 hover:text-gray-800">
             <svg
@@ -33,7 +33,7 @@ function EarningCard({ title, value }) {
           </div>
         </div>
       </div>
-      <div className="mt-2 text-2xl font-bold text-gray-900">{value}</div>
+      <div className="mt-2 text-2xl font-bold text-white">{value}</div>
     </div>
   );
 }

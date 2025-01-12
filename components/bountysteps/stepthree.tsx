@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Input } from "../ui/input";
 
 const StepThree = ({ formData, setFormData, errors, setErrors }) => {
   const [file, setFile] = useState(null);
@@ -88,17 +89,17 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
 
   return (
     <div className="grid gap-6">
-      <h2 className="text-4xl font-extrabold text-center text-white">
+      <h2 className="text-4xl font-extrabold text-center text-white break-words whitespace-normal">
         Step 3: Completion Details
       </h2>
       {/* Related Files */}
       <div className="flex flex-col">
         <label className="text-sm font-medium">Related Files:</label>
-        <input
+        <Input
           type="file"
           name="product_files"
           onChange={handleFileChange}
-          className="w-full p-3 border text-white border-gray-300 rounded-xl bg-indigo-900  focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
         <div className="mt-2 flex flex-wrap items-center space-x-2">
           {file && (

@@ -1,5 +1,7 @@
 import React from "react";
 import Select from "react-select";
+import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
 
 const tagOptions = [
   { value: "ai/ml", label: "AI/ML" },
@@ -76,14 +78,14 @@ const StepOne = ({ formData, setFormData, errors, setErrors ,validateStepOne}) =
         <label htmlFor="title" className="text-sm font-medium">
           Bounty Title:
         </label>
-        <input
+        <Input
           id="title"
           name="title"
           type="text"
           value={formData.title}
           onChange={handleInputChange}
           placeholder="Bounty title"
-          className="w-full p-3 border text-white border-gray-300 rounded-xl bg-indigo-900  focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
           required
         />
         <p className="text-sm text-gray-400 mt-1 ms-1">
@@ -99,12 +101,12 @@ const StepOne = ({ formData, setFormData, errors, setErrors ,validateStepOne}) =
         <label htmlFor="description" className="text-sm font-medium mb-1">
           Bounty Description:
         </label>
-        <textarea
+        <Textarea
           id="content"
           name="content"
           value={formData.content}
           onChange={handleInputChange}
-          className="w-full p-3 border text-white border-gray-300 rounded-xl bg-indigo-900  focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
           rows={3}
           required
         />
@@ -125,6 +127,7 @@ const StepOne = ({ formData, setFormData, errors, setErrors ,validateStepOne}) =
           value={tagOptions.filter((option) =>
             formData.tags.includes(option.value)
           )}
+          className="bg-dash"
           styles={customStyles}
         />
         {errors.tags && (
