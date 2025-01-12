@@ -109,11 +109,11 @@ const BlogList: React.FC<ItemsListProps> = async ({ userId, title }) => {
                   </div>
                   <div className="flex items-center justify-between gap-2 text-gray-400">
                     <div className="text-sm font-medium mt-2">
-                      <Badge className=" bg-indigo-300 rounded-lg">
+                      <Badge className=" bg-indigo-300 rounded-lg cursor-default">
                         {data.tags || "Unknown Tags"}
                       </Badge>
                     </div>
-                    <Badge className=" bg-indigo-300 rounded-lg">
+                    <Badge className=" bg-indigo-300 rounded-lg cursor-default">
                       {data.status || "Unknown Status"}
                     </Badge>
                   </div>

@@ -118,21 +118,17 @@ const ProductsList: React.FC<ItemsListProps> = async ({
                   </p>
                   <div className="flex items-center gap-1 items-centertext-base font-medium text-gray-400 mb-2 ">
                     <div>
-                      <img
-                        src={coinImage.src}
-                        alt=""
-                        className="h-5 w-5 rounded-full"
-                      />
+                      $
                     </div>
                     <p> {data.price}</p>
                   </div>
                   <div className="flex items-center justify-between gap-2 text-gray-400">
                     <div className="text-sm font-medium mt-2">
-                      <Badge className=" bg-indigo-300 rounded-lg">
+                      <Badge className=" bg-indigo-300 rounded-lg cursor-default">
                         {data.category || "Unknown category"}
                       </Badge>
                     </div>
-                    <Badge className=" bg-indigo-300 rounded-lg">
+                    <Badge className=" bg-indigo-300 rounded-lg cursor-default">
                       {data.product_type || "Unknown product_type"}
                     </Badge>
                   </div>

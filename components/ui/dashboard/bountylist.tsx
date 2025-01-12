@@ -50,7 +50,7 @@ const BountyList: React.FC<ItemsListProps> = async ({ userId, title }) => {
               >
                 <div className="p-5 text-white w-full">
                   {/* Date and Menu Section */}
-                  <div className="flex justify-between text-xs text-gray-400 mb-3">
+                  <div className="flex justify-between items-center text-xs text-gray-400 mb-3">
                     <div>
                       {new Date(data.createdAt).toLocaleDateString("en-US", {
                         year: "numeric",
@@ -83,10 +83,14 @@ const BountyList: React.FC<ItemsListProps> = async ({ userId, title }) => {
                   </div>
 
                   {/* Title Section */}
-                  <h2 className="text-lg font-semibold mb-2 break-words">
+                  <div className="flex items-center gap-1 text-2xl font-medium">
+                      <div>$</div>
+                      <p>{data.estimatedPrice}</p>
+                    </div>
+                  <h2 className="text-lg font-semibold mb-2 break-all  whitespace-normal">
                     <Link href={`/bounties/${data.slug}`}>
                       {data.title
-                        ? `${data.title.substring(0, 45)}...`
+                        ? `${data.title.substring(0, 100)}...`
                         : "No Title Available"}
                     </Link>
                   </h2>
@@ -100,20 +104,15 @@ const BountyList: React.FC<ItemsListProps> = async ({ userId, title }) => {
 
                   {/* Price and Status Section */}
                   <div className="flex items-center justify-between text-gray-400">
-                    <div className="flex items-center gap-1 text-base font-medium">
-                      <div>$</div>
-                      <p>{data.estimatedPrice}</p>
-                    </div>
-                    <div className="flex gap-2">
-                      <Badge className="bg-indigo-500 text-white px-3 py-1 rounded-md">
+                      <Badge className="bg-indigo-500 text-white px-3 py-1 rounded-md cursor-default">
                         {data.status || "Unknown Status"}
                       </Badge>
-                      <Badge className="bg-indigo-500 text-white px-3 py-1 rounded-md">
+                      <Badge className="bg-indigo-500 text-white px-3 py-1 rounded-md cursor-default">
                         {data.bountyType || "Unknown BountyType"}
                       </Badge>
                     </div>
                   </div>
-                </div>
+                
               </article>
             ))}
           </div>
