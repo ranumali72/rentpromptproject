@@ -1,4 +1,5 @@
 import React from "react";
+import { Input } from "../ui/input";
 
 const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
   const handleInputChange = (
@@ -31,12 +32,12 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
       </h2>
       <div className="flex flex-col">
         <label className="text-sm font-medium">Bounty Estimate Credits:</label>
-        <input
+        <Input
           name="estimatedPrice"
           type="number"
           value={formData.estimatedPrice || ""}
           onChange={handleInputChange}
-          className="w-full p-3 border text-white border-gray-300 rounded-xl bg-indigo-900  focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
           placeholder="Enter bounty price"
           required
         />
@@ -47,13 +48,13 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
 
       <div className="flex flex-col">
         <label className="text-sm font-medium">Completion Date:</label>
-        <input
+        <Input
           name="completionDate"
           type="date"
           value={formData.completionDate}
           onChange={handleInputChange}
           min={today}
-          className="w-full p-3 border text-white border-gray-300 rounded-xl bg-indigo-900  focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
           required
         />
         {errors.completionDate && (
@@ -67,7 +68,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
           name="bountyType"
           value={formData.bountyType}
           onChange={handleInputChange}
-          className="w-full p-3 border text-white border-gray-300 rounded-xl bg-indigo-900  focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
           required
         >
           <option value="">Select a type</option>

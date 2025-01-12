@@ -6,9 +6,7 @@ interface ItemsListProps {
   title?: string;
 }
 
-const headers = ["Type", "Approved", "Pending", "Denied"];
-
-const DataTable: React.FC<ItemsListProps> = async ({ userId, title }) => {
+const DataCards: React.FC<ItemsListProps> = async ({ userId, title }) => {
   const payload = await getPayloadClient();
 
   // Helper function to count items by status
@@ -49,10 +47,13 @@ const DataTable: React.FC<ItemsListProps> = async ({ userId, title }) => {
       },
     });
 
+    const total = approved.totalDocs + pending.totalDocs + denied.totalDocs;
+
     return {
-      approved: approved.totalDocs, // Extract totalDocs
-      pending: pending.totalDocs, // Extract totalDocs
-      denied: denied.totalDocs, // Extract totalDocs
+      approved: approved.totalDocs,
+      pending: pending.totalDocs,
+      denied: denied.totalDocs,
+      total,
     };
   };
 
@@ -61,6 +62,13 @@ const DataTable: React.FC<ItemsListProps> = async ({ userId, title }) => {
   const bountyCounts = await countByStatus("bounties", "status");
   const blogCounts = await countByStatus("blogs", "status");
 
+  // Data for cards
+  const data = [
+    { type: "Products", counts: productCounts },
+    { type: "Bounties", counts: bountyCounts },
+    { type: "Blogs", counts: blogCounts },
+  ];
+
   return (
     <div className="relative overflow-x-hidden">
       {title && (
@@ -68,40 +76,47 @@ const DataTable: React.FC<ItemsListProps> = async ({ userId, title }) => {
           {title}
         </h3>
       )}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {data.map((item, index) => (
+          <div
+            key={index}
+            className="p-4 bg-dash-foreground rounded-lg shadow-md text-white"
+          >
+            <h4 className="text-lg font-bold mb-4 text-center">{item.type}</h4>
+            <div className="space-y-4">
+              {["approved", "pending", "denied"].map((status) => {
+                const percentage =
+                  (item.counts[status] / item.counts.total) * 100 || 0;
 
-      <table className="w-full text-sm text-left rtl:text-right border-collapse">
-        <thead className="text-xs uppercase bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] rounded-lg">
-          <tr>
-            {headers.map((header, index) => (
-              <th key={index} className="px-6 py-3 text-base">
-                {header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          <tr className="uppercase">
-            <td className="px-6 py-3 font-semibold">Products</td>
-            <td className="px-6 py-3">{productCounts.approved}</td>
-            <td className="px-6 py-3">{productCounts.pending}</td>
-            <td className="px-6 py-3">{productCounts.denied}</td>
-          </tr>
-          <tr className="uppercase bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4]">
-            <td className="px-6 py-3 font-semibold ">Bounties</td>
-            <td className="px-6 py-3 ">{bountyCounts.approved}</td>
-            <td className="px-6 py-3 ">{bountyCounts.pending}</td>
-            <td className="px-6 py-3 ">{bountyCounts.denied}</td>
-          </tr>
-          <tr className="uppercase">
-            <td className="px-6 py-3 font-semibold">Blogs</td>
-            <td className="px-6 py-3">{blogCounts.approved}</td>
-            <td className="px-6 py-3">{blogCounts.pending}</td>
-            <td className="px-6 py-3">{blogCounts.denied}</td>
-          </tr>
-        </tbody>
-      </table>
+                return (
+                  <div key={status}>
+                    <div className="flex justify-between mb-1">
+                      <span className="text-sm capitalize">{status}</span>
+                      <span className="text-sm font-semibold">
+                        {item.counts[status]}
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-700 rounded-full h-2.5">
+                      <div
+                        className={`h-2.5 rounded-full ${
+                          status === "approved"
+                            ? "bg-green-500"
+                            : status === "pending"
+                            ? "bg-yellow-500"
+                            : "bg-red-500"
+                        }`}
+                        style={{ width: `${percentage}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
 
-export default DataTable;
+export default DataCards;

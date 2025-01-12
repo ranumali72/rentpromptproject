@@ -305,9 +305,9 @@ export default function CreateBountyForm({ user }) {
         buttonName="All Bounty"
         buttonLink="/dashboard/allbounty"
       />
-      <div className="flex justify-center items-center">
+      <div className="flex-col flex items-center py-2 bg-dash-foreground rounded-lg md:mx-6">
         <div className="max-w-3xl w-full">
-          <div className="space-y-4 py-4">
+          <div className="space-y-4 py-4 mx-4">
           <StepNavigation step={currentStep} totalSteps={totalSteps} />
             <div>{renderStep()}</div>
             <div className="flex justify-between pt-4">

@@ -14,6 +14,7 @@ import BlogList from "@/components/ui/dashboard/blogslist";
 import BountyList from "@/components/ui/dashboard/bountylist";
 import EarningsSelect from "@/components/ui/dashboard/earnigcardselect";
 import DataTable from "@/components/ui/dashboard/datatable";
+import DataCards from "@/components/ui/dashboard/datatable";
 
 const CardData = [
   {
@@ -56,7 +57,7 @@ const DashBoard = async () => {
       <TopHeader title={"Dashboard"} />
         <div className="border-t">
           <div className="">
-            <div className="h-full px-4 py-6 lg:px-8">
+            <div className="h-full px-4 py-6 lg:px-6">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Each
                   of={earningsData}
@@ -95,7 +96,7 @@ const DashBoard = async () => {
             </div>
             {/* <ItemsList userId={user?.id}/> */}
             <div className="py-4 px-6 lg:px-8">
-              <DataTable userId={user?.id} />
+              <DataCards userId={user?.id} />
               {/* <ProductsList userId={user?.id} title="Products" />
               <BlogList userId={user?.id} title="Blogs" />
               <BountyList userId={user?.id} title="Bounty" /> */}

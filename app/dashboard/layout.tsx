@@ -11,7 +11,7 @@ import Footer from '@/components/Footer'
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   return (
-      <div className='fixed h-screen w-full bg-[#0B1437] no-scrollbar overflow-hidden' >
+      <div className='fixed h-screen w-full bg-dash no-scrollbar overflow-hidden' >
         <div
           className=
             "flex flex-col lg:flex-row w-full flex-1"

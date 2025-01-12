@@ -67,6 +67,9 @@
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 225.9 100% 96.7%;
+
+    --dash: 228 67% 13%;
+    --dash-foreground: 227, 60%, 17%;
 }
 
 @keyframes spin {
@@ -119,6 +122,9 @@
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 225.9 100% 96.7%;
+
+    --dash: 228 67% 13%;
+    --dash-foreground: 227, 60%, 17%;
 }
 }
 

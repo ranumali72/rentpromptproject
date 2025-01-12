@@ -37,14 +37,14 @@ const BlogList: React.FC<ItemsListProps> = async ({ userId, title }) => {
       )}
 
       {blogs && blogs.length > 0 ? (
-        <section className="py-2 px-2 w-[90%] mx-auto">
+        <section className="py-2 mx-auto">
           <div className="grid gap-4">
             {" "}
             {/* Reduced gap for a more compact layout */}
             {blogs.map((data: any, index: any) => (
               <article
                 key={data.id}
-                className="md:flex items-center bg-gray-900 rounded-lg shadow-lg overflow-hidden "
+                className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden "
               >
                 {/* Left Image Section */}
                 <div className="md:w-1/4">
@@ -69,10 +69,10 @@ const BlogList: React.FC<ItemsListProps> = async ({ userId, title }) => {
                       }) || "Unknown Date"}
                     </div>
                     <div className="relative group">
-                      <button className="p-2 text-gray-400 hover:bg-gray-800 rounded-full focus:outline-none">
+                      <button className="p-2 text-gray-400 hover:bg-dash rounded-full focus:outline-none">
                         <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
                       </button>
-                      <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-gray-800 rounded-lg shadow-lg">
+                      <div className="hidden group-focus-within:block absolute right-0 mt-2 w-24 bg-dash rounded-lg shadow-lg">
                         <Link
                           href={`/dashboard/createblogs?Id=${data?.id}`}
                           className="flex items-center p-2 hover:bg-gray-700 rounded-t-lg"

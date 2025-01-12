@@ -2,6 +2,8 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
 
 export const Step4 = ({ prevStep, formData, setFormData }) => {
   const [loading, setLoading] = useState(false);
@@ -201,7 +203,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           name="product_type"
           value={formData.product_type}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none"
+          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
         >
           <option value="" disabled>
             Select a product type
@@ -216,33 +218,33 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       <div className="mb-6">
         <label className="block mb-2">Product Title :</label>
-        <input
+        <Input
           type="text"
           name="name"
           value={formData.name}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none"
+          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
         />
       </div>
 
       <div className="mb-6">
         <label className="block mb-2">Product Description :</label>
-        <textarea
+        <Textarea
           name="description"
           value={formData.description}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none"
+          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
         />
       </div>
 
       <div className="mb-6">
         <label className="block mb-2">Product Price :</label>
-        <input
+        <Input
           type="text"
           name="price"
           value={formData.price}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none"
+          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
         />
       </div>
 
@@ -252,7 +254,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           name="category"
           value={formData.category}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none"
+          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
         >
           <option value="" disabled>
             Select a category
@@ -265,12 +267,12 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       <div className="mb-6">
         <label className="block mb-2">Affiliated With :</label>
-        <input
+        <Input
           type="text"
           name="affiliated_with"
           value={formData.affiliated_with}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none"
+          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
         />
       </div>
 
@@ -315,7 +317,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           name="listingCategory"
           value={formData.listingCategory || "asset"}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none"
+          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
         >
           <option value="asset">Asset</option>
           <option value="prompt">Prompt</option>
@@ -324,7 +326,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       <div className="mb-6">
         <label className="block mb-2">Product File(s) :</label>
-        <input
+        <Input
           type="file"
           name="product_files"
           onChange={(e) => {
@@ -336,7 +338,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
               }));
             }
           }}
-          className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-white focus:outline-none"
+          className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
         />
         {formData.product_files && (
           <p className="mt-2 text-gray-500">
@@ -352,21 +354,21 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       <div className="flex justify-between gap-4">
         <button
           onClick={prevStep}
-          className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"
+          className="bg-white text-indigo-800 font-semibold py-2 px-3 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"
         >
           Previous
         </button>
         <div className="flex gap-3">
           <button
             onClick={save}
-            className="bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-blue-700 hover:shadow-lg transition-all duration-300"
+            className="bg-blue-600 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:bg-blue-700 hover:shadow-lg transition-all duration-300"
             disabled={loading}
           >
             {loading ? "Saving..." : "Save Data"}
           </button>
           <button
             onClick={SubmitData}
-            className="bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-blue-700 hover:shadow-lg transition-all duration-300"
+            className="bg-blue-600 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:bg-blue-700 hover:shadow-lg transition-all duration-300"
             disabled={isSubmitting} // Disable during any loading state
           >
             {isSubmitting ? "Submitting..." : "Submit Data"}

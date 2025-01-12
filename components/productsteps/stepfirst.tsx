@@ -61,7 +61,7 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
     }
   };
   return (
-    <div className="p-8 rounded-lg max-w-4xl mx-auto text-gray-100">
+    <div className="p-8 rounded-lg max-w-4xl mx-auto text-white">
       <h3 className="md:text-4xl text-2xl font-extrabold text-center mb-8">
         Step 1 : Choose a Product Type
       </h3>
@@ -72,8 +72,8 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
             key={index}
             className={`relative flex flex-col items-center justify-center p-6 rounded-xl transition-all duration-300 cursor-pointer ${
               selectedBox === index
-                ? "bg-indigo-900 border-violet-500 shadow-white border-b-2 border-l-2 border-t-0 border-r-0 shadow-sm scale-105"
-                : "bg-indigo-900 border-violet-400 border-t-2 border-r-2 hover:scale-105 hover:shadow-lg"
+                ? "bg-indigo-800 border-violet-500 shadow-white border-b-2 border-l-2 border-t-0 border-r-0 shadow-sm scale-105"
+                : "bg-indigo-800 border-violet-400 border-t-2 border-r-2 hover:scale-105 hover:shadow-lg"
             }`}
             onClick={() => handleBoxClick(index)}
           >
