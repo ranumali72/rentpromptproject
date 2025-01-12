@@ -70,7 +70,9 @@ export default async function ExplorePage() {
       <div className="w-[80%] mx-auto">
         <DynamicSquareBackground
           buttonHref="#"
-          buttonText="Expore Now"
+          buttonHref1="#"
+          buttonText=""
+          buttonText1=""
           description="Search, buy, and utilize AI-generated digital assets, creative prompts, and innovative applications (Rapps) in our marketplace. Discover top-tier AI resources to enhance your projects effortlessly. Unlock the full potential of AI-driven solutions today!"
           tag="Expore"
           title="Explore AI-Generated Digital Assets, Prompts, and Applications (Rapps) Marketplace"

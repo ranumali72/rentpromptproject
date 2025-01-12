@@ -178,8 +178,10 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
         </p> */}
         <div className="w-11/12 mx-auto">
           <DynamicSquareBackground
-            buttonHref="#"
-            buttonText=""
+            buttonHref1="https://discord.gg/kPkYbzMvN3"
+            buttonHref="http://localhost:3000/dashboard/createbounty"
+            buttonText1="join Discord"
+            buttonText="Create a Bounty"
             description=" Be part of a vibrant Bounty Program where every challenge is a chance
           for innovation. Let's advance generative AI together!"
             tag="Expore"
@@ -188,7 +190,7 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
             image1=""
           />
         </div>
-        <div className="flex flex-row items-center gap-4 mt-8">
+        {/* <div className="flex flex-row items-center gap-4 mt-8">
           <Button
             size="lg"
             className="text-sm lg:text-xl font-semibold text-primary-muted bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-2 md:py-3 px-4 md:px-6 dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
@@ -213,7 +215,7 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
           >
             Join Discord →
           </a>
-        </div>
+        </div> */}
       </div>
       <SpaceModal
         title="New Bounty"

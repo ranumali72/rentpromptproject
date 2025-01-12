@@ -80,7 +80,9 @@ const RentPage = async () => {
         <div className="w-11/12 mx-auto rounded-md overflow-hidden">
         <DynamicSquareBackground
         buttonHref="#"
+        buttonHref1="#"
         buttonText="Rent Now"
+        buttonText1=""
         description="Create and monetize AI apps with ease"
         tag="Alpha"
         title="AI Apps"

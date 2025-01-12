@@ -8,7 +8,9 @@ export default function DynamicSquareBackground({
   tag,
   description,
   buttonText,
+  buttonText1,
   buttonHref,
+  buttonHref1,
   image,
   image1,
 }: Readonly<{
@@ -16,7 +18,9 @@ export default function DynamicSquareBackground({
   tag: string;
   description: string;
   buttonText: string;
+  buttonText1: string;
   buttonHref: string;
+  buttonHref1: string;
   image: string;
   image1: string;
 }>) {
@@ -49,16 +53,34 @@ export default function DynamicSquareBackground({
             <p className="mt-1 text-neutral-400 break-words whitespace-normal w-full sm:w-80 md:w-96 lg:w-[35rem]">
               {description}
             </p>
-            {buttonText && (
-              <Link
-                className="z-20 inline-flex h-12 w-48 items-center justify-center"
-                href={buttonHref}
-              >
-                <ButtonRotatingBackgroundGradient>
-                  {buttonText}
-                </ButtonRotatingBackgroundGradient>
-              </Link>
-            )}
+            <div className="flex gap-2">
+              <div>
+                {buttonText && (
+                  <Link
+                    className="z-20 inline-flex h-12 w-48 items-center justify-center"
+                    href={buttonHref}
+                  >
+                    <ButtonRotatingBackgroundGradient>
+                      {buttonText}
+                    </ButtonRotatingBackgroundGradient>
+                  </Link>
+                )}
+              </div>
+              <div>
+                {buttonText1 && (
+                  <Link
+                    className="z-20 inline-flex h-12 w-48 items-center justify-center"
+                    href={buttonHref1}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ButtonRotatingBackgroundGradient>
+                      {buttonText1}
+                    </ButtonRotatingBackgroundGradient>
+                  </Link>
+                )}
+              </div>
+            </div>
           </div>
           <div className="relative">
             {/* First Image */}
