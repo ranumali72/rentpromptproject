@@ -27,11 +27,13 @@ interface RentFormProps {
 
 const RentForm = ({ rapp, user }: RentFormProps) => {
   const [output, setOutput] = useState<string | undefined>();
+  const [data, setData] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   // const [imageFile, setImageFile] = useState<String | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [audioKey, setAudioKey] = useState(0);
+  const [videoOutput, setVideoOutput] = useState("");
   const [audioFile, setAudioFile] = useState<string | null>(null);
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
@@ -92,10 +94,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       //audio generation model 
       const { output } = runResponse;
-      const newAudioFile = output?.audio_file?.url;
-      setAudioFile(null);
-      setAudioFile(newAudioFile);
-      setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
@@ -118,8 +116,11 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       } else {
         toast.error(result.message);
       }
-
-      console.log("output: ", runResponse.output);
+      setData(runResponse.output);
+      setVideoOutput(runResponse?.output?.video?.url);
+      const newAudioFile = runResponse?.output?.audio_file?.url;
+      setAudioFile(newAudioFile);
+      setAudioKey((prevKey) => prevKey + 1); 
 
       setOutput(runResponse.output.result);
     } catch (error) {
@@ -233,53 +234,115 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     setImageFile(e.target.files?.[0] || null);
   };
 
-  const systemPrompt = rapp.systemVariables.map((variable, i) => (
-    <div key={i} className="mb-4">
-      <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>
-      <Input
-        type="text"
-        name={variable}
-        className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
-        placeholder="Enter keyword"
-        required={true}
-      />
-    </div>
-  ));
-
   const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     e.target.style.height = "auto"; // Reset height to auto to calculate new height
     e.target.style.height = `${e.target.scrollHeight}px`; // Set the height to the scroll height
   };
-  const userPrompt = rapp.userVariables.map((variable, i) => (
-    <div key={i} className="mb-4">
-      <Label className="block text-sm sm:text-lg font-medium ml-1 mb-1">
-        {variable}:
-      </Label>
-      <textarea
-        // type="text"
-        name={variable}
-        className="w-full p-2 bg-indigo-600  border border-white rounded-lg text-lg overflow-hidden"
-        placeholder="Enter keyword"
-        required={true}
-        rows={1}
-        style={{ minHeight: "40px" }}
-        onInput={handleTextareaChange}
-      />
-    </div>
-  ));
+
+  const systemPrompt = rapp?.systemVariables?.map((variable, i) => {
+    // Check if the variable is an object or a string
+    if (typeof variable === "object" && variable !== null) {
+      return (
+        <div key={i} className="mb-4">
+          <Label className="block text-lg font-medium ml-1 mb-1">{variable.displayName}:</Label>
+          <Input
+            type="text"
+            name={variable.name}
+            className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+            placeholder={variable.placeholder || ""}
+            required={true}
+          />
+          <p className="text-sm">{variable.description || ""}</p>
+        </div>
+      );
+    } else if (typeof variable === "string") {
+      // Handle the simple string case
+      return (
+        <div key={i} className="mb-4">
+          <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>
+          <Input
+            type="text"
+            name={variable}
+            className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+            placeholder={`Enter ${variable}`}
+            required={true}
+          />
+        </div>
+      );
+    }
+    return null; // Return null if variable is neither object nor string
+  });
   
-  const negativePrompt = rapp.negativeVariables.map((variable, i) => (
-    <div key={i} className="mb-4">
-      <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>
-      <Input
-        type="text"
-        name={variable}
-        className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
-        placeholder="Enter keyword"
-        required={true}
-      />
-    </div>
-  ));
+  const userPrompt = rapp?.userVariables?.map((variable, i) => {
+    if (typeof variable === "object" && variable !== null) {
+      return (
+        <div key={i} className="mb-4">
+          <Label className="block text-sm sm:text-lg font-medium ml-1 mb-1">
+            {variable.displayName}:
+          </Label>
+          <textarea
+            name={variable.name}
+            className="w-full p-2 bg-indigo-600 border border-white rounded-lg text-lg overflow-hidden"
+            placeholder={variable.placeholder || ""}
+            required={true}
+            rows={1}
+            style={{ minHeight: "40px" }}
+            onInput={handleTextareaChange}
+          />
+          <p className="text-sm">{variable.description || ""}</p>
+        </div>
+      );
+    } else if (typeof variable === "string") {
+      return (
+        <div key={i} className="mb-4">
+          <Label className="block text-sm sm:text-lg font-medium ml-1 mb-1">{variable}:</Label>
+          <textarea
+            name={variable}
+            className="w-full p-2 bg-indigo-600 border border-white rounded-lg text-lg overflow-hidden"
+            placeholder={`Enter ${variable}`}
+            required={true}
+            rows={1}
+            style={{ minHeight: "40px" }}
+            onInput={handleTextareaChange}
+          />
+        </div>
+      );
+    }
+    return null;
+  });
+  
+  const negativePrompt = rapp?.negativeVariables?.map((variable, i) => {
+    if (typeof variable === "object" && variable !== null) {
+      return (
+        <div key={i} className="mb-4">
+          <Label className="block text-lg font-medium ml-1 mb-1">{variable.displayName}:</Label>
+          <Input
+            type="text"
+            name={variable.name}
+            className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+            placeholder={variable.placeholder || ""}
+            required={true}
+          />
+          <p className="text-sm">{variable.description || ""}</p>
+        </div>
+      );
+    } else if (typeof variable === "string") {
+      return (
+        <div key={i} className="mb-4">
+          <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>
+          <Input
+            type="text"
+            name={variable}
+            className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+            placeholder={`Enter ${variable}`}
+            required={true}
+          />
+        </div>
+      );
+    }
+    return null;
+  });
+  
 
   function closeModal(): void {
     setIsModalOpen(false);
@@ -332,7 +395,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
         <div className="bg-indigo-800 px-4 py-4 min-h-80 h-fit rounded">
           <div className="">
-            {output ? (
+            {data ? (
               <div>
                 {rapp.modelType === "text" ? (
                   <div className="text-sm rounded-lg h-fit relative">
@@ -411,33 +474,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                   </div>
                 ) : null}
 
-                {rapp.modelType === "video" ? (
-                  <div className="rounded-lg relative h-fit">
-                    <div
-                      className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                      onClick={handleDownload}
-                    >
-                      {spinLoading ? (
-                        <div className="loader"></div>
-                      ) : (
-                        <Download className="" />
-                      )}
-                    </div>
-                    <video
-                      className="rounded-lg shadow-lg"
-                      controls
-                      width="640"
-                      height="360"
-                    >
-                      <source
-                        src={output}
-                        type="video/mp4"
-                      />
+                 {rapp.modelType === "video" && videoOutput && (
+                  <div className="w-full flex justify-center items-center mt-4">
+                    <video controls className="w-full max-w-2xl rounded-lg">
+                      <source src={videoOutput} type="video/mp4" />
                       Your browser does not support the video tag.
                     </video>
                   </div>
-                ) : null
-                }
+                )}
                 
              {audioFile ? (
                 <div className="relative flex flex-col justify-between h-full">

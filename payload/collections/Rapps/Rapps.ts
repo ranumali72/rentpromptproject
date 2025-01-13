@@ -216,15 +216,26 @@ export const Rapps: CollectionConfig = {
             return res.status(404).json({ message: "Rapp not found" });
           }
 
-          const rappData = rapp.docs[0]; // The first document from the search result
+          const rappData = rapp.docs[0];
 
-          const systemVariables = extractVariablesInBrackets(
-            rappData.systemprompt
-          );
+          const systemVariables = extractVariablesInBrackets(rappData.systemprompt);
           const userVariables = extractVariablesInBrackets(rappData.prompt);
           const negativeVariables = extractVariablesInBrackets(
             rappData.negativeprompt
           );
+
+          const systemVar = Array.isArray(rappData.systemVariables) && rappData.systemVariables.length > 0 
+            ? rappData.systemVariables 
+            : systemVariables;
+
+          const userVar = Array.isArray(rappData.promptVariables) && rappData.promptVariables.length > 0 
+            ? rappData.promptVariables 
+            : userVariables;
+
+          const negativeVar = Array.isArray(rappData.negativeVariables) && rappData.negativeVariables.length > 0 
+            ? rappData.negativeVariables 
+            : negativeVariables;
+
 
           res.json({
             likes: rappData.likes,
@@ -240,9 +251,9 @@ export const Rapps: CollectionConfig = {
             totalCost: rappData.totalCost,
             user: rappData.creator.user_name,
             userId: rappData.creator.id,
-            systemVariables: systemVariables,
-            userVariables: userVariables,
-            negativeVariables: negativeVariables,
+            systemVariables: systemVar,
+            userVariables: userVar,
+            negativeVariables: negativeVar,
             creatorName: rappData.creator.user_name,
             creatorId: rappData.creator.id,
             creatorProfile: rappData.creator.profileImage,

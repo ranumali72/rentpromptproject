@@ -21,6 +21,7 @@ export interface Config {
     tags: Tag;
     purchases: Purchase;
     rappsPurchase: RappsPurchase;
+    privateRapps: PrivateRapp;
     prices: Price;
     paymentdetails: Paymentdetail;
     contactInfo: ContactInfo;
@@ -41,7 +42,7 @@ export interface User {
   user_name?: string | null;
   AuthProvider?: string | null;
   coinBalance: number;
-  role: 'admin' | 'user';
+  role: 'admin' | 'entAdmin' | 'entUser' | 'user';
   products?: (string | Product)[] | null;
   product_files?: (string | ProductFile)[] | null;
   purchases?: (string | Purchase)[] | null;
@@ -53,7 +54,7 @@ export interface User {
   genInfo?: {
     education?: string | null;
     skills?: string | null;
-    gender?: ('male' | 'female' | 'other')[] | null;
+    gender?: ('male' | 'female' | 'other') | null;
     age?: number | null;
     profession?: string | null;
     workExperience?: number | null;
@@ -98,6 +99,19 @@ export interface User {
   productListing?: number | null;
   userType?: ('individual' | 'enterprise') | null;
   over18?: boolean | null;
+  domain?: string | null;
+  members?: (string | User)[] | null;
+  associatedWith?: (string | null) | User;
+  rappAccess?:
+    | {
+        rappId: string | PrivateRapp;
+        getAccess?: ('read' | 'delete' | 'create' | 'update')[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  privateRapps?: (string | PrivateRapp)[] | null;
+  createRappPermission?: boolean | null;
+  tokens: number;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -366,9 +380,6 @@ export interface Model {
   id: string;
   name: string;
   description: string;
-  about: {
-    [k: string]: unknown;
-  }[];
   type: 'text' | 'image' | 'audio' | 'video' | 'vision';
   imageinput: boolean;
   provider: 'groq' | 'openai' | 'replicate' | 'falai';
@@ -390,7 +401,7 @@ export interface Model {
     };
     replicate?: {
       modelname: string;
-      apitoken: string;
+      apikey: string;
     };
     openai?: {
       modelname: string;
@@ -408,7 +419,7 @@ export interface Model {
     };
     replicate?: {
       modelname: string;
-      apitoken: string;
+      apikey: string;
     };
     openai?: {
       modelname: string;
@@ -542,6 +553,92 @@ export interface RappsPurchase {
   id: string;
   rapps?: (string | null) | Rapp;
   user: string | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "privateRapps".
+ */
+export interface PrivateRapp {
+  id: string;
+  modelType: 'text' | 'image';
+  model: string | Model;
+  key: 'test' | 'prod';
+  systemprompt?: string | null;
+  prompt?: string | null;
+  negativeprompt?: string | null;
+  status: 'pending' | 'approved' | 'denied';
+  slug?: string | null;
+  imageinput: boolean;
+  purchases?:
+    | {
+        user: string | User;
+        id?: string | null;
+      }[]
+    | null;
+  name: string;
+  description: string;
+  price?: number | null;
+  totalCost: number;
+  tokens: number;
+  image?: string | Media | null;
+  creator: string | User;
+  systemVariables?:
+    | {
+        name: string;
+        identifier: string;
+        displayName: string;
+        description: string;
+        placeholder?: string | null;
+        type: 'string' | 'number' | 'boolean' | 'select';
+        allowMultiple: boolean;
+        options?: string[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  promptVariables?:
+    | {
+        name: string;
+        identifier: string;
+        displayName: string;
+        description: string;
+        placeholder?: string | null;
+        type: 'string' | 'number' | 'boolean' | 'select';
+        allowMultiple: boolean;
+        options?: string[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  negativeVariables?:
+    | {
+        name: string;
+        identifier: string;
+        displayName: string;
+        description: string;
+        placeholder?: string | null;
+        type: 'string' | 'number' | 'boolean' | 'select';
+        allowMultiple: boolean;
+        options?: string[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  access?:
+    | {
+        userId: string | User;
+        getAccess: ('read' | 'delete' | 'update')[];
+        id?: string | null;
+      }[]
+    | null;
+  settings?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }

@@ -61,6 +61,7 @@ export default NextAuth({
             _verified: true,
             user_name: user.name,
             AuthProvider: account.provider,
+            tokens:0
           },
         });
 

@@ -57,7 +57,7 @@ export const handler: PayloadHandler = async (req, res) => {
       }
     }
 
-    const prompt = replaceVariables(rapp.prompt ?? "", promptValues ?? {});
+    const prompt = replaceVariables(rapp.prompt ?? "", obj ?? {});
     const negativePrompt = replaceVariables(
       rapp.negativeprompt ?? "",
       negativeValues ?? {}
@@ -66,14 +66,23 @@ export const handler: PayloadHandler = async (req, res) => {
       rapp.systemprompt ?? "",
       systemValues ?? {}
     );
-    const apiKey =
-      (rapp.key === "prod"
-        ? model.prodkeys?.groq?.apikey
-        : model.testkeys?.groq?.apikey) ?? "";
-    const modelName =
-      (rapp.key === "prod"
-        ? model.prodkeys?.groq?.modelname
-        : model.testkeys?.groq?.modelname) ?? "";
+
+    let apiKey =''
+      let modelName =''
+  
+      if(model.provider === 'openai'){
+        apiKey=(rapp?.key === 'prod' ? model.prodkeys?.openai?.apikey:model.prodkeys?.openai?.apikey) ?? ''
+        modelName=(rapp?.key === 'prod' ? model.prodkeys?.openai?.modelname : model.testkeys?.openai?.modelname) ?? ''
+      }else if(model.provider === 'groq'){
+        apiKey=(rapp.key === 'prod' ? model.prodkeys?.groq?.apikey : model.testkeys?.groq?.apikey) ?? ''
+        modelName=(rapp.key === 'prod' ? model.prodkeys?.groq?.modelname : model.testkeys?.groq?.modelname) ?? ''
+      }else if(model.provider === 'replicate'){
+        apiKey=(rapp.key==='prod'?model.prodkeys?.replicate?.apikey : model.testkeys?.replicate?.apikey) ?? ''
+        modelName=(rapp.key==='prod'?model.prodkeys?.replicate?.modelname:model.testkeys?.replicate?.modelname) ?? ''
+      }else if(model.provider === 'falai'){
+        apiKey=(rapp.key==='prod'?model.prodkeys?.falai?.apikey:model.testkeys?.falai?.apikey) ?? ''
+        modelName=(rapp.key==='prod'?model.prodkeys?.falai?.modelname:model.testkeys?.falai?.modelname) ?? ''
+      }
 
     const output = await getOutput({
       modelName: modelName,

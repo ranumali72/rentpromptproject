@@ -19,7 +19,7 @@ export const replicate: Field = {
         },
         {
           type: "text",
-          name: "apitoken",
+          name: "apikey",
           required: true,
         },
       ],

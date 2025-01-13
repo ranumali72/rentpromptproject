@@ -3,12 +3,14 @@ const replaceVariables = (
   values: { [key: string]: string }
 ): string => {
   for (const key in values) {
-    // Escape special characters in the key for RegExp, especially $ signs
-    const escapedKey = key.replace(/\$/g, '\\$');
-    const regex = new RegExp(`${escapedKey}\\b`, 'g'); // Match the variable
-    template = template.replace(regex, values[key]); // Replace with value
+    // Determine the actual key in the template
+    const prefixedKey = key.startsWith('$$') ? key : `$$${key}`;
+    const escapedKey = prefixedKey.replace(/[$]/g, '\\$'); // Escape $ for RegExp
+    const regex = new RegExp(`${escapedKey}`, 'g'); // Match the key exactly
+    template = template.replace(regex, values[key]); // Replace occurrences with the value
   }
   return template;
 };
 
 export default replaceVariables;
+

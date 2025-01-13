@@ -39,6 +39,7 @@ const create = async (req: Request, res: Response) => {
         followers: [],
         following: [],
         coinBalance: 0,
+        tokens:0,
         // user_name: email.split("@")[0],
       },
     });
