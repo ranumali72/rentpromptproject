@@ -102,12 +102,12 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
       <div className="flex justify-between">
         <Link
           href="/dashboard"
-          className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"  >
+          className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"  >
           Cancel
         </Link>
         <button
           onClick={handleNextStep}
-          className="bg-blue-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-all duration-300"
+          className="bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300"
         >
           Next
         </button>

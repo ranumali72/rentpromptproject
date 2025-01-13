@@ -5,9 +5,12 @@ import dynamic from "next/dynamic";
 import "react-quill/dist/quill.snow.css";
 import StepNavigation from "../../../../components/ui/dashboard/StepNavigation";
 const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
+import 'react-quill/dist/quill.snow.css';
 import TopHeader from "@/components/ui/topheader";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 const BlogMultiStepForm = () => {
   const router = useRouter();
@@ -451,27 +454,30 @@ const BlogMultiStepForm = () => {
   };
 
   return (
-    <div className="p-5 mt-16">
+    <>
+    <TopHeader
+        title="Create Blog"
+        buttonName="All Blogs"
+        buttonLink="/dashboard/allblog"
+      />
+    <div className="bg-dash-foreground max-4 md:mx-6 rounded-lg py-2">
       <StepNavigation step={step} totalSteps={totalSteps} />
       <div className="md:flex  mt-6">
         {/* Left Panel */}
-        <div className=" md:w-1/2  md:p-6">
+        <div className=" md:w-1/2 px-4 md:px-6">
           {step === 1 && (
             <div>
-              <h2 className="text-2xl font-bold text-center mb-4">
-                Step 1: Blog
-              </h2>
               <div className="mb-4">
                 <label className="block text-sm font-medium mb-2">
                   Blog Title
                 </label>
-                <input
+                <Input
                   type="text"
                   value={formData.title}
                   onChange={(e) => handleInputChange("title", e.target.value)}
                   placeholder="Enter blog title"
                   required
-                  className="w-full p-3 border border-gray-300 rounded-lg bg-indigo-900 text-white focus:outline-none"
+                  className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
                 />
                 {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
                 <p className="text-sm text-gray-400 mt-1 ms-1">
@@ -482,11 +488,11 @@ const BlogMultiStepForm = () => {
                 <label className="block text-sm font-medium mb-2">
                   Blog Description
                 </label>
-                <textarea
+                <Textarea
                   value={formData.content}
                   onChange={(e) => handleInputChange("content", e.target.value)}
                   placeholder="Enter description"
-                  className="w-full p-3 h-96 border border-gray-300 rounded-lg overflow-y-auto bg-indigo-900 text-white focus:outline-none"
+                  className="w-full p-3 h-96 border border-gray-300 rounded-lg overflow-y-auto bg-dash text-white focus:outline-none"
                 />
                 <p className="text-sm text-gray-400 mt-1 ms-1">
                   Enter the blog description.
@@ -494,15 +500,14 @@ const BlogMultiStepForm = () => {
               </div>
 
               <button
-                // onClick={nextStep}
-                onClick={() => {
-                  if (!formData.title || !formData.content) {
-                    toast.error("Please fill in all fields before proceeding.");
-                  } else {
-                    nextStep();
-                  }
-                }}
-                className="py-2 px-4 mb-5 md:mb-0 rounded text-white font-bold focus:outline-none bg-blue-600 hover:bg-blue-700"
+onClick={() => {
+  if (!formData.title || !formData.content) {
+    toast.error("Please fill in all fields before proceeding.");
+  } else {
+    nextStep();
+  }
+}}
+                className="py-2 px-4 mb-5 md:mb-0 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
               >
                 Next
               </button>
@@ -511,10 +516,7 @@ const BlogMultiStepForm = () => {
 
           {step === 2 && (
             <div>
-              <h2 className="text-2xl font-bold text-center mb-4">
-                Step 2: Content
-              </h2>
-              <div className="mb-4">
+              <div className="mb-4 relative">
                 <label className="block text-sm font-medium mb-2">
                   Blog Content
                 </label>
@@ -523,7 +525,8 @@ const BlogMultiStepForm = () => {
                   value={formData.richText}
                   onChange={(value) => handleInputChange("richText", value)}
                   placeholder="Enter blog content."
-                  className="bg-white text-black rounded-lg shadow-md"
+                  className="text-white rounded-lg shadow-md"
+                  style={{minHeight: '300px', border: '1px solid'}}
                   modules={modules}
                 />
                 <p className="text-sm text-gray-400 mt-1 ms-1">
@@ -533,28 +536,27 @@ const BlogMultiStepForm = () => {
 
               <div className="flex mt-10 mb-5 md:mb-0 justify-between">
                 <div className="flex gap-4">
-                  <button className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-950 hover:bg-indigo-900">
+                  <button className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200">
                     Cancel
                   </button>
                   <button
                     onClick={prevStep}
-                    className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-950 hover:bg-indigo-900"
+                    className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200"
                   >
                     Previous
                   </button>
                 </div>
                 <button
-                  // onClick={nextStep}
-                  onClick={() => {
-                    if (!formData.richText) {
-                      toast.error(
-                        "Please fill in all fields before proceeding."
-                      );
-                    } else {
-                      nextStep();
-                    }
-                  }}
-                  className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-blue-600 hover:bg-blue-700"
+onClick={() => {
+  if (!formData.richText) {
+    toast.error(
+      "Please fill in all fields before proceeding."
+    );
+  } else {
+    nextStep();
+  }
+}}
+                  className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
                 >
                   Next
                 </button>
@@ -564,10 +566,6 @@ const BlogMultiStepForm = () => {
 
           {step === 3 && (
             <div>
-              <h2 className="text-2xl font-bold text-center mb-6">
-                Step 3: Final Details
-              </h2>
-
               <div className="">
                 <div className="mb-5">
                   <label
@@ -576,13 +574,13 @@ const BlogMultiStepForm = () => {
                   >
                     Upload Images:
                   </label>
-                  <input
+                  <Input
                     type="file"
                     id="image"
                     accept="image/*"
                     multiple
                     onChange={handleFileChange}
-                    className="w-full p-3 border border-gray-300 rounded-xl bg-indigo-900 text-black focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
                   />
                   {error && (
                     <p className="mt-2 text-sm text-red-400">{error}</p>
@@ -610,8 +608,8 @@ const BlogMultiStepForm = () => {
                     key={index}
                     className={`cursor-pointer px-4 py-2 rounded-full ${
                       formData.tags === option.value
-                        ? "bg-blue-600 text-white"
-                        : "bg-gray-300 text-black"
+                        ? "bg-indigo-600 text-white"
+                        : "bg-indigo-800 text-white"
                     }`}
                     onClick={() => handleTagClick(option.value)} // Pass both value and label
                   >
@@ -627,12 +625,12 @@ const BlogMultiStepForm = () => {
                 <label className="block text-sm font-medium mb-2">
                   Reading Time (in minutes)
                 </label>
-                <input
+                <Input
                   type="number"
                   min="0"
                   value={formData.time}
                   onChange={(e) => handleInputChange("time", e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg bg-indigo-900 text-white focus:outline-none"
+                  className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
                   placeholder="Enter total minutes"
                 />
                 <p className="text-sm text-gray-400 mt-1 ms-1">
@@ -662,34 +660,33 @@ const BlogMultiStepForm = () => {
 
               <div className="flex justify-between mt-6 mb-5 md:mb-0">
                 <div className="flex gap-4">
-                  <button className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-950 hover:bg-indigo-900">
+                  <button className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200">
                     Cancel
                   </button>
                   <button
                     onClick={prevStep}
-                    className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-950 hover:bg-indigo-900"
+                    className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200"
                   >
                     Previous
                   </button>
                 </div>
                 <button
-                  // onClick={saveBlog}
-                  onClick={() => {
-                    if (
-                      !formData.approved ||
-                      !formData.time ||
-                      !formData.tags ||
-                      !formData.images ||
-                      formData.images.length === 0
-                    ) {
-                      toast.error(
-                        "Please fill in all fields before proceeding."
-                      );
-                    } else {
-                      saveBlog();
-                    }
-                  }}
-                  className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-blue-600 hover:bg-blue-700"
+onClick={() => {
+  if (
+    !formData.approved ||
+    !formData.time ||
+    !formData.tags ||
+    !formData.images ||
+    formData.images.length === 0
+  ) {
+    toast.error(
+      "Please fill in all fields before proceeding."
+    );
+  } else {
+    saveBlog();
+  }
+}}
+                  className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
                 >
                   {isLoading
                     ? id
@@ -705,12 +702,12 @@ const BlogMultiStepForm = () => {
         </div>
         {/* Right Panel */}
         <div
-          className={`md:w-1/2 p-6 border border-indigo-400 transition-all rounded-lg duration-1000 ${
+          className={`md:w-1/2 px-4 max-sm:py-4 md:h-[70vh] md:overflow-y-auto md:whitespace-nowrap md:p-6 border md:border-indigo-400 transition-all rounded-lg duration-1000 ${
             isBlurred ? "shadow-2xl blur-md" : "shadow-2xl blur-none"
           }`}
         >
           <div className="overflow-hidden max-w-2xl w-full">
-            <div className="bg-indigo-800 p-6">
+            <div className="bg-dash-foreground">
               <div className="flex justify-between">
                 <p className="text-sm">
                   Reading Time:{" "}
@@ -774,6 +771,7 @@ const BlogMultiStepForm = () => {
         </div>
       </div>
     </div>
+    </>
   );
 };
 

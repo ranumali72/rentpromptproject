@@ -118,7 +118,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           </button>
           <Link
             href="/dashboard"
-            className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"
+            className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
             >
             Cancel
           </Link>

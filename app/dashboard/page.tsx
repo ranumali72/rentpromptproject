@@ -1,20 +1,11 @@
-import ProfileSidebar from "@/components/ProfileSidebar";
-import { Icons } from "@/components/Icons";
-import Container from "@/components/ui/container";
-import { spacelists } from "@/app/(mainapp)/(profile)/data/spacelists";
 import { Each } from "@/components/each";
 import { DashboardCard } from "@/components/ui/dashboardcard";
-
 import EaringCard from "@/components/ui/earingcard";
 import TopHeader from "@/components/ui/topheader";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
-import ProductsList from "@/components/ui/dashboard/productslist";
-import BlogList from "@/components/ui/dashboard/blogslist";
-import BountyList from "@/components/ui/dashboard/bountylist";
-import EarningsSelect from "@/components/ui/dashboard/earnigcardselect";
-import DataTable from "@/components/ui/dashboard/datatable";
 import DataCards from "@/components/ui/dashboard/datatable";
+import { redirect } from "next/navigation";
 
 const CardData = [
   {
@@ -66,33 +57,30 @@ const DashBoard = async () => {
       tooltipMessage: "Your Total Earning",
     },
   ];
-  // console.log("user DashBoard", user);
+  // Redirect if the user is not logged in
+  if (! user) {
+    redirect("/sign-in"); // Replace "/login" with your login route
+    return null;
+  }
+
   return (
     <div className="items-center">
       <TopHeader title={"Dashboard"} />
-      <div className="border-t">
-        <div className="">
-          <div className="h-full px-4 py-6 lg:px-6">
+      <div>
+        <div>
+          <div className="h-full px-4 py-2 md:px-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <Each
                 of={earningsData}
                 render={(item, index) => (
-                  <EaringCard
-                    key={index}
-                    title={item.title}
-                    value={item.value}
-                    tooltipMessage={item.tooltipMessage}
-                  />
+                  <EaringCard key={index} title={item.title} value={item.value} tooltipMessage={item.tooltipMessage}/>
                 )}
               />
             </div>
-            {/* <EarningsSelect/> */}
-
             <div className="mt-10">
               <h3 className="text-base md:text-3xl font-bold text-white">
                 Getting started
               </h3>
-
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-5">
                 <Each
                   of={CardData}
@@ -110,19 +98,13 @@ const DashBoard = async () => {
               </div>
             </div>
           </div>
-          {/* <ItemsList userId={user?.id}/> */}
-          <div className="py-4 px-6 lg:px-8">
+          <div className="py-4 px-4 md:px-6">
             <DataCards userId={user?.id} />
-            {/* <ProductsList userId={user?.id} title="Products" />
-              <BlogList userId={user?.id} title="Blogs" />
-              <BountyList userId={user?.id} title="Bounty" /> */}
           </div>
-
-          {/* </div> */}
-          {/* </div> */}
         </div>
       </div>
     </div>
   );
 };
+
 export default DashBoard;

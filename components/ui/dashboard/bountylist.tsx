@@ -33,22 +33,22 @@ const BountyList: React.FC<ItemsListProps> = async ({ userId, title }) => {
   // console.log("Fetched bounties: ", bounties);
 
   return (
-    <div className="relative overflow-x-hidden mt-10">
-      {title && (
+    <div className="relative overflow-x-hidden">
+      {/* {title && (
         <h3 className="text-base md:text-3xl font-bold text-white mb-5">
           {title}
         </h3>
-      )}
+      )} */}
 
       {bounties && bounties.length > 0 ? (
-        <section className="py-2 px-2 ">
+        <section className=" ">
           <div className="grid gap-4">
             {bounties.map((data: any, index: any) => (
               <article
                 key={data.id}
-                className="md:flex items-center bg-[#111D45] rounded-lg shadow-lg overflow-hidden  w-[90%] mx-auto"
+                className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden w-full mx-auto"
               >
-                <div className="p-5 text-white w-full">
+                <div className="p-4 text-white w-full">
                   {/* Date and Menu Section */}
                   <div className="flex justify-between items-center text-xs text-gray-400 mb-3">
                     <div>

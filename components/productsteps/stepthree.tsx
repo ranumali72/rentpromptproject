@@ -364,7 +364,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           </button>
           <Link
             href="/dashboard"
-            className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"
+            className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
           >
             Cancel
           </Link>
@@ -372,7 +372,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
         <button
           onClick={handleNext}
-          className="bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-blue-700 hover:shadow-lg transition-all duration-300 flex items-center justify-center"
+          className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 flex items-center justify-center"
         >
           Next
         </button>
