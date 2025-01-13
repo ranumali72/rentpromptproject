@@ -16,7 +16,7 @@ import coinImage from "../../public/img/coin-png.png";
 import { Copy, Download, Play } from "lucide-react";
 import Skeleton from "../Skeleton/index";
 import DescriptionToggle from "../DescriptionToggle";
-import totalCost from "@/payload/collections/Rapps/components/totalCost";
+// import totalCost from "@/payload/collections/Rapps/components/totalCost";
 
 
 interface Rapp {

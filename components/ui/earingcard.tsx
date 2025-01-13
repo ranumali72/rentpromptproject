@@ -1,7 +1,8 @@
-"use client"
+"use client";
 import React, { useState } from "react";
+import coinImage from "../../public/img/coin-png.png";
 
-function EarningCard({ title, value }) {
+function EarningCard({ title, value, tooltipMessage }) {
   return (
     <div className="rounded-lg p-4 bg-dash-foreground max-w-sm relative transform transition duration-500 hover:scale-105 hover:shadow-xl">
       <div className="flex items-center space-x-1">
@@ -29,11 +30,14 @@ function EarningCard({ title, value }) {
           </button>
           {/* Tooltip */}
           <div className="absolute left-0 -top-8 w-max bg-gray-800 text-white text-xs rounded-md px-2 py-1 opacity-0 group-hover:opacity-100 transition duration-300">
-            This is the tooltip message
+            {tooltipMessage}
           </div>
         </div>
       </div>
-      <div className="mt-2 text-2xl font-bold text-white">{value}</div>
+      <div className="flex items-center mt-2 text-2xl font-bold text-white">
+        <img src={coinImage.src} alt="" className="h-5 w-5" />
+        {value}
+      </div>
     </div>
   );
 }

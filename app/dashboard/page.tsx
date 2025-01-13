@@ -40,72 +40,88 @@ const CardData = [
   },
 ];
 
-const earningsData = [
-  { title: "Balance", value: "$0" },
-  { title: "Last 7 Days", value: "$150" },
-  { title: "Last 28 Days", value: "$600" },
-  { title: "Total Earnings", value: "$2000" },
-];
-
 const DashBoard = async () => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
 
-  // console.log("user DashBoard",user)
+  const earningsData = [
+    {
+      title: "Balance",
+      value: user?.coinBalance.toFixed(2),
+      tooltipMessage: "Your Currect Balance",
+    },
+    {
+      title: "Last 7 Days",
+      value: "150",
+      tooltipMessage: "Your Last 7 Days Earing",
+    },
+    {
+      title: "Last 28 Days",
+      value: "600",
+      tooltipMessage: "Your Last 28 Days Earing",
+    },
+    {
+      title: "Total Earnings",
+      value: "2000",
+      tooltipMessage: "Your Total Earning",
+    },
+  ];
+  // console.log("user DashBoard", user);
   return (
     <div className="items-center">
       <TopHeader title={"Dashboard"} />
-        <div className="border-t">
-          <div className="">
-            <div className="h-full px-4 py-6 lg:px-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="border-t">
+        <div className="">
+          <div className="h-full px-4 py-6 lg:px-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <Each
+                of={earningsData}
+                render={(item, index) => (
+                  <EaringCard
+                    key={index}
+                    title={item.title}
+                    value={item.value}
+                    tooltipMessage={item.tooltipMessage}
+                  />
+                )}
+              />
+            </div>
+            {/* <EarningsSelect/> */}
+
+            <div className="mt-10">
+              <h3 className="text-base md:text-3xl font-bold text-white">
+                Getting started
+              </h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-5">
                 <Each
-                  of={earningsData}
+                  of={CardData}
                   render={(item, index) => (
-                    <EaringCard
+                    <DashboardCard
                       key={index}
                       title={item.title}
-                      value={item.value}
+                      description={item.description}
+                      Icon={item.Icon}
+                      href={item.href}
+                      disabled={item.disabled}
                     />
                   )}
                 />
               </div>
-              {/* <EarningsSelect/> */}
-
-              <div className="mt-10">
-                <h3 className="text-base md:text-3xl font-bold text-white">
-                  Getting started
-                </h3>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-5">
-                  <Each
-                    of={CardData}
-                    render={(item, index) => (
-                      <DashboardCard
-                        key={index}
-                        title={item.title}
-                        description={item.description}
-                        Icon={item.Icon}
-                        href={item.href}
-                        disabled={item.disabled}
-                      />
-                    )}
-                  />
-                </div>
-              </div>
             </div>
-            {/* <ItemsList userId={user?.id}/> */}
-            <div className="py-4 px-6 lg:px-8">
-              <DataCards userId={user?.id} />
-              {/* <ProductsList userId={user?.id} title="Products" />
+          </div>
+          {/* <ItemsList userId={user?.id}/> */}
+          <div className="py-4 px-6 lg:px-8">
+            <DataCards userId={user?.id} />
+            {/* <ProductsList userId={user?.id} title="Products" />
               <BlogList userId={user?.id} title="Blogs" />
               <BountyList userId={user?.id} title="Bounty" /> */}
-            </div>
-
-            {/* </div> */}
-            {/* </div> */}
           </div>
+
+          {/* </div> */}
+          {/* </div> */}
         </div>
+      </div>
     </div>
   );
 };
