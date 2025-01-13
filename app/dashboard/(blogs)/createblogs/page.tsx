@@ -8,6 +8,7 @@ const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
 import TopHeader from "@/components/ui/topheader";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
+
 const BlogMultiStepForm = () => {
   const router = useRouter();
   const searchParams = useSearchParams(); // Use this to get query parameters
@@ -292,51 +293,7 @@ const BlogMultiStepForm = () => {
     ],
   };
 
-  // const htmlToPayloadRichText = (htmlString) => {
-  //   try {
-  //     const parser = new DOMParser();
-  //     const doc = parser.parseFromString(htmlString, "text/html");
-  //     const blocks = Array.from(doc.body.childNodes).map((node) => {
-  //       if (node.nodeName === "P") {
-  //         return {
-  //           type: "paragraph",
-  //           children: [{ text: node.textContent || "" }],
-  //         };
-  //       } else if (/^H[1-6]$/.test(node.nodeName)) {
-  //         return {
-  //           type: `heading-${node.nodeName.slice(1)}`, // Extracts the number from H1, H2, etc.
-  //           children: [{ text: node.textContent || "" }],
-  //         };
-  //       } else if (node.nodeName === "OL") {
-  //         return {
-  //           type: "ordered-list",
-  //           children: Array.from(node.childNodes).map((child) => ({
-  //             type: "list-item",
-  //             children: [{ text: child.textContent || "" }],
-  //           })),
-  //         };
-  //       } else if (node.nodeName === "UL") {
-  //         return {
-  //           type: "unordered-list",
-  //           children: Array.from(node.childNodes).map((child) => ({
-  //             type: "list-item",
-  //             children: [{ text: child.textContent || "" }],
-  //           })),
-  //         };
-  //       }
-
-  //       // Default fallback
-  //       return {
-  //         type: "paragraph",
-  //         children: [{ text: node.textContent || "" }],
-  //       };
-  //     });
-  //     return blocks;
-  //   } catch (error) {
-  //     console.error("Error converting HTML to Payload rich text:", error);
-  //     return [];
-  //   }
-  // };  
+ 
 
   const htmlToPayloadRichText = (htmlString) => {
     try {
@@ -419,9 +376,6 @@ const BlogMultiStepForm = () => {
   const saveBlog = async () => {
     const BlogsTags = new FormData();
     console.log("formData.richText", formData.richText);
-    // const blogImg = formData.images.map((item) => ({
-    //   image: item.id,
-    // }));
     setIsLoading(true);
     const blogImg = formData.images
       .map((item) => {
@@ -527,6 +481,9 @@ const BlogMultiStepForm = () => {
                   required
                   className="w-full p-3 border border-gray-300 rounded-lg bg-indigo-900 text-white focus:outline-none"
                 />
+                 {error && (
+                    <p className="mt-2 text-sm text-red-400">{error}</p>
+                  )}
               </div>
               <div className="mb-4">
                 <label className="block text-sm font-medium mb-2">
@@ -540,7 +497,14 @@ const BlogMultiStepForm = () => {
                 />
               </div>
               <button
-                onClick={nextStep}
+                // onClick={nextStep}
+                onClick={() => {
+                  if (!formData.title || !formData.content) {
+                    toast.error("Please fill in all fields before proceeding.");
+                  } else {
+                    nextStep();
+                  }
+                }}
                 className="py-2 px-4 mb-5 md:mb-0 rounded text-white font-bold focus:outline-none bg-blue-600 hover:bg-blue-700"
               >
                 Next
@@ -580,7 +544,14 @@ const BlogMultiStepForm = () => {
                   </button>
                 </div>
                 <button
-                  onClick={nextStep}
+                  // onClick={nextStep}
+                  onClick={() => {
+                    if (!formData.richText) {
+                      toast.error("Please fill in all fields before proceeding.");
+                    } else {
+                      nextStep();
+                    }
+                  }}
                   className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-blue-600 hover:bg-blue-700"
                 >
                   Next
@@ -686,7 +657,14 @@ const BlogMultiStepForm = () => {
                   </button>
                 </div>
                 <button
-                  onClick={saveBlog}
+                  // onClick={saveBlog}
+                  onClick={() => {
+                    if (!formData.approved||!formData.time||!formData.tags||!formData.images||formData.images.length === 0) {
+                      toast.error("Please fill in all fields before proceeding.");
+                    } else {
+                      saveBlog()
+                    }
+                  }}
                   className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-blue-600 hover:bg-blue-700"
                 >
                   {isLoading
@@ -776,13 +754,3 @@ const BlogMultiStepForm = () => {
 };
 
 export default BlogMultiStepForm;
-
-//     <div>
-//       <TopHeader
-//         title="Create Blogs"
-//         buttonName="All Products"
-//         buttonLink="/dashboard/allblogs"
-//       />
-//       CreateBlogs</div>
-//   )
-// }
