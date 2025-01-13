@@ -118,7 +118,8 @@ const ProductsList: React.FC<ItemsListProps> = async ({
                   </p>
                   <div className="flex items-center gap-1 items-centertext-base font-medium text-gray-400 mb-2 ">
                     <div>
-                      $
+                    <img src={coinImage.src} alt="" className="h-5 w-5" />
+
                     </div>
                     <p> {data.price}</p>
                   </div>

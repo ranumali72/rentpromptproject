@@ -84,7 +84,9 @@ const BountyList: React.FC<ItemsListProps> = async ({ userId, title }) => {
 
                   {/* Title Section */}
                   <div className="flex items-center gap-1 text-2xl font-medium">
-                      <div>$</div>
+                      <div>
+                        <img src={coinImage.src} alt="" className="h-6 w-6" />
+                      </div>
                       <p>{data.estimatedPrice}</p>
                     </div>
                   <h2 className="text-lg font-semibold mb-2 break-all  whitespace-normal">
