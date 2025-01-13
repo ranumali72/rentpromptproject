@@ -45,7 +45,7 @@ const BlogList: React.FC<ItemsListProps> = async ({ userId, title }) => {
             {blogs.map((data: any, index: any) => (
               <article
                 key={data.id}
-                className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden "
+                className="md:flex items-center bg-[#111D45] rounded-lg shadow-lg overflow-hidden "
               >
                 {/* Left Image Section */}
                 <div className="md:w-1/4">

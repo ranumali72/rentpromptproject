@@ -293,13 +293,11 @@ const BlogMultiStepForm = () => {
     ],
   };
 
- 
-
   const htmlToPayloadRichText = (htmlString) => {
     try {
       const parser = new DOMParser();
       const doc = parser.parseFromString(htmlString, "text/html");
-  
+
       const parseNode = (node: Node): any => {
         if (node.nodeType === Node.TEXT_NODE) {
           return { text: node.textContent || "" };
@@ -318,25 +316,19 @@ const BlogMultiStepForm = () => {
             text: node.textContent || "",
             underline: true,
           };
-        } 
-
-        else if (node.nodeName === "A") {
+        } else if (node.nodeName === "A") {
           return {
             type: "link",
             //url: node.getAttribute("href") || "",
             url: (node as HTMLAnchorElement).getAttribute("href") || "",
             children: Array.from(node.childNodes).map(parseNode),
           };
-        }
-        
-        else if (node.nodeName === "P") {
+        } else if (node.nodeName === "P") {
           return {
             type: "paragraph",
             children: Array.from(node.childNodes).map(parseNode),
           };
-        } 
-        
-        else if (/^H[1-6]$/.test(node.nodeName)) {
+        } else if (/^H[1-6]$/.test(node.nodeName)) {
           return {
             type: `heading-${node.nodeName.slice(1)}`, // Extracts the number from H1, H2, etc.
             children: Array.from(node.childNodes).map(parseNode),
@@ -358,13 +350,13 @@ const BlogMultiStepForm = () => {
             })),
           };
         }
-  
+
         // Default fallback for any other type
         return {
           text: node.textContent || "",
         };
       };
-  
+
       const blocks = Array.from(doc.body.childNodes).map(parseNode);
       return blocks;
     } catch (error) {
@@ -481,9 +473,10 @@ const BlogMultiStepForm = () => {
                   required
                   className="w-full p-3 border border-gray-300 rounded-lg bg-indigo-900 text-white focus:outline-none"
                 />
-                 {error && (
-                    <p className="mt-2 text-sm text-red-400">{error}</p>
-                  )}
+                {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
+                <p className="text-sm text-gray-400 mt-1 ms-1">
+                  Enter the blog title.
+                </p>
               </div>
               <div className="mb-4">
                 <label className="block text-sm font-medium mb-2">
@@ -495,7 +488,11 @@ const BlogMultiStepForm = () => {
                   placeholder="Enter description"
                   className="w-full p-3 h-96 border border-gray-300 rounded-lg overflow-y-auto bg-indigo-900 text-white focus:outline-none"
                 />
+                <p className="text-sm text-gray-400 mt-1 ms-1">
+                  Enter the blog description.
+                </p>
               </div>
+
               <button
                 // onClick={nextStep}
                 onClick={() => {
@@ -529,6 +526,9 @@ const BlogMultiStepForm = () => {
                   className="bg-white text-black rounded-lg shadow-md"
                   modules={modules}
                 />
+                <p className="text-sm text-gray-400 mt-1 ms-1">
+                  Enter the blog content.
+                </p>
               </div>
 
               <div className="flex mt-10 mb-5 md:mb-0 justify-between">
@@ -547,7 +547,9 @@ const BlogMultiStepForm = () => {
                   // onClick={nextStep}
                   onClick={() => {
                     if (!formData.richText) {
-                      toast.error("Please fill in all fields before proceeding.");
+                      toast.error(
+                        "Please fill in all fields before proceeding."
+                      );
                     } else {
                       nextStep();
                     }
@@ -585,6 +587,9 @@ const BlogMultiStepForm = () => {
                   {error && (
                     <p className="mt-2 text-sm text-red-400">{error}</p>
                   )}
+                  <p className="text-sm text-gray-400 mt-1 ms-1">
+                    add the blog image.
+                  </p>
                 </div>
                 {imageUpload && (
                   <span className="text-green-500 font-medium">
@@ -614,6 +619,9 @@ const BlogMultiStepForm = () => {
                   </div>
                 ))}
               </div>
+              <p className="text-sm text-gray-400 mt-1 ms-1">
+                select the blog tags.
+              </p>
 
               <div className="mt-10 mb-6">
                 <label className="block text-sm font-medium mb-2">
@@ -627,21 +635,29 @@ const BlogMultiStepForm = () => {
                   className="w-full p-3 border border-gray-300 rounded-lg bg-indigo-900 text-white focus:outline-none"
                   placeholder="Enter total minutes"
                 />
+                <p className="text-sm text-gray-400 mt-1 ms-1">
+                  Enter the blog reading timing.
+                </p>
               </div>
 
-              <div className="mb-6 flex items-center">
-                <input
-                  type="checkbox"
-                  id="approved"
-                  checked={formData.approved}
-                  onChange={() =>
-                    handleInputChange("approved", !formData.approved)
-                  }
-                  className="mr-2"
-                />
-                <label htmlFor="approved" className="text-sm text-white">
-                  Send To Approved
-                </label>
+              <div className="mb-6">
+                <div className=" flex items-center">
+                  <input
+                    type="checkbox"
+                    id="approved"
+                    checked={formData.approved}
+                    onChange={() =>
+                      handleInputChange("approved", !formData.approved)
+                    }
+                    className="mr-2"
+                  />
+                  <label htmlFor="approved" className="text-sm text-white">
+                    Send To Approved
+                  </label>
+                </div>
+                <p className="text-sm text-gray-400 mt-1 ms-1">
+                  check this send to approved
+                </p>
               </div>
 
               <div className="flex justify-between mt-6 mb-5 md:mb-0">
@@ -659,10 +675,18 @@ const BlogMultiStepForm = () => {
                 <button
                   // onClick={saveBlog}
                   onClick={() => {
-                    if (!formData.approved||!formData.time||!formData.tags||!formData.images||formData.images.length === 0) {
-                      toast.error("Please fill in all fields before proceeding.");
+                    if (
+                      !formData.approved ||
+                      !formData.time ||
+                      !formData.tags ||
+                      !formData.images ||
+                      formData.images.length === 0
+                    ) {
+                      toast.error(
+                        "Please fill in all fields before proceeding."
+                      );
                     } else {
-                      saveBlog()
+                      saveBlog();
                     }
                   }}
                   className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-blue-600 hover:bg-blue-700"

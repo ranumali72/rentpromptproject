@@ -46,7 +46,7 @@ const BountyList: React.FC<ItemsListProps> = async ({ userId, title }) => {
             {bounties.map((data: any, index: any) => (
               <article
                 key={data.id}
-                className="md:flex items-center bg-gray-900 rounded-lg shadow-lg overflow-hidden  w-[90%] mx-auto"
+                className="md:flex items-center bg-[#111D45] rounded-lg shadow-lg overflow-hidden  w-[90%] mx-auto"
               >
                 <div className="p-5 text-white w-full">
                   {/* Date and Menu Section */}
