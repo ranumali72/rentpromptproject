@@ -7,6 +7,7 @@ import openAIModelCall from "../utilities/openaiModel";
 import groqImageChatClient from "../utilities/groqImageChatClient";
 import falAIClient from "../utilities/falChatClient";
 import replicateVedioClient from "../utilities/replicateVedioClient";
+import { vedioReplicateSettings } from "../fields/settings/vedioReplicateSettings";
 
 export const handler: PayloadHandler = async (req, res) => {
   const { obj, url }: { obj: any; url: string | null } = req.body;
@@ -147,11 +148,12 @@ export const handler: PayloadHandler = async (req, res) => {
           settings: {
             apiKey: rapp.model.keys.videoreplicate?.testapikey ?? "",
             model: rapp.model.keys.videoreplicate?.testname ?? "",
-            aspect_ratio:"16:9 ",
+            aspect_ratio: rapp.vedioReplicateSettings?.aspect_ratio ?? "16:9",
             steps: 50,
-            cfg: 3,
+            seeds : rapp.vedioReplicateSettings?.seeds,
+            cfg: rapp?.vedioReplicateSettings?.cfg ?? "3",
             length: 129,
-            target_size: 640,
+            target_size: rapp?.vedioReplicateSettings?.target_size ?? "640",
           },
         });
     }

@@ -23,6 +23,7 @@ interface args {
     model: `${string}/${string}` | `${string}/${string}:${string}`;
     cfg?: number; // default 3.5, max 20 min 0
     steps?: number; // default 30
+    seeds?: number;
     length?: number ;
     target_size ?: number ;
     aspect_ratio?: string; // default 16:9
@@ -38,10 +39,11 @@ export default async function one(arg: args) {
       negative_prompt: "low quality, worst quality, deformed, distorted, watermark" ,
       image : image,
       steps: 50,
-      cfg: 3,
+      cfg: settings.cfg,
       length: 129,
-      target_size: 640,
-      aspect_ratio:"16:9",
+      target_size: settings.target_size,
+      seeds : settings.seeds ,
+      aspect_ratio: settings.aspect_ratio,
     };
 
     const output = await replicate.run(settings.model, {
