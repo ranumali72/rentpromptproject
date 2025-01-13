@@ -9,7 +9,7 @@ import Image from "next/image";
 import { log } from "console";
 import Cookies from "js-cookie";
 import { toast } from "sonner";
-import { Media } from "@/payload/collections/Media";
+// import { Media } from "@/payload/collections/Media";
 import { Step1 } from "@/components/productsteps/stepfirst";
 import { Step2 } from "@/components/productsteps/steptwo";
 import { Step3 } from "@/components/productsteps/stepthree";

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion"; // For animations
 import { Settings } from "lucide-react"; // Icons
 import DynamicFormField from "./ui/DynamicFormField";
-import { seed } from "@/payload/fields/settings/seed";
+// import { seed } from "@/payload/fields/settings/seed";
 
 interface Model {
   model: {

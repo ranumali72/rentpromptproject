@@ -15,7 +15,8 @@ import { purchasePrompt } from '../../endpoints/purchasePrompt';
 import { FalSettingsFields } from "../../fields/settings/ModelAudioSettings/FalSettingsFields";
 import { falAudioSettings } from "../Models/modelSettings/falAudio";
 import { ModelAudioFalSettings } from "../../fields/settings/ModelAudioSettings/ModelAudioFalSettings";
-import { vedioReplicateSettings } from "@/payload/fields/settings/vedioReplicateSettings";
+// import { vedioReplicateSettings } from "@/payload/fields/settings/vedioReplicateSettings";
+import { vedioReplicateSettings } from "./../../../payload/fields/settings/vedioReplicateSettings"
 //import { pdfimport } from "../../endpoints/pdf-import";
 
 const mongoose = require("mongoose");
