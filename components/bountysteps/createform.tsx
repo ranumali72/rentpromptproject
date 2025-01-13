@@ -314,7 +314,7 @@ export default function CreateBountyForm({ user }) {
               <button
                 onClick={prevStep}
                 disabled={currentStep === 1}
-                className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"
+                className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
               >
                 Previous
               </button>
@@ -328,7 +328,7 @@ export default function CreateBountyForm({ user }) {
               ) : (
                 <button
                   onClick={nextStep}
-                  className="bg-blue-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-all duration-300"
+                  className="bg-indigo-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-indigo-700 transition-all duration-300"
                 >
                   Next
                 </button>

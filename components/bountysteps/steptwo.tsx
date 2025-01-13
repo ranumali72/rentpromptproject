@@ -27,7 +27,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
   const today = new Date().toISOString().split("T")[0];
   return (
     <div className="grid gap-6">
-      <h2 className="text-4xl font-extrabold text-center text-white">
+      <h2 className="text-4xl font-extrabold text-center text-white break-words whitespace-normal">
         Step 2: Completion Details
       </h2>
       <div className="flex flex-col">

@@ -354,21 +354,21 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       <div className="flex justify-between gap-4">
         <button
           onClick={prevStep}
-          className="bg-white text-indigo-800 font-semibold py-2 px-3 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"
+          className="bg-white text-indigo-800 font-semibold py-2 px-3 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
         >
           Previous
         </button>
         <div className="flex gap-3">
           <button
             onClick={save}
-            className="bg-blue-600 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:bg-blue-700 hover:shadow-lg transition-all duration-300"
+            className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
             disabled={loading}
           >
             {loading ? "Saving..." : "Save Data"}
           </button>
           <button
             onClick={SubmitData}
-            className="bg-blue-600 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:bg-blue-700 hover:shadow-lg transition-all duration-300"
+            className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
             disabled={isSubmitting} // Disable during any loading state
           >
             {isSubmitting ? "Submitting..." : "Submit Data"}

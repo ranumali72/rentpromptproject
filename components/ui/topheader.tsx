@@ -58,7 +58,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
       {/* Button */}
       {buttonName && buttonLink && (
         <Link href={buttonLink}>
-          <span className="inline-block px-3 py-2 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition duration-300">
+          <span className="inline-block px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-md transition duration-300">
             {buttonName}
           </span>
         </Link>
