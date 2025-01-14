@@ -22,6 +22,7 @@ import { groqVisionKeys } from "./modelKeys/visionGroq";
 import { audioProviders } from "./modelProviders/audio";
 import Model from "@/components/Model";
 import { falAudioSettings } from "./modelSettings/falAudio";
+import {  replicatevideosettings } from './modelSettings/replicateVideo';
 import { ModelAudioFalSettings } from "../../fields/settings/ModelAudioSettings/ModelAudioFalSettings";
 import { falaiAudioKeys } from "./modelKeys/audioFalAi";
 import { replicateVedioKeys } from "./modelKeys/vedioReplicate";
@@ -149,6 +150,7 @@ export const Models: CollectionConfig = {
         openaiTextSettings,
         replicateTextSettings,
         replicateImageSettings,
+        replicatevideosettings,
         falVideoSettings,
         falAudioSettings,
         ModelImageReplicateSettings,

@@ -481,11 +481,10 @@ export interface Model {
           | 'codeformer_fidelity'
         )[]
       | null;
-    replicatevediosettings?:  ('seed' | 'cnf' | 'target_size' | 'length' | 'aspect_ratio'  ) []  | null ;
+    replicatevideosettings?:  ( 'cfg' | 'seed' | 'steps' | 'length' | 'target_size' | ' aspect_ratio' ) | null;
     falvideosettings?: ('seconds_start' | 'seconds_total' | 'steps')[] | null;
     falaudiosettings?: ('seconds_start' | 'seconds_total' | 'steps')[] | null;
     falmusicsettings?: ('seconds_start' | 'seconds_total' | 'steps')[] | null;
-    replicatevideosettings?:  ( 'cfg' | 'seed' | 'steps' | 'length' | 'target_size' | ' aspect_ratio' ) | null;
     ModelImageReplicateSettings?: {
       prompt_strength_group?: {
         prompt_strength: number;

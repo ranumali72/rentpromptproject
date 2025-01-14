@@ -209,6 +209,7 @@ export const runModelHandler: PayloadHandler = async (
             apiKey: model.keys.videoreplicate?.testapikey ?? "",
             model: model.keys.videoreplicate?.testname ?? "",
             steps: 30,
+            seed : 1,
             cfg: 3,
             length: 97,
             target_size: 640,
