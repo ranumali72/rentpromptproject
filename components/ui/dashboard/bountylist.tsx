@@ -62,7 +62,7 @@ const BountyList: React.FC<ItemsListProps> = async ({ userId, title }) => {
                       <button className="p-2 text-gray-400 hover:bg-gray-800 rounded-full focus:outline-none">
                         <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
                       </button>
-                      <div className="hidden group-hover:block absolute right-0 mt-2 w-32 bg-gray-800 rounded-lg shadow-lg z-10">
+                      <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-gray-800 rounded-lg shadow-lg z-10">
                         <Link
                           href={`/dashboard/createbounty?Id=${data?.id}`}
                           className="flex items-center p-2 hover:bg-gray-700 rounded-t-lg"
