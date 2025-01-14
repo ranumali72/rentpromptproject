@@ -43,17 +43,17 @@ const DashBoard = async () => {
     },
     {
       title: "Last 7 Days",
-      value: "150",
+      value: "0",
       tooltipMessage: "Your Last 7 Days Earing",
     },
     {
       title: "Last 28 Days",
-      value: "600",
+      value: "0",
       tooltipMessage: "Your Last 28 Days Earing",
     },
     {
       title: "Total Earnings",
-      value: "2000",
+      value: "0",
       tooltipMessage: "Your Total Earning",
     },
   ];

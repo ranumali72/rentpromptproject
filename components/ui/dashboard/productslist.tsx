@@ -1,5 +1,6 @@
+"use client";
 import { getPayloadClient } from "@/server/get-payload";
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Pencil, PlusCircle, Trash } from "lucide-react";
 import { Each } from "@/components/each";
@@ -9,35 +10,47 @@ import coinImage from "../../../public/img/coin-png.png";
 import { Badge } from "@/components/ui/badge";
 import { DotsHorizontalIcon } from "@heroicons/react/outline";
 
-interface ItemsListProps {
-  userId: string; // Assuming userProducts is the user ID
-  title?: string;
-  showMore?: string;
-}
-
 const headers = ["Image", "Name", "Category", "Status", "Price", "Actions"];
 
-const ProductsList: React.FC<ItemsListProps> = async ({
+const ProductsList = ({
+  initialProducts,
+  totalDocs,
   userId,
   title,
-  showMore,
+  limit,
+}: {
+  initialProducts: any[];
+  totalDocs: number;
+  userId: string;
+  title?: string;
+  limit: number;
 }) => {
-  // Fetch data during SSR
+  const [products, setProducts] = React.useState(initialProducts);
+  const [page, setPage] = React.useState(1);
+  const [loading, setLoading] = React.useState(false);
+  const hasMore = products.length < totalDocs;
+  const loaderRef = useRef<HTMLDivElement | null>(null);
 
-  const payload = await getPayloadClient();
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && hasMore && !loading && loadMore(),
+      { rootMargin: "200px" }
+    );
+    const loader = loaderRef.current;
+    if (loader) observer.observe(loader);
+    return () => loader && observer.unobserve(loader);
+  }, [loaderRef, hasMore, loading]);
 
-  const { docs: products, totalDocs }: any = await payload.find({
-    collection: "products",
-    where: {
-      user: {
-        equals: userId,
-      },
-      // approvedForSale: {
-      //   equals: "approved",
-      // },
-    },
-  });
-
+  const loadMore = async () => {
+    setLoading(true);
+    const res = await fetch(
+      `/api/products?userId=${userId}&page=${page + 1}&limit=${limit}`
+    );
+    const data = await res.json();
+    setProducts((prev) => [...prev, ...data?.docs]);
+    setPage((prev) => prev + 1);
+    setLoading(false);
+  };
   // console.log("==products==", products);
 
   return (
@@ -48,7 +61,7 @@ const ProductsList: React.FC<ItemsListProps> = async ({
         </h3>
       )}
 
-      {products && products.length > 0 ? (
+      {products.length > 0 ? (
         <section className="py-2 px-4 md:px-6 w-full mx-auto">
           <div className="grid gap-4">
             {" "}
@@ -105,8 +118,9 @@ const ProductsList: React.FC<ItemsListProps> = async ({
                     </div>
                   </div>
                   <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal">
-                    {/* <Link href={`/blog/${data.slug}`}
-                    > */}
+
+                    <Link href={`/product/${data.slug}`}>
+
                       {data.name
                         ? `${data.name.substring(0, 45)}...`
                         : "No name Available"}
@@ -119,24 +133,31 @@ const ProductsList: React.FC<ItemsListProps> = async ({
                   </p>
                   <div className="flex items-center gap-1 items-centertext-base font-medium text-gray-400 mb-2 ">
                     <div>
-                    <img src={coinImage.src} alt="" className="h-5 w-5" />
-
+                      <img src={coinImage.src} alt="" className="h-5 w-5" />
                     </div>
                     <p> {data.price}</p>
                   </div>
                   <div className="flex items-center justify-between gap-2 text-gray-400">
                     <div className="text-sm font-medium mt-2">
-                      <Badge className=" bg-indigo-300 rounded-lg cursor-default">
-                        {data.category || "Unknown category"}
-                      </Badge>
+                      {data.category && (
+                        <Badge className=" bg-indigo-300 rounded-lg cursor-default">
+                          {data.category || "Unknown category"}
+                        </Badge>
+                      )}
                     </div>
-                    <Badge className=" bg-indigo-300 rounded-lg cursor-default">
-                      {data.product_type || "Unknown product_type"}
-                    </Badge>
+                    {data.product_type && (
+                      <Badge className=" bg-indigo-300 rounded-lg cursor-default">
+                        {data.product_type || "Unknown product_type"}
+                      </Badge>
+                    )}
                   </div>
                 </div>
               </article>
             ))}
+          </div>
+
+          <div ref={loaderRef} className="mt-5 text-center">
+            {loading && <p>Loading...</p>}
           </div>
         </section>
       ) : (
