@@ -59,19 +59,19 @@ const BountyList: React.FC<ItemsListProps> = async ({ userId, title }) => {
                       }) || "Unknown Date"}
                     </div>
                     <div className="relative group">
-                      <button className="p-2 text-gray-400 hover:bg-gray-800 rounded-full focus:outline-none">
-                        <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
+                      <button className="p-2 text-white hover:bg-indigo-700  rounded-full focus:outline-none">
+                        <DotsHorizontalIcon className="h-5 w-5 text-white" />
                       </button>
-                      <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-gray-800 rounded-lg shadow-lg z-10">
+                      <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg z-10">
                         <Link
                           href={`/dashboard/createbounty?Id=${data?.id}`}
-                          className="flex items-center p-2 hover:bg-gray-700 rounded-t-lg"
+                          className="flex items-center text-white p-2 hover:bg-indigo-700  rounded-t-lg"
                         >
-                          <Pencil className="text-gray-400 h-4 w-4 mr-2" />
+                          <Pencil className="text-white h-4 w-4 mr-2" />
                           Edit
                         </Link>
-                        <div className="flex items-center space-x-2 p-2 hover:bg-gray-700 rounded-b-lg">
-                          <Trash className="text-gray-400 h-4 w-4 " />
+                        <div className="flex items-center text-white  space-x-2 p-2 hover:bg-indigo-700  rounded-b-lg">
+                          <Trash className="h-4 w-4 " />
                           <ActionBtn
                             slug={data.id}
                             collectionName="bounties"
@@ -84,11 +84,11 @@ const BountyList: React.FC<ItemsListProps> = async ({ userId, title }) => {
 
                   {/* Title Section */}
                   <div className="flex items-center gap-1 text-2xl font-medium">
-                      <div>
-                        <img src={coinImage.src} alt="" className="h-6 w-6" />
-                      </div>
-                      <p>{data.estimatedPrice}</p>
+                    <div>
+                      <img src={coinImage.src} alt="" className="h-6 w-6" />
                     </div>
+                    <p>{data.estimatedPrice}</p>
+                  </div>
                   <h2 className="text-lg font-semibold mb-2 break-all  whitespace-normal">
                     <Link href={`/bounties/${data.slug}`}>
                       {data.title
@@ -106,15 +106,14 @@ const BountyList: React.FC<ItemsListProps> = async ({ userId, title }) => {
 
                   {/* Price and Status Section */}
                   <div className="flex items-center justify-between text-gray-400">
-                      <Badge className="bg-indigo-500 text-white px-3 py-1 rounded-md cursor-default">
-                        {data.status || "Unknown Status"}
-                      </Badge>
-                      <Badge className="bg-indigo-500 text-white px-3 py-1 rounded-md cursor-default">
-                        {data.bountyType || "Unknown BountyType"}
-                      </Badge>
-                    </div>
+                    <Badge className="bg-indigo-500 text-white px-3 py-1 rounded-md cursor-default">
+                      {data.status || "Unknown Status"}
+                    </Badge>
+                    <Badge className="bg-purple-500 text-white px-3 py-1 rounded-md cursor-default">
+                      {data.bountyType || "Unknown BountyType"}
+                    </Badge>
                   </div>
-                
+                </div>
               </article>
             ))}
           </div>

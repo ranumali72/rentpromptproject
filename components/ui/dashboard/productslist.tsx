@@ -94,24 +94,24 @@ const ProductsList = ({
                       }) || "Unknown Date"}
                     </div>
                     <div className="relative group">
-                      <button className="p-2 text-gray-400 hover:bg-gray-800 rounded-full focus:outline-none">
-                        <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
+                      <button className="p-2 text-white hover:bg-indigo-700 rounded-full focus:outline-none">
+                        <DotsHorizontalIcon className="h-5 w-5 text-white" />
                       </button>
-                      <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-gray-800 rounded-lg shadow-lg">
+                      <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-600 rounded-lg shadow-lg">
                         <Link
                           href={`/dashboard/createproducts?Id=${data.id}`}
-                          className="flex items-center p-2 hover:bg-gray-700 rounded-t-lg"
+                          className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
                         >
-                          <Pencil className="text-gray-400 h-4 w-4 mr-2" />
+                          <Pencil className=" h-4 w-4 mr-2" />
                           Edit
                         </Link>
 
-                        <div className="flex items-center space-x-2 p-2 hover:bg-gray-700 rounded-b-lg">
-                          <Trash className="text-gray-400 h-4 w-4 " />
+                        <div className="flex items-center text-white space-x-2 p-2 hover:bg-indigo-700 rounded-b-lg">
+                          <Trash className=" h-4 w-4 " />
                           <ActionBtn
                             slug={data.id}
                             collectionName="products"
-                            className="flex items-center "
+                            className="flex items-center"
                           />
                         </div>
                       </div>
@@ -119,7 +119,7 @@ const ProductsList = ({
                   </div>
                   <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal">
 
-                    <Link href={`/product/${data.slug}`}>
+                    {/* <Link href={`/product/${data.slug}`}> */}
 
                       {data.name
                         ? `${data.name.substring(0, 45)}...`

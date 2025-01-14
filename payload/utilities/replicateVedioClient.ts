@@ -23,7 +23,7 @@ interface args {
     model: `${string}/${string}` | `${string}/${string}:${string}`;
     cfg?: number; // default 3.5, max 20 min 0
     steps?: number; // default 30
-    seed?: number;
+    seeds?: number;
     length?: number ;
     target_size ?: number ;
     aspect_ratio?: string; // default 16:9
@@ -42,7 +42,7 @@ export default async function one(arg: args) {
       cfg: settings.cfg,
       length: 129,
       target_size: settings.target_size,
-      seed : settings.seed ,
+      seeds : settings.seeds ,
       aspect_ratio: settings.aspect_ratio,
     };
 

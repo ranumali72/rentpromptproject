@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import "react-quill/dist/quill.snow.css";
 import StepNavigation from "../../../../components/ui/dashboard/StepNavigation";
 const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
-import 'react-quill/dist/quill.snow.css';
+import "react-quill/dist/quill.snow.css";
 import TopHeader from "@/components/ui/topheader";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -452,325 +452,340 @@ const BlogMultiStepForm = () => {
       setIsLoading(false); // End loading
     }
   };
-
+  const htmlWithStyles = `<style>
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.17rem; }
+  h4 { font-size: 1rem; }
+  h5 { font-size: 0.83rem; }
+  h6 { font-size: 0.67rem; }
+</style>${formData.richText}`;
   return (
     <>
-    <TopHeader
+      <TopHeader
         title="Create Blog"
         buttonName="All Blogs"
         buttonLink="/dashboard/allblog"
       />
-    <div className="bg-dash-foreground max-4 md:mx-6 rounded-lg py-2">
-      <StepNavigation step={step} totalSteps={totalSteps} />
-      <div className="md:flex  mt-6">
-        {/* Left Panel */}
-        <div className=" md:w-1/2 px-4 md:px-6">
-          {step === 1 && (
-            <div>
-              <div className="mb-4">
-                <label className="block text-sm font-medium mb-2">
-                  Blog Title
-                </label>
-                <Input
-                  type="text"
-                  value={formData.title}
-                  onChange={(e) => handleInputChange("title", e.target.value)}
-                  placeholder="Enter blog title"
-                  required
-                  className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
-                />
-                {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
-                <p className="text-sm text-gray-400 mt-1 ms-1">
-                  Enter the blog title.
-                </p>
-              </div>
-              <div className="mb-4">
-                <label className="block text-sm font-medium mb-2">
-                  Blog Description
-                </label>
-                <Textarea
-                  value={formData.content}
-                  onChange={(e) => handleInputChange("content", e.target.value)}
-                  placeholder="Enter description"
-                  className="w-full p-3 h-96 border border-gray-300 rounded-lg overflow-y-auto bg-dash text-white focus:outline-none"
-                />
-                <p className="text-sm text-gray-400 mt-1 ms-1">
-                  Enter the blog description.
-                </p>
-              </div>
-
-              <button
-onClick={() => {
-  if (!formData.title || !formData.content) {
-    toast.error("Please fill in all fields before proceeding.");
-  } else {
-    nextStep();
-  }
-}}
-                className="py-2 px-4 mb-5 md:mb-0 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
-              >
-                Next
-              </button>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div>
-              <div className="mb-4 relative">
-                <label className="block text-sm font-medium mb-2">
-                  Blog Content
-                </label>
-                <ReactQuill
-                  theme="snow"
-                  value={formData.richText}
-                  onChange={(value) => handleInputChange("richText", value)}
-                  placeholder="Enter blog content."
-                  className="text-white rounded-lg shadow-md"
-                  style={{minHeight: '300px', border: '1px solid'}}
-                  modules={modules}
-                />
-                <p className="text-sm text-gray-400 mt-1 ms-1">
-                  Enter the blog content.
-                </p>
-              </div>
-
-              <div className="flex mt-10 mb-5 md:mb-0 justify-between">
-                <div className="flex gap-4">
-                  <button className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200">
-                    Cancel
-                  </button>
-                  <button
-                    onClick={prevStep}
-                    className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200"
-                  >
-                    Previous
-                  </button>
-                </div>
-                <button
-onClick={() => {
-  if (!formData.richText) {
-    toast.error(
-      "Please fill in all fields before proceeding."
-    );
-  } else {
-    nextStep();
-  }
-}}
-                  className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-          )}
-
-          {step === 3 && (
-            <div>
-              <div className="">
-                <div className="mb-5">
-                  <label
-                    htmlFor="image"
-                    className="block text-sm font-medium mb-2"
-                  >
-                    Upload Images:
+      <div className="bg-dash-foreground max-4 md:mx-6 rounded-lg py-2">
+        <StepNavigation step={step} totalSteps={totalSteps} />
+        <div className="md:flex  mt-6">
+          {/* Left Panel */}
+          <div className=" md:w-1/2 px-4 md:px-6">
+            {step === 1 && (
+              <div>
+                <div className="mb-4">
+                  <label className="block text-sm font-medium mb-2">
+                    Blog Title
                   </label>
                   <Input
-                    type="file"
-                    id="image"
-                    accept="image/*"
-                    multiple
-                    onChange={handleFileChange}
-                    className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    type="text"
+                    value={formData.title}
+                    onChange={(e) => handleInputChange("title", e.target.value)}
+                    placeholder="Enter blog title"
+                    required
+                    className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
                   />
                   {error && (
                     <p className="mt-2 text-sm text-red-400">{error}</p>
                   )}
                   <p className="text-sm text-gray-400 mt-1 ms-1">
-                    add the blog image.
+                    Enter the blog title.
                   </p>
                 </div>
-                {imageUpload && (
-                  <span className="text-green-500 font-medium">
-                    ✅ Image uploaded!
-                  </span>
-                )}
-              </div>
-
-              <label
-                htmlFor=""
-                className="block text-sm font-medium mt-10 mb-2"
-              >
-                Choose a tag
-              </label>
-              <div className="flex flex-wrap gap-3">
-                {tagOptions.map((option, index) => (
-                  <div
-                    key={index}
-                    className={`cursor-pointer px-4 py-2 rounded-full ${
-                      formData.tags === option.value
-                        ? "bg-indigo-600 text-white"
-                        : "bg-indigo-800 text-white"
-                    }`}
-                    onClick={() => handleTagClick(option.value)} // Pass both value and label
-                  >
-                    {option.label}
-                  </div>
-                ))}
-              </div>
-              <p className="text-sm text-gray-400 mt-1 ms-1">
-                select the blog tags.
-              </p>
-
-              <div className="mt-10 mb-6">
-                <label className="block text-sm font-medium mb-2">
-                  Reading Time (in minutes)
-                </label>
-                <Input
-                  type="number"
-                  min="0"
-                  value={formData.time}
-                  onChange={(e) => handleInputChange("time", e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
-                  placeholder="Enter total minutes"
-                />
-                <p className="text-sm text-gray-400 mt-1 ms-1">
-                  Enter the blog reading timing.
-                </p>
-              </div>
-
-              <div className="mb-6">
-                <div className=" flex items-center">
-                  <input
-                    type="checkbox"
-                    id="approved"
-                    checked={formData.approved}
-                    onChange={() =>
-                      handleInputChange("approved", !formData.approved)
-                    }
-                    className="mr-2"
-                  />
-                  <label htmlFor="approved" className="text-sm text-white">
-                    Send To Approved
+                <div className="mb-4">
+                  <label className="block text-sm font-medium mb-2">
+                    Blog Description
                   </label>
+                  <Textarea
+                    value={formData.content}
+                    onChange={(e) =>
+                      handleInputChange("content", e.target.value)
+                    }
+                    placeholder="Enter description"
+                    className="w-full p-3 h-96 border border-gray-300 rounded-lg overflow-y-auto bg-dash text-white focus:outline-none"
+                  />
+                  <p className="text-sm text-gray-400 mt-1 ms-1">
+                    Enter the blog description.
+                  </p>
                 </div>
-                <p className="text-sm text-gray-400 mt-1 ms-1">
-                  check this send to approved
-                </p>
-              </div>
 
-              <div className="flex justify-between mt-6 mb-5 md:mb-0">
-                <div className="flex gap-4">
-                  <button className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200">
-                    Cancel
-                  </button>
-                  <button
-                    onClick={prevStep}
-                    className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200"
-                  >
-                    Previous
-                  </button>
-                </div>
                 <button
-onClick={() => {
-  if (
-    !formData.approved ||
-    !formData.time ||
-    !formData.tags ||
-    !formData.images ||
-    formData.images.length === 0
-  ) {
-    toast.error(
-      "Please fill in all fields before proceeding."
-    );
-  } else {
-    saveBlog();
-  }
-}}
-                  className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
+                  onClick={() => {
+                    if (!formData.title || !formData.content) {
+                      toast.error(
+                        "Please fill in all fields before proceeding."
+                      );
+                    } else {
+                      nextStep();
+                    }
+                  }}
+                  className="py-2 px-4 mb-5 md:mb-0 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
                 >
-                  {isLoading
-                    ? id
-                      ? "Updating..."
-                      : "Saving..."
-                    : id
-                      ? "Update"
-                      : "Save"}
+                  Next
                 </button>
               </div>
-            </div>
-          )}
-        </div>
-        {/* Right Panel */}
-        <div
-          className={`md:w-1/2 px-4 max-sm:py-4 md:h-[70vh] md:overflow-y-auto md:whitespace-nowrap md:p-6 border md:border-indigo-400 transition-all rounded-lg duration-1000 ${
-            isBlurred ? "shadow-2xl blur-md" : "shadow-2xl blur-none"
-          }`}
-        >
-          <div className="overflow-hidden max-w-2xl w-full">
-            <div className="bg-dash-foreground">
-              <div className="flex justify-between">
-                <p className="text-sm">
-                  Reading Time:{" "}
-                  <span className="text-white">{formatTime()}</span>
-                </p>
-                <p className="text-sm font-medium text-white">
-                  Tags:{" "}
-                  <span className="text-white">
-                    {formData.tags ? formData.tags : "No tags"}
-                  </span>
-                </p>
-              </div>
-              <h2 className="text-3xl font-extrabold text-white mt-2">
-                {formData.title || "Blog Title"}
-              </h2>
-              <p className="font-semibold text-white mt-2 break-words whitespace-pre-wrap w-full overflow-auto">
-                {formData.content || "Blog Content"}
-              </p>
-            </div>
+            )}
 
-            <div className="w-full overflow-hidden">
-              <div className="mb-6">
-                {formData.images.length > 0 ? (
-                  <div className="mt-2">
-                    <p className="text-sm text-gray-200">Image Previews:</p>
-                    <div className="flex flex-wrap gap-3 mt-2">
-                      {formData.images.map((image, index) => (
-                        <img
-                          key={index}
-                          src={
-                            image?.image?.url ? image?.image?.url : image.image
-                          }
-                          // alt={Uploaded ${index}}
-                          className="w-full  object-cover rounded-lg"
-                        />
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <img
-                    src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png"
-                    alt="Placeholder"
-                    className="h-96 mx-auto mt-4 rounded-lg"
+            {step === 2 && (
+              <div>
+                <div className="mb-4 relative">
+                  <label className="block text-sm font-medium mb-2">
+                    Blog Content
+                  </label>
+                  <ReactQuill
+                    theme="snow"
+                    value={formData.richText}
+                    onChange={(value) => handleInputChange("richText", value)}
+                    placeholder="Enter blog content."
+                    className="text-white rounded-lg shadow-md"
+                    style={{ minHeight: "300px", border: "1px solid" }}
+                    modules={modules}
                   />
-                )}
+                  <p className="text-sm text-gray-400 mt-1 ms-1">
+                    Enter the blog content.
+                  </p>
+                </div>
+
+                <div className="flex mt-10 mb-5 md:mb-0 justify-between">
+                  <div className="flex gap-4">
+                    <button className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200">
+                      Cancel
+                    </button>
+                    <button
+                      onClick={prevStep}
+                      className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200"
+                    >
+                      Previous
+                    </button>
+                  </div>
+                  <button
+                    onClick={() => {
+                      if (!formData.richText) {
+                        toast.error(
+                          "Please fill in all fields before proceeding."
+                        );
+                      } else {
+                        nextStep();
+                      }
+                    }}
+                    className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
+                  >
+                    Next
+                  </button>
+                </div>
               </div>
-            </div>
-            <div className="p-4">
-              <p>Content:</p>
-              <div
-                className="text-white break-words whitespace-pre-wrap w-full overflow-auto"
-                dangerouslySetInnerHTML={{
-                  __html: formData.richText || "No content available yet.",
-                }}
-              />
-              <p className="text-sm font-semibold mt-2">
-                Status: {formData.approved ? "Approved" : "Pending"}
-              </p>
+            )}
+
+            {step === 3 && (
+              <div>
+                <div className="">
+                  <div className="mb-5">
+                    <label
+                      htmlFor="image"
+                      className="block text-sm font-medium mb-2"
+                    >
+                      Upload Images:
+                    </label>
+                    <Input
+                      type="file"
+                      id="image"
+                      accept="image/*"
+                      multiple
+                      onChange={handleFileChange}
+                      className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    />
+                    {error && (
+                      <p className="mt-2 text-sm text-red-400">{error}</p>
+                    )}
+                    <p className="text-sm text-gray-400 mt-1 ms-1">
+                      add the blog image.
+                    </p>
+                  </div>
+                  {imageUpload && (
+                    <span className="text-green-500 font-medium">
+                      ✅ Image uploaded!
+                    </span>
+                  )}
+                </div>
+
+                <label
+                  htmlFor=""
+                  className="block text-sm font-medium mt-10 mb-2"
+                >
+                  Choose a tag
+                </label>
+                <div className="flex flex-wrap gap-3">
+                  {tagOptions.map((option, index) => (
+                    <div
+                      key={index}
+                      className={`cursor-pointer px-4 py-2 rounded-full ${
+                        formData.tags === option.value
+                          ? "bg-indigo-600 text-white"
+                          : "bg-indigo-800 text-white"
+                      }`}
+                      onClick={() => handleTagClick(option.value)} // Pass both value and label
+                    >
+                      {option.label}
+                    </div>
+                  ))}
+                </div>
+                <p className="text-sm text-gray-400 mt-1 ms-1">
+                  select the blog tags.
+                </p>
+
+                <div className="mt-10 mb-6">
+                  <label className="block text-sm font-medium mb-2">
+                    Reading Time (in minutes)
+                  </label>
+                  <Input
+                    type="number"
+                    min="0"
+                    value={formData.time}
+                    onChange={(e) => handleInputChange("time", e.target.value)}
+                    className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
+                    placeholder="Enter total minutes"
+                  />
+                  <p className="text-sm text-gray-400 mt-1 ms-1">
+                    Enter the blog reading timing.
+                  </p>
+                </div>
+
+                <div className="mb-6">
+                  <div className=" flex items-center">
+                    <input
+                      type="checkbox"
+                      id="approved"
+                      checked={formData.approved}
+                      onChange={() =>
+                        handleInputChange("approved", !formData.approved)
+                      }
+                      className="mr-2"
+                    />
+                    <label htmlFor="approved" className="text-sm text-white">
+                      Send To Approved
+                    </label>
+                  </div>
+                  <p className="text-sm text-gray-400 mt-1 ms-1">
+                    check this send to approved
+                  </p>
+                </div>
+
+                <div className="flex justify-between mt-6 mb-5 md:mb-0">
+                  <div className="flex gap-4">
+                    <button className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200">
+                      Cancel
+                    </button>
+                    <button
+                      onClick={prevStep}
+                      className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200"
+                    >
+                      Previous
+                    </button>
+                  </div>
+                  <button
+                    onClick={() => {
+                      if (
+                        !formData.time ||
+                        !formData.tags ||
+                        !formData.images ||
+                        formData.images.length === 0
+                      ) {
+                        toast.error(
+                          "Please fill in all fields before proceeding."
+                        );
+                      } else {
+                        saveBlog();
+                      }
+                    }}
+                    className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
+                  >
+                    {isLoading
+                      ? id
+                        ? "Updating..."
+                        : "Saving..."
+                      : id
+                        ? "Update"
+                        : "Save"}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+          {/* Right Panel */}
+          <div
+            className={`md:w-1/2 px-4 max-sm:py-4 md:h-[70vh] md:overflow-y-auto md:whitespace-nowrap md:p-6 border md:border-indigo-400 transition-all rounded-lg duration-1000 ${
+              isBlurred ? "shadow-2xl blur-md" : "shadow-2xl blur-none"
+            }`}
+          >
+            <div className="overflow-hidden max-w-2xl w-full">
+              <div className="bg-dash-foreground">
+                <div className="flex justify-between">
+                  <p className="text-sm">
+                    Reading Time:{" "}
+                    <span className="text-white">{formatTime()}</span>
+                  </p>
+                  <p className="text-sm font-medium text-white">
+                    Tags:{" "}
+                    <span className="text-white">
+                      {formData.tags ? formData.tags : "No tags"}
+                    </span>
+                  </p>
+                </div>
+                <h2 className="text-3xl font-extrabold text-white mt-2">
+                  {formData.title || "Blog Title"}
+                </h2>
+                <p className="font-semibold text-white mt-2 break-words whitespace-pre-wrap w-full overflow-auto">
+                  {formData.content || "Blog Content"}
+                </p>
+              </div>
+
+              <div className="w-full overflow-hidden">
+                <div className="mb-6">
+                  {formData.images.length > 0 ? (
+                    <div className="mt-2">
+                      <p className="text-sm text-gray-200">Image Previews:</p>
+                      <div className="flex flex-wrap gap-3 mt-2">
+                        {formData.images.map((image, index) => (
+                          <img
+                            key={index}
+                            src={
+                              image?.image?.url
+                                ? image?.image?.url
+                                : image.image
+                            }
+                            // alt={Uploaded ${index}}
+                            className="w-full  object-cover rounded-lg"
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <img
+                      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png"
+                      alt="Placeholder"
+                      className="h-96 mx-auto mt-4 rounded-lg"
+                    />
+                  )}
+                </div>
+              </div>
+              <div className="p-4">
+                <p>Content:</p>
+
+                <div
+                  className="text-white break-words whitespace-pre-wrap w-full overflow-auto"
+                  dangerouslySetInnerHTML={{
+                    __html: htmlWithStyles || "No content available yet.",
+                  }}
+                />
+                <p className="text-sm font-semibold mt-2">
+                  Status: {formData.approved ? "Approved" : "Pending"}
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
     </>
   );
 };
