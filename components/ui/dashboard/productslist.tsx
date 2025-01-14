@@ -105,11 +105,12 @@ const ProductsList: React.FC<ItemsListProps> = async ({
                     </div>
                   </div>
                   <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal">
-                    <Link href={`/blog/${data.slug}`}>
+                    {/* <Link href={`/blog/${data.slug}`}
+                    > */}
                       {data.name
                         ? `${data.name.substring(0, 45)}...`
                         : "No name Available"}
-                    </Link>
+                    {/* </Link> */}
                   </h2>
                   <p className="text-sm text-gray-300 mb-2 break-all whitespace-normal">
                     {data.description

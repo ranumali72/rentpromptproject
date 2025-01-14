@@ -38,14 +38,14 @@ export const tools = [
     available: "available",
     disc: "Composing symphonies from the whispers of inspiration.",
   },
-  {
-    label: "Video Generation",
-    icon: VideoIcon,
-    color: "text-indigo-500",
-    bgColor: "bg-indigo-500/10",
-    href: "/generate/animatediff",
-    disc: "Bringing stories to life through cinematic sorcery.",
-  },
+  // {
+  //   label: "Video Generation",
+  //   icon: VideoIcon,
+  //   color: "text-indigo-500",
+  //   bgColor: "bg-indigo-500/10",
+  //   href: "/generate/animatediff",
+  //   disc: "Bringing stories to life through cinematic sorcery.",
+  // },
   {
     label: "3D Generation",
     icon: Box,
