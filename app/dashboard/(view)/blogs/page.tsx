@@ -10,12 +10,11 @@ import React from "react";
 async function AllBlogs() {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
-  if (!user) {
-    redirect("/sign-in"); // Redirect to login page
-    return null; // Ensure no further rendering
-  }
-
-  const payload = await getPayloadClient();
+    if (!user) {
+      redirect("/sign-in"); // Redirect to login page
+      return null; // Ensure no further rendering
+    }
+    const payload = await getPayloadClient();
   const userId = user?.id;
   const limit = 10; // Items per page
   const page = 1; // Initial page
@@ -34,16 +33,14 @@ async function AllBlogs() {
       <TopHeader
         title="All Blogs"
         buttonName="Add Blogs"
-        buttonLink="/dashboard/createblogs"
+        buttonLink="/dashboard/create/blog"
       />
-       <div className="px-4 md:px-6">
-        <BlogList
-          initialBlogs={initialBlogs}
+      <div className="px-6">
+        <BlogList initialBlogs={initialBlogs}
           totalDocs={totalDocs}
           userId={userId}
           //  title={title}
-          limit={limit}
-        />
+          limit={limit} />
       </div>
     </>
   );

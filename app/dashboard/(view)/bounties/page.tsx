@@ -13,7 +13,6 @@ async function AllBounty() {
     redirect("/sign-in"); // Redirect to login page
     return null; // Ensure no further rendering
   }
-
   const payload = await getPayloadClient();
   const userId = user?.id;
   const limit = 10; // Items per page
@@ -33,16 +32,14 @@ async function AllBounty() {
       <TopHeader
         title="All Bounty"
         buttonName="Add Bounty"
-        buttonLink="/dashboard/createbounty"
+        buttonLink="/dashboard/create/bounty"
       />
-      <div className="px-4 md:px-6">
-        <BountyList
-          initialBounty={initialBounty}
+      <div className="p-4 md:p-6">
+        <BountyList initialBounty={initialBounty}
           totalDocs={totalDocs}
           userId={userId}
           //  title={title}
-          limit={limit}
-        />
+          limit={limit} />
       </div>
     </>
   );

@@ -4,6 +4,7 @@ import { log } from "node:console";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "../ui/input";
+import CustomDropdown from "../ui/dashboard/customdropdown";
 
 type ValidationErrors = {
   images?: string;
@@ -219,6 +220,22 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
       setErrors((prevErrors) => ({ ...prevErrors, [name]: "" }));
     }
   };
+  const handleListingCategoryChange = (value: string) => {
+    setListingCategory(value);
+    setFormData((prevData) => ({
+      ...prevData,
+      listingCategory: value,
+    }));
+  };
+
+  const handleCategoryChange = (value: string) => {
+    setCategory(value);
+    setFormData((prevData) => ({
+      ...prevData,
+      category: value,
+    }));
+  };
+
   return (
     <div className="p-8 mx-auto text-white">
       <h3 className="md:text-3xl text-2xl font-bold text-center mb-6">
@@ -276,21 +293,13 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
       </div>
 
       <div className="mb-5">
-        <label
-          htmlFor="listingCategory"
-          className="block text-sm font-medium mb-2"
-        >
-          Listing Category :
-        </label>
-        <select
-          id="listingCategory"
-          value={listingCategory}
-          onChange={handleChange}
-          className="w-full p-3 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
-        >
-          <option value="asset">Asset</option>
-          <option value="prompt">Prompt</option>
-        </select>
+        <CustomDropdown
+        label="Listing Category"
+        options={["asset", "prompt"]}
+        selectedValue={listingCategory}
+        onSelect={handleListingCategoryChange}
+        error={errors.listingCategory}
+      />
         {errors.listingCategory && (
           <p className="mt-2 text-sm text-red-400">{errors.listingCategory}</p>
         )}
@@ -300,20 +309,13 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
       </div>
 
       <div className="mb-6">
-        <label className="block mb-2">Product Categories :</label>
-        <select
-          name="category"
-          value={formData.category}
-          onChange={handleChange}
-          className="w-full p-3 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none"
-        >
-          <option value="" disabled>
-            Select a category
-          </option>
-          <option value="all">All</option>
-          <option value="gpt">GPT</option>
-          <option value="image">Image</option>
-        </select>
+        <CustomDropdown
+        label="Product Categories"
+        options={["all", "gpt", "image"]}
+        selectedValue={category}
+        onSelect={handleCategoryChange}
+        error={errors.category}
+      />
         {errors.category && (
           <p className="mt-2 text-sm text-red-400">{errors.category}</p>
         )}

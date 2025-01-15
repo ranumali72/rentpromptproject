@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
+import CustomDropdown from "../ui/dashboard/customdropdown";
 
 export const Step4 = ({ prevStep, formData, setFormData }) => {
   const [loading, setLoading] = useState(false);
@@ -99,7 +100,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       // console.log("Response data:", responseData);
 
       toast.success("Data saved successfully!");
-      router.push("/dashboard/allproducts");
+      router.push("/dashboard/products");
     } catch (error) {
       console.error(error);
       toast.error("An error occurred while saving data.");
@@ -180,13 +181,31 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       const responseData = await response.json();
       toast.success("Data submitted successfully!");
       // console.log("Response Data:", responseData);
-      router.push("/dashboard/allproducts");
+      router.push("/dashboard/products");
     } catch (error) {
       // console.error("Error Submitting Data:", error);
       toast.error("An error occurred during submission.");
     } finally {
       setIsSubmitting(false); // Stop Submit button loading
     }
+  };
+  const handleDropdownChange = (value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      product_type: value,
+    }));
+  };
+  const handleCategorySelect = (value: string) => {
+    setFormData((prevData) => ({
+      ...prevData,
+      category: value,
+    }));
+  };
+  const handleListingCategorySelect = (value: string) => {
+    setFormData((prevData) => ({
+      ...prevData,
+      listingCategory: value,
+    }));
   };
   // console.log("formdata", formData);
   return (
@@ -199,21 +218,13 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       <div className="mb-6">
         <label className="block mb-2">Product Type :</label>
 
-        <select
-          name="product_type"
-          value={formData.product_type}
-          onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
-        >
-          <option value="" disabled>
-            Select a product type
-          </option>
-          <option value="3D">3D</option>
-          <option value="gpt">GPT</option>
-          <option value="image">Image</option>
-          <option value="music">Music</option>
-          <option value="video">Video</option>
-        </select>
+        <CustomDropdown
+        label="Product Type"
+        options={["3D", "GPT", "Image", "Music", "Video"]}
+        selectedValue={formData.product_type}
+        onSelect={handleDropdownChange}
+        error={!formData.product_type ? "Please select a product type." : undefined}
+      />
       </div>
 
       <div className="mb-6">
@@ -249,20 +260,13 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       </div>
 
       <div className="mb-6">
-        <label className="block mb-2">Product Categories :</label>
-        <select
-          name="category"
-          value={formData.category}
-          onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
-        >
-          <option value="" disabled>
-            Select a category
-          </option>
-          <option value="all">All</option>
-          <option value="gpt">GPT</option>
-          <option value="image">Image</option>
-        </select>
+        <CustomDropdown
+        options={["All", "GPT", "Image"]}
+        selectedValue={formData.category}
+        onSelect={handleCategorySelect}
+        label="Category"
+        error={!formData.category ? "Please select a category" : ""}
+      />
       </div>
 
       <div className="mb-6">
@@ -312,16 +316,12 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       {/* New Fields: listingCategory and product_files */}
       <div className="mb-6">
-        <label className="block mb-2">Listing Category</label>
-        <select
-          name="listingCategory"
-          value={formData.listingCategory || "asset"}
-          onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
-        >
-          <option value="asset">Asset</option>
-          <option value="prompt">Prompt</option>
-        </select>
+        <CustomDropdown
+        options={["Asset", "Prompt"]}
+        selectedValue={formData.listingCategory}
+        onSelect={handleListingCategorySelect}
+        label="Listing Category"
+      />
       </div>
 
       <div className="mb-6">

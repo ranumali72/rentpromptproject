@@ -427,7 +427,7 @@ const BlogMultiStepForm = () => {
         toast.success(
           id ? "Blog updated successfully!" : "Blog saved successfully!"
         );
-        router.push("/dashboard/allblogs");
+        router.push("/dashboard/blogs");
 
         // alert("Blog saved successfully!");
         setFormData({
@@ -464,10 +464,10 @@ const BlogMultiStepForm = () => {
     <>
       <TopHeader
         title="Create Blog"
-        buttonName="All Blogs"
-        buttonLink="/dashboard/allblog"
+        buttonName="Blogs"
+        buttonLink="/dashboard/blogs"
       />
-      <div className="bg-dash-foreground max-4 md:mx-6 rounded-lg py-2">
+      <div className="bg-dash-foreground max-4 md:m-6 rounded-lg py-2">
         <StepNavigation step={step} totalSteps={totalSteps} />
         <div className="md:flex  mt-6">
           {/* Left Panel */}
@@ -503,7 +503,7 @@ const BlogMultiStepForm = () => {
                       handleInputChange("content", e.target.value)
                     }
                     placeholder="Enter description"
-                    className="w-full p-3 h-96 border border-gray-300 rounded-lg overflow-y-auto bg-dash text-white focus:outline-none"
+                    className="w-full p-3 h-80 border border-gray-300 rounded-lg overflow-y-auto bg-dash text-white focus:outline-none"
                   />
                   <p className="text-sm text-gray-400 mt-1 ms-1">
                     Enter the blog description.

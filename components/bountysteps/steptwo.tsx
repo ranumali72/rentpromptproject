@@ -1,5 +1,6 @@
 import React from "react";
 import { Input } from "../ui/input";
+import CustomBountyDropdown from "../ui/dashboard/bountydropdown";
 
 const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
   const handleInputChange = (
@@ -23,6 +24,25 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
       }));
     }
   };
+
+  const handleBountyTypeSelect = (value) => {
+    setFormData({
+      ...formData,
+      bountyType: value,
+    });
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      bountyType: "", // Clear error message for bountyType
+    }));
+  };
+
+  const bountyTypeOptions = [
+    { value: "ai", label: "Artificial Intelligence (AI)" },
+    { value: "blockchain", label: "Blockchain" },
+    { value: "ml", label: "Machine Learning (ML)" },
+    { value: "mobile", label: "Mobile Application" },
+    { value: "web", label: "Web Application" },
+  ];
 
   const today = new Date().toISOString().split("T")[0];
   return (
@@ -64,20 +84,12 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
 
       <div className="flex flex-col">
         <label className="text-sm font-medium">Bounty Related to:</label>
-        <select
-          name="bountyType"
-          value={formData.bountyType}
-          onChange={handleInputChange}
-          className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
-          required
-        >
-          <option value="">Select a type</option>
-          <option value="ai"> Artificial Intelligence (AI)</option>
-          <option value="blockchain">Blockchain</option>
-          <option value="ml">Machine Learning (ML)</option>
-          <option value="mobile">Mobile Application</option>
-          <option value="web">Web Application</option>
-        </select>
+        <CustomBountyDropdown
+          label="Bounty Type"
+          options={bountyTypeOptions}
+          selectedValue={formData.bountyType}
+          onSelect={handleBountyTypeSelect}
+        />
         {errors.bountyType && (
           <p className="text-red-500 text-sm mt-1">{errors.bountyType}</p>
         )}
