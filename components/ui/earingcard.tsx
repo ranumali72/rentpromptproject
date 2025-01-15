@@ -4,7 +4,7 @@ import coinImage from "../../public/img/coin-png.png";
 
 function EarningCard({ title, value, tooltipMessage }) {
   return (
-    <div className="rounded-lg p-4 bg-dash-foreground max-w-sm relative transform transition duration-500 hover:scale-105 hover:shadow-xl">
+    <div className="rounded-lg p-4 bg-dash-foreground w-full relative transform transition duration-500 hover:scale-105 hover:shadow-xl">
       <div className="flex items-center space-x-1">
         <span className="text-slate-400 font-medium">{title}</span>
         <div className="relative group">

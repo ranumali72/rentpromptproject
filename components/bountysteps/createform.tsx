@@ -235,7 +235,7 @@ export default function CreateBountyForm({ user }) {
           toast.success("Bounty created successfully!");
           // console.log("Bounty created successfully:", result);
         }
-        router.push("/dashboard/allbounty");
+        router.push("/dashboard/bounties");
 
         // // Reset form after submission
         // setFormData({
@@ -302,10 +302,10 @@ export default function CreateBountyForm({ user }) {
     <>
       <TopHeader
         title="Create Bounty"
-        buttonName="All Bounty"
-        buttonLink="/dashboard/allbounty"
+        buttonName="Bounties"
+        buttonLink="/dashboard/bounties"
       />
-      <div className="flex-col flex items-center py-2 bg-dash-foreground rounded-lg md:mx-6">
+      <div className="flex-col flex items-center py-2 bg-dash-foreground rounded-lg md:m-6">
         <div className="max-w-3xl w-full">
           <div className="space-y-4 py-4 mx-4">
           <StepNavigation step={currentStep} totalSteps={totalSteps} />

@@ -104,11 +104,11 @@ export default function MultiStepForm() {
     <>
       <TopHeader
         title="Create Product"
-        buttonName="All Products"
-        buttonLink="/dashboard/allproducts"
+        buttonName="Products"
+        buttonLink="/dashboard/products"
       />
 
-      <div className="flex-col flex items-center py-2 bg-dash-foreground rounded-lg md:mx-6">
+      <div className="flex-col flex items-center py-2 bg-dash-foreground rounded-lg md:m-6">
         <StepNavigation step={step} totalSteps={totalSteps}/>
         <div className="max-w-3xl w-full">
           {step === 1 && (

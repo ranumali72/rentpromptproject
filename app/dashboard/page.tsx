@@ -12,21 +12,21 @@ const CardData = [
     title: "Create Product",
     description: "Easily create and manage your products.",
     Icon: "Speaker",
-    href: "/dashboard/createproducts",
+    href: "/dashboard/create/product",
     disabled: false,
   },
   {
     title: "Create Bounty",
     description: "Set up bounties and reward users for contributions.",
     Icon: "Speaker",
-    href: "/dashboard/createbounty",
+    href: "/dashboard/create/bounty",
     disabled: false,
   },
   {
     title: "Create Blog",
     description: "Share your thoughts by creating engaging blogs.",
     Icon: "Speaker",
-    href: "/dashboard/createblogs",
+    href: "/dashboard/create/blog",
     disabled: false,
   },
 ];
@@ -69,7 +69,7 @@ const DashBoard = async () => {
       <div>
         <div>
           <div className="h-full px-4 py-2 md:px-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 w-full md:grid-cols-2 lg:grid-cols-4 gap-6">
               <Each
                 of={earningsData}
                 render={(item, index) => (

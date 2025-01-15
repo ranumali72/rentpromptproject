@@ -5,7 +5,7 @@ import '../globals.css'
 import { Toaster } from 'sonner'
 import { SidebarComponent } from '@/components/ui/sidebar'
 import Providers from '@/components/Providers'
-import Footer from '@/components/Footer'
+import DashFooter from '@/components/ui/dashboard/dashFooter'
 
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -14,16 +14,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className='fixed h-screen w-full bg-dash no-scrollbar overflow-hidden' >
         <div
           className=
-            "flex flex-col lg:flex-row w-full flex-1"
+            "flex flex-col lg:flex-row w-full overflow-hidden"
         >
 
           <SidebarComponent/>
           <Providers>
-            <div className="flex w-full h-[calc(100vh-64px)] lg:h-screen no-scrollbar flex-col overflow-y-auto whitespace-nowrap">
+            <div className="flex w-full h-[calc(100vh-64px)] lg:h-screen lg:justify-between no-scrollbar flex-col overflow-y-auto whitespace-nowrap">
                 <div>
                 {children}
                 </div>
-              <Footer/>
+              <DashFooter/>
 
             </div>
           </Providers>

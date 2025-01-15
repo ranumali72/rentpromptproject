@@ -33,9 +33,9 @@ async function AllProducts() {
       <TopHeader
         title="All Products"
         buttonName="Add Products"
-        buttonLink="/dashboard/createproducts"
+        buttonLink="/dashboard/create/product"
       />
-      <div className="px-4 md:px-6">
+      <div className="">
         <ProductsList
           initialProducts={initialProducts}
           totalDocs={totalDocs}
