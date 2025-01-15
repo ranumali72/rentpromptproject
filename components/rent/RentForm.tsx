@@ -347,12 +347,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             />
           </div>
         ) : null}
-        <div className="w-full text-center">
+        <div className="w-full text-center px-4">
           <button
             type="submit"
-            className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white px-10 py-4 mb-2 rounded  w-[300px] mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+            className="w-full bg-gradient-to-br from-indigo-700 to-indigo-800 text-white px-10 py-4 mb-2 rounded  w-[300px] mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20"
           >
-            {spinLoading ? <div>Running...</div> : <div>Run</div>}
+            {spinLoading ? <div>Generating...</div> : <div>Generate</div>}
           </button>
         </div>
 

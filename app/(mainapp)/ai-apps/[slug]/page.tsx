@@ -119,7 +119,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 />
               </div>
 
-              <div className="text-zinc-400 mb-4">
+              <div className="text-zinc-400 mb-4 flex items-start">
                 <DescriptionToggle description={rapp.description} />
               </div>
               <div className="flex gap-3">

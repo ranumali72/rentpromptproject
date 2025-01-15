@@ -1,16 +1,14 @@
 import dynamic from "next/dynamic";
 import Container from "@/components/ui/container";
-// import Loader from "@/components/Loader";
 import { Metadata } from "next";
-// import RentPageClient from "./components/RentPageClient";
 import { Vortex } from "@/components/ui/vortex";
 import Link from "next/link";
 import fetchUser from "@/app/(mainapp)/explore/fetchUser";
 import DynamicSquareBackground from "@/components/landingWiget";
 
 const RentPageClient = dynamic(() => import("./components/RentPageClient"), {
-  ssr: false, // Only load on the client side
-  loading: () => <div>Loading...</div>, // Placeholder while loading
+  ssr: false,
+  loading: () => <div>Loading...</div>,
 });
 const Loader = dynamic(() => import("@/components/Loader"), { ssr: false });
 
@@ -62,6 +60,8 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
     images: [
       {
         url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
+        width: 1200,
+        height: 630,
       },
     ],
   },
@@ -71,7 +71,7 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
 } : null;
 
 const RentPage = async () => {
-  const user = await fetchUser();
+  const fetchUserLazy = fetchUser();
   return (
     <Container>
       <Loader />
@@ -90,6 +90,10 @@ const RentPage = async () => {
         image1=""
         />
           {/* <Vortex
+        <div className="w-full mx-auto rounded-md h-[20rem] md:h-[24rem] overflow-hidden"
+        style={{ minHeight: "24rem" }}
+        >
+          <Vortex
             backgroundColor="black"
             className="flex items-center flex-col justify-center px-4 md:px-10 h-full"
           >
@@ -102,7 +106,7 @@ const RentPage = async () => {
             <p className="text-white text-lg md:text-2xl max-w-xl mt-6 text-center">
               No coding required !
             </p>
-            <div className="flex flex-row items-center gap-4 mt-6">
+            <div className="flex items-center gap-4 mt-6">
               <Link href="/explore">
                 <button className="text-sm font-extrabold text-primary-muted md:block bg-white border border-transparent text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 py-3 px-6 transition-all hover:scale-[1.02] hover:shadow-lg">
                   Explore
@@ -116,7 +120,7 @@ const RentPage = async () => {
             </div>
           </Vortex> */}
         </div>
-        <RentPageClient user={user} />
+        <RentPageClient user={await fetchUserLazy} />
       </div>
     </Container>
   );

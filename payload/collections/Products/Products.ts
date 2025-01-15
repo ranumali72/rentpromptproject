@@ -307,6 +307,17 @@ export const Products: CollectionConfig = {
       ],
     },
     {
+      name: "productCategory",
+      type: "relationship",
+      relationTo: "category",
+      hasMany: true,
+      label: "Category",
+      // required: true,
+      // admin: {
+      //   description: "Select categories for this Rapp",
+      // },
+    },
+    {
       name: "isFeatured",
       type: "checkbox",
       label: "Is Featured",

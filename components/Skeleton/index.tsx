@@ -36,7 +36,7 @@ const Price = ({ image, user }: props) => {
             height="500"
             src={image?.image?.url}
             alt="Example 1"
-            className="object-cover min-w-36 h-28"
+            className="object-cover min-w-36 h-28 cursor-pointer"
           />
         ))}
         {/* <Image

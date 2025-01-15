@@ -17,6 +17,7 @@ import { falAudioSettings } from "../Models/modelSettings/falAudio";
 import { ModelAudioFalSettings } from "../../fields/settings/ModelAudioSettings/ModelAudioFalSettings";
 // import { vedioReplicateSettings } from "@/payload/fields/settings/vedioReplicateSettings";
 import { vedioReplicateSettings } from "./../../../payload/fields/settings/vedioReplicateSettings"
+import { rappPurchased } from "../../endpoints/rappPurchased";
 //import { pdfimport } from "../../endpoints/pdf-import";
 
 const mongoose = require("mongoose");
@@ -49,6 +50,11 @@ export const Rapps: CollectionConfig = {
       path: "/rappsLikes/:rentproductId",
       method: "get",
       handler: rappsLikes,
+    },
+    {
+      path: "/rappPurchased/:rappId",
+      method: "get",
+      handler: rappPurchased,
     },
     {
       path: "/livepreview/:id",

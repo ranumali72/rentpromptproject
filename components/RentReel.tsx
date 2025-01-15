@@ -12,8 +12,6 @@ const RentListing = dynamic(() => import("./ui/rentListing"), { ssr: false });
 interface RentReelProps {
   href?: string;
   query: TQueryValidator;
-  // filters?: { [key: string]: string[]};
-  // filters?: any;
   sort?: string;
   model?: string;
   category?: string;

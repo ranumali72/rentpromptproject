@@ -237,7 +237,9 @@ const UserProfile = ({ user }: UserProfileProps) => {
     } else if (formData.profileImage && formData.profileImage.length > 0) {
       const fileFormData = new FormData();
       Array.from(formData.profileImage).forEach((file) => {
+        console.log('File before formdata>>>>>>>>>>>>>>>>', file);
         fileFormData.append("file", file);
+        console.log('FileFormdata>>>>>>>>>>>>>>>>', fileFormData);
       });
 
       try {
