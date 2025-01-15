@@ -1,6 +1,7 @@
 import BountyList from "@/components/ui/dashboard/bountylist";
 import TopHeader from "@/components/ui/topheader";
 import { getServerSideUser } from "@/lib/payload-utils";
+import { getPayloadClient } from "@/server/get-payload";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import React from "react";
@@ -12,6 +13,21 @@ async function AllBounty() {
     redirect("/sign-in"); // Redirect to login page
     return null; // Ensure no further rendering
   }
+
+  const payload = await getPayloadClient();
+  const userId = user?.id;
+  const limit = 10; // Items per page
+  const page = 1; // Initial page
+
+  // Fetch products during SSR
+  const { docs: initialBounty, totalDocs }: any = await payload.find({
+    collection: "bounties",
+    where: {
+      user: { equals: userId },
+    },
+    limit,
+    page,
+  });
   return (
     <>
       <TopHeader
@@ -20,7 +36,13 @@ async function AllBounty() {
         buttonLink="/dashboard/createbounty"
       />
       <div className="px-4 md:px-6">
-        <BountyList userId={user?.id} />
+        <BountyList
+          initialBounty={initialBounty}
+          totalDocs={totalDocs}
+          userId={userId}
+          //  title={title}
+          limit={limit}
+        />
       </div>
     </>
   );
