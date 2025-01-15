@@ -1,6 +1,7 @@
 import BlogList from "@/components/ui/dashboard/blogslist";
 import TopHeader from "@/components/ui/topheader";
 import { getServerSideUser } from "@/lib/payload-utils";
+import { getPayloadClient } from "@/server/get-payload";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -9,10 +10,25 @@ import React from "react";
 async function AllBlogs() {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
-    if (!user) {
-      redirect("/sign-in"); // Redirect to login page
-      return null; // Ensure no further rendering
-    }
+  if (!user) {
+    redirect("/sign-in"); // Redirect to login page
+    return null; // Ensure no further rendering
+  }
+
+  const payload = await getPayloadClient();
+  const userId = user?.id;
+  const limit = 10; // Items per page
+  const page = 1; // Initial page
+
+  // Fetch products during SSR
+  const { docs: initialBlogs, totalDocs }: any = await payload.find({
+    collection: "blogs",
+    where: {
+      user: { equals: userId },
+    },
+    limit,
+    page,
+  });
   return (
     <>
       <TopHeader
@@ -20,8 +36,14 @@ async function AllBlogs() {
         buttonName="Add Blogs"
         buttonLink="/dashboard/createblogs"
       />
-      <div className="px-6">
-        <BlogList userId={user?.id} />
+       <div className="px-4 md:px-6">
+        <BlogList
+          initialBlogs={initialBlogs}
+          totalDocs={totalDocs}
+          userId={userId}
+          //  title={title}
+          limit={limit}
+        />
       </div>
     </>
   );
