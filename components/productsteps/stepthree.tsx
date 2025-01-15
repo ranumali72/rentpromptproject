@@ -19,6 +19,9 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   const [affiliated_with, setaffiliated_with] = useState(
     formData.affiliated_with || ""
   );
+  const [loading, setLoading] = useState(false);
+  const [fileLoading, setFileLoading] = useState(false);
+
   const [category, setCategory] = useState(formData.category || "");
   // const [approval, setApproval] = useState(formData.needsApproval || false);
   const [listingCategory, setListingCategory] = useState(
@@ -28,8 +31,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     formData.product_files || null
   );
   const [errors, setErrors] = useState<ValidationErrors>({});
-  // console.log("images", images);
-  // console.log("step 3 formData", images);
+  
 
   const validateFields = () => {
     const newErrors: ValidationErrors = {};
@@ -68,6 +70,8 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     const validFiles = Array.from(files);
 
     if (validFiles.length > 0) {
+      setLoading(true); // Start loading
+      // setImageUpload(false);
       const fileFormData = new FormData();
       validFiles.forEach((file) => fileFormData.append("file", file));
 
@@ -99,6 +103,8 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             images: [...prevData.images, ...uploadedImages],
           }));
 
+          // setImageUpload(true);
+          setLoading(false); // Start loading
           setErrors((prev) => ({ ...prev, images: "" }));
         } else {
           setErrors((prev) => ({ ...prev, images: "Media upload failed." }));
@@ -122,6 +128,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
       setErrors((prev) => ({ ...prev, product_files: "No file selected." }));
       return;
     }
+    setFileLoading(true);
 
     try {
       const fileFormData = new FormData();
@@ -136,11 +143,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         }
       );
 
-      // if (!mediaRes.ok) {
-      //   console.error("Error uploading media:");
-      //   toast.error("Media upload failed. Please try again.");
-      //   return; // Stop execution if media upload fails
-      // }
 
       const mediaData = await mediaRes.json();
 
@@ -150,6 +152,8 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           filename: mediaData.doc.filename,
         };
         setProductFile(uploadedFile);
+      setFileLoading(false); // Stop the loader
+
         setErrors((prev) => ({ ...prev, product_files: "" }));
       } else {
         setErrors((prev) => ({
@@ -187,10 +191,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   }, [images]);
 
   const handleNext = () => {
-    // if (!affiliated_with.trim()) {
-    //   setError("Affiliation field cannot be empty.");
-    //   return;
-    // }
+  
     if (validateFields()) {
       setFormData((prevData) => ({
         ...prevData,
@@ -204,16 +205,13 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   };
   const handleChange = (e) => {
     const { name, value } = e.target;
-    // console.log("Before Update:", formData);
-
-    // Update the form data
-    // setFormData((prev) => ({ ...prev, [name]: value }));
+    
     setFormData((prev) => {
       const updated = { ...prev, [name]: value };
-      // console.log("After Update:", updated); // Debug updated state
+     
       return updated;
     });
-    // Optionally, validate the field as the user types or focus changes
+   
 
     // Validate the field, and if the field is now valid, remove the error
     if (value.trim() !== "") {
@@ -257,15 +255,22 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         {errors.images && (
           <p className="mt-2 text-sm text-red-400">{errors.images}</p>
         )}
+        <div className="flex items-center mt-1">
+          <p className="text-sm text-gray-400 ms-1">add the blog image.</p>
+          <div className="flex items-center space-x-2 ms-2">
+            {loading && (
+              <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
+            )}
+            {!loading && formData.images.length > 0 && (
+              <span className="text-green-500 font-medium">
+                ✅ Image uploaded!
+              </span>
+            )}
+          </div>
+        </div>
         <p className="text-sm text-gray-400 mt-1 ms-1">
           Upload one or more images of the product.
         </p>
-        {/* {error && <p className="mt-2 text-sm text-red-400">{error}</p>} */}
-        {/* {formData.images.length > 0 ? (
-          <p className="mt-2 text-sm text-green-400">Image already updated!</p>
-        ) : error ? (
-          <p className="mt-2 text-sm text-red-400">{error}</p>
-        ) : null} */}
       </div>
 
       <div className="mb-5">
@@ -294,12 +299,12 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
       <div className="mb-5">
         <CustomDropdown
-        label="Listing Category"
-        options={["asset", "prompt"]}
-        selectedValue={listingCategory}
-        onSelect={handleListingCategoryChange}
-        error={errors.listingCategory}
-      />
+          label="Listing Category"
+          options={["asset", "prompt"]}
+          selectedValue={listingCategory}
+          onSelect={handleListingCategoryChange}
+          error={errors.listingCategory}
+        />
         {errors.listingCategory && (
           <p className="mt-2 text-sm text-red-400">{errors.listingCategory}</p>
         )}
@@ -310,12 +315,12 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
       <div className="mb-6">
         <CustomDropdown
-        label="Product Categories"
-        options={["all", "gpt", "image"]}
-        selectedValue={category}
-        onSelect={handleCategoryChange}
-        error={errors.category}
-      />
+          label="Product Categories"
+          options={["all", "gpt", "image"]}
+          selectedValue={category}
+          onSelect={handleCategoryChange}
+          error={errors.category}
+        />
         {errors.category && (
           <p className="mt-2 text-sm text-red-400">{errors.category}</p>
         )}
@@ -338,23 +343,26 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         {errors.product_files && (
           <p className="mt-2 text-sm text-red-400">{errors.product_files}</p>
         )}
+
+
+{!fileLoading && productFile && (
+              <span className="text-green-500 font-medium">
+                ✅ File uploaded!
+              </span>
+            )}
+      
+        <div className="mt-2 flex items-end space-x-2">
         <p className="text-sm text-gray-400 mt-1 ms-1">
           Upload the product file in PDF, ZIP, or other accepted formats.
         </p>
+            {fileLoading && (
+              <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
+            )}
+      </div>
       </div>
 
-      {/* <div className="mb-6 flex items-center">
-        <input
-          type="checkbox"
-          id="approval"
-          checked={approval}
-          onChange={() => setApproval(!approval)}
-          className="mr-3 h-5 w-5 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
-        />
-        <label htmlFor="approval" className="text-sm">
-          Send for Approval
-        </label>
-      </div> */}
+
+    
 
       <div className="flex justify-between mt-6 items-center">
         <div className="flex gap-3">

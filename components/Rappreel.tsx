@@ -141,7 +141,7 @@ const RappReel = (props: RappReelProps) => {
             {/* Left Button */}
             <button
               onClick={() => handleScroll("left")}
-              className="p-2 rounded-full shadow-md bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] text-white hover:opacity-90"
+              className="p-2 rounded-full shadow-md bg-white text-indigo-600 hover:opacity-90"
             >
               <ChevronLeft size={24} />
             </button>
@@ -149,7 +149,7 @@ const RappReel = (props: RappReelProps) => {
             {/* Right Button */}
             <button
               onClick={() => handleScroll("right")}
-              className="p-2 rounded-full shadow-md bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] text-white hover:opacity-90"
+              className="p-2 rounded-full shadow-md bg-white text-indigo-600 hover:opacity-90"
             >
               <ChevronRight size={24} />
             </button>

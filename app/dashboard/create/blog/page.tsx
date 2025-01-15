@@ -66,6 +66,12 @@ const BlogMultiStepForm = () => {
       })
       .join(""); // Combine all the paragraphs
   };
+  //  useEffect(() => {
+  //     if (!user) {
+  //       router.push("/sign-in");
+  //     }
+  //   }, [user]);
+
 
   useEffect(() => {
     // If there is a slug, fetch the product details based on the slug
@@ -176,6 +182,8 @@ const BlogMultiStepForm = () => {
     const validFiles = Array.from(files);
 
     if (validFiles.length > 0) {
+      setLoading(true); // Start loading
+      setImageUpload(false); // Reset image upload success message
       const fileFormData = new FormData();
       validFiles.forEach((file) => fileFormData.append("file", file));
 
@@ -205,6 +213,9 @@ const BlogMultiStepForm = () => {
             ...prevData,
             images: [...prevData.images, ...uploadedImages],
           }));
+
+          setImageUpload(true);
+          setLoading(false); // Start loading
 
           setError("");
         } else {
@@ -370,7 +381,7 @@ const BlogMultiStepForm = () => {
 
   const saveBlog = async () => {
     const BlogsTags = new FormData();
-    console.log("formData.richText", formData.richText);
+    // console.log("formData.richText", formData.richText);
     setIsLoading(true);
     const blogImg = formData.images
       .map((item) => {
@@ -598,15 +609,22 @@ const BlogMultiStepForm = () => {
                     {error && (
                       <p className="mt-2 text-sm text-red-400">{error}</p>
                     )}
-                    <p className="text-sm text-gray-400 mt-1 ms-1">
-                      add the blog image.
-                    </p>
+                    <div className="flex items-center mt-1">
+                      <p className="text-sm text-gray-400 ms-1">
+                        add the blog image.
+                      </p>
+                      <div className="flex items-center space-x-2 ms-2">
+                        {loading && (
+                          <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
+                        )}
+                        {imageUpload && (
+                          <span className="text-green-500 font-medium">
+                            ✅ Image uploaded!
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                  {imageUpload && (
-                    <span className="text-green-500 font-medium">
-                      ✅ Image uploaded!
-                    </span>
-                  )}
                 </div>
 
                 <label
