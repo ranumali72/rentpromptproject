@@ -1,14 +1,14 @@
-"use client"
+"use client";
 import { getPayloadClient } from "@/server/get-payload";
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { Pencil, PlusCircle, Trash } from "lucide-react";
+import { BellRing, Pencil, PlusCircle, Trash } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { DotsHorizontalIcon } from "@heroicons/react/outline";
 import ActionBtn from "./actionbtn";
 import CreateNew from "./createnew";
 import InfiniteScrollList from "./InfiniteScrollList";
-
+import { SpaceModal } from "@/components/SpaceModal";
 
 const BlogList = ({
   initialBlogs,
@@ -24,12 +24,14 @@ const BlogList = ({
   limit: number;
 }) => {
   const [blogsData, setBlogsData] = React.useState(initialBlogs);
+  const [adminReview, setAdminReview] = useState(false);
 
   const fetchBlogs = async (page: number) => {
     const res = await fetch(`/api/blogs?userId=${userId}&page=${page}`);
     const data = await res.json();
     return { items: data.docs, total: data.totalDocs };
   };
+  console.log("blogsData", blogsData);
 
   const renderBlogs = (data: any) => (
     <article
@@ -56,27 +58,45 @@ const BlogList = ({
               day: "numeric",
             }) || "Unknown Date"}
           </div>
-          <div className="relative group">
-            <button className="p-2 text-white hover:bg-indigo-800  rounded-full focus:outline-none">
-              <DotsHorizontalIcon className="h-5 w-5 " />
-            </button>
-            <div className="hidden group-focus-within:block bg-indigo-800  absolute right-0 mt-2 w-24 bg-dash rounded-lg shadow-lg">
-              <Link
-                href={`/dashboard/createblogs?Id=${data?.id}`}
-                className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
-              >
-                <Pencil className=" h-4 w-4 mr-2" />
-                Edit
-              </Link>
-              <div className="flex items-center text-white space-x-2 p-2 hover:bg-indigo-700 rounded-b-lg">
-                <Trash className=" h-4 w-4 " />
-                <ActionBtn
-                  slug={data.id}
-                  collectionName="blogs"
-                  className="flex items-center "
-                />
+          <div className="flex gap-2 items-center">
+            <div className="relative group">
+              <button className="p-2 text-white hover:bg-indigo-800  rounded-full focus:outline-none">
+                <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
+              </button>
+              <div className="hidden group-focus-within:block bg-indigo-800 absolute right-0 mt-2 w-24 bg-dash rounded-lg shadow-lg">
+                <Link
+                  href={`/dashboard/create/blog?Id=${data?.id}`}
+                  className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
+                >
+                  <Pencil className="text-gray-400 h-4 w-4 mr-2" />
+                  Edit
+                </Link>
+                <div className="flex items-center space-x-2 p-2 text-white hover:bg-indigo-700 rounded-b-lg">
+                  <Trash className="text-gray-400 h-4 w-4 " />
+                  <ActionBtn
+                    slug={data.id}
+                    collectionName="blogs"
+                    className="flex items-center "
+                  />
+                </div>
               </div>
             </div>
+            {data.adminReview && (
+              <div
+                className="cursor-pointer"
+                onClick={() => setAdminReview(!adminReview)}
+              >
+                <BellRing size={18} />
+                <SpaceModal
+                  title="Admin Review "
+                  description="this blog is not approved by admin..."
+                  isOpen={adminReview}
+                  onClose={() => setAdminReview(false)}
+                >
+                  {data.adminReview}
+                </SpaceModal>
+              </div>
+            )}
           </div>
         </div>
         <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal">
