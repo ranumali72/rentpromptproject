@@ -66,11 +66,19 @@ const BlogMultiStepForm = () => {
       })
       .join(""); // Combine all the paragraphs
   };
-  //  useEffect(() => {
-  //     if (!user) {
-  //       router.push("/sign-in");
-  //     }
-  //   }, [user]);
+
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (!user || !user.id) { 
+        router.push("/sign-in");
+      }
+    }, 4000); 
+  
+    return () => clearTimeout(timeout); 
+  }, [user]);
+  
+  
 
 
   useEffect(() => {

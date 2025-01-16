@@ -25,6 +25,7 @@ export default function MultiStepForm() {
     const router = useRouter();
   
   const [step, setStep] = useState(1);
+  const [user, setUser] = useState();
   const searchParams = useSearchParams(); // Use this to get query parameters
   const id = searchParams.get("Id");
   // console.log("slug", id);
@@ -42,7 +43,39 @@ export default function MultiStepForm() {
     slug: "",
   });
   
+    const fetchUserData = async () => {
+       try {
+         const response = await fetch(
+           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,
+           {
+             method: "GET",
+           }
+         );
+         if (!response.ok) {
+           throw new Error("Network response was not ok");
+         }
+         const data = await response.json(); 
+         setUser(data.data);
+       } catch (error) {
+         console.error("Error fetching user data:", error);
+       }
+     };
    
+     useEffect(() => {
+       fetchUserData();
+     }, []);
+
+
+    useEffect(() => {
+      const timeout = setTimeout(() => {
+        if (!user) { 
+          router.push("/sign-in");
+        }
+      }, 4000); 
+    
+      return () => clearTimeout(timeout); 
+    }, [user]);
+    
 
   useEffect(() => {
     // If there is a slug, fetch the product details based on the slug

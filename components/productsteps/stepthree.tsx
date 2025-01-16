@@ -174,8 +174,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             }
           : [];
 
-      console.log("Uploaded File IDs:", uploadedFilesIds);
-
       // Update the product file state
       setProductFile(uploadedFilesIds);
     } catch (error) {
