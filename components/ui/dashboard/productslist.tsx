@@ -13,6 +13,7 @@ import CreateNew from "./createnew";
 import InfiniteScrollList from "./InfiniteScrollList";
 import { Button } from "react-day-picker";
 import { SpaceModal } from "@/components/SpaceModal";
+import ImageSlider from "@/components/ImageSlider";
 
 const headers = ["Image", "Name", "Category", "Status", "Price", "Actions"];
 
@@ -37,21 +38,31 @@ const ProductsList = ({
     return { items: data.docs, total: data.totalDocs };
   };
   // console.log("res products", products);
-
+  const handleArrowClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
   const renderProduct = (data: any) => (
+    
     <article
       key={data.id}
-      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden "
+      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60"
     >
       {/* Left Image Section */}
-      <div className="md:w-1/4">
+      <div className="md:w-1/4 ">
         {" "}
         {/* Reduced width for the image */}
-        <img
+        {/* <img
           src={data.images?.[0]?.image?.url || "/placeholder-image.jpg"}
           alt={data.title || "Unnamed Blog"}
           className="object-cover w-full md:h-56 h-full md:p-0 p-1"
-        />
+        /> */}
+      <div className="">
+      {data?.images?.length > 0 ? (
+        <ImageSlider urls={data.images.map((img: any) => img?.image?.url).filter(Boolean)} onArrowClick={handleArrowClick} />
+      ) : (
+        <div>No images available</div> // Fallback if no images exist
+      )}
+      </div>
       </div>
       {/* Right Content Section */}
       <div className="md:w-3/4 p-5 text-white">
@@ -117,26 +128,32 @@ const ProductsList = ({
             ? `${data.description.substring(0, 250)}...`
             : "No description Available"}
         </p>
-        <div className="flex items-center gap-1 items-centertext-base font-medium text-gray-400 mb-2 ">
+        <div className="flex justify-between gap-1 text-base font-medium text-gray-400 mb-2 ">
+        <Badge className=" bg-indigo-300">
           <div>
             <img src={coinImage.src} alt="" className="h-5 w-5" />
           </div>
-          <p> {data.price}</p>
-        </div>
-        <div className="flex items-center justify-between gap-2 text-gray-400">
-          <div className="text-sm font-medium mt-2">
+          <p className="pl-1 text-sm"> {data.price}</p>
+          </Badge>
+          <div className="flex items-center  gap-2 text-gray-400">
+          <div className="text-sm font-medium">
             {data.category && (
               <Badge className=" bg-indigo-300 rounded-lg cursor-default">
                 {data.category || "Unknown category"}
               </Badge>
             )}
           </div>
-          {data.product_type && (
+         <div>
+         {data.product_type && (
             <Badge className=" bg-indigo-300 rounded-lg cursor-default">
               {data.product_type || "Unknown product_type"}
             </Badge>
           )}
+         </div>
         </div>
+
+        </div>
+       
       </div>
     </article>
   );
