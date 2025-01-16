@@ -45,7 +45,7 @@ const ProductsList = ({
     
     <article
       key={data.id}
-      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60"
+      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60 m-5"
     >
       {/* Left Image Section */}
       <div className="md:w-1/4 ">

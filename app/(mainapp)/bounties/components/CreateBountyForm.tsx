@@ -179,7 +179,7 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
         <div className="w-11/12 mx-auto">
           <DynamicSquareBackground
             buttonHref1="https://discord.gg/kPkYbzMvN3"
-            buttonHref="http://localhost:3000/dashboard/createbounty"
+            buttonHref="http://localhost:3000/dashboard/create/bounty"
             buttonText1="join Discord"
             buttonText="Create a Bounty"
             description=" Be part of a vibrant Bounty Program where every challenge is a chance

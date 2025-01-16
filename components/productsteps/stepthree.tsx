@@ -254,7 +254,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           <p className="mt-2 text-sm text-red-400">{errors.images}</p>
         )}
         <div className="flex items-center mt-1">
-          <p className="text-sm text-gray-400 ms-1">add the blog image.</p>
+          <p className="text-sm text-gray-400 ms-1">add the product image.</p>
           <div className="flex items-center space-x-2 ms-2">
             {loading && (
               <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>

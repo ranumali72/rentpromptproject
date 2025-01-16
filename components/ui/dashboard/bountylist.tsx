@@ -149,7 +149,7 @@ const BountyList = ({
       {bountyData.length === 0 ? (
         <CreateNew
           messg="No bounty available. Create your first bounty!"
-          link="createbounty"
+          link="create/bounty"
           moduleName="Bounty"
         />
       ) : (
