@@ -468,6 +468,7 @@ export const Rapps: CollectionConfig = {
         },
       ],
     },
+    
     {
       type: "checkbox",
       name: "needsApproval",

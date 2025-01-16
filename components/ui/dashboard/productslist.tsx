@@ -1,8 +1,8 @@
 "use client";
 import { getPayloadClient } from "@/server/get-payload";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Pencil, PlusCircle, Trash } from "lucide-react";
+import { BellRing, Pencil, PlusCircle, Trash } from "lucide-react";
 import { Each } from "@/components/each";
 import { toast } from "sonner";
 import ActionBtn from "./actionbtn";
@@ -11,6 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { DotsHorizontalIcon } from "@heroicons/react/outline";
 import CreateNew from "./createnew";
 import InfiniteScrollList from "./InfiniteScrollList";
+import { Button } from "react-day-picker";
+import { SpaceModal } from "@/components/SpaceModal";
 
 const headers = ["Image", "Name", "Category", "Status", "Price", "Actions"];
 
@@ -28,12 +30,13 @@ const ProductsList = ({
   limit: number;
 }) => {
   const [products, setProducts] = React.useState(initialProducts);
-
+  const [adminReview, setAdminReview] = useState(false);
   const fetchProducts = async (page: number) => {
     const res = await fetch(`/api/products?userId=${userId}&page=${page}`);
     const data = await res.json();
     return { items: data.docs, total: data.totalDocs };
   };
+  // console.log("res products", products);
 
   const renderProduct = (data: any) => (
     <article
@@ -60,28 +63,46 @@ const ProductsList = ({
               day: "numeric",
             }) || "Unknown Date"}
           </div>
-          <div className="relative group">
-            <button className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none">
-              <DotsHorizontalIcon className="h-5 w-5" />
-            </button>
-            <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg">
-              <Link
-                href={`/dashboard/createproducts?Id=${data.id}`}
-                className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
-              >
-                <Pencil className=" h-4 w-4 mr-2" />
-                Edit
-              </Link>
+          <div className="flex gap-2 items-center">
+            <div className="relative group">
+              <button className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none">
+                <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
+              </button>
+              <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg">
+                <Link
+                  href={`/dashboard/create/product?Id=${data.id}`}
+                  className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
+                >
+                  <Pencil className="text-gray-400 h-4 w-4 mr-2" />
+                  Edit
+                </Link>
 
-              <div className="flex text-white items-center space-x-2 p-2 hover:bg-indigo-700 rounded-b-lg">
-                <Trash className=" h-4 w-4 " />
-                <ActionBtn
-                  slug={data.id}
-                  collectionName="products"
-                  className="flex items-center "
-                />
+                <div className="flex items-center text-white space-x-2 p-2 hover:bg-indigo-700 rounded-b-lg">
+                  <Trash className="text-gray-400 h-4 w-4 " />
+                  <ActionBtn
+                    slug={data.id}
+                    collectionName="products"
+                    className="flex items-center "
+                  />
+                </div>
               </div>
             </div>
+            {data.adminReview && (
+              <div
+                className="cursor-pointer"
+                onClick={() => setAdminReview(!adminReview)}
+              >
+                <BellRing size={18} />
+                <SpaceModal
+                  title="Admin Review "
+                  description="this product is not approved by admin..."
+                  isOpen={adminReview}
+                  onClose={() => setAdminReview(false)}
+                >
+                  {data.adminReview}
+                </SpaceModal>
+              </div>
+            )}
           </div>
         </div>
         <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal">
