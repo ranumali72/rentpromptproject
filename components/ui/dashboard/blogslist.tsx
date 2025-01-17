@@ -135,7 +135,7 @@ const BlogList = ({
         {blogsData.length === 0 ? (
           <CreateNew
             messg=" No blogs available. Create your first blog!"
-            link="createblogs"
+            link="create/blog"
             moduleName="Blog"
           />
         ) : (

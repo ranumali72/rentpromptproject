@@ -162,7 +162,7 @@ const ProductsList = ({
       {products.length === 0 ? (
         <CreateNew
           messg="No products available. Create your first products!"
-          link="createproducts"
+          link="create/product"
           moduleName="Products"
         />
       ) : (
