@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef } from "react";
  
 import { cn } from "@/lib/utils";
  
-const morphTime = 1.5;
-const cooldownTime = 0.5;
+const morphTime = 1.0;
+const cooldownTime = 3.5;
  
 const useMorphingText = (texts: string[]) => {
   const textIndexRef = useRef(0);
@@ -117,7 +117,7 @@ const SvgFilters: React.FC = () => (
           values="1 0 0 0 0
                   0 1 0 0 0
                   0 0 1 0 0
-                  0 0 0 255 -140"
+                  0 0 0 255"
         />
       </filter>
     </defs>
@@ -127,7 +127,7 @@ const SvgFilters: React.FC = () => (
 const MorphingText: React.FC<MorphingTextProps> = ({ texts, className }) => (
   <div
     className={cn(
-      "relative mx-auto h-16 w-full max-w-screen-md text-center font-sans text-[40pt] font-bold leading-none [filter:url(#threshold)_blur(0.6px)] md:h-24 lg:text-[5rem]",
+      "relative mx-auto h-16 w-full max-w-screen-md text-center font-sans font-bold leading-none [filter:url(#threshold)_blur(0.6px)]",
       className,
     )}
   >

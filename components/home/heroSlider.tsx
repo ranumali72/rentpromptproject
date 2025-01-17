@@ -28,14 +28,16 @@ const HeroSlider: React.FC<HeroSliderProps> = () => {
         hidden: { opacity: 0, scale: 0.8 },
     };
 
+    // className="hero-slider relative h-[120vh] sm:h-[160vh] md:h-[180vh] xl:h-[175vh] 2xl:h-[145vh]"
+
     return (
-        <div ref={containerRef} className="hero-slider relative h-[120vh] sm:h-[160vh] md:h-[180vh] xl:h-[175vh] 2xl:h-[145vh]">
+        <div ref={containerRef} className="hero-slider relative h-[64rem] sm:h-[74rem] md:h-[77rem] lg:h-[85rem]">
             <motion.div
                 variants={fadeZoomInVariants}
                 initial="hidden"
                 animate="visible"
                 style={{ opacity, scale, display }}
-                className="sticky top-0 left-0 right-0 h-screen"
+                className="sticky top-0 left-0 right-0 h-fit"
             >
                 <Hero />
             </motion.div>

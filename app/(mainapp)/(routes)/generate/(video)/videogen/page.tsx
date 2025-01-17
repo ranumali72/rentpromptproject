@@ -18,6 +18,7 @@ import coinImage from "../../../../../../public/img/coin-png.png";
 import router from "next/router";
 import { usePathname, useRouter } from "next/navigation";
 import Link from 'next/link';
+import Image from 'next/image';
 
 const Video = () =>  {
 
@@ -102,58 +103,83 @@ const Video = () =>  {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 px-2 lg:grid-cols-3 items-center justify-center">
 
           {model?.map((m: any) => (
-             <Link href={`/generate/videogen/${m.id}`} key={m.id} >
-              <CardContainer className="inter-var px-2 " key={m.id}>
-                <CardBody className="bg-indigo-100  relative group/card border-black/[0.1] rounded-xl p-3 border cursor-pointer min-h-[220px] min-w-[390px]">
-                  {/* Set a smaller minimum height */}
-                  <CardItem
-                    translateZ="40"
-                    className="text-xl font-bold text-neutral-600"
-                  >
-                    {m.name}
-                  </CardItem>
-                  <CardItem
-                    as="p"
-                    translateZ="40"
-                    className="text-neutral-500 text-sm mt-2 line-clamp-3 overflow-hidden" // Show 3 lines of description
-                  >
-                    {m.description ||
-                      "Effortlessly generate stunning images using our AI model."}
-                  </CardItem>
-                  <CardItem
-                    as="p"
-                    translateZ="40"
-                    className="text-neutral-500 text-sm max-w-sm mt-2"
-                  >
-                    <p className="truncate text-medium font-bold flex items-center">
-                      Cost:{" "}
-                      {m.cost === 0 ? (
-                        <span className="ml-1">Free</span>
-                      ) : (
-                        <>
-                          {m.cost}{" "}
-                          <img
-                            src={coinImage.src}
-                            alt="Coin"
-                            style={{ width: "15px", height: "16px" }}
-                            className="inline ml-[2px]"
-                            loading="lazy"
-                          />
-                        </>
-                      )}{" "} 
-                    </p>
-                  </CardItem>
-                  <div className="absolute bottom-5 right-5 flex justify-end items-end mt-4">
-                    <CardItem
-                      translateZ={40}
-                      className="px-4 py-2 rounded-lg bg-background text-white text-xs font-bold"
-                    >
-                      <ArrowRight className="w-4 h-4 cursor-pointer" />
-                    </CardItem>
-                  </div>
-                </CardBody>
-              </CardContainer>
-              </Link>
+             <Link href={`/generate/imgen/${m.id}`} key={m.id}>
+             <CardContainer className="inter-var p-2">
+               <CardBody className="relative border shadow-sm rounded-xl overflow-hidden dark:border-neutral-700 dark:shadow-neutral-700/70 min-h-[250px] min-w-[390px] cursor-pointer flex flex-col">
+                 {/* Background Image */}
+                 <Image
+                   src={m.image || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU_deW0kRi7dabGk6lVHIdhzKsgnHgad5MOt6A8FZkiVtiZx9UTbSyh0gmCQ3plai6jVw&usqp=CAU"} // Use m.image or a placeholder
+                   alt={m.name}
+                   layout="fill"
+                   objectFit="cover"
+                   className="absolute inset-0 w-full h-full"
+                 />
+           
+                 {/* Overlay */}
+                 <div className="absolute inset-0 bg-gradient-to-b from-gray-900/80 to-transparent" />
+           
+                 {/* Card Content */}
+                 <div className="relative z-10 flex flex-col h-full p-4">
+                   {/* Card Title */}
+                   <CardItem
+                     translateZ="40"
+                     className="text-xl font-bold text-white"
+                   >
+                     {m.name}
+                   </CardItem>
+           
+                   {/* Card Description */}
+                   <CardItem
+                     as="p"
+                     translateZ="40"
+                     className="text-gray-300 text-sm mt-2 line-clamp-3"
+                   >
+                     {m.description ||
+                       "Effortlessly generate stunning images using our AI model."}
+                   </CardItem>
+           
+                   {/* Cost Section */}
+                   <CardItem
+                     as="p"
+                     translateZ="40"
+                     className="text-gray-300 text-sm mt-4 flex items-center"
+                   >
+                     <span className="font-bold">Cost: </span>
+                     {m.cost === 0 ? (
+                       <span className="ml-1">Free</span>
+                     ) : (
+                       <span className="ml-1 flex items-center">
+                         {m.cost}
+                         <img
+                           src={coinImage.src}
+                           alt="Coin"
+                           className="ml-1 w-4 h-4"
+                           loading="lazy"
+                         />
+                       </span>
+                     )}
+                   </CardItem>
+           
+                   
+                 </div>
+                 {/* Arrow Button */}
+                 <div className="mt-auto p-2 flex justify-end">
+                     <CardItem
+                       translateZ={40}
+                       className="flex items-center justify-center px-4 py-2 rounded-lg bg-indigo-500 text-white text-xs font-bold hover:bg-indigo-600"
+                     >
+                       <ArrowRight className="w-4 h-4" />
+                     </CardItem>
+                     {/* <CardItem
+                       translateZ={40}
+                       className="flex items-center justify-center px-4 py-2 rounded-lg bg-indigo-500 text-white text-xs font-bold hover:bg-indigo-600"
+                     >
+                       {m.type}
+                     </CardItem> */}
+                   </div>
+               </CardBody>
+             </CardContainer>
+           </Link>
           ))}
         </div>
       </Container>
