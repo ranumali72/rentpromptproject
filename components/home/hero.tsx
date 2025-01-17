@@ -13,7 +13,7 @@ import Image from 'next/image';
 
 const Hero = () => {
     return (
-        <section className="text-white w-full bg-transparent grid place-content-center ">
+        <section className="text-white w-full h-fit bg-transparent grid place-content-center ">
         <div className="absolute -z-10 opacity-60 bottom-0 left-0 right-0 top-0 bg-[linear-gradient(to_right,#808BF7_1px,transparent_1px),linear-gradient(to_bottom,#808BF7_1px,transparent_1px)] bg-[size:54px_54px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_0%,#000_70%,transparent_100%)]"></div>
         <div className="flex flex-col items-center justify-center mt-40 md:mt-28 ">
           <div className='px-4'>
@@ -22,7 +22,7 @@ const Hero = () => {
           </ButtonRotatingBackgroundGradient>
           </div>
           <div className="relative text-4xl"> 
-            <div className="absolute -left-28 -top-12 flex -rotate-45">
+            <div className="absolute top-8 -left-16 md:-left-28 md:-top-12 flex -rotate-45">
               <div className=" motion-preset-stretch motion-duration-2000">
               <Image
               src="./img/coin-png.png"
@@ -41,24 +41,31 @@ const Hero = () => {
               />
             </div>
 
-            <div className="absolute max-sm:hidden text-2xl motion-preset-pulse-sm rotate-12 motion-duration-2000 -right-24 top-1/2 -translate-y-1/2  ">
+            <div className="absolute text-2xl motion-preset-pulse-sm rotate-12 motion-duration-2000 -top-24 -right-12 md:-right-24 md:top-1/2 -translate-y-1/2  ">
              no-code
             </div>
 
-            <div className="absolute bottom-20 -left-32 -rotate-12 motion-opacity-loop-50 motion-duration-[1s]">
+            <div className="absolute text-2xl max-md:-top-28 md:bottom-20 -left-10 md:-left-32 -rotate-12 motion-opacity-loop-50 motion-duration-[1s]">
              LoRAs
             </div>
-            <div className="select-none text-center">
-              <h1 className="mt-6 mb-16 text-2xl text-gray-200">
+            <div className="select-none text-center md:w-[40vw]">
+              <h1 className="mt-6 mb-16 w-full text-2xl text-gray-200">
                 The Next-Gen AI platform for{" "}
-                <MorphingText texts={[
+                <span><MorphingText className='text-[35pt] lg:text-[5rem] mt-4' texts={[
                     "Enthusiasts",
                     "Developers",
                     "Businesses",
                     "Creators",
                     "Communities",
-                  ]}/>
-                to efficiently Create, Explore, and Monetize AI.
+                  ]}/></span>
+                {/* to efficiently Create, Explore, and Monetize AI. */}
+                <span className='w-full'><MorphingText className='font-normal text-[17pt] text-center h-16 lg:text-[1.5rem]' texts={[
+                    "to efficiently Explore, and Monetize AI.",
+                    "Developers",
+                    "to efficiently Create, and Monetize AI.",
+                    "Creators",
+                    "to efficiently Create and Explore.",
+                  ]}/></span>
               </h1>
             </div>                
           </div>

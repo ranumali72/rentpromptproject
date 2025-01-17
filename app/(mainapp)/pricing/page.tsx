@@ -12,6 +12,7 @@ import Inception from "../../public/png/Inception.png";
 import AILetters from "../../public/png/AILetters.png";
 import Winner from "../../../public/png/Winner.png";
 import Image from "next/image";
+import { Button } from "@/components/ui/button";
 
 interface Plan {
   id: string;
@@ -333,48 +334,56 @@ const Pricing: React.FC = () => {
           <div>
             {isPopupOpen && (
               <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-                <div className="bg-indigo-950 p-6 rounded-lg max-w-4xl w-[350px] md:w-[490px] relative">
+                <div className="bg-indigo-800 p-4 rounded-lg max-w-4xl w-[350px] md:w-[500px] relative">
+                  <h3 className="text-lg font-bold">Recharge:</h3>
                   <button
                     onClick={handleClosePopup} // Close the popup
-                    className="absolute -top-2 right-2 text-4xl font-bold text-white"
+                    className="absolute top-0 right-2 text-4xl font-bold text-white"
                   >
                     ×
                   </button>
 
-                  <div className=" h-[450px] md:h-[500px] lg:h-[550px] p-3 overflow-auto w-[300px] md:w-[450px] mx-auto border-white">
+                  <div className=" h-[450px] md:h-[500px] lg:h-[550px] mt-3 overflow-y-auto max-md:no-scrollbar md:pr-4 md:w-full mx-auto border-white flex flex-col gap-4">
                     {topUp.map((topUpItem, index) => (
                       <div
-                        className=" p-5 gap-2 mb-5 rounded-lg bg-indigo-700 text-white"
+                        className="relative flex justify-between p-4 rounded-lg bg-dash-foreground text-white overflow-clip w-full"
                         key={index}
                       >
-                        <div className={`flex justify-between items-center`}>
-                          <p className="flex text-xl md:text-4xl gap-1">
+                        <div className={`flex gap-12 md:gap-16 justify-between items-center`}>
+                        <div className="absolute -left-24 md:-left-16 -top-20 md:-top-20 z-0 w-1/2 md:w-1/3 -rotate-[65deg] bg-indigo-600 h-48 items-center">
+                          </div>
+                          <p className="z-10 ">
+                            <span className="text-lg md:text-4xl font-extrabold ">
+                              ₹{topUpItem.numberOfCoins} 
+                            </span>
+                          </p>
+                          <p className="flex absolute right-0 left-0 justify-self-center gap-3 items-center text-xl md:text-4xl z-10 ">
                             Get{" "}
                             <span className="font-bold flex gap-[2px] text-xl md:text-4xl items-center">
                               {" "}
                               {topUpItem.numberOfCoins}{" "}
-                              <img
-                                src={coinImage.src}
-                                alt="Coin"
-                                loading="lazy"
-                                style={{ width: "30px", height: "30px" }}
-                              />
+                              <div className="flex -rotate-45">
+                                        <div className="motion-preset-stretch motion-duration-2000">
+                                          <Image
+                                            src="/img/coin-png.png"
+                                            width={50}
+                                            height={50}
+                                            alt="Coin"
+                                          />
+                                        </div>
+                                      </div>
                             </span>
                           </p>
-                          <p>
-                            <span className="text-lg md:text-2xl font-extrabold ">
-                              ₹{topUpItem.numberOfCoins} 
-                            </span>
-                          </p>
+                          
                         </div>
 
-                        <div className="flex justify-end gap-2">
-                          <button
+                        <div className="flex gap-2 items-center">
+                          <Button
                             onClick={() => handlePayClick(topUpItem)}
-                            className="border bg-indigo-500 hover:bg-indigo-700 text-white py-1 px-16 rounded-md font-bold w-full md:w-auto"
+                            className="border bg-white hover:bg-gray-300 text-black py-1 px-4 rounded-md font-bold w-full md:w-auto"
                           >
                             Pay
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     ))}

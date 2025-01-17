@@ -9,7 +9,6 @@ import { getServerSideUser } from "../lib/payload-utils";
 import RappReel from "@/components/Rappreel";
 import SVGComponent from "@/components/home/SvgComponent";
 import Bot from "@/components/home/Bot";
-import Wiget from "@/components/home/scrollwiget";
 import Hero from "@/components/home/hero";
 import Slider from "@/components/home/SlideWiget";
 import HeroSlider from "@/components/home/heroSlider";
@@ -126,7 +125,7 @@ const Home = async () => {
   return (
     <>
     <HeaderItems user={user} />
-    <div className="relative isolate bg-gray-900 md:pt-[calc(60px+40px)]">
+    <div className="relative isolate bg-dash md:pt-[calc(60px+40px)]">
           {/* <SVGComponent className="absolute -z-20 top-[100px] h-auto" /> */}
           <HeroSlider />
           {/* <Wiget /> */}

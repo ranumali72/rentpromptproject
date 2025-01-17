@@ -67,7 +67,7 @@ export default async function ExplorePage() {
 
   return (
     <>
-      <div className="w-[80%] mx-auto">
+      <div className="w-full mx-auto">
         <DynamicSquareBackground
           buttonHref="#"
           buttonHref1="#"

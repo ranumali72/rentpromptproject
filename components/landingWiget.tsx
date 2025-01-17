@@ -38,10 +38,10 @@ export default function DynamicSquareBackground({
         }
       `}
       </style>
-      <div className="relative flex w-full mt-20 flex-col gap-8 overflow-hidden rounded-xl border border-neutral-400/20 px-8 py-4 shadow-sm dark:shadow-black">
+      <div className="relative flex w-full  flex-col gap-8 overflow-hidden rounded-xl px-8 py-4 pb-10 shadow-sm dark:shadow-black items-center">
         <DecorativeTilesBackground />
-        <div className="flex justify-between">
-          <div className="z-20">
+        <div className="flex justify-between items-cente h-fit w-[80%] mt-20 z-20">
+          <div className="z-20 md:w-3/5 lg:w-3/4">
             <div className="">
               <h3 className="inline font-semibold text-2xl text-neutral-100">
                 {title}
@@ -82,17 +82,17 @@ export default function DynamicSquareBackground({
               </div>
             </div>
           </div>
-          <div className="relative">
+          <div className="relative p-4 md:w-2/5 lg:w-1/4">
             {/* First Image */}
             {image && (
-              <div className="absolute object-fill h-40 w-40 right-5 hidden md:block">
+              <div className="absolute object-fill h-40 top-0 -right-5 w-40 lg:right-5 hidden md:block">
                 <img src={image} alt="" className="object-fill" />
               </div>
             )}
 
             {/* Second Image */}
             {image1 && (
-              <div className="absolute top-20 right-32 h-52 w-40 hidden md:block">
+              <div className="absolute top-16 right-10 lg:right-32 h-52 w-40 hidden md:block">
                 <img src={image1} alt="" className="object-fill" />
               </div>
             )}
@@ -105,7 +105,7 @@ export default function DynamicSquareBackground({
 
 const DecorativeTilesBackground = () => {
   const rows = 20;
-  const columns = 100;
+  const columns = 150;
   const animationDuration = 14; // seconds
 
   return (
@@ -130,7 +130,7 @@ const DecorativeTilesBackground = () => {
                   key={`tile-${colIndex}`}
                 >
                   <div
-                    className=" inset-0 h-[16px] w-[15px] bg-sky-600/10 dark:bg-sky-400/15"
+                    className=" inset-0 h-[16px] w-[15px] bg-dash/15 backdrop-blur-4 dark:bg-sky-400/15"
                     style={{
                       opacity: 0, // Start with opacity 0
                       animationName: "tiles",
