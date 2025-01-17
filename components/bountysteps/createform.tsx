@@ -321,8 +321,15 @@ export default function CreateBountyForm({ user }) {
               {currentStep === 3 ? (
                 <button
                   onClick={handleFormSubmit}
-                  className="bg-blue-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-all duration-300"
-                >
+                  // className="bg-blue-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-all duration-300"
+                  disabled={!formData.termsAccepted} 
+                  className={`${
+                    formData.termsAccepted
+                      ? "bg-blue-600 hover:bg-blue-700"
+                      : "bg-gray-400 cursor-not-allowed"
+                  } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
+              
+               >
                    {isLoading ? "Submitting..." : "Submit"}
                 </button>
               ) : (

@@ -136,6 +136,9 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
           />
           Accept Terms and Conditions
         </label>
+        {errors.termsAccepted && (
+          <p className="text-red-500 text-sm mt-1">{errors.termsAccepted}</p>
+        )}
       </div>
 
       {/* Send for Approval */}
