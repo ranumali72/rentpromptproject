@@ -6,6 +6,7 @@ import Container from "@/components/ui/container";
 import CreateBountyForm from "./components/CreateBountyForm";
 import BountyFiltersCards from "./components/BountyFiltersCards";
 import { Metadata } from "next";
+import { BackgroundBeams } from "@/components/ui/background-beams";
 
 
 export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
@@ -60,14 +61,16 @@ const Page = async () => {
   const myBounties = user?.bounties || [];
 
   return (
-    <Container>
-      <CreateBountyForm user={user} />
+    <>
+    <CreateBountyForm user={user} />
+    <BackgroundBeams className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
 
+    <Container>
       {/* ---------------------Search Bar and Filters ----------------*/}
 
       <BountyFiltersCards user={user} myBounties={myBounties} />
 
-      <div className="relative w-11/12 md:w-9/12 mx-auto md:self-center h-full z-10 flex flex-col justify-center items-center bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 dark:focus:ring-offset-gray-800 transition-all ">
+      {/* <div className="relative w-11/12 md:w-9/12 mx-auto md:self-center h-full z-10 flex flex-col justify-center items-center bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent text-white rounded focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white py-3 dark:focus:ring-offset-gray-800 transition-all ">
         <div className="absolute inset-0 flex justify-center items-center rounded">
           <Image
             height={400}
@@ -88,8 +91,9 @@ const Page = async () => {
             opportunities and drive the future of generative AI.
           </p>
         </div>
-      </div>
+      </div> */}
     </Container>
+    </>
   );
 };
 

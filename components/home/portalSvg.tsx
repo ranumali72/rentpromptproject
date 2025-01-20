@@ -32,7 +32,7 @@ const PortalSvg = (props) => (
           cy={106.119}
           rx={92.4}
           ry={92.9191}
-          fill="#D9D7FF"
+          fill="#F59E0B"
         />
       </g>
       <g filter="url(#filter1_f_295_22873)">
@@ -53,7 +53,7 @@ const PortalSvg = (props) => (
           cy={181.72}
           rx={78.32}
           ry={78.76}
-          fill="#AEA5FF"
+          fill="#EC4899"
         />
       </g>
       <g style={{ mixBlendMode: "overlay" }} opacity={0.35}>

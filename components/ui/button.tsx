@@ -19,7 +19,13 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         dark:"bg-card text-white hover:bg-secondary",
-        yellow:"y-3 rounded-lg text-lg font-semibold text-white bg-gradient-to-r from-yellow-500 to-yellow-500 hover:from-yellow-600 hover:to-yellow-500 transition-all ease-in-out shadow-lg"
+        yellow:"y-3 rounded-lg text-lg font-semibold text-white bg-gradient-to-r from-yellow-500 to-yellow-500 hover:from-yellow-600 hover:to-yellow-500 transition-all ease-in-out shadow-lg",
+        blue:"text-primary bg-gradient-to-br from-indigo-800 to-indigo-900 font-bold py-2 px-3 rounded text-xs sm:text-sm",
+          white:"bg-primary text-indigo-600 font-bold px-1 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm transform transition duration-200 hover:scale-105 hover:shadow-xl",
+          iconWhite:"bg-primary text-indigo-600 font-bold px-1 py-1 sm:py-2 sm:px-2 rounded text-xs sm:text-sm",
+          red:"bg-primary text-red-600 font-bold py-2 px-3 rounded text-xs sm:text-sm",
+          green: "bg-green-600 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm",
+          gradient: "bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm transform transition duration-200 hover:scale-105 hover:shadow-xl",
       },
       size: {
         default: "h-10 px-4 py-2",

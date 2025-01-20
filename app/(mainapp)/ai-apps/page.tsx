@@ -73,11 +73,8 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
 const RentPage = async () => {
   const fetchUserLazy = fetchUser();
   return (
-    <Container>
-      <Loader />
-      <div>
-      
-        <div className="w-11/12 mx-auto rounded-md overflow-hidden">
+    <>
+    <div className="w-full mx-auto rounded-md overflow-hidden">
         <DynamicSquareBackground
         buttonHref="#"
         buttonHref1="#"
@@ -89,40 +86,14 @@ const RentPage = async () => {
         image=""
         image1=""
         />
-          {/* <Vortex
-        <div className="w-full mx-auto rounded-md h-[20rem] md:h-[24rem] overflow-hidden"
-        style={{ minHeight: "24rem" }}
-        >
-          <Vortex
-            backgroundColor="black"
-            className="flex items-center flex-col justify-center px-4 md:px-10 h-full"
-          >
-            <h1 className="text-white text-4xl md:text-6xl md:mt-10 font-bold text-center">
-              Rent your Generative Spaces
-            </h1>
-            <p className="text-white text-lg md:text-2xl max-w-xl mt-6 text-center">
-              Create and monetize AI apps with ease
-            </p>
-            <p className="text-white text-lg md:text-2xl max-w-xl mt-6 text-center">
-              No coding required !
-            </p>
-            <div className="flex items-center gap-4 mt-6">
-              <Link href="/explore">
-                <button className="text-sm font-extrabold text-primary-muted md:block bg-white border border-transparent text-indigo-600 rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 py-3 px-6 transition-all hover:scale-[1.02] hover:shadow-lg">
-                  Explore
-                </button>
-              </Link>
-              <Link href="/sell/collections/rapps"  target="_blank">
-                <button className="text-sm font-extrabold text-white md:block bg-gradient-to-br from-indigo-600 to-indigo-700 border border-transparent rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 py-3 px-6 transition-all hover:scale-[1.02] hover:shadow-lg">
-                  Rent Now
-                </button>
-              </Link>
-            </div>
-          </Vortex> */}
         </div>
+    <Container>
+      <Loader />
+      <div>
         <RentPageClient user={await fetchUserLazy} />
       </div>
     </Container>
+    </>
   );
 };
 

@@ -15,6 +15,6 @@ export const BounceCard = ({ className, children }) => {
   
 export const CardTitle = ({ children }) => {
     return (
-      <h3 className="mx-auto text-center text-3xl font-semibold">{children}</h3>
+      <h3 className="mx-auto bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent text-center text-3xl font-semibold">{children}</h3>
     );
   };
