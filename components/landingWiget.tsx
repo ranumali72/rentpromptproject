@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import ButtonRotatingBackgroundGradient from "./home/moderngradiant";
+import { Button } from "./ui/button";
 
 export default function DynamicSquareBackground({
   title,
@@ -53,30 +54,30 @@ export default function DynamicSquareBackground({
             <p className="mt-1 text-neutral-400 break-words whitespace-normal w-full sm:w-80 md:w-96 lg:w-[35rem]">
               {description}
             </p>
-            <div className="flex gap-2">
+            <div className="flex gap-4 mt-4">
               <div>
                 {buttonText && (
                   <Link
-                    className="z-20 inline-flex h-12 w-48 items-center justify-center"
+                    className="z-20 inline-flex items-center justify-center"
                     href={buttonHref}
                   >
-                    <ButtonRotatingBackgroundGradient>
+                    <Button variant="white">
                       {buttonText}
-                    </ButtonRotatingBackgroundGradient>
+                    </Button>
                   </Link>
                 )}
               </div>
               <div>
                 {buttonText1 && (
                   <Link
-                    className="z-20 inline-flex h-12 w-48 items-center justify-center"
+                    className="z-20 inline-flex items-center justify-center"
                     href={buttonHref1}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <ButtonRotatingBackgroundGradient>
+                    <Button variant="gradient">
                       {buttonText1}
-                    </ButtonRotatingBackgroundGradient>
+                    </Button>
                   </Link>
                 )}
               </div>

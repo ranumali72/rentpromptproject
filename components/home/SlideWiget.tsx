@@ -2,6 +2,7 @@
 import Image from 'next/image';
 import { ProgressSlider, SliderBtn, SliderBtnGroup, SliderContent, SliderWrapper } from '../ui/progress-slider';
 import { FeatureWidget } from './featuredWiget';
+import { Icons } from '../Icons';
 
 const items = [
   {
@@ -52,9 +53,9 @@ export default function Slider() {
               key={index}
               value={item?.sliderName}
               className='text-left p-3 border-r'
-              progressBarClass='bg-black h-full'
+              progressBarClass='bg-dash-foreground h-full'
             >
-              <h2 className='relative px-4 rounded-full w-fit bg-white text-black mb-2'>
+              <h2 className='relative px-4 rounded-full w-fit bg-gradient-to-r from-amber-500 to-pink-500 text-white mb-2'>
                 {item.title}
               </h2>
               <p className='text-sm font-medium line-clamp-1 md:line-clamp-2'>{item.desc}</p>

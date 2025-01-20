@@ -91,8 +91,8 @@ const RappReel = (props: RappReelProps) => {
             <div className="absolute left-1/2 md:-translate-x-0 transform -translate-x-1/2 md:left-full md:top-1/2 md:-translate-y-1/2 ml-2 hidden group-hover:flex flex-col items-start z-50">
               <div className="bg-black/[0.4] shadow-2xl p-2 backdrop-blur-md text-white text-xs mt-2 rounded py-2 px-4 w-40 md:w-72">
                 <p>
-                  A Rapp is a RentPrompts AI app that can be created in few
-                  minutes with live preview feature.
+                  An AI App is an application that can be created in few
+                  minutes on Rentprompts with live preview feature.
                 </p>
                 <a
                   href="/sell/collections/rapps"

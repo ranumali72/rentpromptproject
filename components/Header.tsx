@@ -43,8 +43,10 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AccountDropdown4 from "./ui/header/profilenav";
 import ShinnyButton from "./ui/ShinnyButton";
+import { useRouter } from "next/navigation";
 
 const Navbar = ({ user }) => {
+  const router = useRouter();
   const [showLayers, setShowLayers] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -135,6 +137,10 @@ const Navbar = ({ user }) => {
     };
   }, [menuOpen, searchOpen]);
 
+  const handleCategoryClick = (category) => {
+    router.push(`/explore?category=${category.value}&label=${category.label}`);
+  };
+
   return (
     <header className="fixed top-0 left-0 w-full z-50">
       {/* Main Navbar */}
@@ -220,12 +226,6 @@ const Navbar = ({ user }) => {
               <button>COMMUNITY</button>
             </Link>
             <Link
-              href="/aboutus"
-              className="text-sm font-bold hover:text-muted-foreground transition-colors"
-            >
-              <button>ABOUT US</button>
-            </Link>
-            <Link
               href="/ai-apps"
               className="text-sm font-bold hover:text-muted-foreground transition-colors"
             >
@@ -235,7 +235,7 @@ const Navbar = ({ user }) => {
               href="/explore"
               className="text-sm font-bold hover:text-muted-foreground transition-colors"
             >
-              <button>EXPLORE</button>
+              <button>MARKETPLACE</button>
             </Link>
             <Link
               href="/generate"
@@ -252,16 +252,22 @@ const Navbar = ({ user }) => {
               <button>BOUNTY</button>
             </Link>
             <Link
+              href="/academy"
+              className="text-sm font-bold hover:text-muted-foreground transition-colors"
+            >
+              <button>ACADEMY</button>
+            </Link>
+            <Link
               href="/blog"
               className="text-sm font-bold hover:text-muted-foreground transition-colors"
             >
               <button>BLOGS</button>
             </Link>
             <Link
-              href="/academy"
+              href="/aboutus"
               className="text-sm font-bold hover:text-muted-foreground transition-colors"
             >
-              <button>ACADEMY</button>
+              <button>ABOUT US</button>
             </Link>
           </nav>
         </div>
@@ -277,13 +283,13 @@ const Navbar = ({ user }) => {
         <div className="container mx-auto flex justify-around w-full">
           <div className="flex gap-3">
             {categories?.map((category) => (
-              <Link
+              <button
                 key={category.id}
-                href="#0"
+                onClick={() => handleCategoryClick(category)}
                 className="flex flex-row items-center justify-between text-sm font-bold hover:text-muted-foreground transition-colors rounded-lg py-1 px-2 bg-white/[0.1]"
               >
                 {category.label.toUpperCase()}
-              </Link>
+              </button>
             ))}
           </div>
         </div>

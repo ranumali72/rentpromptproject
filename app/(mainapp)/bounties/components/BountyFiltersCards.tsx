@@ -114,7 +114,7 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
   };
 
   return (
-    <div className="px-4 md:px-0 md:w-9/12 mx-auto py-10 md:py-20">
+    <div className="px-4 md:px-0 md:w-9/12 mx-auto py-2">
       <div className="flex flex-col md:flex-row items-center pb-5 justify-between gap-3 md:gap-8 w-full">
         <div className="w-full md:w-[50%] md:-mt-6">
           <SearchBar mainheader={false} onSearch={handleSearch} />

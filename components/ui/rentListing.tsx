@@ -138,9 +138,9 @@ const RentListing = ({
       >
         {rentproduct.isFeatured && (
           <div className="absolute top-0 right-0 w-auto  z-20 text-sm font-bold rounded-xl flex justify-center items-center">
-            <div className="relative bg-gradient-to-r from-indigo-400 to-cyan-400 text-xs px-2 py-1 rounded-bl-lg overflow-hidden animate-pulse-glow">
+            <div className="relative bg-gradient-to-r from-amber-500 to-pink-500 text-xs px-2 py-1 rounded-bl-lg overflow-hidden animate-pulse-glow">
               FEATURED
-              <span className="absolute inset-0 bg-gradient-to-r from-transparent to-blue-600 opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+              <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
             </div>
           </div>
         )}

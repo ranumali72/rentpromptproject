@@ -52,14 +52,6 @@ export const Icons = {
           strokeDasharray="4 4"
         />
         <circle opacity={0.2} cx={600} cy={711} r={282.15} stroke="white" />
-        <circle cx={261.478} cy={322.083} r={10.4554} stroke="#fff" />
-        <circle
-          cx={261.478}
-          cy={322.083}
-          r={3.88217}
-          fill="#fff"
-          stroke="#fff"
-        />
       </g>
     </g>
     <defs>

@@ -141,7 +141,7 @@ const Home = async () => {
           <RappReel
             query={{ limit: 8 }}
             href="/explore"
-            title="Brand new Rapps"
+            title="Brand new AI Apps"
             user={user}
           />
 
@@ -155,7 +155,7 @@ const Home = async () => {
           <RappReel
             query={{ limit: 8, sort: "likes" }}
             href="/explore"
-            title="Trending Rapps"
+            title="Trending AI Apps"
             user={user}
           />
 

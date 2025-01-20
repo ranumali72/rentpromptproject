@@ -41,7 +41,7 @@ const WhoWeAre = () => {
             <div className="flex flex-col justify-center">
               <h1 className="mb-6 text-4xl font-bold tracking-tight md:text-6xl">
                 The Ultimate AI
-                <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
                   {" "}
                   Marketplace & Studio
                 </span>
@@ -51,10 +51,10 @@ const WhoWeAre = () => {
                 your one-stop platform for generative AI innovation.
               </p>
               <div className="flex flex-row gap-4">
-                <button className="bg-indigo-500 text-white font-medium py-2 px-4 rounded transition-all hover:bg-indigo-600 active:scale-95">
+                <Button variant="white">
                   Explore Marketplace
-                </button>
-                <Button size="lg" variant="outline" className="border-purple-700 text-purple-400">
+                </Button>
+                <Button variant="gradient">
                   Launch AI Studio
                 </Button>
               
@@ -90,9 +90,9 @@ const WhoWeAre = () => {
 
  
         {/* Testimonial section */}
-        <div className="mx-auto my-12 max-w-7xl">
-          <div className="relative overflow-hidden px-6 shadow-xl sm:rounded-3xl sm:px-10 sm:py-24 md:px-12 lg:px-20">
-            <div className="absolute -z-10 inset-0 bg-gray-900/90 mix-blend-multiply" />
+        <div className="my-12 sm:max-w-7xl">
+          <div className="relative overflow-hidden px-4 shadow-xl sm:rounded-3xl md:px-10  lg:px-20">
+            <div className="absolute -z-10 inset-0 bg-dash mix-blend-multiply" />
             <div
               className="absolute -left-80 -top-56 transform-gpu blur-3xl"
               aria-hidden="true"
@@ -105,9 +105,9 @@ const WhoWeAre = () => {
                 }}
               />
             </div>
-            <section className="px-4 py-8 ">
+            <section className="px-4">
         <div className="mx-auto max-w-7xl">
-          <h2 className=" text-center text-gray-300 text-3xl py-2 font-bold md:text-4xl">
+          <h2 className=" text-center text-gray-300 text-3xl py-8 font-bold md:text-4xl">
             Two Powerful Platforms, One Ecosystem
           </h2>
           <div className="grid gap-8 md:grid-cols-2">
@@ -187,8 +187,8 @@ const WhoWeAre = () => {
               </CardContent>
             </Card>
           </div>
-          <div className="mt-12 text-center">
-            <p className="mb-6 text-lg text-gray-300">
+          <div className="mt-6 text-center">
+            <p className="mb-8 text-lg text-gray-300">
               Experience the synergy of our marketplace and development studio. Create, share, and monetize your AI innovations all in one place.
             </p>
             
@@ -214,9 +214,10 @@ const WhoWeAre = () => {
         {/* Info section */}
         <section className="mx-auto max-w-7xl px-4 py-12 text-indigo-400">
       <div className="mb-8 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end md:px-8">
-        <h2 className="max-w-lg text-4xl font-bold md:text-5xl">
-          Grow faster with our
-          <span className="text-primary/90"> all in one solution</span>
+        <h2 className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent text-4xl text-center font-bold md:text-5xl w-full">
+          Grow faster
+          <span className="text-primary/90"> with our all in one </span>
+          solution
         </h2>
         {/* <motion.button
           whileHover={{ scale: 1.05 }}
@@ -302,14 +303,14 @@ const WhoWeAre = () => {
       </div>
     </section>
       {/* CTA Section */}
-      <section className="px-4">
-        <div className="mx-auto max-w-6xl">
-          <Card className="overflow-hidden bg-purple-900/20 backdrop-blur transition-all hover:bg-purple-900/40">          
-            <CardContent className="flex flex-col items-center gap-6 p-12 text-center">
+      <section className="">
+        <div className="mx-auto">
+          <Card className="overflow-hidden bg-transparent backdrop-blur-xl transition-all">          
+            <CardContent className="flex flex-col items-center gap-6 py-20 text-center">
             <Icons.communityLogo />
             <div className="absolute inset-0 flex items-center justify-center">
                 <div className="relative h-64 w-64 md:h-96 md:w-96">
-                  <div className="absolute inset-0 animate-pulse rounded-full bg-purple-500/20 blur-3xl" />
+                  <div className="absolute inset-0 animate-pulse rounded-full bg-amber-500/20 blur-3xl" />
                   <div className="absolute inset-0 animate-pulse rounded-full bg-pink-500/20 blur-3xl animation-delay-1000" />
                 </div>
           </div>
@@ -322,9 +323,9 @@ const WhoWeAre = () => {
               </p>
               <Link href="https://discord.gg/kPkYbzMvN3" target="_blank">
                 <MagneticButton>
-                  <ButtonRotatingBackgroundGradient>
+                  <Button className="bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-lg transform transition duration-200 hover:scale-105 hover:shadow-xl text-white">
                    Get Started Now
-                   </ButtonRotatingBackgroundGradient>
+                   </Button>
                 </MagneticButton>
                 </Link>
             </CardContent>

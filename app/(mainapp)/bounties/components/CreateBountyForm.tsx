@@ -167,21 +167,12 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
 
   return (
     <>
-      <div className="w-11/12 mx-auto py-5 md:py-20 md:pt-10 rounded-md overflow-hidden flex flex-col items-center justify-center">
-        <BackgroundBeams className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
-        {/* <h1 className="text-white text-4xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
-          Generative AI Bounties: Where Creativity Meets Challenges
-        </h1>
-        <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center ">
-          Be part of a vibrant Bounty Program where every challenge is a chance
-          for innovation. Let&apos;s advance generative AI together!
-        </p> */}
-        <div className="w-11/12 mx-auto">
+    <div className="w-full mx-auto">
           <DynamicSquareBackground
             buttonHref1="https://discord.gg/kPkYbzMvN3"
             buttonHref="http://localhost:3000/dashboard/create/bounty"
-            buttonText1="join Discord"
-            buttonText="Create a Bounty"
+            buttonText1="JOIN DISCORD"
+            buttonText="CREATE BOUNTY"
             description=" Be part of a vibrant Bounty Program where every challenge is a chance
           for innovation. Let's advance generative AI together!"
             tag="Expore"
@@ -190,6 +181,16 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
             image1=""
           />
         </div>
+      {/* <div className="w-11/12 mx-auto md:pt-10 rounded-md overflow-hidden flex flex-col items-center justify-center"> */}
+        
+        {/* <h1 className="text-white text-4xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
+          Generative AI Bounties: Where Creativity Meets Challenges
+        </h1>
+        <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center ">
+          Be part of a vibrant Bounty Program where every challenge is a chance
+          for innovation. Let&apos;s advance generative AI together!
+        </p> */}
+        
         {/* <div className="flex flex-row items-center gap-4 mt-8">
           <Button
             size="lg"
@@ -216,7 +217,7 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
             Join Discord →
           </a>
         </div> */}
-      </div>
+      {/* </div> */}
       <SpaceModal
         title="New Bounty"
         description="Create Your Bounty Here"
