@@ -57,7 +57,7 @@ const Navbar = ({ user }) => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await fetch("/api/category?limit=9");
+        const response = await fetch("/api/category?limit=100");
         const data = await response.json();
         setCategories(data.docs);
         setLoading(false);
@@ -281,7 +281,7 @@ const Navbar = ({ user }) => {
         className="hidden md:block bg-indigo-800 text-white border-b border-gray-800 border-opacity-40 py-1 z-40 w-full relative"
       >
         <div className="container mx-auto flex justify-around w-full">
-          <div className="flex gap-3">
+          <div className="flex gap-3 overflow-x-auto whitespace-nowrap no-scrollbar">
             {categories?.map((category) => (
               <button
                 key={category.id}

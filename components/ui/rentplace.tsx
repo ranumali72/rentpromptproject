@@ -96,55 +96,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   }>({});
   const [selectedView, setSelectedView] = useState("rapps");
 
-
-  useEffect(() => {
-    if (!searchParams) return;
-  
-    const valueFromURL = searchParams.get("value") || "";
-    const labelFromURL = searchParams.get("label") || "";
-  
-    if (valueFromURL || labelFromURL) {
-      const updatedFilters = filters.map((section) => {
-        if (section.title === "Category") {
-          return {
-            ...section,
-            options: section.options.map((option) => ({
-              ...option,
-              checked:
-                (valueFromURL && option.value === valueFromURL) ||
-                (labelFromURL && option.label === labelFromURL),
-            })),
-          };
-        }
-        return section;
-      });
-  
-      setCategoryString(valueFromURL || labelFromURL);
-      setFilters(updatedFilters);
-      console.log("ye chal rha firse")
-  
-      // Clear search params after 2 seconds
-      const timeoutId = setTimeout(() => {
-        const newSearchParams = new URLSearchParams(searchParams.toString());
-        newSearchParams.delete("value");
-        newSearchParams.delete("label");
-  
-        // Update the URL without refreshing the page
-        const newUrl = `${window.location.pathname}${
-          newSearchParams.toString() ? `?${newSearchParams.toString()}` : ""
-        }`;
-        window.history.replaceState({}, "", newUrl);
-  
-        console.log("Search params cleared");
-      }, 2000);
-  
-      // Cleanup timeout on effect re-run
-      return () => clearTimeout(timeoutId);
-    }
-  }, [searchParams, filters]);
-  
-  
-
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -154,45 +105,62 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           value: category.value,
           checked: false,
         }));
-
+  
         const tagResponse = await axios.get(`/api/tags?limit=100`);
         const tagOptions = tagResponse.data.docs.map((tag) => ({
           label: tag.label,
           value: tag.value,
           checked: false,
         }));
-
-      const filterResponse = filters.map((section) => {
-        if (section.title === "Category") {
-          return {
-            ...section,
-            options: [
-              { label: "All", value: "all", checked: true },
-              ...categoryOptions,
-            ],
-          };
+  
+        // Extract searchParams for Category and Tags
+        const valueFromURL = searchParams?.get("value") || "";
+        const labelFromURL = searchParams?.get("label") || "";
+  
+        // Update filters dynamically
+        const filterResponse = filters.map((section) => {
+          if (section.title === "Category") {
+            return {
+              ...section,
+              options: [
+                { label: "All", value: "all", checked: !valueFromURL && !labelFromURL },
+                ...categoryOptions.map((option) => ({
+                  ...option,
+                  checked:
+                    (valueFromURL && option.value === valueFromURL) ||
+                    (labelFromURL && option.label === labelFromURL),
+                })),
+              ],
+            };
+          }
+          if (section.title === "Tags") {
+            return {
+              ...section,
+              options: [
+                { label: "All", value: "all", checked: true },
+                ...tagOptions,
+              ],
+            };
+          }
+          return section;
+        });
+  
+        setFinalFilters(filterResponse);
+        setFilters(filterResponse);
+  
+        // Set category string if searchParams are present
+        if (valueFromURL || labelFromURL) {
+          setCategoryString(valueFromURL || labelFromURL);
         }
-        if (section.title === "Tags") {
-          return {
-            ...section,
-            options: [
-              { label: "All", value: "all", checked: true },
-              ...tagOptions,
-            ],
-          };
-        }
-        return section;
-      });
-      setFinalFilters(filterResponse);
-      setFilters(filterResponse);
-
       } catch (error) {
         console.error("Error fetching categories:", error);
       }
     };
-
+  
     fetchCategories();
-  }, []);
+  }, [searchParams]); // Ensure useEffect triggers on searchParams change
+  
+  
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -240,26 +208,14 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           ...section,
           options: section.options.map((option) => ({
             ...option,
-            checked: option.value === optionValue ? true : false,
+            checked: option.value === optionValue ? checked : false,
           })),
         };
       }
       return section;
     });
   
-    // Handle category logic
-    if (sectionTitle === "Category") {
-      const selectedOption = updatedFilters
-        .find((section) => section.title === "Category")
-        ?.options.find((option) => option.checked);
-  
-      if (selectedOption) {
-        const url = new URL(window.location.href);
-        url.searchParams.set("value", selectedOption.value);
-        url.searchParams.delete("value");
-        setCategoryString(selectedOption.value);
-      }
-    }
+  setFilters(updatedFilters);
 
     let newProductReelFilterCriteria: { [key: string]: any } = {};
 
