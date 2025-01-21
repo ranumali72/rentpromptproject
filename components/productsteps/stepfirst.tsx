@@ -61,9 +61,9 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
     }
   };
   return (
-    <div className="p-8 rounded-lg max-w-4xl mx-auto text-gray-100">
-      <h3 className="text-4xl font-extrabold text-center mb-8">
-        Step 1: Choose a Product Type
+    <div className="p-8 rounded-lg max-w-4xl mx-auto text-white">
+      <h3 className="md:text-4xl text-2xl font-extrabold text-center mb-8">
+        Step 1 : Choose a Product Type
       </h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10 mb-6">
@@ -72,8 +72,8 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
             key={index}
             className={`relative flex flex-col items-center justify-center p-6 rounded-xl transition-all duration-300 cursor-pointer ${
               selectedBox === index
-                ? "bg-indigo-900 border-violet-500 shadow-white border-b-2 border-l-2 border-t-0 border-r-0 shadow-sm scale-105"
-                : "bg-indigo-900 border-violet-400 border-t-2 border-r-2 hover:scale-105 hover:shadow-lg"
+                ? "bg-indigo-800 border-violet-500 shadow-white border-b-2 border-l-2 border-t-0 border-r-0 shadow-sm scale-105"
+                : "bg-indigo-800 border-violet-400 border-t-2 border-r-2 hover:scale-105 hover:shadow-lg"
             }`}
             onClick={() => handleBoxClick(index)}
           >
@@ -102,12 +102,12 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
       <div className="flex justify-between">
         <Link
           href="/dashboard"
-          className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"  >
+          className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"  >
           Cancel
         </Link>
         <button
           onClick={handleNextStep}
-          className="bg-blue-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-all duration-300"
+          className="bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300"
         >
           Next
         </button>

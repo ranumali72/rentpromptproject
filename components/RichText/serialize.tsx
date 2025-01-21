@@ -36,7 +36,7 @@ const serialize = (children: Children): React.ReactNode[] => {
       }
 
       if (node.italic) {
-        text = <em key={i}>{text}</em>
+        text = <em key={i}>{ text }</em>
       }
 
       if (node.underline) {
@@ -64,6 +64,27 @@ const serialize = (children: Children): React.ReactNode[] => {
         case 'h1':
           serializedChildren.push(<h1 className='text-4xl mb-4' key={i}>{serialize(node.children || [])}</h1>);
           break;
+        case 'heading-1':
+            serializedChildren.push(<h1 className='text-4xl font-bold text-white/60 mb-4' key={i}>{serialize(node.children || [])}</h1>);
+            break;
+        case 'heading-2':
+            serializedChildren.push(<h1 className='text-2xl font-bold text-white/60 mb-4' key={i}>{serialize(node.children || [])}</h1>);
+            break;
+        case 'heading-3':
+            serializedChildren.push(<h1 className='text-xl font-bold text-white/60 mb-4' key={i}>{serialize(node.children || [])}</h1>);
+            break;
+        case 'heading-4':
+            serializedChildren.push(<h1 className='text-lg font-bold text-white/60 mb-4' key={i}>{serialize(node.children || [])}</h1>);
+            break;
+        case 'heading-5':
+            serializedChildren.push(<h1 className='text-sm font-bold text-white/60 mb-4' key={i}>{serialize(node.children || [])}</h1>);
+            break;
+        case 'heading-6':
+            serializedChildren.push(<h1 className='text-sm font-bold text-white/60 mb-4' key={i}>{serialize(node.children || [])}</h1>);
+            break;
+        case 'paragraph':
+              serializedChildren.push(<h1 className='text-lg text-white/60 mb-4' key={i}>{serialize(node.children || [])}</h1>);
+              break;
         case 'h2':
           serializedChildren.push(<h2 className='text-2xl mb-3' key={i}>{serialize(node.children || [])}</h2>);
           break;
@@ -91,6 +112,23 @@ const serialize = (children: Children): React.ReactNode[] => {
         case 'li':
           serializedChildren.push(<li className="mb-2" key={i}>{serialize(node.children || [])}</li>);
           break;
+
+        case 'ordered-list': // Ordered list
+          serializedChildren.push(
+            <ol key={i} className="list-decimal list-inside mb-4 text-lg text-white/60">
+              {serialize(node.children || [])}
+            </ol>
+          );
+          break;
+  
+        case 'list-item': // List item
+          serializedChildren.push(
+            <li className="mb-2 text-lg text-white/60" key={i}>
+              {serialize(node.children || [])}
+            </li>
+          );
+          break;
+
         case 'link':
           serializedChildren.push(
             <Link href={escapeHTML(node.url)} key={i} className='italic underline font-bold '>
@@ -98,6 +136,7 @@ const serialize = (children: Children): React.ReactNode[] => {
             </Link>
           );
           break;
+
         case 'enter':  
           //  serializedChildren.push(<br key={i} />)
           // break;
@@ -107,9 +146,23 @@ const serialize = (children: Children): React.ReactNode[] => {
           // serializedChildren.push(<br key={i} />);
           serializedChildren.push(<div key={i} className='mb-8'><br /></div>);
           break;
-        default:
-          serializedChildren.push(<div className="mb-4 text-xl" key={i}>{serialize(node.children || [])}</div>);
-          break;
+        //default:
+          // serializedChildren.push(<div className="mb-4 text-xl" key={i}>{serialize(node.children || [])}</div>);
+          //break
+             // Handle text formatting
+             default: {
+              // Handle text formatting
+              const textNode = node.text || '';
+              const styles = [];
+              if (node.bold) styles.push('font-bold');
+              if (node.italic) styles.push('italic');
+              if (node.underline) styles.push('underline');
+          
+              serializedChildren.push(<div className="mb-4 text-xl" key={i}>{serialize(node.children || [])}</div>);
+              break;
+            }
+
+
       }
     }
   }

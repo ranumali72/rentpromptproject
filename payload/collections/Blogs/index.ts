@@ -131,6 +131,15 @@ export const Blogs: CollectionConfig = {
       }
     },
     {
+      name: "adminReview",
+      label: "Admin Review",
+      type: "textarea",
+      admin: {
+        condition: (data) => data.status === "denied", // Show only if status is "denied"
+        description: "Provide a reason for denying this blog.",
+      },
+    },
+    {
       type: "checkbox",
       name: "needsApproval",
       label: "Send for Approval",

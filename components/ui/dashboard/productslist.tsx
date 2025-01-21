@@ -1,151 +1,177 @@
+"use client";
 import { getPayloadClient } from "@/server/get-payload";
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Pencil, PlusCircle, Trash } from "lucide-react";
+import { BellRing, Pencil, PlusCircle, Trash } from "lucide-react";
 import { Each } from "@/components/each";
 import { toast } from "sonner";
 import ActionBtn from "./actionbtn";
 import coinImage from "../../../public/img/coin-png.png";
-
-interface ItemsListProps {
-  userId: string; // Assuming userProducts is the user ID
-  title?: string;
-  showMore?: string;
-}
+import { Badge } from "@/components/ui/badge";
+import { DotsHorizontalIcon } from "@heroicons/react/outline";
+import CreateNew from "./createnew";
+import InfiniteScrollList from "./InfiniteScrollList";
+import { Button } from "react-day-picker";
+import { SpaceModal } from "@/components/SpaceModal";
+import ImageSlider from "@/components/ImageSlider";
 
 const headers = ["Image", "Name", "Category", "Status", "Price", "Actions"];
 
-const ProductsList: React.FC<ItemsListProps> = async ({
+const ProductsList = ({
+  initialProducts,
+  totalDocs,
   userId,
   title,
-  showMore,
+  limit,
+}: {
+  initialProducts?: any[];
+  totalDocs?: number;
+  userId: string;
+  title?: string;
+  limit: number;
 }) => {
-  // Fetch data during SSR
+  const [products, setProducts] = React.useState(initialProducts);
+  const [adminReview, setAdminReview] = useState(false);
+  const fetchProducts = async (page: number) => {
+    const res = await fetch(`/api/products?userId=${userId}&page=${page}`);
+    const data = await res.json();
+    return { items: data.docs, total: data.totalDocs };
+  };
+  // console.log("res products", products);
+  const handleArrowClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
+  const renderProduct = (data: any) => (
+    
+    <article
+      key={data.id}
+      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60 m-5"
+    >
+      {/* Left Image Section */}
+      <div className="md:w-1/4 ">
+        {" "}
+        {/* Reduced width for the image */}
+        {/* <img
+          src={data.images?.[0]?.image?.url || "/placeholder-image.jpg"}
+          alt={data.title || "Unnamed Blog"}
+          className="object-cover w-full md:h-56 h-full md:p-0 p-1"
+        /> */}
+      <div className="">
+      {data?.images?.length > 0 ? (
+        <ImageSlider urls={data.images.map((img: any) => img?.image?.url).filter(Boolean)} onArrowClick={handleArrowClick} />
+      ) : (
+        <div>No images available</div> // Fallback if no images exist
+      )}
+      </div>
+      </div>
+      {/* Right Content Section */}
+      <div className="md:w-3/4 p-5 text-white">
+        <div className="flex justify-between text-xs text-gray-400 mb-1">
+          <div>
+            {new Date(data.createdAt).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            }) || "Unknown Date"}
+          </div>
+          <div className="flex gap-2 items-center">
+            <div className="relative group">
+              <button className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none">
+                <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
+              </button>
+              <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg">
+                <Link
+                  href={`/dashboard/create/product?Id=${data.id}`}
+                  className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
+                >
+                  <Pencil className="text-gray-400 h-4 w-4 mr-2" />
+                  Edit
+                </Link>
 
-  const payload = await getPayloadClient();
+                <div className="flex items-center text-white space-x-2 p-2 hover:bg-indigo-700 rounded-b-lg">
+                  <Trash className="text-gray-400 h-4 w-4 " />
+                  <ActionBtn
+                    slug={data.id}
+                    collectionName="products"
+                    className="flex items-center "
+                  />
+                </div>
+              </div>
+            </div>
+            {data.adminReview && (
+              <div
+                className="cursor-pointer"
+                onClick={() => setAdminReview(!adminReview)}
+              >
+                <BellRing size={18} />
+                <SpaceModal
+                  title="Admin Review "
+                  description="this product is not approved by admin..."
+                  isOpen={adminReview}
+                  onClose={() => setAdminReview(false)}
+                >
+                  {data.adminReview}
+                </SpaceModal>
+              </div>
+            )}
+          </div>
+        </div>
+        <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal">
+          <Link href={`/product/${data.slug}`}>
+            {data.name
+              ? `${data.name.substring(0, 45)}...`
+              : "No name Available"}
+          </Link>
+        </h2>
+        <p className="text-sm text-gray-300 mb-2 break-all whitespace-normal">
+          {data.description
+            ? `${data.description.substring(0, 250)}...`
+            : "No description Available"}
+        </p>
+        <div className="flex justify-between gap-1 text-base font-medium text-gray-400 mb-2 ">
+        <Badge className=" bg-indigo-300">
+          <div>
+            <img src={coinImage.src} alt="" className="h-5 w-5" />
+          </div>
+          <p className="pl-1 text-sm"> {data.price}</p>
+          </Badge>
+          <div className="flex items-center  gap-2 text-gray-400">
+          <div className="text-sm font-medium">
+            {data.category && (
+              <Badge className=" bg-indigo-300 rounded-lg cursor-default">
+                {data.category || "Unknown category"}
+              </Badge>
+            )}
+          </div>
+         <div>
+         {data.product_type && (
+            <Badge className=" bg-indigo-300 rounded-lg cursor-default">
+              {data.product_type || "Unknown product_type"}
+            </Badge>
+          )}
+         </div>
+        </div>
 
-  const { docs: products, totalDocs }: any = await payload.find({
-    collection: "products",
-    where: {
-      user: {
-        equals: userId,
-      },
-      // approvedForSale: {
-      //   equals: "approved",
-      // },
-    },
-  });
-
-  // console.log("==products==", products);
-
+        </div>
+       
+      </div>
+    </article>
+  );
   return (
     <div className="relative overflow-x-hidden">
-      {title && (
-        <h3 className="text-base md:text-3xl font-bold text-white mb-5">
-          {title}
-        </h3>
-      )}
-
-      {products && products.length > 0 ? (
-        <table className="w-full text-sm text-left rtl:text-right">
-          <thead className="text-xs uppercase bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] rounded-lg">
-            <tr>
-              <Each
-                of={headers}
-                render={(header, index) => (
-                  <th key={index} className="px-6 py-3 text-base">
-                    {header}
-                  </th>
-                )}
-              />
-            </tr>
-          </thead>
-          <tbody>
-            <Each
-              of={products}
-              render={(product: any, index: number) => (
-                <tr
-                  key={product.id}
-                  className={
-                    index % 2 === 1
-                      ? "bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4]"
-                      : ""
-                  } // Apply gradient class for odd rows (0-based index)
-                >
-                  <td className="px-6 py-1">
-                    <Link href="#">
-                      <img
-                        src={
-                          product.images?.[0]?.image?.url ||
-                          "/placeholder-image.jpg"
-                        } // Fallback to placeholder
-                        alt={product.name || "Unnamed Product"}
-                        className="h-12 w-16 object-cover rounded-lg"
-                      />
-                    </Link>
-                  </td>
-                  <td className="px-6 py-1 text-base text-white font-semibold">
-                    {product.name || "No Name Available"}
-                  </td>
-                  <td className="px-6 py-1 text-base ">
-                    {product.category || "Uncategorized"}
-                  </td>
-                  <td className="px-6 py-1 text-base ">
-                    {product.approvedForSale || "Uncategorized"}
-                  </td>
-                  {product.price ? (
-                    <td className="px-6 py-1 text-base ">
-                      <img
-                        src={coinImage.src}
-                        alt="Coin"
-                        style={{ width: "25px", height: "25px" }}
-                        className="inline mb-1  animate-bounce"
-                        loading="lazy"
-                      />
-                      {product.price}
-                    </td>
-                  ) : (
-                    <td className="px-6 py-1 text-base ">N/A</td>
-                  )}
-                  <td className="px-6 py-1 text-base ">
-                    <div className="flex gap-2">
-                      {/* <Link
-                        href={`/dashboard/createproducts?Id=${product?.id}`}
-                      >
-                        <Pencil className="text-white h-5 w-5" />
-                      </Link> */}
-                      <Link
-                        href={`/dashboard/createproducts?Id=${product?.id}`}
-                        className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-1 px-3 rounded flex items-center justify-center"
-                      >
-                        Edit
-                      </Link>
-                      <ActionBtn slug={product.id} />
-                    </div>
-                  </td>
-                </tr>
-              )}
-            />
-          </tbody>
-        </table>
+      {products.length === 0 ? (
+        <CreateNew
+          messg="No products available. Create your first products!"
+          link="create/product"
+          moduleName="Products"
+        />
       ) : (
-        <div className="container mt-5 px-4 flex flex-col items-center justify-center gap-4 p-6 border-2 border-dotted border-gray-400 rounded-lg bg-black/[0.2]">
-          {/* <img
-          src="/create-blog-placeholder.png" // Replace this with your "create blog" image URL
-          alt="Create New Blog"
-          className="h-24 w-24 object-cover"
-        /> */}
-          <p className="text-base text-gray-300">
-            No products available. Create your first product!
-          </p>
-          <Link
-            href="/createbounty" // Adjust this URL to your "create new blog" page
-            className="flex items-center gap-2 text-white bg-blue-600 px-4 py-2 rounded-lg hover:bg-blue-700"
-          >
-            <PlusCircle className="w-5 h-5" />
-            Create New Product
-          </Link>
-        </div>
+        <InfiniteScrollList
+          fetchData={fetchProducts}
+          renderItem={renderProduct}
+          initialItems={initialProducts}
+          totalItems={totalDocs}
+        />
       )}
     </div>
   );

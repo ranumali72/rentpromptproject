@@ -1,4 +1,8 @@
-import { CollectionConfig, FieldHook, GlobalBeforeChangeHook } from "payload/types";
+import {
+  CollectionConfig,
+  FieldHook,
+  GlobalBeforeChangeHook,
+} from "payload/types";
 import { BOUNTY_TAGS, Bounty_Type } from "../../../constants";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import { admins } from "../../access/admins";
@@ -12,8 +16,6 @@ import beforeChange from "./hooks/beforeChange";
 import fieldReadAccess from "../../access/fieldReadAccess";
 import slugify from "slugify";
 import autoGenerateSlug from "./hooks/generateSlug";
-
-
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
@@ -41,9 +43,9 @@ export const Bounties: CollectionConfig = {
       label: "Bounty Title",
       type: "text",
       required: true,
-      admin:{
-        description:"Mention the title for the bounty."
-      }
+      admin: {
+        description: "Mention the title for the bounty.",
+      },
     },
     {
       name: "slug",
@@ -53,7 +55,6 @@ export const Bounties: CollectionConfig = {
       unique: true,
       hooks: {
         beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
-       
       },
       admin: {
         hidden: true,
@@ -66,9 +67,10 @@ export const Bounties: CollectionConfig = {
       type: "textarea", // required
       label: "Bounty Requirements.",
       required: true,
-      admin:{
-        description:"Provide a detailed description of the requirements and criteria needed to complete the bounty, also can use markup for increase readability."
-      }
+      admin: {
+        description:
+          "Provide a detailed description of the requirements and criteria needed to complete the bounty, also can use markup for increase readability.",
+      },
     },
     {
       name: "completionDate", // required
@@ -76,19 +78,20 @@ export const Bounties: CollectionConfig = {
       label: "Completion Date",
       required: true,
       admin: {
-        description :"Specify the deadline by which the bounty must be completed.",
+        description:
+          "Specify the deadline by which the bounty must be completed.",
         date: {
-          minDate: new Date() // today's date as the minimum
-        }
-      }
+          minDate: new Date(), // today's date as the minimum
+        },
+      },
     },
     {
       name: "status",
       label: "Bounty Status",
       type: "select",
       defaultValue: "pending",
-      admin:{
-        description:"Status will be approved by admin only."
+      admin: {
+        description: "Status will be approved by admin only.",
       },
       access: {
         create: admins,
@@ -115,6 +118,15 @@ export const Bounties: CollectionConfig = {
       ],
     },
     {
+      name: "adminReview",
+      label: "Admin Review",
+      type: "textarea",
+      admin: {
+        condition: (data) => data.status === "denied", // Show only if status is "denied"
+        description: "Provide a reason for denying this product.",
+      },
+    },
+    {
       type: "checkbox",
       name: "needsApproval",
       label: "Send for Approval",
@@ -131,12 +143,13 @@ export const Bounties: CollectionConfig = {
       defaultValue: false,
       //required: true,
       access: {
-        read:fieldReadAccess,
-        create:admins,
+        read: fieldReadAccess,
+        create: admins,
         update: admins,
       },
-      admin:{
-        description:"Highlight the bounty in the list by marking it as featured. (Allowed to admin only)"
+      admin: {
+        description:
+          "Highlight the bounty in the list by marking it as featured. (Allowed to admin only)",
       },
     },
     {
@@ -150,7 +163,7 @@ export const Bounties: CollectionConfig = {
         read: () => true,
         update: admins,
       },
-      admin :{
+      admin: {
         description: "Price in credit (1 rupee = 1 credit)",
       },
     },
@@ -161,9 +174,9 @@ export const Bounties: CollectionConfig = {
       // defaultValue: "AI",
       options: Bounty_Type.map(({ label, value }) => ({ label, value })),
       required: true,
-      admin:{
-        description:"Mention the category or field the bounty is related to."
-      }
+      admin: {
+        description: "Mention the category or field the bounty is related to.",
+      },
     },
     {
       name: "product_files",
@@ -180,9 +193,10 @@ export const Bounties: CollectionConfig = {
       hasMany: true,
       options: BOUNTY_TAGS.map(({ label, value }) => ({ label, value })),
       required: false,
-      admin:{
-        description:"Add tag for the bounty based on its type. You can also select multiple tags."
-      }
+      admin: {
+        description:
+          "Add tag for the bounty based on its type. You can also select multiple tags.",
+      },
     },
     {
       name: "user",
@@ -194,7 +208,7 @@ export const Bounties: CollectionConfig = {
         return "";
       },
       access: {
-        read:fieldReadAccess,
+        read: fieldReadAccess,
       },
       hasMany: false,
       admin: {

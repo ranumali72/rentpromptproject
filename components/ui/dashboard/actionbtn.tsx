@@ -3,36 +3,62 @@
 import { Pencil, Trash } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
+import ConfirmationModal from "./confirmdelete";
+import { useState } from "react";
 
-async function handleDelete(Id: string) {
+async function handleDelete(Id: string, collectionName: string) {
   try {
-    const response = await fetch(`/api/products/${Id}`, {
+    const response = await fetch(`/api/${collectionName}/${Id}`, {
       method: "DELETE",
     });
 
     if (response.ok) {
-      toast.success("Product deleted successfully.");
+      toast.success(`${collectionName} deleted successfully.`);
       // Optionally, you can refresh or update the product list here
       window.location.reload(); // Reload the page or re-fetch products
     } else {
-      toast.error("Failed to delete the product. Please try again.");
+      toast.error(`Failed to delete the ${collectionName}. Please try again.`);
     }
   } catch (error) {
-    console.error("Error deleting product:", error);
-    toast.error("Failed to delete the product. Please try again.");
+    console.error(`Error deleting ${collectionName}:`, error);
+    toast.error(`Failed to delete the ${collectionName}. Please try again.`);
   }
 }
 
-function ActionBtn({ slug }: { slug: string }) {
+function ActionBtn({
+  slug,
+  collectionName,
+  className,
+}: {
+  slug: string;
+  collectionName: string;
+  className?: string;
+}) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const openModal = () => setIsModalOpen(true);
+  const closeModal = () => setIsModalOpen(false);
+
+  const confirmDelete = () => {
+    handleDelete(slug, collectionName);
+    closeModal();
+  };
+
+  // console.log("isModalOpen", isModalOpen);
   return (
-    <button
-      onClick={() => handleDelete(slug)} // Call handleDelete on click
-      // className="text-white h-5 w-5 cursor-pointer"
-      className="bg-red-500 hover:bg-red-600 text-white font-medium py-1 px-3 rounded flex items-center justify-center"
-    >
-      {/* <Trash className="text-white h-5 w-5" /> */}
-      Delete
-    </button>
+    <>
+      <button onClick={openModal} className={className}>
+        Delete
+      </button>
+
+      <ConfirmationModal
+        isOpen={isModalOpen}
+        onConfirm={confirmDelete}
+        onCancel={closeModal}
+        title="Confirm Deletion"
+        message={`Are you sure you want to delete this ${collectionName}?`}
+      />
+    </>
   );
 }
 

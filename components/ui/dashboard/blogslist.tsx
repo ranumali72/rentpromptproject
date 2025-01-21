@@ -1,132 +1,152 @@
+"use client";
 import { getPayloadClient } from "@/server/get-payload";
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { Pencil, PlusCircle, Trash } from "lucide-react";
-import { Each } from "@/components/each";
+import { BellRing, Pencil, PlusCircle, Trash } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { DotsHorizontalIcon } from "@heroicons/react/outline";
+import ActionBtn from "./actionbtn";
+import CreateNew from "./createnew";
+import InfiniteScrollList from "./InfiniteScrollList";
+import { SpaceModal } from "@/components/SpaceModal";
 
-interface ItemsListProps {
-  userId: string; // Assuming userProducts is the user ID
+const BlogList = ({
+  initialBlogs,
+  totalDocs,
+  userId,
+  title,
+  limit,
+}: {
+  initialBlogs?: any[];
+  totalDocs?: number;
+  userId: string;
   title?: string;
-}
+  limit: number;
+}) => {
+  const [blogsData, setBlogsData] = React.useState(initialBlogs);
+  const [adminReview, setAdminReview] = useState(false);
 
-const headers = ["Image", "Name", "Status", "Tags", "action"];
+  const fetchBlogs = async (page: number) => {
+    const res = await fetch(`/api/blogs?userId=${userId}&page=${page}`);
+    const data = await res.json();
+    return { items: data.docs, total: data.totalDocs };
+  };
+  // console.log("blogsData", blogsData);
 
-const BlogList: React.FC<ItemsListProps> = async ({ userId, title }) => {
-  // Fetch data during SSR
-  const payload = await getPayloadClient();
-
-  const { docs: blogs }: any = await payload.find({
-    collection: "blogs",
-    where: {
-      user: {
-        equals: userId,
-      },
-      status: {
-        equals: "approved",
-      },
-    },
-  });
-  //   console.log("blogs", blogs);
+  const renderBlogs = (data: any) => (
+    <article
+      key={data.id}
+      className="md:flex items-center bg-[#111D45] rounded-lg shadow-lg overflow-hidden "
+    >
+      {/* Left Image Section */}
+      <div className="md:w-1/4">
+        {" "}
+        {/* Reduced width for the image */}
+        <img
+          src={data.images?.[0]?.image?.url || "/placeholder-image.jpg"}
+          alt={data.title || "Unnamed Blog"}
+          className="object-cover w-full md:h-56 h-full md:p-0 p-1"
+        />
+      </div>
+      {/* Right Content Section */}
+      <div className="md:w-3/4 p-5 text-white">
+        <div className="flex justify-between text-xs text-gray-400 mb-1">
+          <div>
+            {new Date(data.createdAt).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            }) || "Unknown Date"}
+          </div>
+          <div className="flex gap-2 items-center">
+            <div className="relative group">
+              <button className="p-2 text-white hover:bg-indigo-800  rounded-full focus:outline-none">
+                <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
+              </button>
+              <div className="hidden group-focus-within:block bg-indigo-800 absolute right-0 mt-2 w-24 bg-dash rounded-lg shadow-lg">
+                <Link
+                  href={`/dashboard/create/blog?Id=${data?.id}`}
+                  className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
+                >
+                  <Pencil className="text-gray-400 h-4 w-4 mr-2" />
+                  Edit
+                </Link>
+                <div className="flex items-center space-x-2 p-2 text-white hover:bg-indigo-700 rounded-b-lg">
+                  <Trash className="text-gray-400 h-4 w-4 " />
+                  <ActionBtn
+                    slug={data.id}
+                    collectionName="blogs"
+                    className="flex items-center "
+                  />
+                </div>
+              </div>
+            </div>
+            {data.adminReview && (
+              <div
+                className="cursor-pointer"
+                onClick={() => setAdminReview(!adminReview)}
+              >
+                <BellRing size={18} />
+                <SpaceModal
+                  title="Admin Review "
+                  description="this blog is not approved by admin..."
+                  isOpen={adminReview}
+                  onClose={() => setAdminReview(false)}
+                >
+                  {data.adminReview}
+                </SpaceModal>
+              </div>
+            )}
+          </div>
+        </div>
+        <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal">
+          <Link href={`/blog/${data.slug}`}>
+            {data.title
+              ? `${data.title.substring(0, 45)}...`
+              : "No title Available"}
+          </Link>
+        </h2>
+        <p className="text-sm text-gray-300 mb-2 break-all whitespace-normal">
+          {data.content
+            ? `${data.content.substring(0, 250)}...`
+            : "No Content Available"}
+        </p>
+        <div className="text-sm font-medium text-gray-400 mb-2 ">
+          {" "}
+          Reading time: {data.time} mins
+        </div>
+        <div className="flex items-center justify-between gap-2 text-gray-400">
+          <div className="text-sm font-medium mt-2">
+            <Badge className=" bg-indigo-300 rounded-lg cursor-default">
+              {data.tags || "Unknown Tags"}
+            </Badge>
+          </div>
+          <Badge className=" bg-indigo-300 rounded-lg cursor-default">
+            {data.status || "Unknown Status"}
+          </Badge>
+        </div>
+      </div>
+    </article>
+  );
+  // console.log("blogs", blogs);
   return (
     <div className="relative ">
-      {title && (
-        <h3 className="text-base md:text-3xl font-bold text-white mb-5">
-          {title}
-        </h3>
-      )}
-
-      {blogs && blogs.length > 0 ? (
-        <table className="w-full text-sm text-left rtl:text-right border-1">
-          <thead className="text-xs uppercase bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] rounded-lg">
-            <tr>
-              {/* {headers.map((header, index) => (
-                <th key={index} className="px-6 py-3 text-base">
-                  {header}
-                </th>
-              ))} */}
-              <Each
-                of={headers}
-                render={(header, index) => (
-                  <th key={index} className="px-6 py-3 text-base">
-                    {header}
-                  </th>
-                )}
-              />
-            </tr>
-          </thead>
-          <tbody>
-            <Each
-              of={blogs}
-              render={(data: any, index: any) => (
-                <tr
-                  key={data.id}
-                  className={
-                    index % 2 === 1
-                      ? "bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4]"
-                      : ""
-                  } // Apply gradient class for odd rows (0-based index)
-                >
-                  <td className="px-6 py-1">
-                    <Link href={`/blog/${data?.slug}`}>
-                      <img
-                        src={
-                          data.images?.[0]?.image?.url ||
-                          "/placeholder-image.jpg"
-                        } // Fallback to placeholder
-                        alt={data.title || "Unnamed Product"}
-                        className="h-12 w-16 object-cover rounded-lg"
-                      />
-                    </Link>
-                  </td>
-                  <td className="px-6 py-1 text-base text-white font-semibold">
-                    <Link href={`/blog/${data?.slug}`}>
-                      {data.title
-                        ? data.title.split(" ").slice(0, 3).join(" ") +
-                          (data.title.split(" ").length > 3 ? " ..." : "")
-                        : "No Name Available"}
-                    </Link>
-                  </td>
-                  <td className="px-6 py-1 text-base font-semibold">
-                    {data.status || "Uncategorized"}
-                  </td>
-
-                  <td className="px-6 py-1 text-base font-semibold">
-                    {data.tags}
-                  </td>
-                  <td className="px-6 py-1 text-base font-semibold">
-                    <div className="flex gap-2">
-                      <Link href="/createblogs">
-                        <Pencil className="text-white h-5 w-5" />
-                      </Link>
-                      <Link href="/createblogs">
-                        <Trash className="text-white h-5 w-5" />
-                      </Link>
-                    </div>
-                  </td>
-                </tr>
-              )}
-            />
-          </tbody>
-        </table>
-      ) : (
-        <div className="flex flex-col items-center justify-center gap-4 p-6 border-2 border-dotted border-gray-400 rounded-lg bg-black/[0.2]">
-          {/* <img
-            src="/create-blog-placeholder.png" // Replace this with your "create blog" image URL
-            alt="Create New Blog"
-            className="h-24 w-24 object-cover"
-          /> */}
-          <p className="text-base text-gray-300">
-            No blogs available. Create your first blog!
-          </p>
-          <Link
-            href="/createblog" // Adjust this URL to your "create new blog" page
-            className="flex items-center gap-2 text-white bg-blue-600 px-4 py-2 rounded-lg hover:bg-blue-700"
-          >
-            <PlusCircle className="w-5 h-5" />
-            Create New Blog
-          </Link>
-        </div>
-      )}
+      <div className="relative overflow-x-hidden">
+        {blogsData.length === 0 ? (
+          <CreateNew
+            messg=" No blogs available. Create your first blog!"
+            link="create/blog"
+            moduleName="Blog"
+          />
+        ) : (
+          <InfiniteScrollList
+            fetchData={fetchBlogs}
+            renderItem={renderBlogs}
+            initialItems={blogsData}
+            totalItems={totalDocs}
+          />
+        )}
+      </div>
     </div>
   );
 };

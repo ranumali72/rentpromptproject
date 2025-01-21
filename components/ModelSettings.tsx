@@ -19,6 +19,7 @@ interface Model {
       replicateimagesettings?: string[];
       ModelImageReplicateSettings: Record<string, any>;
       ModelAudioFalSettings?: Record<string, any>; // Added for audio
+      replicatevideosettings?: string[];
     };
   };
   settings: Record<string, string | number>;
@@ -184,6 +185,7 @@ const ModelSettings: React.FC<Model> = ({
     const imageModelSettings = model?.settings?.ModelImageReplicateSettings;
     const audioSettings = model?.settings?.falaudiosettings;
     const imageSettings = model?.settings?.replicateimagesettings;
+    const videoSettings = model?.settings?.replicatevideosettings;
 
     const relevantSettings = filterRelevantSettings(
       model.modelType === "audio"
@@ -259,6 +261,30 @@ const ModelSettings: React.FC<Model> = ({
           ))}
         </div>
       )}
+
+{model?.modelType === "video" && (
+        <div className="grid grid-cols-1 gap-6">
+          {model?.settings?.replicatevideosettings?.map((setting, i) => (
+            <motion.div
+              key={i}
+              className="p-4 bg-indigo-800 rounded-xl shadow-lg hover:shadow-2xl transition-transform duration-200"
+              whileHover={{ scale: 1.03 }}
+            >
+              <label className="block text-lg font-semibold text-white mb-2">
+                {setting?.replace(/_/g, " ")}:
+              </label>
+
+              <DynamicFormField
+                setting={setting}
+                value={localSettings[setting] || ""}
+                config={fieldConfigs[setting] || { type: "text" }}
+                onChange={handleFieldChange}
+              />
+            </motion.div>
+          ))}
+        </div>
+      )}
+
       {/* Advanced Settings Section with Animation */}
       <AnimatePresence>
         {showAdvancedSettings && (

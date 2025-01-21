@@ -1,6 +1,6 @@
 import { Field } from "payload/types";
 
-export const replicateVideoSettings: Field = {
+export const replicatevideosettings: Field = {
   type: "select",
   name: "replicatevideosettings",
   label: "Select Video Model Settings",
@@ -10,7 +10,7 @@ export const replicateVideoSettings: Field = {
     { label: "steps", value: "steps" },
     { label: "length", value: "length" },
     { label: "target_size", value: "target_size" },
-    { label: " aspect_ratio", value: "aspect_ratio " },
+    { label: "aspect_ratio", value: "aspect_ratio " },
   ],
   hasMany: true,
   required: false,

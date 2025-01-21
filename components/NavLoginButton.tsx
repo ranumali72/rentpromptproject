@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
+import ShinnyButton from "./ui/ShinnyButton";
 
 const NavLoginButton = () => {
   const router = useRouter();
@@ -16,14 +17,12 @@ const NavLoginButton = () => {
   };
 
   return (
-    <Button
+    <ShinnyButton
       onClick={handleLoginClick}
-      className={buttonVariants({
-        variant: "outline",
-      })}
+      className="ml-3 px-3"
     >
-      <p className="text-white">Login</p>
-    </Button>
+      <p className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">Login</p>
+    </ShinnyButton>
   );
 };
 

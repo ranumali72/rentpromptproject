@@ -82,7 +82,7 @@ const CommunityEvents = () => {
             Events
           </div>
           <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank">
-            <button className="bg-gradient-to-r from-indigo-400 to-cyan-400 hover:from-purple-500 hover:to-blue-600 text-white font-semibold py-2 px-4 rounded-full text-sm md:text-md">
+            <button className="bg-gradient-to-r from-amber-500 to-pink-500 text-white font-semibold py-2 px-4 rounded-full text-sm md:text-md">
               VIEW MORE →
             </button>
           </Link>

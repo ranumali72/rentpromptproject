@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import Container from "@/components/ui/container";
 import { BackgroundBeams } from "@/components/ui/background-beams";
@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useRouter, useSearchParams } from "next/navigation";
 
 const initialFilters = {
   all: [
@@ -78,6 +79,8 @@ interface RentPlaceProps {
 }
 
 const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [filters, setFilters] = useState(initialFilters.all);
   const [finalFilters, setFinalFilters] = useState(initialFilters.all);
   const [displayProducts, setDisplayProducts] = useState(false);
@@ -92,6 +95,55 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     [key: string]: string[];
   }>({});
   const [selectedView, setSelectedView] = useState("rapps");
+
+
+  useEffect(() => {
+    if (!searchParams) return;
+  
+    const valueFromURL = searchParams.get("value") || "";
+    const labelFromURL = searchParams.get("label") || "";
+  
+    if (valueFromURL || labelFromURL) {
+      const updatedFilters = filters.map((section) => {
+        if (section.title === "Category") {
+          return {
+            ...section,
+            options: section.options.map((option) => ({
+              ...option,
+              checked:
+                (valueFromURL && option.value === valueFromURL) ||
+                (labelFromURL && option.label === labelFromURL),
+            })),
+          };
+        }
+        return section;
+      });
+  
+      setCategoryString(valueFromURL || labelFromURL);
+      setFilters(updatedFilters);
+      console.log("ye chal rha firse")
+  
+      // Clear search params after 2 seconds
+      const timeoutId = setTimeout(() => {
+        const newSearchParams = new URLSearchParams(searchParams.toString());
+        newSearchParams.delete("value");
+        newSearchParams.delete("label");
+  
+        // Update the URL without refreshing the page
+        const newUrl = `${window.location.pathname}${
+          newSearchParams.toString() ? `?${newSearchParams.toString()}` : ""
+        }`;
+        window.history.replaceState({}, "", newUrl);
+  
+        console.log("Search params cleared");
+      }, 2000);
+  
+      // Cleanup timeout on effect re-run
+      return () => clearTimeout(timeoutId);
+    }
+  }, [searchParams, filters]);
+  
+  
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -194,8 +246,20 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       }
       return section;
     });
-
-    setFilters(updatedFilters);
+  
+    // Handle category logic
+    if (sectionTitle === "Category") {
+      const selectedOption = updatedFilters
+        .find((section) => section.title === "Category")
+        ?.options.find((option) => option.checked);
+  
+      if (selectedOption) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("value", selectedOption.value);
+        url.searchParams.delete("value");
+        setCategoryString(selectedOption.value);
+      }
+    }
 
     let newProductReelFilterCriteria: { [key: string]: any } = {};
 
@@ -325,7 +389,8 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   return (
     <Container>
       <Loader />
-        <div className="w-11/12 mx-auto md:mt-10 py-4 md:py-20 md:pt-28 rounded-md overflow-hidden flex flex-col items-center justify-center">
+      <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
+        {/* <div className="w-11/12 mx-auto py-4 md:py-10 rounded-md overflow-hidden flex flex-col items-center justify-center">
           <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
           <h1 className="text-white text-3xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
             Explore AI-Generated Digital Assets, Prompts, and Applications (Rapps) Marketplace
@@ -333,7 +398,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center">
             Search, buy, and utilize AI-generated digital assets, creative prompts, and innovative applications (Rapps) in our marketplace. Discover top-tier AI resources to enhance your projects effortlessly. Unlock the full potential of AI-driven solutions today!
           </p>
-        </div>
+        </div> */}
 
       <div className="w-11/12 mx-auto flex min-h-screen">
         <aside className="sticky top-16 hidden lg:flex flex-col px-8 w-60 overflow-y-auto mt-4">

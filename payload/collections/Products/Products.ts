@@ -307,6 +307,26 @@ export const Products: CollectionConfig = {
       ],
     },
     {
+      name: "adminReview",
+      label: "Admin Review",
+      type: "textarea",
+      admin: {
+        condition: (data) => data.approvedForSale === "denied", // Show only if status is "denied"
+        description: "Provide a reason for denying this product.",
+      },
+    },
+    {
+      name: "productCategory",
+      type: "relationship",
+      relationTo: "category",
+      hasMany: true,
+      label: "Category",
+      // required: true,
+      // admin: {
+      //   description: "Select categories for this Rapp",
+      // },
+    },
+    {
       name: "isFeatured",
       type: "checkbox",
       label: "Is Featured",
@@ -387,7 +407,7 @@ export const Products: CollectionConfig = {
         beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
       },
       admin: {
-        hidden:true,
+        hidden: true,
         readOnly: true,
         position: "sidebar", // Make it read-only so users cannot change it manually
       },

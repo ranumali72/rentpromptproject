@@ -154,6 +154,8 @@ export interface Product {
   listingCategory?: ('asset' | 'prompt') | null;
   product_files?: (string | null) | ProductFile;
   approvedForSale?: ('pending' | 'approved' | 'denied') | null;
+  adminReview?: string | null;
+  productCategory?: (string | Category)[] | null;
   isFeatured?: boolean | null;
   priceId?: string | null;
   stripeId?: string | null;
@@ -193,6 +195,17 @@ export interface ProductFile {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "category".
+ */
+export interface Category {
+  id: string;
+  label: string;
+  value: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -444,17 +457,6 @@ export interface Model {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "category".
- */
-export interface Category {
-  id: string;
-  label: string;
-  value: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tags".
  */
 export interface Tag {
@@ -475,6 +477,7 @@ export interface Bounty {
   content: string;
   completionDate: string;
   status?: ('pending' | 'approved' | 'denied' | 'completed') | null;
+  adminReview?: string | null;
   needsApproval?: boolean | null;
   isFeatured?: boolean | null;
   estimatedPrice: number;
@@ -699,6 +702,7 @@ export interface Blog {
     [k: string]: unknown;
   }[];
   status?: ('pending' | 'approved' | 'denied') | null;
+  adminReview?: string | null;
   needsApproval?: boolean | null;
   isFeatured?: boolean | null;
   time: number;

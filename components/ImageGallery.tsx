@@ -80,7 +80,8 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
         </button> */}
       </div>
       <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4 no-scrollbar">
-        {images.map((url, i) => (
+        {images.length > 1 &&
+        images.slice(1).map((url, i) => (
           <div key={i}>
             <Image
               width="500"

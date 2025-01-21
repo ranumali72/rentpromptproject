@@ -1,99 +1,90 @@
-
 "use client";
 import Image from "next/image";
 import { RefreshCcw } from "lucide-react";
-import AnimatedGradientText from "./ui/animated-gradient-text";
-import coin from "../public/img/coin-png.png";
-import { cn } from "@/lib/utils";
-import { ChevronRight } from "lucide-react";
 import { useState, useEffect } from "react";
+import { cn } from "@/lib/utils";
+import ShinnyButton from "./ui/ShinnyButton";
+
+// Utility function to format the coin balance
+const formatBalance = (balance: number): string => {
+  if (balance >= 1_000_000) {
+    return (balance / 1_000_000).toFixed(1).replace(/\.0$/, "") + "m";
+  } else if (balance >= 1_000) {
+    return (balance / 1_000).toFixed(1).replace(/\.0$/, "") + "k";
+  } else {
+    return balance.toString();
+  }
+};
 
 const UserBalance = ({ user }: any) => {
   const [userData, setUserData] = useState<any>(user);
-  const [loading, setLoading] = useState(false); 
-  const [isMounted, setIsMounted] = useState(false); 
+  const [loading, setLoading] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  const refreshUserData = async (e: React.MouseEvent) => {
-    e.preventDefault(); 
-    e.stopPropagation(); 
-
-    setLoading(true); // Start loading
-
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,
-        {
-          method: "GET",
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,
+          {
+            method: "GET",
+          }
+        );
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
         }
-      );
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
+        const data = await response.json();
+
+        // Update balance only if it has changed
+        if (data.data.coinBalance !== userData.coinBalance) {
+          setUserData(data.data);
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error);
       }
-      const data = await response.json();
-      setUserData(data.data);
-    } catch (error) {
-      console.error("Error fetching user data:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    }, 5000); // Poll every 5 seconds
+
+    return () => clearInterval(interval); // Clean up on component unmount
+  }, [userData.coinBalance]);
 
   if (!isMounted) {
-    return null; 
+    return null;
   }
 
   return (
-    <button
-      onClick={refreshUserData}
-      className={`flex items-center space-x-1 text-sm font-semibold text-white px-2 py-[6px] rounded-full transition-all duration-300 ease-in-out transform ${
-        loading ? "cursor-not-allowed opacity-70" : " hover:scale-105"
+    <ShinnyButton
+      className={`flex items-center space-x-1 text-sm font-semibold text-white px-2 py-1 rounded-xl transition-all duration-300 ease-in-out transform ${
+        loading ? "cursor-not-allowed opacity-70" : "hover:scale-105"
       }`}
       disabled={loading}
     >
-      <AnimatedGradientText>
-      <Image
-        src={coin.src}
-        width={24}
-        height={24}
-        alt="Coin"
-        className={`transition-transform duration-500 ease-in-out${
-          loading ? "animate-bounce" : ""
-        }`}
-      />
-  
-      {/* Coin balance text with animated number change */}
-      <span
-        className={cn(
-          "text-xl mr-1 mb-[2px] font-bold transition-transform duration-500 ease-in-out",
-          loading ? "text-gray-300" : "text-white"
-        )}
-      >
-        {userData.coinBalance % 1 === 0
-          ? userData.coinBalance.toFixed(0)
-          : userData.coinBalance.toFixed(1)}
-      </span>
-  
-      <button
-        className={cn(
-          "p-[3px] rounded-full  text-indigo-700 shadow-lg transition-transform duration-300 ease-in-out",
-          loading ? "cursor-not-allowed spin-animation" : " hover:text-white"
-        )}
-        aria-label="Refresh Coin Balance"
-        disabled={loading} 
-      >
-        <RefreshCcw
+      <div className="flex flex-row items-center px-1 gap-1">
+        <div className="flex -rotate-45">
+          <div className="motion-preset-stretch motion-duration-2000">
+            <Image
+              src="/img/coin-png.png"
+              width={20}
+              height={20}
+              alt="Coin"
+            />
+          </div>
+        </div>
+
+        {/* Coin balance text with formatted value */}
+        <span
           className={cn(
-            "h-5 w-5 text-indigo-400 transition-transform duration-700 ease-in-out",
-            loading ? "spin-animation" : ""
+            "text-sm md:text-xl font-bold transition-transform duration-500 ease-in-out",
+            loading ? "text-gray-300" : "bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent"
           )}
-        />
-      </button>
-      </AnimatedGradientText>
-    </button>
+        >
+          {formatBalance(userData.coinBalance)}
+        </span>
+      </div>
+    </ShinnyButton>
   );
 };
 

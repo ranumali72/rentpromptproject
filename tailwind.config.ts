@@ -82,6 +82,10 @@ module.exports = {
 			DEFAULT: "hsl(var(--card))",
 			foreground: "hsl(var(--card-foreground))",
 		  },
+		  dash: {
+			DEFAULT: "hsl(var(--dash))",
+			foreground: "hsl(var(--dash-foreground))",
+		  },
 		  filter: {
 			"blur-20": "blur(20px)",
 			"blur-25": "blur(25px)",

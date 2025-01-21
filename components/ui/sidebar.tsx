@@ -39,21 +39,21 @@ export function SidebarComponent() {
     },
     {
       label: "Products",
-      href: "/dashboard/allproducts",
+      href: "/dashboard/products",
       icon: (
         <Kanban className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
       ),
     },
     {
       label: "Blogs",
-      href: "/dashboard/allblogs",
+      href: "/dashboard/blogs",
       icon: (
         <IconUserBolt className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
       ),
     },
     {
       label: "Bounty",
-      href: "/dashboard/allbounty",
+      href: "/dashboard/bounties",
       icon: (
         <Box className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
       ),
@@ -76,7 +76,7 @@ export function SidebarComponent() {
 
   return (
     <Sidebar open={open} setOpen={setOpen}>
-      <SidebarBody className="justify-between gap-10">
+      <SidebarBody className="justify-between gap-10 bg-dash-foreground">
         <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
           <div className="flex flex-col gap-2">
             <SidebarLink

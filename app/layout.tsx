@@ -11,6 +11,7 @@ import Script from "next/script";
 import { cookies } from "next/headers";
 import HeaderItems from "@/components/ui/header/headeritems";
 import { getServerSideUser } from "@/lib/payload-utils";
+import FooterItems from "@/components/ui/header/footeritems";
 
 export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
 ? {
@@ -49,7 +50,7 @@ export default async function RootLayout({
   
 
   return (
-    <html lang="en">
+    <html lang="en" className="no-scrollbar">
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=G-S8TFD37YL7`}
         strategy="afterInteractive"
@@ -66,12 +67,7 @@ export default async function RootLayout({
       </Script>
       <body className={cabin.className}>
         <Providers>
-          {/* <Header nextCookies={nextCookies}/>
-          <SecondaryNav /> */}
-          <HeaderItems user={user} />
-          {/* <MainMenu sidebarnav={false}/> */}
           {children}
-          <Footer />
         </Providers>
         <Toaster position="top-center" richColors />
       </body>

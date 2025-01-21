@@ -1,7 +1,8 @@
 import { PayloadHandler } from "payload/config";
-import { PayloadRequest } from "payload/types";
+
 import { User } from "../../server/payload-types";
 import getOutput from "../utilities/runClients";
+import { PayloadRequest } from "payload/types";
 
 export const runModelHandler: PayloadHandler = async (
   req: PayloadRequest,

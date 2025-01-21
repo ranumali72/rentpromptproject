@@ -19,6 +19,7 @@ import { saveAs } from "file-saver";
 import { GrDocumentPdf } from "react-icons/gr";
 import { SpaceModal } from "@/components/SpaceModal";
 import { FaRegFileWord } from "react-icons/fa";
+import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 
 interface RentFormProps {
   rapp: any;
@@ -95,6 +96,27 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       //audio generation model 
       const { output } = runResponse;
 
+
+      // Fetch the image from the URL provided in the response
+      const imageUrlFromModel = output;
+      const res = await fetch(imageUrlFromModel);
+
+      // Check the MIME type of the response
+      const contentType = res.headers.get("content-type");
+      if (!contentType || !contentType.startsWith("image/")) {
+        toast.error("The server returned an invalid image file.");
+        console.error("Invalid MIME type:", contentType);
+        return;
+      }
+
+      const blob = await res.blob();
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64Image = reader.result as string;
+        setOutput(base64Image); // Set the base64 image as the output
+      };
+      reader.readAsDataURL(blob);
+
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
         {
@@ -141,7 +163,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   };
 
   const handleCopy = () => {
-  setSpinLoading(true);
+    setSpinLoading(true);
     if (output) {
       navigator.clipboard.writeText(output).then(
         () => {
@@ -157,39 +179,39 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     }
   };
 
-    const [text, setText] = useState("");
-    const [showOptions, setShowOptions] = useState(false);
+  const [text, setText] = useState("");
+  const [showOptions, setShowOptions] = useState(false);
 
-    const handleDownloadPdf = () => {
-      const doc = new jsPDF();
-      const pageHeight = doc.internal.pageSize.getHeight(); 
-      const pageWidth = doc.internal.pageSize.getWidth(); 
-      const margin = 10; 
-      const maxWidth = pageWidth - margin * 2; 
-      const lineHeight = 10; 
-      let cursorY = margin;
-      const lines = doc.splitTextToSize(output, maxWidth);
-      lines.forEach((line) => {
-        if (cursorY + lineHeight > pageHeight - margin) {
-          doc.addPage();
-          cursorY = margin; 
-        }
-        doc.text(line, margin, cursorY);
-        cursorY += lineHeight; 
-      });
-      doc.save("output.pdf");
-      setShowOptions(false); 
-    };
+  const handleDownloadPdf = () => {
+    const doc = new jsPDF();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 10;
+    const maxWidth = pageWidth - margin * 2;
+    const lineHeight = 10;
+    let cursorY = margin;
+    const lines = doc.splitTextToSize(output, maxWidth);
+    lines.forEach((line) => {
+      if (cursorY + lineHeight > pageHeight - margin) {
+        doc.addPage();
+        cursorY = margin;
+      }
+      doc.text(line, margin, cursorY);
+      cursorY += lineHeight;
+    });
+    doc.save("output.pdf");
+    setShowOptions(false);
+  };
 
   const handleDownloadWord = () => {
     const blob = new Blob([output], {
       type: "application/msword",
     });
     saveAs(blob, "output.doc");
-    setShowOptions(false); 
+    setShowOptions(false);
   };
 
-  const optionsRef = useRef(null); 
+  const optionsRef = useRef(null);
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (optionsRef.current && !optionsRef.current.contains(event.target)) {
@@ -203,26 +225,32 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   }, []);
 
   const handleDownload = async () => {
-  setSpinLoading(true);
+    setSpinLoading(true);
     if (output) {
       try {
-        const response = await axios.get(output, {
-          responseType: "blob",
+        const response = await axios.get(output, { responseType: "blob" });
+        const blob = new Blob([response.data], {
+          type: response.headers["content-type"] || "image/png",
         });
-        const blob = new Blob([response.data], { type: "image/png" });
+
         const url = window.URL.createObjectURL(blob);
+
         const link = document.createElement("a");
+
+        const format = modelSettings.output_format || "png";
         link.href = url;
-        link.download = "output.png";
+        link.download = `output.${format}`;
         document.body.appendChild(link);
         link.click();
+        setSpinLoading(false);
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
-        setSpinLoading(false);
       } catch (error) {
-        console.error("Download failed: ", error);
+        toast.error("Download failed: ", error);
         setSpinLoading(false);
       }
+    } else {
+      toast.error("No output URL provided for download.");
     }
   };
 
@@ -384,139 +412,137 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             />
           </div>
         ) : null}
-        <div className="w-full text-center">
+        <div className="w-full text-center px-4">
           <button
             type="submit"
-            className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white px-10 py-4 mb-2 rounded  w-[300px] mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+            className=" bg-gradient-to-br from-indigo-700 to-indigo-800 text-white px-10 py-4 mb-2 rounded  w-[300px] mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20"
           >
-            {spinLoading ? <div>Running...</div> : <div>Run</div>}
+            {spinLoading ? <div>Generating...</div> : <div>Generate</div>}
           </button>
         </div>
 
         <div className="bg-indigo-800 px-4 py-4 min-h-80 h-fit rounded">
-          <div className="">
-            {data ? (
-              <div>
-                {rapp.modelType === "text" ? (
-                  <div className="text-sm rounded-lg h-fit relative">
-                    <div className="bg-indigo-600 z-10 w-full absolute">
-                      <h2 className="text-lg mt-1 absolute">Output Section:</h2>
+  <div>
+    {rapp ? (
+      <div>
+        {rapp.modelType === "text" ? (
+          <div className="text-sm rounded-lg h-fit relative">
+            <div className="bg-indigo-600 z-10 w-full absolute">
+              <h2 className="text-lg mt-1 absolute">Output Section:</h2>
 
-                      <div className="flex items-center justify-end space-x-2 bg-indigo-800">
-                        <div
-                          className="flex items-centermx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                          onClick={handleCopy}
-                        >
-                            <Copy className="" />
-                        </div>
+              <div className="flex items-center justify-end space-x-2 bg-indigo-800">
+                <div
+                  className="flex items-center mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                  onClick={handleCopy}
+                >
+                  <Copy className="" />
+                </div>
 
-                        <div
-                          className="flex items-center p-1 bp-1 shadow-lg rounded cursor-pointer bg-indigo-600"
-                          onClick={() => setShowOptions(!showOptions)}
-                        >
-                            <Download className="text-white" />
-                        </div>
-                      </div>
+                <div
+                  className="flex items-center p-1 bp-1 shadow-lg rounded cursor-pointer bg-indigo-600"
+                  onClick={() => setShowOptions(!showOptions)}
+                >
+                  <Download className="text-white" />
+                </div>
+              </div>
 
-                      {showOptions && (
-                        <div
-                          ref={optionsRef} 
-                          className="absolute right-0 bg-indigo-700 shadow-lg rounded border p-3  ">
-                          <div
-                            className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-indigo-600 rounded"
-                            onClick={handleDownloadPdf}
-                          >
-                            <GrDocumentPdf className="text-white" />
-                            <span>Download as PDF</span>
-                          </div>
-                          <div
-                            className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-indigo-600 rounded"
-                            onClick={handleDownloadWord}
-                          >
-                            <FaRegFileWord className="text-white" />
-                            <span>Download as Word</span>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    <div className="pt-12 ">
-                     <div className=" overflow-x-auto thin-scrollbar"   >  
-                        <ReactMarkdown
-                          rehypePlugins={[rehypeSanitize]}
-                          remarkPlugins={[remarkGfm]}
-                          className="prose lg:prose-xl text-lg font-medium leading-relaxed  break-words"
-                        >
-                          {output}
-                        </ReactMarkdown>
-                      </div>
-                    </div>
+              {showOptions && (
+                <div
+                  ref={optionsRef}
+                  className="absolute right-0 bg-indigo-700 shadow-lg rounded border p-3"
+                >
+                  <div
+                    className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-indigo-600 rounded"
+                    onClick={handleDownloadPdf}
+                  >
+                    <GrDocumentPdf className="text-white" />
+                    <span>Download as PDF</span>
                   </div>
-                ) : null}
-                {rapp.modelType === "image" ? (
-                  <div className="rounded-lg relative h-fit">
-                    <div
-                      className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                      onClick={handleDownload}
-                    >
-                      {spinLoading ? (
-                        <div className="loader"></div>
-                      ) : (
-                        <Download className="" />
-                      )}
-                    </div>
-                    <img
-                      src={output}
-                      alt=""
-                      className="rounded-lg cursor-pointer"
-                      onClick={handleImageClick}
-                      loading="lazy"
-                    />
-                  </div>
-                ) : null}
-
-                 {rapp.modelType === "video" && videoOutput && (
-                  <div className="w-full flex justify-center items-center mt-4">
-                    <video controls className="w-full max-w-2xl rounded-lg">
-                      <source src={videoOutput} type="video/mp4" />
-                      Your browser does not support the video tag.
-                    </video>
-                  </div>
-                )}
-                
-             {audioFile ? (
-                <div className="relative flex flex-col justify-between h-full">
-                  <div className="relative flex-1">
-                    <h2 className="text-lg font-semibold text-yellow-400 mb-4">
-                      Audio Output:
-                    </h2>
-                    <audio key={audioKey} controls className="w-full">
-                      <source src={audioFile} type="audio/mpeg" />
-                      Your browser does not support the audio tag.
-                    </audio>
+                  <div
+                    className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-indigo-600 rounded"
+                    onClick={handleDownloadWord}
+                  >
+                    <FaRegFileWord className="text-white" />
+                    <span>Download as Word</span>
                   </div>
                 </div>
-              ) : null }
+              )}
+            </div>
+            <div className="pt-12">
+              <div className="overflow-x-auto thin-scrollbar">
+                <ReactMarkdown
+                  rehypePlugins={[rehypeSanitize]}
+                  remarkPlugins={[remarkGfm]}
+                  className="prose lg:prose-xl text-lg font-medium leading-relaxed break-words"
+                >
+                  {output}
+                </ReactMarkdown>
               </div>
-            ) : (
-              <p className="text-2xl font-bold text-center mt-28 animate-pulse">
-                Running this rapp will deduct {"  "}
-                {rapp.totalCost}
-                <img
-                  src={coinImage.src}
-                  alt="Coin"
-                  style={{
-                    width: "25px",
-                    height: "27px",
-                    display: "inline",
-                    margin: "0px 4px 4px 2px",
-                  }}
-                  loading="lazy"
-                />
-                from your account.
-              </p>
-            )}
+            </div>
           </div>
-        </div>
+        ) : null}
+
+        {rapp.modelType === "image" ? (
+          <>
+            <h1 className="text-xl font-bold mb-4">Output:</h1>
+            <div className="relative flex-1">
+              <div
+                className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
+                onClick={handleDownload}
+              >
+                {spinLoading ? <div className="loader"></div> : <Download />}
+              </div>
+
+              {/* Image Component */}
+              <ImageWithAspectRatio imageSrc={output} />
+            </div>
+          </>
+        ) : null}
+
+        {rapp.modelType === "video" && videoOutput && (
+          <div className="w-full flex justify-center items-center mt-4">
+            <video controls className="w-full max-w-2xl rounded-lg">
+              <source src={videoOutput} type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+          </div>
+        )}
+
+        {audioFile ? (
+          <div className="relative flex flex-col justify-between h-full">
+            <div className="relative flex-1">
+              <h2 className="text-lg font-semibold text-yellow-400 mb-4">
+                Audio Output:
+              </h2>
+              <audio key={audioKey} controls className="w-full">
+                <source src={audioFile} type="audio/mpeg" />
+                Your browser does not support the audio tag.
+              </audio>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    ) : (
+      <p className="text-2xl font-bold text-center mt-28 animate-pulse">
+        Running this rapp will deduct {"  "}
+        {rapp?.totalCost}
+        <img
+          src={coinImage.src}
+          alt="Coin"
+          style={{
+            width: "25px",
+            height: "27px",
+            display: "inline",
+            margin: "0px 4px 4px 2px",
+          }}
+          loading="lazy"
+        />
+        from your account.
+      </p>
+    )}
+  </div>
+</div>
+
       </form>
 
       <RentModal isOpen={isModalOpen} onClose={closeModal}>

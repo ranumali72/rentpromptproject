@@ -26,6 +26,7 @@ const menuCategories = [
 
 export function AnimatedModalDemo({ user, rappId, rapp }) {
   const [comments, setComments] = useState("");
+  const [isPurchased, setIsPurchased] = useState(false);
   const [userComments, setUserComments] = useState([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -36,6 +37,7 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
 
   const [isOpen, setIsOpen] = useState(false);
   const [subMenuSelected, setSubMenuSelected] = useState("dimensions");
+
   const handleOpenSettings = () => {
     setIsOpen(!isOpen);
   };
@@ -110,8 +112,34 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
     }
   };
 
+  const purchasedStatus = async () => {
+    try {
+      const result = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappPurchased/${rappId}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        }
+      );
+
+      const data = await result.json();
+      console.log("Rapp data>>>>>>>>>>>>>>>>>>>", data);
+      setIsPurchased(data.isPurchased);
+    } catch (error) {
+      console.error("Error submitting comment:", error);
+      toast.error("Something went wrong. Please try again.");
+    }
+  };
+
   useEffect(() => {
     fetchComments();
+  }, []);
+
+  useEffect(() => {
+    purchasedStatus();
   }, []);
 
   useEffect(() => {
@@ -189,7 +217,7 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
           <Modal>
             <span
               onClick={handleReviewClick}
-              className="text-center transition duration-500"
+              className="text-center transition duration-500 w-full"
             >
               <span className="flex gap-1">
                 <motion.div
@@ -198,7 +226,7 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
                   }}
                   className={cn(
                     "items-center justify-between overflow-hidden rounded-lg bg-black/30 text-indigo-400 p-2 border border-violet-400 hover:border-neo-foreground shadow-lg",
-                    "w-full lg:w-[570px]" 
+                    "w-full" 
                   )}
                   transition={{
                     type: "spring",
@@ -209,19 +237,25 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
                     <div className="flex h-full flex-col justify-between gap-2 transition-all duration-300">
                       <div className="group flex items-center justify-between gap-2 transition-all duration-300">
                         {isOpen ? (
-                          <button
+                          <div className="flex gap-2 items-center">
+                            <button
                             className="flex gap-2 p-2 font-medium text-indigo-200 text-sm transition-all group-hover:text-indigo-100"
                             onClick={() => setIsOpen(false)}
                           >
                             Add Review
                           </button>
+                          {isPurchased && <div className="bg-indigo-200 text-indigo-800 p-1 font-bold rounded-lg text-sm">Purchased</div>}
+                          </div>
                         ) : (
-                          <button
+                          <div className="flex gap-2 items-center">
+                            <button
                             className="flex gap-2 p-2 font-medium text-indigo-200 text-sm transition-all group-hover:text-indigo-100"
                             onClick={() => setIsOpen(true)}
                           >
                             Add Review
                           </button>
+                            {isPurchased && <div className="bg-indigo-200 text-indigo-800 p-1 font-bold rounded-lg text-sm">Purchased</div>}
+                          </div>
                         )}
                         <button
                           className="size-8 transform-gpu text-neutral-400 transition-colors duration-500 hover:text-neutral-300"

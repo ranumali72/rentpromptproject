@@ -67,6 +67,9 @@
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 225.9 100% 96.7%;
+
+    --dash: 228 67% 13%;
+    --dash-foreground: 227, 60%, 17%;
 }
 
 @keyframes spin {
@@ -119,6 +122,9 @@
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 225.9 100% 96.7%;
+
+    --dash: 228 67% 13%;
+    --dash-foreground: 227, 60%, 17%;
 }
 }
 
@@ -299,4 +305,106 @@ input[type='range']:hover::-moz-range-thumb {
 .fade-in-right {
   animation: fade-in-right 1s ease-out 1; /* Run the animation once */
 
+}
+
+@layer demo {
+  /* Global Custom Properties */
+  :root {
+    --speed: 3.5s; /* Animation speed */
+    --hue-start: 350; /* Starting hue value */
+    --hue-end: 40; /* Ending hue value */
+    --span-count: 10; /* Number of spans */
+    --loader-size: 100%; /* Base size of the loader */
+  }
+
+  /* Loader Container */
+  .loaders {
+    width: var(--loader-size); /* Make size dynamic */
+    aspect-ratio: 1 / 1; /* Keep it square */
+    position: relative;
+    scale: 1 -1; /* Flip vertically */
+    transform-style: preserve-3d;
+  }
+
+  /* Loader Span Styles */
+  .loaders span {
+    width: 90%; /* Relative to the loader's width */
+    aspect-ratio: 10 / 2.25; /* Maintain the aspect ratio */
+    position: absolute;
+    top: 0%;
+    left: 50%;
+    transform: translate(-50%, 0%) scale(0.25); /* Initial transform state */
+    border-radius: 50%;
+    border: calc(1% * var(--loader-size)) solid hsl(0 0% 50%); /* Scaled border */
+
+    /* Background and Border Colors */
+    --bg: hsl(var(--hue) 85% 58% / 0.85);
+    background: radial-gradient(hsl(0 0% 100% / 0.25), #0000), var(--bg);
+    border-color: color-mix(in hsl, var(--bg), white 20%);
+
+    /* Animations */
+    /* animation:
+      hue var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite ease-in-out reverse,
+      travel var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite linear,
+      scale calc(var(--speed) * 0.5) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite alternate; */
+      animation:
+      hue var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite ease-in-out reverse,
+      transform-travel-scale var(--speed) calc((-1 * var(--speed)) * (var(--idx) / var(--span-count))) infinite linear; 
+  }
+
+  /* Define Animatable Property */
+  @property --hue {
+    syntax: '<number>';
+    initial-value: 0;
+    inherits: true;
+  }
+
+  /* Animations */
+  @keyframes hue {
+    0% {
+      --hue: var(--hue-start);
+    }
+    100% {
+      --hue: var(--hue-end);
+    }
+  }
+  @keyframes transform-travel-scale {
+    0% {
+      opacity: 0;
+      transform: translate3d(-50%, -5%, 0) scale(0); /* Start small and slightly above */
+    }
+    5% {
+      opacity: 1;
+      transform: translate3d(-50%, -5%, 0) scale(0.25); /* Appear at the initial position */
+    }
+    25% {
+      opacity: 1;
+      transform: translate3d(-50%, 25%, 2px) scale(0.5); /* Midway position */
+    }
+    50% {
+      opacity: 1;
+      transform: translate3d(-50%, 100%, 5px) scale(0.85); /* Larger, mid-point */
+    }
+    75% {
+      opacity: 1;
+      transform: translate3d(-50%, 200%, 8px) scale(1); /* Almost at the bottom */
+    }
+    95% {
+      opacity: 0.75;
+      transform: translate3d(-50%, calc(300%), 10px) scale(0.85); /* Near bottom */
+    }
+    100% {
+      opacity: 0.2;
+      transform: translate3d(-50%, calc(320%), 5px) scale(0.25); /* Full size and bottom */
+    }
+  } 
+}
+
+
+#xscroll::-webkit-scrollbar {
+  display: none;
+}
+
+#dashboardScroll::-webkit-scrollbar {
+  display: none;
 }

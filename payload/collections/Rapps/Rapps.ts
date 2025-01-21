@@ -8,6 +8,7 @@ import { admins } from "../../access/admins";
 import { extractVariablesInBrackets } from "../../../app/utils/extractVariables";
 import { getRappRating, rappRating } from "../../endpoints/rappRating";
 import { purchasePrompt } from "../../endpoints/purchasePrompt";
+import { rappPurchased } from "../../endpoints/rappPurchased";
 //import { pdfimport } from "../../endpoints/pdf-import";
 
 const mongoose = require("mongoose");
@@ -40,6 +41,11 @@ export const Rapps: CollectionConfig = {
       path: "/rappsLikes/:rentproductId",
       method: "get",
       handler: rappsLikes,
+    },
+    {
+      path: "/rappPurchased/:rappId",
+      method: "get",
+      handler: rappPurchased,
     },
     {
       path: "/livepreview/:id",
