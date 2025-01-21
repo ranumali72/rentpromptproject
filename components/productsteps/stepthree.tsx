@@ -40,9 +40,9 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
       newErrors.images = "Please upload at least one image.";
     }
 
-    if (!formData.affiliated_with.trim()) {
-      newErrors.affiliated_with = "Affiliated With field cannot be empty.";
-    }
+    // if (!formData.affiliated_with.trim()) {
+    //   newErrors.affiliated_with = "Affiliated With field cannot be empty.";
+    // }
 
     if (!formData.listingCategory) {
       newErrors.listingCategory = "Please select a listing category.";
@@ -287,9 +287,9 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           placeholder="Enter affiliation"
           className="w-full p-3 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
-        {errors.affiliated_with && (
+        {/* {errors.affiliated_with && (
           <p className="mt-2 text-sm text-red-400">{errors.affiliated_with}</p>
-        )}
+        )} */}
         <p className="text-sm text-gray-400 mt-1 ms-1">
           Specify the affiliation, if any.
         </p>
@@ -322,6 +322,9 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         {errors.category && (
           <p className="mt-2 text-sm text-red-400">{errors.category}</p>
         )}
+           <p className="text-sm text-gray-400 mt-1 ms-1">
+          Select product category.
+        </p>
       </div>
 
       <div className="mb-5">
