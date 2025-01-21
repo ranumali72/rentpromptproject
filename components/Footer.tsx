@@ -119,10 +119,10 @@ const Footer = () => {
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
-                  href="/explore"
+                  href="/ai-apps"
                 >
                   {" "}
-                  Rapps{" "}
+                  AI Apps{" "}
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
@@ -148,10 +148,10 @@ const Footer = () => {
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
-                  href="/explore"
+                  href="/marketplace"
                 >
                   {" "}
-                  Explore{" "}
+                  Marketplace{" "}
                 </Link>
               </nav>
             </div>
