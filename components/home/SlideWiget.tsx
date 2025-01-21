@@ -7,9 +7,9 @@ import { Icons } from '../Icons';
 const items = [
   {
     img: "./explore.png",
-    title: 'Explore',
+    title: 'Marketplace',
     desc: 'Browse top quality, AI Apps and Assets',
-    sliderName: 'Explore',
+    sliderName: 'Marketplace',
   },
   {
     img: "./generate.png",

@@ -114,7 +114,7 @@ const RappReel = (props: RappReelProps) => {
 
         {href ? (
           <Link
-            href="/explore"
+            href="/marketplace"
             className="bg-white/20 hover:bg-white/40 text-white font-semibold py-1 px-2 md:px-3 rounded-full flex items-center gap-1 min-w-fit text-sm md:text-md"
           >
             View All

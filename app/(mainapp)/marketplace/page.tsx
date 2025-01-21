@@ -8,9 +8,9 @@ import DynamicSquareBackground from "@/components/landingWiget";
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {
-        title: "RentPrompts Explore - Discover Insights on Generative AI",
+        title: "RentPrompts Marketplace - Discover Insights on Generative AI",
         description:
-          "Explore the latest Generative AI tools, AI innovations, and marketplace trends on RentPrompts.",
+          "Explore the latest Generative AI tools, AI innovations, trends on RentPrompt's Marketplace.",
         keywords: [
           "Generative AI Insights",
           "AI Innovations",
@@ -23,13 +23,13 @@ export const metadata: Metadata =
           "AI-powered Platforms",
         ],
         alternates: {
-          canonical: `${process.env.PAYLOAD_PUBLIC_SITE_URL}/explore`,
+          canonical: `${process.env.PAYLOAD_PUBLIC_SITE_URL}/marketplace`,
         },
         openGraph: {
-          title: "RentPrompts Explore - Discover Insights on Generative AI",
+          title: "RentPrompts Marketplace - Discover Insights on Generative AI",
           description:
             "Stay updated with insights on Generative AI tools, marketplace trends, and AI innovations on RentPrompts.",
-          url: `${process.env.PAYLOAD_PUBLIC_SITE_URL}/explore`,
+          url: `${process.env.PAYLOAD_PUBLIC_SITE_URL}/marketplace`,
           siteName: "RentPrompts",
           images: [
             {

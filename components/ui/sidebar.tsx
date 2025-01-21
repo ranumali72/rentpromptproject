@@ -59,8 +59,8 @@ export function SidebarComponent() {
       ),
     },
     {
-      label: "Discover",
-      href: "/explore",
+      label: "Marketplace",
+      href: "/marketplace",
       icon: (
         <Slack className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
       ),
