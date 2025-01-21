@@ -153,11 +153,11 @@ const RentListing = ({
             src={activeImage || "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"}
             loading="lazy"
           />
-          <div className="text-white absolute bg-indigo-500 bg-black/[0.4] p-2 backdrop-blur-md w-full h-10 bottom-0 left-0 z-20">
+          <div className="text-white absolute bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 px-2 py-1 w-full bottom-0 left-0 z-20">
             <div className="flex justify-between items-center gap-2">
-              <p className="font-bold text-md truncate">{rentproduct.name}</p>
+              <p className="font-bold text-sm truncate">{rentproduct.name}</p>
               <div
-                className={`flex ${totalRating ? "gap-2" : "gap-0"} items-center bg-black/35 px-2 rounded-md`}
+                className={`flex ${totalRating ? "gap-2" : "gap-0"} items-center  px-2 py-1 rounded-md`}
               >
                 <div className=" flex items-center rounded-md gap-1">
                   <TotalRating
