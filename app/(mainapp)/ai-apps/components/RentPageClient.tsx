@@ -139,13 +139,13 @@ const Section = ({ title, scrollContainerRef, sortingString, user, onScroll }: S
       {/* Scrollable Content */}
       <div
         ref={scrollContainerRef}
-        className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-indigo-600 py-6"
+        className="overflow-x-auto no-scrollbar whitespace-nowrap border-t-2 border-indigo-600 py-6 px-2 space-x-4"
         aria-label={`${title} AI apps`}
       >
         <RentReel
           query={{ limit: 10 }}
           sort={sortingString || undefined}
-          className="inline-block mr-2 w-full lg:w-72 h-48"
+          className="inline-block  w-full lg:w-72 h-48 transform transition duration-200 hover:scale-105 hover:shadow-xl"
           user={user}
         />
       </div>
