@@ -101,38 +101,6 @@ const App = () => {
       <HeroSec />
       <Container>
         <BlogChild />
-        {/* <div className="grid grid-cols-4 gap-4 justify-center">
-        {dummydata.map((d) => (
-          <div key={d.link} className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 shadow-lg rounded-lg mb-5">
-            <a href={d.link} className="relative">
-              <img
-                className="rounded-t-lg"
-                src={d.imageUrl}
-                alt={d.title}
-              />
-              <p className="text-sm text-white absolute top-2 bg-indigo-600 w-fit px-2 py-1 right-2 rounded-lg">{d.date} · {d.readingTime}</p>
-            </a>
-            <div className="p-5">
-              <a href={d.link}>
-                <h5 className="text-gray-100 font-bold text-2xl tracking-tight mb-2">
-                  {d.title}
-                </h5>
-              </a>
-              <p className="font-normal text-gray-200 mb-3">{d.description}</p>
-              <div className="flex flex-wrap gap-2 mb-3">
-                {d.tags.map((tag, index) => (
-                  <span
-                    key={index}
-                    className="bg-gray-100 text-gray-800 text-xs font-medium px-2 py-1 rounded"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        ))}
-        </div> */}
       </Container>
     </>
   );
