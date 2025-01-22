@@ -105,11 +105,11 @@ const BlogChild = () => {
   }, 300);
 
   return (
-    <div className="container md:flex lg:space-x-12 sm:space-x-2">
+    <div className=" px-4 md:flex lg:space-x-12 sm:space-x-2">
       <div className="mt-3 hidden md:block">
         <BlogSidebar onFilterChange={handleFilter} />
       </div>
-      <div className="w-full">
+      <div className="">
         <div className="flex flex-row gap-2">
           <div className="w-full md:w-[50%]">
             <SearchBar mainheader={false} onSearch={handleSearch} />
@@ -119,80 +119,63 @@ const BlogChild = () => {
           </div>
         </div>
 
-        <hr className=" my-4" />
+        <hr className="max-md:hidden block my-4" />
 
         {filteredBlogs.length > 0 ? (
-          <div className="grid grid-cols-1 gap-8 lg:mx-0 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 ">
+          <div className="grid grid-cols-1 gap-8 lg:mx-0 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 h-fit w-full">
             {filteredBlogs.map((blog, index) => (
-              <CardContainer key={blog.id} className="inter-var">
-                <Link href={`/blog/${(blog as any)?.slug}`}>
-                  <CardBody>
-                    <article
-                      className={`flex flex-col justify-between border border-white hover:border-violet-500 rounded-2xl md:max-w-xl sm:w-sm ${
-                        bgColors[index % bgColors.length]
-                      }`}
-                    >
-                      <CardItem>
-                        <div className="flex flex-wrap px-6 py-4 justify-between md:space-x-2 sm:justify-between">
-                          <h5 className="text-sm text-indigo-800 font-bold">
-                            {new Date(blog.createdAt).toLocaleDateString(
-                              "en-US",
-                              {
-                                year: "numeric",
-                                month: "long",
-                                day: "numeric",
-                              }
-                            )}
-                          </h5>
-                          <Badge className=" bg-indigo-300 rounded-lg">
-                            {blog.tags}{" "}
-                          </Badge>
-
-                          {blog.isFeatured === true && (
-                            <div className="absolute top-[-10px] -left-5 md:-left-7 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-                              <div className="relative bg-gradient-to-r from-amber-500 to-pink-500 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
-                                FEATURED
-                                <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </CardItem>
-                      <CardItem>
-                        <div
-                          className="relative w-full h-44 rounded-lg aspect-h-10 overflow-hidden flex flex-col justify-center
-                          sm:justify-between px-6 xl:aspect-h-10"
-                        >
-                          {blog.images &&
-                            blog.images.length > 0 &&
-                            renderImage(blog.images[0].image)}
-                        </div>
-                      </CardItem>
-                      <CardItem>
-                        <div className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 underline mt-4 px-6">
-                          {`${blog.title.substring(0, 30)}...`}
-                        </div>
-                      </CardItem>
-                      <CardItem>
-                        <div className="font-semibold px-6 text-indigo-400 py-2">
-                          <ReactMarkdown className="font-normal text-sm text-indigo-600">
-                            {`${blog.content.substring(0, 155)}...`}
-                            {/* </h2> */}
-                          </ReactMarkdown>
-                        </div>
-                      </CardItem>
-                      <CardItem>
-                        <div className="py-4 text-right px-6">
-                          <p className="text-indigo-900 text-sm font-bold">
-                            Reading time: {blog.time} mins
-                          </p>
-                        </div>
-                      </CardItem>
-                    </article>
-                  </CardBody>
-                </Link>
-              </CardContainer>
+  <CardContainer key={blog.id} className="inter-var h-full w-full">
+    <Link href={`/blog/${(blog as any)?.slug}`} className="h-full w-full">
+      <div className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 shadow-lg rounded-lg h-full w-full">
+        <div className="relative w-full">
+          <Image
+            className="rounded-t-lg lg:h-48 xl:h-60 w-full"
+            src={
+              blog.images && blog.images.length > 0
+                ? (typeof blog.images[0].image === "string"
+                    ? blog.images[0].image
+                    : blog.images[0].image?.sizes?.thumbnail?.url) || placeholderImg
+                : placeholderImg
+            }
+            alt={blog.title}
+            width={400}
+            height={200}
+            objectFit="cover"
+            loading="lazy"
+          />
+          <p className="text-sm text-white absolute top-2 bg-indigo-600 w-fit px-2 py-1 right-2 rounded-lg">
+            {new Date(blog.createdAt).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            })} · {blog.time} mins
+          </p>
+        </div>
+        <div className="p-5 flex flex-col justify-between">
+          <div>
+          <h5 className="text-gray-100 font-bold text-2xl tracking-tight mb-2">
+            {blog.title}
+          </h5>
+          <p className="font-normal text-gray-200 mb-3 line-clamp-3">
+            {blog.content.substring(0, 155)}...
+          </p>
+          </div>
+          <div className="flex flex-wrap gap-2 mb-3">
+            {blog.tags.split(",").map((tag, index) => (
+              <span
+                key={index}
+                className="bg-gray-100 text-gray-800 text-xs font-medium px-2 py-1 rounded"
+              >
+                {tag}
+              </span>
             ))}
+          </div>
+        </div>
+      </div>
+    </Link>
+  </CardContainer>
+))}
+
           </div>
         ) : (
           <div className="text-center py-24">Blog not found</div>
