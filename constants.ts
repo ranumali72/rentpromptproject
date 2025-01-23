@@ -27,6 +27,7 @@ export const tools = [
     color: "text-indigo-500",
     bgColor: "bg-indigo-500/10",
     href: "/generate/videogen",
+    available: "available",
     disc: "Bringing stories to life through cinematic sorcery.",
   },
   {
@@ -49,7 +50,7 @@ export const tools = [
   {
     label: "3D Generation",
     icon: Box,
-    href: "/generate/shape",
+    href: "#",
     color: "text-violet-500",
     bgColor: "bg-violet-500/10",
     disc: "Shaping worlds with the magic of polygons and pixels.",

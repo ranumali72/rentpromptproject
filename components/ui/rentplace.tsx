@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Button } from "./button";
 
 const initialFilters = {
   all: [
@@ -372,25 +373,25 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             <div className="w-full md:w-[50%] md:-mt-6 py-4">
               <SearchBar mainheader={false} onSearch={handleSearch} />
             </div>
-            <div className="hidden md:hidden lg:block w-24">
-              <Select
-                onValueChange={(value) => setSelectedView(value)}
-                value={selectedView}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="View Type">
-                    {selectedView
-                      ? selectedView.charAt(0).toUpperCase() +
-                        selectedView.slice(1)
-                      : "View Type"}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="rapps">Rapps</SelectItem>
-                  <SelectItem value="products">Products</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            <div className="hidden md:hidden lg:block">
+  <div className="flex gap-2">
+    <Button
+      variant={`${selectedView === 'rapps' ? 'gradient' : 'white'}`}
+      className={`w-full p-2 text-center rounded-lg ${selectedView === 'rapps' ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}
+      onClick={() => setSelectedView('rapps')}
+    >
+      Rapps
+    </Button>
+    <Button
+      variant={`${selectedView === 'products' ? 'gradient' : 'white'}`}
+      className={`w-full p-2 text-center rounded-lg ${selectedView === 'products' ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}
+      onClick={() => setSelectedView('products')}
+    >
+      Products
+    </Button>
+  </div>
+</div>
+
             <div className="block md:block lg:hidden md:w-36 w-36 py-4">
               <FilterComponent
                 sections={filters}
