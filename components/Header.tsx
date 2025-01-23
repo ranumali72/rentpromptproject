@@ -338,7 +338,7 @@ const Navbar = ({ user }) => {
               </li>
               <li>
                 <Link href="/marketplace" onClick={() => setMenuOpen(false)}>
-                  EXPLORE
+                  MARKETPLACE
                 </Link>
               </li>
               <li>

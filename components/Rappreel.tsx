@@ -127,14 +127,14 @@ const RappReel = (props: RappReelProps) => {
         <div className="mt-6 flex items-center w-full">
           {/* Scrollable Area */}
           <div
-            className="grid grid-flow-col mt-2 gap-x-3 w-full overflow-x-auto"
+            className="grid grid-flow-col mt-2 gap-x-3 md:gap-x-4 w-full overflow-x-auto py-2"
             id="xscroll"
             ref={scrollRef}
           >
             {map.map((rapp, i) => (
               <div
                 key={`rapp-${i}`}
-                className="p-2 rounded-lg shadow-lg w-[300px] cursor-pointer"
+                className=" rounded-lg shadow-lg w-[300px] cursor-pointer"
                 onClick={() => handleItemClick(rapp)}
               >
                 <RappListing rapp={rapp} index={i} user={user} />

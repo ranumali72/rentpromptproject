@@ -12,7 +12,7 @@ const formatBalance = (balance: number): string => {
   } else if (balance >= 1_000) {
     return (balance / 1_000).toFixed(1).replace(/\.0$/, "") + "k";
   } else {
-    return balance.toString();
+    return balance.toFixed(1).replace(/\.0$/, ""); // Ensures one decimal place
   }
 };
 
