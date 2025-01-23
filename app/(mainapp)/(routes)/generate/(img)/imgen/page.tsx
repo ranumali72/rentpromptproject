@@ -40,6 +40,14 @@ const Imgen = () => {
     fetchModels();
   }, []);
 
+
+// Ensure modelImage exists and is an array with at least one element
+if (Array.isArray(model?.modelImage) && model?.modelImage.length > 0) {
+  const imageUrl = model?.modelImage[0]?.image?.url;
+} else {
+  console.error("modelImage array is undefined or empty.");
+}
+
   return (
     <>
       <Loader />
@@ -69,7 +77,7 @@ const Imgen = () => {
               <CardBody className="relative border shadow-sm rounded-xl overflow-hidden dark:border-neutral-700 dark:shadow-neutral-700/70 min-h-[250px] min-w-[390px] cursor-pointer flex flex-col">
                 {/* Background Image */}
                 <Image
-                  src={m.image || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU_deW0kRi7dabGk6lVHIdhzKsgnHgad5MOt6A8FZkiVtiZx9UTbSyh0gmCQ3plai6jVw&usqp=CAU"} // Use m.image or a placeholder
+                  src={m?.modelImage[0]?.image?.url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU_deW0kRi7dabGk6lVHIdhzKsgnHgad5MOt6A8FZkiVtiZx9UTbSyh0gmCQ3plai6jVw&usqp=CAU"} // Use m.image or a placeholder
                   alt={m.name}
                   layout="fill"
                   objectFit="cover"
@@ -86,7 +94,7 @@ const Imgen = () => {
                     translateZ="40"
                     className="text-xl font-bold text-white"
                   >
-                    {m.name}
+                   {m.organization}/{m.name}
                   </CardItem>
           
                   {/* Card Description */}

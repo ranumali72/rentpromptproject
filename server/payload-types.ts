@@ -449,6 +449,16 @@ export interface Model {
     audio?: 'falai' | null;
     music?: 'falai' | null;
   };
+  modelImage: {
+    image: string | Media;
+    id?: string | null;
+  }[];
+  organization: string;
+  organizationImage: {
+    image: string | Media;
+    id?: string | null;
+  }[];
+
   settings?: {
     groqtextsettings?: ('maxtokens' | 'temperature' | 'stopsequences' | 'streaming')[] | null;
     groqvisionsettings?: ('maxtokens' | 'temperature' | 'stopsequences' | 'streaming')[] | null;

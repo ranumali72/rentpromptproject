@@ -138,6 +138,61 @@ export const Models: CollectionConfig = {
       label: "Model Provider",
       fields: [textProviders, imageProviders,videoProviders,visionProviders,audioProviders], //, video, music, threed],
     },
+    
+    //model images  
+    {
+      name: "modelImage",
+      type: "array",
+      label: "Add model image here ( can you also add model generated images).",
+      // minRows: 1,
+      // maxRows: 4,
+      required: true,
+      labels: {
+        singular: "Image",
+        plural: "Images",
+      },
+      fields: [
+        {
+          name: "image",
+          type: "upload",
+          relationTo: "media",
+          required: true,
+        },
+      ],
+    },
+
+    //model organization
+    {
+      type: "textarea",
+      name: "organization",
+      label: "Model Organization",
+      required: true,
+      admin: { placeholder: "About the model organization." },
+    },
+    //model organization logo 
+    {
+      name: "organizationImage",
+      type: "array",
+      label: "Add model organization logo here.",
+      // minRows: 1,
+      // maxRows: 4,
+      required: true,
+      labels: {
+        singular: "Image",
+        plural: "Images",
+      },
+      fields: [
+        {
+          name: "image",
+          type: "upload",
+          relationTo: "media",
+          required: true,
+        },
+      ],
+    },
+
+
+
     // model settings
     {
       type: "group",

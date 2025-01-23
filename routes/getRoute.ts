@@ -359,6 +359,9 @@ const Models = async (req: Request, res: Response) => {
       description: item.description,
       cost: item.cost + item.commision,
       type: item.type,
+      modelImage : item.modelImage,
+      organization : item.organization,
+      organizationImage : item.organizationImage,
     }));
     return res.status(200).json({
       data: models,

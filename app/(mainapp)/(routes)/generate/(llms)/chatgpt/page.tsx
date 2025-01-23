@@ -100,7 +100,6 @@ const [isLoading, setIsLoading] = useState(false);
     setMessages([...messages]);
   };
   const handleImageUrlChange = (url: string) => {
-    // console.log("url", url);
     setBase64Image(url); // Capture the image URL when it's updated in  chat component
   };
 
@@ -155,8 +154,6 @@ const [isLoading, setIsLoading] = useState(false);
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoadingSubmit(true);
-    // console.log("submitting", e);
-    // Add user's message to the chat
     addMessage({ role: "user", content: input, id: `user-${Date.now()}` });
     setInput(""); // Clear input field after submission
 
