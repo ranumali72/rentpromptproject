@@ -107,12 +107,6 @@ export default function ChatBottombar({
     handleSubmit(e); 
   };
 
-  // useEffect(() => {
-  //   if (isLoading) {
-  //     stopVoiceInput();
-  //   }
-  // }, [isLoading]);
-
   return (
     <div className="p-4 pb-7 flex justify-between w-full items-center gap-2">
       <AnimatePresence initial={false}>
@@ -182,15 +176,6 @@ export default function ChatBottombar({
               </div>
             ) : (
               <div className="flex absolute right-3 items-center">
-                {/* <Button
-                  className="shrink-0 rounded-full"
-                  variant="ghost"
-                  size="icon"
-                  type="button"
-                  disabled={true}
-                >
-                  <Mic className="w-5 h-5 " />
-                </Button> */}
                 <Button
                   className="shrink-0 rounded-full"
                   variant="ghost"

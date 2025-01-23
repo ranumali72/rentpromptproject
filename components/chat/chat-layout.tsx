@@ -75,7 +75,6 @@ export function ChatLayout({
     } else {
       setSelectedModelId(selectedModel);
       setSelectedModel(selectedModel);
-      // console.log("selectedModel", selectedModel);
     }
   }, [generateType, selectedModel]);
 
@@ -95,25 +94,6 @@ export function ChatLayout({
       window.removeEventListener("resize", checkScreenWidth);
     };
   }, []);
-
-  // useEffect(() => {
-  //   const fetchModels = async () => {
-  //     try {
-  //       const res = await fetch(`/api2/models?type=${generateType}`);
-  //       if (!res.ok) {
-  //         throw new Error("Network response was not ok");
-  //       }
-  //       const getdata = await res.json();
-  //       setModel(getdata.data);
-  //     } catch (err) {
-  //       console.error(err);
-  //     }
-  //   };
-
-  //   if (generateType) {
-  //     fetchModels();
-  //   }
-  // }, [generateType]);
 
   // for fetching models based on generateType
   useEffect(() => {
@@ -137,7 +117,6 @@ export function ChatLayout({
 
         if (generateType === "image") {
           setFetchedModel(data);
-          // console.log("fetchedModel", data);
         } else {
           setModel(data); // Store the list of models for text
         }
@@ -185,14 +164,7 @@ export function ChatLayout({
             : "hidden md:block min-w-[25%]"
         )}
       >
-        {/* <Sidebar
-          isCollapsed={isCollapsed || isMobile}
-          messages={messages}
-          isMobile={isMobile}
-          chatId={chatId}
-          setMessages={setMessages}
-        /> */}
-
+    
         <div className="relative justify-between group lg:bg-indigo-700/70 lg:dark:bg-card/35 flex flex-col h-full gap-4 p-2 w-full">
           <div className=" flex flex-col justify-between p-2 max-h-fit">
             <Button
@@ -284,27 +256,6 @@ export function ChatLayout({
                           <p className="text-white">{m.name}</p>
                         </div>
                 
-                        {/* Hover content (only on hover) */}
-                        {/* <div
-                          className={cn(
-                            "absolute inset-0 flex items-center justify-end transition-opacity duration-300 opacity-0",
-                            "hover:opacity-100" // Show hover content only for the hovered box
-                          )}
-                        >
-                          <p className="px-2 py-5 flex items-center bg-green-500">
-                            {m.cost === 0 ? "Free" : (
-                              <div className="flex items-center">
-                                {m.cost}
-                                <img
-                                  src={coinImage.src}
-                                  alt="Coin"
-                                  style={{ width: "17px", height: "20px" }}
-                                  className="inline ml-[2px]"
-                                />
-                              </div>
-                            )}
-                          </p>
-                        </div> */}
                       </div>
                     </div>
                   ))

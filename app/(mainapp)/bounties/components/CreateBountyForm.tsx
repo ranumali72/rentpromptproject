@@ -84,7 +84,7 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
       formData.tags.forEach((tag) => {
         formDataToSend.append("tags", tag);
       });
-      console.log("formDataToSend", formDataToSend);
+      //console.log("formDataToSend", formDataToSend);
       // Check if the form contains 'product_files'
       if (formData.product_files && formData.product_files.length > 0) {
         const fileFormData = new FormData();
@@ -117,7 +117,7 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
           toast.error("Media upload failed. Please try again.");
         }
       }
-      console.log("formdata",formData)
+     // console.log("formdata",formData)
       try {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
@@ -170,7 +170,7 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
     <div className="w-full mx-auto">
           <DynamicSquareBackground
             buttonHref1="https://discord.gg/kPkYbzMvN3"
-            buttonHref="http://localhost:3000/dashboard/create/bounty"
+            buttonHref="/dashboard/create/bounty"
             buttonText1="JOIN DISCORD"
             buttonText="CREATE BOUNTY"
             description=" Be part of a vibrant Bounty Program where every challenge is a chance

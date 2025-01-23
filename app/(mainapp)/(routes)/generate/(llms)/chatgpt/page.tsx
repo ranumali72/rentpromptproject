@@ -63,6 +63,7 @@ const Chatgpt = () => {
   const abortControllerRef = useRef<AbortController | null>(null);
 const [isLoading, setIsLoading] = useState(false);
 
+
   useEffect(() => {
     if (messages.length < 1) {
       // Generate a random id for the chat
@@ -79,20 +80,6 @@ const [isLoading, setIsLoading] = useState(false);
       window.dispatchEvent(new Event("storage"));
     }
   }, [chatId, isLoading, error]);
-
-  // useEffect(() => {
-  //   if (env === "production") {
-  //     const newOllama = new ChatOllama({
-  //       baseUrl: process.env.NEXT_PUBLIC_OLLAMA_URL || "http://localhost:11434",
-  //       model: selectedModel,
-  //     });
-  //     setOllama(newOllama);
-  //   }
-
-  //   if (!localStorage.getItem("ollama_user")) {
-  //     setOpen(true);
-  //   }
-  // }, [selectedModel]);
 
   const addMessage = (Message: any) => {
     messages.push(Message);
@@ -112,43 +99,6 @@ const [isLoading, setIsLoading] = useState(false);
     addMessage({ role: "user", content: input, id: chatId });
     setInput("");
 
-    // if (ollama) {
-    //   try {
-    //     const parser = new BytesOutputParser();
-
-    //     const stream = await ollama
-    //       .pipe(parser)
-    //       .stream(
-    //         (messages as Message[]).map((m) =>
-    //           m.role == "user"
-    //             ? new HumanMessage(m.content)
-    //             : new AIMessage(m.content)
-    //         )
-    //       );
-
-    //     const decoder = new TextDecoder();
-
-    //     let responseMessage = "";
-    //     for await (const chunk of stream) {
-    //       const decodedChunk = decoder.decode(chunk);
-    //       responseMessage += decodedChunk;
-    //       setLoadingSubmit(false);
-    //       setMessages([
-    //         ...messages,
-    //         { role: "assistant", content: responseMessage, id: chatId },
-    //       ]);
-    //     }
-    //     addMessage({ role: "assistant", content: responseMessage, id: chatId });
-    //     setMessages([...messages]);
-
-    //     localStorage.setItem(`chat_${chatId}`, JSON.stringify(messages));
-    //     // Trigger the storage event to update the sidebar component
-    //     window.dispatchEvent(new Event("storage"));
-    //   } catch (error) {
-    //     toast.error("An error occurred. Please try again.");
-    //     setLoadingSubmit(false);
-    //   }
-    // }
   };
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -218,23 +168,6 @@ const [isLoading, setIsLoading] = useState(false);
     } finally {
       setLoadingSubmit(false);
     }
-    // setMessages([...messages]);
-
-    // // Prepare the options object with additional body data, to pass the model.
-    // const requestOptions: ChatRequestOptions = {
-    //   options: {
-    //     body: {
-    //       selectedModel: selectedModel,
-    //     },
-    //   },
-    // };
-
-    // if (env === "production") {
-    //   handleSubmitProduction(e);
-    // } else {
-    //   // Call the handleSubmit function with the options
-    //   handleSubmit(e, requestOptions);
-    // }
   };
   const handleStop = () => {
     if (abortControllerRef.current) {
@@ -252,99 +185,10 @@ const [isLoading, setIsLoading] = useState(false);
     setOpen(isOpen);
   };
 
-  // const onSubmit = async (values: z.infer<typeof formSchema>) => {
-  //   try {
-  //     const userMessage: ChatCompletionUserMessageParam = { role: "user", content: values.prompt };
-  //     const newMessages = [...messages, userMessage];
-
-  //     const response = await axios.post('/api/llms/chatgpt', { messages: newMessages });
-  //     setMessages((current) => [...current, userMessage, response.data]);
-  //     console.log(messages)
-
-  //     form.reset();
-  //   } catch (error: any) {
-  //     console.log(error);
-  //       //toast.error("Something went wrong.");
-  //     }
-  //     finally {
-  //     router.refresh();
-  //   }
-  // }
   return (
     <>
       <Loader />
       <Container>
-        {/* <div className='form'>
-        <Form {...form}>            
-            <form 
-              onSubmit={form.handleSubmit(onSubmit)} 
-              className="
-                rounded-lg 
-                border 
-                w-full 
-                p-4 
-                px-3 
-                md:px-6 
-                focus-within:shadow-sm
-                grid
-                grid-cols-12
-                gap-2
-              "
-            >
-                <FormField
-                    name="prompt"
-                    render={({ field }) => (
-                        <FormItem className="col-span-12 lg:col-span-10">
-                            <FormControl className="m-0 p-0">
-                                <Input
-                                    className="border-2 border-gray-200 px-2 focus-visible:ring-0 focus-visible:ring-transparent"
-                                    disabled={isLoading} 
-                                    placeholder="Create tabular structure of given data" 
-                                {...field}
-                                />
-                            </FormControl>
-                        </FormItem>
-                    )}
-                />
-              <Button className="col-span-12 lg:col-span-2 w-full" type="submit" disabled={isLoading} size="icon">
-                Generate
-              </Button>
-            </form>
-        </Form>
-         <div className="px-12 space-y-2 mt-4">
-          <div className="flex flex-col-reverse gap-y-4">
-          {messages.map((message) => (
-            <div key={message.content}>
-              {message.content}
-            </div>
-            ))}  
-          </div>        
-        </div> 
-          {isLoading && (
-            <div className="p-8 rounded-lg w-full flex items-center justify-center bg-muted">
-              <Loader />
-            </div>
-          )}
-          {messages.length === 0 && !isLoading && (
-            <Empty label="No conversation started." />
-          )}
-          <div className="flex flex-col-reverse gap-y-4">
-            {messages.map((message) => (
-              <div 
-                key={message.content} 
-                className={cn(
-                  "p-8 w-full flex items-start gap-x-8 rounded-lg",
-                  message.role === "user" ? "bg-white border border-black/10" : "bg-muted",
-                )}
-              >
-                {message.role === "user" ? <UserAvatar /> : <BotAvatar />}
-                <p className="text-sm">
-                  {message.content}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div> */}
         <div className="flex justify-start mt-8">
             <button
               onClick={() => router.push("/generate")}
