@@ -107,28 +107,32 @@ const WhoWeAre = () => {
             </div>
             <section className="px-4">
         <div className="mx-auto max-w-7xl">
-          <h2 className=" text-center text-gray-300 text-3xl py-8 font-bold md:text-4xl">
-            Two Powerful Platforms, One Ecosystem
+          <h2 className=" text-center text-gray-300 text-3xl py-8 font-bold md:text-3xl">
+          Experience the Power of Two Platforms, One Unified AI Ecosystem
+          — Effortless Innovation at Your Fingertips
           </h2>
+          <p className=" text-center text-gray-300 text-xl">Access the entire spectrum of AI tools and resources with no subscriptions—only pay as you go. Build, consume, and thrive effortlessly, all in one place.</p>
           <div className="grid gap-8 md:grid-cols-2">
             {/* rentprompts.com */}
             <Card className="bg-white/5 backdrop-blur-lg border border-white/10">
               <CardContent className="p-6">
                 <h3 className="mb-4 text-2xl font-semibold text-center">rentprompts.com</h3>
-                <p className="mb-6 text-center text-gray-300">Your AI Asset Marketplace</p>
+                <p className="mb-6 text-center text-gray-300">The Ultimate AI Marketplace
+                Transform the way you create, consume, and collaborate with AI.</p>
                 <div className="space-y-4">
                   <div className="flex items-start gap-4">
                     <Store className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
                     <div>
                       <h4 className="font-semibold mb-2">Digital Marketplace</h4>
-                      <p className="text-sm text-gray-300">Buy, sell, and trade AI assets including prompts, models, and applications.</p>
+                      <p className="text-sm text-gray-300">Buy, sell, and trade AI assets like prompts, models, and applications to power your projects.</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
                     <Grid className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">Asset Categories</h4>
-                      <p className="text-sm text-gray-300">Organized categories for easy discovery of AI resources.</p>
+                      <h4 className="font-semibold mb-2">AI App Store :</h4>
+                      <p className="text-sm text-gray-300">Discover optimized AI apps for any use case. Generate impactful content and save time and costs by skipping endless iterations.
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
@@ -141,8 +145,9 @@ const WhoWeAre = () => {
                   <div className="flex items-start gap-4">
                     <Sparkles className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">Creator Tools</h4>
-                      <p className="text-sm text-gray-300">Tools to package and publish your AI assets for sale.</p>
+                      <h4 className="font-semibold mb-2">Generate Content</h4>
+                      <p className="text-sm text-gray-300">Access a unified hub of free and premium AI models to generate text, images, audio, music, and videos. Streamline your research and content creation without managing multiple subscriptions.
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -153,34 +158,36 @@ const WhoWeAre = () => {
             <Card className="bg-white/5 backdrop-blur-lg border border-white/10">
               <CardContent className="p-6">
                 <h3 className="mb-4 text-2xl font-semibold text-center">rentprompts.ai</h3>
-                <p className="mb-6 text-center text-gray-300">Your AI Development Studio</p>
+                <p className="mb-6 text-center text-gray-300">Your AI App Studio
+                Create smarter AI solutions without writing a single line of code.</p>
                 <div className="space-y-4">
                   <div className="flex items-start gap-4">
                     <Code2 className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">Visual AI Editor</h4>
-                      <p className="text-sm text-gray-300">Drag-and-drop interface for creating AI applications without coding.</p>
+                      <h4 className="font-semibold mb-2">AI App Studio:</h4>
+                      <p className="text-sm text-gray-300">Design public or private AI apps effortlessly. Fine-tune and optimize with real-time live previews for precision and performance.</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
                     <Bot className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">Agent Creation</h4>
-                      <p className="text-sm text-gray-300">Build and train custom AI agents for specific tasks and industries.</p>
+                      <h4 className="font-semibold mb-2">AI Agents:</h4>
+                      <p className="text-sm text-gray-300">Create intelligent, data-driven agents tailored to your needs. Optimize and refine agents with intuitive live previews.</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
                     <Wand2 className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">Model Fine-tuning</h4>
-                      <p className="text-sm text-gray-300">Tools to customize and improve AI models for your specific needs.</p>
+                      <h4 className="font-semibold mb-2">Collaborate and Share:</h4>
+                      <p className="text-sm text-gray-300">Work with top AI engineers, share projects with your team, and bring your vision to life with community collaboration.
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
                     <Library className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">Asset Integration</h4>
-                      <p className="text-sm text-gray-300">Seamlessly integrate marketplace assets into your projects.</p>
+                      <h4 className="font-semibold mb-2">Easy Integration:</h4>
+                      <p className="text-sm text-gray-300">Seamlessly consume your AI solutions with an intuitive UI. Effortlessly integrate them into your workflows using APIs for maximum efficiency.</p>
                     </div>
                   </div>
                 </div>
@@ -189,7 +196,7 @@ const WhoWeAre = () => {
           </div>
           <div className="mt-6 text-center">
             <p className="mb-8 text-lg text-gray-300">
-              Experience the synergy of our marketplace and development studio. Create, share, and monetize your AI innovations all in one place.
+            Unleash the full potential of AI—innovate, create, and grow with RentPrompts. Your next big breakthrough starts here!
             </p>
             
           </div>
