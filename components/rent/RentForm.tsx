@@ -98,24 +98,24 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
 
       // Fetch the image from the URL provided in the response
-      const imageUrlFromModel = output;
-      const res = await fetch(imageUrlFromModel);
+      // const imageUrlFromModel = output;
+      // const res = await fetch(imageUrlFromModel);
 
-      // Check the MIME type of the response
-      const contentType = res.headers.get("content-type");
-      if (!contentType || !contentType.startsWith("image/")) {
-        toast.error("The server returned an invalid image file.");
-        console.error("Invalid MIME type:", contentType);
-        return;
-      }
+      // // Check the MIME type of the response
+      // const contentType = res.headers.get("content-type");
+      // if (!contentType || !contentType.startsWith("image/")) {
+      //   toast.error("The server returned an invalid image file.");
+      //   console.error("Invalid MIME type:", contentType);
+      //   return;
+      // }
 
-      const blob = await res.blob();
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64Image = reader.result as string;
-        setOutput(base64Image); // Set the base64 image as the output
-      };
-      reader.readAsDataURL(blob);
+      // const blob = await res.blob();
+      // const reader = new FileReader();
+      // reader.onloadend = () => {
+      //   const base64Image = reader.result as string;
+      //   setOutput(base64Image); // Set the base64 image as the output
+      // };
+      // reader.readAsDataURL(blob);
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
@@ -144,7 +144,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       setAudioFile(newAudioFile);
       setAudioKey((prevKey) => prevKey + 1); 
 
-      setOutput(runResponse.output.result);
+      setOutput(runResponse.output.result || runResponse.output);
     } catch (error) {
       toast.dismiss();
       console.log("Error caught in catch block:", error); // Check if it enters here

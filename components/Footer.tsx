@@ -5,7 +5,7 @@ import { Icons } from "./Icons";
 const Footer = () => {
   return (
     <footer className="">
-      <div className="max-w-screen-xl px-4 py-16  mx-auto sm:px-6 lg:px-8 bg-gray/5 border-t-2 border-t-dash-foreground mt-16">
+      <div className="max-w-screen-xl px-4 py-16  mx-auto sm:px-6 lg:px-8 bg-gray/5 border-t-2 border-t-muted-foreground mt-16">
         <div className=" grid grid-cols-1 gap-8 lg:grid-cols-3">
           <div className="pl-0 lg:pl-12 items-center lg:items-start lg:justify-start justify-center">
             <Link
@@ -119,10 +119,10 @@ const Footer = () => {
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
-                  href="/explore"
+                  href="/ai-apps"
                 >
                   {" "}
-                  Rapps{" "}
+                  AI Apps{" "}
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
@@ -148,10 +148,10 @@ const Footer = () => {
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
-                  href="/explore"
+                  href="/marketplace"
                 >
                   {" "}
-                  Explore{" "}
+                  Marketplace{" "}
                 </Link>
               </nav>
             </div>

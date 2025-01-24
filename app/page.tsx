@@ -140,28 +140,28 @@ const Home = async () => {
         <div className=" relative gap-y-20 md:gap-y-0   sm:px-6 lg:px-8">
           <RappReel
             query={{ limit: 8 }}
-            href="/explore"
+            href="/marketplace"
             title="Brand new AI Apps"
             user={user}
           />
 
           {/* <ProductReel
             query={{ limit: 4 }}
-            href="/explore"
+            href="/marketplace"
             title="Brand new Products"
             user={user}
           /> */}
 
           <RappReel
             query={{ limit: 8, sort: "likes" }}
-            href="/explore"
+            href="/marketplace"
             title="Trending AI Apps"
             user={user}
           />
 
           {/* <ProductReel
             query={{ sort: "-likes", limit: 4 }}
-            href="/explore"
+            href="/marketplace"
             title="Trending Products"
             user={user}
           /> */}

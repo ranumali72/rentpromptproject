@@ -12,16 +12,16 @@ const arr = [
   { name: "purchases", path: "/purchases" },
   { name: "community", path: "/community" },
   { name: "promptthons", path: "/community" },
-  { name: "explore", path: "/explore" },
+  { name: "marketplace", path: "/marketplace" },
   { name: "generate", path: "/generate" },
-  { name: "3d", path: "/explore" },
-  { name: "threed", path: "/explore" },
-  { name: "code", path: "/explore" },
-  { name: "llms", path: "/explore" },
-  { name: "text", path: "/explore" },
-  { name: "images", path: "/explore" },
-  { name: "music", path: "/explore" },
-  { name: "videos", path: "/explore" },
+  { name: "3d", path: "/marketplace" },
+  { name: "threed", path: "/marketplace" },
+  { name: "code", path: "/marketplace" },
+  { name: "llms", path: "/marketplace" },
+  { name: "text", path: "/marketplace" },
+  { name: "images", path: "/marketplace" },
+  { name: "music", path: "/marketplace" },
+  { name: "videos", path: "/marketplace" },
   { name: "profile", path: "/profile" },
   { name: "dashboard", path: "/sell" },
   { name: "ai-apps", path: "/ai-apps" },
@@ -57,7 +57,7 @@ const Navbar = ({ user }) => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await fetch("/api/category?limit=9");
+        const response = await fetch("/api/category?limit=100");
         const data = await response.json();
         setCategories(data.docs);
         setLoading(false);
@@ -138,7 +138,7 @@ const Navbar = ({ user }) => {
   }, [menuOpen, searchOpen]);
 
   const handleCategoryClick = (category) => {
-    router.push(`/explore?category=${category.value}&label=${category.label}`);
+    router.push(`/marketplace?value=${category.value}&label=${category.label}`);
   };
 
   return (
@@ -232,7 +232,7 @@ const Navbar = ({ user }) => {
               <button>AI APPS</button>
             </Link>
             <Link
-              href="/explore"
+              href="/marketplace"
               className="text-sm font-bold hover:text-muted-foreground transition-colors"
             >
               <button>MARKETPLACE</button>
@@ -281,7 +281,7 @@ const Navbar = ({ user }) => {
         className="hidden md:block bg-indigo-800 text-white border-b border-gray-800 border-opacity-40 py-1 z-40 w-full relative"
       >
         <div className="container mx-auto flex justify-around w-full">
-          <div className="flex gap-3">
+          <div className="flex gap-3 overflow-x-auto whitespace-nowrap no-scrollbar">
             {categories?.map((category) => (
               <button
                 key={category.id}
@@ -337,7 +337,7 @@ const Navbar = ({ user }) => {
                 </Link>
               </li>
               <li>
-                <Link href="/explore" onClick={() => setMenuOpen(false)}>
+                <Link href="/marketplace" onClick={() => setMenuOpen(false)}>
                   EXPLORE
                 </Link>
               </li>

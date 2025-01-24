@@ -21,23 +21,8 @@ import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
 import coinImage from "../../../../../../public/img/coin-png.png";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
+
 const MusicGen = () => {
-  // const iframeRef = useRef<HTMLIFrameElement>(null);
-  // const [iframeHeight, setIframeHeight] = useState(0);
-  // useEffect(() => {
-  //   const observer = new MutationObserver((mutations) => {
-  //     if (mutations.some(m => m.target === iframeRef.current?.contentDocument?.body)) {
-  //       setIframeHeight(iframeRef.current?.contentDocument?.body.scrollHeight || 1400);
-  //     }
-  //   });
-  //   if (iframeRef.current) {
-  //     const targetNode = iframeRef.current.contentDocument?.body;
-  //     if (targetNode) {
-  //       observer.observe(targetNode, { childList: true, subtree: true });
-  //     }
-  //   }
-  //   return () => observer.disconnect();
-  // }, []);
   const [model, setModel] = useState<any>([]);
   const router = useRouter();
 
@@ -59,7 +44,7 @@ const MusicGen = () => {
     };
     fetchModels();
   }, []);
-  // console.log("models", model);
+
   return (
     <>
       <Loader />
@@ -84,12 +69,12 @@ const MusicGen = () => {
         {/* Adjusted grid gap and layout */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 px-2 lg:grid-cols-3 items-center justify-center">
           {model?.map((m: any) => (
-            <Link href={`/generate/imgen/${m.id}`} key={m.id}>
+            <Link href={`/generate/musicgen/${m.id}`} key={m.id}>
             <CardContainer className="inter-var p-2">
               <CardBody className="relative border shadow-sm rounded-xl overflow-hidden dark:border-neutral-700 dark:shadow-neutral-700/70 min-h-[250px] min-w-[390px] cursor-pointer flex flex-col">
                 {/* Background Image */}
                 <Image
-                  src={m.image || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU_deW0kRi7dabGk6lVHIdhzKsgnHgad5MOt6A8FZkiVtiZx9UTbSyh0gmCQ3plai6jVw&usqp=CAU"} // Use m.image or a placeholder
+                  src={m?.modelImage[0]?.image?.url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU_deW0kRi7dabGk6lVHIdhzKsgnHgad5MOt6A8FZkiVtiZx9UTbSyh0gmCQ3plai6jVw&usqp=CAU"} // Use m.image or a placeholder
                   alt={m.name}
                   layout="fill"
                   objectFit="cover"
@@ -106,7 +91,7 @@ const MusicGen = () => {
                     translateZ="40"
                     className="text-xl font-bold text-white"
                   >
-                    {m.name}
+                    {m.organization}/{m.name}
                   </CardItem>
           
                   {/* Card Description */}

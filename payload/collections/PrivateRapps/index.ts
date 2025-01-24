@@ -7,6 +7,9 @@ export const PrivateRapps: CollectionConfig = {
   //   useAPIKey: true,
   //   disableLocalStrategy: true,
   // },
+  admin: {
+    hidden: ({ user }) => user.role !== "admin",
+  },
   access: {
     read: () => true,
     create: () => true,

@@ -587,6 +587,15 @@ export interface PrivateRapp {
   tokens: number;
   image?: string | Media | null;
   creator: string | User;
+  modelImage: {
+    image: string | Media;
+    id?: string | null;
+  }[];
+  organization: string;
+  organizationImage: {
+    image: string | Media;
+    id?: string | null;
+  }[];
   systemVariables?:
     | {
         name: string;

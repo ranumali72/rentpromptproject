@@ -110,5 +110,6 @@ const runReplicate = async (args: ReplicateInputProps) => {
     image: image,
   };
   const output = await replicate.run(model, { input: input });
+  return output;
 };
 export default runReplicate;

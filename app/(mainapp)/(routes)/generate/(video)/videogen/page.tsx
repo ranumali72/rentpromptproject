@@ -21,24 +21,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 const Video = () =>  {
-
-  // const iframeRef = useRef<HTMLIFrameElement>(null);
-  // const [iframeHeight, setIframeHeight] = useState(0);
-  // useEffect(() => {
-  //   const observer = new MutationObserver((mutations) => {
-  //     if (mutations.some(m => m.target === iframeRef.current?.contentDocument?.body)) {
-  //       setIframeHeight(iframeRef.current?.contentDocument?.body.scrollHeight || 1400);
-  //     }
-  //   });
-  //   if (iframeRef.current) {
-  //     const targetNode = iframeRef.current.contentDocument?.body;
-  //     if (targetNode) {
-  //       observer.observe(targetNode, { childList: true, subtree: true });
-  //     }
-  //   }
-  //   return () => observer.disconnect();
-  // }, []);
-
   const [model, setModel] = useState<any>([]);
   const router = useRouter();
 
@@ -53,7 +35,6 @@ const Video = () =>  {
         const res = await fetch(`/api2/models?type=video`);
         const getdata = await res.json();
         setModel(getdata.data);
-        // console.log("set modal data >>" , getdata.data);
       } catch (err) {
         console.error(err);
       }
@@ -64,23 +45,6 @@ const Video = () =>  {
   return (
     <>
       <Loader />
-        {/* <div className="flex md:mt-16  flex-col w-11/12 mx-auto">
-          <SpacesHeading
-            title="CogVideoX-2B"
-            description="Our most advanced video generating model."
-            icon={VideoIcon}
-            iconColor="text-yellow-500"
-          />
-          <div className={cn('h-[1400px]', iframeHeight > 0 && `h-[${iframeHeight}px]`)}> 
-            <iframe
-              ref={iframeRef}
-              src="https://thudm-cogvideox.hf.space/?__theme=dark"
-              className="container resize-y h-full space-iframe flex-grow overflow-hidden outline-none bg-transparent"
-              scrolling="no"
-            />
-          </div>
-        </div> */}
-
   <Container>
         <div className="mb-8 md:mt-8 py-8 my-4 px-4 md:px-0 space-y-4">
           <div className="flex justify-start">
@@ -108,7 +72,7 @@ const Video = () =>  {
                <CardBody className="relative border shadow-sm rounded-xl overflow-hidden dark:border-neutral-700 dark:shadow-neutral-700/70 min-h-[250px] min-w-[390px] cursor-pointer flex flex-col">
                  {/* Background Image */}
                  <Image
-                   src={m.image || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU_deW0kRi7dabGk6lVHIdhzKsgnHgad5MOt6A8FZkiVtiZx9UTbSyh0gmCQ3plai6jVw&usqp=CAU"} // Use m.image or a placeholder
+                   src={m?.modelImage[0]?.image?.url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU_deW0kRi7dabGk6lVHIdhzKsgnHgad5MOt6A8FZkiVtiZx9UTbSyh0gmCQ3plai6jVw&usqp=CAU"} // Use m.image or a placeholder
                    alt={m.name}
                    layout="fill"
                    objectFit="cover"
@@ -125,7 +89,7 @@ const Video = () =>  {
                      translateZ="40"
                      className="text-xl font-bold text-white"
                    >
-                     {m.name}
+                    {m.organization}/{m.name}
                    </CardItem>
            
                    {/* Card Description */}

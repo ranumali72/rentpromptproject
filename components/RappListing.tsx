@@ -238,7 +238,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
               </h3>
             </div>
           </div>
-          <h3 className="mt-1 font-medium truncate text-md md:text-sm">
+          <h3 className="mt-1 font-medium break-words line-clamp-2 text-md md:text-sm">
             {rapp.description}
           </h3>
         </Link>

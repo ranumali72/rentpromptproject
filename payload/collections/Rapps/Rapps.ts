@@ -564,12 +564,12 @@ export const Rapps: CollectionConfig = {
       name: "category",
       type: "relationship",
       relationTo: "category",
-      hasMany: true,
+      hasMany: false,
       label: "Category",
       // required: true,
-      // admin: {
-      //   description: "Select categories for this Rapp",
-      // },
+      admin: {
+        description: "Select categories for this Rapp",
+      },
     },
     {
       name: "tags",

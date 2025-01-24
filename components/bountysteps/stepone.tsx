@@ -216,6 +216,7 @@ const StepOne = ({ formData, setFormData, errors, setErrors ,validateStepOne}) =
   )}
   </div>
   {errors.tags && <p className="text-red-500 text-sm mt-1">{errors.tags}</p>}
+  <p className="text-sm text-gray-400 mt-1 ms-1">Add tag for the bounty based on its type. You can also select multiple tags.</p>
 </div>
     </div>
   );

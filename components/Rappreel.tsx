@@ -81,12 +81,17 @@ const RappReel = (props: RappReelProps) => {
           {title ? (
             <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">
               {title}
+              <p className="text-sm">
+                A Rapp is a RentPrompts AI app that can be created in few
+                minutes with live preview feature.
+              </p>
             </h3>
           ) : null}
           {subtitle ? (
             <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
           ) : null}
-          <div className="relative group">
+
+          {/* <div className="relative group">
             <Info />
             <div className="absolute left-1/2 md:-translate-x-0 transform -translate-x-1/2 md:left-full md:top-1/2 md:-translate-y-1/2 ml-2 hidden group-hover:flex flex-col items-start z-50">
               <div className="bg-black/[0.4] shadow-2xl p-2 backdrop-blur-md text-white text-xs mt-2 rounded py-2 px-4 w-40 md:w-72">
@@ -103,12 +108,13 @@ const RappReel = (props: RappReelProps) => {
                 </a>
               </div>
             </div>
-          </div>
+          </div> */}
+
         </div>
 
         {href ? (
           <Link
-            href="/explore"
+            href="/marketplace"
             className="bg-white/20 hover:bg-white/40 text-white font-semibold py-1 px-2 md:px-3 rounded-full flex items-center gap-1 min-w-fit text-sm md:text-md"
           >
             View All

@@ -3,7 +3,7 @@ import Container from "@/components/ui/container";
 import { Metadata } from "next";
 import { Vortex } from "@/components/ui/vortex";
 import Link from "next/link";
-import fetchUser from "@/app/(mainapp)/explore/fetchUser";
+import fetchUser from "@/app/(mainapp)/marketplace/fetchUser";
 import DynamicSquareBackground from "@/components/landingWiget";
 
 const RentPageClient = dynamic(() => import("./components/RentPageClient"), {

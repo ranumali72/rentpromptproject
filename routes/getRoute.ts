@@ -229,7 +229,7 @@ const rapps = async (req: Request, res: Response) => {
         },
         newest: item.createdAt,
         isFeatured: item.isFeatured,
-        category: item.category?.map((c: any) => c.value),
+        category: item.category,
         tags: item.tags?.map((t: any) => t.value),
         likesCount: item.likes?.length || 0,
         purchasesCount: item.purchases?.length || 0,
@@ -359,6 +359,9 @@ const Models = async (req: Request, res: Response) => {
       description: item.description,
       cost: item.cost + item.commision,
       type: item.type,
+      modelImage : item.modelImage,
+      organization : item.organization,
+      organizationImage : item.organizationImage,
     }));
     return res.status(200).json({
       data: models,

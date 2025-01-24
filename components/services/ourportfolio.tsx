@@ -30,9 +30,9 @@ const items = [
     imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/image%20(6).webp",
   },
   {
-    title: "Listing and Renting AI Applications (Rapps)",
+    title: "Listing and Renting AI Applications (AI Apps)",
     description:
-      "Explore, list, and rent a variety of generative AI applications (Rapps) to reduce costs and enhance productivity.",
+      "Explore, list, and rent a variety of generative AI applications (AI Apps) to reduce costs and enhance productivity.",
     imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/image%20(13).webp",
   },
   {
