@@ -68,7 +68,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
           <p className="text-red-500 text-sm mt-1">{errors.estimatedPrice}</p>
         )}
         <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
-          Enter the bounty price. (1
+          Enter the bounty price in credits. (1
           <img
             src={coinImage.src}
             alt=""

@@ -158,7 +158,7 @@ const StepOne = ({
           required
         />
         <p className="text-sm text-gray-400 mt-1 ms-1">
-          Provide a brief description of the bounty.
+        Provide a detailed description of the requirements and criteria needed to complete the bounty.
         </p>
         {errors.content && (
           <p className="text-red-500 text-sm mt-1">{errors.content}</p>

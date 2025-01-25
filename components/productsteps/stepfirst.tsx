@@ -9,29 +9,29 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
 
   const boxDetails = [
     {
-      name: "3D",
-      imgSrc:
-        "https://cdn.iconscout.com/icon/premium/png-512-thumb/3d-106-824114.png?f=webp&w=256",
-    },
-    {
-      name: "gpt",
+      name: "Text",
       imgSrc:
         "https://cdn.iconscout.com/icon/premium/png-512-thumb/chatgpt-10003416-8143577.png?f=webp&w=256",
     },
     {
-      name: "image",
+      name: "Image",
       imgSrc:
         "https://cdn.iconscout.com/icon/premium/png-512-thumb/image-3109656-2592807.png?f=webp&w=256",
     },
     {
-      name: "video",
+      name: "Video",
       imgSrc:
         "https://icons.veryicon.com/png/o/miscellaneous/play-pc-play-page/video-web-play.png",
     },
     {
-      name: "music",
+      name: "Music",
       imgSrc:
         "https://cdn.iconscout.com/icon/premium/png-512-thumb/music-887-537287.png?f=webp&w=256",
+    },
+    {
+      name: "3D",
+      imgSrc:
+        "https://cdn.iconscout.com/icon/premium/png-512-thumb/3d-106-824114.png?f=webp&w=256",
     },
   ];
 

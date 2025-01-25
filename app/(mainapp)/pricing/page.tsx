@@ -80,15 +80,15 @@ const Pricing: React.FC = () => {
   const plansDummyData = [
     {
       id: "6769498eee4aaad54fc1fcd4",
-      packageName: "Starter",
+      packageName: "Free",
       numberOfCoins: 25,
-      priceInDollars: "0",
+      priceInDollars: "",
       isTopUp: false,
       rate: 0,
       tax: 0,
       discount: 0,
       active: false,
-      button: "Catch Now",
+      button: "Sign-up Now",
       benefits: [
         "Unlimited access to free content",
         "No hidden charges",
@@ -104,7 +104,7 @@ const Pricing: React.FC = () => {
     },
     {
       id: "7678698abc8edf123fc1fcd5",
-      packageName: "Pro",
+      packageName: "Professionals",
       numberOfCoins: 0,
       priceInDollars: "0",
       isTopUp: false,
@@ -271,7 +271,7 @@ const Pricing: React.FC = () => {
                 </h2>
                 {plan.numberOfCoins !== 0 ? (
                   <>
-                    <p className="text-2xl flex text-center align-middle gap-2 font-bold mb-2">
+                    {/* <p className="text-2xl flex text-center align-middle gap-2 font-bold mb-2">
                       <span className={`font-bold flex gap-[2px] items-center`}>
                         ₹{plan.priceInDollars}
                         <div className="flex -rotate-45">
@@ -283,18 +283,33 @@ const Pricing: React.FC = () => {
                                       alt="Coin"
                                       />
                                       </div>
-                                    </div>
+                        </div>
                       </span>
-                    </p>
+                    </p> */}
 
                     <p
-                      className={`text-lg mb-4 ${
+                      className={`text-lg font-bold mb-4 ${
                         index === Math.floor(plansDummyData.length / 2)
                           ? "text-white"
                           : "text-gray-800"
                       }`}
                     >
-                      Get {plan.numberOfCoins} Joules
+                      {/* Get {plan.numberOfCoins} Joules */}
+                      {/* "Sign up today and claim your {plan.numberOfCoins}  */}
+                      <span className={`flex font-bold gap-[2px] items-center`}>
+                        {/* ₹{plan.priceInDollars} */}  Sign up today and claim your {plan.numberOfCoins} 
+                        <div className=" -rotate-45">
+                                      <div className=" motion-preset-stretch motion-duration-2000">
+                                      <Image
+                                      src="./img/coin-png.png"
+                                      width={30}
+                                      height={30}
+                                      alt="Coin"
+                                      />
+                                      </div>
+                        </div>
+                      </span>
+                      credits absolutely free!
                     </p>
                   </>
                 ) : null}

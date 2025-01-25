@@ -91,7 +91,8 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           <p className="text-sm text-red-500 mt-1">{errors.description}</p>
         )}
         <p className="text-sm text-gray-400 mt-1 ms-1">
-          Provide a brief description of the product.
+        Highlight what makes your product unique and valuable to potential buyers. 
+        A thorough and engaging description can help boost your sales.
         </p>
 
         <label htmlFor="" className="mt-4">
@@ -109,7 +110,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           <p className="text-sm text-red-500 mt-1">{errors.price}</p>
         )}
         <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
-          Enter the product price. (1
+          Enter the product price in credits. (1
           <img
             src={coinImage.src}
             alt=""

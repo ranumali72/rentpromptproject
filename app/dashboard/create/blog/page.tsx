@@ -291,27 +291,14 @@ const BlogMultiStepForm = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  // const modules = {
-  //   toolbar: [
-  //     [{ header: [1, 2, 3, 4, 5, 6, false] }],
-  //     [{ font: [] }],
-  //     ["bold", "italic", "underline", "strike", "blockquote"],
-  //     [
-  //       { list: "ordered" },
-  //       { list: "bullet" },
-  //       { indent: "-1" },
-  //       { indent: "+1" },
-  //     ],
-  //     ["link", "image"],
-  //   ],
-  // };
-
   const modules = {
     toolbar: [
       [{ header: [1, 2, 3, 4, 5, 6, false] }],
       [{ list: "ordered" }],
       ["bold", "italic", "underline"],
-      ["link", "image"],
+      ["link", 
+        // "image"
+      ],
     ],
   };
 
@@ -562,7 +549,7 @@ const BlogMultiStepForm = () => {
                     modules={modules}
                   />
                   <p className="text-sm text-gray-400 mt-1 ms-1">
-                    Enter the blog content.
+                    Write the blog here.
                   </p>
                 </div>
 
@@ -619,7 +606,7 @@ const BlogMultiStepForm = () => {
                     )}
                     <div className="flex items-center mt-1">
                       <p className="text-sm text-gray-400 ms-1">
-                        add the blog image.
+                        Upload thumbnail image for the blog.
                       </p>
                       <div className="flex items-center space-x-2 ms-2">
                         {loading && (
@@ -657,7 +644,7 @@ const BlogMultiStepForm = () => {
                   ))}
                 </div>
                 <p className="text-sm text-gray-400 mt-1 ms-1">
-                  select the blog tags.
+                Select a tag best suitable for the blog for better user understanding.
                 </p>
 
                 <div className="mt-10 mb-6">
@@ -673,7 +660,7 @@ const BlogMultiStepForm = () => {
                     placeholder="Enter total minutes"
                   />
                   <p className="text-sm text-gray-400 mt-1 ms-1">
-                    Enter the blog reading timing.
+                  Mention reading time for the blog.
                   </p>
                 </div>
 
@@ -693,7 +680,7 @@ const BlogMultiStepForm = () => {
                     </label>
                   </div>
                   <p className="text-sm text-gray-400 mt-1 ms-1">
-                    check this send to approved
+                  Mark the blog as needing approval by admin.
                   </p>
                 </div>
 
