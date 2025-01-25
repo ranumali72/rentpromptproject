@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, ReactNode } from "react";
 import { Label } from "../label";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
@@ -6,19 +6,27 @@ type DropdownProps = {
   options: string[];
   selectedValue: string;
   onSelect: (value: string) => void;
-  label: string;
-  error?: string;
+  label: string | ReactNode;
+  error?: string ;
+  disabled?: boolean;
 };
 
-const CustomDropdown = ({ options, selectedValue, onSelect, label, error }: DropdownProps) => {
+const CustomDropdown = ({ options, selectedValue, onSelect, label, error,disabled }: DropdownProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const toggleDropdown = () => setIsOpen((prev) => !prev);
+  // const toggleDropdown = () => setIsOpen((prev) => !prev);
+  const toggleDropdown = () => {
+    if (!disabled) {
+      setIsOpen((prev) => !prev);
+    }
+  };
 
   const handleOptionSelect = (value: string) => {
+    if (!disabled) {
     onSelect(value.toLowerCase());
     setIsOpen(false); // Close the dropdown after selection
+    }
   };
 
   const handleClickOutside = (event: MouseEvent) => {
@@ -40,7 +48,10 @@ const CustomDropdown = ({ options, selectedValue, onSelect, label, error }: Drop
         {label}{" "}:
       </Label>
       <div
-        className="w-full px-3 py-2 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none cursor-pointer flex justify-between"
+        // className="w-full px-3 py-2 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none cursor-pointer flex justify-between"
+        className={`w-full px-3 py-2 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none cursor-pointer flex justify-between ${
+          disabled ? "cursor-not-allowed opacity-50" : ""
+        }`}
         onClick={toggleDropdown}
       >
         <span>{selectedValue || "Select an option"}</span>
@@ -48,7 +59,7 @@ const CustomDropdown = ({ options, selectedValue, onSelect, label, error }: Drop
           {isOpen ? <ChevronUp className="inline" /> : <ChevronDown className="inline" />}
         </span>
       </div>
-      {isOpen && (
+      {isOpen && !disabled && (
         <div className="absolute z-10 w-full mt-2 bg-dash border border-gray-300 rounded-lg shadow-lg">
           {options.map((option, index) => (
             <div

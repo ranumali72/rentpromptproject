@@ -89,9 +89,9 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
 
   return (
     <div className="grid gap-6">
-      <h2 className="text-4xl font-extrabold text-center text-white break-words whitespace-normal">
+      {/* <h2 className="text-4xl font-extrabold text-center text-white break-words whitespace-normal">
         Step 3: Completion Details
-      </h2>
+      </h2> */}
       {/* Related Files */}
       <div className="flex flex-col">
         <label className="text-sm font-medium">Related Files:</label>
@@ -116,11 +116,11 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
                 ✅ File uploaded successfully!
               </span>
             )}
-            {errors.product_files && (
+            {/* {errors.product_files && (
               <p className="text-red-500 text-sm mt-0">
                 {errors.product_files}
               </p>
-            )}
+            )} */}
           </div>
         </div>
       </div>

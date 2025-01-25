@@ -99,7 +99,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       const responseData = await response.json();
       // console.log("Response data:", responseData);
 
-      toast.success("Data saved successfully!");
+      toast.success("Data saved successfully! ");
       router.push("/dashboard/products");
     } catch (error) {
       console.error(error);
@@ -179,7 +179,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       if (!response.ok) throw new Error("Failed to submit data");
 
       const responseData = await response.json();
-      toast.success("Data submitted successfully!");
+      toast.success("Data submitted successfully! Send for approve...");
       // console.log("Response Data:", responseData);
       router.push("/dashboard/products");
     } catch (error) {
@@ -210,21 +210,24 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
   // console.log("formdata", formData);
   return (
     <div className="p-8 mx-auto text-white">
-      <h3 className="md:text-4xl text-2xl font-bold text-center mb-6">   
+      {/* <h3 className="md:text-4xl text-2xl font-bold text-center mb-6">   
         Step 4: Confirmation
-      </h3>
+      </h3> */}
 
       {/* Existing fields */}
       <div className="mb-6">
-        <label className="block mb-2">Product Type :</label>
+        {/* <label className="block mb-2">Product Type :</label> */}
 
         <CustomDropdown
-        label="Product Type"
-        options={["3D", "GPT", "Image", "Music", "Video"]}
-        selectedValue={formData.product_type}
-        onSelect={handleDropdownChange}
-        error={!formData.product_type ? "Please select a product type." : undefined}
-      />
+          label="Product Type"
+          options={["3D", "GPT", "Image", "Music", "Video"]}
+          selectedValue={formData.product_type}
+          onSelect={handleDropdownChange}
+          error={
+            !formData.product_type ? "Please select a product type." : undefined
+          }
+          disabled
+        />
       </div>
 
       <div className="mb-6">
@@ -234,6 +237,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           name="name"
           value={formData.name}
           onChange={handleChange}
+          readOnly
           className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
         />
       </div>
@@ -244,6 +248,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           name="description"
           value={formData.description}
           onChange={handleChange}
+          readOnly
           className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
         />
       </div>
@@ -255,11 +260,12 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           name="price"
           value={formData.price}
           onChange={handleChange}
+          readOnly
           className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
         />
       </div>
 
-      <div className="mb-6">
+      {/* <div className="mb-6">
         <CustomDropdown
         options={["All", "GPT", "Image"]}
         selectedValue={formData.category}
@@ -267,7 +273,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         label="Category"
         error={!formData.category ? "Please select a category" : ""}
       />
-      </div>
+      </div> */}
 
       <div className="mb-6">
         <label className="block mb-2">Affiliated With :</label>
@@ -276,6 +282,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           name="affiliated_with"
           value={formData.affiliated_with}
           onChange={handleChange}
+          readOnly
           className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
         />
       </div>
@@ -317,11 +324,12 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       {/* New Fields: listingCategory and product_files */}
       <div className="mb-6">
         <CustomDropdown
-        options={["Asset", "Prompt"]}
-        selectedValue={formData.listingCategory}
-        onSelect={handleListingCategorySelect}
-        label="Listing Category"
-      />
+          options={["Asset", "Prompt"]}
+          selectedValue={formData.listingCategory}
+          onSelect={handleListingCategorySelect}
+          label="Listing Category"
+          disabled
+        />
       </div>
 
       <div className="mb-6">
@@ -338,6 +346,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
               }));
             }
           }}
+          disabled
           className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
         />
         {formData.product_files && (
@@ -364,14 +373,14 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
             disabled={loading}
           >
-            {loading ? "Saving..." : "Save Data"}
+            {loading ? "Saving..." : "Save"}
           </button>
           <button
             onClick={SubmitData}
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
             disabled={isSubmitting} // Disable during any loading state
           >
-            {isSubmitting ? "Submitting..." : "Submit Data"}
+            {isSubmitting ? "Publishing..." : "Publish"}
           </button>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import React from "react";
 import { Input } from "../ui/input";
 import CustomBountyDropdown from "../ui/dashboard/bountydropdown";
+import coinImage from "../../public/img/coin-png.png";
 
 const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
   const handleInputChange = (
@@ -47,11 +48,13 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
   const today = new Date().toISOString().split("T")[0];
   return (
     <div className="grid gap-6">
-      <h2 className="text-4xl font-extrabold text-center text-white break-words whitespace-normal">
+      {/* <h2 className="text-4xl font-extrabold text-center text-white break-words whitespace-normal">
         Step 2: Completion Details
-      </h2>
+      </h2> */}
       <div className="flex flex-col">
-        <label className="text-sm font-medium">Bounty Estimate Credits:</label>
+        <label className="text-sm font-medium">
+          Bounty Price <span className="text-red-500">*</span> :
+        </label>
         <Input
           name="estimatedPrice"
           type="number"
@@ -64,10 +67,21 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
         {errors.estimatedPrice && (
           <p className="text-red-500 text-sm mt-1">{errors.estimatedPrice}</p>
         )}
+        <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
+          Enter the bounty price. (1
+          <img
+            src={coinImage.src}
+            alt=""
+            className="h-5 w-5 inline-block mx-1"
+          />
+          = 1 INR ~ 0.012 USD)
+        </p>
       </div>
 
       <div className="flex flex-col">
-        <label className="text-sm font-medium">Completion Date:</label>
+        <label className="text-sm font-medium">
+          Completion Date <span className="text-red-500">*</span> :
+        </label>
         <Input
           name="completionDate"
           type="date"
@@ -81,12 +95,19 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
         {errors.completionDate && (
           <p className="text-red-500 text-sm mt-1">{errors.completionDate}</p>
         )}
+        <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
+          Specify the deadline by which the bounty must be completed.{" "}
+        </p>
       </div>
 
       <div className="flex flex-col">
-        <label className="text-sm font-medium">Bounty Related to:</label>
+        {/* <label className="text-sm font-medium">Bounty Related to  :</label> */}
         <CustomBountyDropdown
-          label="Bounty Type"
+          label={
+            <>
+              Bounty Related To <span className="text-red-500">*</span> :
+            </>
+          }
           options={bountyTypeOptions}
           selectedValue={formData.bountyType}
           onSelect={handleBountyTypeSelect}
@@ -94,6 +115,9 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
         {errors.bountyType && (
           <p className="text-red-500 text-sm mt-1">{errors.bountyType}</p>
         )}
+        <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
+          Mention the category or field the bounty is related to.{" "}
+        </p>
       </div>
     </div>
   );
