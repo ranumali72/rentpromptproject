@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "./button";
+import DynamicSquareBackground from "../landingWiget";
 
 const initialFilters = {
   all: [
@@ -345,6 +346,19 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
   return (
     <Container>
+      <div className="w-full mx-auto">
+        <DynamicSquareBackground
+          buttonHref="#"
+          buttonHref1="#"
+          buttonText=""
+          buttonText1=""
+          description="The ultimate platform for AI enthusiasts, prompt engineers, and creative minds to buy, sell, and monetize AI prompts and applications effortlessly."
+          tag="Explore"
+          title="Market PLace"
+          image="./img/marketplace.png"
+          image1=""
+        />
+      </div>
       <Loader />
       <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
         {/* <div className="w-11/12 mx-auto py-4 md:py-10 rounded-md overflow-hidden flex flex-col items-center justify-center">

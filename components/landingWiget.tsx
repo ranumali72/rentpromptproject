@@ -39,7 +39,7 @@ export default function DynamicSquareBackground({
         }
       `}
       </style>
-      <div className="relative flex w-full  flex-col gap-8 overflow-hidden rounded-xl md:px-8 py-4 md:pb-10 shadow-sm dark:shadow-black items-center">
+      <div className="relative flex w-full  flex-col gap-8 overflow-hidden rounded-xl md:px-8 md:pb-10 mt-20 min-h-[16rem] shadow-sm dark:shadow-black items-center">
         <DecorativeTilesBackground />
         <div className="flex justify-between items-cente h-fit w-[80%] mt-20 z-20">
           <div className="z-20 md:w-3/5 lg:w-3/4">
@@ -83,22 +83,21 @@ export default function DynamicSquareBackground({
               </div>
             </div>
           </div>
-          <div className="relative p-4 hidden md:block md:w-2/5 lg:w-1/4">
+          
+        </div>
+        <div className="absolute w-full h-full items-center z-0">
             {/* First Image */}
             {image && (
-              <div className="absolute object-fill h-40 top-0 -right-5 w-40 lg:right-5 hidden md:block">
-                <img src={image} alt="" className="object-fill" />
-              </div>
+                <img src={image} alt="" className="object-cover w-full h-full object-center" />
             )}
 
             {/* Second Image */}
-            {image1 && (
+            {/* {image1 && (
               <div className="absolute top-16 right-10 lg:right-32 h-52 w-40 hidden md:block">
                 <img src={image1} alt="" className="object-fill" />
               </div>
-            )}
+            )} */}
           </div>
-        </div>
       </div>
     </>
   );

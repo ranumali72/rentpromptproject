@@ -296,7 +296,7 @@ const WhoWeAre = () => {
           </div>
         </BounceCard>
         <BounceCard className="col-span-12 md:col-span-4">
-          <CardTitle>Simless Integration</CardTitle>
+          <CardTitle>Seamless Integration</CardTitle>
           <div className="absolute bottom-0 left-4 right-4 top-16 translate-y-8 rounded-t-2xl bg-gradient-to-br from-gray-950 to-indigo-400 p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
           <Icons.easyIng className="w-full"/>
           </div>

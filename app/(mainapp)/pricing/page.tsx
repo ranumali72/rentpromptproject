@@ -274,12 +274,16 @@ const Pricing: React.FC = () => {
                     <p className="text-2xl flex text-center align-middle gap-2 font-bold mb-2">
                       <span className={`font-bold flex gap-[2px] items-center`}>
                         ₹{plan.priceInDollars}
-                        <img
-                          src={coinImage.src}
-                          alt="Coin"
-                          loading="lazy"
-                          style={{ width: "20px", height: "20px" }}
-                        />
+                        <div className="flex -rotate-45">
+                                      <div className=" motion-preset-stretch motion-duration-2000">
+                                      <Image
+                                      src="./img/coin-png.png"
+                                      width={48}
+                                      height={48}
+                                      alt="Coin"
+                                      />
+                                      </div>
+                                    </div>
                       </span>
                     </p>
 
@@ -290,7 +294,7 @@ const Pricing: React.FC = () => {
                           : "text-gray-800"
                       }`}
                     >
-                      Get {plan.numberOfCoins} Coins
+                      Get {plan.numberOfCoins} Joules
                     </p>
                   </>
                 ) : null}

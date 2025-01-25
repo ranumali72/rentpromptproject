@@ -17,8 +17,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       const { user } = await getServerSideUser(nextCookies);
 
   return (
-    <div >
-    <Providers>
+    <>
       {/* <Header nextCookies={nextCookies}/>
       <SecondaryNav /> */}
       <HeaderItems user={user} />
@@ -27,9 +26,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
       {children}
       </div>
       <Footer />
-    </Providers>
     <Toaster position="top-center" richColors />
-  </div>
+  </>
   )
 }
 
