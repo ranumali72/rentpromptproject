@@ -33,7 +33,7 @@ interface Model {
   commission: number;
   enablePrompt: boolean;
   imageinput: boolean;
-  provider: { text: string; image: string; video: string };
+  provider: string;
   examples: { example: string; id: string }[];
   replicatetextsettings: string[];
   // Note: `replicateimagesettings` is now part of `settings`
@@ -134,8 +134,7 @@ const ModelDetails = () => {
       if (data.status === "success" && model.cost === 0) {
         toast.success("Successfully run");
       }
-
-      setOutput(runResponse.output);
+      setOutput(runResponse?.output?.video?.url ? runResponse.output.video.url : runResponse.output);
       toast.dismiss();
     } catch (error) {
       toast.dismiss();
@@ -223,7 +222,7 @@ const ModelDetails = () => {
             <p className="text-base">
               <strong>Model Provider:</strong>
               <div className=" px-2 py-[2px]  rounded-md w-fit inline ml-2 bg-indigo-600 uppercase">
-                {model.provider.video}
+                {model.provider}
               </div>
             </p>
 
@@ -301,14 +300,14 @@ const ModelDetails = () => {
 
               {/* Dynamically render the provider-specific settings 
               change this settings to video settings   */}
-               {showAdvanced && model.settings.replicatevideosettings?.length > 0 && (
+               {/* {showAdvanced && model.settings.replicatevideosettings?.length > 0 && (
                 <ModelSettings
                   settings={model.settings.replicatevideosettings}
                   model={model}
                   onSettingsChange={handleSettingsChange}
                   showAdvancedSettings={showAdvanced}
                 />
-              )} 
+              )}  */}
 
               <button
                 type="submit"
@@ -320,7 +319,7 @@ const ModelDetails = () => {
             </form>
 
             {/* Output Section */}
-            {output && output[0] ? (
+            {output  ? (
                   <div className="rounded-lg relative h-fit bg-indigo-600">
                     <div
                       className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"

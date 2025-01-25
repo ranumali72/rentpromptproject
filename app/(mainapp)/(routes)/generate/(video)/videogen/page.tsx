@@ -67,7 +67,7 @@ const Video = () =>  {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 px-2 lg:grid-cols-3 items-center justify-center">
 
           {model?.map((m: any) => (
-             <Link href={`/generate/imgen/${m.id}`} key={m.id}>
+             <Link href={`/generate/videogen/${m.id}`} key={m.id}>
              <CardContainer className="inter-var p-2">
                <CardBody className="relative border shadow-sm rounded-xl overflow-hidden dark:border-neutral-700 dark:shadow-neutral-700/70 min-h-[250px] min-w-[390px] cursor-pointer flex flex-col">
                  {/* Background Image */}

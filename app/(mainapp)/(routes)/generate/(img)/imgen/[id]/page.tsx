@@ -18,12 +18,7 @@ import ImageUploader from "@/components/ui/ImageUploader";
 import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 
 interface Model {
-  settings: {
-    replicateimagesettings?: string[]; // or any appropriate type
-    ModelImageReplicateSettings: any;
-    falaudiosettings: string[];
-    // other settings if necessary
-  };
+  settings: [];
   id: string;
   name: string;
   description: string;
@@ -32,7 +27,7 @@ interface Model {
   commission: number;
   enablePrompt: boolean;
   imageinput: boolean;
-  provider: { text: string; image: string };
+  provider: string;
   examples: { example: string; id: string }[];
   replicatetextsettings: string[];
   // Note: `replicateimagesettings` is now part of `settings`
@@ -259,9 +254,7 @@ const ModelDetails = () => {
           <p className="text-base">
             <strong>Model Provider:</strong>
             <div className=" px-2 py-[2px]  rounded-md w-fit inline ml-2 bg-indigo-600 uppercase">
-              {model.modelType === "text"
-                ? model.provider.text
-                : model.provider.image}
+              {model.provider}
             </div>
           </p>
 
@@ -340,15 +333,15 @@ const ModelDetails = () => {
             </div>
 
             {/* Dynamically render the provider-specific settings */}
-            {showAdvanced &&
-              model.settings.replicateimagesettings.length > 0 && (
+            {/* {showAdvanced &&
+              model.settings.length > 0 && (
                 <ModelSettings
-                  settings={model.settings.ModelImageReplicateSettings}
+                  settings={model.settings}
                   model={model}
                   onSettingsChange={handleSettingsChange}
                   showAdvancedSettings={showAdvanced}
                 />
-              )}
+              )} */}
 
             <button
               type="submit"

@@ -42,11 +42,11 @@ const ModelSettings: React.FC<Model> = ({
   const [localSettings, setLocalSettings] = useState(
     filterRelevantSettings(
       model?.modelType === "audio"
-        ? model?.settings?.ModelAudioFalSettings // For audio models
-        : model?.settings?.ModelImageReplicateSettings, // For image models
-      model?.modelType === "audio"
-        ? model?.settings?.falaudiosettings // Audio settings
-        : model?.settings?.replicateimagesettings // image settings
+        ? model?.settings
+        : model?.settings,
+      // model?.modelType === "audio"
+      //   ? model?.settings?.falaudiosettings // Audio settings
+      //   : model?.settings?.replicateimagesettings // image settings
     )
   );
 

@@ -60,6 +60,7 @@ const getOutput = async (props: GetOutputPropts) => {
           | `${string}/${string}:${string}`,
         prompt: prompt,
         settings: settings,
+        image: image,
       });
       // Handle Replicate integration
       break;

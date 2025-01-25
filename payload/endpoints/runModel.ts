@@ -71,7 +71,7 @@ export const handler: PayloadHandler = async (req, res) => {
       let modelName =''
   
       if(model.provider === 'openai'){
-        apiKey=(rapp?.key === 'prod' ? model.prodkeys?.openai?.apikey:model.prodkeys?.openai?.apikey) ?? ''
+        apiKey=(rapp?.key === 'prod' ? model.prodkeys?.openai?.apikey:model.testkeys?.openai?.apikey) ?? ''
         modelName=(rapp?.key === 'prod' ? model.prodkeys?.openai?.modelname : model.testkeys?.openai?.modelname) ?? ''
       }else if(model.provider === 'groq'){
         apiKey=(rapp.key === 'prod' ? model.prodkeys?.groq?.apikey : model.testkeys?.groq?.apikey) ?? ''

@@ -49,49 +49,6 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
       },
     } 
   : null;
-
-  const dummydata = [
-    {
-      "title": "Noteworthy technology acquisitions 2021",
-      "description": "Here are the biggest enterprise technology acquisitions of 2021 so far, in reverse chronological order.",
-      "imageUrl": "https://flowbite.com/docs/images/blog/image-1.jpg",
-      "date": "January 20, 2025",
-      "tags": ["Tech", "Acquisitions", "2021"],
-      "readingTime": "5 min read",
-      "link": "https://example.com/article-1",
-      "documentationLink": "https://example.com/docs"
-    },
-    {
-      "title": "Exploring the World of Quantum Computing",
-      "description": "Quantum computing could revolutionize technology. Learn about its potential and current challenges.",
-      "imageUrl": "https://flowbite.com/docs/images/blog/image-3.jpg",
-      "date": "January 10, 2025",
-      "tags": ["Quantum Computing", "Innovation", "Tech"],
-      "readingTime": "6 min read",
-      "link": "https://example.com/article-3",
-      "documentationLink": "https://example.com/docs"
-    },
-    {
-      "title": "The Future of AI: Trends to Watch",
-      "description": "Artificial intelligence is evolving rapidly. Here are the trends you should keep an eye on in the coming years.",
-      "imageUrl": "https://flowbite.com/docs/images/blog/image-2.jpg",
-      "date": "January 15, 2025",
-      "tags": ["AI", "Trends", "Future"],
-      "readingTime": "7 min read",
-      "link": "https://example.com/article-2",
-      "documentationLink": "https://example.com/docs"
-    },
-    {
-      "title": "Exploring the World of Quantum Computing",
-      "description": "Quantum computing could revolutionize technology. Learn about its potential and current challenges.",
-      "imageUrl": "https://flowbite.com/docs/images/blog/image-3.jpg",
-      "date": "January 10, 2025",
-      "tags": ["Quantum Computing", "Innovation", "Tech"],
-      "readingTime": "6 min read",
-      "link": "https://example.com/article-3",
-      "documentationLink": "https://example.com/docs"
-    }
-  ]
   
 
 

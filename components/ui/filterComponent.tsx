@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import { Button } from "./button";
 
 interface FilterOption {
   label: string;
@@ -205,13 +206,22 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
 
             <div className="mb-4">
               <h3 className="font-bold mb-2">Assets Type</h3>
-              <div className="flex items-center mb-2">
-                <button
-                  className={`py-2 px-4 rounded w-full ${displayProducts ? "bg-gray-300 text-black" : "bg-blue-500 text-white"}`}
-                  onClick={onToggleDisplay}
-                >
-                  {displayProducts ? "Show Rapps" : "Show Products"}
-                </button>
+              <div className="flex items-center gap-3 mb-2">
+              <Button
+      variant={`${displayProducts ? 'gradient' : 'white'}`}
+      className="w-full p-2 text-center rounded-lg"
+      onClick={ onToggleDisplay}
+    >
+      Rapps
+    </Button>
+    <Button
+      variant={`${displayProducts ? 'white' : 'gradient'}`}
+      className="w-full p-2 text-center rounded-lg"
+      onClick={ onToggleDisplay}
+
+    >
+      Products
+    </Button>
               </div>
             </div>
             <button

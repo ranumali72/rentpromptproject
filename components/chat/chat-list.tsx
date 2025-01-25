@@ -10,9 +10,10 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Button } from "../ui/button";
 import { INITIAL_QUESTIONS } from "@/app/utils/initial-questions";
-import { IMAGE_GENERATION_QUESTIONS } from "@/app/utils/initial-questions";
+//import { IMAGE_GENERATION_QUESTIONS } from "@/app/utils/initial-questions";
 import { Icons } from "../Icons";
 import { Copy } from "lucide-react";
+
 
 export default function ChatList({
   messages,
@@ -65,7 +66,8 @@ export default function ChatList({
     // Fetch 4 initial questions
     if (messages.length === 0) {
       const questionCount = isMobile ? 2 : 4;
-      const questionsToUse = generateType === "text" ? INITIAL_QUESTIONS : IMAGE_GENERATION_QUESTIONS;
+      // const questionsToUse = generateType === "text" ? INITIAL_QUESTIONS : IMAGE_GENERATION_QUESTIONS;
+      const questionsToUse = generateType === "text" ? INITIAL_QUESTIONS : INITIAL_QUESTIONS ;
 
       setInitialQuestions(
         questionsToUse.sort(() => Math.random() - 0.5)
@@ -241,21 +243,12 @@ export default function ChatList({
                           className="object-contain rounded-md"
                         />
                       ) : (
-                        message?.content?.split("```").map((part, index) => {
-                          if (index % 2 === 0) {
-                            return (
-                              <Markdown key={index} remarkPlugins={[remarkGfm]}>
-                                {part}
-                              </Markdown>
-                            );
-                          } else {
-                            return (
-                              <pre className="whitespace-pre-wrap" key={index}>
-                                <CodeDisplayBlock code={part} lang="" />
-                              </pre>
-                            );
-                          }
-                        })
+                        message?.content ? (
+                          <Markdown key={index} remarkPlugins={[remarkGfm]}>
+                            {message?.content?.result }
+                          </Markdown>
+                        ) : null
+                       
                       )}
                         {isLoading &&
                       messages?.indexOf(message) === messages?.length - 1 && (

@@ -323,7 +323,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
     },
     {
       value: rappCount,
-      label: "Rapps",
+      label: "AI Apps",
     },
   ];
 

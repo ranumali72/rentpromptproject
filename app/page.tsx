@@ -137,7 +137,7 @@ const Home = async () => {
         {/* <div className="relative ">
           <CustomTools />
         </div> */}
-        <div className=" relative gap-y-20 md:gap-y-0   sm:px-6 lg:px-8">
+        <div className=" relative gap-y-20 md:gap-y-0   sm:px-4 lg:px-8">
           <RappReel
             query={{ limit: 8 }}
             href="/marketplace"

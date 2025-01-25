@@ -99,7 +99,7 @@ const runReplicate = async (args: ReplicateInputProps) => {
     width: 768,
     height: 768,
     negative_prompt: negativePrompt,
-    face_image: face_image,
+    face_image: image,
     number_of_images: 1,
     cfg: cfg,
     steps: steps,

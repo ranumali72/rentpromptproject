@@ -99,7 +99,7 @@ const runGroq = async (args: GroqInputProps) => {
           messages: [
             {
               role: "system",
-              content: systemPrompt,
+              content: systemPrompt || "",
             },
             {
               role: "user",
@@ -108,7 +108,7 @@ const runGroq = async (args: GroqInputProps) => {
           ],
           model: model,
           temperature: temperature,
-          max_tokens: maxTokens,
+          max_tokens: maxTokens || 500,
           seed: seed,
           stop: stopSequences,
           frequency_penalty: frequency_penalty,

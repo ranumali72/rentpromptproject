@@ -54,14 +54,24 @@ export const runModelHandler: PayloadHandler = async (
       });
     }
 
-    const apiKey =
-      (key === "prod"
-        ? model.prodkeys?.groq?.apikey
-        : model.testkeys?.groq?.apikey) ?? "";
-    const modelName =
-      (key === "prod"
-        ? model.prodkeys?.groq?.modelname
-        : model.testkeys?.groq?.modelname) ?? "";
+    let apiKey =''
+      let modelName =''
+  
+      if(model.provider === 'openai'){
+        apiKey=(key === 'prod' ? model.prodkeys?.openai?.apikey:model.testkeys?.openai?.apikey) ?? ''
+        modelName=(key === 'prod' ? model.prodkeys?.openai?.modelname : model.testkeys?.openai?.modelname) ?? ''
+      }else if(model.provider === 'groq'){
+        apiKey=(key === 'prod' ? model.prodkeys?.groq?.apikey : model.testkeys?.groq?.apikey) ?? ''
+        modelName=(key === 'prod' ? model.prodkeys?.groq?.modelname : model.testkeys?.groq?.modelname) ?? ''
+      }else if(model.provider === 'replicate'){
+        apiKey=(key==='prod'?model.prodkeys?.replicate?.apikey : model.testkeys?.replicate?.apikey) ?? ''
+        modelName=(key==='prod'?model.prodkeys?.replicate?.modelname:model.testkeys?.replicate?.modelname) ?? ''
+      }else if(model.provider === 'falai'){
+        apiKey=(key==='prod'?model.prodkeys?.falai?.apikey:model.testkeys?.falai?.apikey) ?? ''
+        modelName=(key==='prod'?model.prodkeys?.falai?.modelname:model.testkeys?.falai?.modelname) ?? ''
+      }
+
+      console.log("settings:", settings)
 
     const modelOutput = await getOutput({
       modelName: modelName,
@@ -70,7 +80,7 @@ export const runModelHandler: PayloadHandler = async (
       prompt: prompt,
       negativePrompt: negativePrompt,
       systemPrompt: systemPrompt,
-      settings: settings,
+      settings: model.type === "text" || model.type === "vision" ? {} : settings,
       image: image,
     });
     //console.log("modeloutput \n", modelOutput);

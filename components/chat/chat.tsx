@@ -9,7 +9,7 @@ import { v4 as uuidv4 } from "uuid";
 export interface ChatProps {
   chatId?: string;
   setSelectedModel: React.Dispatch<React.SetStateAction<string>>;
-  messages: Message[];
+  messages: any;
   models?:any;
   input: string;
   onImageUrlChange?: (url: string) => void;

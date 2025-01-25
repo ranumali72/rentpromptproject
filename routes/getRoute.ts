@@ -349,7 +349,14 @@ const Models = async (req: Request, res: Response) => {
     });
 
     const { type } = req.query as { type?: string }; // Extract type from the query
-    const filteredItems = items.filter((item) => item.type === type);
+    //const filteredItems = items.filter((item) => item.type === type);
+
+    // Filter items based on the type; include both text and vision if 'both' is requested
+        const filteredItems = type === "both"
+        ? items.filter((item) => item.type === "text" || item.type === "vision")
+        : type 
+          ? items.filter((item) => item.type === type)
+          : items; // If no type is specified, return all items
   
     // Map filtered items to the desired structure
     const models = filteredItems.map((item: any) => ({

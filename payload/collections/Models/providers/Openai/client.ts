@@ -33,14 +33,14 @@ const runOpenAi = async (args: OpenaiInputProps) => {
   try {
     const chat = new ChatOpenAI({
       model: model,
-      maxTokens: maxTokens,
+      maxTokens: maxTokens || 500,
       apiKey: apiKey,
-      frequencyPenalty: frequencyPenalty,
-      maxConcurrency: maxConcurrency,
-      stopSequences: stopSequences,
-      temperature: temperature,
-      topP: topP,
-      presencePenalty: presencePenalty,
+      frequencyPenalty: frequencyPenalty || 0,
+      maxConcurrency: maxConcurrency || 1,
+      stopSequences: stopSequences || [],
+      temperature: temperature || 0.5,
+      topP: topP || 1,
+      presencePenalty: presencePenalty || 0,
       //   streaming: true,
     });
 
