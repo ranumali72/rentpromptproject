@@ -66,30 +66,31 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
           className="bg-transparent border border-white text-white py-2 px-2 rounded mb-4 w-full"
           onClick={onClearFilters}
         >
-          Clear Filters ✖
+          Reset Filters ✖
         </button>
         {sections.map((section) => (
-          <div className="mb-4" key={section.title}>
-            <h3 className="font-bold mb-2">{section.title}</h3>
-            {section.options.map((option) => (
-              <label className="flex items-center mb-2 ml-2" key={option.value}>
-                <input
-                  type="checkbox"
-                  className="form-checkbox text-white bg-zinc-800 border-zinc-600"
-                  checked={option.checked}
-                  onChange={(e) =>
-                    handleCheckboxChange(
-                      section.title,
-                      option.value,
-                      e.target.checked
-                    )
-                  }
-                />
-                <span className="ml-2 text-sm">{option.label}</span>
-              </label>
-            ))}
-          </div>
-        ))}
+  <div className="mb-4" key={section.title}>
+    <h3 className="font-bold mb-2">{section.title}</h3>
+    <div className="flex flex-wrap gap-2">
+      {section.options.map((option) => (
+        <div
+          key={option.value}
+          className={`cursor-pointer flex items-center justify-center px-3 py-1 border rounded-lg text-xs font-semibold ${
+            option.checked
+              ? "bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 text-white border-indigo-600"
+              : "bg-white text-dash border-indigo-400"
+          }`}
+          onClick={() =>
+            handleCheckboxChange(section.title, option.value, !option.checked)
+          }
+        >
+          {option.label}
+        </div>
+      ))}
+    </div>
+  </div>
+))}
+
         {/* <div className="mb-4">
           <h3 className="font-bold mb-2">Assets Type</h3>
           <div className="flex items-center mb-2">
@@ -111,7 +112,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
               className="bg-transparent border border-white text-whit py-2 px-4 rounded mb-4 w-full"
               onClick={onClearFilters}
             >
-              Clear Filters ✖
+              Reset Filters ✖
             </button>
             {/* {sections.map((section) => (
               <div className="mb-4" key={section.title}>

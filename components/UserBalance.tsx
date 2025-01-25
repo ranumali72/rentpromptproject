@@ -1,9 +1,9 @@
 "use client";
 import Image from "next/image";
-import { RefreshCcw } from "lucide-react";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import ShinnyButton from "./ui/ShinnyButton";
+import { ChevronRight } from "lucide-react";
 
 // Utility function to format the coin balance
 const formatBalance = (balance: number): string => {
@@ -57,7 +57,7 @@ const UserBalance = ({ user }: any) => {
 
   return (
     <ShinnyButton
-      className={`flex items-center space-x-1 text-sm font-semibold text-white px-2 py-1 rounded-xl transition-all duration-300 ease-in-out transform ${
+      className={`flex items-center space-x-1 text-sm font-semibold text-white pl-2 pr-0 py-1 rounded-xl transition-all duration-300 ease-in-out transform ${
         loading ? "cursor-not-allowed opacity-70" : "hover:scale-105"
       }`}
       disabled={loading}
@@ -67,8 +67,8 @@ const UserBalance = ({ user }: any) => {
           <div className="motion-preset-stretch motion-duration-2000">
             <Image
               src="/img/coin-png.png"
-              width={20}
-              height={20}
+              width={28}
+              height={28}
               alt="Coin"
             />
           </div>
@@ -77,12 +77,15 @@ const UserBalance = ({ user }: any) => {
         {/* Coin balance text with formatted value */}
         <span
           className={cn(
-            "text-sm md:text-xl font-bold transition-transform duration-500 ease-in-out",
+            "text-sm md:text-xl font-bold transition-transform duration-500 ease-in-out flex flex-row items-center",
             loading ? "text-gray-300" : "bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent"
           )}
         >
           {formatBalance(userData.coinBalance)}
+          <ChevronRight className="text-white px-0" />
         </span>
+
+        
       </div>
     </ShinnyButton>
   );
