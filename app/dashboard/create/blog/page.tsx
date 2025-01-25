@@ -495,7 +495,7 @@ const BlogMultiStepForm = () => {
               <div>
                 <div className="mb-4">
                   <label className="block text-sm font-medium mb-2">
-                    Blog Title
+                    Blog Title  <span className="text-red-500">*</span> :
                   </label>
                   <Input
                     type="text"
@@ -514,7 +514,7 @@ const BlogMultiStepForm = () => {
                 </div>
                 <div className="mb-4">
                   <label className="block text-sm font-medium mb-2">
-                    Blog Description
+                    Blog Description <span className="text-red-500">*</span> :
                   </label>
                   <Textarea
                     value={formData.content}
@@ -550,7 +550,7 @@ const BlogMultiStepForm = () => {
               <div>
                 <div className="mb-4 relative">
                   <label className="block text-sm font-medium mb-2">
-                    Blog Content
+                    Blog Content  <span className="text-red-500">*</span> :
                   </label>
                   <ReactQuill
                     theme="snow"
@@ -604,7 +604,7 @@ const BlogMultiStepForm = () => {
                       htmlFor="image"
                       className="block text-sm font-medium mb-2"
                     >
-                      Upload Images:
+                      Upload Images  <span className="text-red-500">*</span> :
                     </label>
                     <Input
                       type="file"
@@ -639,7 +639,7 @@ const BlogMultiStepForm = () => {
                   htmlFor=""
                   className="block text-sm font-medium mt-10 mb-2"
                 >
-                  Choose a tag
+                  Choose a tag  <span className="text-red-500">*</span> :
                 </label>
                 <div className="flex flex-wrap gap-3">
                   {tagOptions.map((option, index) => (
@@ -662,7 +662,7 @@ const BlogMultiStepForm = () => {
 
                 <div className="mt-10 mb-6">
                   <label className="block text-sm font-medium mb-2">
-                    Reading Time (in minutes)
+                    Reading Time (in minutes)  <span className="text-red-500">*</span> :
                   </label>
                   <Input
                     type="number"

@@ -31,7 +31,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     formData.product_files || null
   );
   const [errors, setErrors] = useState<ValidationErrors>({});
-  
 
   const validateFields = () => {
     const newErrors: ValidationErrors = {};
@@ -48,9 +47,9 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
       newErrors.listingCategory = "Please select a listing category.";
     }
 
-    if (!formData.category) {
-      newErrors.category = "Please select a category.";
-    }
+    // if (!formData.category) {
+    //   newErrors.category = "Please select a category.";
+    // }
 
     if (!productFile) {
       newErrors.product_files = "Please upload a product file.";
@@ -143,7 +142,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         }
       );
 
-
       const mediaData = await mediaRes.json();
 
       if (mediaRes.ok) {
@@ -152,7 +150,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           filename: mediaData.doc.filename,
         };
         setProductFile(uploadedFile);
-      setFileLoading(false); // Stop the loader
+        setFileLoading(false); // Stop the loader
 
         setErrors((prev) => ({ ...prev, product_files: "" }));
       } else {
@@ -189,7 +187,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   }, [images]);
 
   const handleNext = () => {
-  
     if (validateFields()) {
       setFormData((prevData) => ({
         ...prevData,
@@ -203,13 +200,12 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   };
   const handleChange = (e) => {
     const { name, value } = e.target;
-    
+
     setFormData((prev) => {
       const updated = { ...prev, [name]: value };
-     
+
       return updated;
     });
-   
 
     // Validate the field, and if the field is now valid, remove the error
     if (value.trim() !== "") {
@@ -222,6 +218,9 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
       ...prevData,
       listingCategory: value,
     }));
+    if (value.trim() !== "") {
+      setErrors((prevErrors) => ({ ...prevErrors, listingCategory: "" }));
+    }
   };
 
   const handleCategoryChange = (value: string) => {
@@ -230,17 +229,20 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
       ...prevData,
       category: value,
     }));
+    if (value.trim() !== "") {
+      setErrors((prevErrors) => ({ ...prevErrors, category: "" }));
+    }
   };
 
   return (
     <div className="p-8 mx-auto text-white">
-      <h3 className="md:text-3xl text-2xl font-bold text-center mb-6">
+      {/* <h3 className="md:text-3xl text-2xl font-bold text-center mb-6">
         Step 3 : Product Details
-      </h3>
+      </h3> */}
 
       <div className="mb-5">
         <label htmlFor="images" className="block text-sm font-medium mb-2">
-          Upload Images :
+          Upload Images <span className="text-red-500">*</span> :
         </label>
         <Input
           type="file"
@@ -254,7 +256,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           <p className="mt-2 text-sm text-red-400">{errors.images}</p>
         )}
         <div className="flex items-center mt-1">
-          <p className="text-sm text-gray-400 ms-1">add the product image.</p>
+          <p className="text-sm text-gray-400 ms-1">Add the product image.</p>
           <div className="flex items-center space-x-2 ms-2">
             {loading && (
               <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
@@ -297,42 +299,42 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
       <div className="mb-5">
         <CustomDropdown
-          label="Listing Category"
+          label={<>Listing Category</>}
           options={["asset", "prompt"]}
           selectedValue={listingCategory}
           onSelect={handleListingCategoryChange}
           error={errors.listingCategory}
         />
-        {errors.listingCategory && (
+        {/* {errors.listingCategory && (
           <p className="mt-2 text-sm text-red-400">{errors.listingCategory}</p>
-        )}
+        )} */}
         <p className="text-sm text-gray-400 mt-1 ms-1">
           Select the category for the listing.
         </p>
       </div>
 
-      <div className="mb-6">
+      {/* <div className="mb-6">
         <CustomDropdown
-          label="Product Categories"
+          label={<>Model Categories</>}
           options={["all", "gpt", "image"]}
           selectedValue={category}
           onSelect={handleCategoryChange}
-          error={errors.category}
+          // error={errors.category}
         />
         {errors.category && (
           <p className="mt-2 text-sm text-red-400">{errors.category}</p>
         )}
-           <p className="text-sm text-gray-400 mt-1 ms-1">
+        <p className="text-sm text-gray-400 mt-1 ms-1">
           Select product category.
         </p>
-      </div>
+      </div> */}
 
       <div className="mb-5">
         <label
           htmlFor="product_files"
           className="block text-sm font-medium mb-2"
         >
-          Upload Product File :
+          Upload Product File <span className="text-red-500">*</span> :
         </label>
         <Input
           type="file"
@@ -345,25 +347,19 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           <p className="mt-2 text-sm text-red-400">{errors.product_files}</p>
         )}
 
+        {!fileLoading && productFile && (
+          <span className="text-green-500 font-medium">✅ File uploaded!</span>
+        )}
 
-{!fileLoading && productFile && (
-              <span className="text-green-500 font-medium">
-                ✅ File uploaded!
-              </span>
-            )}
-      
         <div className="mt-2 flex items-end space-x-2">
-        <p className="text-sm text-gray-400 mt-1 ms-1">
-          Upload the product file in PDF, ZIP, or other accepted formats.
-        </p>
-            {fileLoading && (
-              <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
-            )}
+          <p className="text-sm text-gray-400 mt-1 ms-1">
+            Upload the product file in PDF, ZIP, or other accepted formats.
+          </p>
+          {fileLoading && (
+            <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
+          )}
+        </div>
       </div>
-      </div>
-
-
-    
 
       <div className="flex justify-between mt-6 items-center">
         <div className="flex gap-3">

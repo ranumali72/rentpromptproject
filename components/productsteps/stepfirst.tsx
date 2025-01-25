@@ -62,9 +62,15 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
   };
   return (
     <div className="p-8 rounded-lg max-w-4xl mx-auto text-white">
-      <h3 className="md:text-4xl text-2xl font-extrabold text-center mb-8">
+      {/* <h3 className="md:text-4xl text-2xl font-extrabold text-center mb-8">
         Step 1 : Choose a Product Type
-      </h3>
+      </h3> */}
+      <div className=" mb-3">
+        <label>
+          Select the type for the product{" "}
+          <span className="text-red-500">*</span>
+        </label>
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10 mb-6">
         {boxDetails.map((box, index) => (
@@ -102,7 +108,8 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
       <div className="flex justify-between">
         <Link
           href="/dashboard"
-          className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"  >
+          className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
+        >
           Cancel
         </Link>
         <button

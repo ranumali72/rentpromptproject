@@ -42,7 +42,6 @@ const ProductsList = ({
     e.stopPropagation();
   };
   const renderProduct = (data: any) => (
-    
     <article
       key={data.id}
       className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60 m-5"
@@ -56,13 +55,18 @@ const ProductsList = ({
           alt={data.title || "Unnamed Blog"}
           className="object-cover w-full md:h-56 h-full md:p-0 p-1"
         /> */}
-      <div className="">
-      {data?.images?.length > 0 ? (
-        <ImageSlider urls={data.images.map((img: any) => img?.image?.url).filter(Boolean)} onArrowClick={handleArrowClick} />
-      ) : (
-        <div>No images available</div> // Fallback if no images exist
-      )}
-      </div>
+        <div className="">
+          {data?.images?.length > 0 ? (
+            <ImageSlider
+              urls={data.images
+                .map((img: any) => img?.image?.url)
+                .filter(Boolean)}
+              onArrowClick={handleArrowClick}
+            />
+          ) : (
+            <div>No images available</div> // Fallback if no images exist
+          )}
+        </div>
       </div>
       {/* Right Content Section */}
       <div className="md:w-3/4 p-5 text-white">
@@ -129,31 +133,29 @@ const ProductsList = ({
             : "No description Available"}
         </p>
         <div className="flex justify-between gap-1 text-base font-medium text-gray-400 mb-2 ">
-        <Badge className=" bg-indigo-300">
-          <div>
-            <img src={coinImage.src} alt="" className="h-5 w-5" />
-          </div>
-          <p className="pl-1 text-sm"> {data.price}</p>
+          <Badge className=" bg-indigo-300">
+            <div>
+              <img src={coinImage.src} alt="" className="h-5 w-5" />
+            </div>
+            <p className="pl-1 text-sm"> {data.price}</p>
           </Badge>
           <div className="flex items-center  gap-2 text-gray-400">
-          <div className="text-sm font-medium">
-            {data.category && (
-              <Badge className=" bg-indigo-300 rounded-lg cursor-default">
-                {data.category || "Unknown category"}
-              </Badge>
-            )}
+            {/* <div className="text-sm font-medium">
+              {data.category && (
+                <Badge className=" bg-indigo-300 rounded-lg cursor-default">
+                  {data.category || "Unknown category"}
+                </Badge>
+              )}
+            </div> */}
+            <div>
+              {data.product_type && (
+                <Badge className=" bg-indigo-300 rounded-lg cursor-default">
+                  {data.product_type || "Unknown product_type"}
+                </Badge>
+              )}
+            </div>
           </div>
-         <div>
-         {data.product_type && (
-            <Badge className=" bg-indigo-300 rounded-lg cursor-default">
-              {data.product_type || "Unknown product_type"}
-            </Badge>
-          )}
-         </div>
         </div>
-
-        </div>
-       
       </div>
     </article>
   );
