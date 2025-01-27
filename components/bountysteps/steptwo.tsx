@@ -10,7 +10,18 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
     >
   ) => {
     const { name, value } = e.target;
+   
+    if (name === "estimatedPrice") {
+      // Ensure the input doesn't allow negative values or more than one decimal point
+      if (!/^\d*\.?\d{0,1}$/.test(value)) {
+        return; // Prevent invalid input
+      }
 
+      // Prevent negative values programmatically
+      if (parseFloat(value) < 0) {
+        return;
+      }
+    }
     // Merge the existing formData with the new field value
     setFormData((prevFormData) => ({
       ...prevFormData,
@@ -63,6 +74,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
           className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
           placeholder="Enter bounty price"
           required
+          autoComplete="off"
         />
         {errors.estimatedPrice && (
           <p className="text-red-500 text-sm mt-1">{errors.estimatedPrice}</p>

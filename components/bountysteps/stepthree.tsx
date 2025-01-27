@@ -129,7 +129,7 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
         </div>
       </div>
       <div>
-        <label className="flex items-center">
+        <label className="flex items-center cursor-pointer">
           <input
             type="checkbox"
             name="termsAccepted"
@@ -155,7 +155,7 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
 
       {/* Send for Approval */}
       <div>
-        <label className="flex items-center">
+        <label className="flex items-center cursor-pointer">
           <input
             type="checkbox"
             name="needsApproval"

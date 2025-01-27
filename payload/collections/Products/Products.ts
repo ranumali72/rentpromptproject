@@ -238,22 +238,22 @@ export const Products: CollectionConfig = {
       label: "Product Type",
       type: "select",
       options: Product_Type.map(({ label, value }) => ({ label, value })),
-      required: false,
+      // required: false,
       admin: {
         description: "Select the type for the product.",
       },
     },
-    {
-      name: "category",
-      label: "Model Category",
-      type: "select",
-      options: PRODUCT_CATEGORIES.map(({ label, value }) => ({ label, value })),
-      required: false,
-      admin: {
-        description:
-          "Choose the model category that best fits for the application.",
-      },
-    },
+    // {
+    //   name: "category",
+    //   label: "Model Category",
+    //   type: "select",
+    //   options: PRODUCT_CATEGORIES.map(({ label, value }) => ({ label, value })),
+    //   // required: false,
+    //   admin: {
+    //     description:
+    //       "Choose the model category that best fits for the application.",
+    //   },
+    // },
     {
       name: "listingCategory",
       label: "Listing Category",

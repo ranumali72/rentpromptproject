@@ -14,6 +14,25 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
   const [errors, setErrors] = useState<Partial<FormDataType>>({});
   const handleChange = (e) => {
     const { name, value } = e.target;
+
+    // if (name === "price") {
+    //   // Allow only numbers with an optional single decimal point and prevent negative values
+    //   if (!/^\d*\.?\d{0,1}$/.test(value) || parseFloat(value) < 0) {
+    //     return; // Prevent invalid input
+    //   }
+    // }
+    if (name === "price") {
+      // Ensure the input doesn't allow negative values or more than one decimal point
+      if (!/^\d*\.?\d{0,1}$/.test(value)) {
+        return; // Prevent invalid input
+      }
+
+      // Prevent negative values programmatically
+      if (parseFloat(value) < 0) {
+        return;
+      }
+    }
+
     setFormData((prev) => ({ ...prev, [name]: value }));
 
     if (value.trim() !== "") {
@@ -53,13 +72,13 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
   };
 
   return (
-    <div className="p-8 rounded-lg max-w-4xl mx-auto text-gray-100">
+    <div className="p-8 rounded-lg mx-auto text-gray-100">
       {/* <h3 className="md:text-4xl text-2xl font-extrabold text-center mb-8">
         Step 2: Enter Product Details
       </h3> */}
 
-      <div className="grid gap-0">
-        <label htmlFor="" className="">
+      <div className="grid gap-0 w-full">
+        <label htmlFor="" className="text-sm mb-1">
           Product Title <span className="text-red-500">*</span> :{" "}
         </label>
         <Input
@@ -77,7 +96,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           Enter the product title.
         </p>
 
-        <label htmlFor="" className="mt-4">
+        <label htmlFor="" className="mt-4 mb-1 text-sm ">
           Product Description <span className="text-red-500">*</span> :{" "}
         </label>
         <Textarea
@@ -91,11 +110,11 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           <p className="text-sm text-red-500 mt-1">{errors.description}</p>
         )}
         <p className="text-sm text-gray-400 mt-1 ms-1">
-        Highlight what makes your product unique and valuable to potential buyers. 
-        A thorough and engaging description can help boost your sales.
+          Highlight what makes your product unique and valuable to potential
+          buyers. A thorough and engaging description can help boost your sales.
         </p>
 
-        <label htmlFor="" className="mt-4">
+        <label htmlFor="" className="mt-4 mb-1 text-sm">
           Product Price :{" "}
         </label>
         <Input
@@ -105,6 +124,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           onChange={handleChange}
           placeholder="Price (in joules)"
           className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+          autoComplete="off"
         />
         {errors.price && (
           <p className="text-sm text-red-500 mt-1">{errors.price}</p>
