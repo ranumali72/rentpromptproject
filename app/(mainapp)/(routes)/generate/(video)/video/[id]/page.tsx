@@ -22,6 +22,7 @@ interface Model {
     falaudiosettings: any;
     replicateimagesettings?: string[]; // or any appropriate type
     ModelImageReplicateSettings: any;
+    replicatevideosettings : any;
     // other settings if necessary
   };
   id: string;
@@ -32,7 +33,7 @@ interface Model {
   commission: number;
   enablePrompt: boolean;
   imageinput: boolean;
-  provider: { text: string; image: string; audio: string };
+  provider: { text: string; image: string; video: string };
   examples: { example: string; id: string }[];
   replicatetextsettings: string[];
   // Note: `replicateimagesettings` is now part of `settings`
@@ -44,15 +45,13 @@ const ModelDetails = () => {
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const type = "audio";
+  const type = "video";
   const { id } = useParams();
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [settingsValues, setSettingsValues] = useState({});
-  const [audioFile, setAudioFile] = useState<string | null>(null);
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
   const router = useRouter();
-  const [audioKey, setAudioKey] = useState(0);
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
@@ -68,7 +67,7 @@ const ModelDetails = () => {
         }
         const data = await res.json();
         setModel(data.data);
-        const initialSettings = getInitialSettings(data.data.settings.ModelAudioFalSettings);
+        const initialSettings = getInitialSettings(data.data.settings.replicatevideosettings);
         
         setModelSettings(initialSettings);
 
@@ -108,16 +107,11 @@ const ModelDetails = () => {
         { obj: formObject, settings: modelSettings, url: base64Image }
       );
 
-      if (runResponse.success === false || runResponse.audio_file === null) {
+      if (runResponse.success === false) {
         toast.error(runResponse.message);
         return;
       }
       const { output } = runResponse;
-      const newAudioFile = output?.audio_file?.url;
-
-      setAudioFile(null);
-      setAudioFile(newAudioFile);
-      setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
 
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
@@ -156,46 +150,7 @@ const ModelDetails = () => {
     }
   };
 
-  const handleCopy = () => {
-    if (output) {
-      navigator.clipboard.writeText(output).then(
-        () => {
-          toast.success("Output copied to clipboard");
-        },
-        (err) => {
-          toast.error("Failed to copy output");
-          console.error("Could not copy text: ", err);
-        }
-      );
-    }
-  };
-  const handleDownload = async () => {
-    if (audioFile) {
-      try {
-        // Assume `output` is the URL to the audio file
-        const response = await axios.get(audioFile, { responseType: "blob" });
-        const blob = new Blob([response.data], {
-          type: "audio/wav", // Adjust MIME type if necessary
-        });
-
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = "output.wav"; // Specify the default download file name
-        document.body.appendChild(link);
-        link.click();
-
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url); // Clean up
-      } catch (error) {
-        toast.error("Download failed: " + error.message);
-      }
-    } else {
-      toast.error("No output URL provided for download.");
-    }
-  };
-
+ //handle download function 
 
   const handleSettingsChange = (
     updatedSettings: Record<string, number | string>
@@ -216,7 +171,7 @@ const ModelDetails = () => {
         {/* Navigate Back Button */}
         <div className="flex justify-start">
           <button
-            onClick={() => router.push("/generate/musicgen")}
+            onClick={() => router.push("/generate/music")}
             className="flex ml-3 md:mt-12 md:ml-20 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -268,7 +223,7 @@ const ModelDetails = () => {
             <p className="text-base">
               <strong>Model Provider:</strong>
               <div className=" px-2 py-[2px]  rounded-md w-fit inline ml-2 bg-indigo-600 uppercase">
-                {model.provider.audio}
+                {model.provider.video}
               </div>
             </p>
 
@@ -344,15 +299,16 @@ const ModelDetails = () => {
                 </button>
               </div>
 
-              {/* Dynamically render the provider-specific settings */}
-              {showAdvanced && model.settings.falaudiosettings.length > 0 && (
+              {/* Dynamically render the provider-specific settings 
+              change this settings to video settings   */}
+               {showAdvanced && model.settings.replicatevideosettings?.length > 0 && (
                 <ModelSettings
-                  settings={model.settings.ModelAudioFalSettings}
+                  settings={model.settings.replicatevideosettings}
                   model={model}
                   onSettingsChange={handleSettingsChange}
                   showAdvancedSettings={showAdvanced}
                 />
-              )}
+              )} 
 
               <button
                 type="submit"
@@ -364,25 +320,42 @@ const ModelDetails = () => {
             </form>
 
             {/* Output Section */}
-            <div className="border border-indigo-500 rounded-lg p-3 md:p-6  shadow-xl bg-indigo-700 flex flex-col justify-between h-full">
-              {audioFile ? (
-                <div className="relative flex flex-col justify-between h-full">
-                  <div className="relative flex-1">
-                    <h2 className="text-lg font-semibold text-yellow-400 mb-4">
-                      Audio Output:
-                    </h2>
-                    <audio key={audioKey} controls className="w-full">
-                      <source src={audioFile} type="audio/mpeg" />
-                      Your browser does not support the audio tag.
-                    </audio>
+            {output && output[0] ? (
+                  <div className="rounded-lg relative h-fit bg-indigo-600">
+                    <div
+                      className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                     // onClick={handleDownload}
+                    >
+                      {/* {spinLoading ? (
+                        <div className="loader"></div>
+                      ) : (
+                        <Download className="" />
+                      )} */}
+                    </div>
+                    <video
+                      className="rounded-lg shadow-lg"
+                      controls
+                      width="640"
+                      height="360"
+                    >
+                      <source
+                        src={output}
+                        type="video/mp4"
+                      />
+                      Your browser does not support the video tag.
+                    </video>
                   </div>
-                </div>
-              ) : (
+                ) :
+                // ""}
                 <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
-                  No output generated yet.
-                </p>
-              )}
-            </div>
+                No output generated yet.
+              </p>
+              } 
+            
+
+
+
+
           </div>
         </div>
       </div>

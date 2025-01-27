@@ -35,7 +35,7 @@ const arr = [
   { name: "contact", path: "/services" },
   { name: "privacy policy", path: "/privacypolicy" },
   { name: "refund policy", path: "/refundpolicy" },
-  { name: "image generation", path: "/generate/imgen" },
+  { name: "image generation", path: "/generate/image" },
   { name: "discussion", path: "/community" },
   { name: "payout", path: "/payout" },
 ];

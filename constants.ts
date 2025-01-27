@@ -17,7 +17,7 @@ export const tools = [
     icon: ImageIcon,
     color: "text-red-500",
     bgColor: "bg-red-500/10",
-    href: "/generate/imgen",
+    href: "/generate/image",
     disc: "Transforming thoughts into visual masterpieces.",
     available: "available",
   },
@@ -26,14 +26,14 @@ export const tools = [
     icon: VideoIcon,
     color: "text-indigo-500",
     bgColor: "bg-indigo-500/10",
-    href: "/generate/videogen",
+    href: "/generate/video",
     available: "available",
     disc: "Bringing stories to life through cinematic sorcery.",
   },
   {
     label: "Music Generation",
     icon: Music,
-    href: "/generate/musicgen",
+    href: "/generate/music",
     color: "text-green-500",
     bgColor: "bg-emerald-500/10",
     available: "available",
@@ -71,7 +71,7 @@ export const spaces = [
     icon: ImageIcon,
     color: "text-pink-700",
     bgColor: "bg-pink-700/10",
-    href: "/generate/imgen",
+    href: "/generate/image",
     // disc: 'Crafting narratives and ideas through the power of words.'
   },
   {
@@ -85,7 +85,7 @@ export const spaces = [
   {
     label: "Music Generation",
     icon: Music,
-    href: "/generate/musicgen",
+    href: "/generate/music",
     color: "text-emerald-500",
     bgColor: "bg-emerald-500/10",
     // disc: 'Crafting narratives and ideas through the power of words.'
