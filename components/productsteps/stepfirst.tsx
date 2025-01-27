@@ -9,22 +9,22 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
 
   const boxDetails = [
     {
-      name: "Text",
+      name: "text",
       imgSrc:
         "https://cdn.iconscout.com/icon/premium/png-512-thumb/chatgpt-10003416-8143577.png?f=webp&w=256",
     },
     {
-      name: "Image",
+      name: "image",
       imgSrc:
         "https://cdn.iconscout.com/icon/premium/png-512-thumb/image-3109656-2592807.png?f=webp&w=256",
     },
     {
-      name: "Video",
+      name: "video",
       imgSrc:
         "https://icons.veryicon.com/png/o/miscellaneous/play-pc-play-page/video-web-play.png",
     },
     {
-      name: "Music",
+      name: "music",
       imgSrc:
         "https://cdn.iconscout.com/icon/premium/png-512-thumb/music-887-537287.png?f=webp&w=256",
     },
@@ -66,7 +66,7 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
         Step 1 : Choose a Product Type
       </h3> */}
       <div className=" mb-3">
-        <label>
+        <label className="text-sm">
           Select the type for the product{" "}
           <span className="text-red-500">*</span>
         </label>
@@ -91,7 +91,7 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
               className="mb-4 object-contain"
               loading="lazy"
             />
-            <span className="text-lg font-semibold">{box.name}</span>
+            <div className="text-lg font-semibold capitalize">{box.name}</div>
             {selectedBox === index && (
               <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-white/20 to-white/5"></div>
             )}

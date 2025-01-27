@@ -219,7 +219,7 @@ const BlogMultiStepForm = () => {
 
           setFormData((prevData) => ({
             ...prevData,
-            images: [...prevData.images, ...uploadedImages],
+            images: uploadedImages,
           }));
 
           setImageUpload(true);

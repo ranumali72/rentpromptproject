@@ -9,9 +9,11 @@ import React from "react";
 async function AllProducts() {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
+  console.log("user inside create product", user);
+
   if (!user) {
     redirect("/sign-in"); // Redirect to login page
-    return null; // Ensure no further rendering
+     // Ensure no further rendering
   }
 
   const payload = await getPayloadClient();
