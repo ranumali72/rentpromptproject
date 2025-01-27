@@ -30,11 +30,12 @@ async function AllBounty() {
   return (
     <>
       <TopHeader
+        user={user}
         title="All Bounty"
         buttonName="Add Bounty"
         buttonLink="/dashboard/create/bounty"
       />
-      <div className="p-4 md:p-6">
+      <div className="px-4 md:px-6">
         <BountyList initialBounty={initialBounty}
           totalDocs={totalDocs}
           userId={userId}

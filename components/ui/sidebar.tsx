@@ -48,21 +48,21 @@ export function SidebarComponent() {
       label: "Blogs",
       href: "/dashboard/blogs",
       icon: (
-        <IconUserBolt className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+        <Icons.blogicon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
       ),
     },
     {
       label: "Bounty",
       href: "/dashboard/bounties",
       icon: (
-        <Box className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+        <Icons.bountyicon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
       ),
     },
     {
       label: "Marketplace",
       href: "/marketplace",
       icon: (
-        <Slack className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+        <Icons.exploreicon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
       ),
     },
     // {

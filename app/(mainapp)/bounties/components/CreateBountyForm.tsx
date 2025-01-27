@@ -177,7 +177,7 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
           for innovation. Let's advance generative AI together!"
             tag="Expore"
             title="Generative AI Bounties: Where Creativity Meets Challenges"
-            image="https://media.istockphoto.com/id/1065043970/photo/young-woman-sitting-on-edge-looks-out-at-view.jpg?s=612x612&w=0&k=20&c=zXlF6EJwCHDAtEJ_kh8zs6PqliCKZA75F93ffAkJURY="
+            image="./img/bounty.png"
             image1=""
           />
         </div>

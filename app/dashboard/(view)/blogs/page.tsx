@@ -31,6 +31,7 @@ async function AllBlogs() {
   return (
     <>
       <TopHeader
+        user={user}
         title="All Blogs"
         buttonName="Add Blogs"
         buttonLink="/dashboard/create/blog"

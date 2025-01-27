@@ -136,6 +136,7 @@ export default function MultiStepForm() {
   return (
     <>
       <TopHeader
+        user={user}
         title="Create Product"
         buttonName="Products"
         buttonLink="/dashboard/products"
