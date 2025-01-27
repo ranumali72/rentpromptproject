@@ -469,6 +469,7 @@ const BlogMultiStepForm = () => {
   return (
     <>
       <TopHeader
+        user={user}
         title="Create Blog"
         buttonName="Blogs"
         buttonLink="/dashboard/blogs"

@@ -51,13 +51,16 @@ const WhoWeAre = () => {
                 your one-stop platform for generative AI innovation.
               </p>
               <div className="flex flex-row gap-4">
+                <Link href="/marketplace">
                 <Button variant="white">
                   Explore Marketplace
                 </Button>
+                </Link>
+                <Link href="/">
                 <Button variant="gradient">
                   Launch AI Studio
                 </Button>
-              
+                </Link>
               </div>
             </div>
             <div className="relative flex flex-col items-center justify-center aspect-square md:aspect-auto">

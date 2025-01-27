@@ -273,7 +273,11 @@ const Pricing: React.FC = () => {
                   <>
                     {/* <p className="text-2xl flex text-center align-middle gap-2 font-bold mb-2">
                       <span className={`font-bold flex gap-[2px] items-center`}>
-                        ₹{plan.priceInDollars}
+                        {plan.priceInDollars === '0' ? (
+    <span>Free</span>
+  ) : (
+    <span>${plan.priceInDollars}</span>
+  )}
                         <div className="flex -rotate-45">
                                       <div className=" motion-preset-stretch motion-duration-2000">
                                       <Image
@@ -393,7 +397,6 @@ const Pricing: React.FC = () => {
                                       </div>
                             </span>
                           </p>
-                          
                         </div>
 
                         <div className="flex gap-2 items-center">

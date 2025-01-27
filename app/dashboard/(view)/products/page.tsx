@@ -31,6 +31,7 @@ async function AllProducts() {
   return (
     <>
       <TopHeader
+        user={user}
         title="All Products"
         buttonName="Add Products"
         buttonLink="/dashboard/create/product"

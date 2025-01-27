@@ -65,7 +65,7 @@ const DashBoard = async () => {
 
   return (
     <div className="items-center">
-      <TopHeader title={"Dashboard"} />
+      <TopHeader user={user} title={"Dashboard"} />
       <div>
         <div>
           <div className="h-full px-4 py-2 md:px-6">

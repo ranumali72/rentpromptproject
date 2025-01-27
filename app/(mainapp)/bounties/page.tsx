@@ -62,10 +62,11 @@ const Page = async () => {
 
   return (
     <>
-    <CreateBountyForm user={user} />
-    <BackgroundBeams className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
+    
 
     <Container>
+    <CreateBountyForm user={user} />
+    <BackgroundBeams className="flex items-center flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
       {/* ---------------------Search Bar and Filters ----------------*/}
 
       <BountyFiltersCards user={user} myBounties={myBounties} />

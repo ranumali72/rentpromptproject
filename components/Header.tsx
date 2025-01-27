@@ -149,7 +149,7 @@ const Navbar = ({ user }) => {
       {/* Main Navbar */}
       <div
         className={`${
-          showLayers ? "md:py-6" : "md:py-4"
+          showLayers ? "md:py-4" : "md:py-3"
         } bg-indigo-800 py-4 text-white border-b border-gray-800 z-50 relative transition-all duration-300`}
       >
         <div className="container mx-auto grid grid-cols-3 justify-between items-center px-4 w-full">
@@ -190,7 +190,7 @@ const Navbar = ({ user }) => {
             <Icons.betalogo
               className={`${
                 showLayers ? "h-10" : "h-8"
-              } hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto`}
+              } hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto mt-2`}
             />
             <Icons.logo className="md:hidden h-8 w-auto fill-primary" />
           </Link>

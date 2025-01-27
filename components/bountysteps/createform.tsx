@@ -301,6 +301,7 @@ export default function CreateBountyForm({ user }) {
   return (
     <>
       <TopHeader
+        user={user}
         title="Create Bounty"
         buttonName="Bounties"
         buttonLink="/dashboard/bounties"
