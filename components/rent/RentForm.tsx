@@ -423,7 +423,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
         <div className="bg-indigo-800 px-4 py-4 min-h-80 h-fit rounded">
   <div>
-    {rapp ? (
+    {output ? (
       <div>
         {rapp.modelType === "text" ? (
           <div className="text-sm rounded-lg h-fit relative">
@@ -499,14 +499,33 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           </>
         ) : null}
 
-        {rapp.modelType === "video" && videoOutput && (
-          <div className="w-full flex justify-center items-center mt-4">
-            <video controls className="w-full max-w-2xl rounded-lg">
-              <source src={videoOutput} type="video/mp4" />
-              Your browser does not support the video tag.
-            </video>
-          </div>
-        )}
+          {rapp.modelType === "video" ? (
+                  <div className="rounded-lg relative h-fit">
+                    <div
+                      className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                      onClick={handleDownload}
+                    >
+                      {spinLoading ? (
+                        <div className="loader"></div>
+                      ) : (
+                        <Download className="" />
+                      )}
+                    </div>
+                    <video
+                      className="rounded-lg shadow-lg"
+                      controls
+                      width="640"
+                      height="360"
+                    >
+                      <source
+                        src={output}
+                        type="video/mp4"
+                      />
+                      Your browser does not support the video tag.
+                    </video>
+                  </div>
+                ) : null
+                }
 
         {audioFile ? (
           <div className="relative flex flex-col justify-between h-full">
