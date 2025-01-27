@@ -15,6 +15,9 @@ import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import Loader from "@/components/Loader";
 import Container from "@/components/ui/container";
 import { Metadata } from "next";
+import SolidBento from "@/components/ui/bentogrid";
+import HeroBoxes from "@/components/ui/userprofile/heroBox";
+import DynamicSquareBackground from "@/components/landingWiget";
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -50,7 +53,8 @@ export const metadata: Metadata =
           siteName: "Rentprompt.com",
           images: [
             {
-              url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
+              url:
+                "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
             },
           ],
         },
@@ -65,21 +69,38 @@ export default function GeneratePage() {
     <>
       <Loader />
       <Container>
-        <div className="mb-8 md:mt-24 mt-8 py-8 my-4 space-y-4">
+        <div className="w-full mx-auto rounded-md overflow-hidden">
+                <DynamicSquareBackground
+                buttonHref="#"
+                buttonHref1="#"
+                buttonText="Rent Now"
+                buttonText1=""
+                description="Explore the power of AI"
+                tag="Alpha"
+                title="Generate"
+                image="./img/aiapps.png"
+                image1=""
+                />
+                </div>
+        {/* <div className="mb-8 md:mt-20 mt-8 space-y-4">
           <h1 className="text-3xl md:text-5xl font-bold text-center">
             Explore the power of AI
           </h1>
-          <p className="text-white md:text-lg mt-6 text-center">Ours featured Models</p>
-        </div>
+          <p className="text-white md:text-lg mt-6 text-center">
+            Ours featured Models
+          </p>
+        </div> */}
+        <HeroBoxes/>
 
-        <div className="mb-16">
+
+        {/* <div className="mb-16">
           <div className=" p-8">
             <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
               <Card className="md:col-span-3 bg-indigo-900 p-2 rounded-lg relative overflow-hidden border-gray-300 hover:border-gray-200">
                 <div className="space-y-4">
                   <div className="h-[300px] sm:h-[400px] relative">
                     {" "}
-                    {/* Increased height */}
+
                     <Image
                       src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSoab11Lk3qVh1Hriq58N5MljAb_RhkXg1t9Q&s"
                       alt="Goal tracking visual"
@@ -87,7 +108,7 @@ export default function GeneratePage() {
                       objectFit="cover"
                       className="rounded-md"
                     />
-                    {/* Blur effect and text */}
+
                     <div className="absolute bottom-0 w-full bg-gradient-to-t from-indigo-900/90 to-transparent p-2 text-white text-sm font-medium text-center">
                       Empowering AI for Smarter Solutions
                     </div>
@@ -103,28 +124,32 @@ export default function GeneratePage() {
               <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 md:grid">
                 {[
                   {
-                    src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSTeIAh3vpfNhGXnZI3iFO_49DDWX3N69-qg&s",
+                    src:
+                      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSTeIAh3vpfNhGXnZI3iFO_49DDWX3N69-qg&s",
                     alt: "AI Generate",
                     title: "Streamlined Rental Solutions",
                     description:
                       "Simplify your rental processes with intelligent automation powered by AI.",
                   },
                   {
-                    src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU_deW0kRi7dabGk6lVHIdhzKsgnHgad5MOt6A8FZkiVtiZx9UTbSyh0gmCQ3plai6jVw&usqp=CAU",
+                    src:
+                      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU_deW0kRi7dabGk6lVHIdhzKsgnHgad5MOt6A8FZkiVtiZx9UTbSyh0gmCQ3plai6jVw&usqp=CAU",
                     alt: "AI Feature 2",
                     title: "Personalized Assistance",
                     description:
                       "Leverage AI for tailored recommendations and support in decision-making.",
                   },
                   {
-                    src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjGUfQDlWslL9bK4CBn2TQm1yJDA7W4Hmffg&s",
+                    src:
+                      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjGUfQDlWslL9bK4CBn2TQm1yJDA7W4Hmffg&s",
                     alt: "AI Feature 3",
                     title: "Ai Analytics",
                     description:
                       "Gain valuable insights with data-driven analytics and reporting.",
                   },
                   {
-                    src: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/output-4.webp",
+                    src:
+                      "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/output-4.webp",
                     alt: "AI Feature 4",
                     title: "Seamless Integration",
                     description:
@@ -143,7 +168,7 @@ export default function GeneratePage() {
                         objectFit="cover"
                         className="rounded-md"
                       />
-                      {/* Blur effect and text */}
+
                       <div className="absolute bottom-0 w-full bg-gradient-to-t from-indigo-900/90 to-transparent p-2 text-white text-sm font-medium text-center">
                         {card.title}
                       </div>
@@ -156,9 +181,9 @@ export default function GeneratePage() {
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 px-4  lg:grid-cols-3 items-center justify-center">
+        {/* <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 px-4  lg:grid-cols-3 items-center justify-center">
           {tools.map((tool) => (
             <Link href={tool.href} key={tool.href} className="max-w-fit">
               <CardContainer className="inter-var px-2" key={tool.href}>
@@ -203,7 +228,9 @@ export default function GeneratePage() {
               </CardContainer>
             </Link>
           ))}
-        </div>
+        </div> */}
+        <SolidBento/>
+
       </Container>
     </>
   );
