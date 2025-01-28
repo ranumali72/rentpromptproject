@@ -458,6 +458,7 @@ export interface Model {
     image: string | Media;
     id?: string | null;
   }[];
+  isFeatured?: boolean | null;
 
   settings?: {
     groqtextsettings?: ('maxtokens' | 'temperature' | 'stopsequences' | 'streaming')[] | null;

@@ -191,6 +191,19 @@ export const Models: CollectionConfig = {
       ],
     },
 
+    //isFeature
+     {
+         name: "isFeatured",
+         type: "checkbox",
+         label: "Is Featured",
+         defaultValue: false,
+         //required: true,
+         admin: {
+           description:
+             "Do you want to highlight the model by marking it as featured.",
+         },
+      },
+
 
 
     // model settings
