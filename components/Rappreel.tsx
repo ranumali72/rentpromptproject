@@ -14,12 +14,13 @@ interface RappReelProps {
   href?: string;
   query: TQueryValidator;
   user: User;
+  description?: string;
 }
 
 const FALLBACK_LIMIT = 4;
 
 const RappReel = (props: RappReelProps) => {
-  const { title, subtitle, href, query, user } = props;
+  const { title, subtitle, href, query, user, description } = props;
   // const [user, setUser] = useState();
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
@@ -82,8 +83,7 @@ const RappReel = (props: RappReelProps) => {
             <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">
               {title}
               <p className="text-sm">
-                A Rapp is a RentPrompts AI app that can be created in few
-                minutes with live preview feature.
+                {description}
               </p>
             </h3>
           ) : null}

@@ -231,32 +231,33 @@ const Pricing: React.FC = () => {
   return (
     <>
       <Container>
-        <h1 className="md:text-5xl text-3xl font-bold text-center my-8 md:mt-24">
-          {/* Pay-as-you go */}
-          Use-and-Pay Pricing
-        </h1>
-        <p className="md:w-[550px] md:text-xl mx-auto text-center my-3 md:mt-2">
-          Pay only for the AI models you use, directly at vendor rates. No
-          contracts, no extra charges, no complexity—just straightforward
-          pricing.
-        </p>
-        <div className="flex justify-center mb-10 relative">
-          <div className="absolute w-64 h-64 rounded-full bg-gradient-to-r from-blue-400 to-purple-400 blur-3xl opacity-90"></div>
+        <div className="flex flex-col  lg:flex-row gap-4 items-center mt-20 mx-4 md:mx-8">
+        <div className="flex lg:w-[40%] gap-4 w-full items-center lg:text-left lg:justify-end justify-center">
+        <div className="flex justify-center relative h-fit">
+          <div className="absolute w-10 h-10 rounded-full bg-gradient-to-r from-blue-400 to-purple-400 blur-3xl opacity-90"></div>
           <Image
             src={Winner.src}
             alt="pricing logo"
-            width={200}
-            height={100}
+            width={100}
+            height={50}
             className="relative z-10"
           />
         </div>
+        <h1 className="md:text-4xl h-fit text-3xl font-bold ">
+          {/* Pay-as-you go */}
+          Use-and-Pay<br/> Pricing
+        </h1>
+        </div>
+        <p className="lg:ml-10 lg:w-[60%] w-full md:text-lg mx-auto text-center lg:text-left lg:pt-3">
+          Pay only for the AI models you use, directly at vendor rates. No
+          contracts,<br className="max-lg:hidden"/> no extra charges, no complexity—just straightforward
+          pricing.
+        </p>
+        </div>
+        
 
         <div defaultValue="account" className="w-11/12 mx-auto md:w-full ">
-          <div className="text-4xl text-center font-extrabold text-white">
-            <h1>Plans</h1>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full md:w-11/12 mx-auto place-items-center bg-gradient-to-br px-0 md:px-4 py-12 text-slate-900">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full md:w-11/12 mx-auto place-items-center bg-gradient-to-br px-0 md:px-4 py-6 text-slate-900">
             {plansDummyData.map((plan, index) => (
               <div
                 key={plan.id}
@@ -346,7 +347,7 @@ const Pricing: React.FC = () => {
                 )}
                 <button
                   onClick={() => handleButtonClick(plan)} // Function to open the popup
-                  className="bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium py-2 px-4 rounded-md w-full"
+                  className="bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700 text-white text-sm font-medium py-2 px-4 rounded-md w-full"
                 >
                   {plan.button}
                 </button>

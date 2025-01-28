@@ -142,6 +142,7 @@ const Home = async () => {
             query={{ limit: 8 }}
             href="/marketplace"
             title="Brand new AI Apps"
+            description="Explore cutting-edge RentPrompts AI apps (Rapps), built in seconds with live previews and no coding required."
             user={user}
           />
 
@@ -156,6 +157,7 @@ const Home = async () => {
             query={{ limit: 8, sort: "likes" }}
             href="/marketplace"
             title="Trending AI Apps"
+            description="Save time and costs with optimized AI apps designed for impactful content generation."
             user={user}
           />
 

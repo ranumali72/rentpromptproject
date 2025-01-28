@@ -349,12 +349,12 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       <div className="w-full mx-auto">
         <DynamicSquareBackground
           buttonHref="#"
-          buttonHref1="#"
+          buttonHref1="/dashboard"
           buttonText=""
-          buttonText1=""
+          buttonText1="LIST NOW"
           description="The ultimate platform for AI enthusiasts, prompt engineers, and creative minds to buy, sell, and monetize AI prompts and applications effortlessly."
           tag="Explore"
-          title="Market PLace"
+          title="Marketplace"
           image="./img/marketplace.png"
           image1=""
         />
@@ -394,7 +394,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       className={`w-full p-2 text-center rounded-lg ${selectedView === 'rapps' ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}
       onClick={() => setSelectedView('rapps')}
     >
-      Rapps
+      AI Apps
     </Button>
     <Button
       variant={`${selectedView === 'products' ? 'gradient' : 'white'}`}
