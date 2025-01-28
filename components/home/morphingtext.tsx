@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
  
 const morphTime = 1.0;
-const cooldownTime = 3.5;
+const cooldownTime = 6;
  
 const useMorphingText = (texts: string[]) => {
   const textIndexRef = useRef(0);

@@ -10,14 +10,14 @@ export const handler: PayloadHandler = async (req, res) => {
     promptValues,
     negativeValues,
     systemValues,
-    image,
+    url,
   }: {
     obj: any;
     // url: string | null;
     promptValues: any;
     negativeValues: any;
     systemValues: any;
-    image: any;
+    url: any;
   } = req.body;
   const payload = req.payload;
   const id = req.params.id;
@@ -92,7 +92,7 @@ export const handler: PayloadHandler = async (req, res) => {
       negativePrompt: negativePrompt,
       systemPrompt: systemPrompt,
       settings: rapp.settings??{},
-      image: image,
+      image: url,
     });
 
     res.status(200).send({

@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "../ui/input";
+import Link from "next/link";
 
 const StepThree = ({ formData, setFormData, errors, setErrors }) => {
   const [file, setFile] = useState(null);
@@ -89,9 +90,9 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
 
   return (
     <div className="grid gap-6">
-      <h2 className="text-4xl font-extrabold text-center text-white break-words whitespace-normal">
+      {/* <h2 className="text-4xl font-extrabold text-center text-white break-words whitespace-normal">
         Step 3: Completion Details
-      </h2>
+      </h2> */}
       {/* Related Files */}
       <div className="flex flex-col">
         <label className="text-sm font-medium">Related Files:</label>
@@ -101,6 +102,9 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
           onChange={handleFileChange}
           className="w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
+         <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
+          Upload if any file is required for better understanding of bounty requirements.
+        </p>
         <div className="mt-2 flex flex-wrap items-center space-x-2">
           {file && (
             <p className="mt-2 text-sm text-gray-500">
@@ -116,16 +120,16 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
                 ✅ File uploaded successfully!
               </span>
             )}
-            {errors.product_files && (
+            {/* {errors.product_files && (
               <p className="text-red-500 text-sm mt-0">
                 {errors.product_files}
               </p>
-            )}
+            )} */}
           </div>
         </div>
       </div>
       <div>
-        <label className="flex items-center">
+        <label className="flex items-center cursor-pointer">
           <input
             type="checkbox"
             name="termsAccepted"
@@ -134,8 +138,16 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
             className="mr-2"
             required
           />
-          Accept Terms and Conditions
+           <Link
+            href={"/bountytandc"}
+             target="_blank"
+            >
+              Accept Terms and Conditions
+            </Link>
         </label>
+        <p className="text-sm text-gray-400 mt-1 ms-1">
+          Accepting bounty terms and conditions is mandatory.
+        </p>
         {errors.termsAccepted && (
           <p className="text-red-500 text-sm mt-1">{errors.termsAccepted}</p>
         )}
@@ -143,7 +155,7 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
 
       {/* Send for Approval */}
       <div>
-        <label className="flex items-center">
+        <label className="flex items-center cursor-pointer">
           <input
             type="checkbox"
             name="needsApproval"
@@ -154,6 +166,9 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
           />
           Send for Approval
         </label>
+        <p className="text-sm text-gray-400 mt-1 ms-1">
+                  Mark this as needing approval by admin.
+        </p>
       </div>
     </div>
   );

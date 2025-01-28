@@ -216,7 +216,7 @@ const ModelDetails = () => {
         {/* Navigate Back Button */}
         <div className="flex justify-start">
           <button
-            onClick={() => router.push("/generate/musicgen")}
+            onClick={() => router.push("/generate/music")}
             className="flex ml-3 md:mt-12 md:ml-20 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
           >
             <ArrowLeft className="w-5 h-5" />

@@ -39,10 +39,10 @@ export default function DynamicSquareBackground({
         }
       `}
       </style>
-      <div className="relative flex w-full  flex-col gap-8 overflow-hidden rounded-xl md:px-8 py-4 md:pb-10 shadow-sm dark:shadow-black items-center">
+      <div className="relative flex w-full  flex-col gap-8 overflow-hidden rounded-xl md:px-8 mt-20 min-h-[16rem] shadow-sm dark:shadow-black items-center justify-center h-full">
         <DecorativeTilesBackground />
-        <div className="flex justify-between items-cente h-fit w-[80%] mt-20 z-20">
-          <div className="z-20 md:w-3/5 lg:w-3/4">
+        <div className="flex items-center w-[80%] z-20 py-6">
+          <div className="z-20 md:w-1/2 h-full items-center">
             <div className="">
               <h3 className="inline font-semibold text-2xl text-neutral-100">
                 {title}
@@ -51,7 +51,7 @@ export default function DynamicSquareBackground({
                 {tag}
               </p>
             </div>
-            <p className="mt-1 text-neutral-400 break-words whitespace-normal w-full sm:w-80 md:w-96 lg:w-[35rem]">
+            <p className="mt-1 text-neutral-400 break-words whitespace-normal w-full">
               {description}
             </p>
             <div className="flex gap-4 mt-4">
@@ -83,22 +83,21 @@ export default function DynamicSquareBackground({
               </div>
             </div>
           </div>
-          <div className="relative p-4 hidden md:block md:w-2/5 lg:w-1/4">
+          
+        </div>
+        <div className="absolute w-full h-full items-center z-0">
             {/* First Image */}
             {image && (
-              <div className="absolute object-fill h-40 top-0 -right-5 w-40 lg:right-5 hidden md:block">
-                <img src={image} alt="" className="object-fill" />
-              </div>
+                <img src={image} alt="" className="object-cover w-full h-full object-center" />
             )}
 
             {/* Second Image */}
-            {image1 && (
+            {/* {image1 && (
               <div className="absolute top-16 right-10 lg:right-32 h-52 w-40 hidden md:block">
                 <img src={image1} alt="" className="object-fill" />
               </div>
-            )}
+            )} */}
           </div>
-        </div>
       </div>
     </>
   );

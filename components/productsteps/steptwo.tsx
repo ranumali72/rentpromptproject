@@ -1,8 +1,9 @@
-"use client"
+"use client";
 import Link from "next/link";
 import { useState } from "react";
 import { Textarea } from "../ui/textarea";
 import { Input } from "../ui/input";
+import coinImage from "../../public/img/coin-png.png";
 
 interface FormDataType {
   name: string;
@@ -13,6 +14,25 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
   const [errors, setErrors] = useState<Partial<FormDataType>>({});
   const handleChange = (e) => {
     const { name, value } = e.target;
+
+    // if (name === "price") {
+    //   // Allow only numbers with an optional single decimal point and prevent negative values
+    //   if (!/^\d*\.?\d{0,1}$/.test(value) || parseFloat(value) < 0) {
+    //     return; // Prevent invalid input
+    //   }
+    // }
+    if (name === "price") {
+      // Ensure the input doesn't allow negative values or more than one decimal point
+      if (!/^\d*\.?\d{0,1}$/.test(value)) {
+        return; // Prevent invalid input
+      }
+
+      // Prevent negative values programmatically
+      if (parseFloat(value) < 0) {
+        return;
+      }
+    }
+
     setFormData((prev) => ({ ...prev, [name]: value }));
 
     if (value.trim() !== "") {
@@ -40,9 +60,9 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
       newErrors.description = "Product Description is required.";
     }
 
-    if (!formData.price || formData.price <= 0) {
-      newErrors.price = "Product Price is required and must be greater than 0.";
-    }
+    // if (!formData.price || formData.price == 0) {
+    //   newErrors.price = "Product Price is required and must be greater than 0.";
+    // }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -52,14 +72,14 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
   };
 
   return (
-    <div className="p-8 rounded-lg max-w-4xl mx-auto text-gray-100">
-      <h3 className="md:text-4xl text-2xl font-extrabold text-center mb-8">
+    <div className="p-8 rounded-lg mx-auto text-gray-100">
+      {/* <h3 className="md:text-4xl text-2xl font-extrabold text-center mb-8">
         Step 2: Enter Product Details
-      </h3>
+      </h3> */}
 
-      <div className="grid gap-0">
-        <label htmlFor="" className="">
-          Product Title :{" "}
+      <div className="grid gap-0 w-full">
+        <label htmlFor="" className="text-sm mb-1">
+          Product Title <span className="text-red-500">*</span> :{" "}
         </label>
         <Input
           type="text"
@@ -69,29 +89,32 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           placeholder="Product Name"
           className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
-        {errors.name && <p className="text-sm text-red-500 mt-1">{errors.name}</p>}
+        {errors.name && (
+          <p className="text-sm text-red-500 mt-1">{errors.name}</p>
+        )}
         <p className="text-sm text-gray-400 mt-1 ms-1">
           Enter the product title.
         </p>
 
-        <label htmlFor="" className="mt-4">
-          Product Description :{" "}
+        <label htmlFor="" className="mt-4 mb-1 text-sm ">
+          Product Description <span className="text-red-500">*</span> :{" "}
         </label>
         <Textarea
           name="description"
           value={formData.description}
           onChange={handleChange}
           placeholder="Product Description"
-          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400 h-35"
         ></Textarea>
         {errors.description && (
           <p className="text-sm text-red-500 mt-1">{errors.description}</p>
         )}
         <p className="text-sm text-gray-400 mt-1 ms-1">
-          Provide a brief description of the product.
+          Highlight what makes your product unique and valuable to potential
+          buyers. A thorough and engaging description can help boost your sales.
         </p>
 
-        <label htmlFor="" className="mt-4">
+        <label htmlFor="" className="mt-4 mb-1 text-sm">
           Product Price :{" "}
         </label>
         <Input
@@ -99,12 +122,21 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           name="price"
           value={formData.price}
           onChange={handleChange}
-          placeholder="Price (in USD)"
+          placeholder="Price (in joules)"
           className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+          autoComplete="off"
         />
-        {errors.price && <p className="text-sm text-red-500 mt-1">{errors.price}</p>}
-        <p className="text-sm text-gray-400 mt-1 ms-1">
-          Enter the product price.
+        {errors.price && (
+          <p className="text-sm text-red-500 mt-1">{errors.price}</p>
+        )}
+        <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
+          Enter the product price in credits. (1
+          <img
+            src={coinImage.src}
+            alt=""
+            className="h-5 w-5 inline-block mx-1"
+          />
+          = 1 INR ~ 0.012 USD)
         </p>
       </div>
 
@@ -113,13 +145,13 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           <button
             onClick={prevStep}
             className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"
-            >
+          >
             Previous
           </button>
           <Link
             href="/dashboard"
             className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
-            >
+          >
             Cancel
           </Link>
         </div>

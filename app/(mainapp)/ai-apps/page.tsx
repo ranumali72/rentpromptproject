@@ -74,20 +74,23 @@ const RentPage = async () => {
   const fetchUserLazy = fetchUser();
   return (
     <>
+    
+    <Container>
     <div className="w-full mx-auto rounded-md overflow-hidden">
         <DynamicSquareBackground
         buttonHref="#"
         buttonHref1="#"
         buttonText="Rent Now"
         buttonText1=""
-        description="Create and monetize AI apps with ease"
+        description="Explore 100+ curated AI Apps made by expert AI creators
+Midjourney, ChatGPT, DALL·E, Sora, FLUX & more
+"
         tag="Alpha"
-        title="AI Apps"
-        image=""
+        title="AI App Store"
+        image="./img/aiapps.png"
         image1=""
         />
         </div>
-    <Container>
       <Loader />
       <div>
         <RentPageClient user={await fetchUserLazy} />

@@ -54,10 +54,10 @@ export default function CreateBountyForm({ user }) {
       newErrors.content = "Bounty Description is required";
       valid = false;
     }
-    if (!formData.tags || formData.tags.length === 0) {
-      newErrors.tags = "Select at least one tag";
-      valid = false;
-    }
+    // if (!formData.tags || formData.tags.length === 0) {
+    //   newErrors.tags = "Select at least one tag";
+    //   valid = false;
+    // }
     setErrors(newErrors);
     return valid;
   };
@@ -86,10 +86,10 @@ export default function CreateBountyForm({ user }) {
     let valid = true;
     const newErrors = { ...errors };
 
-    if (!formData.product_files) {
-      newErrors.product_files = "Bounty Status is required";
-      valid = false;
-    }
+    // if (!formData.product_files) {
+    //   newErrors.product_files = "Bounty Status is required";
+    //   valid = false;
+    // }
 
     setErrors(newErrors);
     return valid;
@@ -301,6 +301,7 @@ export default function CreateBountyForm({ user }) {
   return (
     <>
       <TopHeader
+        user={user}
         title="Create Bounty"
         buttonName="Bounties"
         buttonLink="/dashboard/bounties"

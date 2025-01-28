@@ -155,6 +155,17 @@ export const Models: CollectionConfig = {
       ],
     },
     {
+      name: "isFeatured",
+      type: "checkbox",
+      label: "Is Featured",
+      defaultValue: false,
+      //required: true,
+      admin: {
+        description:
+          "Do you want to highlight the model by marking it as featured.",
+      },
+   },
+    {
       type: "checkbox",
       name: "imageinput",
       label: "Allow user to send image as Input",

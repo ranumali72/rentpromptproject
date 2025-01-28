@@ -219,7 +219,7 @@ const BlogMultiStepForm = () => {
 
           setFormData((prevData) => ({
             ...prevData,
-            images: [...prevData.images, ...uploadedImages],
+            images: uploadedImages,
           }));
 
           setImageUpload(true);
@@ -291,27 +291,14 @@ const BlogMultiStepForm = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  // const modules = {
-  //   toolbar: [
-  //     [{ header: [1, 2, 3, 4, 5, 6, false] }],
-  //     [{ font: [] }],
-  //     ["bold", "italic", "underline", "strike", "blockquote"],
-  //     [
-  //       { list: "ordered" },
-  //       { list: "bullet" },
-  //       { indent: "-1" },
-  //       { indent: "+1" },
-  //     ],
-  //     ["link", "image"],
-  //   ],
-  // };
-
   const modules = {
     toolbar: [
       [{ header: [1, 2, 3, 4, 5, 6, false] }],
       [{ list: "ordered" }],
       ["bold", "italic", "underline"],
-      ["link", "image"],
+      ["link", 
+        // "image"
+      ],
     ],
   };
 
@@ -482,6 +469,7 @@ const BlogMultiStepForm = () => {
   return (
     <>
       <TopHeader
+        user={user}
         title="Create Blog"
         buttonName="Blogs"
         buttonLink="/dashboard/blogs"
@@ -495,7 +483,7 @@ const BlogMultiStepForm = () => {
               <div>
                 <div className="mb-4">
                   <label className="block text-sm font-medium mb-2">
-                    Blog Title
+                    Blog Title  <span className="text-red-500">*</span> :
                   </label>
                   <Input
                     type="text"
@@ -514,7 +502,7 @@ const BlogMultiStepForm = () => {
                 </div>
                 <div className="mb-4">
                   <label className="block text-sm font-medium mb-2">
-                    Blog Description
+                    Blog Description <span className="text-red-500">*</span> :
                   </label>
                   <Textarea
                     value={formData.content}
@@ -550,7 +538,7 @@ const BlogMultiStepForm = () => {
               <div>
                 <div className="mb-4 relative">
                   <label className="block text-sm font-medium mb-2">
-                    Blog Content
+                    Blog Content  <span className="text-red-500">*</span> :
                   </label>
                   <ReactQuill
                     theme="snow"
@@ -562,7 +550,7 @@ const BlogMultiStepForm = () => {
                     modules={modules}
                   />
                   <p className="text-sm text-gray-400 mt-1 ms-1">
-                    Enter the blog content.
+                    Write the blog here.
                   </p>
                 </div>
 
@@ -604,7 +592,7 @@ const BlogMultiStepForm = () => {
                       htmlFor="image"
                       className="block text-sm font-medium mb-2"
                     >
-                      Upload Images:
+                      Upload Images  <span className="text-red-500">*</span> :
                     </label>
                     <Input
                       type="file"
@@ -619,7 +607,7 @@ const BlogMultiStepForm = () => {
                     )}
                     <div className="flex items-center mt-1">
                       <p className="text-sm text-gray-400 ms-1">
-                        add the blog image.
+                        Upload thumbnail image for the blog.
                       </p>
                       <div className="flex items-center space-x-2 ms-2">
                         {loading && (
@@ -639,7 +627,7 @@ const BlogMultiStepForm = () => {
                   htmlFor=""
                   className="block text-sm font-medium mt-10 mb-2"
                 >
-                  Choose a tag
+                  Choose a tag  <span className="text-red-500">*</span> :
                 </label>
                 <div className="flex flex-wrap gap-3">
                   {tagOptions.map((option, index) => (
@@ -657,12 +645,12 @@ const BlogMultiStepForm = () => {
                   ))}
                 </div>
                 <p className="text-sm text-gray-400 mt-1 ms-1">
-                  select the blog tags.
+                Select a tag best suitable for the blog for better user understanding.
                 </p>
 
                 <div className="mt-10 mb-6">
                   <label className="block text-sm font-medium mb-2">
-                    Reading Time (in minutes)
+                    Reading Time (in minutes)  <span className="text-red-500">*</span> :
                   </label>
                   <Input
                     type="number"
@@ -673,7 +661,7 @@ const BlogMultiStepForm = () => {
                     placeholder="Enter total minutes"
                   />
                   <p className="text-sm text-gray-400 mt-1 ms-1">
-                    Enter the blog reading timing.
+                  Mention reading time for the blog.
                   </p>
                 </div>
 
@@ -693,7 +681,7 @@ const BlogMultiStepForm = () => {
                     </label>
                   </div>
                   <p className="text-sm text-gray-400 mt-1 ms-1">
-                    check this send to approved
+                  Mark the blog as needing approval by admin.
                   </p>
                 </div>
 

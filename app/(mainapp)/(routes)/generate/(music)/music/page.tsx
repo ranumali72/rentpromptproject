@@ -1,10 +1,12 @@
 "use client";
 
 import * as z from "zod";
-import { ArrowLeft, ArrowRight, VideoIcon} from "lucide-react";
+//import { useState, useEffect } from 'react';
+import { ArrowLeft, ArrowRight, Music } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useEffect, useRef, useState } from 'react'
+import React from "react";
+
 import { formSchema } from "./constants";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
@@ -12,15 +14,15 @@ import { Button } from "@/components/ui/button";
 import { SpacesHeading } from "@/components/SpacesHeading";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
+import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
 import coinImage from "../../../../../../public/img/coin-png.png";
-import router from "next/router";
 import { usePathname, useRouter } from "next/navigation";
-import Link from 'next/link';
-import Image from 'next/image';
+import Image from "next/image";
 
-const Video = () =>  {
+const MusicGen = () => {
   const [model, setModel] = useState<any>([]);
   const router = useRouter();
 
@@ -32,8 +34,9 @@ const Video = () =>  {
   useEffect(() => {
     const fetchModels = async () => {
       try {
-        const res = await fetch(`/api2/models?type=video`);
+        const res = await fetch(`/api2/models?type=audio`);
         const getdata = await res.json();
+        // console.log("getdata", getdata);
         setModel(getdata.data);
       } catch (err) {
         console.error(err);
@@ -45,7 +48,7 @@ const Video = () =>  {
   return (
     <>
       <Loader />
-  <Container>
+      <Container>
         <div className="mb-8 md:mt-8 py-8 my-4 px-4 md:px-0 space-y-4">
           <div className="flex justify-start">
             <button
@@ -64,32 +67,31 @@ const Video = () =>  {
         </div>
 
         {/* Adjusted grid gap and layout */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 px-2 lg:grid-cols-3 items-center justify-center">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 px-4 md:grid-cols-3 lg:grid-cols-4 items-center justify-center">
 
           {model?.map((m: any) => (
-             <Link href={`/generate/videogen/${m.id}`} key={m.id}>
-             <CardContainer className="inter-var p-2">
-               <CardBody className="relative border shadow-sm rounded-xl overflow-hidden dark:border-neutral-700 dark:shadow-neutral-700/70 min-h-[250px] min-w-[390px] cursor-pointer flex flex-col">
+             <Link href={`/generate/music/${m.id}`} key={m.id} className="h-full">
+             <CardContainer className=" p-2 w-full">
+             <CardBody className="relative border shadow-sm rounded-xl overflow-hidden dark:border-neutral-700 cursor-pointer flex flex-col h-auto w-full">
                  {/* Background Image */}
-                 <Image
-                   src={m?.modelImage[0]?.image?.url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU_deW0kRi7dabGk6lVHIdhzKsgnHgad5MOt6A8FZkiVtiZx9UTbSyh0gmCQ3plai6jVw&usqp=CAU"} // Use m.image or a placeholder
-                   alt={m.name}
-                   layout="fill"
-                   objectFit="cover"
-                   className="absolute inset-0 w-full h-full"
-                 />
+                 <div className="relative">
+                   <Image
+                     src={m?.modelImage[0]?.image?.url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU_deW0kRi7dabGk6lVHIdhzKsgnHgad5MOt6A8FZkiVtiZx9UTbSyh0gmCQ3plai6jVw&usqp=CAU"} // Use m.image or a placeholder
+                     alt={m.name}
+                     width="100"
+                     height="80"
+                     objectFit="cover"
+                     className="w-full h-60 sm:h-52 md:h-44 object-cover aspect-video"
+                   />
+                   {/* Overlay */}
+                   {/* <div className="absolute inset-0 bg-gradient-to-b from-gray-900/80 to-transparent" /> */}
+                 </div>
            
-                 {/* Overlay */}
-                 <div className="absolute inset-0 bg-gradient-to-b from-gray-900/80 to-transparent" />
-           
-                 {/* Card Content */}
-                 <div className="relative z-10 flex flex-col h-full p-4">
+                 {/* Card Content (Below Image) */}
+                 <div className="relative z-10 flex flex-col p-4 bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 h-40">
                    {/* Card Title */}
-                   <CardItem
-                     translateZ="40"
-                     className="text-xl font-bold text-white"
-                   >
-                    {m.organization}/{m.name}
+                   <CardItem translateZ="40" className="text-lg font-bold text-white line-clamp-1">
+                     {m.organization}/{m.name}
                    </CardItem>
            
                    {/* Card Description */}
@@ -98,15 +100,14 @@ const Video = () =>  {
                      translateZ="40"
                      className="text-gray-300 text-sm mt-2 line-clamp-3"
                    >
-                     {m.description ||
-                       "Effortlessly generate stunning images using our AI model."}
+                     {m.description || "Effortlessly generate stunning images using our AI model."}
                    </CardItem>
            
                    {/* Cost Section */}
                    <CardItem
                      as="p"
                      translateZ="40"
-                     className="text-gray-300 text-sm mt-4 flex items-center"
+                     className="text-gray-300 absolute bottom-2 text-sm flex items-center bg-white/20 px-2 py-1 rounded-lg"
                    >
                      <span className="font-bold">Cost: </span>
                      {m.cost === 0 ? (
@@ -123,37 +124,28 @@ const Video = () =>  {
                        </span>
                      )}
                    </CardItem>
-           
-                   
+
+                   {/* Arrow Button */}
+                 <div className="mt-auto absolute bottom-0 right-0 p-2 flex justify-end">
+                   <CardItem
+                     translateZ={40}
+                     className="flex items-center justify-center px-4 py-2 rounded-lg bg-indigo-100 text-indigo-700 hover:text-white text-xs font-bold hover:bg-indigo-600"
+                   >
+                     <ArrowRight className="w-4 h-4" />
+                   </CardItem>
                  </div>
-                 {/* Arrow Button */}
-                 <div className="mt-auto p-2 flex justify-end">
-                     <CardItem
-                       translateZ={40}
-                       className="flex items-center justify-center px-4 py-2 rounded-lg bg-indigo-500 text-white text-xs font-bold hover:bg-indigo-600"
-                     >
-                       <ArrowRight className="w-4 h-4" />
-                     </CardItem>
-                     {/* <CardItem
-                       translateZ={40}
-                       className="flex items-center justify-center px-4 py-2 rounded-lg bg-indigo-500 text-white text-xs font-bold hover:bg-indigo-600"
-                     >
-                       {m.type}
-                     </CardItem> */}
-                   </div>
+                 </div>
+           
+                 
                </CardBody>
              </CardContainer>
            </Link>
+           
           ))}
         </div>
       </Container>
-
-
-
-
-      
     </>
   );
 };
 
-export default Video
+export default MusicGen;

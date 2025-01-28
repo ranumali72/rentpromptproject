@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import coinImage from "../../public/img/coin-png.png";
+import Image from "next/image";
 
 function EarningCard({ title, value, tooltipMessage }) {
   return (
@@ -34,9 +34,26 @@ function EarningCard({ title, value, tooltipMessage }) {
           </div>
         </div>
       </div>
-      <div className="flex items-center mt-2 text-2xl font-bold text-white">
-        <img src={coinImage.src} alt="" className="h-5 w-5" />
-        {value}
+      <div className="flex items-center mt-2 text-2xl font-bold text-white gap-1">
+        {title !== "Balance" ? (
+          <button className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent text-xs">
+            Coming Soon
+          </button>
+        ) : (
+          <>
+            <div className="flex -rotate-45">
+              <div className="motion-preset-stretch motion-duration-2000">
+                <Image
+                  src="/img/coin-png.png"
+                  width={36}
+                  height={36}
+                  alt="Coin"
+                />
+              </div>
+            </div>
+            {value}
+          </>
+        )}
       </div>
     </div>
   );

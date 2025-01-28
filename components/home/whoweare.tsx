@@ -51,13 +51,16 @@ const WhoWeAre = () => {
                 your one-stop platform for generative AI innovation.
               </p>
               <div className="flex flex-row gap-4">
+                <Link href="/marketplace">
                 <Button variant="white">
                   Explore Marketplace
                 </Button>
+                </Link>
+                <Link href="/">
                 <Button variant="gradient">
                   Launch AI Studio
                 </Button>
-              
+                </Link>
               </div>
             </div>
             <div className="relative flex flex-col items-center justify-center aspect-square md:aspect-auto">
@@ -296,7 +299,7 @@ const WhoWeAre = () => {
           </div>
         </BounceCard>
         <BounceCard className="col-span-12 md:col-span-4">
-          <CardTitle>Simless Integration</CardTitle>
+          <CardTitle>Seamless Integration</CardTitle>
           <div className="absolute bottom-0 left-4 right-4 top-16 translate-y-8 rounded-t-2xl bg-gradient-to-br from-gray-950 to-indigo-400 p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
           <Icons.easyIng className="w-full"/>
           </div>

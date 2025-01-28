@@ -35,7 +35,7 @@ const arr = [
   { name: "contact", path: "/services" },
   { name: "privacy policy", path: "/privacypolicy" },
   { name: "refund policy", path: "/refundpolicy" },
-  { name: "image generation", path: "/generate/imgen" },
+  { name: "image generation", path: "/generate/image" },
   { name: "discussion", path: "/community" },
   { name: "payout", path: "/payout" },
 ];
@@ -43,7 +43,8 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AccountDropdown4 from "./ui/header/profilenav";
 import ShinnyButton from "./ui/ShinnyButton";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import StaticUserBalance from "./ui/header/staticpricing";
 
 const Navbar = ({ user }) => {
   const router = useRouter();
@@ -53,6 +54,8 @@ const Navbar = ({ user }) => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const pathname = usePathname();
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -146,10 +149,10 @@ const Navbar = ({ user }) => {
       {/* Main Navbar */}
       <div
         className={`${
-          showLayers ? "md:py-6" : "md:py-4"
+          showLayers ? "md:py-4" : "md:py-3"
         } bg-indigo-800 py-4 text-white border-b border-gray-800 z-50 relative transition-all duration-300`}
       >
-        <div className="container mx-auto flex justify-between items-center px-4">
+        <div className="container mx-auto grid grid-cols-3 justify-between items-center px-4 w-full">
           <div className="flex flex-row gap-1 md:gap-2 items-center">
             {/* Menu Icon / Close X */}
             {!menuOpen && (
@@ -165,28 +168,33 @@ const Navbar = ({ user }) => {
               />
             )}
             <Link
-        href='/sell'
-        target="_blank"
-        className="hidden md:block"
+        href='/dashboard'
+        className="hidden md:block cursor-pointer"
         >
 <ShinnyButton className="bg-white">
-<p className="text-indigo-600 ">Sell</p>
+<p className="text-indigo-600 ">SELL</p>
 
   </ShinnyButton>      </Link>
-            {user?.id && <UserBalance user={user} />}
+  {user?.id ? (
+        <UserBalance user={user} /> // Show UserBalance when user is present
+      ) : (
+        <StaticUserBalance />
+      )}
           </div>
 
+          <div className="w-fit justify-self-center">
           <Link
             href="/"
-            className="absolute right-0 left-0 flex justify-self-center my-auto"
+            className="flex justify-self-center my-auto"
           >
             <Icons.betalogo
               className={`${
                 showLayers ? "h-10" : "h-8"
-              } hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto`}
+              } hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto mt-2`}
             />
             <Icons.logo className="md:hidden h-8 w-auto fill-primary" />
           </Link>
+          </div>
 
           {/* Search Icon / Close X */}
 
@@ -218,58 +226,42 @@ const Navbar = ({ user }) => {
         className="hidden md:block bg-indigo-800 text-white py-2 z-40 w-full border-b border-gray-800 border-opacity-70"
       >
         <div className="container mx-auto flex justify-around">
-          <nav className="flex gap-3">
-            <Link
-              href="/community/"
-              className="text-sm font-bold hover:text-muted-foreground transition-colors"
-            >
-              <button>COMMUNITY</button>
-            </Link>
-            <Link
-              href="/ai-apps"
-              className="text-sm font-bold hover:text-muted-foreground transition-colors"
-            >
-              <button>AI APPS</button>
-            </Link>
-            <Link
-              href="/marketplace"
-              className="text-sm font-bold hover:text-muted-foreground transition-colors"
-            >
-              <button>MARKETPLACE</button>
-            </Link>
-            <Link
-              href="/generate"
-              className="text-sm font-bold hover:text-muted-foreground transition-colors"
-            >
-              <button className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
-                GENERATE
-              </button>
-            </Link>
-            <Link
-              href="/bounties"
-              className="text-sm font-bold hover:text-muted-foreground transition-colors"
-            >
-              <button>BOUNTY</button>
-            </Link>
-            <Link
-              href="/academy"
-              className="text-sm font-bold hover:text-muted-foreground transition-colors"
-            >
-              <button>ACADEMY</button>
-            </Link>
-            <Link
-              href="/blog"
-              className="text-sm font-bold hover:text-muted-foreground transition-colors"
-            >
-              <button>BLOGS</button>
-            </Link>
-            <Link
-              href="/aboutus"
-              className="text-sm font-bold hover:text-muted-foreground transition-colors"
-            >
-              <button>ABOUT US</button>
-            </Link>
-          </nav>
+        <nav className="flex gap-4">
+      {[
+        { href: '/community', label: 'COMMUNITY' },
+        { href: '/bounties', label: 'BOUNTY' },
+        { href: '/ai-apps', label: 'AI APPS' },
+        { href: '/marketplace', label: 'MARKETPLACE' },
+        { href: '/generate', label: 'GENERATE' },
+        { href: '/academy', label: 'ACADEMY' },
+        { href: '/blog', label: 'BLOGS' },
+        { href: '/aboutus', label: 'ABOUT US' },
+      ].map(({ href, label }) => (
+        <Link
+          key={href}
+          href={href}
+          className={`text-sm font-bold transition-colors ${
+            pathname === href
+              ? 'text-white' // Active link color
+              : 'hover:text-muted-foreground' // Default hover color
+          }`}
+        >
+          <button
+            className={`${
+              ['/ai-apps', '/marketplace', '/generate'].includes(href)
+                ? 'bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent'
+                : ''
+            } ${
+              pathname === href
+                ? 'border-b-2 border-white' // Optional active underline style
+                : ''
+            }`}
+          >
+            {label}
+          </button>
+        </Link>
+      ))}
+    </nav>
         </div>
       </motion.div>
 

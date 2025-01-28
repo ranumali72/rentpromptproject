@@ -150,7 +150,6 @@ export interface Product {
       }[]
     | null;
   product_type?: ('3D' | 'gpt' | 'image' | 'music' | 'video') | null;
-  category?: ('all' | 'gpt' | 'image') | null;
   listingCategory?: ('asset' | 'prompt') | null;
   product_files?: (string | null) | ProductFile;
   approvedForSale?: ('pending' | 'approved' | 'denied') | null;
@@ -311,7 +310,7 @@ export interface Rapp {
         id?: string | null;
       }[]
     | null;
-  category?: (string | Category)[] | null;
+  category?: (string | null) | Category;
   tags?: (string | Tag)[] | null;
   name: string;
   slug?: string | null;
@@ -394,6 +393,16 @@ export interface Model {
   name: string;
   description: string;
   type: 'text' | 'image' | 'audio' | 'video' | 'vision';
+  modelImage: {
+    image: string | Media;
+    id?: string | null;
+  }[];
+  organization: string;
+  organizationImage: {
+    image: string | Media;
+    id?: string | null;
+  }[];
+  isFeatured?: boolean | null;
   imageinput: boolean;
   provider: 'groq' | 'openai' | 'replicate' | 'falai';
   settings: {
@@ -587,15 +596,6 @@ export interface PrivateRapp {
   tokens: number;
   image?: string | Media | null;
   creator: string | User;
-  modelImage: {
-    image: string | Media;
-    id?: string | null;
-  }[];
-  organization: string;
-  organizationImage: {
-    image: string | Media;
-    id?: string | null;
-  }[];
   systemVariables?:
     | {
         name: string;

@@ -66,15 +66,15 @@ export default function MultiStepForm() {
      }, []);
 
 
-    useEffect(() => {
-      const timeout = setTimeout(() => {
-        if (!user) { 
-          router.push("/sign-in");
-        }
-      }, 4000); 
+    // useEffect(() => {
+    //   const timeout = setTimeout(() => {
+    //     if (!user) { 
+    //       router.push("/sign-in");
+    //     }
+    //   }, 4000); 
     
-      return () => clearTimeout(timeout); 
-    }, [user]);
+    //   return () => clearTimeout(timeout); 
+    // }, [user]);
     
 
   useEffect(() => {
@@ -136,6 +136,7 @@ export default function MultiStepForm() {
   return (
     <>
       <TopHeader
+        user={user}
         title="Create Product"
         buttonName="Products"
         buttonLink="/dashboard/products"

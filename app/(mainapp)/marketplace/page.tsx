@@ -67,19 +67,6 @@ export default async function ExplorePage() {
 
   return (
     <>
-      <div className="w-full mx-auto">
-        <DynamicSquareBackground
-          buttonHref="#"
-          buttonHref1="#"
-          buttonText=""
-          buttonText1=""
-          description="Search, buy, and utilize AI-generated digital assets, creative prompts, and innovative applications (Rapps) in our marketplace. Discover top-tier AI resources to enhance your projects effortlessly. Unlock the full potential of AI-driven solutions today!"
-          tag="Expore"
-          title="Explore AI-Generated Digital Assets, Prompts, and Applications (Rapps) Marketplace"
-          image="https://media.istockphoto.com/id/1065043970/photo/young-woman-sitting-on-edge-looks-out-at-view.jpg?s=612x612&w=0&k=20&c=zXlF6EJwCHDAtEJ_kh8zs6PqliCKZA75F93ffAkJURY="
-          image1="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfrNwNS5KfQPYi3SqnXViCj5yC7RgxAz089A&s"
-        />
-      </div>
       <RentPlace user={user} />
     </>
   );

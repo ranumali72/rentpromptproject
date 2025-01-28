@@ -11,7 +11,7 @@ const CartItem = ({ product }: { product: Product }) => {
   const { removeItem } = useCart()
 
   const label = PRODUCT_CATEGORIES.find(
-    ({ value }) => value === product.category
+    ({ value }) => value === "all"
   )?.label
 
   return (

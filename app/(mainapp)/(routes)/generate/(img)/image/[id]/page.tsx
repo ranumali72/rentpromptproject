@@ -204,7 +204,7 @@ const ModelDetails = () => {
     <div className="min-h-screen py-10 ">
       <div className="flex justify-start">
         <button
-          onClick={() => router.push("/generate/imgen")}
+          onClick={() => router.push("/generate/image")}
           className="flex ml-3 lg:ml-20 md:mt-12 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
         >
           <ArrowLeft className="w-5 h-5" />

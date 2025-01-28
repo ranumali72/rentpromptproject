@@ -20,17 +20,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
   // ************************************//
   const save = async () => {
-    // Ensure required fields are filled
-    if (!formData.product_type || !formData.name || !formData.price) {
-      toast.error("Please fill out all required fields.");
-      return;
-    }
-
     const price = parseFloat(formData.price);
-    if (isNaN(price) || price <= 0) {
-      toast.error("Please enter a valid price.");
-      return;
-    }
 
     setLoading(true);
 
@@ -48,7 +38,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         })
         .filter(Boolean);
       const productFile_id = formData.product_files?.id;
-
+      // console.log("productimg", productimg);
       const dataToSend = {
         ...formData,
         price,
@@ -57,16 +47,6 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       };
       // console.log("dataToSend", dataToSend);
 
-      // const response = await fetch(
-      //   `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products`,
-      //   {
-      //     method: "POST",
-      //     headers: {
-      //       "Content-Type": "application/json",
-      //     },
-      //     body: JSON.stringify(dataToSend),
-      //   }
-      // );
       let response;
       if (id) {
         // If id exists in the query parameters, perform an update (PUT request)
@@ -99,10 +79,10 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       const responseData = await response.json();
       // console.log("Response data:", responseData);
 
-      toast.success("Data saved successfully!");
+      toast.success("Data saved successfully! ");
       router.push("/dashboard/products");
     } catch (error) {
-      console.error(error);
+      console.error("api error", error);
       toast.error("An error occurred while saving data.");
     } finally {
       setLoading(false);
@@ -129,7 +109,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         .filter(Boolean);
 
       const productFile_id = formData.product_files?.id;
-
+      // console.log("productimg publish", productimg);
       const dataToSend = {
         ...formData,
         price: parseFloat(formData.price),
@@ -137,7 +117,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         product_files: productFile_id,
         needsApproval: true,
       };
-
+      // console.log("Data to send:", dataToSend);
       // const response = await fetch(
       //   `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products`,
       //   {
@@ -179,7 +159,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       if (!response.ok) throw new Error("Failed to submit data");
 
       const responseData = await response.json();
-      toast.success("Data submitted successfully!");
+      toast.success("Data submitted successfully! Send for approve...");
       // console.log("Response Data:", responseData);
       router.push("/dashboard/products");
     } catch (error) {
@@ -210,56 +190,74 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
   // console.log("formdata", formData);
   return (
     <div className="p-8 mx-auto text-white">
-      <h3 className="md:text-4xl text-2xl font-bold text-center mb-6">   
+      {/* <h3 className="md:text-4xl text-2xl font-bold text-center mb-6">   
         Step 4: Confirmation
-      </h3>
+      </h3> */}
 
       {/* Existing fields */}
       <div className="mb-6">
-        <label className="block mb-2">Product Type :</label>
+        {/* <label className="block mb-2">Product Type :</label> */}
 
         <CustomDropdown
-        label="Product Type"
-        options={["3D", "GPT", "Image", "Music", "Video"]}
-        selectedValue={formData.product_type}
-        onSelect={handleDropdownChange}
-        error={!formData.product_type ? "Please select a product type." : undefined}
-      />
+          label="Product Type"
+          options={["3D", "GPT", "Image", "Music", "Video"]}
+          selectedValue={formData.product_type}
+          onSelect={handleDropdownChange}
+          error={
+            !formData.product_type ? "Please select a product type." : undefined
+          }
+          disabled
+        />
       </div>
 
       <div className="mb-6">
-        <label className="block mb-2">Product Title :</label>
-        <Input
+        <label className="block mb-1 text-sm">Product Title :</label>
+        {/* <Input
           type="text"
           name="name"
           value={formData.name}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
+          readOnly
+          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none cursor-not-allowed opacity-50"
+        /> */}
+        <input
+          type="text"
+          name="name"
+          value={formData.name}
+          onChange={handleChange}
+          readOnly
+          aria-disabled="true"
+          placeholder="Enter your name"
+          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
         />
       </div>
 
       <div className="mb-6">
-        <label className="block mb-2">Product Description :</label>
-        <Textarea
+        <label className="block mb-1 text-sm">Product Description :</label>
+        <textarea
           name="description"
           value={formData.description}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
+          readOnly
+          // className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
+          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
         />
       </div>
 
       <div className="mb-6">
-        <label className="block mb-2">Product Price :</label>
-        <Input
+        <label className="block mb-1 text-sm">Product Price :</label>
+        <input
           type="text"
           name="price"
           value={formData.price}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
+          readOnly
+          // className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
+          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
         />
       </div>
 
-      <div className="mb-6">
+      {/* <div className="mb-6">
         <CustomDropdown
         options={["All", "GPT", "Image"]}
         selectedValue={formData.category}
@@ -267,16 +265,18 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         label="Category"
         error={!formData.category ? "Please select a category" : ""}
       />
-      </div>
+      </div> */}
 
       <div className="mb-6">
-        <label className="block mb-2">Affiliated With :</label>
-        <Input
+        <label className="block mb-1 text-sm">Affiliated With :</label>
+        <input
           type="text"
           name="affiliated_with"
           value={formData.affiliated_with}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
+          readOnly
+          // className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
+          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
         />
       </div>
 
@@ -297,7 +297,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       </div> */}
 
       <div className="mb-6">
-        <label className="block mb-2">Uploaded Images :</label>
+        <label className="block mb-1 text-sm">Uploaded Images :</label>
         {formData.images && formData.images.length > 0 ? (
           <div className="flex flex-wrap gap-4">
             {formData.images.map((image, index) => (
@@ -317,16 +317,17 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       {/* New Fields: listingCategory and product_files */}
       <div className="mb-6">
         <CustomDropdown
-        options={["Asset", "Prompt"]}
-        selectedValue={formData.listingCategory}
-        onSelect={handleListingCategorySelect}
-        label="Listing Category"
-      />
+          options={["Asset", "Prompt"]}
+          selectedValue={formData.listingCategory}
+          onSelect={handleListingCategorySelect}
+          label="Listing Category"
+          disabled
+        />
       </div>
 
       <div className="mb-6">
-        <label className="block mb-2">Product File(s) :</label>
-        <Input
+        <label className="block mb-1 text-sm">Product File(s) :</label>
+        <input
           type="file"
           name="product_files"
           onChange={(e) => {
@@ -338,7 +339,9 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
               }));
             }
           }}
-          className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
+          disabled
+          // className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
+          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
         />
         {formData.product_files && (
           <p className="mt-2 text-gray-500">
@@ -364,14 +367,14 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
             disabled={loading}
           >
-            {loading ? "Saving..." : "Save Data"}
+            {loading ? "Saving..." : "Save"}
           </button>
           <button
             onClick={SubmitData}
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
             disabled={isSubmitting} // Disable during any loading state
           >
-            {isSubmitting ? "Submitting..." : "Submit Data"}
+            {isSubmitting ? "Publishing..." : "Publish"}
           </button>
         </div>
       </div>

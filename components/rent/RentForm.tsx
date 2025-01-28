@@ -36,11 +36,25 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const [audioKey, setAudioKey] = useState(0);
   const [videoOutput, setVideoOutput] = useState("");
   const [audioFile, setAudioFile] = useState<string | null>(null);
+  const [base64Image, setBase64Image] = useState<string | null>(null);
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
 
   const rappsPurchasesCount = rapp?.purchases?.length;
+
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setImageFile(e.target.files?.[0] || null);
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const ImageUrl = reader.result as string;
+        setBase64Image(ImageUrl);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleOnSubmit = async (e: any) => {
     e.preventDefault();
@@ -55,25 +69,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     try {
       setSpinLoading(true);
       toast.loading("Running...");
-      let imageUrl = null;
-      if (rapp.imageinput) {
-        const res = await axios.post(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
-          {
-            file: imageFile,
-          },
-          {
-            headers: {
-              "Content-Type": "multipart/form-data",
-            },
-          }
-        );
-        imageUrl = res.data.doc.url;
-        if (!imageUrl) {
-          toast.error("Unable to upload image. Please retry.");
-          return;
-        }
-      }
 
       const formData = new FormData(e.target);
       const formObject: Record<string, any> = Object.fromEntries(
@@ -84,7 +79,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/run/${rapp.id}`,
         {
           obj: formObject,
-          url: imageUrl,
+          url: base64Image,
         }
       );
 
@@ -95,27 +90,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       //audio generation model 
       const { output } = runResponse;
-
-
-      // Fetch the image from the URL provided in the response
-      // const imageUrlFromModel = output;
-      // const res = await fetch(imageUrlFromModel);
-
-      // // Check the MIME type of the response
-      // const contentType = res.headers.get("content-type");
-      // if (!contentType || !contentType.startsWith("image/")) {
-      //   toast.error("The server returned an invalid image file.");
-      //   console.error("Invalid MIME type:", contentType);
-      //   return;
-      // }
-
-      // const blob = await res.blob();
-      // const reader = new FileReader();
-      // reader.onloadend = () => {
-      //   const base64Image = reader.result as string;
-      //   setOutput(base64Image); // Set the base64 image as the output
-      // };
-      // reader.readAsDataURL(blob);
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
@@ -258,9 +232,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     setIsModalOpen(true);
   };
 
-  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setImageFile(e.target.files?.[0] || null);
-  };
 
   const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     e.target.style.height = "auto"; // Reset height to auto to calculate new height
@@ -425,7 +396,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   <div>
     {output ? (
       <div>
-        {rapp.modelType === "text" ? (
+        {rapp.modelType === "text" || rapp.modelType === "vision" ? (
           <div className="text-sm rounded-lg h-fit relative">
             <div className="bg-indigo-600 z-10 w-full absolute">
               <h2 className="text-lg mt-1 absolute">Output Section:</h2>
@@ -518,7 +489,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       height="360"
                     >
                       <source
-                        src={output}
+                        src={videoOutput || output}
                         type="video/mp4"
                       />
                       Your browser does not support the video tag.

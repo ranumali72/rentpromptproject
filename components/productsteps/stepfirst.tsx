@@ -9,12 +9,7 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
 
   const boxDetails = [
     {
-      name: "3D",
-      imgSrc:
-        "https://cdn.iconscout.com/icon/premium/png-512-thumb/3d-106-824114.png?f=webp&w=256",
-    },
-    {
-      name: "gpt",
+      name: "text",
       imgSrc:
         "https://cdn.iconscout.com/icon/premium/png-512-thumb/chatgpt-10003416-8143577.png?f=webp&w=256",
     },
@@ -32,6 +27,11 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
       name: "music",
       imgSrc:
         "https://cdn.iconscout.com/icon/premium/png-512-thumb/music-887-537287.png?f=webp&w=256",
+    },
+    {
+      name: "3D",
+      imgSrc:
+        "https://cdn.iconscout.com/icon/premium/png-512-thumb/3d-106-824114.png?f=webp&w=256",
     },
   ];
 
@@ -62,9 +62,15 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
   };
   return (
     <div className="p-8 rounded-lg max-w-4xl mx-auto text-white">
-      <h3 className="md:text-4xl text-2xl font-extrabold text-center mb-8">
+      {/* <h3 className="md:text-4xl text-2xl font-extrabold text-center mb-8">
         Step 1 : Choose a Product Type
-      </h3>
+      </h3> */}
+      <div className=" mb-3">
+        <label className="text-sm">
+          Select the type for the product{" "}
+          <span className="text-red-500">*</span>
+        </label>
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10 mb-6">
         {boxDetails.map((box, index) => (
@@ -85,7 +91,7 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
               className="mb-4 object-contain"
               loading="lazy"
             />
-            <span className="text-lg font-semibold">{box.name}</span>
+            <div className="text-lg font-semibold capitalize">{box.name}</div>
             {selectedBox === index && (
               <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-white/20 to-white/5"></div>
             )}
@@ -102,7 +108,8 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
       <div className="flex justify-between">
         <Link
           href="/dashboard"
-          className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"  >
+          className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
+        >
           Cancel
         </Link>
         <button
