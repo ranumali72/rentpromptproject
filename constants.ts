@@ -33,7 +33,7 @@ export const tools = [
   {
     label: "Music Generation",
     icon: Music,
-    href: "/generate/music",
+    href: "/generate/audio",
     color: "text-green-500",
     bgColor: "bg-emerald-500/10",
     available: "available",
@@ -85,7 +85,7 @@ export const spaces = [
   {
     label: "Music Generation",
     icon: Music,
-    href: "/generate/music",
+    href: "/generate/audio",
     color: "text-emerald-500",
     bgColor: "bg-emerald-500/10",
     // disc: 'Crafting narratives and ideas through the power of words.'

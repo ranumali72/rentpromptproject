@@ -10,7 +10,7 @@ interface BuyNowProductsProps {
   user: User;
 }
 interface Product {
-  price: number;
+  price?: number;
   id: string;
 }
 

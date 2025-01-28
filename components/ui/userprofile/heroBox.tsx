@@ -1,12 +1,15 @@
-
+"use client"
 import { ArrowRight } from "lucide-react"
 import { CardBody, CardContainer, CardItem } from "../3d-card"
 import Image from 'next/image';
 import Link from 'next/link';
+import { useEffect, useState } from "react";
+import { Models } from "@/payload/collections/Models/Models";
 
 interface PlanCardProps {
+  id: string
   name: string
-  companyName: string
+  organization: string
   description: string
   type?: string
   className?: string
@@ -15,15 +18,16 @@ interface PlanCardProps {
 }
 
 function PlanCard({
+  id,
   name,
-  companyName,
+  organization,
   modelImage,
   description,
   type,
   className,
 }: PlanCardProps) {
   return (
-    <Link href={`/generate/video/${name}`} className="h-full">
+    <Link href={`/generate/${type}/${id}`} className="h-full">
              <CardContainer className=" p-2 max-lg:min-w-80">
                <CardBody className="relative border shadow-sm rounded-xl overflow-hidden dark:border-neutral-700 cursor-pointer flex flex-col h-auto w-full">
                  {/* Background Image */}
@@ -36,10 +40,16 @@ function PlanCard({
                      objectFit="cover"
                      className="w-full h-60 sm:h-52 md:h-44 object-cover aspect-video"
                    />
+                      <div className="absolute top-0 -left-2 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+                        <div className="relative bg-gradient-to-r from-amber-500 to-pink-500 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+                          FEATURED
+                          <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+                        </div>
+                      </div>
                    <CardItem
                      as="p"
                      translateZ="40"
-                     className="text-gray-300 absolute bottom-2 right-2 text-sm flex items-center bg-white/20 px-2 py-1 rounded-lg"
+                     className="text-gray-300 absolute bottom-2 right-2 text-sm flex items-center bg-indigo-600 px-2 py-1 rounded-lg"
                    >
                      <span className="font-bold">{type}</span>
                    </CardItem>
@@ -50,7 +60,7 @@ function PlanCard({
                  {/* Card Content (Below Image) */}
                  <div className="relative z-10 flex flex-col p-4 bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 h-40">
                    {/* Card Title */}
-                   <CardItem translateZ="40" className="text-lg font-bold text-white line-clamp-1">
+                   <CardItem translateZ="40" className="text-lg font-bold text-white line-clamp-1 break-words whitespace-normal">
                      {name}
                    </CardItem>
            
@@ -69,7 +79,7 @@ function PlanCard({
                      translateZ="40"
                      className="text-gray-300 absolute bottom-3 text-sm flex items-center bg-white/20 px-2 py-1 rounded-lg"
                    >
-                     <span className="font-bold">{companyName}</span>
+                     <span className="font-bold">{organization}</span>
                    </CardItem>
 
                    {/* Arrow Button */}
@@ -91,6 +101,20 @@ function PlanCard({
 }
 
 function HeroBoxes() {
+      const [model, setModel] = useState<any>([]);
+    
+    useEffect(() => {
+        const fetchModels = async () => {
+          try {
+            const res = await fetch(`/api2/models?limit=20`);
+            const getdata = await res.json();
+            setModel(getdata.data);
+          } catch (err) {
+            console.error(err);
+          }
+        };
+        fetchModels();
+      }, []);
 
   return (
     <div className="px-4 py-8 mx-auto">
@@ -101,34 +125,20 @@ function HeroBoxes() {
 
       <div className="">
         <div className="flex overflow-x-auto no-scrollbar whitespace-nowrap flex-nowrap gap-4 lg:grid lg:grid-cols-4">
-          <PlanCard
-            type="Text"
-            name="Model A"
-            companyName="ABC Investments"
-            description="Track Premium helps you start saver investments insights covering."
-            className="bg-dash hover:bg-dash-foreground w-full"
-          />
-          <PlanCard
-            type="Video"
-            name="Model B"
-            companyName="XYZ Holdings"
-            description="Create a vision. To get started, imagine your dream life."
-            className="bg-dash hover:bg-dash-foreground"
-          />
-          <PlanCard
-            type="Music"
-            name="Model C"
-            companyName="FinFocus"
-            description="Be focused Life planning, however, can serve as a roadmap or guide."
-            className="bg-dash hover:bg-dash-foreground"
-          />
-          <PlanCard
-            type="Image"
-            name="Model D"
-            companyName="Secure Returns Co."
-            description="Get multiple benefits, and lumpsum option & Guaranteed Returns"
-            className="bg-dash hover:bg-dash-foreground"
-          />
+        {model
+  .filter((model) => model.isFeatured)
+  .map((model, index) => (
+    <PlanCard
+      id={model.id}
+      key={index}
+      name={model.name}
+      organization={model.organization}
+      modelImage={model.modelImage[0]?.image?.url}
+      description={model.description}
+      type={model.type}
+    />
+  ))}
+
         </div>
       </div>
 

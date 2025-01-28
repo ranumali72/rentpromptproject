@@ -56,12 +56,12 @@ const categorys: Category[] = [
   },
   {
     id: 4,
-    title: "Text to Music Generation",
+    title: "Text to Audio Generation",
     author: "Alice Johnson",
     date: "24.12.2022",
     image: "https://picsum.photos/seed/4/600/400",
     avatar: "https://i.pravatar.cc/150?img=4",
-    link: "/generate/music",
+    link: "/generate/audio",
     icon: <Music />,
   },
   {
@@ -89,7 +89,7 @@ export default function SolidBento() {
     <>
       <div className="mx-4 flex items-center justify-between">
         <h2 className="text-4xl font-semibold bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
-          Generation:
+          Generation
         </h2>
       </div>
       <div className="grid h-auto lg:h-[40rem] p-4 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3 gap-4">

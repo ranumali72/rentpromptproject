@@ -169,13 +169,13 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
     <>
     <div className="w-full mx-auto">
           <DynamicSquareBackground
-            buttonHref1="https://discord.gg/kPkYbzMvN3"
-            buttonHref="/dashboard/create/bounty"
-            buttonText1="JOIN DISCORD"
-            buttonText="CREATE BOUNTY"
+            buttonHref="https://discord.gg/kPkYbzMvN3"
+            buttonHref1="/dashboard/create/bounty"
+            buttonText="JOIN DISCORD"
+            buttonText1="CREATE BOUNTY"
             description=" Be part of a vibrant Bounty Program where every challenge is a chance
           for innovation. Let's advance generative AI together!"
-            tag="Expore"
+            tag="Bounty"
             title="Generative AI Bounties: Where Creativity Meets Challenges"
             image="./img/bounty.png"
             image1=""

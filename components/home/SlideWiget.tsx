@@ -6,28 +6,28 @@ import { Icons } from '../Icons';
 
 const items = [
   {
+    img:"./aiapp.png",
+    title: 'AI App Store',
+    desc: 'India’s First Create, share, and monetize AI apps in seconds.',
+    sliderName: 'Aiapp',
+  },
+  {
     img: "./explore.png",
     title: 'Marketplace',
-    desc: 'Browse top quality, AI Apps and Assets',
+    desc: 'Discover, buy, and sell AI prompts for all your needs.',
     sliderName: 'Marketplace',
   },
   {
     img: "./generate.png",
     title: 'Generate',
-    desc: 'A new way to generate Assets, encourages rapid experimentation, fast-feedbacks, and easy comparison of models.',
+    desc: 'Access leading models to effortlessly create text, images, audio, and videos in one place.',
     sliderName: 'Generate',
-  },
-  {
-    img:"./aiapp.png",
-    title: 'AI App',
-    desc: 'Create, share and Earn',
-    sliderName: 'Aiapp',
   },
   {
     img: "./bounty.png",
     title: 'Bounty',
     sliderName: 'Bounty',
-    desc: 'Imagine a place where you describe your problem and get a tailor solution built for you',
+    desc: 'Collaborate with AI engineers and bring your use cases to life.',
   },
 ];
 export default function Slider() {
