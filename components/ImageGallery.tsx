@@ -15,7 +15,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
 
   const selectedImage =
     images[selectedImageIndex] ||
-    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png";
+    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
 
   const handleImageClick = (index: number) => {
     setSelectedImageIndex(index);

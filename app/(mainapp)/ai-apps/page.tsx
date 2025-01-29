@@ -76,7 +76,7 @@ const RentPage = async () => {
     <>
     
     <Container>
-    <div className="w-full mx-auto rounded-md overflow-hidden">
+    <div className="w-full mx-auto rounded-md overflow-hidden mb-6">
         <DynamicSquareBackground
         buttonHref="#"
         buttonHref1="https://rent-prompts-ai-xi.vercel.app/"
@@ -90,9 +90,7 @@ const RentPage = async () => {
         />
         </div>
       <Loader />
-      <div>
         <RentPageClient user={await fetchUserLazy} />
-      </div>
     </Container>
     </>
   );

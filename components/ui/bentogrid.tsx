@@ -87,12 +87,14 @@ export default function SolidBento() {
 
   return (
     <>
-      <div className="mx-4 flex items-center justify-between">
-        <h2 className="text-4xl font-semibold bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
-          Generation
-        </h2>
+      <div className="mx-4 mb-2 flex flex-col max-w-lg">
+        <h2 className="text-4xl font-semibold text-white">Generation</h2>
+        <p className="text-gray-400 max-sm:text-sm">Harness AI to generate text, images, videos, music, and more—bringing your ideas to life effortlessly.
+        </p>
       </div>
-      <div className="grid h-auto lg:h-[40rem] p-4 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3 gap-4">
+
+      <div className="border-t-2 border-indigo-600 mx-4">
+      <div className="grid h-auto lg:h-[40rem] px-2 py-4 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3 gap-4">
         {categorys.map((category, index) => (
           <Link
             key={category.id}
@@ -131,6 +133,7 @@ export default function SolidBento() {
             </div>
           </Link>
         ))}
+      </div>
       </div>
     </>
   );

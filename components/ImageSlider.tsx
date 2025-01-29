@@ -108,7 +108,7 @@ const ImageSlider = ({ urls, price, label, onArrowClick }: ImageSliderProps) => 
         fill
         loading='eager'
         className='-z-10 h-full w-full object-cover object-center'
-        src={'https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png'}
+        src={'https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp'}
         alt='Product image'
       />}
       </Swiper>

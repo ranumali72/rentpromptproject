@@ -97,7 +97,7 @@ const WhoWeAre = () => {
           <div className="relative overflow-hidden px-4 shadow-xl sm:rounded-3xl md:px-10  lg:px-20">
             <div className="absolute -z-10 inset-0 bg-dash mix-blend-multiply" />
             <div
-              className="absolute -left-80 -top-56 transform-gpu blur-3xl"
+              className="absolute -left-80 -top-56 transform-gpu blur-3xl -z-10"
               aria-hidden="true"
             >
               <div
@@ -110,11 +110,12 @@ const WhoWeAre = () => {
             </div>
             <section className="px-4">
         <div className="mx-auto max-w-7xl">
-          <div className="w-full flex flex-col justify-center items-center text-center gap-2 my-4">
+          <div className="w-full flex flex-col justify-center items-center text-center gap-2 my-8">
           <h2 className="text-center md:max-w-3xl text-gray-300 text-3xl font-bold md:text-3xl">
-          Save time and costs with optimized AI apps designed for impactful content generation.
+          Two Platforms, One Unified AI Ecosystem Revolutionize how you innovate and collaborate with AI.
           </h2>
-          <p className=" text-center text-gray-300 text-xl">Save time and costs with optimized AI apps designed for impactful content generation.
+          <p className=" text-center text-gray-300 text-xl">Pay-as-you-go for unmatched flexibility.
+
           </p>
           </div>
           <div className="grid gap-8 md:grid-cols-2">
@@ -214,7 +215,7 @@ const WhoWeAre = () => {
       </section>
 
             <div
-              className="hidden md:absolute md:bottom-16 md:left-[50rem] md:block md:transform-gpu md:blur-3xl"
+              className="hidden md:absolute md:bottom-16 md:left-[50rem] md:block md:transform-gpu md:blur-3xl -z-10"
               aria-hidden="true"
             >
               <div
@@ -251,7 +252,7 @@ const WhoWeAre = () => {
     {/* Responsive Background Image */}
     <Image
       fill
-      src="./vz1.png"
+      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/vz1.png"
       alt="image"
       className="-z-10 object-cover object-top rounded-t-2xl transition-transform duration-[250ms]"
     />
@@ -273,7 +274,7 @@ const WhoWeAre = () => {
     {/* Responsive Background Image */}
     <Image
       fill
-      src="./aiclick.png"
+      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/aiclick.png"
       alt="image"
       className="-z-10 object-cover object-right-top rounded-t-2xl transition-transform duration-[250ms]"
     />
@@ -294,7 +295,7 @@ const WhoWeAre = () => {
           <div className="absolute bottom-0 left-4 right-4 top-16 translate-y-8 rounded-t-2xl bg-gradient-to-br from-violet-400 to-indigo-400 p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
           <Image
       fill
-      src="./shareEarn.png"
+      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/shareEarn.png"
       alt="image"
       className="-z-10 object-cover object-right-top rounded-t-2xl transition-transform duration-[250ms]"
     /> 
