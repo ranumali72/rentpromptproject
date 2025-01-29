@@ -122,14 +122,14 @@ const BlogChild = () => {
         <hr className="max-md:hidden block my-4" />
 
         {filteredBlogs.length > 0 ? (
-          <div className="grid grid-cols-1 gap-8 lg:mx-0 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 h-fit w-full">
+          <div className="grid grid-cols-1 gap-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 h-fit w-full">
             {filteredBlogs.map((blog, index) => (
   <CardContainer key={blog.id} className="inter-var h-full w-full">
     <Link href={`/blog/${(blog as any)?.slug}`} className="h-full w-full">
       <div className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 shadow-lg rounded-lg h-full w-full">
         <div className="relative w-full">
           <Image
-            className="rounded-t-lg lg:h-48 xl:h-60 w-full"
+            className="rounded-t-lg object-cover w-full aspect-video md:aspect-3/2"
             src={
               blog.images && blog.images.length > 0
                 ? (typeof blog.images[0].image === "string"
@@ -143,7 +143,7 @@ const BlogChild = () => {
             objectFit="cover"
             loading="lazy"
           />
-          <p className="text-sm text-white absolute top-2 bg-indigo-600 w-fit px-2 py-1 right-2 rounded-lg">
+          <p className="text-xs text-white absolute top-2 bg-indigo-600 w-fit px-2 py-1 right-2 rounded-lg">
             {new Date(blog.createdAt).toLocaleDateString("en-US", {
               year: "numeric",
               month: "short",
@@ -151,16 +151,16 @@ const BlogChild = () => {
             })} · {blog.time} mins
           </p>
         </div>
-        <div className="p-5 flex flex-col justify-between">
+        <div className="px-4 py-2 mb-6 flex flex-col justify-between">
           <div>
-          <h5 className="text-gray-100 font-bold text-2xl tracking-tight mb-2">
+          <h5 className="text-gray-100 font-bold text-lg tracking-tight mb-2 break-words whitespace-normal line-clamp-2">
             {blog.title}
           </h5>
-          <p className="font-normal text-gray-200 mb-3 line-clamp-3">
+          <p className="font-normal text-xs text-gray-200 mb-3 line-clamp-3">
             {blog.content.substring(0, 155)}...
           </p>
           </div>
-          <div className="flex flex-wrap gap-2 mb-3">
+          <div className="flex flex-wrap gap-2 absolute bottom-2">
             {blog.tags.split(",").map((tag, index) => (
               <span
                 key={index}

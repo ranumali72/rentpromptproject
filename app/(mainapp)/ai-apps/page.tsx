@@ -85,7 +85,7 @@ const RentPage = async () => {
         description="Explore ready-made curated AI apps made by expert AI engineers, save time and cost on creating content. Create and monetize AI Apps in seconds with no-code app builder and live preview."
         tag="AI APP Store"
         title="World's best AI App Store"
-        image="./img/aiapps.png"
+        image="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/ai-apps.png"
         image1=""
         />
         </div>

@@ -3,6 +3,7 @@ import Container from "@/components/ui/container";
 import BlogChild from "./components/BlogChild";
 import HeroSec from "./components/HeroSec";
 import { Metadata } from "next";
+import DynamicSquareBackground from "@/components/landingWiget";
 
 export const metadata: Metadata = process.env.SERVER_ENV === 'prod' 
   ? { 
@@ -55,8 +56,21 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
 const App = () => {
   return (
     <>
-      <HeroSec />
+      {/* <HeroSec /> */}
       <Container>
+        <div className="w-full mx-auto rounded-md overflow-hidden">
+                        <DynamicSquareBackground
+                        buttonHref="https://discord.gg/kPkYbzMvN3"
+                        buttonHref1="/dashboard/create/blog"
+                        buttonText="JOIN DISCORD"
+                        buttonText1="CREATE BLOG"
+                        description="Explore Blogs for expert insights on AI applications, prompt optimization, and the latest trends in Artificial Intelligence!"
+                        tag="Blogs"
+                        title="Learn, grow and share with RentPrompts Blog and Stay ahead in the AI revolution"
+                        image="./img/generate_banner.png"
+                        image1=""
+                        />
+                        </div>
         <BlogChild />
       </Container>
     </>

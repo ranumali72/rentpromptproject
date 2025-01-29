@@ -26,7 +26,7 @@ interface Category {
 const categorys: Category[] = [
   {
     id: 1,
-    title: "Text to Video Generation",
+    title: "Text to Video",
     author: "Michael Jordan",
     date: "12.10.1999",
     image: "https://picsum.photos/seed/1/600/400",
@@ -36,7 +36,7 @@ const categorys: Category[] = [
   },
   {
     id: 2,
-    title: "Text to Text Generation",
+    title: "Text to Text",
     author: "Jane Doe",
     date: "05.07.2023",
     image: "https://picsum.photos/seed/2/600/400",
@@ -46,7 +46,7 @@ const categorys: Category[] = [
   },
   {
     id: 3,
-    title: "Text to Image Generation",
+    title: "Text to Image",
     author: "John Smith",
     date: "18.03.2021",
     image: "https://picsum.photos/seed/3/600/400",
@@ -56,7 +56,7 @@ const categorys: Category[] = [
   },
   {
     id: 4,
-    title: "Text to Audio Generation",
+    title: "Text to Audio",
     author: "Alice Johnson",
     date: "24.12.2022",
     image: "https://picsum.photos/seed/4/600/400",
@@ -66,7 +66,7 @@ const categorys: Category[] = [
   },
   {
     id: 5,
-    title: "Text to 3D Generation (Coming Soon)",
+    title: "Text to 3D (Coming Soon)",
     author: "Robert Brown",
     date: "02.11.2024",
     image: "https://picsum.photos/seed/5/600/400",
