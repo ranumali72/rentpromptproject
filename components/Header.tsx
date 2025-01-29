@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
-import { Menu, Search, X } from "lucide-react";
+import { LayoutDashboard, Menu, Search, X } from "lucide-react";
 import SearchWrapper from "./SearchWrapper";
 import UserBalance from "./UserBalance";
 const arr = [
@@ -302,52 +302,65 @@ const Navbar = ({ user }) => {
             <ul className="text-lg space-y-6 px-4 py-6 mb-10">
               {/* First Navbar Options */}
               <li>
-                <Link href="/sell" target="_blank" className="md:hidden ">
+                <Link href="/sell" target="_blank" className="flex gap-2 items-center">
+                    <LayoutDashboard/>
                   <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
                     SELL
                   </span>
                 </Link>
               </li>
               <li>
-                <Link href="/community/" onClick={() => setMenuOpen(false)}>
+                <Link href="/community/" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Icons.communtiy />
                   COMMUNITY
                 </Link>
               </li>
               <li>
-                <Link href="/aboutus" onClick={() => setMenuOpen(false)}>
-                  ABOUT US
+                <Link href="/bounties" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Icons.bountyicon />
+                BOUNTY
                 </Link>
               </li>
               <li>
-                <Link href="/ai-apps" onClick={() => setMenuOpen(false)}>
-                  AI APPS
-                </Link>
-              </li>
-              <li>
-                <Link href="/marketplace" onClick={() => setMenuOpen(false)}>
-                  MARKETPLACE
-                </Link>
-              </li>
-              <li>
-                <Link href="/generate" onClick={() => setMenuOpen(false)}>
-                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
-                    GENERATE
+                <Link href="/ai-apps" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Icons.renticon />
+                <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
+                AI APPS
                   </span>
                 </Link>
               </li>
               <li>
-                <Link href="/bounties" onClick={() => setMenuOpen(false)}>
-                  BOUNTY
+                <Link href="/marketplace" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Icons.exploreicon />
+                <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
+                MARKETPLACE
+                  </span>
                 </Link>
               </li>
               <li>
-                <Link href="/blog" onClick={() => setMenuOpen(false)}>
-                  BLOGS
+                <Link href="/generate" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Icons.generateicon />
+                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
+                GENERATE
+                  </span>
                 </Link>
               </li>
               <li>
-                <Link href="/academy" onClick={() => setMenuOpen(false)}>
-                  ACADEMY
+                <Link href="/academy" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Icons.academyicon />
+                ACADEMY
+                </Link>
+              </li>
+              <li>
+                <Link href="/blog" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Icons.blogicon />
+                BLOGS
+                </Link>
+              </li>
+              <li>
+                <Link href="/aboutus" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Icons.communtiy />
+                  ABOUT US
                 </Link>
               </li>
             </ul>
