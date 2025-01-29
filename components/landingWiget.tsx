@@ -55,7 +55,6 @@ export default function DynamicSquareBackground({
               {description}
             </p>
             <div className="flex gap-4 mt-4">
-              <div>
                 {buttonText && (
                   <Link
                     className="z-20 inline-flex items-center justify-center"
@@ -66,8 +65,6 @@ export default function DynamicSquareBackground({
                     </Button>
                   </Link>
                 )}
-              </div>
-              <div>
                 {buttonText1 && (
                   <Link
                     className="z-20 inline-flex items-center justify-center"
@@ -80,7 +77,6 @@ export default function DynamicSquareBackground({
                     </Button>
                   </Link>
                 )}
-              </div>
             </div>
           </div>
           
