@@ -117,14 +117,16 @@ function HeroBoxes() {
       }, []);
 
   return (
-    <div className="px-4 py-8 mx-auto">
+    <div className="px-4 py-10 mx-auto">
 
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-4xl font-semibold bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">Featured Models</h2>
+      <div className="mb-2 flex flex-col max-w-lg">
+        <h2 className="text-4xl font-semibold text-white">Featured Models</h2>
+        <p className="text-gray-400 max-sm:text-sm">Explore top-tier AI models handpicked for exceptional performance and versatility across various creative and professional tasks.
+        </p>
       </div>
 
-      <div className="">
-        <div className="flex overflow-x-auto no-scrollbar whitespace-nowrap flex-nowrap gap-4 lg:grid lg:grid-cols-4">
+      <div className="border-t-2 border-indigo-600">
+        <div className="flex overflow-x-auto no-scrollbar whitespace-nowrap flex-nowrap gap-4 lg:grid lg:grid-cols-4 py-2">
         {model
   .filter((model) => model.isFeatured)
   .map((model, index) => (
