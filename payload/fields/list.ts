@@ -43,7 +43,7 @@ export const listing: Field[] = [
   {
     type: "text",
     name: "name",
-    label: "Rapp Name",
+    label: "Ai Apps Name",
     admin: {
       description: "Title of your Rent application",
       placeholder: "ex: Funky Sticker Generator",
@@ -70,7 +70,7 @@ export const listing: Field[] = [
   {
     type: "textarea",
     name: "description",
-    label: "Rapp Description",
+    label: "Ai Apps Description",
     admin: {
       description: `Describe what your application does to a potential buyer.
       A more detailed description will increase your sales, also can use markup for increase readability.`,

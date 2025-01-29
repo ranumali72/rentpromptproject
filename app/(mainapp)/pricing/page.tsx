@@ -13,6 +13,7 @@ import AILetters from "../../public/png/AILetters.png";
 import Winner from "../../../public/png/Winner.png";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 interface Plan {
   id: string;
@@ -46,6 +47,8 @@ const Pricing: React.FC = () => {
   const router = useRouter();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);
+  const [customAmount, setCustomAmount] = useState("");
+  const conversionRate = 0.012;
 
   // ------------------- Fetching the plans and top-up details --------------
   useEffect(() => {
@@ -64,6 +67,7 @@ const Pricing: React.FC = () => {
         setPlans(isPlans);
 
         const isTopUp = data.docs.filter((card: any) => card.isTopUp === true);
+        console.log("isTopUp", isTopUp);
         setTopUp(isTopUp);
 
         setLoading(false);
@@ -180,6 +184,7 @@ const Pricing: React.FC = () => {
     );
 
   const handlePayClick = (topUp) => {
+    console.log("handlePayClick topUp", topUp);
     if (!user) {
       toast.error("Please login to make a payment");
     } else {
@@ -203,6 +208,7 @@ const Pricing: React.FC = () => {
         userName: user.user_name,
         userEmail: user.email,
       });
+      console.log("params", params);
       router.push(`/checkout?${params.toString()}`);
     }
   };
@@ -228,33 +234,77 @@ const Pricing: React.FC = () => {
     setIsPopupOpen(false);
   };
 
+  const generateId = () => {
+    return (
+      Math.random().toString(36).substring(2, 15) +
+      Math.random().toString(36).substring(2, 15)
+    );
+  };
+  const handlePay = () => {
+    const amountInINR = parseInt(customAmount, 10) || 0; // Default to 0 if blank
+    const amountInDollars = amountInINR * conversionRate; // Convert INR to USD
+    const id = generateId(); // Generate a unique ID
+
+    const updatedPackage = {
+      id, // Include the unique ID
+      discount: 0,
+      tax: 18,
+      packageName: `Top-up (${customAmount} Rs)`,
+      numberOfCoins: amountInINR, // Update number of coins with entered amount
+      amountInDollars: amountInDollars.toFixed(2), // Add converted amount
+    };
+
+    handlePayClick(updatedPackage); // Pass the updated package to the handler
+  };
+
+  const handleCustomPrice = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let {id, value } = e.target;
+
+    // Allow only positive numbers and up to one decimal place
+    if (id === "rechargeAmount") {
+      // Ensure the input doesn't allow negative values or more than one decimal point
+      if (!/^\d*\.?\d{0,1}$/.test(value)) {
+        return; // Prevent invalid input
+      }
+
+      // Prevent negative values programmatically
+      if (parseFloat(value) < 0) {
+        return;
+      }
+      
+    }
+
+    setCustomAmount(value); // Update state with valid input
+  };
+
   return (
     <>
       <Container>
         <div className="flex flex-col  lg:flex-row gap-4 items-center mt-20 mx-4 md:mx-8">
-        <div className="flex lg:w-[40%] gap-4 w-full items-center lg:text-left lg:justify-end justify-center">
-        <div className="flex justify-center relative h-fit">
-          <div className="absolute w-10 h-10 rounded-full bg-gradient-to-r from-blue-400 to-purple-400 blur-3xl opacity-90"></div>
-          <Image
-            src={Winner.src}
-            alt="pricing logo"
-            width={100}
-            height={50}
-            className="relative z-10"
-          />
+          <div className="flex lg:w-[40%] gap-4 w-full items-center lg:text-left lg:justify-end justify-center">
+            <div className="flex justify-center relative h-fit">
+              <div className="absolute w-10 h-10 rounded-full bg-gradient-to-r from-blue-400 to-purple-400 blur-3xl opacity-90"></div>
+              <Image
+                src={Winner.src}
+                alt="pricing logo"
+                width={100}
+                height={50}
+                className="relative z-10"
+              />
+            </div>
+            <h1 className="md:text-4xl h-fit text-3xl font-bold ">
+              {/* Pay-as-you go */}
+              Use-and-Pay
+              <br /> Pricing
+            </h1>
+          </div>
+          <p className="lg:ml-10 lg:w-[60%] w-full md:text-lg mx-auto text-center lg:text-left lg:pt-3">
+            Pay only for the AI models you use, directly at vendor rates. No
+            contracts,
+            <br className="max-lg:hidden" /> no extra charges, no
+            complexity—just straightforward pricing.
+          </p>
         </div>
-        <h1 className="md:text-4xl h-fit text-3xl font-bold ">
-          {/* Pay-as-you go */}
-          Use-and-Pay<br/> Pricing
-        </h1>
-        </div>
-        <p className="lg:ml-10 lg:w-[60%] w-full md:text-lg mx-auto text-center lg:text-left lg:pt-3">
-          Pay only for the AI models you use, directly at vendor rates. No
-          contracts,<br className="max-lg:hidden"/> no extra charges, no complexity—just straightforward
-          pricing.
-        </p>
-        </div>
-        
 
         <div defaultValue="account" className="w-11/12 mx-auto md:w-full ">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full md:w-11/12 mx-auto place-items-center bg-gradient-to-br px-0 md:px-4 py-6 text-slate-900">
@@ -302,16 +352,17 @@ const Pricing: React.FC = () => {
                       {/* Get {plan.numberOfCoins} Joules */}
                       {/* "Sign up today and claim your {plan.numberOfCoins}  */}
                       <span className={`flex font-bold gap-[2px] items-center`}>
-                        {/* ₹{plan.priceInDollars} */}  Sign up today and claim your {plan.numberOfCoins} 
+                        {/* ₹{plan.priceInDollars} */} Sign up today and claim
+                        your {plan.numberOfCoins}
                         <div className=" -rotate-45">
-                                      <div className=" motion-preset-stretch motion-duration-2000">
-                                      <Image
-                                      src="./img/coin-png.png"
-                                      width={30}
-                                      height={30}
-                                      alt="Coin"
-                                      />
-                                      </div>
+                          <div className=" motion-preset-stretch motion-duration-2000">
+                            <Image
+                              src="./img/coin-png.png"
+                              width={30}
+                              height={30}
+                              alt="Coin"
+                            />
+                          </div>
                         </div>
                       </span>
                       credits absolutely free!
@@ -373,12 +424,13 @@ const Pricing: React.FC = () => {
                         className="relative flex justify-between p-4 rounded-lg bg-dash-foreground text-white overflow-clip w-full"
                         key={index}
                       >
-                        <div className={`flex gap-12 md:gap-16 justify-between items-center`}>
-                        <div className="absolute -left-24 md:-left-16 -top-20 md:-top-20 z-0 w-1/2 md:w-1/3 -rotate-[65deg] bg-indigo-600 h-48 items-center">
-                          </div>
+                        <div
+                          className={`flex gap-12 md:gap-16 justify-between items-center`}
+                        >
+                          <div className="absolute -left-24 md:-left-16 -top-20 md:-top-20 z-0 w-1/2 md:w-1/3 -rotate-[65deg] bg-indigo-600 h-48 items-center"></div>
                           <p className="z-10 ">
                             <span className="text-lg md:text-4xl font-extrabold ">
-                              ₹{topUpItem.numberOfCoins} 
+                              ₹{topUpItem.numberOfCoins}
                             </span>
                           </p>
                           <p className="flex absolute right-0 left-0 justify-self-center gap-3 items-center text-xl md:text-4xl z-10 ">
@@ -387,15 +439,15 @@ const Pricing: React.FC = () => {
                               {" "}
                               {topUpItem.numberOfCoins}{" "}
                               <div className="flex -rotate-45">
-                                        <div className="motion-preset-stretch motion-duration-2000">
-                                          <Image
-                                            src="/img/coin-png.png"
-                                            width={50}
-                                            height={50}
-                                            alt="Coin"
-                                          />
-                                        </div>
-                                      </div>
+                                <div className="motion-preset-stretch motion-duration-2000">
+                                  <Image
+                                    src="/img/coin-png.png"
+                                    width={50}
+                                    height={50}
+                                    alt="Coin"
+                                  />
+                                </div>
+                              </div>
                             </span>
                           </p>
                         </div>
@@ -410,6 +462,63 @@ const Pricing: React.FC = () => {
                         </div>
                       </div>
                     ))}
+                    <div className="relative p-4 rounded-lg bg-dash-foreground text-white overflow-clip w-full">
+                      <label
+                        htmlFor="rechargeAmount"
+                        className="block text-white font-bold"
+                      >
+                        Enter Amount (INR):
+                      </label>
+                      <div className="flex text-align w-full items-center gap-2">
+                        {/* <Input placeholder="Enter amount" /> */}
+
+                        <div className="w-full">
+                          <Input
+                            type="number"
+                            id="rechargeAmount"
+                            value={customAmount}
+                            onChange={handleCustomPrice} // Keep the input value as a string
+                            placeholder="Enter amount"
+                            className="flex-1 w-full"
+                          />
+                        </div>
+                        <button
+                          onClick={handlePay} // Call handlePay when the button is clicked
+                          disabled={
+                            !customAmount || isNaN(parseInt(customAmount, 10))
+                          }
+                          className="border bg-white hover:bg-gray-300 text-black py-2 px-4 rounded-md font-bold w-full md:w-auto"
+                        >
+                          Pay
+                        </button>
+                      </div>
+                      {customAmount && !isNaN(parseInt(customAmount, 10)) && (
+                        <div className="mt-2 text-white font-semibold flex mt-2">
+                          You will get:{" "}
+                          <div className="ms-2">{customAmount}</div>
+                          <div className="motion-preset-stretch motion-duration-2000 -rotate-45 ms-1">
+                            <Image
+                              src="/img/coin-png.png"
+                              width={28}
+                              height={28}
+                              alt="Coin"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {customAmount && !isNaN(parseInt(customAmount, 10)) && (
+                        <p className="mt-2 text-white font-semibold">
+                          Amount in USD:{" "}
+                          <span className="text-yellow-400">
+                            $
+                            {(
+                              parseInt(customAmount, 10) * conversionRate
+                            ).toFixed(2)}
+                          </span>
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>

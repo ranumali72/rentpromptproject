@@ -168,32 +168,29 @@ const Navbar = ({ user }) => {
               />
             )}
             <Link
-        href='/dashboard'
-        className="hidden md:block cursor-pointer"
-        >
-<ShinnyButton className="bg-white">
-<p className="text-indigo-600 ">SELL</p>
-
-  </ShinnyButton>      </Link>
-  {user?.id ? (
-        <UserBalance user={user} /> // Show UserBalance when user is present
-      ) : (
-        <StaticUserBalance />
-      )}
+              href="/dashboard"
+              className="hidden md:block cursor-pointer gotodashboard"
+            >
+              <ShinnyButton className="bg-white">
+                <p className="text-indigo-600 ">SELL</p>
+              </ShinnyButton>{" "}
+            </Link>
+            {user?.id ? (
+              <UserBalance user={user} /> // Show UserBalance when user is present
+            ) : (
+              <StaticUserBalance />
+            )}
           </div>
 
           <div className="w-fit justify-self-center">
-          <Link
-            href="/"
-            className="flex justify-self-center my-auto"
-          >
-            <Icons.betalogo
-              className={`${
-                showLayers ? "h-10" : "h-8"
-              } hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto mt-2`}
-            />
-            <Icons.logo className="md:hidden h-8 w-auto fill-primary" />
-          </Link>
+            <Link href="/" className="flex justify-self-center my-auto betalogo">
+              <Icons.betalogo
+                className={`${
+                  showLayers ? "h-10" : "h-8"
+                } hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto mt-2`}
+              />
+              <Icons.logo className="md:hidden h-8 w-auto fill-primary" />
+            </Link>
           </div>
 
           {/* Search Icon / Close X */}
@@ -202,7 +199,7 @@ const Navbar = ({ user }) => {
             <div>
               {!searchOpen && (
                 <Search
-                  className="text-2xl cursor-pointer text-white"
+                  className="text-2xl cursor-pointer text-white searchanything"
                   onClick={handleSearchClick}
                 />
               )}
@@ -213,7 +210,9 @@ const Navbar = ({ user }) => {
                 />
               )}
             </div>
+            <div className="checkprofile">  
             <AccountDropdown4 user={user} />
+            </div>
           </div>
         </div>
       </div>
@@ -226,42 +225,42 @@ const Navbar = ({ user }) => {
         className="hidden md:block bg-indigo-800 text-white py-2 z-40 w-full border-b border-gray-800 border-opacity-70"
       >
         <div className="container mx-auto flex justify-around">
-        <nav className="flex gap-4">
-      {[
-        { href: '/community', label: 'COMMUNITY' },
-        { href: '/bounties', label: 'BOUNTY' },
-        { href: '/ai-apps', label: 'AI APPS' },
-        { href: '/marketplace', label: 'MARKETPLACE' },
-        { href: '/generate', label: 'GENERATE' },
-        { href: '/academy', label: 'ACADEMY' },
-        { href: '/blog', label: 'BLOGS' },
-        { href: '/aboutus', label: 'ABOUT US' },
-      ].map(({ href, label }) => (
-        <Link
-          key={href}
-          href={href}
-          className={`text-sm font-bold transition-colors ${
-            pathname === href
-              ? 'text-white' // Active link color
-              : 'hover:text-muted-foreground' // Default hover color
-          }`}
-        >
-          <button
-            className={`${
-              ['/ai-apps', '/marketplace', '/generate'].includes(href)
-                ? 'bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent'
-                : ''
-            } ${
-              pathname === href
-                ? 'border-b-2 border-white' // Optional active underline style
-                : ''
-            }`}
-          >
-            {label}
-          </button>
-        </Link>
-      ))}
-    </nav>
+          <nav className="flex gap-4">
+            {[
+              { href: "/community", label: "COMMUNITY" },
+              { href: "/bounties", label: "BOUNTY" },
+              { href: "/ai-apps", label: "AI APPS" },
+              { href: "/marketplace", label: "MARKETPLACE" },
+              { href: "/generate", label: "GENERATE" },
+              { href: "/academy", label: "ACADEMY" },
+              { href: "/blog", label: "BLOGS" },
+              { href: "/aboutus", label: "ABOUT US" },
+            ].map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                className={`text-sm font-bold transition-colors ${
+                  pathname === href
+                    ? "text-white" // Active link color
+                    : "hover:text-muted-foreground" // Default hover color
+                }`}
+              >
+                <button
+                  className={`${
+                    ["/ai-apps", "/marketplace", "/generate"].includes(href)
+                      ? "bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent"
+                      : ""
+                  } ${
+                    pathname === href
+                      ? "border-b-2 border-white" // Optional active underline style
+                      : ""
+                  }`}
+                >
+                  {label}
+                </button>
+              </Link>
+            ))}
+          </nav>
         </div>
       </motion.div>
 
@@ -303,15 +302,11 @@ const Navbar = ({ user }) => {
             <ul className="text-lg space-y-6 px-4 py-6 mb-10">
               {/* First Navbar Options */}
               <li>
-              <Link
-        href='/sell'
-        target="_blank"
-        className="md:hidden"
-        >
-<span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
+                <Link href="/sell" target="_blank" className="md:hidden ">
+                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
                     SELL
                   </span>
-</Link>
+                </Link>
               </li>
               <li>
                 <Link href="/community/" onClick={() => setMenuOpen(false)}>

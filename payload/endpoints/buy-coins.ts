@@ -11,36 +11,94 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
     const { user, body, payload } = req;
     // payload.logger.info(`request :: ${ JSON.stringify(req.body) } `)
     const paymentMethod = body.paymentMethod;
-    // const totalCoins = body.totalCoins;
+    const Coins = body.totalCoins;
     const pricePackageId = body.pricePackageId;
     // console.log("inside creating order")
 
     // payload.logger.info(`request query :: ${paymentMethod}`);
     // payload.logger.info(`request :: ${JSON.stringify(user)} `);
-    if (!user || !paymentMethod || !pricePackageId) {
+
+    ////////////////////// comment pr /////////
+    // if (!user || !paymentMethod || !pricePackageId) {
+    //   return res.status(400).json({
+    //     success: false,
+    //     error: true,
+    //     message: "Bad request. Please specify all required fields.",
+    //   });
+    // }
+    if (!user || !paymentMethod || (!pricePackageId && !Coins)) {
       return res.status(400).json({
         success: false,
         error: true,
         message: "Bad request. Please specify all required fields.",
       });
     }
+    ////////////////////// comment pr /////////
+    let pricePackage;
+    let financialData;
 
-    const pricePackage: any = await payload.findByID({
-      collection: "prices",
-      id: pricePackageId,
-    });
+    ////////////////////// comment pr /////////
 
-    if (!pricePackage || !pricePackage.active) {
-      return res.status(400).json({
-        success: false,
-        error: true,
-        message: "Bad request: Price package doesnt exist.",
-      });
+    // const pricePackage: any = await payload.findByID({
+    //   collection: "prices",
+    //   id: pricePackageId,
+    // });
+
+    if (pricePackageId) {
+      // Log price package ID being queried
+      console.log("Fetching price package with ID:", pricePackageId);
+
+      try {
+        // Try fetching the price package from the database
+        pricePackage = await payload.findByID({
+          collection: "prices",
+          id: pricePackageId,
+        });
+
+        // Log fetched price package data
+        console.log("Price Package Data:", pricePackage);
+
+        if (pricePackage && pricePackage.active) {
+          financialData = await calculateOrderFins(pricePackage);
+        } else {
+          // If price package is not active or not found, throw an error (no fallback here)
+          throw new Error("Price package is inactive or not found.");
+        }
+      } catch (error) {
+        console.log(error);
+        console.log("Error fetching price package:", error);
+        const totalCoins = Coins;
+        const taxRate = 18; // Default tax rate
+        const totalBasePrice = Coins; // Use totalCoins as base price
+        const totalTax =  (taxRate / 100) * totalBasePrice;
+        const total = Number(totalBasePrice) + Number(totalTax); 
+      console.log("Total:", total); 
+        financialData = {
+          totalCoins,
+          totalBasePrice,
+          totalTax,
+          total,
+        };
+      
+      }
     }
+    ////////////////////// comment pr /////////
 
+    ////////////////////// comment pr /////////
+
+    // if (!pricePackage || !pricePackage.active) {
+    //   return res.status(400).json({
+    //     success: false,
+    //     error: true,
+    //     message: "Bad request: Price package doesnt exist.",
+    //   });
+    // }
+    ////////////////////// comment pr /////////
+
+    const { totalCoins, totalBasePrice, totalTax, total } = financialData;
     // calculate order financials
-    const { totalCoins, totalBasePrice, totalTax, total } =
-      await calculateOrderFins(pricePackage);
+    // const { totalCoins, totalBasePrice, totalTax, total } =
+    //   await calculateOrderFins(pricePackage);
 
     // create local payment draft
 
@@ -55,7 +113,8 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
         createdBy: user.id,
       },
     });
-    // payload.logger.info(`initpayment :: ${JSON.stringify(initpayment)}`)
+    console.log("initpayment", initpayment);
+    payload.logger.info(`initpayment :: ${JSON.stringify(initpayment)}`);
     // create a draft or init order
     const order = await payload.create({
       collection: "orders",
@@ -143,7 +202,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
   } catch (error) {
     console.log("[BUYCOINS_ERROR]", error);
     // payload.logger.info(`razorpay order id :: ${JSON.stringify(error)}`);
-    toast.error("Error initiating payment, Please reach out to support")
+    toast.error("Error initiating payment, Please reach out to support");
     // TODO: Update the status of the document created in payment with status 'error'
     return res.status(500).json({
       success: false,
