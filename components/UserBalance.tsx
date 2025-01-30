@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import ShinnyButton from "./ui/ShinnyButton";
 import { ChevronRight } from "lucide-react";
+import Link from "next/link";
 
 // Utility function to format the coin balance
 const formatBalance = (balance: number): string => {
@@ -56,6 +57,7 @@ const UserBalance = ({ user }: any) => {
   }
 
   return (
+    <Link href="/pricing" className="cursor-pointer">
     <ShinnyButton
       className={`flex items-center text-sm font-semibold text-white pl-2 pr-0 py-1 rounded-xl transition-all duration-300 ease-in-out transform ${
         loading ? "cursor-not-allowed opacity-70" : "hover:scale-105"
@@ -88,6 +90,7 @@ const UserBalance = ({ user }: any) => {
         
       </div>
     </ShinnyButton>
+    </Link>
   );
 };
 

@@ -8,7 +8,7 @@ const items = [
   {
     img:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/aiapp.png",
     title: 'AI App Store',
-    desc: 'India’s First Create, share, and monetize AI apps in seconds.',
+    desc: 'Create, share, and monetize AI apps in seconds.',
     sliderName: 'Aiapp',
   },
   {
