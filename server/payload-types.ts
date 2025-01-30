@@ -20,7 +20,7 @@ export interface Config {
     category: Category;
     tags: Tag;
     purchases: Purchase;
-    rappsPurchase: RappsPurchase;
+    rappsPurchases: RappsPurchase;
     privateRapps: PrivateRapp;
     prices: Price;
     paymentdetails: Paymentdetail;
@@ -97,7 +97,7 @@ export interface User {
       }[]
     | null;
   productListing?: number | null;
-  userType?: ('individual' | 'enterprise') | null;
+  userType?: ('individual' | 'enterprise' | 'student') | null;
   over18?: boolean | null;
   domain?: string | null;
   members?: (string | User)[] | null;
@@ -559,7 +559,7 @@ export interface Course {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "rappsPurchase".
+ * via the `definition` "rappsPurchases".
  */
 export interface RappsPurchase {
   id: string;

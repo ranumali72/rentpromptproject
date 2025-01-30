@@ -20,7 +20,7 @@ const readAccess: Access = async ({ req }: { req: PayloadRequest }) => {
     } else {
       // Fetch only the user's purchases
       const userRappsPurchase = await payload.find({
-        collection: 'rappsPurchase',
+        collection: 'rappsPurchases',
         where: {
           user: {
             equals: user.id,

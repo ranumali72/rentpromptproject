@@ -5,7 +5,7 @@ import { purchaseRapps } from '../../endpoints/purchaseRapps';
 import readAccess from './access/readAccess';
 
 export const RappsPurchase: CollectionConfig = {
-  slug: 'rappsPurchase',
+  slug: 'rappsPurchases',
   admin: {
     group: "User",
     useAsTitle: "rapps", 

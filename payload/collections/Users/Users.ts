@@ -198,7 +198,7 @@ export const Users: CollectionConfig = {
       name: "rappsPurchases",
       label: "Rapps Purchases",
       type: "relationship",
-      relationTo: "rappsPurchase",
+      relationTo: "rappsPurchases",
       admin: {
         condition: () => false,
       },
@@ -398,6 +398,7 @@ export const Users: CollectionConfig = {
       options: [
         { label: "Individual", value: "individual" },
         { label: "Enterprise", value: "enterprise" },
+        { label: "Student", value: "student" },
       ],
       // access: {
       //   update: admins,

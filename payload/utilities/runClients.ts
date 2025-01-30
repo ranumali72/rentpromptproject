@@ -61,6 +61,8 @@ const getOutput = async (props: GetOutputPropts) => {
         prompt: prompt,
         settings: settings,
         image: image,
+        systemPrompt: systemPrompt,
+        negativePrompt: negativePrompt,
       });
       // Handle Replicate integration
       break;

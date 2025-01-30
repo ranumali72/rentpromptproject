@@ -88,6 +88,7 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
           id: user.id,
           data: {
             coinBalance: restBalance, 
+            tokens: user.tokens + totalPrice,
           },
         });
       } catch (error) {
@@ -118,7 +119,7 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
 
       // Create a purchase record
       const rappsPurchase = await req.payload.create({
-        collection: "rappsPurchase",
+        collection: "rappsPurchases",
         data: {
           user: userId,
           rapps: RappsId,
@@ -139,6 +140,7 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
           id: userId,
           data: {
             coinBalance: user.coinBalance - rapps.totalCost, // deduct the tatal price of rapps from buyer account
+            tokens: user.tokens + rapps.totalCost,
             rappsPurchases: user.rappsPurchases
               ? [...rappsPurchaseIds, rappsPurchase.id]
               : [rappsPurchase.id],
