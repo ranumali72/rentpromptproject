@@ -79,7 +79,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
 
       <div className="grid gap-0 w-full">
         <label htmlFor="" className="text-sm mb-1">
-          Product Title <span className="text-red-500">*</span> :{" "}
+          Product Title <span className="text-red-500">*</span>{" "}
         </label>
         <Input
           type="text"
@@ -97,7 +97,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
         </p>
 
         <label htmlFor="" className="mt-4 mb-1 text-sm ">
-          Product Description <span className="text-red-500">*</span> :{" "}
+          Product Description <span className="text-red-500">*</span>{" "}
         </label>
         <Textarea
           name="description"
@@ -115,7 +115,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
         </p>
 
         <label htmlFor="" className="mt-4 mb-1 text-sm">
-          Product Price :{" "}
+          Product Price {" "}
         </label>
         <Input
           type="number"

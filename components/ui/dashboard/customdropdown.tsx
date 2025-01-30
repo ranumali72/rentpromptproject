@@ -45,7 +45,7 @@ const CustomDropdown = ({ options, selectedValue, onSelect, label, error,disable
   return (
     <div className="relative" ref={dropdownRef}>
       <Label className="block text-sm font-medium mb-2">
-        {label}{" "}:
+        {label}{" "}
       </Label>
       <div
         // className="w-full px-3 py-2 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none cursor-pointer flex justify-between"

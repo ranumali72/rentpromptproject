@@ -315,7 +315,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
       <div className="mb-5">
         <label htmlFor="images" className="block text-sm font-medium mb-1">
-          Upload Images <span className="text-red-500">*</span> :
+          Upload Images <span className="text-red-500">*</span>
         </label>
         <Input
           type="file"
@@ -353,7 +353,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           htmlFor="affiliated_with"
           className="block text-sm font-medium mb-1"
         >
-          Affiliated With :
+          Affiliated With
         </label>
         <Input
           type="text"
@@ -409,7 +409,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           htmlFor="product_files"
           className="block text-sm font-medium mb-1"
         >
-          Upload Product File <span className="text-red-500">*</span> :
+          Upload Product File <span className="text-red-500">*</span>
         </label>
         <Input
           type="file"

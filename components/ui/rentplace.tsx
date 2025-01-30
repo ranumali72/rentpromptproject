@@ -210,7 +210,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           ...section,
           options: section.options.map((option) => ({
             ...option,
-            checked: option.value === optionValue ? checked : false,
+            checked: option.value === optionValue,
           })),
         };
       }
