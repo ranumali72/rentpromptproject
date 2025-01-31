@@ -97,11 +97,11 @@ const AccountDropdown4 = ({ user }) => {
               width={32}
               height={32}
               alt="Coin"
-              className="rounded-full"
+              className="rounded-full object-cover h-8 w-8"
             />
             <div>
               <p className="text-sm font-semibold text-dark dark:text-white">
-                {user?.email ? user.email.slice(0, 2) : "NA"}
+                {user?.user_name}
               </p>
               <p className="text-sm text-body-color dark:text-dark-6">
                 {user?.email ? user.email : "NA"}

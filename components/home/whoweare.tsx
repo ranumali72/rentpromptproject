@@ -112,9 +112,9 @@ const WhoWeAre = () => {
         <div className="mx-auto max-w-7xl">
           <div className="w-full flex flex-col justify-center items-center text-center gap-2 my-8">
           <h2 className="text-center md:max-w-3xl text-gray-300 text-3xl font-bold md:text-3xl">
-          Two Platforms, One Unified AI Ecosystem Revolutionize how you innovate and collaborate with AI.
+          Two Platforms, One Unified AI Ecosystem.
           </h2>
-          <p className=" text-center text-gray-300 text-xl">Pay-as-you-go for unmatched flexibility.
+          <p className=" text-center text-gray-300 text-xl">Revolutionize how you innovate and collaborate with AI.
 
           </p>
           </div>
@@ -190,6 +190,14 @@ const WhoWeAre = () => {
                     <div>
                       <h4 className="font-semibold mb-2">Collaborate</h4>
                       <p className="text-sm text-gray-300">Work with top AI engineers and share projects seamlessly.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-4">
+                    <Library className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
+                    <div>
+                      <h4 className="font-semibold mb-2">API Integration</h4>
+                      <p className="text-sm text-gray-300">Effortlessly integrate AI apps into your workflows.
                       </p>
                     </div>
                   </div>
