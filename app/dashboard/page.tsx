@@ -92,7 +92,7 @@ const DashBoard = async () => {
               <h3 className="text-base md:text-3xl font-bold text-white">
                 Getting started
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-5">
                 <Each
                   of={CardData}
                   render={(item, index) => (
