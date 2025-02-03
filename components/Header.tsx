@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
-import { LayoutDashboard, Menu, Search, X } from "lucide-react";
+import { Globe, LayoutDashboard, Menu, Search, X } from "lucide-react";
 import SearchWrapper from "./SearchWrapper";
 import UserBalance from "./UserBalance";
 const arr = [
@@ -359,7 +359,7 @@ const Navbar = ({ user }) => {
               </li>
               <li>
                 <Link href="/aboutus" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                <Icons.communtiy />
+                <Globe />
                   ABOUT US
                 </Link>
               </li>

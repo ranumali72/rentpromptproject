@@ -45,13 +45,11 @@ const initialFilters = {
     },
     {
       title: "Category",
-      options: [
-      ],
+      options: [],
     },
     {
       title: "Tags",
-      options: [
-      ],
+      options: [],
     },
   ],
   productsOnly: [
@@ -107,25 +105,29 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           value: category.value,
           checked: false,
         }));
-  
+
         const tagResponse = await axios.get(`/api/tags?limit=100`);
         const tagOptions = tagResponse.data.docs.map((tag) => ({
           label: tag.label,
           value: tag.value,
           checked: false,
         }));
-  
+
         // Extract searchParams for Category and Tags
         const valueFromURL = searchParams?.get("value") || "";
         const labelFromURL = searchParams?.get("label") || "";
-  
+
         // Update filters dynamically
         const filterResponse = filters.map((section) => {
           if (section.title === "Category") {
             return {
               ...section,
               options: [
-                { label: "All", value: "all", checked: !valueFromURL && !labelFromURL },
+                {
+                  label: "All",
+                  value: "all",
+                  checked: !valueFromURL && !labelFromURL,
+                },
                 ...categoryOptions.map((option) => ({
                   ...option,
                   checked:
@@ -146,10 +148,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           }
           return section;
         });
-  
+
         setFinalFilters(filterResponse);
         setFilters(filterResponse);
-  
+
         // Set category string if searchParams are present
         if (valueFromURL || labelFromURL) {
           setCategoryString(valueFromURL || labelFromURL);
@@ -158,11 +160,9 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         console.error("Error fetching categories:", error);
       }
     };
-  
+
     fetchCategories();
   }, [searchParams]); // Ensure useEffect triggers on searchParams change
-  
-  
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -189,13 +189,11 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   }, [selectedView]);
 
   const handleClearFilters = () => {
-    setFilters(
-      displayProducts ? initialFilters.productsOnly : finalFilters
-    );
-    setSortingString("")
-    setModelString("")
-    setCategoryString("")
-    setTagsString("")
+    setFilters(displayProducts ? initialFilters.productsOnly : finalFilters);
+    setSortingString("");
+    setModelString("");
+    setCategoryString("");
+    setTagsString("");
     setProductReelFilterCriteria({});
   };
 
@@ -216,8 +214,8 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       }
       return section;
     });
-  
-  setFilters(updatedFilters);
+
+    setFilters(updatedFilters);
 
     let newProductReelFilterCriteria: { [key: string]: any } = {};
 
@@ -270,7 +268,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         if (activeOptions.length > 0) {
           newProductReelFilterCriteria = {};
 
-          if(activeOptions.includes("all")) {
+          if (activeOptions.includes("all")) {
             setProductReelFilterCriteria({});
           }
 
@@ -361,7 +359,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       </div>
       <Loader />
       <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
-        {/* <div className="w-11/12 mx-auto py-4 md:py-10 rounded-md overflow-hidden flex flex-col items-center justify-center">
+      {/* <div className="w-11/12 mx-auto py-4 md:py-10 rounded-md overflow-hidden flex flex-col items-center justify-center">
           <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
           <h1 className="text-white text-3xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
             Explore AI-Generated Digital Assets, Prompts, and Applications (Rapps) Marketplace
@@ -388,23 +386,33 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
               <SearchBar mainheader={false} onSearch={handleSearch} />
             </div>
             <div className="hidden md:hidden lg:block">
-  <div className="flex gap-2">
-    <Button
-      variant={`${selectedView === 'rapps' ? 'gradient' : 'white'}`}
-      className={`w-full p-2 text-center rounded-lg ${selectedView === 'rapps' ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}
-      onClick={() => setSelectedView('rapps')}
-    >
-      AI Apps
-    </Button>
-    <Button
-      variant={`${selectedView === 'products' ? 'gradient' : 'white'}`}
-      className={`w-full p-2 text-center rounded-lg ${selectedView === 'products' ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}
-      onClick={() => setSelectedView('products')}
-    >
-      Products
-    </Button>
-  </div>
-</div>
+              <div className="flex gap-2">
+                <Button
+                  variant={`${selectedView === "rapps" ? "gradient" : "white"}`}
+                  className={`w-full p-2 text-center rounded-lg ${
+                    selectedView === "rapps"
+                      ? "bg-blue-500 text-white"
+                      : "bg-gray-200"
+                  }`}
+                  onClick={() => setSelectedView("rapps")}
+                >
+                  AI Apps
+                </Button>
+                <Button
+                  variant={`${
+                    selectedView === "products" ? "gradient" : "white"
+                  }`}
+                  className={`w-full p-2 text-center rounded-lg ${
+                    selectedView === "products"
+                      ? "bg-blue-500 text-white"
+                      : "bg-gray-200"
+                  }`}
+                  onClick={() => setSelectedView("products")}
+                >
+                  Products
+                </Button>
+              </div>
+            </div>
 
             <div className="block md:block lg:hidden md:w-36 w-36 py-4">
               <FilterComponent
