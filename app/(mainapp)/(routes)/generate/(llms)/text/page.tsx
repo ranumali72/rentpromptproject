@@ -189,15 +189,13 @@ const [isLoading, setIsLoading] = useState(false);
     <>
       <Loader />
       <Container>
-        <div className="flex justify-start mt-8">
-            <button
+        <main className="flex h-[calc(90vh)] mx-4 flex-col items-center relative">
+            {/* <button
               onClick={() => router.push("/generate")}
-              className="flex ml-3 md:ml-10 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
+              className="flex ml-3 md:ml-10 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200 absolute top-20 left-0 md:-left-12 md:top-20"
             >
               <ArrowLeft className="w-5 h-5" />
-            </button>
-          </div>
-        <main className="flex h-[calc(90vh)] mx-4 flex-col items-center">
+            </button> */}
           <ChatLayout
             chatId=""
             setSelectedModel={setSelectedModel}

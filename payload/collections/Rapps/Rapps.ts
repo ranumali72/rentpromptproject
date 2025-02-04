@@ -423,7 +423,7 @@ export const Rapps: CollectionConfig = {
       required: false,
       admin: {
         hidden: true,
-      },
+      },  
       fields: [
         {
           name: "user",
@@ -441,7 +441,7 @@ export const Rapps: CollectionConfig = {
     // status
     {
       name: "status",
-      label: "Rapps Status",
+      label: "Ai Apps Status",
       type: "select",
       defaultValue: "pending",
       required: true,

@@ -33,7 +33,8 @@ const RentPageClient = ({ user }: RentPageClientProps) => {
     <div>
       {/* Top Featured Section */}
       <Section
-        title="Top Featured"
+        title="Featured AI Apps"
+        description="Highlighted and top-performing AI Applications."
         scrollContainerRef={scrollContainerRefTopFeatured}
         sortingString={sortingString}
         user={user}
@@ -42,7 +43,8 @@ const RentPageClient = ({ user }: RentPageClientProps) => {
 
       {/* Newest App Section */}
       <Section
-        title="Newest App"
+        title="Latest AI Apps"
+        description="Newly launched AI-powered solutions."
         scrollContainerRef={scrollContainerRefNewestApp}
         sortingString={null} // No specific sorting for the newest app
         user={user}
@@ -116,15 +118,19 @@ const RentPageClient = ({ user }: RentPageClientProps) => {
 
 interface SectionProps {
   title: string;
+  description: string;
   scrollContainerRef: React.RefObject<HTMLDivElement>;
   sortingString?: string | null;
   user: User | null;
   onScroll: (ref: React.RefObject<HTMLDivElement>, direction: "left" | "right") => void;
 }
 
-const Section = ({ title, scrollContainerRef, sortingString, user, onScroll }: SectionProps) => (
-  <div className="mb-8">
-    <h2 className="text-3xl font-bold px-4 md:px-8 py-4">{title}</h2>
+const Section = ({ title, description, scrollContainerRef, sortingString, user, onScroll }: SectionProps) => (
+  <div className="">
+    <div className="flex flex-col px-4 md:px-8 py-4">
+    <h2 className="text-3xl font-bold">{title}</h2>
+    <p className="text-gray-400">{description}</p>
+    </div>
     <div className="relative px-4 md:px-8">
       {/* Scroll Buttons */}
       <ScrollButton
@@ -145,7 +151,7 @@ const Section = ({ title, scrollContainerRef, sortingString, user, onScroll }: S
         <RentReel
           query={{ limit: 10 }}
           sort={sortingString || undefined}
-          className="inline-block  w-full lg:w-72 h-48 transform transition duration-200 hover:scale-105 hover:shadow-xl"
+          className="inline-block  w-full lg:w-72 md:h-48 h-56 transform transition duration-200 hover:scale-105 hover:shadow-xl"
           user={user}
         />
       </div>

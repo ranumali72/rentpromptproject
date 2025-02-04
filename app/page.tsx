@@ -14,7 +14,10 @@ import Slider from "@/components/home/SlideWiget";
 import HeroSlider from "@/components/home/heroSlider";
 import HeaderItems from "@/components/ui/header/headeritems";
 import Footer from "@/components/Footer";
-
+import dynamic from "next/dynamic";
+const Walkthrough = dynamic(() => import("@/components/ui/walkthrough"), {
+  ssr: false, // Disable server-side rendering for this component
+});
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {
@@ -122,19 +125,36 @@ const Home = async () => {
 
   const image = "/png/Dashboard.png";
 
+  // const steps = [
+  //   {
+  //     target: ".gotodashboard",
+  //     content: "Hare you go to admin dashboard.",
+  //   },
+  //   {
+  //     target: ".betalogo",
+  //     content: "Welcome! This is our website logo.",
+  //   },
+  //   {
+  //     target: ".searchanything",
+  //     content: "If you want to Search anything.",
+  //   },
+  //   {
+  //     target: ".checkprofile",
+  //     content: "Hare you can check your profile.",
+  //   },
+  // ];
   return (
     <>
-    <HeaderItems user={user} />
-    <div className="relative isolate bg-dash md:pt-[calc(60px+40px)]">
-          {/* <SVGComponent className="absolute -z-20 top-[100px] h-auto" /> */}
-          <HeroSlider />
-          {/* <Wiget /> */}
-        </div>
-    <Container>
-      <Loader />
-      <div className="space-y-10 px-4">
-        
-        {/* <div className="relative ">
+      <HeaderItems user={user} />
+      <div className="relative isolate bg-dash md:pt-[calc(60px+40px)]">
+        {/* <SVGComponent className="absolute -z-20 top-[100px] h-auto" /> */}
+        <HeroSlider />
+        {/* <Wiget /> */}
+      </div>
+      <Container>
+        <Loader />
+        <div className="space-y-10 px-4">
+          {/* <div className="relative ">
           <CustomTools />
         </div> */}
         <div className=" relative gap-y-20 md:gap-y-0   sm:px-4 lg:px-8">
@@ -142,10 +162,11 @@ const Home = async () => {
             query={{ limit: 8 }}
             href="/marketplace"
             title="Brand new AI Apps"
+            subtitle="Explore cutting-edge RentPrompts AI apps (Rapps), built in seconds with live previews and no coding required."
             user={user}
           />
 
-          {/* <ProductReel
+            {/* <ProductReel
             query={{ limit: 4 }}
             href="/marketplace"
             title="Brand new Products"
@@ -156,27 +177,28 @@ const Home = async () => {
             query={{ limit: 8, sort: "likes" }}
             href="/marketplace"
             title="Trending AI Apps"
+            subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
             user={user}
           />
 
-          {/* <ProductReel
+            {/* <ProductReel
             query={{ sort: "-likes", limit: 4 }}
             href="/marketplace"
             title="Trending Products"
             user={user}
           /> */}
-        </div>
-        {/* <div>
+          </div>
+          {/* <div>
           <h3 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
             A new Kind of WorkBench
             <DragHomeWiget />
           </h3>
         </div> */}
-        <WhoWeAre />
-      
-      </div>
-      <Footer />
-    </Container>
+          <WhoWeAre />
+        </div>
+        <Footer />
+        {/* <Walkthrough steps={steps} /> */}
+      </Container>
     </>
   );
 };

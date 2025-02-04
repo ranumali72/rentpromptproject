@@ -39,7 +39,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
   const [activeImage, setActiveImage] = useState(
     validUrls
       ? validUrls[0]
-      : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"
+      : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
   );
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [likes, setLikes] = useState(rapp?.likes_length ?? 0);
@@ -256,7 +256,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   src={
                     validUrls[0]
                       ? validUrls[0]
-                      : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"
+                      : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
                   }
                   className="h-40 md:h-60 lg:h-60 object-cover object-center rounded-lg cursor-pointer"
                   height="400"

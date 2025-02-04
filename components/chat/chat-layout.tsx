@@ -138,7 +138,7 @@ export function ChatLayout({
           sizes
         )}`;
       }}
-      className="h-full max-h-[660px] mt-[60px]  border bg-indigo-900 rounded-xl border-primary items-stretch md:mt-20"
+      className="h-full max-h-[660px]  border bg-indigo-900 rounded-xl border-primary items-stretch mt-36 md:mt-16"
     >
       <ResizablePanel
         defaultSize={defaultLayout[0]}

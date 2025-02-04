@@ -171,7 +171,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
 <div className="flex flex-wrap">
 <Badge variant="gradient">#{blogData?.tags} </Badge>
   </div>            </div>
-              <div className="shadow-lg p-4 rounded-xl border border-muted-foreground">
+              {/* <div className="shadow-lg p-4 rounded-xl border border-muted-foreground">
                 <h2 className="text-xl font-semibold mb-4">Explore Topics</h2>
                 <ul className="space-y-2">
                   <li className="flex justify-between">
@@ -195,7 +195,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     <span>03</span>
                   </li>
                 </ul>
-              </div>
+              </div> */}
             </div>
           </div>
         </TracingBeam>

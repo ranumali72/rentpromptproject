@@ -60,8 +60,8 @@ const Checkout = () => {
         return;
       }
       const body = await result.json();
-      // console.log(body);
-      // console.log(process.env.RAZORPAY_KEY);
+      // console.log("body", body);
+      // console.log("key", process.env.RAZORPAY_KEY);
 
       if (body.success) {
         const { id, receipt, amount, currency, status } = body.data;
@@ -70,7 +70,8 @@ const Checkout = () => {
           amount: new String(amount),
           currency: currency ? currency : "INR",
           name: "RentPrompts Pvt. Ltd.",
-          description: "User purchase of credits for generative AI and Cloud Infra services",
+          description:
+            "User purchase of credits for generative AI and Cloud Infra services",
           order_id: id ? id : body.data.id,
           handler: async function (response: any) {
             const data = {
@@ -80,8 +81,8 @@ const Checkout = () => {
               razorpaySignature: response.razorpay_signature,
             };
 
-            // Console log for debugging (optional)
-            // console.log('data sent to razor pay ::', JSON.stringify(data));
+            console.log(options)
+            console.log('data sent to razor pay ::', JSON.stringify(data));
 
             toast.loading("Verifying Your Payment...");
 
@@ -105,7 +106,7 @@ const Checkout = () => {
 
               if (!result.ok) {
                 toast.dismiss();
-                toast.warning("Your Payment is Pending...")
+                toast.warning("Your Payment is Pending...");
                 return router.push(
                   `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
                 );
@@ -129,7 +130,9 @@ const Checkout = () => {
               }
 
               if (body.data.status === "rejected") {
-                toast.error("Your Payment has been Failed, Please try again later");
+                toast.error(
+                  "Your Payment has been Failed, Please try again later"
+                );
               }
             } catch (error) {
               console.error("Error verifying payment:", error);
@@ -137,7 +140,7 @@ const Checkout = () => {
           },
           prefill: {
             name: userName,
-            email:userEmail,
+            email: userEmail,
             // contact: "9131233767",
           },
           notes: {
@@ -175,6 +178,9 @@ const Checkout = () => {
     totalCoins: string;
     pricePackageId: string;
   }) => {
+    console.log(":totalCoins", totalCoins);
+    console.log(":pricePackageId", pricePackageId);
+
     if (packageName === "Enterprice") {
       router.push("/services#write-to-us");
     } else {
@@ -201,12 +207,13 @@ const Checkout = () => {
           return;
         }
         const body = await result.json();
-
+        console.log("body",body)
         if (body.success) {
           const { OrderId, Url } = body.data;
 
           return router.push(Url); // redirect to phonepe modal
         } else {
+          console.log("checkout page")
           toast.error(
             "Error initiating payment, Please reach out to support team."
           );
@@ -248,7 +255,7 @@ const Checkout = () => {
                 src={coinImage.src}
                 alt="Coin"
                 style={{ width: "20px", height: "20px" }}
-                 loading="lazy"
+                loading="lazy"
               />
             </span>
           </div>
@@ -273,7 +280,12 @@ const Checkout = () => {
               })
             }
           >
-            <img src={Phoenepelogo.src} alt="PhonePe" className="w-6 h-6" loading="lazy"/>
+            <img
+              src={Phoenepelogo.src}
+              alt="PhonePe"
+              className="w-6 h-6"
+              loading="lazy"
+            />
             <span>Pay with PhonePe</span>
           </button>
           <button
@@ -285,7 +297,12 @@ const Checkout = () => {
               })
             }
           >
-            <img src={razorpaylogo.src} alt="Razorpay" className="w-6 h-6" loading="lazy"/>
+            <img
+              src={razorpaylogo.src}
+              alt="Razorpay"
+              className="w-6 h-6"
+              loading="lazy"
+            />
             <span>Pay with Razorpay</span>
           </button>
         </div>

@@ -13,32 +13,33 @@ import HeaderItems from "@/components/ui/header/headeritems";
 import { getServerSideUser } from "@/lib/payload-utils";
 import FooterItems from "@/components/ui/header/footeritems";
 
-export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
-? {
-  title: {
-    default: "RentPrompts - We’re RARE",
-    template: "RentPrompts - %s",
-  },
-  metadataBase: new URL("https://rentprompts.com"),
-  alternates: {
-    canonical: "/",
-  },
-  description: "One Stop Marketplace for Generative AI",
-    twitter: {
-    card: "summary_large_image",
-    title: "RentPrompts - We’re RARE",
-    description: "One Stop Marketplace for Generative AI",
-    creator: "https://rentprompts.com/",
-  },
-  verification: {
-    google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-}
-: null;
+export const metadata: Metadata =
+  process.env.SERVER_ENV === "prod"
+    ? {
+        title: {
+          default: "RentPrompts - We’re RARE",
+          template: "RentPrompts - %s",
+        },
+        metadataBase: new URL("https://rentprompts.com"),
+        alternates: {
+          canonical: "/",
+        },
+        description: "One Stop Marketplace for Generative AI",
+        twitter: {
+          card: "summary_large_image",
+          title: "RentPrompts - We’re RARE",
+          description: "One Stop Marketplace for Generative AI",
+          creator: "https://rentprompts.com/",
+        },
+        verification: {
+          google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+        },
+        robots: {
+          index: true,
+          follow: true,
+        },
+      }
+    : null;
 
 export default async function RootLayout({
   children,
@@ -47,7 +48,6 @@ export default async function RootLayout({
 }) {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
-  
 
   return (
     <html lang="en" className="no-scrollbar">
@@ -66,9 +66,7 @@ export default async function RootLayout({
         `}
       </Script>
       <body className={cabin.className}>
-        <Providers>
-          {children}
-        </Providers>
+        <Providers>{children}</Providers>
         <Toaster position="top-center" richColors />
       </body>
     </html>

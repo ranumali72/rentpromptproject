@@ -6,28 +6,28 @@ import { Icons } from '../Icons';
 
 const items = [
   {
-    img: "./explore.png",
-    title: 'Marketplace',
-    desc: 'Browse top quality, AI Apps and Assets',
-    sliderName: 'Marketplace',
-  },
-  {
-    img: "./generate.png",
-    title: 'Generate',
-    desc: 'A new way to generate Assets, encourages rapid experimentation, fast-feedbacks, and easy comparison of models.',
-    sliderName: 'Generate',
-  },
-  {
-    img:"./aiapp.png",
-    title: 'AI App',
-    desc: 'Create, share and Earn',
+    img:"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/aiapp.png",
+    title: 'AI App Store',
+    desc: 'Create, share, and monetize AI apps in seconds.',
     sliderName: 'Aiapp',
   },
   {
-    img: "./bounty.png",
+    img: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/explore.png",
+    title: 'Marketplace',
+    desc: 'Discover, buy, and sell AI prompts for all your needs.',
+    sliderName: 'Marketplace',
+  },
+  {
+    img: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Generate.png",
+    title: 'Generate',
+    desc: 'Access leading models to effortlessly create text, images, audio, and videos in one place.',
+    sliderName: 'Generate',
+  },
+  {
+    img: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/bounty 2.png",
     title: 'Bounty',
     sliderName: 'Bounty',
-    desc: 'Imagine a place where you describe your problem and get a tailor solution built for you',
+    desc: 'Collaborate with AI engineers and bring your use cases to life.',
   },
 ];
 export default function Slider() {

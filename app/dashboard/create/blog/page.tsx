@@ -187,6 +187,12 @@ const BlogMultiStepForm = () => {
       setError("No files selected.");
       return;
     }
+    if (files.length > 1) {
+      toast("You can only upload up to 1 images.");
+      e.target.value = ""; // Clear input
+      return;
+    }
+    
     const validFiles = Array.from(files);
 
     if (validFiles.length > 0) {

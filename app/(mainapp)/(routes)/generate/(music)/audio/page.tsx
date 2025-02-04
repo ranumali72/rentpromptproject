@@ -70,7 +70,7 @@ const MusicGen = () => {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 px-4 md:grid-cols-3 lg:grid-cols-4 items-center justify-center">
 
           {model?.map((m: any) => (
-             <Link href={`/generate/music/${m.id}`} key={m.id} className="h-full">
+             <Link href={`/generate/audio/${m.id}`} key={m.id} className="h-full">
              <CardContainer className=" p-2 w-full">
              <CardBody className="relative border shadow-sm rounded-xl overflow-hidden dark:border-neutral-700 cursor-pointer flex flex-col h-auto w-full">
                  {/* Background Image */}
@@ -83,6 +83,14 @@ const MusicGen = () => {
                      objectFit="cover"
                      className="w-full h-60 sm:h-52 md:h-44 object-cover aspect-video"
                    />
+                   {m?.isFeatured === true && (
+                      <div className="absolute top-0 -left-2 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+                        <div className="relative bg-gradient-to-r from-amber-500 to-pink-500 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+                          FEATURED
+                          <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
+                        </div>
+                      </div>
+                    )}
                    {/* Overlay */}
                    {/* <div className="absolute inset-0 bg-gradient-to-b from-gray-900/80 to-transparent" /> */}
                  </div>

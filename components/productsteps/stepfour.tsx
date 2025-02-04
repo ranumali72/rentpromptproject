@@ -211,7 +211,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       </div>
 
       <div className="mb-6">
-        <label className="block mb-1 text-sm">Product Title :</label>
+        <label className="block mb-1 text-sm">Product Title</label>
         {/* <Input
           type="text"
           name="name"
@@ -233,7 +233,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       </div>
 
       <div className="mb-6">
-        <label className="block mb-1 text-sm">Product Description :</label>
+        <label className="block mb-1 text-sm">Product Description</label>
         <textarea
           name="description"
           value={formData.description}
@@ -245,7 +245,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       </div>
 
       <div className="mb-6">
-        <label className="block mb-1 text-sm">Product Price :</label>
+        <label className="block mb-1 text-sm">Product Price</label>
         <input
           type="text"
           name="price"
@@ -268,7 +268,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       </div> */}
 
       <div className="mb-6">
-        <label className="block mb-1 text-sm">Affiliated With :</label>
+        <label className="block mb-1 text-sm">Affiliated With</label>
         <input
           type="text"
           name="affiliated_with"
@@ -297,7 +297,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       </div> */}
 
       <div className="mb-6">
-        <label className="block mb-1 text-sm">Uploaded Images :</label>
+        <label className="block mb-1 text-sm">Uploaded Images</label>
         {formData.images && formData.images.length > 0 ? (
           <div className="flex flex-wrap gap-4">
             {formData.images.map((image, index) => (
@@ -326,7 +326,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       </div>
 
       <div className="mb-6">
-        <label className="block mb-1 text-sm">Product File(s) :</label>
+        <label className="block mb-1 text-sm">Product File(s)</label>
         <input
           type="file"
           name="product_files"

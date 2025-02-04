@@ -14,12 +14,13 @@ interface RappReelProps {
   href?: string;
   query: TQueryValidator;
   user: User;
+  description?: string;
 }
 
 const FALLBACK_LIMIT = 4;
 
 const RappReel = (props: RappReelProps) => {
-  const { title, subtitle, href, query, user } = props;
+  const { title, subtitle, href, query, user, description } = props;
   // const [user, setUser] = useState();
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
@@ -76,19 +77,15 @@ const RappReel = (props: RappReelProps) => {
 
   return (
     <section className="md:py-14 py-10">
-      <div className="flex mb-4 justify-between items-center">
-        <div className="max-w-2xl lg:max-w-4xl lg:px-0 flex flex-row items-center gap-2">
+      <div className="flex mb-4 justify-between items-center gap-3">
+        <div className="max-w-2xl lg:max-w-4xl lg:px-0 flex items-start flex-col">
           {title ? (
             <h3 className="text-3xl md:text-2xl font-bold sm:text-3xl">
               {title}
-              <p className="text-sm">
-                A Rapp is a RentPrompts AI app that can be created in few
-                minutes with live preview feature.
-              </p>
             </h3>
           ) : null}
           {subtitle ? (
-            <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
+            <p className="text-sm text-gray-400 max-w-sm md:max-w-md">{subtitle}</p>
           ) : null}
 
           {/* <div className="relative group">
@@ -123,11 +120,11 @@ const RappReel = (props: RappReelProps) => {
         ) : null}
       </div>
 
-      <div className="relative">
-        <div className="mt-6 flex items-center w-full">
+      <div className="relative border-t border-muted-foreground">
+        <div className="mt-2 flex items-center w-full">
           {/* Scrollable Area */}
           <div
-            className="grid grid-flow-col mt-2 gap-x-3 md:gap-x-4 w-full overflow-x-auto py-2"
+            className="grid grid-flow-col mt-2 px-1 gap-x-3 md:gap-x-4 w-full overflow-x-auto py-2"
             id="xscroll"
             ref={scrollRef}
           >

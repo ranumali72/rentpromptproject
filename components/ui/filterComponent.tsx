@@ -213,7 +213,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
       className="w-full p-2 text-center rounded-lg"
       onClick={ onToggleDisplay}
     >
-      Rapps
+      AI Apps
     </Button>
     <Button
       variant={`${displayProducts ? 'white' : 'gradient'}`}

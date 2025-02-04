@@ -73,12 +73,12 @@ export default function GeneratePage() {
                 <DynamicSquareBackground
                 buttonHref="#"
                 buttonHref1="#"
-                buttonText="Rent Now"
+                buttonText=""
                 buttonText1=""
-                description="Explore the power of AI"
-                tag="Alpha"
+                description="Your all-in-one AI playground—create text, images, audio, and videos effortlessly with top AI Models, no limits, no subscriptions!"
+                tag="AI playground"
                 title="Generate"
-                image="./img/aiapps.png"
+                image="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/generate_banner.png"
                 image1=""
                 />
                 </div>

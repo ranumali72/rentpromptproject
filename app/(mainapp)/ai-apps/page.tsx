@@ -76,25 +76,21 @@ const RentPage = async () => {
     <>
     
     <Container>
-    <div className="w-full mx-auto rounded-md overflow-hidden">
+    <div className="w-full mx-auto rounded-md overflow-hidden mb-6">
         <DynamicSquareBackground
         buttonHref="#"
-        buttonHref1="#"
-        buttonText="Rent Now"
-        buttonText1=""
-        description="Explore 100+ curated AI Apps made by expert AI creators
-Midjourney, ChatGPT, DALL·E, Sora, FLUX & more
-"
-        tag="Alpha"
-        title="AI App Store"
-        image="./img/aiapps.png"
+        buttonHref1="https://rent-prompts-ai-xi.vercel.app/"
+        buttonText=""
+        buttonText1="CREATE AI APP"
+        description="Explore ready-made curated AI apps made by expert AI engineers, save time and cost on creating content. Create and monetize AI Apps in seconds with no-code app builder and live preview."
+        tag="AI APP Store"
+        title="World's best AI App Store"
+        image="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/ai-apps.png"
         image1=""
         />
         </div>
       <Loader />
-      <div>
         <RentPageClient user={await fetchUserLazy} />
-      </div>
     </Container>
     </>
   );

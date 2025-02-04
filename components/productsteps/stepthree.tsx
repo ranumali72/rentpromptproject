@@ -39,17 +39,9 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
       newErrors.images = "Please upload at least one image.";
     }
 
-    // if (!formData.affiliated_with.trim()) {
-    //   newErrors.affiliated_with = "Affiliated With field cannot be empty.";
-    // }
-
     if (!formData.listingCategory) {
       newErrors.listingCategory = "Please select a listing category.";
     }
-
-    // if (!formData.category) {
-    //   newErrors.category = "Please select a category.";
-    // }
 
     if (!productFile) {
       newErrors.product_files = "Please upload a product file.";
@@ -59,135 +51,64 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     return Object.keys(newErrors).length === 0;
   };
 
-  // const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   const files = e.target.files;
-
-  //   if (!files || files.length === 0) {
-  //     setErrors((prev) => ({ ...prev, images: "No files selected." }));
-  //     return;
-  //   }
-  //   const validFiles = Array.from(files);
-
-  //   if (validFiles.length > 0) {
-  //     setLoading(true); // Start loading
-  //     // setImageUpload(false);
-  //     const fileFormData = new FormData();
-  //     validFiles.forEach((file) => fileFormData.append("file", file));
-
-  //     try {
-  //       const mediaRes = await fetch(
-  //         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/Media`, // Use backticks for template literal
-  //         {
-  //           method: "POST",
-  //           credentials: "include",
-  //           body: fileFormData,
-  //         }
-  //       );
-
-  //       const mediaData = await mediaRes.json();
-  //       console.log("uploadedImages repsonse", mediaData);
-
-  //       if (mediaRes.ok) {
-  //         const uploadedImages = Array.isArray(mediaData.doc)
-  //           ? mediaData.doc.map((item: { id: string; url: string }) => ({
-  //               id: item.id,
-  //               image: item.url, // Fix: Ensure image is the correct field for image URL
-  //             }))
-  //           : mediaData.doc?.url
-  //             ? [{ id: mediaData.doc.id, image: mediaData.doc.url }] // Fix: Ensure image is the correct field for image URL
-  //             : [];
-  //         console.log("uploadedImages", uploadedImages);
-  //         setFormData((prevData) => ({
-  //           ...prevData,
-  //           images: [...prevData.images, ...uploadedImages],
-  //         }));
-
-  //         // setImageUpload(true);
-  //         setLoading(false); // Start loading
-  //         setErrors((prev) => ({ ...prev, images: "" }));
-  //       } else {
-  //         setErrors((prev) => ({ ...prev, images: "Media upload failed." }));
-  //       }
-  //     } catch (mediaError) {
-  //       setErrors((prev) => ({ ...prev, images: "Media upload failed." }));
-  //     }
-  //   } else {
-  //     setErrors((prev) => ({
-  //       ...prev,
-  //       images: "Please select valid image files.",
-  //     }));
-  //   }
-  // };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
 
     if (!files || files.length === 0) {
-      setErrors((prev) => ({ ...prev, images: "No files selected." }));
+      setErrors({ images: "No files selected." });
       return;
     }
 
-    const validFiles = Array.from(files); // Convert FileList to Array
+    if (files.length > 4) {
+      setErrors({ images: "You can only upload up to 4 images." });
+      e.target.value = ""; // Clear input
+      return;
+    }
+
+    const validFiles = Array.from(files);
     if (validFiles.length > 0) {
-      setLoading(true); // Start loading
+      setLoading(true);
       let uploadedImages: { id: string; image: string }[] = [];
-      // console.log("uploadedImages",uploadedImages
 
       try {
         for (const file of validFiles) {
           const fileFormData = new FormData();
           fileFormData.append("file", file);
 
-          // Upload each file one by one
-          const mediaRes = await fetch(
-            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/Media`, // Use backticks for template literal
-            {
-              method: "POST",
-              credentials: "include",
-              body: fileFormData,
-            }
-          );
+          const mediaRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/Media`, {
+            method: "POST",
+            credentials: "include",
+            body: fileFormData,
+          });
 
           const mediaData = await mediaRes.json();
-          // console.log("mediaData res", mediaData);
-          if (mediaRes.ok) {
-            const uploadedImage = mediaData?.doc?.id
-              ? { id: mediaData.doc.id, image: mediaData.doc.url } // Extract image ID and URL
-              : null;
-
-            if (uploadedImage) {
-              uploadedImages.push(uploadedImage);
-            }
+          if (mediaRes.ok && mediaData?.doc?.id) {
+            uploadedImages.push({ id: mediaData.doc.id, image: mediaData.doc.url });
           } else {
             throw new Error("Failed to upload an image.");
           }
         }
 
-        // Update formData with all uploaded images
         if (uploadedImages.length > 0) {
-          setFormData((prevData) => ({
-            ...prevData,
-            images: [...prevData.images, ...uploadedImages],
-          }));
-          setErrors((prev) => ({ ...prev, images: "" })); // Clear errors
+          setFormData({ images: uploadedImages }); // Replace old images
+          setErrors({ images: "" });
         } else {
-          setErrors((prev) => ({
-            ...prev,
-            images: "No images were uploaded.",
-          }));
+          setErrors({ images: "No images were uploaded." });
         }
       } catch (error) {
         console.error("Image upload error:", error);
-        setErrors((prev) => ({ ...prev, images: "Media upload failed." }));
+        setErrors({ images: "Media upload failed." });
       } finally {
-        setLoading(false); // Stop loading
+        setLoading(false);
+        e.target.value = ""; // Reset file input
       }
-    } else {
-      setErrors((prev) => ({
-        ...prev,
-        images: "Please select valid image files.",
-      }));
     }
+  };
+
+  const removeImages = () => {
+    setFormData({ images: [] }); // Clear images from state
+    setErrors({ images: "" });
   };
 
   // console.log("after upload mulitple images", formData.images);
@@ -313,47 +234,50 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         Step 3 : Product Details
       </h3> */}
 
-      <div className="mb-5">
-        <label htmlFor="images" className="block text-sm font-medium mb-1">
-          Upload Images <span className="text-red-500">*</span> :
-        </label>
-        <Input
-          type="file"
-          id="images"
-          accept="image/*"
-          multiple
-          onChange={handleFileChange}
-          className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
-        />
-        {errors.images && (
-          <p className="mt-2 text-sm text-red-400">{errors.images}</p>
-        )}
-        <div className="flex items-center mt-1">
-          <p className="text-sm text-gray-400 ms-1">
-            Upload image for the product.
-          </p>
-          <div className="flex items-center space-x-2 ms-2">
-            {loading && (
-              <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
-            )}
-            {!loading && formData.images.length > 0 && (
-              <span className="text-green-500 font-medium">
-                ✅ Image uploaded!
-              </span>
-            )}
-          </div>
-        </div>
-        <p className="text-sm text-gray-400 mt-1 ms-1">
-          You can also upload more than one image(max 4).
-        </p>
+<div className="mb-5">
+      <label htmlFor="images" className="block text-sm font-medium mb-1">
+        Upload Images <span className="text-red-500">*</span>
+      </label>
+      <input
+        type="file"
+        id="images"
+        accept="image/*"
+        multiple
+        onChange={handleFileChange}
+        className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+      />
+      {errors.images && <p className="mt-2 text-sm text-red-400">{errors.images}</p>}
+
+      <div className="flex items-center mt-2">
+        {loading && <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>}
+        {!loading && formData.images.length > 0 && <span className="text-green-500 font-medium">✅ Image uploaded!</span>}
       </div>
+
+      {/* Image Preview */}
+      {formData.images.length > 0 && (
+        <div className="mt-3 grid grid-cols-4 gap-2">
+          {formData.images.map((img, index) => (
+            <div key={index} className="relative">
+              <img src={img.image} alt="Uploaded" className="w-full h-20 object-cover rounded-lg" />
+              <button
+                onClick={removeImages}
+                className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full text-xs"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      <p className="text-sm text-gray-400 mt-1">You can upload up to 4 images.</p>
+    </div>
 
       <div className="mb-5">
         <label
           htmlFor="affiliated_with"
           className="block text-sm font-medium mb-1"
         >
-          Affiliated With :
+          Affiliated With
         </label>
         <Input
           type="text"
@@ -364,9 +288,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           placeholder="Enter affiliation"
           className="w-full p-3 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
-        {/* {errors.affiliated_with && (
-          <p className="mt-2 text-sm text-red-400">{errors.affiliated_with}</p>
-        )} */}
         <p className="text-sm text-gray-400 mt-1 ms-1">
           Specify the affiliation, if any.
         </p>
@@ -380,36 +301,17 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           onSelect={handleListingCategoryChange}
           error={errors.listingCategory}
         />
-        {/* {errors.listingCategory && (
-          <p className="mt-2 text-sm text-red-400">{errors.listingCategory}</p>
-        )} */}
         <p className="text-sm text-gray-400 mt-1 ms-1">
           Select the category for the product listing.
         </p>
       </div>
-
-      {/* <div className="mb-6">
-        <CustomDropdown
-          label={<>Model Categories</>}
-          options={["all", "gpt", "image"]}
-          selectedValue={category}
-          onSelect={handleCategoryChange}
-          // error={errors.category}
-        />
-        {errors.category && (
-          <p className="mt-2 text-sm text-red-400">{errors.category}</p>
-        )}
-        <p className="text-sm text-gray-400 mt-1 ms-1">
-          Select product category.
-        </p>
-      </div> */}
 
       <div className="mb-5">
         <label
           htmlFor="product_files"
           className="block text-sm font-medium mb-1"
         >
-          Upload Product File <span className="text-red-500">*</span> :
+          Upload Product File <span className="text-red-500">*</span>
         </label>
         <Input
           type="file"

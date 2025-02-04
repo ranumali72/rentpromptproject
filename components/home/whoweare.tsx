@@ -97,7 +97,7 @@ const WhoWeAre = () => {
           <div className="relative overflow-hidden px-4 shadow-xl sm:rounded-3xl md:px-10  lg:px-20">
             <div className="absolute -z-10 inset-0 bg-dash mix-blend-multiply" />
             <div
-              className="absolute -left-80 -top-56 transform-gpu blur-3xl"
+              className="absolute -left-80 -top-56 transform-gpu blur-3xl -z-10"
               aria-hidden="true"
             >
               <div
@@ -110,46 +110,52 @@ const WhoWeAre = () => {
             </div>
             <section className="px-4">
         <div className="mx-auto max-w-7xl">
-          <h2 className=" text-center text-gray-300 text-3xl py-8 font-bold md:text-3xl">
-          Experience the Power of Two Platforms, One Unified AI Ecosystem
-          — Effortless Innovation at Your Fingertips
+          <div className="w-full flex flex-col justify-center items-center text-center gap-2 my-8">
+          <h2 className="text-center md:max-w-3xl text-gray-300 text-3xl font-bold md:text-3xl">
+          Two Platforms, One Unified AI Ecosystem.
           </h2>
-          <p className=" text-center text-gray-300 text-xl">Access the entire spectrum of AI tools and resources with no subscriptions—only pay as you go. Build, consume, and thrive effortlessly, all in one place.</p>
+          <p className=" text-center text-gray-300 text-xl">Revolutionize how you innovate and collaborate with AI.
+
+          </p>
+          </div>
           <div className="grid gap-8 md:grid-cols-2">
             {/* rentprompts.com */}
             <Card className="bg-white/5 backdrop-blur-lg border border-white/10">
               <CardContent className="p-6">
                 <h3 className="mb-4 text-2xl font-semibold text-center">rentprompts.com</h3>
-                <p className="mb-6 text-center text-gray-300">The Ultimate AI Marketplace
-                Transform the way you create, consume, and collaborate with AI.</p>
+                <p className="mb-6 text-center text-gray-300">The Ultimate AI Marketplace Transform your AI experience with</p>
                 <div className="space-y-4">
                   <div className="flex items-start gap-4">
                     <Store className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">Digital Marketplace</h4>
-                      <p className="text-sm text-gray-300">Buy, sell, and trade AI assets like prompts, models, and applications to power your projects.</p>
+                      <h4 className="font-semibold mb-2">AI Marketplace</h4>
+                      <p className="text-sm text-gray-300">Buy, sell, and trade prompts, models, and apps to power your projects.
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
                     <Grid className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">AI App Store :</h4>
-                      <p className="text-sm text-gray-300">Discover optimized AI apps for any use case. Generate impactful content and save time and costs by skipping endless iterations.
+                      <h4 className="font-semibold mb-2">AI App Store</h4>
+                      <p className="text-sm text-gray-300">Discover pre-built apps to generate impactful content and save iterations.
+
                       </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
                     <Database className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">Training Data Sets</h4>
-                      <p className="text-sm text-gray-300">Access curated datasets for model training and fine-tuning.</p>
+                      <h4 className="font-semibold mb-2">Generate Hub</h4>
+                      <p className="text-sm text-gray-300">Access free and premium text, image, audio, video models without subscriptions.
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
                     <Sparkles className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">Generate Content</h4>
-                      <p className="text-sm text-gray-300">Access a unified hub of free and premium AI models to generate text, images, audio, music, and videos. Streamline your research and content creation without managing multiple subscriptions.
+                      <h4 className="font-semibold mb-2">Community</h4>
+                      <p className="text-sm text-gray-300">Join an expert network, gain rewards, and grow your skills with curated resources.
+
                       </p>
                     </div>
                   </div>
@@ -161,36 +167,46 @@ const WhoWeAre = () => {
             <Card className="bg-white/5 backdrop-blur-lg border border-white/10">
               <CardContent className="p-6">
                 <h3 className="mb-4 text-2xl font-semibold text-center">rentprompts.ai</h3>
-                <p className="mb-6 text-center text-gray-300">Your AI App Studio
-                Create smarter AI solutions without writing a single line of code.</p>
+                <p className="mb-6 text-center text-gray-300">Your AI App Studio Build smarter solutions without coding</p>
                 <div className="space-y-4">
                   <div className="flex items-start gap-4">
                     <Code2 className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">AI App Studio:</h4>
-                      <p className="text-sm text-gray-300">Design public or private AI apps effortlessly. Fine-tune and optimize with real-time live previews for precision and performance.</p>
+                      <h4 className="font-semibold mb-2">AI App Studio</h4>
+                      <p className="text-sm text-gray-300">Design public or private apps with real-time previews and no-code.
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
                     <Bot className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">AI Agents:</h4>
-                      <p className="text-sm text-gray-300">Create intelligent, data-driven agents tailored to your needs. Optimize and refine agents with intuitive live previews.</p>
+                      <h4 className="font-semibold mb-2">AI Agents</h4>
+                      <p className="text-sm text-gray-300">Create intelligent, data-driven agents tailored to your needs.
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
                     <Wand2 className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">Collaborate and Share:</h4>
-                      <p className="text-sm text-gray-300">Work with top AI engineers, share projects with your team, and bring your vision to life with community collaboration.
+                      <h4 className="font-semibold mb-2">Collaborate</h4>
+                      <p className="text-sm text-gray-300">Work with top AI engineers and share projects seamlessly.
                       </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
                     <Library className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">Easy Integration:</h4>
-                      <p className="text-sm text-gray-300">Seamlessly consume your AI solutions with an intuitive UI. Effortlessly integrate them into your workflows using APIs for maximum efficiency.</p>
+                      <h4 className="font-semibold mb-2">API Integration</h4>
+                      <p className="text-sm text-gray-300">Effortlessly integrate AI apps into your workflows.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-4">
+                    <Library className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
+                    <div>
+                      <h4 className="font-semibold mb-2">API Integration</h4>
+                      <p className="text-sm text-gray-300">Effortlessly integrate AI apps into your workflows.
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -199,7 +215,7 @@ const WhoWeAre = () => {
           </div>
           <div className="mt-6 text-center">
             <p className="mb-8 text-lg text-gray-300">
-            Unleash the full potential of AI—innovate, create, and grow with RentPrompts. Your next big breakthrough starts here!
+            Unleash the power of AI with RentPrompts—innovate, create, and grow. Start your journey today!
             </p>
             
           </div>
@@ -207,7 +223,7 @@ const WhoWeAre = () => {
       </section>
 
             <div
-              className="hidden md:absolute md:bottom-16 md:left-[50rem] md:block md:transform-gpu md:blur-3xl"
+              className="hidden md:absolute md:bottom-16 md:left-[50rem] md:block md:transform-gpu md:blur-3xl -z-10"
               aria-hidden="true"
             >
               <div
@@ -244,7 +260,7 @@ const WhoWeAre = () => {
     {/* Responsive Background Image */}
     <Image
       fill
-      src="./vz1.png"
+      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/vz1.png"
       alt="image"
       className="-z-10 object-cover object-top rounded-t-2xl transition-transform duration-[250ms]"
     />
@@ -266,7 +282,7 @@ const WhoWeAre = () => {
     {/* Responsive Background Image */}
     <Image
       fill
-      src="./aiclick.png"
+      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/aiclick.png"
       alt="image"
       className="-z-10 object-cover object-right-top rounded-t-2xl transition-transform duration-[250ms]"
     />
@@ -287,7 +303,7 @@ const WhoWeAre = () => {
           <div className="absolute bottom-0 left-4 right-4 top-16 translate-y-8 rounded-t-2xl bg-gradient-to-br from-violet-400 to-indigo-400 p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
           <Image
       fill
-      src="./shareEarn.png"
+      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/shareEarn.png"
       alt="image"
       className="-z-10 object-cover object-right-top rounded-t-2xl transition-transform duration-[250ms]"
     /> 

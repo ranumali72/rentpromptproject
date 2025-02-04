@@ -150,7 +150,7 @@ const RentListing = ({
             className="h-full w-full object-cover object-center"
             width="1000"
             height="1000"
-            src={activeImage || "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"}
+            src={activeImage || "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"}
             loading="lazy"
           />
           <div className="text-white absolute bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 px-2 py-1 w-full bottom-0 left-0 z-20">
@@ -199,7 +199,7 @@ const RentListing = ({
                   src={
                     validUrls[0]
                       ? validUrls[0]
-                      : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/DummyRapps.png"
+                      : "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
                   }
                   className="h-40 md:h-60 lg:h-60 object-cover object-center rounded-lg"
                   height="400"

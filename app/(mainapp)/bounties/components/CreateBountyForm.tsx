@@ -169,15 +169,14 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
     <>
     <div className="w-full mx-auto">
           <DynamicSquareBackground
-            buttonHref1="https://discord.gg/kPkYbzMvN3"
-            buttonHref="/dashboard/create/bounty"
-            buttonText1="JOIN DISCORD"
-            buttonText="CREATE BOUNTY"
-            description=" Be part of a vibrant Bounty Program where every challenge is a chance
-          for innovation. Let's advance generative AI together!"
-            tag="Expore"
-            title="Generative AI Bounties: Where Creativity Meets Challenges"
-            image="./img/bounty.png"
+            buttonHref="https://discord.gg/kPkYbzMvN3"
+            buttonHref1="/dashboard/create/bounty"
+            buttonText="JOIN DISCORD"
+            buttonText1="CREATE BOUNTY"
+            description="Post Your Challenges and Needs, Set Bounties, and Crowdsource AI-Driven Solutions From Global Community of AI Experts!"
+            tag="Bounty"
+            title="Unlock AI Innovation with RentPrompt's Bounty program"
+            image="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/bounty.png"
             image1=""
           />
         </div>

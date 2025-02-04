@@ -26,17 +26,17 @@ interface Category {
 const categorys: Category[] = [
   {
     id: 1,
-    title: "Text to Video Generation",
+    title: "Text to Video",
     author: "Michael Jordan",
     date: "12.10.1999",
-    image: "https://picsum.photos/seed/1/600/400",
+    image: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/text-to-video.webp",
     avatar: "https://i.pravatar.cc/150?img=1",
     link: "/generate/video",
     icon: <VideoIcon />,
   },
   {
     id: 2,
-    title: "Text to Text Generation",
+    title: "Text to Text",
     author: "Jane Doe",
     date: "05.07.2023",
     image: "https://picsum.photos/seed/2/600/400",
@@ -46,27 +46,27 @@ const categorys: Category[] = [
   },
   {
     id: 3,
-    title: "Text to Image Generation",
+    title: "Text to Image",
     author: "John Smith",
     date: "18.03.2021",
-    image: "https://picsum.photos/seed/3/600/400",
+    image: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/text-to-text.webp",
     avatar: "https://i.pravatar.cc/150?img=3",
     link: "/generate/image",
     icon: <ImageIcon />,
   },
   {
     id: 4,
-    title: "Text to Music Generation",
+    title: "Text to Audio",
     author: "Alice Johnson",
     date: "24.12.2022",
     image: "https://picsum.photos/seed/4/600/400",
     avatar: "https://i.pravatar.cc/150?img=4",
-    link: "/generate/music",
+    link: "/generate/audio",
     icon: <Music />,
   },
   {
     id: 5,
-    title: "Text to 3D Generation (Coming Soon)",
+    title: "Text to 3D (Coming Soon)",
     author: "Robert Brown",
     date: "02.11.2024",
     image: "https://picsum.photos/seed/5/600/400",
@@ -87,12 +87,14 @@ export default function SolidBento() {
 
   return (
     <>
-      <div className="mx-4 flex items-center justify-between">
-        <h2 className="text-4xl font-semibold bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
-          Generation:
-        </h2>
+      <div className="mx-4 mb-2 flex flex-col max-w-lg">
+        <h2 className="text-4xl font-semibold text-white">Generation</h2>
+        <p className="text-gray-400 max-sm:text-sm">Harness AI to generate text, images, videos, music, and more—bringing your ideas to life effortlessly.
+        </p>
       </div>
-      <div className="grid h-auto lg:h-[40rem] p-4 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3 gap-4">
+
+      <div className="border-t-2 border-indigo-600 mx-4">
+      <div className="grid h-auto lg:h-[40rem] px-2 py-4 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3 gap-4">
         {categorys.map((category, index) => (
           <Link
             key={category.id}
@@ -131,6 +133,7 @@ export default function SolidBento() {
             </div>
           </Link>
         ))}
+      </div>
       </div>
     </>
   );

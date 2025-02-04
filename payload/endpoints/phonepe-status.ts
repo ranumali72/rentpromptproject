@@ -36,6 +36,8 @@ export const phonepeStatus: PayloadHandler = async (
 
     const order = orders[0];
 
+    console.log("order in phonepe status :: ", order)
+
     if(order._isPaid && order.status === "completed"){
       return res.status(201).json({ success: true, status: "completed", data: {OrderId: order.id, status: order.status, isPaid: order._isPaid, paymentMethod: order.paymentMethod, PurchasedCoins: order.totalCoins} });
     }
@@ -44,6 +46,8 @@ export const phonepeStatus: PayloadHandler = async (
     const merchantId = process.env.PHONEPE_MERCHANT_ID;
     const phonepeHost = process.env.PHONEPE_HOST;
     const salt = process.env.SALT;
+
+    console.log("merchantId, phonepeHost, salt :: ", merchantId, phonepeHost, salt)
 
 
     // Verify environment variables
@@ -73,7 +77,7 @@ export const phonepeStatus: PayloadHandler = async (
     };
 
     const response = await axios.request(options);
-    // payload.logger.info(`Response: ${JSON.stringify(response.data)}`);
+    payload.logger.info(`Response: ${JSON.stringify(response.data)}`);
 
     const orderAmount = Math.round(order.total*100)/100;
 

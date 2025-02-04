@@ -52,19 +52,19 @@ const Hero = () => {
               <h1 className="mt-6 mb-16 md:mb-10 w-full text-2xl text-gray-200">
                 The Next-Gen AI platform for{" "}
                 <span><MorphingText className='text-[35pt] lg:text-[5rem] mt-4' texts={[
+                    "Enthusiasts",
                     "Developers",
                     "Creators",
                     "Businesses",
-                    "Enthusiasts",
                     "Researchers",
                   ]}/></span>
                 {/* to efficiently Create, Explore, and Monetize AI. */}
                 <span className='w-full'><MorphingText className='font-normal text-[17pt] text-center h-16 lg:text-[1.5rem]' texts={[
-                    "Generate, debug, and optimize code efficiently without writing it.",
-                    "Transforming ideas into reality.",
-                    "Revolutionizing business operations, optimizing workflows, and enhancing marketing strategies.",
-                    "fuel Your passions with AI Apps.",
-                    "Unlock groundbreaking insights and streamline your research.",
+                    "To learn, and generate text, image, audio, video at one place without any subscription.",
+                    "To develop and optimize AI solutions for Free with live preview and no-code.",
+                    "Fastest and affordable way to turn any AI use case into reality.",
+                    "To collaborate, create and empower your team with cutting edge AI tools to drive growth.",
+                    "To access all models, compare and research seamlessly.",
                   ]}/></span>
               </h1>
             </div>                
