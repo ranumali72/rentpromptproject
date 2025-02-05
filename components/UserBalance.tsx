@@ -50,7 +50,7 @@ const UserBalance = ({ user }: any) => {
     }, 5000); // Poll every 5 seconds
 
     return () => clearInterval(interval); // Clean up on component unmount
-  }, [userData.coinBalance]);
+  }, []);
 
   if (!isMounted) {
     return null;

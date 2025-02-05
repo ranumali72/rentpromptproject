@@ -45,8 +45,6 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
     // });
 
     if (pricePackageId) {
-      // Log price package ID being queried
-      console.log("Fetching price package with ID:", pricePackageId);
 
       try {
         // Try fetching the price package from the database
@@ -54,9 +52,6 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
           collection: "prices",
           id: pricePackageId,
         });
-
-        // Log fetched price package data
-        console.log("Price Package Data:", pricePackage);
 
         if (pricePackage && pricePackage.active) {
           financialData = await calculateOrderFins(pricePackage);
@@ -70,7 +65,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
         const totalBasePrice = Coins; // Use totalCoins as base price
         const totalTax =  (taxRate / 100) * totalBasePrice;
         const total = Number(totalBasePrice) + Number(totalTax); 
-      console.log("Total:", total); 
+
         financialData = {
           totalCoins,
           totalBasePrice,
@@ -119,7 +114,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
       case "RAZORPAY":
         const response = await createRazorPayIntent(total, currency, order.id);
         // update order with order id from razor pay
-        payload.logger.info(`razorpay order :: ${JSON.stringify(response)}`);
+        // payload.logger.info(`razorpay order :: ${JSON.stringify(response)}`);
         await payload.update({
           collection: "orders",
           id: order.id,
@@ -127,7 +122,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
             razorPayOrderId: response.id,
           },
         });
-        payload.logger.info(`razorpay order id :: ${response.id}`);
+        // payload.logger.info(`razorpay order id :: ${response.id}`);
         await payload.update({
           collection: "paymentdetails",
           id: initpayment.id,
@@ -136,7 +131,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
             payload: response,
           },
         });
-        payload.logger.info(`payment details updated`);
+        // payload.logger.info(`payment details updated`);
         return res
           .status(201)
           .json({ success: true, rentpromptOderId: order.id, data: response });

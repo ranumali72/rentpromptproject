@@ -49,10 +49,7 @@ export const verifyRazorPay: PayloadHandler = async (
                 
             }
         }
-            
-            const verifyRes = await checkStatusRazorPayIntent(body.razorpayPaymentId)
-
-            
+            const verifyRes = await checkStatusRazorPayIntent(body.razorpayPaymentId)           
             // console.log('Response verify ::', verifyRes)
             if (verifyRes.status === 'captured') {
                 const order:any = await payload.update({
@@ -109,7 +106,6 @@ export const verifyRazorPay: PayloadHandler = async (
         
     } catch (error) {
         console.log("[VERIFY_ERROR]", error);
-        
         return res.status(500).json({ error: `Error creating order: ${error}` });
     }
 }

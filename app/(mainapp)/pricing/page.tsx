@@ -211,7 +211,7 @@ const Pricing: React.FC = () => {
         packageTax: totalTax.toFixed(2).toString(),
         totalPaidAmount: total.toFixed(2).toString(),
         receivedCoins: receivedCoins.toString(),
-        userName: user.user_name,
+        userName: user.name,
         userEmail: user.email,
       });
       router.push(`/checkout?${params.toString()}`);

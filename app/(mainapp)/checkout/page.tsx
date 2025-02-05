@@ -20,16 +20,24 @@ const Checkout = () => {
   const receivedCoins = searchParams.get("receivedCoins");
   const userName = searchParams.get("userName");
   const userEmail = searchParams.get("userEmail");
-  // Sample order details
-  // const orderDetails = {
-  //   packageId: 'PKG12345',
-  //   packageName: 'Premium Subscription',
-  //   packageAmount: 499.99,
-  //   packageTax: 50.00,
-  //   totalPaidAmount: 549.99,
-  // };
+
 
   // -------------------------- Razorpay Handler ----------------------------------
+
+  const loadRazorpayScript = () => {
+    console.log("script loaded")
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => {
+        resolve(true);
+      };
+      script.onerror = () => {
+        reject(new Error('Failed to load Razorpay script'));
+      };
+      document.body.appendChild(script);
+    });
+  };
   const displayRazorpay = async ({
     totalCoins,
     pricePackageId,
@@ -38,6 +46,7 @@ const Checkout = () => {
     pricePackageId: string;
   }) => {
     try {
+      await loadRazorpayScript();
       const result = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/orders/buy-coins`,
         {
@@ -60,8 +69,6 @@ const Checkout = () => {
         return;
       }
       const body = await result.json();
-      // console.log("body", body);
-      // console.log("key", process.env.RAZORPAY_KEY);
 
       if (body.success) {
         const { id, receipt, amount, currency, status } = body.data;
@@ -70,8 +77,7 @@ const Checkout = () => {
           amount: new String(amount),
           currency: currency ? currency : "INR",
           name: "RentPrompts Pvt. Ltd.",
-          description:
-            "User purchase of credits for generative AI and Cloud Infra services",
+          description: "User purchase of credits for generative AI and Cloud Infra services",
           order_id: id ? id : body.data.id,
           handler: async function (response: any) {
             const data = {
@@ -81,8 +87,8 @@ const Checkout = () => {
               razorpaySignature: response.razorpay_signature,
             };
 
-            console.log(options)
-            console.log('data sent to razor pay ::', JSON.stringify(data));
+            // Console log for debugging (optional)
+            // console.log('data sent to razor pay ::', JSON.stringify(data));
 
             toast.loading("Verifying Your Payment...");
 
@@ -106,7 +112,7 @@ const Checkout = () => {
 
               if (!result.ok) {
                 toast.dismiss();
-                toast.warning("Your Payment is Pending...");
+                toast.warning("Your Payment is Pending...")
                 return router.push(
                   `${process.env.NEXT_PUBLIC_SERVER_URL}/payment-success?orderId=${body.data?.OrderId}`
                 );
@@ -130,9 +136,7 @@ const Checkout = () => {
               }
 
               if (body.data.status === "rejected") {
-                toast.error(
-                  "Your Payment has been Failed, Please try again later"
-                );
+                toast.error("Your Payment has been Failed, Please try again later");
               }
             } catch (error) {
               console.error("Error verifying payment:", error);
@@ -140,7 +144,7 @@ const Checkout = () => {
           },
           prefill: {
             name: userName,
-            email: userEmail,
+            email:userEmail,
             // contact: "9131233767",
           },
           notes: {
@@ -150,7 +154,7 @@ const Checkout = () => {
             color: "#3399cc",
           },
         };
-
+        
         const paymentObject = new window.Razorpay(options);
         paymentObject.open();
       } else {
@@ -178,8 +182,6 @@ const Checkout = () => {
     totalCoins: string;
     pricePackageId: string;
   }) => {
-    console.log(":totalCoins", totalCoins);
-    console.log(":pricePackageId", pricePackageId);
 
     if (packageName === "Enterprice") {
       router.push("/services#write-to-us");
@@ -207,13 +209,11 @@ const Checkout = () => {
           return;
         }
         const body = await result.json();
-        console.log("body",body)
         if (body.success) {
           const { OrderId, Url } = body.data;
 
           return router.push(Url); // redirect to phonepe modal
         } else {
-          console.log("checkout page")
           toast.error(
             "Error initiating payment, Please reach out to support team."
           );
