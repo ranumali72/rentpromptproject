@@ -126,7 +126,7 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
       );
 
       const data = await result.json();
-      console.log("Rapp data>>>>>>>>>>>>>>>>>>>", data);
+      // console.log("Rapp data>>>>>>>>>>>>>>>>>>>", data);
       setIsPurchased(data.isPurchased);
     } catch (error) {
       console.error("Error submitting comment:", error);

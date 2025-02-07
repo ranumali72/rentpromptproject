@@ -132,6 +132,31 @@ const Page = async ({ params: { slug } }: PageProps) => {
     (like: any) => like.user?.id === user?.id
   );
 
+  const getRelativeTime = (dateString: string): string => {
+    const createdAt = new Date(dateString).getTime(); // Convert to timestamp (number)
+    const now = new Date().getTime(); // Convert to timestamp (number)
+    const diffInMs = now - createdAt; // Now both are numbers
+
+    const diffInSec = Math.floor(diffInMs / 1000);
+    const diffInMin = Math.floor(diffInSec / 60);
+    const diffInHours = Math.floor(diffInMin / 60);
+    const diffInDays = Math.floor(diffInHours / 24);
+    const diffInMonths = Math.floor(diffInDays / 30);
+    const diffInYears = Math.floor(diffInMonths / 12);
+
+    if (diffInYears > 0)
+      return ` ${diffInYears} year${diffInYears > 1 ? "s" : ""} ago`;
+    if (diffInMonths > 0)
+      return ` ${diffInMonths} month${diffInMonths > 1 ? "s" : ""} ago`;
+    if (diffInDays > 0)
+      return ` ${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`;
+    if (diffInHours > 0)
+      return ` ${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`;
+    if (diffInMin > 0)
+      return ` ${diffInMin} minute${diffInMin > 1 ? "s" : ""} ago`;
+    return "Created just now";
+  };
+
   return (
     <>
       <Loader />
@@ -220,7 +245,11 @@ const Page = async ({ params: { slug } }: PageProps) => {
                           </div>
                         )}
                       </div>
+                   
                     </div>
+                   
+                    <div className="text-sm mt-2"> {'\u2022'} {getRelativeTime(product.createdAt)}</div>
+              
                   </div>
                   <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-6 h-[1px] w-full" />
                   {/* Add to cart part */}

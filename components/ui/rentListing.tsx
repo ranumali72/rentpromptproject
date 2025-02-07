@@ -124,7 +124,31 @@ const RentListing = ({
   }, [index]);
 
   if (!rentproduct || !isVisible) return <ProductPlaceholder />;
+  
+  const getRelativeTime = (dateString: string): string => {
+    const createdAt = new Date(dateString).getTime(); // Convert to timestamp (number)
+    const now = new Date().getTime(); // Convert to timestamp (number)
+    const diffInMs = now - createdAt; // Now both are numbers
 
+    const diffInSec = Math.floor(diffInMs / 1000);
+    const diffInMin = Math.floor(diffInSec / 60);
+    const diffInHours = Math.floor(diffInMin / 60);
+    const diffInDays = Math.floor(diffInHours / 24);
+    const diffInMonths = Math.floor(diffInDays / 30);
+    const diffInYears = Math.floor(diffInMonths / 12);
+
+    if (diffInYears > 0)
+      return ` ${diffInYears} year${diffInYears > 1 ? "s" : ""} ago`;
+    if (diffInMonths > 0)
+      return ` ${diffInMonths} month${diffInMonths > 1 ? "s" : ""} ago`;
+    if (diffInDays > 0)
+      return ` ${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`;
+    if (diffInHours > 0)
+      return ` ${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`;
+    if (diffInMin > 0)
+      return ` ${diffInMin} minute${diffInMin > 1 ? "s" : ""} ago`;
+    return "Created just now";
+  };
   return (
     <>
       <div
@@ -275,7 +299,8 @@ const RentListing = ({
                     @{rentproduct?.creator?.user_name || "Anonymous"}
                   </p>
                 </Link>
-                <div
+             <div className="flex justify-between">
+             <div
                   className={`flex flex-row rounded ${rentproduct.totalCost === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} w-fit mb-3 px-2 items-center lg:mb-3`}
                 >
                   <p className="text-xl font-bold">
@@ -295,6 +320,10 @@ const RentListing = ({
                     />
                   )}
                 </div>
+                <div>
+                <div className="text-sm"> {'\u2022'} {getRelativeTime(rentproduct.newest)}</div>
+                </div>
+             </div>
                 <p className="pb-16 lg:pb-16">
                   {rentproduct.affiliated_with ? (
                     <div>

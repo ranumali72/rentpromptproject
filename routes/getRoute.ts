@@ -116,6 +116,8 @@ const products = async (req: Request, res: Response) => {
         //...item,
         id: item.id,
         length: item.length,
+        createdAt: item.createdAt,
+        
         images: item.images,
         likes_id: item.likes?.map((like: any) => like.id),
         likes_length: item.likes?.length,
@@ -162,6 +164,8 @@ const products = async (req: Request, res: Response) => {
     const Products = items.map((product: any) => ({
       id: product.id,
       length: product.length,
+      createdAt: product.createdAt,
+
       images: product.images,
       likes_id: product.likes?.map((like: any) => like.id),
       likes_length: product.likes?.length,

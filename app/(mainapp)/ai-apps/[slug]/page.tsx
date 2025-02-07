@@ -94,6 +94,33 @@ const Page = async ({ params: { slug } }: PageProps) => {
   );
   const Profile = (rapp.creatorProfile as any)?.url;
   
+  // console.log("Rapppeds", rapp);
+  // console.log("Rapppeds created", rapp.newest);
+
+  const getRelativeTime = (dateString: string): string => {
+    const createdAt = new Date(dateString).getTime(); // Convert to timestamp (number)
+    const now = new Date().getTime(); // Convert to timestamp (number)
+    const diffInMs = now - createdAt; // Now both are numbers
+
+    const diffInSec = Math.floor(diffInMs / 1000);
+    const diffInMin = Math.floor(diffInSec / 60);
+    const diffInHours = Math.floor(diffInMin / 60);
+    const diffInDays = Math.floor(diffInHours / 24);
+    const diffInMonths = Math.floor(diffInDays / 30);
+    const diffInYears = Math.floor(diffInMonths / 12);
+
+    if (diffInYears > 0)
+      return ` ${diffInYears} year${diffInYears > 1 ? "s" : ""} ago`;
+    if (diffInMonths > 0)
+      return ` ${diffInMonths} month${diffInMonths > 1 ? "s" : ""} ago`;
+    if (diffInDays > 0)
+      return ` ${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`;
+    if (diffInHours > 0)
+      return ` ${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`;
+    if (diffInMin > 0)
+      return ` ${diffInMin} minute${diffInMin > 1 ? "s" : ""} ago`;
+    return "Created just now";
+  };
   return (
     <Container>
       <Loader />
@@ -187,6 +214,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               @{rapp.creatorName == undefined ? "Anonymous" : rapp.creatorName}
             </Link>
           </div>
+          <div className="text-sm"> {'\u2022'} {getRelativeTime(rapp.createdAt)}</div>
           <div className="-mt-14 md:block hidden ">
             <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
           </div>

@@ -274,6 +274,7 @@ export const Rapps: CollectionConfig = {
             systemprompt: rappData.systemprompt,
             promptpurchase: rappData.promptpurchase,
             promptcost: rappData.promptcost,
+            createdAt: rappData.createdAt,
           });
         } catch (error) {
           res

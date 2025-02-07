@@ -125,9 +125,34 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
   const handleLinkClick = () => {
     setbuttonLoading(true);
     // router.push(`/rent/${rapp.slug}`);
-    window.location.href=`/ai-apps/${rapp.slug}`
+    window.location.href = `/ai-apps/${rapp.slug}`;
   };
 
+
+  const getRelativeTime = (dateString: string): string => {
+    const createdAt = new Date(dateString).getTime(); // Convert to timestamp (number)
+    const now = new Date().getTime(); // Convert to timestamp (number)
+    const diffInMs = now - createdAt; // Now both are numbers
+
+    const diffInSec = Math.floor(diffInMs / 1000);
+    const diffInMin = Math.floor(diffInSec / 60);
+    const diffInHours = Math.floor(diffInMin / 60);
+    const diffInDays = Math.floor(diffInHours / 24);
+    const diffInMonths = Math.floor(diffInDays / 30);
+    const diffInYears = Math.floor(diffInMonths / 12);
+
+    if (diffInYears > 0)
+      return ` ${diffInYears} year${diffInYears > 1 ? "s" : ""} ago`;
+    if (diffInMonths > 0)
+      return ` ${diffInMonths} month${diffInMonths > 1 ? "s" : ""} ago`;
+    if (diffInDays > 0)
+      return ` ${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`;
+    if (diffInHours > 0)
+      return ` ${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`;
+    if (diffInMin > 0)
+      return ` ${diffInMin} minute${diffInMin > 1 ? "s" : ""} ago`;
+    return "Created just now";
+  };
   return (
     <React.Fragment>
       <GlowingStarsBackgroundCard className="relative">
@@ -166,7 +191,9 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
             <ImageSlider urls={validUrls} onArrowClick={handleArrowClick} />
 
             {/* Like Button and Likes Count */}
-            <div className={`absolute z-10 bottom-1 backdrop-blur-sm left-1 flex items-center justify-center ${totalRating ? 'gap-2' : 'gap-0'} bg-black bg-opacity-50 rounded-md px-2 py-[2px]`}>
+            <div
+              className={`absolute z-10 bottom-1 backdrop-blur-sm left-1 flex items-center justify-center ${totalRating ? "gap-2" : "gap-0"} bg-black bg-opacity-50 rounded-md px-2 py-[2px]`}
+            >
               <div className="flex gap-1 rounded-lg items-center">
                 <Heart
                   className={`w-4 h-4 cursor-pointer ${
@@ -181,7 +208,11 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                 <p className="font-semibold text-white text-sm">{likes}</p>
               </div>
               <div className="hover:cursor-default rounded-lg">
-                <TotalRating rappId={rapp.id} user={rapp} onRatingFetched={handleRatingFetched}/>
+                <TotalRating
+                  rappId={rapp.id}
+                  user={rapp}
+                  onRatingFetched={handleRatingFetched}
+                />
               </div>
             </div>
           </div>
@@ -202,7 +233,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
               <p className="font-bold">{likes}</p>
             </div> */}
             <div className="">
-            <p className="px-2 py-[1px] flex items-center pb-[3px] text-sm rounded bg-indigo-400 text-white font-semibold ">
+              <p className="px-2 py-[1px] flex items-center pb-[3px] text-sm rounded bg-indigo-400 text-white font-semibold ">
                 {rapp.modelType}
               </p>
             </div>
@@ -212,7 +243,9 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
               </p>
 
               <div className=" w-auto">
-              <p className={`rounded px-1 pl-[5px] ${rapp.totalCost === 0 ? 'bg-green-500 pl-[7px] tracking-wider' : 'bg-white/30'} text-white flex items-center justify-center font-bold`}>
+                <p
+                  className={`rounded px-1 pl-[5px] ${rapp.totalCost === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}
+                >
                   <span className="mb-[1px] text-md pr-[2px]">
                     {rapp.totalCost === 0 ? "FREE" : rapp.totalCost}
                   </span>
@@ -223,7 +256,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                       src={coinImage.src}
                       alt="Coin"
                       style={{ width: "20px", height: "20px" }}
-                       loading="lazy"
+                      loading="lazy"
                     />
                   )}
                 </p>
@@ -332,21 +365,28 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   </Link>
                 </DrawerTitle>
 
-                <div className={`flex flex-row rounded ${rapp.totalCost === 0 ? 'bg-green-500 pl-[7px] tracking-wider' : 'bg-white/30'} w-fit mb-3 px-2 items-center`}>
-                  <p className="text-xl font-bold">
-                    {" "}
-                    {rapp.totalCost === 0 ? "FREE" : rapp.totalCost}
-                  </p>
-                  {rapp.totalCost === 0 ? (
-                    ""
-                  ) : (
-                    <img
-                      src={coinImage.src}
-                      alt="Coin"
-                      style={{ width: "23px", height: "23px" }}
-                      loading="lazy"
-                    />
-                  )}
+                <div className="flex justify-between ">
+                  <div
+                    className={`flex flex-row rounded ${rapp.totalCost === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} w-fit mb-3 px-2 items-center`}
+                  >
+                    <p className="text-xl font-bold">
+                      {" "}
+                      {rapp.totalCost === 0 ? "FREE" : rapp.totalCost}
+                    </p>
+                    {rapp.totalCost === 0 ? (
+                      ""
+                    ) : (
+                      <img
+                        src={coinImage.src}
+                        alt="Coin"
+                        style={{ width: "23px", height: "23px" }}
+                        loading="lazy"
+                      />
+                    )}
+                  </div>
+                  <div>
+                    <div className="text-sm"> {'\u2022'} {getRelativeTime(rapp.newest)}</div>
+                  </div>
                 </div>
                 <p className="pb-16 lg:pb-16">
                   {rapp.affiliated_with ? (
