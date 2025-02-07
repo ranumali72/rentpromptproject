@@ -17,13 +17,7 @@ import ModelSettings from "@/components/ModelSettings"; // Import your ModelSett
 import ImageUploader from "@/components/ui/ImageUploader";
 
 interface Model {
-  settings: {
-    ModelAudioFalSettings: any;
-    falaudiosettings: any;
-    replicateimagesettings?: string[]; // or any appropriate type
-    ModelImageReplicateSettings: any;
-    // other settings if necessary
-  };
+  settings: any;
   id: string;
   name: string;
   description: string;
@@ -56,7 +50,7 @@ const ModelDetails = () => {
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
-
+  // console.log("audio model data", model);
   useEffect(() => {
     if (!id) return;
     const fetchModel = async () => {
@@ -68,10 +62,11 @@ const ModelDetails = () => {
         }
         const data = await res.json();
         setModel(data.data);
-        const initialSettings = getInitialSettings(data.data.settings.ModelAudioFalSettings);
-        
-        setModelSettings(initialSettings);
+        const initialSettings = getInitialSettings(
+          data.data.settings.ModelAudioFalSettings
+        );
 
+        setModelSettings(initialSettings);
       } catch (error) {
         console.error("Error fetching model:", error);
       } finally {
@@ -102,19 +97,23 @@ const ModelDetails = () => {
 
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
+      // console.log("audio formObject", formObject);
+      const finalModelSetting = modelSettings ? modelSettings : model.settings;
+      // console.log("finalModelSetting audio", finalModelSetting);
 
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
-        { obj: formObject, settings: modelSettings, url: base64Image }
+        { obj: formObject, settings: finalModelSetting, url: base64Image }
       );
 
       if (runResponse.success === false || runResponse.audio_file === null) {
         toast.error(runResponse.message);
         return;
       }
+      // console.log("runResponse audio", runResponse);
       const { output } = runResponse;
       const newAudioFile = output?.audio_file?.url;
-
+      // console.log("newAudioFile", newAudioFile);
       setAudioFile(null);
       setAudioFile(newAudioFile);
       setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
@@ -196,7 +195,6 @@ const ModelDetails = () => {
     }
   };
 
-
   const handleSettingsChange = (
     updatedSettings: Record<string, number | string>
   ) => {
@@ -248,7 +246,7 @@ const ModelDetails = () => {
                           alt="Coin"
                           style={{ width: "17px", height: "20px" }}
                           className="inline ml-[1px] mt-[3px]"
-                           loading="lazy"
+                          loading="lazy"
                         />
                       </span>
                       <span className="text-lg ml-1 mt-[3px]">credits</span>
@@ -312,18 +310,18 @@ const ModelDetails = () => {
                     Enter Prompt:
                   </label>
                   <textarea
-                  rows={4}
-                  name="prompt"
-                  id="prompt"
-                  className="w-full p-3 bg-indigo-600 border border-indigo-400 rounded-lg text-lg text-white focus:outline-none focus:ring-2"
-                  placeholder="Type your prompt here..."
-                  required
-                  onInput={(e) => {
-                    const target = e.target as HTMLTextAreaElement;
-                    target.style.height = 'auto';
-                    target.style.height = `${target.scrollHeight}px`;
-                  }}
-                />
+                    rows={4}
+                    name="prompt"
+                    id="prompt"
+                    className="w-full p-3 bg-indigo-600 border border-indigo-400 rounded-lg text-lg text-white focus:outline-none focus:ring-2"
+                    placeholder="Type your prompt here..."
+                    required
+                    onInput={(e) => {
+                      const target = e.target as HTMLTextAreaElement;
+                      target.style.height = "auto";
+                      target.style.height = `${target.scrollHeight}px`;
+                    }}
+                  />
                 </div>
               )}
 
@@ -345,14 +343,14 @@ const ModelDetails = () => {
               </div>
 
               {/* Dynamically render the provider-specific settings */}
-              {/* {showAdvanced && model.settings.falaudiosettings.length > 0 && (
+              {showAdvanced && model.settings.length > 0 && (
                 <ModelSettings
-                  settings={model.settings.ModelAudioFalSettings}
+                  settings={model?.settings}
                   model={model}
                   onSettingsChange={handleSettingsChange}
                   showAdvancedSettings={showAdvanced}
                 />
-              )} */}
+              )}
 
               <button
                 type="submit"

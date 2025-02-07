@@ -16,21 +16,35 @@ import Link from "next/link";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
 import ImageUploader from "@/components/ui/ImageUploader";
 import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
+import { render } from "@react-email/components";
 
-interface Model {
-  settings: [];
+// interface Model {
+//   settings: [];
+//   id: string;
+//   name: string;
+//   description: string;
+//   modelType: string;
+//   cost: number;
+//   commission: number;
+//   enablePrompt: boolean;
+//   imageinput: boolean;
+//   provider: string;
+//   examples: { example: string; id: string }[];
+//   replicatetextsettings: string[];
+//   // Note: `replicateimagesettings` is now part of `settings`
+// }
+export interface Model {
   id: string;
   name: string;
   description: string;
-  modelType: string;
+  modelType: "text" | "audio" | "image" | "video"; // Ensure all definitions match!
   cost: number;
   commission: number;
   enablePrompt: boolean;
   imageinput: boolean;
   provider: string;
   examples: { example: string; id: string }[];
-  replicatetextsettings: string[];
-  // Note: `replicateimagesettings` is now part of `settings`
+  settings: any; // Ensure the settings type is consistent
 }
 
 const ModelDetails = () => {
@@ -67,46 +81,82 @@ const ModelDetails = () => {
     };
     fetchModel();
   }, [id, type]);
+
   const handleOnSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-  
+
     try {
       setSpinLoading(true);
       toast.loading("Running...");
-  
+
       const formData = new FormData(e.currentTarget);
+
       const formObject = Object.fromEntries(formData.entries());
-  
+      // console.log("=== *formObject * ===", formObject);
+     
+      const selectedFields = {
+        image: formObject.image || base64Image, // Use base64Image if `image` is missing
+        prompt: formObject.prompt || "", // Default to empty string if `prompt` is missing
+      };
+
+      // console.log("selectedFields", selectedFields);
+      // console.log("modelSettings handleOnSubmit", modelSettings);
+
+   
+      const modelSettingsWithSeed = modelSettings
+        ? {
+            ...modelSettings,
+            seed: modelSettings.seed
+              ? parseInt(modelSettings.seed as string, 10)
+              : undefined, // Convert seed to integer if it exists
+          }
+        : model.settings.reduce(
+            (acc, setting) => {
+              acc[setting.name] = setting.type === "integer" ? 0 : ""; // Default values based on type
+              return acc;
+            },
+            {} as Record<string, any>
+          );
+      // console.log("modelSettingsWithSeed", modelSettingsWithSeed);
       // Run the model and get the response
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
-        { obj: formObject, settings: modelSettings, url: base64Image }
+        {
+          obj: selectedFields,
+          settings: modelSettingsWithSeed,
+          url: base64Image,
+        }
       );
-      
+      // console.log("ajfkadjadkjf");
       if (runResponse.success === false) {
         toast.error(runResponse.message);
         return;
       }
-  
+      // console.log("runResponse after run model api", runResponse);
       // Fetch the image from the URL provided in the response
       const imageUrl = runResponse.output;
       const response = await fetch(imageUrl);
-  
-      const contentType = response.headers.get("content-type");
-      if (!contentType || !contentType.startsWith("image/")) {
-        toast.error("The server returned an invalid image file.");
-        console.error("Invalid MIME type:", contentType);
-        return;
-      }
-  
+      // console.log("response ====", response.headers);
+      // const contentType = response.headers.get("content-type");/
+      // if (!contentType || !contentType.startsWith("image/")) {
+      //   toast.error("The server returned an invalid image file.");
+      //   console.error("Invalid MIME type:", contentType);
+
+      //   const errorText = await response.text();
+      //   console.log("Response Text:", errorText);
+      //   return;
+      // }
+
       const blob = await response.blob();
+      // console.log("blob",blob)
       const reader = new FileReader();
+      // console.log("render",reader)
       reader.onloadend = () => {
         const base64Image = reader.result as string;
-        setOutput(base64Image); 
+        setOutput(base64Image);
       };
       reader.readAsDataURL(blob);
-  
+
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
         {
@@ -119,20 +169,21 @@ const ModelDetails = () => {
           }),
         }
       );
-  
+
       const purchaseData = await purchaseResponse.json();
-  
+
       if (purchaseData.status === "success" && model.cost > 0) {
         toast.success("Credits have been deducted for this run");
       }
       if (purchaseData.status === "success" && model.cost === 0) {
         toast.success("Successfully run");
       }
-  
+
       toast.dismiss();
     } catch (error) {
       toast.dismiss();
       if (error.response) {
+        // console.log("error.response", error.response);
         toast.error(error.response.data.message);
       } else {
         toast.error("An error occurred. Please try again.");
@@ -200,6 +251,7 @@ const ModelDetails = () => {
   if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
   if (!model) return <p>No model found.</p>;
 
+  // console.log("final output",output)
   return (
     <div className="min-h-screen py-10 ">
       <div className="flex justify-start">
@@ -307,16 +359,15 @@ const ModelDetails = () => {
                   required
                   onInput={(e) => {
                     const target = e.target as HTMLTextAreaElement;
-                    target.style.height = 'auto';
+                    target.style.height = "auto";
                     target.style.height = `${target.scrollHeight}px`;
                   }}
                 />
-
               </div>
             )}
 
             {model.imageinput && (
-            <ImageUploader model={model} setBase64Image={setBase64Image}/>
+              <ImageUploader model={model} setBase64Image={setBase64Image} />
             )}
 
             {/* Advanced Settings */}
@@ -333,15 +384,14 @@ const ModelDetails = () => {
             </div>
 
             {/* Dynamically render the provider-specific settings */}
-            {/* {showAdvanced &&
-              model.settings.length > 0 && (
-                <ModelSettings
-                  settings={model.settings}
-                  model={model}
-                  onSettingsChange={handleSettingsChange}
-                  showAdvancedSettings={showAdvanced}
-                />
-              )} */}
+            {showAdvanced && model.settings.length > 0 && (
+              <ModelSettings
+                settings={model?.settings}
+                model={model}
+                onSettingsChange={handleSettingsChange}
+                showAdvancedSettings={showAdvanced}
+              />
+            )}
 
             <button
               type="submit"
@@ -356,7 +406,7 @@ const ModelDetails = () => {
           <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700 flex flex-col justify-between h-full">
             {output ? (
               <div className="relative flex flex-col justify-between h-full">
-                {model.modelType === "text" ? (
+                {model?.modelType === "text" ? (
                   <div className="relative flex-1">
                     <div
                       className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
@@ -378,22 +428,20 @@ const ModelDetails = () => {
                   </div>
                 ) : (
                   <div className="relative flex-1">
-      <div
-        className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
-        onClick={handleDownload}
-      >
-        {spinLoading ? (
-          <div className="loader"></div>
-        ) : (
-          <Download />
-        )}
-      </div>
+                    <div
+                      className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
+                      onClick={handleDownload}
+                    >
+                      {spinLoading ? (
+                        <div className="loader"></div>
+                      ) : (
+                        <Download />
+                      )}
+                    </div>
 
-      {/* Image Component */}
-      <ImageWithAspectRatio
-        imageSrc={output}
-      />
-    </div>
+                    {/* Image Component */}
+                    <ImageWithAspectRatio imageSrc={output} />
+                  </div>
                 )}
               </div>
             ) : (

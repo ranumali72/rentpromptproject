@@ -17,14 +17,7 @@ import ModelSettings from "@/components/ModelSettings"; // Import your ModelSett
 import ImageUploader from "@/components/ui/ImageUploader";
 
 interface Model {
-  settings: {
-    ModelAudioFalSettings: any;
-    falaudiosettings: any;
-    replicateimagesettings?: string[]; // or any appropriate type
-    ModelImageReplicateSettings: any;
-    replicatevideosettings : any;
-    // other settings if necessary
-  };
+  settings: any;
   id: string;
   name: string;
   description: string;
@@ -50,7 +43,7 @@ const ModelDetails = () => {
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [settingsValues, setSettingsValues] = useState({});
-  const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
+  const toggleAdvancedSettings = () => setShowAdvanced((prev) => !prev);
   const router = useRouter();
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
@@ -67,10 +60,11 @@ const ModelDetails = () => {
         }
         const data = await res.json();
         setModel(data.data);
-        const initialSettings = getInitialSettings(data.data.settings.replicatevideosettings);
-        
-        setModelSettings(initialSettings);
+        const initialSettings = getInitialSettings(
+          data.data.settings.replicatevideosettings
+        );
 
+        setModelSettings(initialSettings);
       } catch (error) {
         console.error("Error fetching model:", error);
       } finally {
@@ -101,7 +95,9 @@ const ModelDetails = () => {
 
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
+      // console.log("formObject", formObject);
 
+      // console.log("modelSettings video", modelSettings);
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
         { obj: formObject, settings: modelSettings, url: base64Image }
@@ -134,7 +130,11 @@ const ModelDetails = () => {
       if (data.status === "success" && model.cost === 0) {
         toast.success("Successfully run");
       }
-      setOutput(runResponse?.output?.video?.url ? runResponse.output.video.url : runResponse.output);
+      setOutput(
+        runResponse?.output?.video?.url
+          ? runResponse.output.video.url
+          : runResponse.output
+      );
       toast.dismiss();
     } catch (error) {
       toast.dismiss();
@@ -149,7 +149,7 @@ const ModelDetails = () => {
     }
   };
 
- //handle download function 
+  //handle download function
 
   const handleSettingsChange = (
     updatedSettings: Record<string, number | string>
@@ -164,6 +164,7 @@ const ModelDetails = () => {
   if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
   if (!model) return <p>No model found.</p>;
 
+  // console.log("model video", model);
   return (
     <>
       <div className="min-h-screen py-10">
@@ -202,7 +203,7 @@ const ModelDetails = () => {
                           alt="Coin"
                           style={{ width: "17px", height: "20px" }}
                           className="inline ml-[1px] mt-[3px]"
-                           loading="lazy"
+                          loading="lazy"
                         />
                       </span>
                       <span className="text-lg ml-1 mt-[3px]">credits</span>
@@ -266,18 +267,18 @@ const ModelDetails = () => {
                     Enter Prompt:
                   </label>
                   <textarea
-                  rows={4}
-                  name="prompt"
-                  id="prompt"
-                  className="w-full p-3 bg-indigo-600 border border-indigo-400 rounded-lg text-lg text-white focus:outline-none focus:ring-2"
-                  placeholder="Type your prompt here..."
-                  required
-                  onInput={(e) => {
-                    const target = e.target as HTMLTextAreaElement;
-                    target.style.height = 'auto';
-                    target.style.height = `${target.scrollHeight}px`;
-                  }}
-                />
+                    rows={4}
+                    name="prompt"
+                    id="prompt"
+                    className="w-full p-3 bg-indigo-600 border border-indigo-400 rounded-lg text-lg text-white focus:outline-none focus:ring-2"
+                    placeholder="Type your prompt here..."
+                    required
+                    onInput={(e) => {
+                      const target = e.target as HTMLTextAreaElement;
+                      target.style.height = "auto";
+                      target.style.height = `${target.scrollHeight}px`;
+                    }}
+                  />
                 </div>
               )}
 
@@ -300,14 +301,14 @@ const ModelDetails = () => {
 
               {/* Dynamically render the provider-specific settings 
               change this settings to video settings   */}
-               {/* {showAdvanced && model.settings.replicatevideosettings?.length > 0 && (
+              {showAdvanced && model.settings?.length > 0 && (
                 <ModelSettings
-                  settings={model.settings.replicatevideosettings}
+                  settings={model.settings}
                   model={model}
                   onSettingsChange={handleSettingsChange}
                   showAdvancedSettings={showAdvanced}
                 />
-              )}  */}
+              )}
 
               <button
                 type="submit"
@@ -319,42 +320,34 @@ const ModelDetails = () => {
             </form>
 
             {/* Output Section */}
-            {output  ? (
-                  <div className="rounded-lg relative h-fit bg-indigo-600">
-                    <div
-                      className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                     // onClick={handleDownload}
-                    >
-                      {/* {spinLoading ? (
+            {output ? (
+              <div className="rounded-lg relative h-fit bg-indigo-600">
+                <div
+                  className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                  // onClick={handleDownload}
+                >
+                  {/* {spinLoading ? (
                         <div className="loader"></div>
                       ) : (
                         <Download className="" />
                       )} */}
-                    </div>
-                    <video
-                      className="rounded-lg shadow-lg"
-                      controls
-                      width="640"
-                      height="360"
-                    >
-                      <source
-                        src={output}
-                        type="video/mp4"
-                      />
-                      Your browser does not support the video tag.
-                    </video>
-                  </div>
-                ) :
-                // ""}
-                <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
+                </div>
+                <video
+                  className="rounded-lg shadow-lg"
+                  controls
+                  width="640"
+                  height="360"
+                >
+                  <source src={output} type="video/mp4" />
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+            ) : (
+              // ""}
+              <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
                 No output generated yet.
               </p>
-              } 
-            
-
-
-
-
+            )}
           </div>
         </div>
       </div>
