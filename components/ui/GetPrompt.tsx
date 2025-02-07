@@ -158,7 +158,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                 <div>
                   The Prompt Price of
                   <span style={{ marginLeft: "6px", marginRight: "6px" }}>
-                     {rapp?.promptcost}
+                    {rapp?.promptcost}
                   </span>
                   <img
                     src={coinImage.src}
@@ -254,6 +254,24 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
 
             {rapps.modelType === "text" ? (
               <>
+                {/* negative prompts */}
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <p className="text-xl font-bold text-neo-foreground mt-4">
+                    Negative Prompt
+                  </p>
+                  <button
+                    onClick={() => copyToClipboard(rapps.negativeprompt)}
+                    title="Copy Prompt"
+                    style={{ marginLeft: "10px", cursor: "pointer" }}
+                  >
+                    <Copy size={18} />
+                  </button>
+                </div>
+                <p className="text-sm font-semibold">
+                  {" "}
+                  {rapps.negativeprompt}{" "}
+                </p>
+                {/* system prompt */}
                 <div style={{ display: "flex", alignItems: "center" }}>
                   <p className="text-xl font-bold text-neo-foreground mt-4">
                     System Prompt
@@ -267,6 +285,30 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                   </button>
                 </div>
                 <p className="text-sm font-semibold"> {rapps.systemprompt} </p>
+                 {/* settings  */}
+
+                 <div style={{ display: "flex", alignItems: "center" }}>
+                  <p className="text-xl font-bold text-neo-foreground mt-4">
+                  settings 
+                  </p>
+                  <button
+                    onClick={() => copyToClipboard(`${rapps.settings.name}  ${rapps.settings.value}`)}
+                    title="Copy Prompt"
+                    style={{ marginLeft: "10px", cursor: "pointer" }}
+                  >
+                    <Copy size={18} />
+                  </button>
+                </div>
+                <>
+                  {rapps.settings?.name && <p className="text-sm font-semibold">name: {rapps.settings.name}</p>}
+                  {rapps.settings?.value && <p className="text-sm font-semibold">value: {rapps.settings.value}</p>}
+                  {rapps.settings?.seed && <p className="text-sm font-semibold">seed: {rapps.settings.seed}</p>}
+                  {rapps.settings?.steps && <p className="text-sm font-semibold">steps: {rapps.settings.steps}</p>}
+                  {rapps.settings?.maxtokens && <p className="text-sm font-semibold">maxTokens: {rapps.settings.maxtokens}</p>}
+                  {rapps.settings?.stopsequences && <p className="text-sm font-semibold">stopsequences: {rapps.settings.stopsequences}</p>}
+                  {rapps.settings?.temperature && <p className="text-sm font-semibold">temperature: {rapps.settings.temperature}</p>}
+</>
+
               </>
             ) : rapps.modelType === "image" ? (
               <>
@@ -286,10 +328,107 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                   {" "}
                   {rapps.negativeprompt}{" "}
                 </p>
+                {/* system prompt */}
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <p className="text-xl font-bold text-neo-foreground mt-4">
+                    system Prompt
+                  </p>
+                  <button
+                    onClick={() => copyToClipboard(rapps.systemprompt)}
+                    title="Copy Prompt"
+                    style={{ marginLeft: "10px", cursor: "pointer" }}
+                  >
+                    <Copy size={18} />
+                  </button>
+                </div>
+                <p className="text-sm font-semibold"> {rapps.systemprompt} </p>
+           
+                 {/* settings  */}
+
+                 <div style={{ display: "flex", alignItems: "center" }}>
+                  <p className="text-xl font-bold text-neo-foreground mt-4">
+                  settings Prompt
+                  </p>
+                  <button
+                    onClick={() => copyToClipboard(`${rapps.settings.name}  ${rapps.settings.value}`)}
+                    title="Copy Prompt"
+                    style={{ marginLeft: "10px", cursor: "pointer" }}
+                  >
+                    <Copy size={18} />
+                  </button>
+                </div>
+                {rapps.settings?.name && <p className="text-sm font-semibold">name: {rapps.settings.name}</p>}
+                {rapps.settings?.value && <p className="text-sm font-semibold">value: {rapps.settings.value}</p>}
+                {rapps.settings?.seed && <p className="text-sm font-semibold">seed: {rapps.settings.seed}</p>}
+                {rapps.settings?.steps && <p className="text-sm font-semibold">steps: {rapps.settings.steps}</p>}
+                {rapps.settings?.maxtokens && <p className="text-sm font-semibold">maxTokens: {rapps.settings.maxtokens}</p>}
+                {rapps.settings?.stopsequences && <p className="text-sm font-semibold">stopsequences: {rapps.settings.stopsequences}</p>}
+                {rapps.settings?.temperature && <p className="text-sm font-semibold">temperature: {rapps.settings.temperature}</p>}
+                <>
+
+</>
+
+              </>
+            ) : rapps.modelType === "audio" ? (
+              <>
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <p className="text-xl font-bold text-neo-foreground mt-4">
+                    Negative Prompt
+                  </p>
+                  <button
+                    onClick={() => copyToClipboard(rapps.negativeprompt)}
+                    title="Copy Prompt"
+                    style={{ marginLeft: "10px", cursor: "pointer" }}
+                  >
+                    <Copy size={18} />
+                  </button>
+                </div>
+                <p className="text-sm font-semibold">
+                  {" "}
+                  {rapps.negativeprompt}{" "}
+                </p>
+                {/* system prompt */}
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <p className="text-xl font-bold text-neo-foreground mt-4">
+                    system Prompt
+                  </p>
+                  <button
+                    onClick={() => copyToClipboard(rapps.systemprompt)}
+                    title="Copy Prompt"
+                    style={{ marginLeft: "10px", cursor: "pointer" }}
+                  >
+                    <Copy size={18} />
+                  </button>
+                </div>
+                <p className="text-sm font-semibold"> {rapps.systemprompt} </p>
+
+                {/* settings  */}
+
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <p className="text-xl font-bold text-neo-foreground mt-4">
+                  settings Prompt
+                  </p>
+                  <button
+                    onClick={() => copyToClipboard(`${rapps.settings.name}  ${rapps.settings.value}`)}
+                    title="Copy Prompt"
+                    style={{ marginLeft: "10px", cursor: "pointer" }}
+                  >
+                    <Copy size={18} />
+                  </button>
+                </div>
+                {rapps.settings?.name && <p className="text-sm font-semibold">name: {rapps.settings.name}</p>}
+                {rapps.settings?.value && <p className="text-sm font-semibold">value: {rapps.settings.value}</p>}
+                {rapps.settings?.seed && <p className="text-sm font-semibold">seed: {rapps.settings.seed}</p>}
+                {rapps.settings?.steps && <p className="text-sm font-semibold">steps: {rapps.settings.steps}</p>}
+                {rapps.settings?.maxtokens && <p className="text-sm font-semibold">maxTokens: {rapps.settings.maxtokens}</p>}
+                {rapps.settings?.stopsequences && <p className="text-sm font-semibold">stopsequences: {rapps.settings.stopsequences}</p>}
+                {rapps.settings?.temperature && <p className="text-sm font-semibold">temperature: {rapps.settings.temperature}</p>}
+                <>
+  
+</>
+
               </>
             ) : null}
-
-
 
             {/*------------------------------ Prompt Setting---------------------------- */}
 

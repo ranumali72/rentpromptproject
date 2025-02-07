@@ -269,6 +269,9 @@ export const Rapps: CollectionConfig = {
             affiliated_with: rappData.affiliated_with,
             PDFinput: rappData.PDFinput,
             getprompt: rappData.getprompt,
+            negativeprompt: rappData.negativeprompt,
+            settings: rappData.settings,
+            systemprompt: rappData.systemprompt,
             promptpurchase: rappData.promptpurchase,
             promptcost: rappData.promptcost,
           });

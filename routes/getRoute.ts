@@ -465,6 +465,7 @@ const Prompts = async (req: Request, res: Response) => {
        systemprompt : rapp.systemprompt,
        getprompt : rapp.getprompt,
        promptpurchase : rapp.promptpurchase,
+       settings : rapp.settings,
       //  promptpurchase_user_id : rapp?.promptpurchase?.map(purchase => purchase.user?.id).filter(id => id !== undefined),
     }; 
 
