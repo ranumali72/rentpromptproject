@@ -55,8 +55,6 @@ const GeneralInfo = ({ user }: MenuItemProps) => {
     // console.log("formData>>>>>>>>>", formData);
     // console.log("interests>>>>>>>>>", interests);
 
-    console.log("formdata", formData);
-
     try {
       const req = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user?.id}`,

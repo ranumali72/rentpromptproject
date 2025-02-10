@@ -27,7 +27,7 @@ const UserBalance = ({ user }: any) => {
   }, []);
 
   useEffect(() => {
-    const interval = setInterval(async () => {
+    const getUser = async () => {
       try {
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,
@@ -39,7 +39,7 @@ const UserBalance = ({ user }: any) => {
           throw new Error("Network response was not ok");
         }
         const data = await response.json();
-
+  
         // Update balance only if it has changed
         if (data.data.coinBalance !== userData.coinBalance) {
           setUserData(data.data);
@@ -47,9 +47,8 @@ const UserBalance = ({ user }: any) => {
       } catch (error) {
         console.error("Error fetching user data:", error);
       }
-    }, 5000); // Poll every 5 seconds
-
-    return () => clearInterval(interval); // Clean up on component unmount
+    } 
+    getUser();
   }, []);
 
   if (!isMounted) {

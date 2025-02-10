@@ -54,12 +54,12 @@ const Page = async ({ searchParams }: PageProps) => {
           </p>
           {
             order.status === 'completed' ? <h1 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-gray-100">
-            Thanks for Purchasing Credits
+            Thanks for Purchasing Joules
           </h1> : order.status === 'pending' ? "" : ""
           }
           
           <p className="mt-2 text-base sm:text-lg text-gray-300">
-          {order.status === 'completed' ? "Your order was processed, and the purchased credits have been added to your Credit Balance. You can view your order in the dashboard." : order.status === 'pending' ? <>Your order is pending, please reach out to the support team.  <a href="https://discordapp.com/channels/1179720072370065428/1280188340108525661" target='_blank' className='border-gray-300 font-bold underline'>Click Here</a></> : "Your order has initiated"}
+          {order.status === 'completed' ? "Your order was processed, and the purchased Joules have been added to your Joule Balance. You can view your order in the dashboard." : order.status === 'pending' ? <>Your order is pending, please reach out to the support team.  <a href="https://discordapp.com/channels/1179720072370065428/1280188340108525661" target='_blank' className='border-gray-300 font-bold underline'>Click Here</a></> : "Your order has initiated"}
           </p>
         </div>
 
@@ -94,7 +94,7 @@ const Page = async ({ searchParams }: PageProps) => {
               </div>
               <div className="pt-4 flex items-center justify-between mt-3">
                 <div className="flex items-center gap-1">
-                  <p className="text-lg font-semibold text-gray-100">CREDIT BALANCE:</p>
+                  <p className="text-lg font-semibold text-gray-100">JOULE BALANCE:</p>
                   <p className="text-lg font-semibold text-yellow-300">{user?.coinBalance.toFixed(2)}</p>
                   <img src={coinImage.src} alt="Coin" width={22} height={22}  loading="lazy" />
                 </div>

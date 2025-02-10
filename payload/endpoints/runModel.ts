@@ -108,7 +108,6 @@ export const handler: PayloadHandler = async (req, res) => {
           : model.testkeys?.falai?.modelname) ?? "";
     }
 
-    console.log("rapp.settings", rapp.settings);
     const output = await getOutput({
       modelName: modelName,
       apiKey: apiKey,

@@ -92,7 +92,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       const { output } = runResponse;
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchases/purchaseRapps`,
         {
           method: "POST",
           headers: {
@@ -276,7 +276,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     if (typeof variable === "object" && variable !== null) {
       return (
         <div key={i} className="mb-4">
-          <Label className="block text-sm sm:text-lg font-medium ml-1 mb-1">
+          <Label className="block text-sm sm:text-lg font-medium ml-1 mb-1 break-words whitespace-pre-wrap ">
             {variable.displayName}:
           </Label>
           <textarea
