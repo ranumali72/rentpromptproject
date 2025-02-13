@@ -20,6 +20,7 @@ import { GrDocumentPdf } from "react-icons/gr";
 import { SpaceModal } from "@/components/SpaceModal";
 import { FaRegFileWord } from "react-icons/fa";
 import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
+import { Textarea } from "../ui/textarea";
 
 interface RentFormProps {
   rapp: any;
@@ -37,6 +38,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const [videoOutput, setVideoOutput] = useState("");
   const [audioFile, setAudioFile] = useState<string | null>(null);
   const [base64Image, setBase64Image] = useState<string | null>(null);
+  const [selectedOptions, setSelectedOptions] = useState<
+    Record<string, string>
+  >({});
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
@@ -71,6 +75,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       toast.loading("Running...");
 
       const formData = new FormData(e.target);
+      // Add selected options to FormData
+      Object.entries(selectedOptions).forEach(([name, option]) => {
+        formData.append(name, option);
+      });
       const formObject: Record<string, any> = Object.fromEntries(
         formData.entries()
       );
@@ -88,7 +96,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         return;
       }
 
-      //audio generation model 
+      //audio generation model
       const { output } = runResponse;
 
       const response = await fetch(
@@ -116,7 +124,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       setVideoOutput(runResponse?.output?.video?.url);
       const newAudioFile = runResponse?.output?.audio_file?.url;
       setAudioFile(newAudioFile);
-      setAudioKey((prevKey) => prevKey + 1); 
+      setAudioKey((prevKey) => prevKey + 1);
 
       setOutput(runResponse.output.result || runResponse.output);
     } catch (error) {
@@ -185,6 +193,13 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     setShowOptions(false);
   };
 
+  const handleSelectOption = (variableName: string, option: string) => {
+    setSelectedOptions((prev) => ({
+      ...prev,
+      [variableName]: option, // Store selected option for the variable
+    }));
+  };
+
   const optionsRef = useRef(null);
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -232,116 +247,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     setIsModalOpen(true);
   };
 
-
   const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     e.target.style.height = "auto"; // Reset height to auto to calculate new height
     e.target.style.height = `${e.target.scrollHeight}px`; // Set the height to the scroll height
   };
-
-  const systemPrompt = rapp?.systemVariables?.map((variable, i) => {
-    // Check if the variable is an object or a string
-    if (typeof variable === "object" && variable !== null) {
-      return (
-        <div key={i} className="mb-4">
-          <Label className="block text-lg font-medium ml-1 mb-1">{variable.displayName}:</Label>
-          <Input
-            type="text"
-            name={variable.name}
-            className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
-            placeholder={variable.placeholder || ""}
-            required={true}
-          />
-          <p className="text-sm">{variable.description || ""}</p>
-        </div>
-      );
-    } else if (typeof variable === "string") {
-      // Handle the simple string case
-      return (
-        <div key={i} className="mb-4">
-          <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>
-          <Input
-            type="text"
-            name={variable}
-            className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
-            placeholder={`Enter ${variable}`}
-            required={true}
-          />
-        </div>
-      );
-    }
-    return null; // Return null if variable is neither object nor string
-  });
-  
-  const userPrompt = rapp?.userVariables?.map((variable, i) => {
-    if (typeof variable === "object" && variable !== null) {
-      return (
-        <div key={i} className="mb-4">
-          <Label className="block text-sm sm:text-lg font-medium ml-1 mb-1 break-words whitespace-pre-wrap ">
-            {variable.displayName}:
-          </Label>
-          <textarea
-            name={variable.name}
-            className="w-full p-2 bg-indigo-600 border border-white rounded-lg text-lg overflow-hidden"
-            placeholder={variable.placeholder || ""}
-            required={true}
-            rows={1}
-            style={{ minHeight: "40px" }}
-            onInput={handleTextareaChange}
-          />
-          <p className="text-sm">{variable.description || ""}</p>
-        </div>
-      );
-    } else if (typeof variable === "string") {
-      return (
-        <div key={i} className="mb-4">
-          <Label className="block text-sm sm:text-lg font-medium ml-1 mb-1">{variable}:</Label>
-          <textarea
-            name={variable}
-            className="w-full p-2 bg-indigo-600 border border-white rounded-lg text-lg overflow-hidden"
-            placeholder={`Enter ${variable}`}
-            required={true}
-            rows={1}
-            style={{ minHeight: "40px" }}
-            onInput={handleTextareaChange}
-          />
-        </div>
-      );
-    }
-    return null;
-  });
-  
-  const negativePrompt = rapp?.negativeVariables?.map((variable, i) => {
-    if (typeof variable === "object" && variable !== null) {
-      return (
-        <div key={i} className="mb-4">
-          <Label className="block text-lg font-medium ml-1 mb-1">{variable.displayName}:</Label>
-          <Input
-            type="text"
-            name={variable.name}
-            className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
-            placeholder={variable.placeholder || ""}
-            required={true}
-          />
-          <p className="text-sm">{variable.description || ""}</p>
-        </div>
-      );
-    } else if (typeof variable === "string") {
-      return (
-        <div key={i} className="mb-4">
-          <Label className="block text-lg font-medium ml-1 mb-1">{variable}:</Label>
-          <Input
-            type="text"
-            name={variable}
-            className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
-            placeholder={`Enter ${variable}`}
-            required={true}
-          />
-        </div>
-      );
-    }
-    return null;
-  });
-  
 
   function closeModal(): void {
     setIsModalOpen(false);
@@ -362,9 +271,206 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         )}
       </div>
       <form className="flex flex-col" onSubmit={handleOnSubmit}>
-        <div className="bg-indigo-600 px-4">{systemPrompt}</div>
-        <div className="bg-indigo-600 px-4">{userPrompt}</div>
-        <div className="bg-indigo-600 px-4">{negativePrompt}</div>
+        <div className="px-4">
+          {rapp ? (
+            <div>
+              {/* System Variables */}
+              <h2 className="text-xl font-semibold mb-3">Input Variables</h2>
+
+              {rapp.systemVariables?.length > 0 && (
+                <>
+                  {rapp.systemVariables.map((variable, index) => (
+                    <div key={index} className="mb-4">
+                      <div className="flex gap-1 items-center">
+                        <Label className="block font-semibold text-lg mb-1 break-words whitespace-normal truncate">
+                          {variable.displayName}
+                        </Label>
+                      </div>
+
+                      {variable.type === "string" && (
+                        <Textarea
+                          name={variable.name}
+                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg"
+                          placeholder={
+                            variable.placeholder ||
+                            `Enter ${variable.displayName}`
+                          }
+                          required={true}
+                          rows={1}
+                        />
+                      )}
+
+                      {variable.type === "number" && (
+                        <Input
+                          type="number"
+                          name={variable.name}
+                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg"
+                          placeholder={
+                            variable.placeholder ||
+                            `Enter ${variable.displayName}`
+                          }
+                          required={true}
+                        />
+                      )}
+                      {variable.type === "select" && (
+                        <div className="flex flex-col w-full">
+                          <div className="flex flex-wrap gap-2">
+                            {variable.options?.map((option, index) => (
+                              <div
+                                key={index}
+                                onClick={() =>
+                                  handleSelectOption(variable.name, option)
+                                }
+                                // onClick={() => handleSelectOption("system", variable, option)}
+                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${
+                                  selectedOptions[variable.name] === option
+                                    ? "bg-indigo-900 border-muted-foreground text-white"
+                                    : "bg-indigo-700"
+                                }`}
+                              >
+                                {option}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </>
+              )}
+
+              {/* User Variables */}
+              {rapp.userVariables?.length > 0 && (
+                <>
+                  {rapp.userVariables.map((variable, index) => (
+                    <div key={index} className="mb-4">
+                      <div className="flex gap-1 items-center">
+                        <Label className="block font-semibold text-lg mb-1 break-words whitespace-normal truncate">
+                          {variable.displayName}
+                        </Label>
+                      </div>
+
+                      {variable.type === "string" && (
+                        <Textarea
+                          name={variable.name}
+                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg"
+                          placeholder={
+                            variable.placeholder ||
+                            `Enter ${variable.displayName}`
+                          }
+                          required={true}
+                          rows={1}
+                        />
+                      )}
+
+                      {variable.type === "number" && (
+                        <Input
+                          type="number"
+                          name={variable.name}
+                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg"
+                          placeholder={
+                            variable.placeholder ||
+                            `Enter ${variable.displayName}`
+                          }
+                          required={true}
+                        />
+                      )}
+
+                      {variable.type === "select" && (
+                        <div className="flex flex-col w-full">
+                          <div className="flex flex-wrap gap-2">
+                            {variable.options?.map((option, index) => (
+                              <div
+                                key={index}
+                                onClick={() =>
+                                  handleSelectOption(variable.name, option)
+                                }
+                                // onClick={() => handleSelectOption("system", variable, option)}
+                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${
+                                  selectedOptions[variable.name] === option
+                                    ? "bg-indigo-900 border-muted-foreground text-white"
+                                    : "bg-indigo-700"
+                                }`}
+                              >
+                                {option}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </>
+              )}
+
+              {/* Negative Variables */}
+              {rapp.negativeVariables?.length > 0 && (
+                <>
+                  {rapp.negativeVariables.map((variable, index) => (
+                    <div key={index} className="mb-4">
+                      <div className="flex gap-1 items-center">
+                        <Label className="block font-semibold text-lg mb-1 break-words whitespace-normal truncate">
+                          {variable.displayName}
+                        </Label>
+                      </div>
+
+                      {variable.type === "string" && (
+                        <Textarea
+                          name={variable.name}
+                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg"
+                          placeholder={
+                            variable.placeholder ||
+                            `Enter ${variable.displayName}`
+                          }
+                          required={true}
+                          rows={1}
+                        />
+                      )}
+
+                      {variable.type === "number" && (
+                        <Input
+                          type="number"
+                          name={variable.name}
+                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg"
+                          placeholder={
+                            variable.placeholder ||
+                            `Enter ${variable.displayName}`
+                          }
+                          required={true}
+                        />
+                      )}
+
+                      {variable.type === "select" && (
+                        <div className="flex flex-col w-full">
+                          <div className="flex flex-wrap gap-2">
+                            {variable.options?.map((option, index) => (
+                              <div
+                                key={index}
+                                onClick={() =>
+                                  handleSelectOption(variable.name, option)
+                                }
+                                // onClick={() => handleSelectOption("system", variable, option)}
+                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${
+                                  selectedOptions[variable.name] === option
+                                    ? "bg-indigo-900 border-muted-foreground text-white"
+                                    : "bg-indigo-700"
+                                }`}
+                              >
+                                {option}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </>
+              )}
+            </div>
+          ) : (
+            <p className="text-gray-300">Loading...</p>
+          )}
+        </div>
 
         {rapp.imageinput ? (
           <div className="mb-4 px-4">
@@ -378,7 +484,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
               name={"image"}
               accept="image/*"
               onChange={handleImageFileChange}
-              className="w-full p-2 bg-indigo-600 rounded-lg text-lg"
+              className="w-full p-2 bg-dash rounded-lg text-lg"
               placeholder="Add image"
             />
           </div>
@@ -392,85 +498,89 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           </button>
         </div>
 
-        <div className="bg-indigo-800 px-4 py-4 min-h-80 h-fit rounded">
-  <div>
-    {output ? (
-      <div>
-        {rapp.modelType === "text" || rapp.modelType === "vision" ? (
-          <div className="text-sm rounded-lg h-fit relative">
-            <div className="bg-indigo-600 z-10 w-full absolute">
-              <h2 className="text-lg mt-1 absolute">Output Section:</h2>
+        <div className="bg-dash px-4 py-4 min-h-80 h-fit rounded">
+          <div>
+            {output ? (
+              <div>
+                {rapp.modelType === "text" || rapp.modelType === "vision" ? (
+                  <div className="text-sm rounded-lg h-fit relative">
+                    <div className="bg-indigo-600 z-10 w-full absolute">
+                      <h2 className="text-lg mt-1 absolute">Output Section:</h2>
 
-              <div className="flex items-center justify-end space-x-2 bg-indigo-800">
-                <div
-                  className="flex items-center mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                  onClick={handleCopy}
-                >
-                  <Copy className="" />
-                </div>
+                      <div className="flex items-center justify-end space-x-2 bg-indigo-800">
+                        <div
+                          className="flex items-center mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                          onClick={handleCopy}
+                        >
+                          <Copy className="" />
+                        </div>
 
-                <div
-                  className="flex items-center p-1 bp-1 shadow-lg rounded cursor-pointer bg-indigo-600"
-                  onClick={() => setShowOptions(!showOptions)}
-                >
-                  <Download className="text-white" />
-                </div>
-              </div>
+                        <div
+                          className="flex items-center p-1 bp-1 shadow-lg rounded cursor-pointer bg-indigo-600"
+                          onClick={() => setShowOptions(!showOptions)}
+                        >
+                          <Download className="text-white" />
+                        </div>
+                      </div>
 
-              {showOptions && (
-                <div
-                  ref={optionsRef}
-                  className="absolute right-0 bg-indigo-700 shadow-lg rounded border p-3"
-                >
-                  <div
-                    className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-indigo-600 rounded"
-                    onClick={handleDownloadPdf}
-                  >
-                    <GrDocumentPdf className="text-white" />
-                    <span>Download as PDF</span>
+                      {showOptions && (
+                        <div
+                          ref={optionsRef}
+                          className="absolute right-0 bg-indigo-700 shadow-lg rounded border p-3"
+                        >
+                          <div
+                            className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-indigo-600 rounded"
+                            onClick={handleDownloadPdf}
+                          >
+                            <GrDocumentPdf className="text-white" />
+                            <span>Download as PDF</span>
+                          </div>
+                          <div
+                            className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-indigo-600 rounded"
+                            onClick={handleDownloadWord}
+                          >
+                            <FaRegFileWord className="text-white" />
+                            <span>Download as Word</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <div className="pt-12">
+                      <div className="overflow-x-auto thin-scrollbar">
+                        <ReactMarkdown
+                          rehypePlugins={[rehypeSanitize]}
+                          remarkPlugins={[remarkGfm]}
+                          className="prose lg:prose-xl text-lg font-medium leading-relaxed break-words"
+                        >
+                          {output}
+                        </ReactMarkdown>
+                      </div>
+                    </div>
                   </div>
-                  <div
-                    className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-indigo-600 rounded"
-                    onClick={handleDownloadWord}
-                  >
-                    <FaRegFileWord className="text-white" />
-                    <span>Download as Word</span>
-                  </div>
-                </div>
-              )}
-            </div>
-            <div className="pt-12">
-              <div className="overflow-x-auto thin-scrollbar">
-                <ReactMarkdown
-                  rehypePlugins={[rehypeSanitize]}
-                  remarkPlugins={[remarkGfm]}
-                  className="prose lg:prose-xl text-lg font-medium leading-relaxed break-words"
-                >
-                  {output}
-                </ReactMarkdown>
-              </div>
-            </div>
-          </div>
-        ) : null}
+                ) : null}
 
-        {rapp.modelType === "image" ? (
-          <>
-            <h1 className="text-xl font-bold mb-4">Output:</h1>
-            <div className="relative flex-1">
-              <div
-                className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
-                onClick={handleDownload}
-              >
-                {spinLoading ? <div className="loader"></div> : <Download />}
-              </div>
+                {rapp.modelType === "image" ? (
+                  <>
+                    <h1 className="text-xl font-bold mb-4">Output:</h1>
+                    <div className="relative flex-1">
+                      <div
+                        className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
+                        onClick={handleDownload}
+                      >
+                        {spinLoading ? (
+                          <div className="loader"></div>
+                        ) : (
+                          <Download />
+                        )}
+                      </div>
 
-              {/* Image Component */}
-              <ImageWithAspectRatio imageSrc={output} />
-            </div>
-          </>
-        ) : null}
+                      {/* Image Component */}
+                      <ImageWithAspectRatio imageSrc={output} />
+                    </div>
+                  </>
+                ) : null}
 
-          {rapp.modelType === "video" ? (
+                {rapp.modelType === "video" ? (
                   <div className="rounded-lg relative h-fit">
                     <div
                       className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
@@ -488,51 +598,46 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       width="640"
                       height="360"
                     >
-                      <source
-                        src={videoOutput || output}
-                        type="video/mp4"
-                      />
+                      <source src={videoOutput || output} type="video/mp4" />
                       Your browser does not support the video tag.
                     </video>
                   </div>
-                ) : null
-                }
+                ) : null}
 
-        {audioFile ? (
-          <div className="relative flex flex-col justify-between h-full">
-            <div className="relative flex-1">
-              <h2 className="text-lg font-semibold text-yellow-400 mb-4">
-                Audio Output:
-              </h2>
-              <audio key={audioKey} controls className="w-full">
-                <source src={audioFile} type="audio/mpeg" />
-                Your browser does not support the audio tag.
-              </audio>
-            </div>
+                {audioFile ? (
+                  <div className="relative flex flex-col justify-between h-full">
+                    <div className="relative flex-1">
+                      <h2 className="text-lg font-semibold text-yellow-400 mb-4">
+                        Audio Output:
+                      </h2>
+                      <audio key={audioKey} controls className="w-full">
+                        <source src={audioFile} type="audio/mpeg" />
+                        Your browser does not support the audio tag.
+                      </audio>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            ) : (
+              <p className="text-2xl font-bold text-center mt-28 animate-pulse">
+                Running this rapp will deduct {"  "}
+                {rapp?.totalCost}
+                <img
+                  src={coinImage.src}
+                  alt="Coin"
+                  style={{
+                    width: "25px",
+                    height: "27px",
+                    display: "inline",
+                    margin: "0px 4px 4px 2px",
+                  }}
+                  loading="lazy"
+                />
+                from your account.
+              </p>
+            )}
           </div>
-        ) : null}
-      </div>
-    ) : (
-      <p className="text-2xl font-bold text-center mt-28 animate-pulse">
-        Running this rapp will deduct {"  "}
-        {rapp?.totalCost}
-        <img
-          src={coinImage.src}
-          alt="Coin"
-          style={{
-            width: "25px",
-            height: "27px",
-            display: "inline",
-            margin: "0px 4px 4px 2px",
-          }}
-          loading="lazy"
-        />
-        from your account.
-      </p>
-    )}
-  </div>
-</div>
-
+        </div>
       </form>
 
       <RentModal isOpen={isModalOpen} onClose={closeModal}>
@@ -543,7 +648,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           loading="lazy"
         />
       </RentModal>
-
     </div>
   );
 };
