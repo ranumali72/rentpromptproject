@@ -28,7 +28,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </div>
           </Providers>
 
-          <Toaster position="top-center" richColors />
+          {/* <Toaster position="top-center" richColors /> */}
         </div>
       </div>
   )

@@ -26,7 +26,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       {children}
       </div>
       <Footer />
-    <Toaster position="top-center" richColors />
+    {/* <Toaster position="top-center" richColors /> */}
   </>
   )
 }

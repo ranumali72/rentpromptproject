@@ -39,8 +39,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const [audioFile, setAudioFile] = useState<string | null>(null);
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [selectedOptions, setSelectedOptions] = useState<
-    Record<string, string>
-  >({});
+  Record<string, string | string[]>
+>({});
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
@@ -76,9 +76,15 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       const formData = new FormData(e.target);
       // Add selected options to FormData
+      // Convert selected options to a comma-separated string
       Object.entries(selectedOptions).forEach(([name, option]) => {
-        formData.append(name, option);
+        if (Array.isArray(option)) {
+          formData.append(name, option.join(", ")); // Convert array to comma-separated string
+        } else {
+          formData.append(name, option); // Single value remains the same
+        }
       });
+      
       const formObject: Record<string, any> = Object.fromEntries(
         formData.entries()
       );
@@ -193,11 +199,23 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     setShowOptions(false);
   };
 
-  const handleSelectOption = (variableName: string, option: string) => {
-    setSelectedOptions((prev) => ({
-      ...prev,
-      [variableName]: option, // Store selected option for the variable
-    }));
+  const handleSelectOption = (allowMultiple:boolean, variableName: string, option: string) => {
+    setSelectedOptions((prev) => {
+      const currentSelection = prev[variableName] || [];
+  
+      if (allowMultiple === true) {
+        // Toggle the option in the array
+        const selectionArray = Array.isArray(currentSelection) ? currentSelection : [];
+
+      const newSelection = selectionArray.includes(option)
+        ? selectionArray.filter((item) => item !== option) // Remove if already selected
+        : [...selectionArray, option]; // Add if not selected
+
+      return { ...prev, [variableName]: newSelection };
+    } else {
+      return { ...prev, [variableName]: option }; // Single select case
+    }
+  });
   };
 
   const optionsRef = useRef(null);
@@ -246,6 +264,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const handleImageClick = () => {
     setIsModalOpen(true);
   };
+  console.log(rapp)
 
   const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     e.target.style.height = "auto"; // Reset height to auto to calculate new height
@@ -319,14 +338,18 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               <div
                                 key={index}
                                 onClick={() =>
-                                  handleSelectOption(variable.name, option)
+                                  handleSelectOption(variable.allowMultiple, variable.name, option)
                                 }
                                 // onClick={() => handleSelectOption("system", variable, option)}
                                 className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${
-                                  selectedOptions[variable.name] === option
-                                    ? "bg-indigo-900 border-muted-foreground text-white"
-                                    : "bg-indigo-700"
-                                }`}
+            Array.isArray(selectedOptions[variable.name]) 
+              ? selectedOptions[variable.name].includes(option) // Check for multiple selections
+                ? "bg-indigo-900 border-muted-foreground text-white"
+                : "bg-indigo-700"
+              : selectedOptions[variable.name] === option // Single selection case
+                ? "bg-indigo-900 border-muted-foreground text-white"
+                : "bg-indigo-700"
+          }`}
                               >
                                 {option}
                               </div>
@@ -383,14 +406,18 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               <div
                                 key={index}
                                 onClick={() =>
-                                  handleSelectOption(variable.name, option)
+                                  handleSelectOption(variable.allowMultiple, variable.name, option)
                                 }
                                 // onClick={() => handleSelectOption("system", variable, option)}
                                 className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${
-                                  selectedOptions[variable.name] === option
-                                    ? "bg-indigo-900 border-muted-foreground text-white"
-                                    : "bg-indigo-700"
-                                }`}
+            Array.isArray(selectedOptions[variable.name]) 
+              ? selectedOptions[variable.name].includes(option) // Check for multiple selections
+                ? "bg-indigo-900 border-muted-foreground text-white"
+                : "bg-indigo-700"
+              : selectedOptions[variable.name] === option // Single selection case
+                ? "bg-indigo-900 border-muted-foreground text-white"
+                : "bg-indigo-700"
+          }`}
                               >
                                 {option}
                               </div>
@@ -447,14 +474,18 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               <div
                                 key={index}
                                 onClick={() =>
-                                  handleSelectOption(variable.name, option)
+                                  handleSelectOption(variable.allowMultiple, variable.name, option)
                                 }
                                 // onClick={() => handleSelectOption("system", variable, option)}
                                 className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${
-                                  selectedOptions[variable.name] === option
-                                    ? "bg-indigo-900 border-muted-foreground text-white"
-                                    : "bg-indigo-700"
-                                }`}
+            Array.isArray(selectedOptions[variable.name]) 
+              ? selectedOptions[variable.name].includes(option) // Check for multiple selections
+                ? "bg-indigo-900 border-muted-foreground text-white"
+                : "bg-indigo-700"
+              : selectedOptions[variable.name] === option // Single selection case
+                ? "bg-indigo-900 border-muted-foreground text-white"
+                : "bg-indigo-700"
+          }`}
                               >
                                 {option}
                               </div>
@@ -504,19 +535,19 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
               <div>
                 {rapp.modelType === "text" || rapp.modelType === "vision" ? (
                   <div className="text-sm rounded-lg h-fit relative">
-                    <div className="bg-indigo-600 z-10 w-full absolute">
+                    <div className="bg-dash-foreground px-2 py-1 z-10 w-full absolute">
                       <h2 className="text-lg mt-1 absolute">Output Section:</h2>
 
-                      <div className="flex items-center justify-end space-x-2 bg-indigo-800">
+                      <div className="flex items-center justify-end space-x-2">
                         <div
-                          className="flex items-center mx-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
+                          className="flex items-center mx-2 p-1 right-0 shadow-lg rounded cursor-pointer"
                           onClick={handleCopy}
                         >
                           <Copy className="" />
                         </div>
 
                         <div
-                          className="flex items-center p-1 bp-1 shadow-lg rounded cursor-pointer bg-indigo-600"
+                          className="flex items-center p-1 bp-1 shadow-lg rounded cursor-pointer "
                           onClick={() => setShowOptions(!showOptions)}
                         >
                           <Download className="text-white" />
