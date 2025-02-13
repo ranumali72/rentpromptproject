@@ -165,17 +165,30 @@ export const Models: CollectionConfig = {
           "Do you want to highlight the model by marking it as featured.",
       },
    },
+
+   //mandatory image input 
     {
       type: "checkbox",
       name: "imageinput",
-      label: "Allow user to send image as Input",
+      label: "This model accept image as mandatory.",
       admin: {
         description: "User will be able to give image as input to your Rapp",
-        // condition: (data) => data.modelType === "image",
-      },
+      },  
       defaultValue: false,
       required: true,
     },
+    //optional image input 
+    {
+      type: "checkbox",
+      name: "imageinputopt",
+      label:  "This model accept image as optional.",
+      admin: {
+        description: "User will be able to give image as input to your Rapp",
+      },  
+      defaultValue: false,
+      required: true,
+    },
+
     // provider
     {
       name: "provider",

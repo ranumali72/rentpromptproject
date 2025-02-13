@@ -18,21 +18,6 @@ import ImageUploader from "@/components/ui/ImageUploader";
 import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 import { render } from "@react-email/components";
 
-// interface Model {
-//   settings: [];
-//   id: string;
-//   name: string;
-//   description: string;
-//   modelType: string;
-//   cost: number;
-//   commission: number;
-//   enablePrompt: boolean;
-//   imageinput: boolean;
-//   provider: string;
-//   examples: { example: string; id: string }[];
-//   replicatetextsettings: string[];
-//   // Note: `replicateimagesettings` is now part of `settings`
-// }
 export interface Model {
   id: string;
   name: string;
@@ -42,6 +27,7 @@ export interface Model {
   commission: number;
   enablePrompt: boolean;
   imageinput: boolean;
+  imageinputopt : boolean;
   provider: string;
   examples: { example: string; id: string }[];
   settings: any; // Ensure the settings type is consistent
@@ -72,7 +58,6 @@ const ModelDetails = () => {
         }
         const data = await res.json();
         setModel(data.data);
-        // console.log("model", data.data);
       } catch (error) {
         console.error("Error fetching model:", error);
       } finally {
@@ -99,10 +84,6 @@ const ModelDetails = () => {
         prompt: formObject.prompt || "", // Default to empty string if `prompt` is missing
       };
 
-      // console.log("selectedFields", selectedFields);
-      // console.log("modelSettings handleOnSubmit", modelSettings);
-
-   
       const modelSettingsWithSeed = modelSettings
         ? {
             ...modelSettings,
@@ -117,7 +98,7 @@ const ModelDetails = () => {
             },
             {} as Record<string, any>
           );
-      // console.log("modelSettingsWithSeed", modelSettingsWithSeed);
+ 
       // Run the model and get the response
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
@@ -127,30 +108,17 @@ const ModelDetails = () => {
           url: base64Image,
         }
       );
-      // console.log("ajfkadjadkjf");
+   
       if (runResponse.success === false) {
         toast.error(runResponse.message);
         return;
       }
-      // console.log("runResponse after run model api", runResponse);
+
       // Fetch the image from the URL provided in the response
       const imageUrl = runResponse.output;
       const response = await fetch(imageUrl);
-      // console.log("response ====", response.headers);
-      // const contentType = response.headers.get("content-type");/
-      // if (!contentType || !contentType.startsWith("image/")) {
-      //   toast.error("The server returned an invalid image file.");
-      //   console.error("Invalid MIME type:", contentType);
-
-      //   const errorText = await response.text();
-      //   console.log("Response Text:", errorText);
-      //   return;
-      // }
-
       const blob = await response.blob();
-      // console.log("blob",blob)
       const reader = new FileReader();
-      // console.log("render",reader)
       reader.onloadend = () => {
         const base64Image = reader.result as string;
         setOutput(base64Image);
@@ -183,7 +151,6 @@ const ModelDetails = () => {
     } catch (error) {
       toast.dismiss();
       if (error.response) {
-        // console.log("error.response", error.response);
         toast.error(error.response.data.message);
       } else {
         toast.error("An error occurred. Please try again.");
@@ -206,6 +173,7 @@ const ModelDetails = () => {
       );
     }
   };
+
   const handleDownload = async () => {
     if (output) {
       try {
@@ -251,7 +219,7 @@ const ModelDetails = () => {
   if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
   if (!model) return <p>No model found.</p>;
 
-  // console.log("final output",output)
+
   return (
     <div className="min-h-screen py-10 ">
       <div className="flex justify-start">
@@ -366,10 +334,18 @@ const ModelDetails = () => {
               </div>
             )}
 
-            {model.imageinput && (
-              <ImageUploader model={model} setBase64Image={setBase64Image} />
-            )}
-
+            {/* {model.imageinput && (
+              <ImageUploader 
+              model={model} 
+              setBase64Image={setBase64Image} 
+              />
+             )}  */}
+            
+              <ImageUploader 
+              model={model} 
+              setBase64Image={setBase64Image} 
+              />
+           
             {/* Advanced Settings */}
             <div className="mb-4">
               <button

@@ -430,6 +430,7 @@ const ModelsById = async (req: Request, res: Response) => {
       updatedAt: model.updatedAt,
       enablePrompt: model.enablePrompt,
       imageinput: model.imageinput,
+      imageinputopt: model.imageinputopt,
     };
 
     return res.status(200).json({

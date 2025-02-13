@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function ImageUploader({ model, setBase64Image }) {
+function ImageUploader({ model, setBase64Image}) {
   const [uploadedFileName, setUploadedFileName] = useState("");
   const [loading, setLoading] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -63,7 +63,11 @@ function ImageUploader({ model, setBase64Image }) {
           </>
         ) : (
           <>
-            Upload Image <span className="text-red-500">*</span>
+            Upload Image 
+            {/* <span className="text-red-500">*</span> */}
+          {model.imageinput && (
+             <span className="text-red-500">*</span>
+          )} 
           </>
         )}
       </label>
@@ -173,6 +177,8 @@ function ImageUploader({ model, setBase64Image }) {
               )}
             </>
           )}
+
+        {model.imageinput && (
           <input
             id="image"
             type="file"
@@ -182,6 +188,19 @@ function ImageUploader({ model, setBase64Image }) {
             required
             className="hidden"
           />
+        )} 
+
+        {model.imageinputopt && (
+          <input
+            id="image"
+            type="file"
+            name="image"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+        )} 
+
         </label>
       </div>
     </div>
