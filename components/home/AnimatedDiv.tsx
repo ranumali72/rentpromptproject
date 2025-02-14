@@ -22,7 +22,7 @@ interface ContainerProps {
         <div className="hidden md:block absolute -top-12 left-1/2 translate-x-8 rotate-12 motion-preset-float motion-translate-y-loop-25">🛸</div>
   
         <div className="absolute -right-12 top-1/2 -translate-y-1/2 motion-rotate-loop-45 motion-duration-1000 motion-delay-500 motion-ease-bounce">🔨</div>
-        <div className="absolute -right-16 -top-60 md:-top-12 md:-left-40 translate-y-8 rotate-12 motion-preset-float motion-translate-y-loop-25"><Icons.meta/></div>
+        <div className="absolute w-fit -right-16 -top-60 md:-top-16 md:-left-48 translate-y-8 rotate-12 motion-preset-float motion-translate-y-loop-25"><Icons.meta/></div>
   
         <div className="absolute text-5xl -z-10 -bottom-16 -left-4 -rotate-12 motion-opacity-loop-50 motion-duration-[1s]">💡</div>
   
