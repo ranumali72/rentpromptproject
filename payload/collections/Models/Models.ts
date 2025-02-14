@@ -233,10 +233,53 @@ export const Models: CollectionConfig = {
           admin: { description: `Data type as mentioned in model's docs` },
           options: [
             { label: "integer", value: "integer" },
+            { label: 'float', value: 'float' },
             { label: "string", value: "string" },
             { label: "boolean", value: "boolean" },
             { label: "select", value: "select" },
           ],
+        },
+        {
+          type: 'number',
+          name: 'minValue',
+          label: 'Minimum Value',
+          admin: {
+            description: 'Minimum value for number inputs (integer/float)',
+            condition: (data, siblingData) => 
+              ['integer', 'float'].includes(siblingData?.type),
+          },
+        },
+        {
+          type: 'number',
+          name: 'maxValue',
+          label: 'Maximum Value',
+          admin: {
+            description: 'Maximum value for number inputs (integer/float)',
+            condition: (data, siblingData) => 
+              ['integer', 'float'].includes(siblingData?.type),
+          },
+        },
+        {
+          type: 'number',
+          name: 'defaultValue',
+          label: 'Default Value',
+          admin: {
+            description: 'Default value for the setting',
+            condition: (data, siblingData) => 
+              ['integer', 'float'].includes(siblingData?.type),
+          },
+          validate: (value, { siblingData }) => {
+            if (['integer', 'float'].includes(siblingData?.type)) {
+              const min = siblingData?.minValue
+              const max = siblingData?.maxValue
+              if (value < min) return `Default value must be >= ${min}`
+              if (value > max) return `Default value must be <= ${max}`
+              if (siblingData?.type === 'integer' && !Number.isInteger(value)) {
+                return 'Default value must be an integer'
+              }
+            }
+            return true
+          },
         },
         {
           type: "text",

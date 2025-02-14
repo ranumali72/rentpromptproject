@@ -495,6 +495,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Settings } from "lucide-react"; // Assuming you have this component
 import DynamicFormField from "./ui/DynamicFormField";
 import { Each } from "./each";
+import RangeSliderInput from "./ui/RangeSliderInput";
+import { Checkbox } from "./ui/checkbox";
+import { Label } from "./ui/label";
+import { Input } from "./ui/input";
 
 interface Model {
   id: string;
@@ -602,6 +606,116 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
     }
   };
 
+  const renderSettingInput = (setting: any) => {
+    const { name, description, type, options, allowMultiple } = setting;
+
+    switch (type) {
+      case "integer":
+        case"float":
+        return (
+          <div className="mb-4 w-full" key={name}>
+            <RangeSliderInput
+          key={name}
+          setting={setting}
+          value={model.settings[name]}
+          onChange={handleFieldChange}
+        />
+          </div>
+        );
+      case "boolean":
+        return (
+          <div className="mb-4 flex items-center gap-2" key={name}>
+            <Checkbox
+              className="h-6 w-6"
+              checked={model.settings[name] || false}
+              // onCheckedChange={(checked) =>
+                // setFormData((prev) => ({
+                //   ...prev,
+                //   settings: {
+                //     ...prev.settings,
+                //     [name]: checked,
+                //   },
+                // }))
+              // }
+            />
+            <div className="flex flex-col items-start">
+              <Label className="text-lg">{name}</Label>
+              {description && (
+                <p className="italic text-sm text-yellow-400/[0.6] break-words whitespace-normal">
+                {description || "Click on an option to select it."}
+              </p>
+              )}
+            </div>
+          </div>
+        );
+      case "select":
+        return (
+          <div className="mb-4 w-full" key={name}>
+            <div className="flex flex-col items-start">
+              <Label className="text-lg">{name}</Label>
+              {description && (
+                <p className="italic text-sm text-yellow-400/[0.6] break-words whitespace-normal">
+                {description || "Click on an option to select it."}
+              </p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-2 mt-2">
+              {options?.map((opt, index) => (
+                <div
+                  key={opt.id || index}
+                  onClick={() => {
+                    const selected = model.settings[name] || [];
+                    const isSelected = selected.includes(opt);
+                    const updatedSelection = isSelected
+                      ? selected.filter((item) => item !== opt)
+                      : [...selected, opt];
+
+                    // setFormData((prev) => ({
+                    //   ...prev,
+                    //   settings: {
+                    //     ...prev.settings,
+                    //     [name]: allowMultiple
+                    //       ? updatedSelection
+                    //       : [opt],
+                    //   },
+                    // }));
+                  }}
+                  className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] break-normal whitespace-normal break-all ${model.settings[name]?.includes(opt)
+                    ? "bg-indigo-900 border-muted-foreground border-opacity-40 text-white"
+                    : "bg-indigo-700"
+                    }`}
+                >
+                  {opt}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case "string":
+      default:
+        return (
+          <div className="mb-4 w-full" key={name}>
+            <div className="flex flex-col items-start">
+              <Label className="text-lg">{name}</Label>
+              {description && (
+                <p className="italic text-sm text-yellow-400/[0.6] break-words whitespace-normal">
+                {description || "Click on an option to select it."}
+              </p>
+              )}
+            </div>
+            <Input
+              type="text"
+              name={name}
+              value={model.settings[name] || ""}
+              // onChange={handleFieldChange}
+            />
+          </div>
+        );
+    }
+  };
+
   const fieldConfigs: Record<string, FieldConfig> =
     model.modelType === "audio"
       ? Object.fromEntries(
@@ -698,15 +812,16 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
                 key={i}
                 className="p-4 bg-indigo-800 rounded-xl shadow-lg"
               >
-                <label className="block text-lg font-semibold text-white mb-2">
+                {/* <label className="block text-lg font-semibold text-white mb-2">
                   {setting.name.replace(/_/g, " ")}:
-                </label>
-                <DynamicFormField
+                </label> */}
+                    <div key={setting.name}>{renderSettingInput(setting)}</div>
+                {/* <DynamicFormField
                   setting={setting.name}
                   value={localSettings[setting.name] || ""}
                   config={matchingConfig} // Pass the correct config dynamically
                   onChange={handleFieldChange}
-                />
+                /> */}
               </motion.div>
             );
           })}

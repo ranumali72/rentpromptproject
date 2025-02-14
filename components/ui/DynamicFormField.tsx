@@ -1,4 +1,5 @@
 import React from "react";
+import RangeSliderInput from "./RangeSliderInput";
 
 interface FieldConfig {
   type: "select" | "range" | "text" | "checkbox";
@@ -128,16 +129,24 @@ const DynamicFormField: React.FC<DynamicFieldProps> = ({
     case "text":
     default:
       return (
-        <input
-          type="number"
-          name={setting}
+        // <input
+        //   type="number"
+        //   name={setting}
+        //   value={value}
+        //   min={0}
+        //   max={100}
+        //   onChange={handleChange}
+        //   className="w-full p-2 rounded bg-indigo-700 text-white placeholder-gray-300 scroll-smooth"
+        //   placeholder={`Enter ${setting.replace(/_/g, " ")}`}
+        // />
+          <div className="mb-4 w-full">
+            <RangeSliderInput
+          // key={name}
+          setting={setting}
           value={value}
-          min={0}
-          max={100}
           onChange={handleChange}
-          className="w-full p-2 rounded bg-indigo-700 text-white placeholder-gray-300 scroll-smooth"
-          placeholder={`Enter ${setting.replace(/_/g, " ")}`}
         />
+          </div>
       );
   }
 };
