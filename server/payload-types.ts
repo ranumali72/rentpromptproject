@@ -404,6 +404,7 @@ export interface Model {
   }[];
   isFeatured?: boolean | null;
   imageinput: boolean;
+  imageinputopt: boolean;
   provider: 'groq' | 'openai' | 'replicate' | 'falai';
   settings: {
     name: string;
