@@ -91,7 +91,10 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         }
 
         if (uploadedImages.length > 0) {
-          setFormData({ images: uploadedImages }); // Replace old images
+          setFormData((prevData=>({
+            ...prevData,
+            images: uploadedImages 
+          }))); // Replace old images
           setErrors({ images: "" });
         } else {
           setErrors({ images: "No images were uploaded." });
@@ -106,9 +109,12 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     }
   };
 
-  const removeImages = () => {
-    setFormData({ images: [] }); // Clear images from state
-    setErrors({ images: "" });
+ 
+  const removeImages = (indexToRemove: number) => {
+    setFormData((prevData) => ({
+      ...prevData,
+      images: prevData.images.filter((_, index) => index !== indexToRemove),
+    }));
   };
 
   // console.log("after upload mulitple images", formData.images);
@@ -260,7 +266,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             <div key={index} className="relative">
               <img src={img.image} alt="Uploaded" className="w-full h-20 object-cover rounded-lg" />
               <button
-                onClick={removeImages}
+                onClick={()=>removeImages(index)}
                 className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full text-xs"
               >
                 ✕
