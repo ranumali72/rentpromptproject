@@ -158,13 +158,13 @@ const Home = async () => {
           <CustomTools />
         </div> */}
         <div className=" relative gap-y-20 md:gap-y-0   sm:px-4 lg:px-8">
-          <RappReel
+          {/* <RappReel
             query={{ limit: 8 }}
             href="/marketplace"
             title="Brand new AI Apps"
             subtitle="Explore cutting-edge RentPrompts AI apps (Rapps), built in seconds with live previews and no coding required."
             user={user}
-          />
+          /> */}
 
             {/* <ProductReel
             query={{ limit: 4 }}
@@ -181,12 +181,12 @@ const Home = async () => {
             user={user}
           />
 
-            {/* <ProductReel
-            query={{ sort: "-likes", limit: 4 }}
+            <ProductReel
+            query={{ sort: "-likes", limit: 8 }}
             href="/marketplace"
             title="Trending Products"
             user={user}
-          /> */}
+          />
           </div>
           {/* <div>
           <h3 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">

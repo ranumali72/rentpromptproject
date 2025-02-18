@@ -326,9 +326,9 @@ export default function CreateBountyForm({ user }) {
                   disabled={!formData.termsAccepted} 
                   className={`${
                     formData.termsAccepted
-                      ? "bg-blue-600 hover:bg-blue-700"
+                      ? "bg-indigo-600 hover:bg-indigo-700"
                       : "bg-gray-400 cursor-not-allowed"
-                  } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
+                  }  text-white py-2 px-10 rounded-lg font-semibold shadow-md  transition-all duration-300`}
               
                >
                    {isLoading ? "Submitting..." : "Submit"}
