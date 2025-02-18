@@ -81,11 +81,21 @@ const StepOne = ({
   const toggleDropdown = () => setIsDropdownOpen((prev) => !prev);
 
   const handleTagSelect = (value: string) => {
+    setFormData((prevFormData) => {
+      // Create a new array to avoid state mutation
+      let updatedTags = [...prevFormData.tags];
+
+      if (updatedTags.includes(value)) {
+        // If already selected, remove it
+        updatedTags = updatedTags.filter((tag) => tag !== value);
+      } else {
+        // If not selected, add it
+        updatedTags.push(value);
+      }
+
+      return { ...prevFormData, tags: updatedTags };
+    });
     if (!formData.tags.includes(value)) {
-      setFormData({
-        ...formData,
-        tags: [...formData.tags, value],
-      });
       setErrors((prevErrors) => ({
         ...prevErrors,
         tags: "",
@@ -146,7 +156,7 @@ const StepOne = ({
       {/* Bounty Description */}
       <div className="flex flex-col">
         <label htmlFor="description" className="text-sm font-medium mb-1">
-          Bounty Description  <span className="text-red-500">*</span>  :
+          Bounty Description <span className="text-red-500">*</span> :
         </label>
         <Textarea
           id="content"
@@ -158,7 +168,8 @@ const StepOne = ({
           required
         />
         <p className="text-sm text-gray-400 mt-1 ms-1">
-        Provide a detailed description of the requirements and criteria needed to complete the bounty.
+          Provide a detailed description of the requirements and criteria needed
+          to complete the bounty.
         </p>
         {errors.content && (
           <p className="text-red-500 text-sm mt-1">{errors.content}</p>

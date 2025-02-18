@@ -6,13 +6,18 @@ import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
 import DataCards from "@/components/ui/dashboard/datatable";
 import { redirect } from "next/navigation";
+import { Target } from "lucide-react";
 
 const CardData = [
   {
     title: "Create AI Apps",
-    description: "Create an AI App to generate anything from text, to image, to video.",
+    description:
+      "Create an AI App to generate anything from text, to image, to video.",
     Icon: "Speaker",
-    href: "sell/collections/rapps?limit=10&sort=-name",
+    // href: "sell/collections/rapps?limit=10&sort=-name",
+    href: "https://rentprompts.ai/",
+    Target: "_blank",
+
     disabled: false,
   },
   {
@@ -39,17 +44,14 @@ const CardData = [
 ];
 
 const DashBoard = async () => {
-  
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
 
-  
-    // Redirect if the user is not logged in
-    if (! user) {
-      redirect("/sign-in"); // Replace "/login" with your login route
-      return null;
-    }
-
+  // Redirect if the user is not logged in
+  if (!user) {
+    redirect("/sign-in"); // Replace "/login" with your login route
+    return null;
+  }
 
   const earningsData = [
     {
@@ -84,7 +86,12 @@ const DashBoard = async () => {
               <Each
                 of={earningsData}
                 render={(item, index) => (
-                  <EaringCard key={index} title={item.title} value={item.value} tooltipMessage={item.tooltipMessage}/>
+                  <EaringCard
+                    key={index}
+                    title={item.title}
+                    value={item.value}
+                    tooltipMessage={item.tooltipMessage}
+                  />
                 )}
               />
             </div>
@@ -97,12 +104,13 @@ const DashBoard = async () => {
                   of={CardData}
                   render={(item, index) => (
                     <DashboardCard
-                      key={index}
-                      title={item.title}
-                      description={item.description}
-                      Icon={item.Icon}
-                      href={item.href}
-                      disabled={item.disabled}
+                    items={item}
+                      // key={index}
+                      // title={item.title}
+                      // description={item.description}
+                      // Icon={item.Icon}
+                      // href={item.href}
+                      // disabled={item.disabled}
                     />
                   )}
                 />

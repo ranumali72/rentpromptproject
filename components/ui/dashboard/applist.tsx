@@ -122,7 +122,7 @@ const AIAppList = ({
           </div>
         </div>
         <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal">
-          <Link href={`/rapp/${data.slug}`}>
+          <Link href={`/ai-apps/${data.slug}`}>
             {data.name
               ? `${data.name.substring(0, 45)}...`
               : "No name Available"}

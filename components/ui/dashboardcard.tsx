@@ -1,10 +1,12 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
-export const DashboardCard = ({ title, description, Icon, href, disabled }) => {
+export const DashboardCard = ({ items }) => {
+  const { title, description, Icon, href, disabled, Target } = items;
   return (
     <Link
       href={href}
+      {...(Target ? { target: Target } : {})}
       className={`flex flex-row gap-2 justify-between items-center w-full p-4 rounded-lg relative overflow-hidden group shadow-lg  bg-dash-foreground transform transition duration-500 hover:scale-105 hover:shadow-xl backdrop-blur-sm h-full ${
         disabled
           ? "opacity-50 cursor-not-allowed"
@@ -20,7 +22,7 @@ export const DashboardCard = ({ title, description, Icon, href, disabled }) => {
         </p>
       </div>
       <div className="">
-      <Plus className="bg-gradient-to-r from-amber-500 to-pink-500 h-12 w-12 p-2 rounded-full  text-2xl text-white group-hover:text-dash transition-colors relative z-10 duration-300" />
+        <Plus className="bg-gradient-to-r from-amber-500 to-pink-500 h-12 w-12 p-2 rounded-full  text-2xl text-white group-hover:text-dash transition-colors relative z-10 duration-300" />
       </div>
     </Link>
   );

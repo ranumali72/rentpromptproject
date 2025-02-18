@@ -139,7 +139,7 @@ export default function MultiStepForm() {
         user={user}
         title="Create Product"
         buttonName="Products"
-        buttonLink="/dashboard/products"
+        // buttonLink="/dashboard/products"
       />
 
       <div className="flex-col flex items-center py-2 bg-dash-foreground rounded-lg md:m-6">

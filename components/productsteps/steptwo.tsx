@@ -77,7 +77,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
         Step 2: Enter Product Details
       </h3> */}
 
-      <div className="grid gap-0 w-full">
+      <div className="mb-5">
         <label htmlFor="" className="text-sm mb-1">
           Product Title <span className="text-red-500">*</span>{" "}
         </label>
@@ -95,7 +95,8 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
         <p className="text-sm text-gray-400 mt-1 ms-1">
           Enter the product title.
         </p>
-
+      </div>
+      <div className="mb-5">
         <label htmlFor="" className="mt-4 mb-1 text-sm ">
           Product Description <span className="text-red-500">*</span>{" "}
         </label>
@@ -109,13 +110,15 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
         {errors.description && (
           <p className="text-sm text-red-500 mt-1">{errors.description}</p>
         )}
-        <p className="text-sm text-gray-400 mt-1 ms-1">
+        <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-normal max-w-full">
           Highlight what makes your product unique and valuable to potential
           buyers. A thorough and engaging description can help boost your sales.
         </p>
+      </div>
 
+      <div className="mb-5">
         <label htmlFor="" className="mt-4 mb-1 text-sm">
-          Product Price {" "}
+          Product Price{" "}
         </label>
         <Input
           type="number"
