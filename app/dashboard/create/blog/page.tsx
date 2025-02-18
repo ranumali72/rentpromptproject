@@ -535,7 +535,7 @@ const BlogMultiStepForm = () => {
                   }}
                   className="py-2 px-4 mb-5 md:mb-0 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
                 >
-                  Next
+                   Save & Next 
                 </button>
               </div>
             )}
@@ -584,7 +584,7 @@ const BlogMultiStepForm = () => {
                     }}
                     className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
                   >
-                    Next
+                     Save & Next 
                   </button>
                 </div>
               </div>

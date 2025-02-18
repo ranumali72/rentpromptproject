@@ -116,7 +116,7 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
           onClick={handleNextStep}
           className="bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300"
         >
-          Next
+           Save & Next 
         </button>
       </div>
     </div>

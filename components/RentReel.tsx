@@ -63,6 +63,16 @@ const RentReel: React.FC<RentReelProps> = ({
   const classes = className;
   const rentProducts = data?.items || [];
 
+  // console.log("query", query);
+  const filterName = query.filters?.name || [];
+  // console.log("filterName", filterName);
+  const filteredRentProducts = rentProducts.filter((item) => {
+    if (!filterName) return true; // No filter applied
+    return item.name.toLowerCase().includes(String(filterName).toLowerCase());
+  });
+
+  // console.log("filteredRentProducts", filteredRentProducts);
+
   if (isLoading) {
     return (
       <div className="flex justify-center items-center min-h-[200px] ">

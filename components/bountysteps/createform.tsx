@@ -338,7 +338,7 @@ export default function CreateBountyForm({ user }) {
                   onClick={nextStep}
                   className="bg-indigo-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-indigo-700 transition-all duration-300"
                 >
-                  Next
+                   Save & Next 
                 </button>
               )}
             </div>
