@@ -175,12 +175,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       product_type: value,
     }));
   };
-  const handleCategorySelect = (value: string) => {
-    setFormData((prevData) => ({
-      ...prevData,
-      category: value,
-    }));
-  };
+
   const handleListingCategorySelect = (value: string) => {
     setFormData((prevData) => ({
       ...prevData,
@@ -190,14 +185,8 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
   // console.log("formdata", formData);
   return (
     <div className="p-8 mx-auto text-white">
-      {/* <h3 className="md:text-4xl text-2xl font-bold text-center mb-6">   
-        Step 4: Confirmation
-      </h3> */}
-
       {/* Existing fields */}
       <div className="mb-6">
-        {/* <label className="block mb-2">Product Type :</label> */}
-
         <CustomDropdown
           label="Product Type"
           options={["3D", "GPT", "Image", "Music", "Video"]}
@@ -212,14 +201,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       <div className="mb-6">
         <label className="block mb-1 text-sm">Product Title</label>
-        {/* <Input
-          type="text"
-          name="name"
-          value={formData.name}
-          onChange={handleChange}
-          readOnly
-          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none cursor-not-allowed opacity-50"
-        /> */}
+
         <input
           type="text"
           name="name"

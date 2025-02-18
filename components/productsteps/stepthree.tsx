@@ -51,7 +51,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     return Object.keys(newErrors).length === 0;
   };
 
-
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
 
@@ -76,25 +75,31 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           const fileFormData = new FormData();
           fileFormData.append("file", file);
 
-          const mediaRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/Media`, {
-            method: "POST",
-            credentials: "include",
-            body: fileFormData,
-          });
+          const mediaRes = await fetch(
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/Media`,
+            {
+              method: "POST",
+              credentials: "include",
+              body: fileFormData,
+            }
+          );
 
           const mediaData = await mediaRes.json();
           if (mediaRes.ok && mediaData?.doc?.id) {
-            uploadedImages.push({ id: mediaData.doc.id, image: mediaData.doc.url });
+            uploadedImages.push({
+              id: mediaData.doc.id,
+              image: mediaData.doc.url,
+            });
           } else {
             throw new Error("Failed to upload an image.");
           }
         }
 
         if (uploadedImages.length > 0) {
-          setFormData((prevData=>({
+          setFormData((prevData) => ({
             ...prevData,
-            images: uploadedImages 
-          }))); // Replace old images
+            images: uploadedImages,
+          })); // Replace old images
           setErrors({ images: "" });
         } else {
           setErrors({ images: "No images were uploaded." });
@@ -109,7 +114,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     }
   };
 
- 
   const removeImages = (indexToRemove: number) => {
     setFormData((prevData) => ({
       ...prevData,
@@ -240,43 +244,58 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         Step 3 : Product Details
       </h3> */}
 
-<div className="mb-5">
-      <label htmlFor="images" className="block text-sm font-medium mb-1">
-        Upload Images <span className="text-red-500">*</span>
-      </label>
-      <input
-        type="file"
-        id="images"
-        accept="image/*"
-        multiple
-        onChange={handleFileChange}
-        className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
-      />
-      {errors.images && <p className="mt-2 text-sm text-red-400">{errors.images}</p>}
+      <div className="mb-5">
+        <label htmlFor="images" className="block text-sm font-medium mb-1">
+          Upload Product Thumbnail Images{" "}
+          <span className="text-red-500">*</span>
+        </label>
+        <input
+          type="file"
+          id="images"
+          accept="image/*"
+          multiple
+          onChange={handleFileChange}
+          className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+        />
+        {errors.images && (
+          <p className="mt-2 text-sm text-red-400">{errors.images}</p>
+        )}
 
-      <div className="flex items-center mt-2">
-        {loading && <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>}
-        {!loading && formData.images.length > 0 && <span className="text-green-500 font-medium">✅ Image uploaded!</span>}
-      </div>
-
-      {/* Image Preview */}
-      {formData.images.length > 0 && (
-        <div className="mt-3 grid grid-cols-4 gap-2">
-          {formData.images.map((img, index) => (
-            <div key={index} className="relative">
-              <img src={img.image} alt="Uploaded" className="w-full h-20 object-cover rounded-lg" />
-              <button
-                onClick={()=>removeImages(index)}
-                className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full text-xs"
-              >
-                ✕
-              </button>
-            </div>
-          ))}
+        <div className="flex items-center mt-2">
+          {loading && (
+            <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
+          )}
+          {!loading && formData.images.length > 0 && (
+            <span className="text-green-500 font-medium">
+              ✅ Image uploaded!
+            </span>
+          )}
         </div>
-      )}
-      <p className="text-sm text-gray-400 mt-1">You can upload up to 4 images.</p>
-    </div>
+
+        {/* Image Preview */}
+        {formData.images.length > 0 && (
+          <div className="mt-3 grid grid-cols-4 gap-2">
+            {formData.images.map((img, index) => (
+              <div key={index} className="relative">
+                <img
+                  src={img.image}
+                  alt="Uploaded"
+                  className="w-full h-20 object-cover rounded-lg"
+                />
+                <button
+                  onClick={() => removeImages(index)}
+                  className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full text-xs"
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="text-sm text-gray-400 mt-1">
+          You can upload up to 4 images.
+        </p>
+      </div>
 
       <div className="mb-5">
         <label
@@ -291,7 +310,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           name="affiliated_with"
           value={formData.affiliated_with}
           onChange={handleChange}
-          placeholder="Enter affiliation"
+          placeholder="Enter affiliation link"
           className="w-full p-3 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
         <p className="text-sm text-gray-400 mt-1 ms-1">
@@ -308,7 +327,8 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           error={errors.listingCategory}
         />
         <p className="text-sm text-gray-400 mt-1 ms-1">
-          Select the category for the product listing.
+          Select assets if you are selling images,audio or video , Select
+          prompt if you are selling prompt to user
         </p>
       </div>
 

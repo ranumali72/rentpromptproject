@@ -11,6 +11,10 @@ const CustomBountyDropdown = ({ options, selectedValue, onSelect, label }) => {
       setIsDropdownOpen(false); // Close dropdown if clicked outside
     }
   };
+  const closedropdown = (values: string) => {
+    onSelect(values);
+    setIsDropdownOpen(false);
+  };
 
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
@@ -26,7 +30,9 @@ const CustomBountyDropdown = ({ options, selectedValue, onSelect, label }) => {
         className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white cursor-pointer"
         onClick={toggleDropdown}
       >
-        {selectedValue ? options.find((option) => option.value === selectedValue)?.label : "Select a type"}
+        {selectedValue
+          ? options.find((option) => option.value === selectedValue)?.label
+          : "Select a type"}
       </div>
       {isDropdownOpen && (
         <div
@@ -39,7 +45,7 @@ const CustomBountyDropdown = ({ options, selectedValue, onSelect, label }) => {
               className={`p-3 hover:bg-gray-700 cursor-pointer ${
                 selectedValue === option.value ? "bg-gray-700" : ""
               }`}
-              onClick={() => onSelect(option.value)}
+              onClick={() => closedropdown(option.value)}
             >
               {option.label}
             </div>

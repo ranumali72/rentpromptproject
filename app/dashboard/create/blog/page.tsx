@@ -478,7 +478,7 @@ const BlogMultiStepForm = () => {
         user={user}
         title="Create Blog"
         buttonName="Blogs"
-        buttonLink="/dashboard/blogs"
+        // buttonLink="/dashboard/blogs"
       />
       <div className="bg-dash-foreground max-4 md:m-6 rounded-lg py-2">
         <StepNavigation step={step} totalSteps={totalSteps} />
