@@ -117,17 +117,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         product_files: productFile_id,
         needsApproval: true,
       };
-      // console.log("Data to send:", dataToSend);
-      // const response = await fetch(
-      //   `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products`,
-      //   {
-      //     method: "POST",
-      //     headers: {
-      //       "Content-Type": "application/json",
-      //     },
-      //     body: JSON.stringify(dataToSend),
-      //   }
-      // );
+   
 
       let response;
       if (id) {

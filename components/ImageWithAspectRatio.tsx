@@ -82,6 +82,7 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
   useEffect(() => {
     if (isOpen && imageSrc) {
       setIsLoading(true); // Show loading spinner
+      setTimeout(() => {
       if (editorRef.current) {
         const editorInstance = editorRef.current.getInstance();
         if (editorInstance) {
@@ -103,7 +104,7 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
       } else {
         console.error("Editor ref is not available.");
         setIsLoading(false); // Hide loading spinner
-      }
+      } },500)
     } else {
       setIsLoading(true); // Show spinner if imageSrc is null or undefined
     }

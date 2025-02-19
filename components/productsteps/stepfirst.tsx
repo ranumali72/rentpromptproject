@@ -9,27 +9,32 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
 
   const boxDetails = [
     {
-      name: "text",
+      name: "text(gpt)",
+      values:"gpt",
       imgSrc:
         "https://cdn.iconscout.com/icon/premium/png-512-thumb/chatgpt-10003416-8143577.png?f=webp&w=256",
     },
     {
       name: "image",
+      values:"image",
       imgSrc:
         "https://cdn.iconscout.com/icon/premium/png-512-thumb/image-3109656-2592807.png?f=webp&w=256",
     },
     {
       name: "video",
+      values:"video",
       imgSrc:
         "https://icons.veryicon.com/png/o/miscellaneous/play-pc-play-page/video-web-play.png",
     },
     {
       name: "music",
+      values: "music",
       imgSrc:
         "https://cdn.iconscout.com/icon/premium/png-512-thumb/music-887-537287.png?f=webp&w=256",
     },
     {
       name: "3D",
+      values: "3D",
       imgSrc:
         "https://cdn.iconscout.com/icon/premium/png-512-thumb/3d-106-824114.png?f=webp&w=256",
     },
@@ -37,7 +42,7 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
 
   useEffect(() => {
     const initialSelection = boxDetails.findIndex(
-      (box) => box.name === formData.product_type
+      (box) => box.values === formData.product_type
     );
     if (initialSelection !== -1) {
       setSelectedBox(initialSelection);
@@ -45,11 +50,12 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
   }, [formData]);
 
   const handleBoxClick = (index) => {
+    console.log("index",index)
     setSelectedBox(index);
     setError("");
     setFormData((prevData) => ({
       ...prevData,
-      product_type: boxDetails[index].name,
+      product_type: boxDetails[index].values,
     }));
   };
 
