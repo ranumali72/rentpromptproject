@@ -212,6 +212,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   rappId={rapp.id}
                   user={rapp}
                   onRatingFetched={handleRatingFetched}
+                  totalRating={rapp?.rating}
                 />
               </div>
             </div>
