@@ -39,8 +39,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const [audioFile, setAudioFile] = useState<string | null>(null);
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [selectedOptions, setSelectedOptions] = useState<
-  Record<string, string | string[]>
->({});
+    Record<string, string | string[]>
+  >({});
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
@@ -84,7 +84,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           formData.append(name, option); // Single value remains the same
         }
       });
-      
+
       const formObject: Record<string, any> = Object.fromEntries(
         formData.entries()
       );
@@ -96,7 +96,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           url: base64Image,
         }
       );
-
+      console.log("runResponse ===>", runResponse);
       if (runResponse.success === false) {
         toast.error(runResponse.message);
         return;
@@ -104,6 +104,26 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       //audio generation model
       const { output } = runResponse;
+      console.log("runResponse.output", runResponse.output);
+      const imageUrl = runResponse.output.result || runResponse.output[0];
+      const responseimage = await fetch(imageUrl);
+
+      console.log("responseimage", responseimage);
+      const contentType = responseimage.headers.get("content-type");
+
+      // if (!contentType || !contentType.startsWith("image/")) {
+      //   toast.error("The server returned an invalid image file.");
+      //   console.error("Invalid MIME type:", contentType);
+      //   return;
+      // }
+
+      const blob = await responseimage.blob();
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64Image = reader.result as string;
+        setOutput(base64Image);
+      };
+      reader.readAsDataURL(blob);
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchases/purchaseRapps`,
@@ -132,7 +152,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       setAudioFile(newAudioFile);
       setAudioKey((prevKey) => prevKey + 1);
 
-      setOutput(runResponse.output.result || runResponse.output);
+      setOutput(runResponse.output.result || runResponse.output[0]);
     } catch (error) {
       toast.dismiss();
       console.log("Error caught in catch block:", error); // Check if it enters here
@@ -199,23 +219,29 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     setShowOptions(false);
   };
 
-  const handleSelectOption = (allowMultiple:boolean, variableName: string, option: string) => {
+  const handleSelectOption = (
+    allowMultiple: boolean,
+    variableName: string,
+    option: string
+  ) => {
     setSelectedOptions((prev) => {
       const currentSelection = prev[variableName] || [];
-  
+
       if (allowMultiple === true) {
         // Toggle the option in the array
-        const selectionArray = Array.isArray(currentSelection) ? currentSelection : [];
+        const selectionArray = Array.isArray(currentSelection)
+          ? currentSelection
+          : [];
 
-      const newSelection = selectionArray.includes(option)
-        ? selectionArray.filter((item) => item !== option) // Remove if already selected
-        : [...selectionArray, option]; // Add if not selected
+        const newSelection = selectionArray.includes(option)
+          ? selectionArray.filter((item) => item !== option) // Remove if already selected
+          : [...selectionArray, option]; // Add if not selected
 
-      return { ...prev, [variableName]: newSelection };
-    } else {
-      return { ...prev, [variableName]: option }; // Single select case
-    }
-  });
+        return { ...prev, [variableName]: newSelection };
+      } else {
+        return { ...prev, [variableName]: option }; // Single select case
+      }
+    });
   };
 
   const optionsRef = useRef(null);
@@ -264,7 +290,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const handleImageClick = () => {
     setIsModalOpen(true);
   };
-  console.log(rapp)
+  console.log(rapp);
 
   const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     e.target.style.height = "auto"; // Reset height to auto to calculate new height
@@ -338,18 +364,24 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               <div
                                 key={index}
                                 onClick={() =>
-                                  handleSelectOption(variable.allowMultiple, variable.name, option)
+                                  handleSelectOption(
+                                    variable.allowMultiple,
+                                    variable.name,
+                                    option
+                                  )
                                 }
                                 // onClick={() => handleSelectOption("system", variable, option)}
                                 className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${
-            Array.isArray(selectedOptions[variable.name]) 
-              ? selectedOptions[variable.name].includes(option) // Check for multiple selections
-                ? "bg-indigo-900 border-muted-foreground text-white"
-                : "bg-indigo-700"
-              : selectedOptions[variable.name] === option // Single selection case
-                ? "bg-indigo-900 border-muted-foreground text-white"
-                : "bg-indigo-700"
-          }`}
+                                  Array.isArray(selectedOptions[variable.name])
+                                    ? selectedOptions[variable.name].includes(
+                                        option
+                                      ) // Check for multiple selections
+                                      ? "bg-indigo-900 border-muted-foreground text-white"
+                                      : "bg-indigo-700"
+                                    : selectedOptions[variable.name] === option // Single selection case
+                                      ? "bg-indigo-900 border-muted-foreground text-white"
+                                      : "bg-indigo-700"
+                                }`}
                               >
                                 {option}
                               </div>
@@ -406,18 +438,24 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               <div
                                 key={index}
                                 onClick={() =>
-                                  handleSelectOption(variable.allowMultiple, variable.name, option)
+                                  handleSelectOption(
+                                    variable.allowMultiple,
+                                    variable.name,
+                                    option
+                                  )
                                 }
                                 // onClick={() => handleSelectOption("system", variable, option)}
                                 className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${
-            Array.isArray(selectedOptions[variable.name]) 
-              ? selectedOptions[variable.name].includes(option) // Check for multiple selections
-                ? "bg-indigo-900 border-muted-foreground text-white"
-                : "bg-indigo-700"
-              : selectedOptions[variable.name] === option // Single selection case
-                ? "bg-indigo-900 border-muted-foreground text-white"
-                : "bg-indigo-700"
-          }`}
+                                  Array.isArray(selectedOptions[variable.name])
+                                    ? selectedOptions[variable.name].includes(
+                                        option
+                                      ) // Check for multiple selections
+                                      ? "bg-indigo-900 border-muted-foreground text-white"
+                                      : "bg-indigo-700"
+                                    : selectedOptions[variable.name] === option // Single selection case
+                                      ? "bg-indigo-900 border-muted-foreground text-white"
+                                      : "bg-indigo-700"
+                                }`}
                               >
                                 {option}
                               </div>
@@ -474,18 +512,24 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               <div
                                 key={index}
                                 onClick={() =>
-                                  handleSelectOption(variable.allowMultiple, variable.name, option)
+                                  handleSelectOption(
+                                    variable.allowMultiple,
+                                    variable.name,
+                                    option
+                                  )
                                 }
                                 // onClick={() => handleSelectOption("system", variable, option)}
                                 className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${
-            Array.isArray(selectedOptions[variable.name]) 
-              ? selectedOptions[variable.name].includes(option) // Check for multiple selections
-                ? "bg-indigo-900 border-muted-foreground text-white"
-                : "bg-indigo-700"
-              : selectedOptions[variable.name] === option // Single selection case
-                ? "bg-indigo-900 border-muted-foreground text-white"
-                : "bg-indigo-700"
-          }`}
+                                  Array.isArray(selectedOptions[variable.name])
+                                    ? selectedOptions[variable.name].includes(
+                                        option
+                                      ) // Check for multiple selections
+                                      ? "bg-indigo-900 border-muted-foreground text-white"
+                                      : "bg-indigo-700"
+                                    : selectedOptions[variable.name] === option // Single selection case
+                                      ? "bg-indigo-900 border-muted-foreground text-white"
+                                      : "bg-indigo-700"
+                                }`}
                               >
                                 {option}
                               </div>

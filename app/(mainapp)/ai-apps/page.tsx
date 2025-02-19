@@ -6,10 +6,10 @@ import Link from "next/link";
 import fetchUser from "@/app/(mainapp)/marketplace/fetchUser";
 import DynamicSquareBackground from "@/components/landingWiget";
 
-const RentPageClient = dynamic(() => import("./components/RentPageClient"), {
-  ssr: false,
-  loading: () => <div>Loading...</div>,
-});
+  const RentPageClient = dynamic(() => import("./components/RentPageClient"), {
+    ssr: false,
+    loading: () => <div>Loading...</div>,
+  });
 const Loader = dynamic(() => import("@/components/Loader"), { ssr: false });
 
 export const metadata: Metadata = process.env.SERVER_ENV === 'prod' 

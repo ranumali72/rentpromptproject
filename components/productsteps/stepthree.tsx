@@ -66,6 +66,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     }
 
     const validFiles = Array.from(files);
+
     if (validFiles.length > 0) {
       setLoading(true);
       let uploadedImages: { id: string; image: string }[] = [];
@@ -85,7 +86,9 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           );
 
           const mediaData = await mediaRes.json();
+          console.log("mediaData", mediaData);
           if (mediaRes.ok && mediaData?.doc?.id) {
+            // const allImages = Array.isArray(mediaData)? :""
             uploadedImages.push({
               id: mediaData.doc.id,
               image: mediaData.doc.url,
@@ -98,7 +101,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         if (uploadedImages.length > 0) {
           setFormData((prevData) => ({
             ...prevData,
-            images: uploadedImages,
+            images: [...(prevData.images || []), ...uploadedImages],
           })); // Replace old images
           setErrors({ images: "" });
         } else {
@@ -327,8 +330,8 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           error={errors.listingCategory}
         />
         <p className="text-sm text-gray-400 mt-1 ms-1">
-          Select assets if you are selling images,audio or video , Select
-          prompt if you are selling prompt to user
+          Select assets if you are selling images,audio or video , Select prompt
+          if you are selling prompt to user
         </p>
       </div>
 
@@ -384,7 +387,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           onClick={handleNext}
           className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 flex items-center justify-center"
         >
-           Save & Next 
+          Save & Next
         </button>
       </div>
     </div>
