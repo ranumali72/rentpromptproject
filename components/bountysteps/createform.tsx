@@ -14,9 +14,10 @@ import StepNavigation from "../ui/dashboard/StepNavigation";
 export default function CreateBountyForm({ user }) {
   const router = useRouter();
 
-  const searchParams = useSearchParams(); // Use this to get query parameters
+  const searchParams = useSearchParams(); 
   const id = searchParams.get("Id");
   const [currentStep, setCurrentStep] = useState(1);
+  const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
@@ -31,7 +32,9 @@ export default function CreateBountyForm({ user }) {
     slug: "",
     bountyType: "",
   });
-
+useEffect(()=>{
+  console.log("first",formData)
+},[formData])
   const [errors, setErrors] = useState({
     title: "",
     content: "",
@@ -54,10 +57,7 @@ export default function CreateBountyForm({ user }) {
       newErrors.content = "Bounty Description is required";
       valid = false;
     }
-    // if (!formData.tags || formData.tags.length === 0) {
-    //   newErrors.tags = "Select at least one tag";
-    //   valid = false;
-    // }
+
     setErrors(newErrors);
     return valid;
   };
@@ -86,10 +86,7 @@ export default function CreateBountyForm({ user }) {
     let valid = true;
     const newErrors = { ...errors };
 
-    // if (!formData.product_files) {
-    //   newErrors.product_files = "Bounty Status is required";
-    //   valid = false;
-    // }
+  
 
     setErrors(newErrors);
     return valid;
@@ -101,9 +98,7 @@ export default function CreateBountyForm({ user }) {
     }
   }, [user]);
 
-  // const nextStep = () => {
-  //   if (currentStep < 3) setCurrentStep((prev) => prev + 1);
-  // };
+  
   const totalSteps=3
 
 
@@ -235,20 +230,10 @@ export default function CreateBountyForm({ user }) {
           toast.success("Bounty created successfully!");
           // console.log("Bounty created successfully:", result);
         }
-        router.push("/dashboard/bounties");
+        localStorage.removeItem("formStep");
+        localStorage.removeItem("formData");
 
-        // // Reset form after submission
-        // setFormData({
-        //   title: "",
-        //   content: "",
-        //   completionDate: "",
-        //   estimatedPrice: "",
-        //   product_files: null,
-        //   termsAccepted: false,
-        //   tags: [],
-        //   bountyType: "",
-        // });
-        // setCurrentStep(1);
+        router.push("/dashboard/bounties");
       } else {
         const error = await bountyResponse.json();
         console.error("Failed to create bounty:", error);
@@ -264,7 +249,39 @@ export default function CreateBountyForm({ user }) {
     }
   };
 
+  useEffect(() => {
+  
+    const savedStep = localStorage.getItem("formStep");
+    const savedData = localStorage.getItem("formData");
+  
+    if (savedStep) {
+      setCurrentStep(parseInt(savedStep, 10)); 
+    }
+  
+    if (savedData) {
+      try {
+        const parsedData = JSON.parse(savedData);
+        console.log("Loaded formData from localStorage:", parsedData);
+        setFormData((prev) => ({ ...prev, ...parsedData })); // Merge with initial state
+      } catch (error) {
+        console.error("Error parsing saved form data:", error);
+      }
+    }
+  }, []);
+  
+  
+  useEffect(() => {
+    if (formData.title) { 
+      localStorage.setItem("formStep", currentStep.toString());
+      localStorage.setItem("formData", JSON.stringify(formData));
+      console.log("Saved formData:", formData);
+    }
+  }, [currentStep, formData]);
+  
+
+
   const renderStep = () => {
+    if (!formData) return <p>Loading...</p>;
     switch (currentStep) {
       case 1:
         return (
