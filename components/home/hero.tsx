@@ -22,7 +22,7 @@ const Hero = () => {
           </ButtonRotatingBackgroundGradient>
           </div>
           <div className="relative text-4xl"> 
-            <div className="absolute top-8 -left-16 md:-left-28 md:-top-12 flex -rotate-45">
+            <div className="max-sm:hidden absolute top-8 -left-16 md:-left-28 md:-top-12 flex -rotate-45">
               <div className=" motion-preset-stretch motion-duration-2000">
               <Image
               src="./img/coin-png.png"
@@ -41,11 +41,11 @@ const Hero = () => {
               />
             </div>
 
-            <div className="absolute text-2xl motion-preset-pulse-sm rotate-12 motion-duration-2000 -top-24 -right-8 md:-right-24 md:top-1/2 -translate-y-1/2  ">
+            <div className="hidden md:block absolute text-2xl motion-preset-pulse-sm rotate-12 motion-duration-2000 -top-24 -right-8 md:-right-24 md:top-1/2 -translate-y-1/2  ">
              no-code
             </div>
 
-            <div className="absolute text-2xl max-md:-top-28 md:bottom-20 -left-10 md:-left-32 -rotate-12 motion-opacity-loop-50 motion-duration-[1s]">
+            <div className="hidden md:block absolute text-2xl max-md:-top-28 md:bottom-20 -left-10 md:-left-32 -rotate-12 motion-opacity-loop-50 motion-duration-[1s]">
              LoRAs
             </div>
             <div className="select-none text-center md:w-[40vw]">

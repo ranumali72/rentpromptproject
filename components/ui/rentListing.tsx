@@ -100,9 +100,9 @@ const RentListing = ({
       router.push(`/ai-apps/${rentproduct?.slug}`);
     }, [rentproduct, router]);
 
-  const handleRatingFetched = useCallback((rating: number) => {
+  const handleRatingFetched = (rating: number) => {
     setTotalRating(rating);
-  }, []);
+  };
 
   useEffect(() => {
     if (rentproduct?.likes_id && user?.id) {
@@ -181,10 +181,11 @@ const RentListing = ({
             <div className="flex justify-between items-center gap-2">
               <p className="font-bold text-sm truncate">{rentproduct.name}</p>
               <div
-                className={`flex ${totalRating ? "gap-2" : "gap-0"} items-center  px-2 py-1 rounded-md`}
+                className={`flex ${totalRating ? "gap-2" : "gap-1"} items-center  px-2 py-1 rounded-md`}
               >
                 <div className=" flex items-center rounded-md gap-1">
                   <TotalRating
+                    totalRating={rentproduct.rating}
                     rappId={rentproduct.id}
                     user={rentproduct}
                     onRatingFetched={handleRatingFetched}
