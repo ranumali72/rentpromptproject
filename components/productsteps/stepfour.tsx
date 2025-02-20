@@ -78,6 +78,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       const responseData = await response.json();
       // console.log("Response data:", responseData);
+      localStorage.removeItem("productFormData");
 
       toast.success("Data saved successfully! ");
       router.push("/dashboard/products");
@@ -151,6 +152,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       const responseData = await response.json();
       toast.success("Data submitted successfully! Send for approve...");
       // console.log("Response Data:", responseData);
+      localStorage.removeItem("productFormData");
       router.push("/dashboard/products");
     } catch (error) {
       // console.error("Error Submitting Data:", error);

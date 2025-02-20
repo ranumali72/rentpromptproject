@@ -1,34 +1,47 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-
-import Chip from "@mui/material/Chip";
-import Paper from "@mui/material/Paper";
-// import TagFacesIcon from "@mui/icons-material/TagFaces";
-import Image from "next/image";
-import { log } from "console";
-import Cookies from "js-cookie";
-import { toast } from "sonner";
-// import { Media } from "@/payload/collections/Media";
+import { useRouter, useSearchParams } from "next/navigation";
+import TopHeader from "@/components/ui/topheader";
+import StepNavigation from "../../../../components/ui/dashboard/StepNavigation";
 import { Step1 } from "@/components/productsteps/stepfirst";
 import { Step2 } from "@/components/productsteps/steptwo";
 import { Step3 } from "@/components/productsteps/stepthree";
 import { Step4 } from "@/components/productsteps/stepfour";
-import { useParams, useRouter } from "next/navigation";
-import { useSearchParams } from "next/navigation";
-import TopHeader from "@/components/ui/topheader";
-
-import StepNavigation from "../../../../components/ui/dashboard/StepNavigation";
-
 
 export default function MultiStepForm() {
-    const router = useRouter();
-  
-  const [step, setStep] = useState(1);
-  const [user, setUser] = useState();
-  const searchParams = useSearchParams(); // Use this to get query parameters
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const id = searchParams.get("Id");
-  // console.log("slug", id);
+
+  // ✅ Prevent hydration issues by checking if it's client-side
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true); // This ensures localStorage runs only on the client
+  }, []);
+
+  // Unique localStorage keys
+  const STORAGE_KEY_FORM = "productFormData";
+  const STORAGE_KEY_STEP = "productFormStep";
+
+  // Function to get stored form data
+  const getStoredFormData = () => {
+    if (typeof window === "undefined") return null;
+    const savedData = localStorage.getItem(STORAGE_KEY_FORM);
+    return savedData ? JSON.parse(savedData) : null;
+  };
+
+  // Function to get stored step
+  const getStoredStep = () => {
+    if (typeof window === "undefined") return 1;
+    const savedStep = localStorage.getItem(STORAGE_KEY_STEP);
+    return savedStep ? parseInt(savedStep, 10) : 1;
+  };
+
+  // ✅ Initialize state safely (use default values before hydration)
+  const [step, setStep] = useState(1);
+  const [user, setUser] = useState(null);
   const [formData, setFormData] = useState({
     product_type: "",
     name: "",
@@ -38,59 +51,59 @@ export default function MultiStepForm() {
     images: [],
     affiliated_with: "",
     needsApproval: false,
-    listingCategory: "asset", // Default value for the new field
-    product_files: null, // New field for product files
+    listingCategory: "asset",
+    product_files: null,
     slug: "",
   });
-  
-    const fetchUserData = async () => {
-       try {
-         const response = await fetch(
-           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,
-           {
-             method: "GET",
-           }
-         );
-         if (!response.ok) {
-           throw new Error("Network response was not ok");
-         }
-         const data = await response.json(); 
-         setUser(data.data);
-       } catch (error) {
-         console.error("Error fetching user data:", error);
-       }
-     };
-   
-     useEffect(() => {
-       fetchUserData();
-     }, []);
 
-
-    // useEffect(() => {
-    //   const timeout = setTimeout(() => {
-    //     if (!user) { 
-    //       router.push("/sign-in");
-    //     }
-    //   }, 4000); 
-    
-    //   return () => clearTimeout(timeout); 
-    // }, [user]);
-    
-
+  // ✅ Load LocalStorage data only after hydration (fixes hydration error)
   useEffect(() => {
-    // If there is a slug, fetch the product details based on the slug
+    if (isClient) {
+      const savedFormData = getStoredFormData();
+      const savedStep = getStoredStep();
+
+      if (savedFormData) setFormData(savedFormData);
+      if (savedStep) setStep(savedStep);
+    }
+  }, [isClient]);
+
+  // ✅ Save to localStorage when formData or step changes
+  useEffect(() => {
+    if (isClient) {
+      localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(formData));
+      localStorage.setItem(STORAGE_KEY_STEP, step.toString());
+    }
+  }, [formData, step, isClient]);
+
+  // Fetch user data
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`
+        );
+        if (!response.ok) throw new Error("Network response was not ok");
+        const data = await response.json();
+        setUser(data.data);
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+      }
+    };
+
+    fetchUserData();
+  }, []);
+
+  // Fetch product details if ID is present
+  useEffect(() => {
     if (id) {
       setStep(4);
       const fetchProduct = async () => {
         try {
-          const response = await fetch(`/api/products/${id}`); // Replace with your API endpoint
-          // console.log("response", response);
+          const response = await fetch(`/api/products/${id}`);
           if (response.ok) {
             const productData = await response.json();
-            // console.log("productData", productData);
-
-            // Assuming the response is in a format similar to the formData shape
-            setFormData({
+            setFormData((prev) => ({
+              ...prev,
               product_type: productData.product_type || "",
               slug: productData.slug || "",
               name: productData.name || "",
@@ -102,7 +115,7 @@ export default function MultiStepForm() {
               needsApproval: productData.needsApproval || false,
               listingCategory: productData.listingCategory || "asset",
               product_files: productData.product_files || null,
-            });
+            }));
           } else {
             console.error("Failed to fetch product data.");
           }
@@ -115,66 +128,30 @@ export default function MultiStepForm() {
     }
   }, [id]);
 
-
-
   const totalSteps = 4;
 
   const nextStep = () => {
-    if (step < totalSteps) {
-      setStep(step + 1);
-    }
+    if (step < totalSteps) setStep((prev) => prev + 1);
   };
 
   const prevStep = () => {
-    if (step > 1) {
-      setStep(step - 1);
-    }
+    if (step > 1) setStep((prev) => prev - 1);
   };
-  // useEffect(() => {
-  //   console.log("formData", formData);
-  // });
+
+  // ✅ Prevent rendering until hydration is complete
+  if (!isClient) return null;
+
   return (
     <>
-      <TopHeader
-        user={user}
-        title="Create Product"
-        buttonName="Products"
-        // buttonLink="/dashboard/products"
-      />
+      <TopHeader user={user} title="Create Product" buttonName="Products" />
 
       <div className="flex-col flex items-center py-2 bg-dash-foreground rounded-lg md:m-6">
-        <StepNavigation step={step} totalSteps={totalSteps}/>
+        <StepNavigation step={step} totalSteps={totalSteps} />
         <div className="max-w-3xl w-full">
-          {step === 1 && (
-            <Step1
-              nextStep={nextStep}
-              formData={formData}
-              setFormData={setFormData}
-            />
-          )}
-          {step === 2 && (
-            <Step2
-              nextStep={nextStep}
-              prevStep={prevStep}
-              formData={formData}
-              setFormData={setFormData}
-            />
-          )}
-          {step === 3 && (
-            <Step3
-              nextStep={nextStep}
-              formData={formData}
-              setFormData={setFormData}
-              prevStep={prevStep}
-            />
-          )}
-          {step === 4 && (
-            <Step4
-              prevStep={prevStep}
-              formData={formData}
-              setFormData={setFormData}
-            />
-          )}
+          {step === 1 && <Step1 nextStep={nextStep} formData={formData} setFormData={setFormData} />}
+          {step === 2 && <Step2 nextStep={nextStep} prevStep={prevStep} formData={formData} setFormData={setFormData} />}
+          {step === 3 && <Step3 nextStep={nextStep} prevStep={prevStep} formData={formData} setFormData={setFormData} />}
+          {step === 4 && <Step4 prevStep={prevStep} formData={formData} setFormData={setFormData} />}
         </div>
       </div>
     </>
