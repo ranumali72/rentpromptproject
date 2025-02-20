@@ -18,6 +18,7 @@ interface RentReelProps {
   tags?: string;
   className?: string;
   user: User | null;
+  rentReelFilterCriteria: any;
 }
 
 const FALLBACK_LIMIT = 4;
@@ -30,6 +31,7 @@ const RentReel: React.FC<RentReelProps> = ({
   tags,
   className,
   user,
+  rentReelFilterCriteria,
 }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [data, setData] = useState<{ items: Rapp[] } | null>(null);
@@ -53,25 +55,15 @@ const RentReel: React.FC<RentReelProps> = ({
   );
 
   useEffect(() => {
-    const queryParams = { ...query, sort, model, category, tags };
+    const queryParams = { ...query, sort, model, category, tags ,...rentReelFilterCriteria};
     fetchRapps(queryParams);
 
     // Cleanup debounce on unmount
     return () => fetchRapps.cancel();
-  }, [query, sort, model, category, tags, fetchRapps]);
+  }, [query, sort, model, category, tags, fetchRapps,rentReelFilterCriteria]);
 
   const classes = className;
   const rentProducts = data?.items || [];
-
-  // console.log("query", query);
-  const filterName = query.filters?.name || [];
-  // console.log("filterName", filterName);
-  const filteredRentProducts = rentProducts.filter((item) => {
-    if (!filterName) return true; // No filter applied
-    return item.name.toLowerCase().includes(String(filterName).toLowerCase());
-  });
-
-  // console.log("filteredRentProducts", filteredRentProducts);
 
   if (isLoading) {
     return (

@@ -351,7 +351,7 @@ export interface Rapp {
         name: string;
         identifier: string;
         displayName: string;
-        description: string;
+        description?: string | null;
         placeholder?: string | null;
         type: 'string' | 'number' | 'boolean' | 'select';
         allowMultiple: boolean;
@@ -408,7 +408,10 @@ export interface Model {
   provider: 'groq' | 'openai' | 'replicate' | 'falai';
   settings: {
     name: string;
-    type: 'integer' | 'string' | 'boolean' | 'select';
+    type: 'integer' | 'float' | 'string' | 'boolean' | 'select';
+    minValue?: number | null;
+    maxValue?: number | null;
+    defaultValue?: number | null;
     description: string;
     options?: string[] | null;
     allowMultiple: boolean;

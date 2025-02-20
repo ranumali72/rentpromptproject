@@ -44,7 +44,6 @@ const TotalRating = ({ rappId, user, onRatingFetched, totalRating }) => {
   // Calculate the filled width for the star based on the rating (1 star = 20%).
   const filledWidth = (totalRating / 5) * 100;
 
-  console.log(totalRating, "dklsafhadks;jfhiodjsh")
 
   if (totalRating === 0) {
     return null;
