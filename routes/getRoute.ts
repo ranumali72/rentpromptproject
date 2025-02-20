@@ -153,7 +153,7 @@ const products = async (req: Request, res: Response) => {
 const rapps = async (req: Request, res: Response) => { 
   try {
     const { query, cursor } = req.body;
-    const { sort, model, category, tags, limit=10,name = "", ...queryOpts } = query;
+    const { sort, model, category, tags, limit,name = "", ...queryOpts } = query;
 
     const payload = await getPayloadClient();
     const page = cursor && cursor > 0 ? cursor : 1;
@@ -227,6 +227,7 @@ if (name.length > 0) {
 }
 
     // Step 5: Fetch `rapps` with filters applied
+    const fetchLimit = sort === "isFeatured" ? 100 : limit; // Fetch more items if sorting by isFeatured
     const {
       docs: items,
       hasNextPage,
@@ -242,7 +243,7 @@ if (name.length > 0) {
         ...queryOpts,
       },
       depth: 2,
-      limit, // Use the provided limit (default to 10)
+      limit:fetchLimit, // Use the provided limit (default to 10)
       page,
     });
 
@@ -274,7 +275,6 @@ if (name.length > 0) {
       purchasesCount: item.purchases?.length || 0,
       rating: item.rating,
     }));
-
     // Step 5: Additional Sorting
     if (sort) {
       if (sort === "likes") {
@@ -285,6 +285,7 @@ if (name.length > 0) {
         finalItems = finalItems.filter((item: any) => item.isFeatured === true);        
       }
     }
+    
 
     return res.json({
       items: finalItems,
