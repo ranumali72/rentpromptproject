@@ -3,7 +3,7 @@ import { Icons } from "../Icons";
 import MaxWidthWrapper from "../MaxWidthWrapper";
 import { Button } from "../ui/button";
 import { Card, CardContent } from "../ui/card";
-import { Bot, Code2, Database, Grid, Library, Sparkles, Store, Wand2 } from "lucide-react";
+import { AlignEndHorizontal, Bot, Code2, Database, Grid, Library, Sparkles, Store, Wand2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import Link from "next/link";
 import MagneticButton from "./MagnaticButton";
@@ -114,7 +114,7 @@ const WhoWeAre = () => {
           <h2 className="text-center md:max-w-3xl text-gray-300 text-3xl font-bold md:text-3xl">
           Two Platforms, One Unified AI Ecosystem.
           </h2>
-          <p className=" text-center text-gray-300 text-xl">Revolutionize how you innovate and collaborate with AI.
+          <p className="hidden md:block text-center text-gray-300 text-xl">Revolutionize how you innovate and collaborate with AI.
 
           </p>
           </div>
@@ -162,7 +162,9 @@ const WhoWeAre = () => {
                 </div>
               </CardContent>
             </Card>
+            <p className="md:hidden text-center text-gray-300 text-xl">Revolutionize how you innovate and collaborate with AI.
 
+</p>
             {/* rentprompts.ai */}
             <Card className="bg-white/5 backdrop-blur-lg border border-white/10">
               <CardContent className="p-6">
@@ -202,10 +204,10 @@ const WhoWeAre = () => {
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
-                    <Library className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
+                    <AlignEndHorizontal className="h-6 w-6 text-purple-400 mt-1 flex-shrink-0" />
                     <div>
-                      <h4 className="font-semibold mb-2">API Integration</h4>
-                      <p className="text-sm text-gray-300">Effortlessly integrate AI apps into your workflows.
+                      <h4 className="font-semibold mb-2">Easy Onboarding</h4>
+                      <p className="text-sm text-gray-300">Easily onboard and manage your enterprise members.
                       </p>
                     </div>
                   </div>

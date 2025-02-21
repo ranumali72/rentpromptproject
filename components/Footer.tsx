@@ -167,19 +167,12 @@ const Footer = () => {
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
-                  href="/sell"
+                  href="/dashboard"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   {" "}
                   Sell{" "}
-                </Link>
-                <Link
-                  className="hover:text-indigo-500 text-center"
-                  href="/ai-apps"
-                >
-                  {" "}
-                  AI Apps{" "}
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
@@ -194,6 +187,34 @@ const Footer = () => {
                 >
                   {" "}
                   Consulting Services{" "}
+                </Link>
+                <Link
+                  className="hover:text-indigo-500 text-center"
+                  href="/generate/text"
+                >
+                  {" "}
+                  Generate Text{" "}
+                </Link>
+                <Link
+                  className="hover:text-indigo-500 text-center"
+                  href="/generate/image"
+                >
+                  {" "}
+                  Generate Images{" "}
+                </Link>
+                <Link
+                  className="hover:text-indigo-500 text-center"
+                  href="/generate/audio"
+                >
+                  {" "}
+                  Generate Audio{" "}
+                </Link>
+                <Link
+                  className="hover:text-indigo-500 text-center"
+                  href="/generate/video"
+                >
+                  {" "}
+                  Generate Video{" "}
                 </Link>
               </nav>
             </div>
