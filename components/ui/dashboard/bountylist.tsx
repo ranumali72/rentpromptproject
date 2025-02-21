@@ -106,19 +106,13 @@ const BountyList = ({
           <p>{data.estimatedPrice}</p>
         </div>
         <h2 className="text-lg font-semibold mb-2 break-all  whitespace-normal">
-          {data.status === "completed" ? (
+         
             <Link href={`/bounties/${data.slug}`}>
               {data.title
                 ? `${data.title.substring(0, 100)}...`
                 : "No Title Available"}
             </Link>
-          ) : (
-            <>
-              {data.title
-                ? `${data.title.substring(0, 100)}...`
-                : "No Title Available"}
-            </>
-          )}
+         
         </h2>
 
         {/* Content Section */}

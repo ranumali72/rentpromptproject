@@ -14,7 +14,7 @@ import StepNavigation from "../ui/dashboard/StepNavigation";
 export default function CreateBountyForm({ user }) {
   const router = useRouter();
 
-  const searchParams = useSearchParams(); 
+  const searchParams = useSearchParams();
   const id = searchParams.get("Id");
   const [currentStep, setCurrentStep] = useState(1);
   const [step, setStep] = useState(1);
@@ -32,9 +32,9 @@ export default function CreateBountyForm({ user }) {
     slug: "",
     bountyType: "",
   });
-useEffect(()=>{
-  console.log("first",formData)
-},[formData])
+  useEffect(() => {
+    console.log("first", formData);
+  }, [formData]);
   const [errors, setErrors] = useState({
     title: "",
     content: "",
@@ -86,8 +86,6 @@ useEffect(()=>{
     let valid = true;
     const newErrors = { ...errors };
 
-  
-
     setErrors(newErrors);
     return valid;
   };
@@ -98,9 +96,7 @@ useEffect(()=>{
     }
   }, [user]);
 
-  
-  const totalSteps=3
-
+  const totalSteps = 3;
 
   const nextStep = () => {
     let isValid = true;
@@ -250,14 +246,13 @@ useEffect(()=>{
   };
 
   useEffect(() => {
-  
     const savedStep = localStorage.getItem("formStep");
     const savedData = localStorage.getItem("formData");
-  
+
     if (savedStep) {
-      setCurrentStep(parseInt(savedStep, 10)); 
+      setCurrentStep(parseInt(savedStep, 10));
     }
-  
+
     if (savedData) {
       try {
         const parsedData = JSON.parse(savedData);
@@ -268,17 +263,20 @@ useEffect(()=>{
       }
     }
   }, []);
-  
-  
+
   useEffect(() => {
-    if (formData.title) { 
+    if (formData.title) {
       localStorage.setItem("formStep", currentStep.toString());
       localStorage.setItem("formData", JSON.stringify(formData));
       console.log("Saved formData:", formData);
     }
   }, [currentStep, formData]);
-  
 
+  const handleCancel = () => {
+    localStorage.removeItem("formStep");
+    localStorage.removeItem("formData");
+    router.push("/dashboard");
+  };
 
   const renderStep = () => {
     if (!formData) return <p>Loading...</p>;
@@ -326,36 +324,47 @@ useEffect(()=>{
       <div className="flex-col flex items-center py-2 bg-dash-foreground rounded-lg md:m-6">
         <div className="max-w-3xl w-full">
           <div className="space-y-4 py-4 mx-4">
-          <StepNavigation step={currentStep} totalSteps={totalSteps} />
+            <StepNavigation step={currentStep} totalSteps={totalSteps} />
             <div>{renderStep()}</div>
             <div className="flex justify-between pt-4">
-              <button
-                onClick={prevStep}
-                disabled={currentStep === 1}
-                className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
-              >
-                Previous
-              </button>
+              {currentStep !== 1 && (
+                <button
+                  onClick={prevStep}
+                  className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
+                >
+                  Previous
+                </button>
+              )}
+
+              {/* Cancel Button (Only on Step 1) */}
+              {currentStep === 1 && (
+                <button
+                  onClick={handleCancel}
+                  className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
+                >
+                  Cancel
+                </button>
+              )}
+
               {currentStep === 3 ? (
                 <button
                   onClick={handleFormSubmit}
                   // className="bg-blue-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-all duration-300"
-                  disabled={!formData.termsAccepted} 
+                  disabled={!formData.termsAccepted}
                   className={`${
                     formData.termsAccepted
                       ? "bg-indigo-600 hover:bg-indigo-700"
                       : "bg-gray-400 cursor-not-allowed"
                   }  text-white py-2 px-10 rounded-lg font-semibold shadow-md  transition-all duration-300`}
-              
-               >
-                   {isLoading ? "Submitting..." : "Submit"}
+                >
+                  {isLoading ? "Submitting..." : "Submit"}
                 </button>
               ) : (
                 <button
                   onClick={nextStep}
                   className="bg-indigo-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-indigo-700 transition-all duration-300"
                 >
-                   Save & Next 
+                  Save & Next
                 </button>
               )}
             </div>

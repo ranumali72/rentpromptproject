@@ -189,15 +189,20 @@ const Page = async ({ params: { slug } }: PageProps) => {
             </div>
           )}
         
-          <div className="flex flex-row gap-2">
+        <div className="flex justify-between">
+        <div className="flex flex-row gap-2">
             <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
               {rapp.modelType}
             </h2>
             <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
-              {rapp.modelName}
+              {rapp.modelName} 
             </h2>
           </div>
-          <div className="flex items-center mt-4 mb-4">
+          <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">  {getRelativeTime(rapp.createdAt)}</div>
+        </div>
+
+        
+        <div className="flex items-center mt-4 mb-4">
             <Image
               width="500"
               height="500"
@@ -214,7 +219,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
               @{rapp.creatorName == undefined ? "Anonymous" : rapp.creatorName}
             </Link>
           </div>
-          <div className="text-sm"> {'\u2022'} {getRelativeTime(rapp.createdAt)}</div>
+
+       
           <div className="-mt-14 md:block hidden ">
             <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
           </div>

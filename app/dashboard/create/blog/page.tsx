@@ -522,8 +522,11 @@ const BlogMultiStepForm = () => {
                     Enter the blog description.
                   </p>
                 </div>
-
-                <button
+                <div className="flex justify-between">
+                    <button onClick={()=>{router.push("/dashboard");}} className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200">
+                      Cancel
+                    </button>
+                    <button
                   onClick={() => {
                     if (!formData.title || !formData.content) {
                       toast.error(
@@ -537,6 +540,8 @@ const BlogMultiStepForm = () => {
                 >
                    Save & Next 
                 </button>
+               </div>
+                
               </div>
             )}
 
@@ -562,7 +567,7 @@ const BlogMultiStepForm = () => {
 
                 <div className="flex mt-10 mb-5 md:mb-0 justify-between">
                   <div className="flex gap-4">
-                    <button className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200">
+                    <button onClick={()=>{router.push("/dashboard");}} className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200">
                       Cancel
                     </button>
                     <button

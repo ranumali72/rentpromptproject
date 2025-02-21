@@ -430,7 +430,7 @@ const getRelativeTime = (dateString: string): string => {
                   )}
                  </div>
                
-                <div className="text-sm"> {'\u2022'} {getRelativeTime(product.createdAt)}</div>
+                <div className="text-sm bg-white/30 text-white px-2 py-1 rounded"> {getRelativeTime(product.createdAt)}</div>
                 
                 </div>
                 <div className="flex gap-2 absolute bottom-2 w-full">

@@ -322,7 +322,7 @@ const RentListing = ({
                   )}
                 </div>
                 <div>
-                <div className="text-sm"> {'\u2022'} {getRelativeTime(rentproduct.newest)}</div>
+                <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">{getRelativeTime(rentproduct.newest)}</div>
                 </div>
              </div>
                 <p className="pb-16 lg:pb-16">

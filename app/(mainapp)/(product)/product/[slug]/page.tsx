@@ -229,7 +229,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                         <StarRating user={user} productId={product.id} />
                       </div>
                     </div>
-                    <div className="mt-4">
+                    <div className="flex justify-between mt-4">
                       <div>
                         {product.affiliated_with && (
                           <div>
@@ -245,10 +245,10 @@ const Page = async ({ params: { slug } }: PageProps) => {
                           </div>
                         )}
                       </div>
+                      <div className="text-sm  bg-white/30 text-white px-2 py-1 rounded"> {getRelativeTime(product.createdAt)}</div>
                    
                     </div>
                    
-                    <div className="text-sm mt-2"> {'\u2022'} {getRelativeTime(product.createdAt)}</div>
               
                   </div>
                   <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-6 h-[1px] w-full" />
