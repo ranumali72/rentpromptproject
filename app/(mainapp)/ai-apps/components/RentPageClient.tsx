@@ -153,6 +153,7 @@ const Section = ({ title, description, scrollContainerRef, sortingString, user, 
           sort={sortingString || undefined}
           className="inline-block  w-full lg:w-72 md:h-48 h-56 transform transition duration-200 hover:scale-105 hover:shadow-xl"
           user={user}
+          rentReelFilterCriteria={{}}
         />
       </div>
     </div>

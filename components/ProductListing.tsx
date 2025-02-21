@@ -84,9 +84,13 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
   if (!product || !isVisible) return <ProductPlaceholder />;
 
-  const label = PRODUCT_CATEGORIES.find(
-    ({ value }) => value === product.category
-  )?.label;
+  // const label = PRODUCT_CATEGORIES.find(
+  //   ({ value }) => value === product.category
+  // )?.label;
+
+  const categoryLabel = Array.isArray(product?.productCategory) 
+  ? product?.productCategory[0]?.label 
+  : product?.productCategory;
 
   const handleImageClick = (imageSrc: string) => setActiveImage(imageSrc);
 
@@ -166,7 +170,6 @@ const getRelativeTime = (dateString: string): string => {
     return ` ${diffInMin} minute${diffInMin > 1 ? "s" : ""} ago`;
   return "Created just now";
 };
-
   return (
     <>
       <GlowingStarsBackgroundCard>
@@ -242,9 +245,11 @@ const getRelativeTime = (dateString: string): string => {
               <p className="font-bold">{likes}</p>
             </div> */}
             <div className="flex gap-1 items-center justify-between">
+              {categoryLabel &&
               <p className="px-2 text-sm py-[2px] rounded bg-pink-500 text-white font-semibold">
-                {label}
+                 {categoryLabel||''}
               </p>
+              }
               <div className=" w-auto">
                 <p
                   className={`rounded px-1 pl-[5px] ${product.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}

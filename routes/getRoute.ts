@@ -4,93 +4,101 @@ import express, { Request, Response } from "express";
 const router = express.Router();
 
 const products = async (req: Request, res: Response) => {
-  const { query, cursor } = req.body;
-  const { sort, limit, filters, ...queryOpts } = query;
+  try {
+    const { query, cursor } = req.body;
+    const { sort, limit, filters, ...queryOpts } = query;
+    const payload = await getPayloadClient();
+     
+    // Allowed extra query fields
+    const allowedFields = ["price", "status", "featured", "name"];
 
-  const payload = await getPayloadClient();
-
-  const parsedQueryOpts: Record<string, any> = {};
-
-  Object.entries(queryOpts).forEach(([key, value]) => {
-    if (key in products) {
-      // Ensure key exists in schema
-      parsedQueryOpts[key] = {
-        equals: value,
-      };
-    } else {
-      console.error(`Invalid query field: ${key}`);
-    }
-  });
-
-  if (filters) {
-    Object.entries(filters).forEach(([key, values]: [string, any]) => {
-      // console.log(
-      //   `Filter key: ${key}, values:`,
-      //   values,
-      //   "Type:",
-      //   typeof values
-      // );
-
-      if (!Array.isArray(values)) {
-        values = [values];
-      }
-
-      if (key === "name") {
-        parsedQueryOpts[key] = {
-          contains: values[0],
-        };
-      } else if (key === "category") {
-        parsedQueryOpts["category"] = {
-          in: values,
-        };
-      } else if (key === "status") {
-        parsedQueryOpts[key] = {
-          equals: values[0],
-        };
-      }
-      if (key === "price") {
-        // Handle price filters for both free (0) and paid (greater than 0) products
-        const isFreeSelected = values.includes(0) || values.includes("0");
-        const isPaidSelected = values.includes("gt_0");
-
-        if (isFreeSelected && isPaidSelected) {
-          // Fetch both free and paid items (price 0 or greater than 0)
-          parsedQueryOpts[key] = {
-            or: [{ equals: 0 }, { greater_than: 0 }],
-          };
-        } else if (isFreeSelected) {
-          // Fetch only free items (price = 0)
-          parsedQueryOpts[key] = {
-            equals: 0,
-          };
-        } else if (isPaidSelected) {
-          // Fetch only paid items (price > 0)
-          parsedQueryOpts[key] = {
-            greater_than: 0,
-          };
-        }
-      } else if (key === "featured") {
-        // Featured filter
-        parsedQueryOpts[key] = {
-          equals: true, // Show featured items
-        };
+    // Build parsedQueryOpts from extra query options
+    const parsedQueryOpts: Record<string, any> = {};
+    Object.entries(queryOpts).forEach(([key, value]) => {
+      if (allowedFields.includes(key)) {
+        parsedQueryOpts[key] = { equals: value };
       } else {
-        parsedQueryOpts[key] = {
-          in: values, // show items with matching values
-        };
+        console.error(`Invalid query field: ${key}`);
       }
     });
-  }
 
-  const page = cursor || 1;
+    // Process the filters object for multiple filter criteria
+    if (filters) {
+      for (const [key, values] of Object.entries(filters)) {
+        const filterValues = Array.isArray(values) ? values : [values];
 
-  // Default sorting by creation date in descending order
-  let sortingOption;
-  if (sort === "-likes") {
-    sortingOption = "-likes";
-  }
+        if (key === "name") {
+          // For text search on name
+          parsedQueryOpts[key] = { contains: values[0] };
+        } 
+        else if (key === "category") {
+          
+          // Convert category names to IDs
+          const categories = await payload.find({
+            collection: "category",
+            where: { value: { in: values } },
+            limit: 100,
+          });
+        
+          const categoryIds = categories.docs.map((cat) => cat.id);
+        
+          
+          parsedQueryOpts["productCategory"] = {
+            in: categoryIds, // Use category IDs instead of names
+          };
+        }
+        
+        else if (key === "productType") {
+          // Handle product type filtering (3d, image, gpt, music, video)
+          parsedQueryOpts["product_type"] = {
+            in: values
+          };
+        }
+        else if (key === "status") {
+          parsedQueryOpts[key] = { equals: values[0] };
+        } 
+        else if (key === "price") {
+          // Handle price filter: free (0) or paid (greater than 0)
+          const isFreeSelected = filterValues.includes(0) || filterValues.includes("0");
+          const isPaidSelected = filterValues.includes("gt_0");
+          if (isFreeSelected && isPaidSelected) {
+            parsedQueryOpts[key] = { or: [{ equals: 0 }, { greater_than: 0 }] };
+          } else if (isFreeSelected) {
+            parsedQueryOpts[key] = { equals: 0 };
+          } else if (isPaidSelected) {
+            parsedQueryOpts[key] = { greater_than: 0 };
+          }
+        } 
+        else if (key === "featured" || key === "isFeatured") {
+          parsedQueryOpts["isFeatured"] = { equals: true };
+        } 
+        else if (key === "tags") {
+          // Handle multiple tag selections
+          parsedQueryOpts["tags"] = {
+            in: values
+          };
+        }
+        else {
+          // For any other filters, use the in operator
+          parsedQueryOpts[key] = { in: values };
+        }
+      };
+    }
 
-  if (sortingOption === "-likes") {
+    const page = cursor && cursor > 0 ? cursor : 1;
+    const sortingOption = sort || "-createdAt";
+
+    // Base query options
+    // const queryOptions = {
+    //   collection: "products",
+    //   where: {
+    //     approvedForSale: { equals: "approved" },
+    //     ...parsedQueryOpts,
+    //   },
+    //   depth: 1,
+    //   page,
+    // };
+
     const {
       docs: items,
       hasNextPage,
@@ -103,174 +111,194 @@ const products = async (req: Request, res: Response) => {
         },
         ...parsedQueryOpts,
       },
-      sort: sortingOption,
+        sort,
       depth: 1,
-      limit: 0, //// Fetch more items than needed to sort by likes later
+        limit,
+      page,
+      });
+
+      const Products = items.map((product: any) => ({
+        id: product.id,
+        length: product.length,
+        createdAt: product.createdAt,
+        images: product.images,
+        likes_id: product.likes?.map((like: any) => like.id),
+        likes_length: product.likes?.length,
+        likes_user_id: product.likes?.map((like: any) => like.user.id),
+        productCategory: product.productCategory,
+        productType: product.productType,  // Include product type in response
+        isFeatured: product.isFeatured,
+        price: product.price,
+        name: product.name,
+        slug: product.slug,
+        description: product.description,
+        user_id: product.user.id,
+        user_name: product.user?.user_name,
+        user_email: product.user?.email,
+        affiliated_with: product.affiliated_with,
+        tags: product.tags,  // Include tags in response
+      }));
+
+      return res.json({
+        items: Products,
+        nextPage: hasNextPage ? nextPage : null,
+      });
+    }catch (error) {
+    console.error("Error fetching products:", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+
+const rapps = async (req: Request, res: Response) => { 
+  try {
+    const { query, cursor } = req.body;
+    const { sort, model, category, tags, limit,name = "", ...queryOpts } = query;
+
+    const payload = await getPayloadClient();
+    const page = cursor && cursor > 0 ? cursor : 1;
+
+    let modelIdFilter = {}; // Default: No restriction on model
+    let categoryIdFilter = {}; // Default: No restriction on category
+    let tagsIdFilter = {}; // Default: No restriction on tags
+    let nameFilter = {}; // Initialize name filter
+
+
+       // Step 1: Convert Model Name(s) → Model ID(s)
+       if (model && model !== "all") {
+        // If model is a comma-separated string, split it into an array.
+        const modelArray =
+          typeof model === "string" ? model.split(",").map(m => m.trim()) : model;
+        
+        const modelResult = await payload.find({
+          collection: "models",
+          where: { name: { in: modelArray } },
+          depth: 1,
+          limit: modelArray.length,
+        });
+  
+        if (!modelResult.docs.length) {
+          return res.status(404).json({ error: `Model(s) '${model}' not found` });
+        }
+        const modelIds = modelResult.docs.map((m: any) => m.id);
+        modelIdFilter = { model: { in: modelIds } };
+      }
+  
+    // Step 2: Convert Category Name(s) → Category ID(s)
+    if (category && category !== "all") {
+      // If category is a comma-separated string, split it into an array.
+      const categoryArray =
+        typeof category === "string" ? category.split(",").map(c => c.trim()) : category;
+      
+      const categoryResult = await payload.find({
+        collection: "category",
+        where: { value: { in: categoryArray } },
+        depth: 1,
+        limit: categoryArray.length,
+      });
+
+      if (!categoryResult.docs.length) {
+        return res.status(404).json({ error: `Category '${category}' not found` });
+      }
+      const categoryIds = categoryResult.docs.map((cat: any) => cat.id);
+      categoryIdFilter = { category: { in: categoryIds } };
+    }
+
+    // Step 3: Convert Tag Names → Tag IDs
+    if (tags && tags !== "all") {
+            // If tags is a comma-separated string, split it into an array.
+      const tagArray = typeof tags === "string" ? tags.split(",").map(t => t.trim()) : tags; // Ensure it's an array
+      const tagResults = await payload.find({
+        collection: "tags",
+        where: { value: { in: tagArray } },
+        depth: 1,
+        limit: tagArray.length,
+      });
+
+      if (!tagResults.docs.length) {
+        return res.status(404).json({ error: `Tags '${tags}' not found` });
+      }
+      const tagIds = tagResults.docs.map((tag: any) => tag.id);
+      tagsIdFilter = { tags: { in: tagIds } };
+    }
+// Step 4: Apply the `name` Filter
+if (name.length > 0) {
+  nameFilter = { name: { contains: name[0] } }; // Use the first element of the name array
+}
+
+    // Step 5: Fetch `rapps` with filters applied
+    const fetchLimit = sort === "isFeatured" ? 100 : limit; // Fetch more items if sorting by isFeatured
+    const {
+      docs: items,
+      hasNextPage,
+      nextPage,
+    } = await payload.find({
+      collection: "rapps",
+      where: {
+        ...modelIdFilter,  // Apply model filter 
+        ...categoryIdFilter, // Apply category filter
+        ...tagsIdFilter, // Apply tags filter
+        status: { equals: "approved" },
+        ...nameFilter, // Apply name filter
+        ...queryOpts,
+      },
+      depth: 2,
+      limit:fetchLimit, // Use the provided limit (default to 10)
       page,
     });
 
-    let finalItems;
-    // Sort by likes count if the sort is set to '-likes'
-    finalItems = items
-      .map((item: any) => ({
-        //...item,
-        id: item.id,
-        length: item.length,
-        createdAt: item.createdAt,
-        
-        images: item.images,
-        likes_id: item.likes?.map((like: any) => like.id),
-        likes_length: item.likes?.length,
-        //likes_user_id : item.likes?.user?.id ,
-        likes_user_id: item.likes?.map((like: any) => like.user.id),
-        category: item.category,
-        isFeatured: item.isFeatured,
-        price: item.price,
-        name: item.name,
-        slug: item.slug,
-        description: item.description,
-        user_id: item.user.id,
-        user_name: item?.user?.user_name,
-        user_email: item?.user?.email,
-        affiliated_with: item.affiliated_with,
-        likesCount: item.likes?.length || 0,
-      }))
-      .sort((a: any, b: any) => b.likesCount - a.likesCount)
-      .slice(0, limit); // Limit to top items by likes
+    let finalItems = items.map((item: any) => ({
+      likes_id: item.likes?.map((like: any) => like.id),
+      likes_user_id: item.likes?.map((like: any) => like.user.id),
+      likes_length: item.likes?.length,
+      images: item.images,
+      name: item.name,
+      slug: item.slug,
+      modelType: item.modelType,
+      modelName: item.model?.name, 
+      id: item.id,
+      description: item.description,
+      price: item.price,
+      totalCost: item.totalCost,
+      creator: {
+        user_name: item.creator?.user_name,
+        id: item.creator?.id,
+      },
+      newest: item.createdAt,
+      isFeatured: item.isFeatured,
+       // If item.category is an array, map to an array of names; otherwise, return a single name.
+       category: Array.isArray(item.category)
+       ? item.category.map((cat: any) => cat.name)
+       : item.category?.name,
+      tags: item.tags?.map((t: any) => t.name), // Return tag names instead of IDs
+      likesCount: item.likes?.length || 0,
+      purchasesCount: item.purchases?.length || 0,
+      rating: item.rating,
+    }));
+    // Step 5: Additional Sorting
+    if (sort) {
+      if (sort === "likes") {
+        finalItems = finalItems.sort((a: any, b: any) => b.likesCount - a.likesCount);
+      } else if (sort === "purchases") {
+        finalItems = finalItems.sort((a: any, b: any) => b.purchasesCount - a.purchasesCount);
+      } else if (sort === "isFeatured") {
+        finalItems = finalItems.filter((item: any) => item.isFeatured === true);        
+      }
+    }
+    
 
     return res.json({
       items: finalItems,
       nextPage: hasNextPage ? nextPage : null,
     });
-  } else {
-    const {
-      docs: items,
-      hasNextPage,
-      nextPage,
-    } = await payload.find({
-      collection: "products",
-      where: {
-        approvedForSale: {
-          equals: "approved",
-        },
-        ...parsedQueryOpts,
-      },
-      sort,
-      depth: 1,
-      limit,
-      page,
-    });
 
-    const Products = items.map((product: any) => ({
-      id: product.id,
-      length: product.length,
-      createdAt: product.createdAt,
-
-      images: product.images,
-      likes_id: product.likes?.map((like: any) => like.id),
-      likes_length: product.likes?.length,
-      //likes_user_id : product.likes?.user?.id ,
-      likes_user_id: product.likes?.map((like: any) => like.user.id),
-      category: product.category,
-      isFeatured: product.isFeatured,
-      price: product.price,
-      name: product.name,
-      slug: product.slug,
-      description: product.description,
-      user_id: product.user.id,
-      user_name: product?.user?.user_name,
-      user_email: product?.user?.email,
-      affiliated_with: product.affiliated_with,
-    }));
-
-    return res.json({
-      items: Products,
-      nextPage: hasNextPage ? nextPage : null,
-    });
-  }
-};
-
-const rapps = async (req: Request, res: Response) => {
-  try {
-    const { query, cursor } = req.body;
-    const { sort, model, category, tags, limit, ...queryOpts } = query;
-    
-    const payload = await getPayloadClient();
-
-    const page = cursor || 1;
-
-      const {
-        docs: items,
-        hasNextPage,
-        nextPage,
-      } = await payload.find({
-        collection: "rapps",
-        where: {
-          status: { equals: "approved" },
-          // private: { equals: false },
-        },
-        depth: 2,
-        limit: 0,
-        page,
-      });
-
-      let finalItems = items.map((item: any) => ({
-        likes_id: item.likes?.map((like: any) => like.id),
-        likes_user_id: item.likes?.map((like: any) => like.user.id),
-        likes_length: item.likes?.length,
-        images: item.images,
-        name: item.name,
-        slug: item.slug,
-        modelType: item.modelType,
-        modelName: item.model.name,
-        id: item.id,
-        description: item.description,
-        price: item.price,
-        totalCost: item.totalCost,
-        creator: {
-          user_name: item.creator.user_name,
-          id: item.creator.id,
-        },
-        newest: item.createdAt,
-        isFeatured: item.isFeatured,
-        category: item.category,
-        tags: item.tags?.map((t: any) => t.value),
-        likesCount: item.likes?.length || 0,
-        purchasesCount: item.purchases?.length || 0,
-        rating: item.rating,
-      }));
-
-      if (sort) {
-        if (sort === "likes") {
-          finalItems = finalItems.sort((a: any, b: any) => b.likesCount - a.likesCount);
-        } else if (sort === "purchases") {
-          finalItems = finalItems.sort((a: any, b: any) => b.purchasesCount - a.purchasesCount);
-        } else if (sort === "isFeatured") {
-          finalItems = finalItems.filter((item: any) => item.isFeatured === true);        
-        }
-      }
-      if(model) {
-        finalItems = finalItems.filter((item: any) => item.modelName === model);
-      }
-      if(category) {
-        finalItems = finalItems.filter((item: any) => item.category?.includes(category));
-      }
-      if(tags) {
-        finalItems = finalItems.filter((item: any) => item.tags?.includes(tags));
-      }
-      if(limit) {
-        finalItems = finalItems.slice(0, limit);
-      }
-
-      return res.json({
-        items: finalItems,
-        nextPage: hasNextPage ? nextPage : null,
-      });
   } catch (error) {
     console.error("Error fetching rapps:", error);
     return res.status(500).json({ error: "Internal server error" });
   }
 };
+
+
 
 const bounties = async (req: Request, res: Response) => {
   try {
