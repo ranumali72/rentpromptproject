@@ -302,11 +302,9 @@ const Navbar = ({ user }) => {
             <ul className="text-lg space-y-6 px-4 py-6 mb-10">
               {/* First Navbar Options */}
               <li>
-                <Link href="/sell" target="_blank" className="flex gap-2 items-center">
+                <Link href="/dashboard" target="_blank" className="flex gap-2 items-center">
                     <LayoutDashboard/>
-                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
                     SELL
-                  </span>
                 </Link>
               </li>
               <li>
