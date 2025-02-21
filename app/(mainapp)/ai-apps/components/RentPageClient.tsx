@@ -20,6 +20,7 @@ const RentPageClient = ({ user }: RentPageClientProps) => {
   const scrollContainerRefTopFeatured = useRef<HTMLDivElement>(null);
   const scrollContainerRefNewestApp = useRef<HTMLDivElement>(null);
 
+
   const scroll = useCallback((ref: React.RefObject<HTMLDivElement>, direction: "left" | "right") => {
     if (ref.current) {
       ref.current.scrollBy({

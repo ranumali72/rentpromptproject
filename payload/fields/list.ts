@@ -241,7 +241,7 @@ export const listing: Field[] = [
       {
         name: "description",
         type: "text",
-        required: true,
+        // required: true,
         label: "Description",
       },
       {
@@ -391,7 +391,7 @@ export const listing: Field[] = [
       {
         name: "description",
         type: "text",
-        required: true,
+        // required: true,
         label: "Description",
       },
       {

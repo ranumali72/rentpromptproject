@@ -8,7 +8,7 @@ export const PrivateRapps: CollectionConfig = {
   //   disableLocalStrategy: true,
   // },
   admin: {
-    hidden: ({ user }) => user.role !== "admin",
+    hidden: ({ user }) => user && (user.role === "admin" || user.role === "user" || user.role === "entAdmin" || user.role === "entUser"),
   },
   access: {
     read: () => true,
@@ -312,7 +312,7 @@ export const PrivateRapps: CollectionConfig = {
         {
           name: 'description',
           type: 'text',
-          required: true,
+          // required: true,
           label: 'Description',
         },
         {
@@ -387,7 +387,7 @@ export const PrivateRapps: CollectionConfig = {
         {
           name: 'description',
           type: 'text',
-          required: true,
+          // required: true,
           label: 'Description',
         },
         {
@@ -462,7 +462,7 @@ export const PrivateRapps: CollectionConfig = {
         {
           name: 'description',
           type: 'text',
-          required: true,
+          // required: true,
           label: 'Description',
         },
         {

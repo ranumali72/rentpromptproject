@@ -104,7 +104,7 @@ const runReplicate = async (args: ReplicateInputProps) => {
     cfg: cfg,
     steps: steps,
     aspect_ratio: aspect_ratio,
-    output_format: output_format,
+    output_format: output_format || "jpg",
     output_quality: output_quality,
     prompt_strength: prompt_strength,
     image: image,

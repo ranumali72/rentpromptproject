@@ -304,10 +304,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   return (
     <div>
       <div className="flex justify-between items-center mb-2 px-4">
-        <h2 className="text-xl font-bold">Try this Rapp </h2>
+        <h2 className="text-xl font-bold">Try this App </h2>
         {user && rapp.creatorId === user?.id && (
           <a
-            href={`${process.env.PAYLOAD_PUBLIC_SERVER_URL}/sell/collections/rapps/${rapp.id}`}
+            href={`https://rentprompts.ai/`}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -695,7 +695,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
               </div>
             ) : (
               <p className="text-2xl font-bold text-center mt-28 animate-pulse">
-                Running this rapp will deduct {"  "}
+                Running this app will deduct {"  "}
                 {rapp?.totalCost}
                 <img
                   src={coinImage.src}
