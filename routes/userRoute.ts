@@ -64,6 +64,23 @@ const signIn = async (req: Request, res: Response) => {
     });
   }
 
+    // check if user already exists
+    const { docs: users } = await payload.find({
+      collection: "users",
+      where: {
+        email: {
+          equals: email,
+        },
+      },
+    });
+
+  if (users[0].role === "entUser") {
+    return res.status(200).send({
+      success: false,
+      message: "Enterprice user cant login here.",
+    });
+  }
+
   try {
     const hel = await payload.login({
       collection: "users",
@@ -77,6 +94,8 @@ const signIn = async (req: Request, res: Response) => {
     return res
       .status(200)
       .send({ success: true, message: "Logged in successfully" });
+
+
   } catch (err) {
     return res.status(500).send({ success: false, message: err.message });
   }

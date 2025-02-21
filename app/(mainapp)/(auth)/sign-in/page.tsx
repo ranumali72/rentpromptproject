@@ -77,7 +77,6 @@ const Page = () => {
     }
   }, [encodedCredentials, setValue, handleSubmit, searchParams]);
 
-  
   const onSubmit = async ({ email, password }: TAuthCredentialsValidator) => {
     setIsLoading(true);
     try {
@@ -90,12 +89,19 @@ const Page = () => {
       );
       setIsLoading(false);
       if (data.success === false) {
-        toast.error("Invalid email or password.");
+        //toast.error("Invalid email or password.");
+        toast.error(data.message);
         return;
       }
       router.refresh();
       const credentials = JSON.parse(decodeURIComponent(encodedCredentials));
       const userJourney = credentials?.UserJourney;
+
+      // if (data.success === false && ) {
+      //   toast.error("Invali");
+      //   return;
+      // }
+      
 
       try {
         const res = await fetch(
