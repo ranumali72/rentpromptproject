@@ -122,27 +122,8 @@ export const metadata: Metadata =
 const Home = async () => {
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
-
   const image = "/png/Dashboard.png";
 
-  // const steps = [
-  //   {
-  //     target: ".gotodashboard",
-  //     content: "Hare you go to admin dashboard.",
-  //   },
-  //   {
-  //     target: ".betalogo",
-  //     content: "Welcome! This is our website logo.",
-  //   },
-  //   {
-  //     target: ".searchanything",
-  //     content: "If you want to Search anything.",
-  //   },
-  //   {
-  //     target: ".checkprofile",
-  //     content: "Hare you can check your profile.",
-  //   },
-  // ];
   return (
     <>
       <HeaderItems user={user} />
@@ -181,10 +162,11 @@ const Home = async () => {
             user={user}
           />
 
-            <ProductReel
+          <ProductReel
             query={{ sort: "-likes", limit: 8 }}
             href="/marketplace"
             title="Trending Products"
+            subtitle = "Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
             user={user}
           />
           </div>

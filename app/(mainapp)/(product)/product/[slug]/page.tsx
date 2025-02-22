@@ -102,9 +102,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
       slug: {
         equals: slug,
       },
-      approvedForSale: {
-        equals: "approved",
-      },
+      // approvedForSale: {
+      //   equals: "approved",
+      // },
     },
   });
 

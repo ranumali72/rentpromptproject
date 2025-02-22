@@ -36,12 +36,13 @@ const AIAppList = ({
   const fetchRapps = async (page: number) => {
     const res = await fetch(`/api/rapps?creator=${userId}&page=${page}`);
     const data = await res.json();
+    
+  console.log("data at 40 line applist page " , data.type);
     return { items: data.docs, total: data.totalDocs };
   };
   const handleArrowClick = (e: React.MouseEvent) => {
     e.stopPropagation();
   };
-
 
   const renderRapp = (data: any) => (
     <article
@@ -86,7 +87,7 @@ const AIAppList = ({
               </button>
               <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg">
                 <Link
-                  href={`/sell/collections/rapps/${data.id}`}
+                  href={`https://rentprompts.ai/dashboard/projects`}
                   className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
                 >
                   <Pencil className="text-gray-400 h-4 w-4 mr-2" />

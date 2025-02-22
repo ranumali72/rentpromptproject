@@ -35,7 +35,7 @@ async function AllBlogs() {
         user={user}
         title="All AI Apps"
         buttonName="Add AI App"
-        buttonLink="/sell"
+        buttonLink="https://rentprompts.ai/dashboard"
       />
       <div className="px-6">
         <AIAppList initialRapps={initialRapps}

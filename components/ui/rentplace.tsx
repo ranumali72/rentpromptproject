@@ -18,6 +18,7 @@ import {
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "./button";
 import DynamicSquareBackground from "../landingWiget";
+import ProductReelExplore from "../ProductReelExplore";
 
 const initialFilters = {
   all: [
@@ -543,7 +544,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           buttonHref1="/dashboard"
           buttonText=""
           buttonText1="LIST NOW"
-          description="The ultimate platform for AI enthusiasts, prompt engineers, and creative minds to buy, sell, and monetize AI prompts and applications effortlessly."
+          description="The ultimate platform for AI engineers, and creative minds to buy, sell, and monetize AI prompts and applications effortlessly."
           tag="Explore"
           title="Marketplace"
           image="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/marketplace.png"
@@ -552,15 +553,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       </div>
       <Loader />
       <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
-      {/* <div className="w-11/12 mx-auto py-4 md:py-10 rounded-md overflow-hidden flex flex-col items-center justify-center">
-          <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
-          <h1 className="text-white text-3xl md:text-6xl lg:w-[80%] font-bold text-center pt-7 md:pt-0">
-            Explore AI-Generated Digital Assets, Prompts, and Applications (Rapps) Marketplace
-          </h1>
-          <p className="text-white md:text-lg lg:max-w-[80%] mt-6 text-center">
-            Search, buy, and utilize AI-generated digital assets, creative prompts, and innovative applications (Rapps) in our marketplace. Discover top-tier AI resources to enhance your projects effortlessly. Unlock the full potential of AI-driven solutions today!
-          </p>
-        </div> */}
 
       <div className="w-full mx-auto flex min-h-screen px-4">
         <aside className="sticky top-16 hidden lg:flex flex-col px-8 w-60 overflow-y-auto mt-4">
@@ -618,7 +610,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             </div>
           </div>
           {displayProducts ? (
-            <ProductReel
+            <ProductReelExplore
               query={{ limit: 0 }}
               filters={productReelFilterCriteria}
               title=""

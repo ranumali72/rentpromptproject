@@ -31,7 +31,6 @@ const BlogList = ({
     const data = await res.json();
     return { items: data.docs, total: data.totalDocs };
   };
-  // console.log("blogsData", blogsData);
 
   const renderBlogs = (data: any) => (
     <article

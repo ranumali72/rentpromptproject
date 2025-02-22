@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
-import Edit_bounty from "./Edit_bounty";
 import axios from "axios";
 import Link from "next/link";
 
@@ -264,13 +263,14 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
       <div className="flex flex-wrap gap-2">
         {user && user.id === bounty?.user.id ? (
           <div className="flex gap-1">
-            <Edit_bounty
-              bounty={bounty}
-              handleEdit={bounty}
-              user={null}
-              bountyStatus={""}
-            />
-
+            <Link  href={`/dashboard/create/bounty?Id=${bounty?.id}`}>
+              <Button
+                variant="outline"
+                className=" flex bg-indigo-700 px-2  hover:bg-white hover:text-indigo-900 "
+              >
+                Edit
+              </Button>
+            </Link>
             <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
               <DialogTrigger asChild>
                 <Button
