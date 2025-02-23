@@ -327,6 +327,7 @@ export default function CreateBountyForm({ user }) {
             <StepNavigation step={currentStep} totalSteps={totalSteps} />
             <div>{renderStep()}</div>
             <div className="flex justify-between pt-4">
+            <div className="flex gap-4">
               {currentStep !== 1 && (
                 <button
                   onClick={prevStep}
@@ -337,7 +338,23 @@ export default function CreateBountyForm({ user }) {
               )}
 
               {/* Cancel Button (Only on Step 1) */}
-              {currentStep === 1 && (
+              {currentStep === 1  && (
+                <button
+                  onClick={handleCancel}
+                  className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
+                >
+                  Cancel
+                </button>
+              )}
+                 { currentStep === 2 && (
+                <button
+                  onClick={handleCancel}
+                  className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
+                >
+                  Cancel
+                </button>
+              )}
+                     { currentStep === 3 && (
                 <button
                   onClick={handleCancel}
                   className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
@@ -346,6 +363,7 @@ export default function CreateBountyForm({ user }) {
                 </button>
               )}
 
+</div>
               {currentStep === 3 ? (
                 <button
                   onClick={handleFormSubmit}

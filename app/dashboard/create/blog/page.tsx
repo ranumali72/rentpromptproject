@@ -14,10 +14,31 @@ import { Textarea } from "@/components/ui/textarea";
 
 const BlogMultiStepForm = () => {
   const router = useRouter();
-  const searchParams = useSearchParams(); // Use this to get query parameters
+  const searchParams = useSearchParams(); 
   const id = searchParams.get("Id");
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true); 
+  }, []);
+
+  const STORAGE_KEY_FORM = "blogFormData";
+  const STORAGE_KEY_STEP = "blogFormStep";
+
+
+ const getStoredFormData = () => {
+  if (typeof window === "undefined") return null;
+  const savedData = localStorage.getItem(STORAGE_KEY_FORM);
+  return savedData ? JSON.parse(savedData) : null;
+};
+
+const getStoredStep = () => {
+  if (typeof window === "undefined") return 1;
+  const savedStep = localStorage.getItem(STORAGE_KEY_STEP);
+  return savedStep ? parseInt(savedStep, 10) : 1;
+};
 
   const [isBlurred, setIsBlurred] = useState(true);
   const [error, setError] = useState("");
@@ -44,6 +65,24 @@ const BlogMultiStepForm = () => {
     user: null,
     slug: "",
   });
+
+  useEffect(() => {
+    if (isClient) {
+      const savedFormData = getStoredFormData();
+      const savedStep = getStoredStep();
+
+      if (savedFormData) setFormData(savedFormData);
+      if (savedStep) setStep(savedStep);
+    }
+  }, [isClient]);
+
+ 
+  useEffect(() => {
+    if (isClient) {
+      localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(formData));
+      localStorage.setItem(STORAGE_KEY_STEP, step.toString());
+    }
+  }, [formData, step, isClient]);
 
   const totalSteps = 3;
   const handleInputChange = (field, value) => {
@@ -439,6 +478,8 @@ const BlogMultiStepForm = () => {
         toast.success(
           id ? "Blog updated successfully!" : "Blog saved successfully!"
         );
+        localStorage.removeItem("blogFormData");
+        localStorage.removeItem("blogFormStep");
         router.push("/dashboard/blogs");
 
         // alert("Blog saved successfully!");
@@ -472,6 +513,15 @@ const BlogMultiStepForm = () => {
   h5 { font-size: 0.83rem; }
   h6 { font-size: 0.67rem; }
 </style>${formData.richText}`;
+
+const handleCancel = () => {
+  localStorage.removeItem("blogFormData");
+  localStorage.removeItem("blogFormStep");
+  router.push("/dashboard");
+};
+
+
+if (!isClient) return null;
   return (
     <>
       <TopHeader
@@ -523,7 +573,7 @@ const BlogMultiStepForm = () => {
                   </p>
                 </div>
                 <div className="flex justify-between">
-                    <button onClick={()=>{router.push("/dashboard");}} className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200">
+                    <button onClick={handleCancel} className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200">
                       Cancel
                     </button>
                     <button
@@ -814,5 +864,6 @@ const BlogMultiStepForm = () => {
     </>
   );
 };
+
 
 export default BlogMultiStepForm;

@@ -333,9 +333,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       </div>
 
                       {variable.type === "string" && (
+                       <>
                         <Textarea
                           name={variable.name}
-                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg"
+                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
                           placeholder={
                             variable.placeholder ||
                             `Enter ${variable.displayName}`
@@ -343,19 +344,26 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           required={true}
                           rows={1}
                         />
+                        <p>{variable.description}</p>
+
+                       </>
                       )}
 
                       {variable.type === "number" && (
+                      <>
                         <Input
                           type="number"
                           name={variable.name}
-                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg"
+                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
                           placeholder={
                             variable.placeholder ||
                             `Enter ${variable.displayName}`
                           }
                           required={true}
                         />
+                         <p>{variable.description}</p>
+
+                      </>
                       )}
                       {variable.type === "select" && (
                         <div className="flex flex-col w-full">
@@ -387,6 +395,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               </div>
                             ))}
                           </div>
+                          <p>{variable.description}</p>
                         </div>
                       )}
                     </div>
@@ -406,9 +415,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       </div>
 
                       {variable.type === "string" && (
+                       <>
                         <Textarea
                           name={variable.name}
-                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg"
+                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
                           placeholder={
                             variable.placeholder ||
                             `Enter ${variable.displayName}`
@@ -416,19 +426,24 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           required={true}
                           rows={1}
                         />
+                          <p>{variable.description}</p>
+                       </>
                       )}
 
                       {variable.type === "number" && (
+                       <>
                         <Input
                           type="number"
                           name={variable.name}
-                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg"
+                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
                           placeholder={
                             variable.placeholder ||
                             `Enter ${variable.displayName}`
                           }
                           required={true}
                         />
+                        <p>{variable.description}</p>
+                       </>
                       )}
 
                       {variable.type === "select" && (
@@ -461,6 +476,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               </div>
                             ))}
                           </div>
+                          <p>{variable.description}</p>
                         </div>
                       )}
                     </div>
@@ -480,9 +496,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       </div>
 
                       {variable.type === "string" && (
+                        <>
                         <Textarea
                           name={variable.name}
-                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg"
+                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
                           placeholder={
                             variable.placeholder ||
                             `Enter ${variable.displayName}`
@@ -490,19 +507,24 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           required={true}
                           rows={1}
                         />
+                        <p>{variable.description}</p>
+                        </>
                       )}
 
                       {variable.type === "number" && (
+                        <>
                         <Input
                           type="number"
                           name={variable.name}
-                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg"
+                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
                           placeholder={
                             variable.placeholder ||
                             `Enter ${variable.displayName}`
                           }
                           required={true}
                         />
+                        <p>{variable.description}</p>
+                        </>
                       )}
 
                       {variable.type === "select" && (
@@ -535,6 +557,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               </div>
                             ))}
                           </div>
+                          <p>{variable.description}</p>
                         </div>
                       )}
                     </div>
