@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import Container from "@/components/ui/container";
 import { BackgroundBeams } from "@/components/ui/background-beams";
@@ -110,118 +110,116 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     [key: string]: string[];
   }>({});
   const [selectedView, setSelectedView] = useState("rapps");
+  const [categoryOptions, setCategoryOptions] = useState([]);
+  const [tagOptions, setTagOptions] = useState([]);
+
+  const fetchCategoriesAndTags = useCallback(async () => {
+    try {
+      const [categoryResponse, tagResponse] = await Promise.all([
+        axios.get(`/api/category?limit=100`),
+        axios.get(`/api/tags?limit=100`),
+      ]);
+
+      const categories = categoryResponse.data.docs.map((category) => ({
+        label: category.label,
+        value: category.value,
+        checked: false,
+      }));
+
+      const tags = tagResponse.data.docs.map((tag) => ({
+        label: tag.label,
+        value: tag.value,
+        checked: false,
+      }));
+
+      setCategoryOptions(categories);
+      setTagOptions(tags);
+    } catch (error) {
+      console.error("Error fetching categories or tags:", error);
+    }
+  }, []);
 
   useEffect(() => {
-    const fetchCategoriesAndTags = async () => {
-      try {
-        // Fetch categories
-        const categoryResponse = await axios.get(`/api/category?limit=100`);
-        const categoryOptions = categoryResponse.data.docs.map((category) => ({
-          label: category.label,
-          value: category.value,
-          checked: false,
-        }));
-  
-        // Fetch tags
-        const tagResponse = await axios.get(`/api/tags?limit=100`);
-        const tagOptions = tagResponse.data.docs.map((tag) => ({
-          label: tag.label,
-          value: tag.value,
-          checked: false,
-        }));
-  
-        // Extract searchParams for Category and Tags
-        const categoryFromURL = searchParams?.get("category") || "";
-        const tagFromURL = searchParams?.get("tag") || "";
-        const productTypeFromURL = searchParams?.get("productType") || "";
-  
-        // Update filters dynamically based on view type
-        const updatedFilters = filters.map((section) => {
-          if (section.title === "Category") {
-            // Apply category filter for both views
-            return {
-              ...section,
-              options: [
-                {
-                  label: "All",
-                  value: "all",
-                  checked: !categoryFromURL,
-                },
-                ...categoryOptions.map((option) => ({
-                  ...option,
-                  checked: categoryFromURL === option.value,
-                })),
-              ],
-            };
-          }
-          else if (section.title === "Tags" && !displayProducts) {
-            // Only apply tags filter for rapps view
-            return {
-              ...section,
-              options: [
-                { label: "All", value: "all", checked: !tagFromURL },
-                ...tagOptions.map((option) => ({
-                  ...option,
-                  checked: tagFromURL === option.value,
-                })),
-              ],
-            };
-          }
-          else if (section.title === "Product Type" && displayProducts) {
-            // Only apply productType filter for products view
-            return {
-              ...section,
-              options: section.options.map(option => ({
-                ...option,
-                checked: productTypeFromURL ? 
-                  productTypeFromURL === option.value : 
-                  option.value === "all"
-              }))
-            };
-          }
-  
-          return section;
-        });
-  
-        setFilters(updatedFilters);
-  
-        // Set filter strings based on URL params
-        if (categoryFromURL) {
-          setCategoryString(categoryFromURL);
-          setProductReelFilterCriteria(prev => ({
-            ...prev,
-            category: [categoryFromURL]
-          }));
-          setRentReelFilterCriteria(prev => ({
-            ...prev,
-            category: [categoryFromURL]
-          }));
-        }
-        
-        if (tagFromURL && !displayProducts) {
-          setTagsString(tagFromURL);
-          setRentReelFilterCriteria(prev => ({
-            ...prev,
-            tags: [tagFromURL]
-          }));
-          // Don't apply tags filter to products
-        }
-  
-        if (productTypeFromURL && displayProducts) {
-          setProductTypeString(productTypeFromURL);
-          setProductReelFilterCriteria(prev => ({
-            ...prev,
-            productType: [productTypeFromURL]
-          }));
-          // Don't apply productType filter to rapps
-        }
-      } catch (error) {
-        console.error("Error fetching categories or tags:", error);
+    if (categoryOptions.length === 0 || tagOptions.length === 0) {
+      fetchCategoriesAndTags();
+    }
+  }, [categoryOptions, tagOptions, fetchCategoriesAndTags]);
+
+  useEffect(() => {
+    const categoryFromURL = searchParams?.get("category") || "";
+    const tagFromURL = searchParams?.get("tag") || "";
+    const productTypeFromURL = searchParams?.get("productType") || "";
+    const valueFromURL = searchParams?.get("value") || "";
+    const labelFromURL = searchParams?.get("label") || "";
+
+    const updatedFilters = filters.map((section) => {
+      if (section.title === "Category") {
+        return {
+          ...section,
+          options: [
+            { label: "All", value: "all", checked: !categoryFromURL && !valueFromURL },
+            ...categoryOptions.map((option) => ({
+              ...option,
+              checked: categoryFromURL === option.value || valueFromURL === option.value,
+            })),
+          ],
+        };
       }
-    };
+      if (section.title === "Tags" && !displayProducts) {
+        return {
+          ...section,
+          options: [
+            { label: "All", value: "all", checked: !tagFromURL },
+            ...tagOptions.map((option) => ({
+              ...option,
+              checked: tagFromURL === option.value,
+            })),
+          ],
+        };
+      }
+      if (section.title === "Product Type" && displayProducts) {
+        return {
+          ...section,
+          options: section.options.map((option) => ({
+            ...option,
+            checked: productTypeFromURL ? productTypeFromURL === option.value : option.value === "all",
+          })),
+        };
+      }
+      return section;
+    });
+
+    setFilters(updatedFilters);
+
+    if (categoryFromURL || valueFromURL) {
+      setCategoryString(categoryFromURL || valueFromURL);
+      setProductReelFilterCriteria((prev) => ({
+        ...prev,
+        category: [categoryFromURL || valueFromURL],
+      }));
+      setRentReelFilterCriteria((prev) => ({
+        ...prev,
+        category: [categoryFromURL || valueFromURL],
+      }));
+    }
+
+    if (tagFromURL && !displayProducts) {
+      setTagsString(tagFromURL);
+      setRentReelFilterCriteria((prev) => ({
+        ...prev,
+        tags: [tagFromURL],
+      }));
+    }
+
+    if (productTypeFromURL && displayProducts) {
+      setProductTypeString(productTypeFromURL);
+      setProductReelFilterCriteria((prev) => ({
+        ...prev,
+        productType: [productTypeFromURL],
+      }));
+    }
+  }, [searchParams, displayProducts, categoryOptions, tagOptions]);
   
-    fetchCategoriesAndTags();
-  }, [searchParams, displayProducts]); // Added displayProducts as dependency
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
