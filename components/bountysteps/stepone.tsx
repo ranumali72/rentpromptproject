@@ -141,7 +141,7 @@ const StepOne = ({
           type="text"
           value={formData.title}
           onChange={handleInputChange}
-          placeholder="Bounty title"
+          placeholder="Enter Bounty title"
           className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
           required
         />
@@ -161,6 +161,7 @@ const StepOne = ({
         <Textarea
           id="content"
           name="content"
+          placeholder="Enter Bounty Description"
           value={formData.content}
           onChange={handleInputChange}
           className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
@@ -179,6 +180,28 @@ const StepOne = ({
       {/* Tags */}
       <div className="flex flex-col">
         <label className="text-sm font-medium mb-1">Tags:</label>
+        <div className="max-w-sm md:max-w-none">
+          {formData.tags.length > 0 && (
+            <div className="flex flex-wrap mt-2 overflow-x-auto whitespace-nowrap max-w-sm md:max-w-none">
+              {formData.tags.map((tag) => (
+                <div
+                  key={tag}
+                  className="bg-indigo-600 text-white px-3 py-1 rounded-lg text-sm mr-2 mb-2 flex items-center"
+                >
+                  <span>
+                    {tagOptions.find((o) => o.value === tag)?.label || tag}
+                  </span>
+                  <button
+                    className="ml-2 text-white hover:text-gray-300"
+                    onClick={() => handleTagRemove(tag)}
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
         <div className="relative" ref={dropdownRef}>
           <div
             className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white cursor-pointer flex justify-between"
@@ -216,28 +239,7 @@ const StepOne = ({
             </div>
           )}
         </div>
-        <div className="max-w-sm md:max-w-none">
-          {formData.tags.length > 0 && (
-            <div className="flex flex-wrap mt-2 overflow-x-auto whitespace-nowrap max-w-sm md:max-w-none">
-              {formData.tags.map((tag) => (
-                <div
-                  key={tag}
-                  className="bg-indigo-600 text-white px-3 py-1 rounded-lg text-sm mr-2 mb-2 flex items-center"
-                >
-                  <span>
-                    {tagOptions.find((o) => o.value === tag)?.label || tag}
-                  </span>
-                  <button
-                    className="ml-2 text-white hover:text-gray-300"
-                    onClick={() => handleTagRemove(tag)}
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        
         {/* {errors.tags && (
           <p className="text-red-500 text-sm mt-1">{errors.tags}</p>
         )} */}

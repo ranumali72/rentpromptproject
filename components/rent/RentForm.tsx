@@ -344,7 +344,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           required={true}
                           rows={1}
                         />
-                        <p>{variable.description}</p>
+                        <p className="text-sm text-slate-300">{variable.description}</p>
 
                        </>
                       )}
@@ -361,7 +361,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           }
                           required={true}
                         />
-                         <p>{variable.description}</p>
+                         <p className="text-sm text-slate-300">{variable.description}</p>
 
                       </>
                       )}
@@ -395,7 +395,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               </div>
                             ))}
                           </div>
-                          <p>{variable.description}</p>
+                          <p className="text-sm text-slate-300">{variable.description}</p>
                         </div>
                       )}
                     </div>
@@ -426,7 +426,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           required={true}
                           rows={1}
                         />
-                          <p>{variable.description}</p>
+                          <p className="text-sm text-slate-300">{variable.description}</p>
                        </>
                       )}
 
@@ -442,7 +442,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           }
                           required={true}
                         />
-                        <p>{variable.description}</p>
+                        <p className="text-sm text-slate-300">{variable.description}</p>
                        </>
                       )}
 
@@ -476,7 +476,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               </div>
                             ))}
                           </div>
-                          <p>{variable.description}</p>
+                          <p className="text-sm text-slate-300">{variable.description}</p>
                         </div>
                       )}
                     </div>
@@ -507,7 +507,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           required={true}
                           rows={1}
                         />
-                        <p>{variable.description}</p>
+                        <p className="text-sm text-slate-300">{variable.description}</p>
                         </>
                       )}
 
@@ -523,7 +523,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           }
                           required={true}
                         />
-                        <p>{variable.description}</p>
+                        <p className="text-sm text-slate-300">{variable.description}</p>
                         </>
                       )}
 
@@ -557,7 +557,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                               </div>
                             ))}
                           </div>
-                          <p>{variable.description}</p>
+                          <p className="text-sm text-slate-300">{variable.description}</p>
                         </div>
                       )}
                     </div>
