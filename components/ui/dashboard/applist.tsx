@@ -14,6 +14,7 @@ import InfiniteScrollList from "./InfiniteScrollList";
 import { Button } from "react-day-picker";
 import { SpaceModal } from "@/components/SpaceModal";
 import ImageSlider from "@/components/ImageSlider";
+import { useRouter } from "next/navigation";
 
 const headers = ["Image", "Name", "Category", "Status", "Price", "Actions"];
 
@@ -30,14 +31,14 @@ const AIAppList = ({
   title?: string;
   limit: number;
 }) => {
+
   const [rapps, setrapps] = React.useState(initialRapps);
   const [adminReview, setAdminReview] = useState(false);
+  const router = useRouter();
 
   const fetchRapps = async (page: number) => {
     const res = await fetch(`/api/rapps?creator=${userId}&page=${page}`);
     const data = await res.json();
-    
-  console.log("data at 40 line applist page " , data.type);
     return { items: data.docs, total: data.totalDocs };
   };
   const handleArrowClick = (e: React.MouseEvent) => {
@@ -47,7 +48,13 @@ const AIAppList = ({
   const renderRapp = (data: any) => (
     <article
       key={data.id}
-      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60 mx-4 md:mx-6"
+      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60 mx-4 md:mx-6 cursor-pointer"
+      onClick={(e) => {
+        const target = e.target as HTMLElement; // Cast to HTMLElement
+        if (!target.closest(".prevent-navigation")) {
+          router.push(`/ai-apps/${data.slug}`);
+        }
+      }}
     >
       {/* Left Image Section */}
       <div className="md:w-1/4 ">
@@ -82,24 +89,29 @@ const AIAppList = ({
           </div>
           <div className="flex gap-2 items-center">
             <div className="relative group">
-              <button className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none">
+              <button 
+                className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
               </button>
               <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg">
                 <Link
                   href={`https://rentprompts.ai/dashboard/projects`}
                   className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
+                  onClick={(e) => e.stopPropagation()}
                 >
                   <Pencil className="text-gray-400 h-4 w-4 mr-2" />
                   Edit
                 </Link>
 
                 <div className="flex items-center text-white space-x-2 p-2 hover:bg-indigo-700 rounded-b-lg">
-                  <Trash className="text-gray-400 h-4 w-4 " />
+                  <Trash className="text-gray-400 h-4" /> 
                   <ActionBtn
                     slug={data.id}
                     collectionName="rapps"
-                    className="flex items-center "
+                    className="flex items-center space-x-2 p-2 .prevent-navigation w-full"
+                    onClick={(e) => e.stopPropagation()}
                   />
                 </div>
               </div>

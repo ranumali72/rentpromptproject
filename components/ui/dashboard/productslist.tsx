@@ -14,6 +14,7 @@ import InfiniteScrollList from "./InfiniteScrollList";
 import { Button } from "react-day-picker";
 import { SpaceModal } from "@/components/SpaceModal";
 import ImageSlider from "@/components/ImageSlider";
+import { useRouter } from "next/navigation";
 
 const headers = ["Image", "Name", "Category", "Status", "Price", "Actions"];
 
@@ -32,29 +33,31 @@ const ProductsList = ({
 }) => {
   const [products, setProducts] = React.useState(initialProducts);
   const [adminReview, setAdminReview] = useState(false);
+  const router = useRouter();
   const fetchProducts = async (page: number) => {
     const res = await fetch(`/api/products?userId=${userId}&page=${page}`);
     const data = await res.json();
     return { items: data.docs, total: data.totalDocs };
   };
-  // console.log("res products", products);
   const handleArrowClick = (e: React.MouseEvent) => {
     e.stopPropagation();
   };
   const renderProduct = (data: any) => (
+    
     <article
       key={data.id}
-      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60 mx-4 md:mx-6"
+      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60 mx-4 md:mx-6 cursor-pointer"
+      //onClick={() => router.push(`/product/${data.slug}`)} // Navigate on click
+      onClick={(e) => {
+        const target = e.target as HTMLElement; // Cast to HTMLElement
+        if (!target.closest(".prevent-navigation")) {
+          router.push(`/product/${data.slug}`);
+        }
+      }}
     >
       {/* Left Image Section */}
       <div className="md:w-1/4 ">
         {" "}
-        {/* Reduced width for the image */}
-        {/* <img
-          src={data.images?.[0]?.image?.url || "/placeholder-image.jpg"}
-          alt={data.title || "Unnamed Blog"}
-          className="object-cover w-full md:h-56 h-full md:p-0 p-1"
-        /> */}
         <div className="">
           {data?.images?.length > 0 ? (
             <ImageSlider
@@ -68,6 +71,7 @@ const ProductsList = ({
           )}
         </div>
       </div>
+
       {/* Right Content Section */}
       <div className="md:w-3/4 p-5 text-white">
         <div className="flex justify-between text-xs text-gray-400 mb-1">
@@ -80,24 +84,29 @@ const ProductsList = ({
           </div>
           <div className="flex gap-2 items-center">
             <div className="relative group">
-              <button className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none">
+              <button 
+                className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
               </button>
               <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg">
                 <Link
                   href={`/dashboard/create/product?Id=${data.id}`}
                   className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
+                  onClick={(e) => e.stopPropagation()}
                 >
                   <Pencil className="text-gray-400 h-4 w-4 mr-2" />
                   Edit
                 </Link>
 
                 <div className="flex items-center text-white space-x-2 p-2 hover:bg-indigo-700 rounded-b-lg">
-                  <Trash className="text-gray-400 h-4 w-4 " />
+                <Trash className="text-gray-400 h-4" /> 
                   <ActionBtn
                     slug={data.id}
                     collectionName="products"
-                    className="flex items-center "
+                    className="flex items-center .prevent-navigation w-full"
+                    onClick={(e) => e.stopPropagation()}
                   />
                 </div>
               </div>
@@ -121,11 +130,11 @@ const ProductsList = ({
           </div>
         </div>
         <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal">
-          <Link href={`/product/${data.slug}`}>
+          {/* <Link href={`/product/${data.slug}`}> */}
             {data.name
               ? `${data.name.substring(0, 45)}...`
               : "No name Available"}
-          </Link>
+          {/* </Link> */}
           {/* {data.approvedForSale === "approved" ? (
             <Link href={`/product/${data.slug}`}>
               {data.name
@@ -171,7 +180,10 @@ const ProductsList = ({
         </div>
       </div>
     </article>
+  
   );
+
+
   return (
     <div className="relative overflow-x-hidden">
       {products.length === 0 ? (

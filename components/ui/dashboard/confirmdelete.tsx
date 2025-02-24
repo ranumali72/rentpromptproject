@@ -46,7 +46,13 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
         <p className="text-sm text-white mb-6">{message}</p>
         <div className="flex justify-end space-x-3">
           <button
-            onClick={onCancel}
+            // onClick={onCancel}
+            onClick={(e) => {
+              e.stopPropagation();
+              onCancel();
+            }}
+
+
             className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
           >
             Cancel

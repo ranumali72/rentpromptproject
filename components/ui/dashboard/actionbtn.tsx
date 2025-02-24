@@ -29,25 +29,37 @@ function ActionBtn({
   slug,
   collectionName,
   className,
+  onClick,
 }: {
   slug: string;
   collectionName: string;
   className?: string;
+  onClick?: any;
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const openModal = () => setIsModalOpen(true);
+  const openModal = (e) => {
+    setIsModalOpen(true);
+    onClick(e)
+
+  }
   const closeModal = () => setIsModalOpen(false);
 
   const confirmDelete = () => {
     handleDelete(slug, collectionName);
     closeModal();
+
   };
 
-  // console.log("isModalOpen", isModalOpen);
   return (
     <>
-      <button onClick={openModal} className={className}>
+      <button
+        onClick={(e) => {
+          openModal(e); // Open the modal
+        }}
+        className={className}        
+        >
+        {/* <Trash className="text-gray-400 h-4" /> */}
         Delete
       </button>
 

@@ -11,6 +11,7 @@ import coinImage from "../../../public/img/coin-png.png";
 import CreateNew from "./createnew";
 import InfiniteScrollList from "./InfiniteScrollList";
 import { SpaceModal } from "@/components/SpaceModal";
+import { useRouter } from "next/navigation";
 
 interface ItemsListProps {
   userId: string; // Assuming userProducts is the user ID
@@ -34,6 +35,7 @@ const BountyList = ({
 }) => {
   const [bountyData, setBountyData] = React.useState(initialBounty);
   const [adminReview, setAdminReview] = useState(false);
+    const router = useRouter();
 
   const fetchBounties = async (page: number) => {
     const res = await fetch(`/api/bounties?userId=${userId}&page=${page}`);
@@ -44,7 +46,13 @@ const BountyList = ({
   const renderBounties = (data: any) => (
     <article
       key={data.id}
-      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden w-full mx-auto"
+      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden w-full mx-auto cursor-pointer"
+      onClick={(e) => {
+        const target = e.target as HTMLElement; // Cast to HTMLElement
+        if (!target.closest(".prevent-navigation")) {
+          router.push(`/bounties/${data.slug}`);
+        }
+      }}
     >
       <div className="p-4 text-white w-full">
         {/* Date and Menu Section */}
@@ -59,12 +67,13 @@ const BountyList = ({
           <div className="flex gap-2 items-center">
             <div className="relative group">
               <button className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none">
-                <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
+                <DotsHorizontalIcon className="h-5 w-5 text-gray-400" onClick={(e) => e.stopPropagation()} />
               </button>
               <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg z-10">
                 <Link
                   href={`/dashboard/create/bounty?Id=${data?.id}`}
                   className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
+                  onClick={(e) => e.stopPropagation()}
                 >
                   <Pencil className="text-gray-400 h-4 w-4 mr-2" />
                   Edit
@@ -74,7 +83,8 @@ const BountyList = ({
                   <ActionBtn
                     slug={data.id}
                     collectionName="bounties"
-                    className="flex items-center "
+                    className="flex items-center w-full "
+                    onClick={(e) => e.stopPropagation()}
                   />
                 </div>
               </div>
