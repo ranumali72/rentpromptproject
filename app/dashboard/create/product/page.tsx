@@ -56,7 +56,7 @@ export default function MultiStepForm() {
     slug: "",
   });
 
-  // ✅ Load LocalStorage data only after hydration (fixes hydration error)
+ 
   useEffect(() => {
     if (isClient) {
       const savedFormData = getStoredFormData();
@@ -67,7 +67,7 @@ export default function MultiStepForm() {
     }
   }, [isClient]);
 
-  // ✅ Save to localStorage when formData or step changes
+  
   useEffect(() => {
     if (isClient) {
       localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(formData));
@@ -125,6 +125,14 @@ export default function MultiStepForm() {
       };
 
       fetchProduct();
+    }else {
+      // Creating a new product
+      const savedFormData = getStoredFormData();
+      if (savedFormData) setFormData(savedFormData);
+
+      // Clear stored step to start from step 1
+      localStorage.removeItem(STORAGE_KEY_STEP);
+      setStep(1);
     }
   }, [id]);
 
@@ -138,7 +146,7 @@ export default function MultiStepForm() {
     if (step > 1) setStep((prev) => prev - 1);
   };
 
-  // ✅ Prevent rendering until hydration is complete
+ 
   if (!isClient) return null;
 
   return (

@@ -32,9 +32,11 @@ export default function CreateBountyForm({ user }) {
     slug: "",
     bountyType: "",
   });
+
   useEffect(() => {
     console.log("first", formData);
   }, [formData]);
+
   const [errors, setErrors] = useState({
     title: "",
     content: "",
@@ -225,11 +227,13 @@ export default function CreateBountyForm({ user }) {
         } else {
           toast.success("Bounty created successfully!");
           // console.log("Bounty created successfully:", result);
+          localStorage.removeItem("formStep");
+          localStorage.removeItem("formData");
         }
         localStorage.removeItem("formStep");
         localStorage.removeItem("formData");
-
         router.push("/dashboard/bounties");
+ 
       } else {
         const error = await bountyResponse.json();
         console.error("Failed to create bounty:", error);
@@ -268,7 +272,7 @@ export default function CreateBountyForm({ user }) {
     if (formData.title) {
       localStorage.setItem("formStep", currentStep.toString());
       localStorage.setItem("formData", JSON.stringify(formData));
-      console.log("Saved formData:", formData);
+      // console.log("Saved formData:", formData);
     }
   }, [currentStep, formData]);
 

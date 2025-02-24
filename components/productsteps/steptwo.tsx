@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Textarea } from "../ui/textarea";
 import { Input } from "../ui/input";
 import coinImage from "../../public/img/coin-png.png";
+import { useRouter } from "next/navigation";
 
 interface FormDataType {
   name: string;
@@ -12,6 +13,7 @@ interface FormDataType {
 }
 export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
   const [errors, setErrors] = useState<Partial<FormDataType>>({});
+    const router = useRouter();
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -70,6 +72,11 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
       nextStep(); // Proceed to the next step if no errors
     }
   };
+
+  const handleCancel=()=>{
+    localStorage.removeItem("productFormData");
+    router.push("/dashboard");
+  }
 
   return (
     <div className="p-8 rounded-lg mx-auto text-gray-100">
@@ -151,12 +158,12 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           >
             Previous
           </button>
-          <Link
-            href="/dashboard"
+          <button
+            onClick={handleCancel}
             className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
           >
             Cancel
-          </Link>
+          </button>
         </div>
 
         <button

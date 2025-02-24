@@ -1,12 +1,13 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
+
 import { useEffect, useState } from "react";
 
 export const Step1 = ({ nextStep, setFormData, formData }) => {
   const [selectedBox, setSelectedBox] = useState(null);
   const [error, setError] = useState("");
-
+  const router = useRouter();
   const boxDetails = [
     {
       name: "text(gpt)",
@@ -66,6 +67,10 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
       nextStep();
     }
   };
+  const handleCancel=()=>{
+    localStorage.removeItem("productFormData");
+    router.push("/dashboard");
+  }
   return (
     <div className="p-8 rounded-lg max-w-4xl mx-auto text-white">
       {/* <h3 className="md:text-4xl text-2xl font-extrabold text-center mb-8">
@@ -112,12 +117,12 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
       )}
 
       <div className="flex justify-between">
-        <Link
-          href="/dashboard"
+        <button
+         onClick={handleCancel}
           className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
         >
           Cancel
-        </Link>
+        </button>
         <button
           onClick={handleNextStep}
           className="bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300"

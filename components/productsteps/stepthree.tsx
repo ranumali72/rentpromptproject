@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "../ui/input";
 import CustomDropdown from "../ui/dashboard/customdropdown";
+import { useRouter } from "next/navigation";
 
 type ValidationErrors = {
   images?: string;
@@ -31,7 +32,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     formData.product_files || null
   );
   const [errors, setErrors] = useState<ValidationErrors>({});
-
+   const router = useRouter();
   const validateFields = () => {
     const newErrors: ValidationErrors = {};
 
@@ -240,6 +241,10 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
       setErrors((prevErrors) => ({ ...prevErrors, category: "" }));
     }
   };
+  const handleCancel=()=>{
+    localStorage.removeItem("productFormData");
+    router.push("/dashboard");
+  }
 
   return (
     <div className="p-8 mx-auto text-white">
@@ -375,12 +380,12 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           >
             Previous
           </button>
-          <Link
-            href="/dashboard"
+          <button
+            onClick={handleCancel}
             className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
           >
             Cancel
-          </Link>
+          </button>
         </div>
 
         <button
