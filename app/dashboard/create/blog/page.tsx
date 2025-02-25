@@ -14,38 +14,63 @@ import { Textarea } from "@/components/ui/textarea";
 
 const BlogMultiStepForm = () => {
   const router = useRouter();
-  const searchParams = useSearchParams(); 
+  const searchParams = useSearchParams();
   const id = searchParams.get("Id");
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [isPublishLoading, setisPublishLoading] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [user, setUser] = useState<any>();
+  const fetchUserData = async () => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,
+        {
+          method: "GET",
+        }
+      );
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
+      }
+      const data = await response.json();
+      setUser(data.data);
+    } catch (error) {
+      console.error("Error fetching user data:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    setIsClient(true); 
+    fetchUserData();
+  }, []);
+  console.log("userrrr", user);
+
+  useEffect(() => {
+    setIsClient(true);
   }, []);
 
   const STORAGE_KEY_FORM = "blogFormData";
   const STORAGE_KEY_STEP = "blogFormStep";
 
+  const getStoredFormData = () => {
+    if (typeof window === "undefined") return null;
+    const savedData = localStorage.getItem(STORAGE_KEY_FORM);
+    return savedData ? JSON.parse(savedData) : null;
+  };
 
- const getStoredFormData = () => {
-  if (typeof window === "undefined") return null;
-  const savedData = localStorage.getItem(STORAGE_KEY_FORM);
-  return savedData ? JSON.parse(savedData) : null;
-};
-
-const getStoredStep = () => {
-  if (typeof window === "undefined") return 1;
-  const savedStep = localStorage.getItem(STORAGE_KEY_STEP);
-  return savedStep ? parseInt(savedStep, 10) : 1;
-};
+  const getStoredStep = () => {
+    if (typeof window === "undefined") return 1;
+    const savedStep = localStorage.getItem(STORAGE_KEY_STEP);
+    return savedStep ? parseInt(savedStep, 10) : 1;
+  };
 
   const [isBlurred, setIsBlurred] = useState(true);
   const [error, setError] = useState("");
   const [imageUpload, setImageUpload] = useState(false);
 
   const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState<any>();
+
   const defaultTags = ["Case Study", "Development", "Learning", "Research"];
   const tagOptions = [
     { label: "Case Study", value: "casestudy" },
@@ -55,13 +80,12 @@ const getStoredStep = () => {
   ];
   const [formData, setFormData] = useState({
     title: "",
-    // description: "",
     content: "",
     richText: "",
     images: [],
     tags: "",
     time: "",
-    approved: false,
+    needsApproval: false,
     user: null,
     slug: "",
   });
@@ -76,7 +100,6 @@ const getStoredStep = () => {
     }
   }, [isClient]);
 
- 
   useEffect(() => {
     if (isClient) {
       localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(formData));
@@ -94,39 +117,34 @@ const getStoredStep = () => {
 
     return richText
       .map((block) => {
-        // Ensure the block has children and type
         if (block?.children?.length) {
           const content = block.children
             .map((child) => child.text || "")
             .join("");
-          return `<p className="break-words">${content}</p>`; // Assuming it's a paragraph
+          return `<p className="break-words">${content}</p>`; 
         }
         return "";
       })
-      .join(""); // Combine all the paragraphs
+      .join(""); 
   };
-
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      if (!user || !user.id) { 
+      if (!user || !user.id) {
         router.push("/sign-in");
       }
-    }, 4000); 
-  
-    return () => clearTimeout(timeout); 
-  }, [user]);
-  
-  
+    }, 9000);
 
+    return () => clearTimeout(timeout);
+  }, [user]);
 
   useEffect(() => {
-    // If there is a slug, fetch the product details based on the slug
+    
     if (id) {
       // setStep(4);
       const fetchBlogs = async () => {
         try {
-          const response = await fetch(`/api/blogs/${id}`); // Replace with your API endpoint
+          const response = await fetch(`/api/blogs/${id}`); 
           // console.log("response", response);
           if (response.ok) {
             const blogsData = await response.json();
@@ -135,17 +153,14 @@ const getStoredStep = () => {
               blogsData?.richText || []
             );
 
-            // console.log("richTextHTML",richTextHTML)
-            // Assuming the response is in a format similar to the formData shape
             setFormData({
               title: blogsData?.title || "",
-              // description: "",
               content: blogsData?.content || "",
               richText: richTextHTML,
               images: blogsData?.images || "",
               tags: blogsData?.tags || "",
               time: blogsData?.time || "",
-              approved: blogsData?.status || "",
+              needsApproval: blogsData?.status || "",
               user: user?.id,
               slug: blogsData?.slug || "",
             });
@@ -162,7 +177,7 @@ const getStoredStep = () => {
 
       fetchBlogs();
     }
-    // console.log("formData", formData);
+    
   }, [id]);
 
   const parseRichText = (richTextArray) => {
@@ -195,31 +210,6 @@ const getStoredStep = () => {
       .join("");
   };
 
-  const fetchUserData = async () => {
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`,
-        {
-          method: "GET",
-        }
-      );
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-      const data = await response.json(); //getting logged in  user details in the data
-      setUser(data.data);
-    } catch (error) {
-      console.error("Error fetching user data:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchUserData();
-  }, []);
-  // console.log("userrrr", user);
-
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) {
@@ -228,15 +218,15 @@ const getStoredStep = () => {
     }
     if (files.length > 1) {
       toast("You can only upload up to 1 images.");
-      e.target.value = ""; // Clear input
+      e.target.value = ""; 
       return;
     }
-    
+
     const validFiles = Array.from(files);
 
     if (validFiles.length > 0) {
-      setLoading(true); // Start loading
-      setImageUpload(false); // Reset image upload success message
+      setLoading(true); 
+      setImageUpload(false); 
       const fileFormData = new FormData();
       validFiles.forEach((file) => fileFormData.append("file", file));
 
@@ -256,10 +246,10 @@ const getStoredStep = () => {
           const uploadedImages = Array.isArray(mediaData.doc)
             ? mediaData.doc.map((item: { id: string; url: string }) => ({
                 id: item.id,
-                image: item.url, // Fix: Ensure image is the correct field for image URL
+                image: item.url, 
               }))
             : mediaData.doc?.url
-              ? [{ id: mediaData.doc.id, image: mediaData.doc.url }] // Fix: Ensure image is the correct field for image URL
+              ? [{ id: mediaData.doc.id, image: mediaData.doc.url }] 
               : [];
 
           setFormData((prevData) => ({
@@ -268,7 +258,7 @@ const getStoredStep = () => {
           }));
 
           setImageUpload(true);
-          setLoading(false); // Start loading
+          setLoading(false); 
 
           setError("");
         } else {
@@ -281,7 +271,7 @@ const getStoredStep = () => {
       setError("Please select valid image files (max 2MB each).");
     }
   };
-  // Update formData.user whenever user state changes
+  
   useEffect(() => {
     if (user) {
       setFormData((prev) => ({
@@ -298,8 +288,7 @@ const getStoredStep = () => {
     }));
   };
 
-  // const nextStep = () => setStep((prev) => Math.min(prev + 1, 3));
-  // const prevStep = () => setStep((prev) => Math.max(prev - 1, 1));
+ 
   const nextStep = () => {
     if (step < totalSteps) {
       setStep(step + 1);
@@ -341,7 +330,8 @@ const getStoredStep = () => {
       [{ header: [1, 2, 3, 4, 5, 6, false] }],
       [{ list: "ordered" }],
       ["bold", "italic", "underline"],
-      ["link", 
+      [
+        "link",
         // "image"
       ],
     ],
@@ -373,7 +363,6 @@ const getStoredStep = () => {
         } else if (node.nodeName === "A") {
           return {
             type: "link",
-            //url: node.getAttribute("href") || "",
             url: (node as HTMLAnchorElement).getAttribute("href") || "",
             children: Array.from(node.childNodes).map(parseNode),
           };
@@ -384,7 +373,7 @@ const getStoredStep = () => {
           };
         } else if (/^H[1-6]$/.test(node.nodeName)) {
           return {
-            type: `heading-${node.nodeName.slice(1)}`, // Extracts the number from H1, H2, etc.
+            type: `heading-${node.nodeName.slice(1)}`, 
             children: Array.from(node.childNodes).map(parseNode),
           };
         } else if (node.nodeName === "OL") {
@@ -405,7 +394,7 @@ const getStoredStep = () => {
           };
         }
 
-        // Default fallback for any other type
+       
         return {
           text: node.textContent || "",
         };
@@ -419,35 +408,58 @@ const getStoredStep = () => {
     }
   };
 
-  const saveBlog = async () => {
-    const BlogsTags = new FormData();
-    // console.log("formData.richText", formData.richText);
+  const handlePublish = async () => {
+    if (
+      !formData.time ||
+      !formData.tags ||
+      !formData.images ||
+      formData.images.length === 0
+    ) {
+      toast.error("Please fill in all fields before proceeding.");
+      return;
+    }
+
+    setisPublishLoading(true);
+
+    await saveBlog({ ...formData, needsApproval: true }, true); // Pass `true` for publishing
+
+    setisPublishLoading(false);
+  };
+
+  const handleSave = async () => {
     setIsLoading(true);
-    const blogImg = formData.images
-      .map((item) => {
-        if (item.image && item.image.id) {
-          // Keep existing images (from the API response format)
-          return { image: item.image.id };
-        } else if (item.id) {
-          // Include new images (uploaded locally)
-          return { image: item.id };
-        }
-        return null; // Filter out invalid entries
-      })
+
+    await saveBlog(formData, false); 
+
+    setIsLoading(false);
+  };
+
+  const saveBlog = async (data, publishing) => {
+    if (publishing) {
+      setisPublishLoading(true);
+    } else {
+      setIsLoading(true);
+    }
+
+    const blogImg = data.images
+      .map((item) =>
+        item.image && item.image.id
+          ? { image: item.image.id }
+          : item.id
+            ? { image: item.id }
+            : null
+      )
       .filter(Boolean);
 
-    // Convert the rich text field from HTML to JSON
-    const richTextPayloadFormat = htmlToPayloadRichText(formData.richText);
-    // console.log("richTextPayloadFormat", richTextPayloadFormat);
-    const blogData = {
-      ...formData,
-      tags: formData.tags,
-      richText: richTextPayloadFormat, // Updated to use converted JSON
-      images: blogImg,
-      time: parseInt(formData.time, 10) || 0,
-    };
+    const richTextPayloadFormat = htmlToPayloadRichText(data.richText);
 
-    // console.log("blogData", blogData);
+    const blogData = {
+      ...data,
+      tags: data.tags,
+      richText: richTextPayloadFormat,
+      images: blogImg,
+      time: parseInt(data.time, 10) || 0,
+    };
 
     try {
       let response;
@@ -460,7 +472,6 @@ const getStoredStep = () => {
             body: JSON.stringify(blogData),
           }
         );
-        console.log("updating....");
       } else {
         response = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs`,
@@ -472,17 +483,19 @@ const getStoredStep = () => {
         );
       }
 
-      // console.log("data response", response);
-
       if (response.ok) {
         toast.success(
-          id ? "Blog updated successfully!" : "Blog saved successfully!"
+          id
+            ? "Blog updated successfully!"
+            : data.needsApproval
+              ? "Blog published successfully!"
+              : "Blog saved successfully!"
         );
+
         localStorage.removeItem("blogFormData");
         localStorage.removeItem("blogFormStep");
         router.push("/dashboard/blogs");
 
-        // alert("Blog saved successfully!");
         setFormData({
           title: "",
           content: "",
@@ -490,7 +503,7 @@ const getStoredStep = () => {
           images: [],
           tags: "",
           time: "",
-          approved: false,
+          needsApproval: false,
           user: null,
           slug: "",
         });
@@ -502,9 +515,14 @@ const getStoredStep = () => {
       console.error("Failed to save the blog:", error);
       alert("Failed to save the blog. Please try again.");
     } finally {
-      setIsLoading(false); // End loading
+      if (publishing) {
+        setisPublishLoading(false);
+      } else {
+        setIsLoading(false);
+      }
     }
   };
+
   const htmlWithStyles = `<style>
   h1 { font-size: 2rem; }
   h2 { font-size: 1.5rem; }
@@ -514,21 +532,19 @@ const getStoredStep = () => {
   h6 { font-size: 0.67rem; }
 </style>${formData.richText}`;
 
-const handleCancel = () => {
-  localStorage.removeItem("blogFormData");
-  localStorage.removeItem("blogFormStep");
-  router.push("/dashboard");
-};
+  const handleCancel = () => {
+    localStorage.removeItem("blogFormData");
+    localStorage.removeItem("blogFormStep");
+    router.push("/dashboard");
+  };
 
-
-if (!isClient) return null;
+  if (!isClient) return null;
   return (
     <>
       <TopHeader
         user={user}
         title="Create Blog"
         buttonName="Blogs"
-        // buttonLink="/dashboard/blogs"
       />
       <div className="bg-dash-foreground max-4 md:m-6 rounded-lg py-2">
         <StepNavigation step={step} totalSteps={totalSteps} />
@@ -539,7 +555,7 @@ if (!isClient) return null;
               <div>
                 <div className="mb-4">
                   <label className="block text-sm font-medium mb-2">
-                    Blog Title  <span className="text-red-500">*</span> :
+                    Blog Title <span className="text-red-500">*</span> :
                   </label>
                   <Input
                     type="text"
@@ -573,25 +589,27 @@ if (!isClient) return null;
                   </p>
                 </div>
                 <div className="flex justify-between">
-                    <button onClick={handleCancel} className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200">
-                      Cancel
-                    </button>
-                    <button
-                  onClick={() => {
-                    if (!formData.title || !formData.content) {
-                      toast.error(
-                        "Please fill in all fields before proceeding."
-                      );
-                    } else {
-                      nextStep();
-                    }
-                  }}
-                  className="py-2 px-4 mb-5 md:mb-0 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
-                >
-                   Save & Next 
-                </button>
-               </div>
-                
+                  <button
+                    onClick={handleCancel}
+                    className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (!formData.title || !formData.content) {
+                        toast.error(
+                          "Please fill in all fields before proceeding."
+                        );
+                      } else {
+                        nextStep();
+                      }
+                    }}
+                    className="py-2 px-4 mb-5 md:mb-0 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
+                  >
+                    Save & Next
+                  </button>
+                </div>
               </div>
             )}
 
@@ -599,7 +617,7 @@ if (!isClient) return null;
               <div>
                 <div className="mb-4 relative">
                   <label className="block text-sm font-medium mb-2">
-                    Blog Content  <span className="text-red-500">*</span> :
+                    Blog Content <span className="text-red-500">*</span> :
                   </label>
                   <ReactQuill
                     theme="snow"
@@ -617,7 +635,10 @@ if (!isClient) return null;
 
                 <div className="flex mt-10 mb-5 md:mb-0 justify-between">
                   <div className="flex gap-4">
-                    <button onClick={()=>{router.push("/dashboard");}} className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200">
+                    <button
+                      onClick={handleCancel}
+                      className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200"
+                    >
                       Cancel
                     </button>
                     <button
@@ -639,7 +660,7 @@ if (!isClient) return null;
                     }}
                     className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
                   >
-                     Save & Next 
+                    Save & Next
                   </button>
                 </div>
               </div>
@@ -653,7 +674,7 @@ if (!isClient) return null;
                       htmlFor="image"
                       className="block text-sm font-medium mb-2"
                     >
-                      Upload Images  <span className="text-red-500">*</span> :
+                      Upload Images <span className="text-red-500">*</span> :
                     </label>
                     <Input
                       type="file"
@@ -688,7 +709,7 @@ if (!isClient) return null;
                   htmlFor=""
                   className="block text-sm font-medium mt-10 mb-2"
                 >
-                  Choose a tag  <span className="text-red-500">*</span> :
+                  Choose a tag <span className="text-red-500">*</span> :
                 </label>
                 <div className="flex flex-wrap gap-3">
                   {tagOptions.map((option, index) => (
@@ -699,19 +720,21 @@ if (!isClient) return null;
                           ? "bg-indigo-600 text-white"
                           : "bg-indigo-800 text-white"
                       }`}
-                      onClick={() => handleTagClick(option.value)} // Pass both value and label
+                      onClick={() => handleTagClick(option.value)} 
                     >
                       {option.label}
                     </div>
                   ))}
                 </div>
                 <p className="text-sm text-gray-400 mt-1 ms-1">
-                Select a tag best suitable for the blog for better user understanding.
+                  Select a tag best suitable for the blog for better user
+                  understanding.
                 </p>
 
                 <div className="mt-10 mb-6">
                   <label className="block text-sm font-medium mb-2">
-                    Reading Time (in minutes)  <span className="text-red-500">*</span> :
+                    Reading Time (in minutes){" "}
+                    <span className="text-red-500">*</span> :
                   </label>
                   <Input
                     type="number"
@@ -722,33 +745,16 @@ if (!isClient) return null;
                     placeholder="Enter total minutes"
                   />
                   <p className="text-sm text-gray-400 mt-1 ms-1">
-                  Mention reading time for the blog.
-                  </p>
-                </div>
-
-                <div className="mb-6">
-                  <div className=" flex items-center">
-                    <input
-                      type="checkbox"
-                      id="approved"
-                      checked={formData.approved}
-                      onChange={() =>
-                        handleInputChange("approved", !formData.approved)
-                      }
-                      className="mr-2"
-                    />
-                    <label htmlFor="approved" className="text-sm text-white">
-                      Send To Approved
-                    </label>
-                  </div>
-                  <p className="text-sm text-gray-400 mt-1 ms-1">
-                  Mark the blog as needing approval by admin.
+                    Mention reading time for the blog.
                   </p>
                 </div>
 
                 <div className="flex justify-between mt-6 mb-5 md:mb-0">
                   <div className="flex gap-4">
-                    <button className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200">
+                    <button
+                      onClick={handleCancel}
+                      className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200"
+                    >
                       Cancel
                     </button>
                     <button
@@ -758,31 +764,29 @@ if (!isClient) return null;
                       Previous
                     </button>
                   </div>
-                  <button
-                    onClick={() => {
-                      if (
-                        !formData.time ||
-                        !formData.tags ||
-                        !formData.images ||
-                        formData.images.length === 0
-                      ) {
-                        toast.error(
-                          "Please fill in all fields before proceeding."
-                        );
-                      } else {
-                        saveBlog();
-                      }
-                    }}
-                    className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
-                  >
-                    {isLoading
-                      ? id
-                        ? "Updating..."
-                        : "Saving..."
-                      : id
-                        ? "Update"
-                        : "Save"}
-                  </button>
+
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => handleSave()}
+                      className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
+                    >
+                      {isLoading
+                        ? id
+                          ? "Updating..."
+                          : "Saving..."
+                        : id
+                          ? "Update"
+                          : "Save"}
+                    </button>
+
+                   
+                    <button
+                      onClick={() => handlePublish()}
+                      className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-green-600 hover:bg-green-700"
+                    >
+                      {isPublishLoading ? "Publishing..." : "Publish"}
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -854,7 +858,7 @@ if (!isClient) return null;
                   }}
                 />
                 <p className="text-sm font-semibold mt-2">
-                  Status: {formData.approved ? "Approved" : "Pending"}
+                  Status: {formData.needsApproval ? "Approved" : "Pending"}
                 </p>
               </div>
             </div>
@@ -864,6 +868,5 @@ if (!isClient) return null;
     </>
   );
 };
-
 
 export default BlogMultiStepForm;
