@@ -92,6 +92,8 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   ? product?.productCategory[0]?.label 
   : product?.productCategory;
 
+  const listingCategory = product?.listingCategory;
+
   const handleImageClick = (imageSrc: string) => setActiveImage(imageSrc);
 
   const toggleDescription = () =>
@@ -268,6 +270,9 @@ const getRelativeTime = (dateString: string): string => {
                     />
                   )}
                 </p>
+              </div>
+              <div>
+                <p className="rounded px-1  pl-[5px] bg-white/30 text-white flex items-center justify-center font-bold">{listingCategory}</p>
               </div>
             </div>
           </div>

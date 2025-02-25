@@ -136,7 +136,8 @@ const products = async (req: Request, res: Response) => {
         user_name: product.user?.user_name,
         user_email: product.user?.email,
         affiliated_with: product.affiliated_with,
-        tags: product.tags,  // Include tags in response
+        tags: product.tags,
+        listingCategory: product.listingCategory,
       }));
 
       return res.json({
