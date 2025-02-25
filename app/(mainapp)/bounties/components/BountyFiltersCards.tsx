@@ -34,7 +34,8 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
         setLoading(true);
         const res = await fetch(`/api2/bounties`);
         const getdata = await res.json();
-        setData(getdata?.data);
+        console.log("Fetched Data:", getdata); // Debugging log
+        setData(getdata?.data || []);
       } catch (error) {
         console.error("Error fetching bounties:", error);
       } finally {
@@ -45,60 +46,65 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
   }, []);
 
   useEffect(() => {
-    let bountiesToFilter = bountyStatus === "myBounty" ? myBounties : data;
+    const filtered =
+      bountyStatus === "myBounty"
+        ? myBounties
+        : data
+            .filter((bounty) => {
+              if (
+                selectedCategory !== "all" &&
+                !bounty?.title
+                  .toLowerCase()
+                  .includes(selectedCategory.toLowerCase())
+              ) {
+                return false;
+              }
+              if (
+                bountyStatus !== "all" &&
+                bountyStatus &&
+                bounty.status !== bountyStatus
+              ) {
+                return false;
+              }
+              if (
+                searchQuery &&
+                !bounty.title.toLowerCase().includes(searchQuery)
+              ) {
+                return false;
+              }
+              return true;
+            })
+            .sort((a, b) => {
+              if (sortBy === "reward") {
+                const priceA =
+                  typeof a.estimatedPrice === "string"
+                    ? parseFloat(a.estimatedPrice.replace("$", ""))
+                    : a.estimatedPrice;
+                const priceB =
+                  typeof b.estimatedPrice === "string"
+                    ? parseFloat(b.estimatedPrice.replace("$", ""))
+                    : b.estimatedPrice;
+                return priceB - priceA;
+              }
+              if (sortBy === "posting_date") {
+                const dateA = new Date(a.createdAt);
+                const dateB = new Date(b.createdAt);
+                return dateB.getTime() - dateA.getTime();
+              }
+              return 0;
+            });
 
+    setFilteredBounties(filtered);
+  }, [data, selectedCategory, bountyStatus, searchQuery, sortBy]);
 
-    const finalFiltered = bountiesToFilter
-      .filter((bounty) => {
-        if (
-          selectedCategory !== "all" &&
-          !bounty?.title
-            .toLowerCase()
-            .includes(selectedCategory.toLowerCase())
-        ) {
-          return false;
-        }
-        if (
-          bountyStatus !== "all" &&
-          bountyStatus !== "myBounty" &&
-          bounty.status !== bountyStatus
-        ) {
-          return false;
-        }
-        if (
-          searchQuery &&
-          !bounty.title.toLowerCase().includes(searchQuery)
-        ) {
-          return false;
-        }
-        return true;
-      })
-      .sort((a, b) => {
-        if (sortBy === "reward") {
-          const priceA =
-            typeof a.estimatedPrice === "string"
-              ? parseFloat(a.estimatedPrice.replace("$", ""))
-              : a.estimatedPrice;
-          const priceB =
-            typeof b.estimatedPrice === "string"
-              ? parseFloat(b.estimatedPrice.replace("$", ""))
-              : b.estimatedPrice;
-          return priceB - priceA;
-        }
-        if (sortBy === "posting_date") {
-          const dateA = new Date(a.createdAt);
-          const dateB = new Date(b.createdAt);
-          return dateB.getTime() - dateA.getTime();
-        }
-        return 0;
-      });
-
-
-    setFilteredBounties(finalFiltered);
-  }, [data, selectedCategory, bountyStatus, searchQuery, sortBy, myBounties]);
 
   const handleValueChange = (value: string) => {
     setBountyStatus(value);
+    if (value === "myBounty") {
+      setFilteredBounties(myBounties);
+    } else {
+      setFilteredBounties(data);
+    }
   };
 
   const handleSearch = (query: string) => {
