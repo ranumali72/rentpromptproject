@@ -1,6 +1,7 @@
 import { CollectionConfig } from "payload/types";
 import { admins } from "../../access/admins";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
+import readAccess from "./access/readAccess";
 
 
 export const ContactInfo: CollectionConfig = {
@@ -13,7 +14,7 @@ export const ContactInfo: CollectionConfig = {
   },
 
   access: {
-    read: admins,
+    read: readAccess, 
     create: () => true, 
     update: admins, 
     delete: admins, 

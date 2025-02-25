@@ -1,6 +1,7 @@
 import type { CollectionConfig } from "payload/types";
 import { anyone } from "../../access/anyone";
 import { admins } from "../../access/admins";
+import readAccess from "./access/readAccess";
 
 export const Prices: CollectionConfig = {
   slug: "prices",
@@ -11,7 +12,7 @@ export const Prices: CollectionConfig = {
     hidden: ({ user }) => user.role !== "admin",
   },
   access: {
-    read: anyone,
+    read: readAccess,
     create: admins,
     update: admins,
     delete: admins,

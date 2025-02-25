@@ -12,6 +12,7 @@ import { rappCount } from "./endpoints/rappCount";
 import { productCount } from "./endpoints/productCount";
 import { meapi } from "./endpoints/meapi";
 import { User_Interests } from "../../../constants";
+import readAccess from "./access/readAccess";
 
 const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   if (user && user.role === "admin") return true;
@@ -78,7 +79,7 @@ export const Users: CollectionConfig = {
   },
 
   access: {
-    read: adminsAndUser,
+    read: readAccess,
     create: anyone,
     update: adminsAndUser,
     delete: admins,

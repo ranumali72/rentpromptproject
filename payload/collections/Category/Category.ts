@@ -2,6 +2,7 @@ import { CollectionConfig } from "payload/types";
 // import adminsAndUser from "";
 import { anyone } from "../../access/anyone";
 import { admins } from "../../access/admins";
+import readAccess from "./access/readAccess";
 
 export const Category: CollectionConfig = {
   slug: "category",
@@ -11,7 +12,7 @@ export const Category: CollectionConfig = {
     useAsTitle: "label",
   },
   access: {
-    read: anyone,
+    read: readAccess,
     create: admins,
     update: admins,
     delete: admins,

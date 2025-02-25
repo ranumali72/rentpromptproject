@@ -12,6 +12,11 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
     return false;
   }
 
+  if(req.originalUrl === '/api/payout')
+    {
+      return false
+    }
+
 
   // Means user is in dashboard
   if (isDashboard) {

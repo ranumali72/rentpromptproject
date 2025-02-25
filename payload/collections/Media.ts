@@ -7,6 +7,11 @@ export const Media: CollectionConfig = {
     read: async ({ req }) => {
       const { user } = req;
 
+      if(req.originalUrl === '/api/media')
+        {
+          return false
+      } 
+
       if (!user) {
         // If user is not logged in, show all images
         return true;

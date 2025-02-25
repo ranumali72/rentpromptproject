@@ -33,10 +33,6 @@ export default function CreateBountyForm({ user }) {
     bountyType: "",
   });
 
-  useEffect(() => {
-    console.log("first", formData);
-  }, [formData]);
-
   const [errors, setErrors] = useState({
     title: "",
     content: "",

@@ -1,4 +1,5 @@
 import { CollectionConfig } from "payload/types";
+import readAccess from "./access/readAccess";
 
 
 export const PrivateRapps: CollectionConfig = {
@@ -11,7 +12,7 @@ export const PrivateRapps: CollectionConfig = {
     hidden: ({ user }) => user && (user.role === "admin" || user.role === "user" || user.role === "entAdmin" || user.role === "entUser"),
   },
   access: {
-    read: () => true,
+    read: readAccess,
     create: () => true,
     update: () => true,
     delete: () => true,

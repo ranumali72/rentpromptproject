@@ -73,8 +73,8 @@ const ProductsList = ({
       </div>
 
       {/* Right Content Section */}
-      <div className="md:w-3/4 p-5 text-white">
-        <div className="flex justify-between text-xs text-gray-400 mb-1">
+      <div className="md:w-3/4 px-5 text-white">
+        <div className="flex justify-between items-center text-xs text-gray-400 mb-1">
           <div>
             {new Date(data.createdAt).toLocaleDateString("en-US", {
               year: "numeric",
@@ -134,50 +134,41 @@ const ProductsList = ({
             {data.name
               ? `${data.name.substring(0, 45)}...`
               : "No name Available"}
-          {/* </Link> */}
-          {/* {data.approvedForSale === "approved" ? (
-            <Link href={`/product/${data.slug}`}>
-              {data.name
-                ? `${data.name.substring(0, 45)}...`
-                : "No name Available"}
-            </Link>
-          ) : (
-            <>
-              {data.name
-                ? `${data.name.substring(0, 45)}...`
-                : "No name Available"}
-            </>
-          )} */}
         </h2>
-        <p className="text-sm text-gray-300 mb-2 break-all whitespace-normal">
+        <p className="text-sm text-gray-300 mb-4 break-all whitespace-normal">
           {data.description
             ? `${data.description.substring(0, 250)}...`
             : "No description Available"}
         </p>
-        <div className="flex justify-between gap-1 text-base font-medium text-gray-400 mb-2 ">
-          <Badge className=" bg-indigo-300">
-            <div>
-              <img src={coinImage.src} alt="" className="h-5 w-5" />
-            </div>
-            <p className="pl-1 text-sm"> {data.price}</p>
-          </Badge>
-          <div className="flex items-center  gap-2 text-gray-400">
-            {/* <div className="text-sm font-medium">
-              {data.category && (
-                <Badge className=" bg-indigo-300 rounded-lg cursor-default">
-                  {data.category || "Unknown category"}
-                </Badge>
-              )}
-            </div> */}
-            <div>
-              {data.product_type && (
-                <Badge className=" bg-indigo-300 rounded-lg cursor-default">
-                  {data.product_type || "Unknown product_type"}
-                </Badge>
-              )}
-            </div>
-          </div>
-        </div>
+        <div className="flex justify-between items-center gap-4 text-base font-medium text-gray-400">
+  {/* Left Section */}
+  <div className="flex items-center gap-3">
+    {/* Price Badge */}
+    <Badge className="bg-indigo-300 flex items-center gap-0.5 py-0.5 px-2 rounded-lg">
+      <img src={coinImage.src} alt="Coin" className="h-5 w-5" />
+      <p className="text-base text-gray-800 font-bold">{data.price}</p>
+    </Badge>
+
+    {/* Category and Product Type Badges */}
+    <div className="flex items-center gap-2">
+      {data.category && (
+        <Badge className="bg-indigo-300 text-gray-800 text-sm font-medium py-1 px-2 rounded-lg cursor-default">
+          {data.category || "Unknown category"}
+        </Badge>
+      )}
+      {data.product_type && (
+        <Badge className="bg-indigo-300 text-gray-800 text-sm font-medium py-1 px-2 rounded-lg cursor-default">
+          {data.product_type || "Unknown product_type"}
+        </Badge>
+      )}
+    </div>
+  </div>
+
+  {/* Right Section */}
+  <div>
+    <p className="text-sm text-slate-300 capitalize">status: {data.approvedForSale}</p>
+  </div>
+</div>
       </div>
     </article>
   

@@ -4,6 +4,7 @@ import { groq } from "./providers/Groq/field";
 import { replicate } from "./providers/Replicate/field";
 import { openai } from "./providers/Openai/field";
 import { falai } from "./providers/FalAi/field";
+import readAccess from "./access/readAccess";
 export const Models: CollectionConfig = {
   slug: "models",
   admin: {
@@ -41,6 +42,9 @@ export const Models: CollectionConfig = {
       },
     },
   ],
+  access: {
+    read: readAccess,
+  },
   fields: [
     // model name
     {

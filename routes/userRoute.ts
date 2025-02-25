@@ -77,7 +77,7 @@ const signIn = async (req: Request, res: Response) => {
   if (users[0].role === "entUser") {
     return res.status(200).send({
       success: false,
-      message: "Enterprice user cant login here.",
+      message: "Enterprise user can't login here",
     });
   }
 

@@ -8,6 +8,7 @@ import { Step1 } from "@/components/productsteps/stepfirst";
 import { Step2 } from "@/components/productsteps/steptwo";
 import { Step3 } from "@/components/productsteps/stepthree";
 import { Step4 } from "@/components/productsteps/stepfour";
+import { toast } from "sonner";
 
 export default function MultiStepForm() {
   const router = useRouter();
@@ -117,10 +118,10 @@ export default function MultiStepForm() {
               product_files: productData.product_files || null,
             }));
           } else {
-            console.error("Failed to fetch product data.");
+            toast.error("Failed to fetch product data.");
           }
         } catch (error) {
-          console.error("Error fetching product:", error);
+          toast.error("Error fetching product:", error);
         }
       };
 

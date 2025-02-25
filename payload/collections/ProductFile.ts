@@ -42,6 +42,11 @@ export const ProductFiles: CollectionConfig = {
     read: async ({ req }) => {
       const { user } = req;
 
+      if(req.originalUrl === '/api/product_files')
+        {
+          return false
+      } 
+
       if (!user) {
         // If user is not logged in, show all productfiles
         return true;

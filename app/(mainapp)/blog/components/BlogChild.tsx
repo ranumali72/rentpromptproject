@@ -159,7 +159,7 @@ const BlogChild = () => {
             })} · {blog.time} mins
           </p>
         </div>
-        <div className="px-4 py-2 mb-6 flex flex-col justify-between">
+        <div className="p-3 mb-6 flex flex-col justify-between">
           <div>
           <h5 className="text-gray-100 font-bold text-lg tracking-tight mb-2 break-words whitespace-normal line-clamp-2">
             {blog.title}
@@ -168,7 +168,7 @@ const BlogChild = () => {
             {blog.content.substring(0, 155)}...
           </p>
           </div>
-          <div className="flex flex-wrap gap-2 absolute bottom-2">
+          <div className="flex flex-wrap gap-2 absolute bottom-3">
             {blog.tags.split(",").map((tag, index) => (
               <span
                 key={index}
