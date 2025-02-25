@@ -570,7 +570,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             </div>
             <div className="hidden md:hidden lg:block">
               <div className="flex gap-2">
-                <Button
+                {/* <Button
                   variant={`${selectedView === "rapps" ? "gradient" : "white"}`}
                   className={`w-full p-2 text-center rounded-lg ${
                     selectedView === "rapps"
@@ -593,7 +593,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
                   onClick={() => setSelectedView("products")}
                 >
                   Products
-                </Button>
+                </Button> */}
               </div>
             </div>
 
