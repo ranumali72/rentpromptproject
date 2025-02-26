@@ -67,7 +67,7 @@ const App = () => {
                         description="Explore Blogs for expert insights on AI applications, prompt optimization, and the latest trends in Artificial Intelligence!"
                         tag="Blogs"
                         title="Learn, grow and share with RentPrompts Blog and Stay ahead in the AI revolution"
-                        image="./img/generate_banner.png"
+                        image="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/generate_banner.png"
                         image1=""
                         />
                         </div>
