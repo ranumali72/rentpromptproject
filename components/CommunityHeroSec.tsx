@@ -29,7 +29,8 @@ const CommunityHeroSec = () => {
               <HoverBorderGradient
                 containerClassName="rounded-xl"
                 as="button"
-                className="bg-gradient-to-r from-violet-400 to-purple-300 text-xl md:text-3xl text-white flex items-center space-x-2 hover:bg-blue-500 px-6 md:px-10 py-1 md:py-3 hover:text-black"
+                className=" bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700
+                 text-xl md:text-3xl text-white flex items-center space-x-2 hover:bg-blue-500 px-6 md:px-10 py-1 md:py-3 hover:text-black"
               >
                 <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank">
                   Join Us

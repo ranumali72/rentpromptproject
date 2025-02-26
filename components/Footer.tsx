@@ -183,13 +183,6 @@ const Footer = () => {
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
-                  href="/services"
-                >
-                  {" "}
-                  Consulting Services{" "}
-                </Link>
-                <Link
-                  className="hover:text-indigo-500 text-center"
                   href="/generate/text"
                 >
                   {" "}
@@ -247,7 +240,7 @@ const Footer = () => {
           </div>
         </div>
         <p className="mt-10 text-xs flex px-4 text-center items-center justify-center lg:hidden">
-          © 2024 CREX RentPrompts Pvt Ltd. All rights reserved.
+          © 2025 CREX RentPrompts Pvt Ltd. All rights reserved.
         </p>
       </div>
     </footer>
