@@ -10,9 +10,8 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
     if(req.originalUrl === '/api/users')
       {
         return false
-    } 
-    if(user.role === "admin" || user.role === "user" || user.role === "entAdmin" || user.role === "entUser"){
-        return true;
+    } else{
+      return true;
     }
  
 };
