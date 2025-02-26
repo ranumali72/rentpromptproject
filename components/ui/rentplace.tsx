@@ -226,6 +226,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       const displayProductsParam = params.get("displayProducts");
       if (displayProductsParam === "true") {
         setDisplayProducts(true);
+        
         setFilters(initialFilters.productsOnly);
       } else {
         setDisplayProducts(false);
@@ -237,6 +238,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   useEffect(() => {
     if (selectedView === "products") {
       setDisplayProducts(true);
+      handleClearFilters();
       setFilters(initialFilters.productsOnly);
     } else if (selectedView === "rapps") {
       setDisplayProducts(false);
