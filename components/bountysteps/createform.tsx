@@ -115,21 +115,16 @@ export default function CreateBountyForm({ user }) {
   };
 
   useEffect(() => {
-    // If there is a slug, fetch the product details based on the slug
     if (id) {
       const fetchProduct = async () => {
         try {
-          const response = await fetch(`/api/bounties/${id}`); // Replace with your API endpoint
-          // console.log("response", response);
+          const response = await fetch(`/api/bounties/${id}`);
           if (response.ok) {
             const bountyData = await response.json();
-            // console.log("productData", bountyData);
 
             const completionDate =
               bountyData?.completionDate &&
               new Date(bountyData.completionDate).toISOString().split("T")[0];
-
-            // Assuming the response is in a format similar to the formData shape
             setFormData({
               title: bountyData?.title || "",
               content: bountyData?.content || "",
@@ -143,8 +138,6 @@ export default function CreateBountyForm({ user }) {
               tags: bountyData?.tags || [],
               bountyType: bountyData.bountyType,
             });
-
-            // console.log("response", response);/
           } else {
             console.error("Failed to fetch product data.");
           }
@@ -157,23 +150,21 @@ export default function CreateBountyForm({ user }) {
     }
   }, [id]);
 
-  const handleFormSubmit = async () => {
-    formData.user = user?.id;
+  const handleFormSubmit = async (needsApprovalValue: boolean) => {
     setIsLoading(true);
-    // console.log("formdata", formData);
 
     if (!validateStepThree()) {
-      setIsLoading(false); // Stop loading if validation fails
+      setIsLoading(false);
       return;
     }
+
     try {
-      // Check user coin balance if required
       const userCoinBalance = user?.coinBalance ?? 0;
-      // Example: Replace with actual user balance
       const estimatedPrice = parseFloat(formData.estimatedPrice);
 
       if (userCoinBalance < estimatedPrice) {
         toast.error("Insufficient balance. Please recharge your account.");
+        setIsLoading(false);
         return;
       }
 
@@ -184,9 +175,15 @@ export default function CreateBountyForm({ user }) {
       formDataToSend.append("completionDate", formData.completionDate);
       formDataToSend.append("estimatedPrice", formData.estimatedPrice);
       formDataToSend.append("bountyType", formData.bountyType);
-      formDataToSend.append("user", formData.user);
+      formDataToSend.append("user", user?.id);
       formDataToSend.append("termsAccepted", formData.termsAccepted.toString());
-      formDataToSend.append("needsApproval", (formData as any).needsApproval);
+
+      // Use the passed `needsApprovalValue` instead of formData.needsApproval
+      formDataToSend.append(
+        "needsApproval",
+        needsApprovalValue ? "true" : "false"
+      );
+
       formDataToSend.append("product_files", formData.product_files);
 
       // Add tags
@@ -215,21 +212,16 @@ export default function CreateBountyForm({ user }) {
           }
         );
       }
+
       if (bountyResponse.ok) {
         const result = await bountyResponse.json();
-        if (id) {
-          toast.success("Bounty update successfully!");
-          // console.log("Bounty created successfully:", result);
-        } else {
-          toast.success("Bounty created successfully!");
-          // console.log("Bounty created successfully:", result);
-          localStorage.removeItem("formStep");
-          localStorage.removeItem("formData");
-        }
+        toast.success(
+          id ? "Bounty updated successfully!" : "Bounty created successfully!"
+        );
+
         localStorage.removeItem("formStep");
         localStorage.removeItem("formData");
         router.push("/dashboard/bounties");
- 
       } else {
         const error = await bountyResponse.json();
         console.error("Failed to create bounty:", error);
@@ -257,7 +249,7 @@ export default function CreateBountyForm({ user }) {
       try {
         const parsedData = JSON.parse(savedData);
         console.log("Loaded formData from localStorage:", parsedData);
-        setFormData((prev) => ({ ...prev, ...parsedData })); // Merge with initial state
+        setFormData((prev) => ({ ...prev, ...parsedData }));
       } catch (error) {
         console.error("Error parsing saved form data:", error);
       }
@@ -327,56 +319,70 @@ export default function CreateBountyForm({ user }) {
             <StepNavigation step={currentStep} totalSteps={totalSteps} />
             <div>{renderStep()}</div>
             <div className="flex justify-between pt-4">
-            <div className="flex gap-4">
-              {currentStep !== 1 && (
-                <button
-                  onClick={prevStep}
-                  className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
-                >
-                  Previous
-                </button>
-              )}
+              <div className="flex gap-4">
+                {currentStep !== 1 && (
+                  <button
+                    onClick={prevStep}
+                    className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
+                  >
+                    Previous
+                  </button>
+                )}
 
-              {/* Cancel Button (Only on Step 1) */}
-              {currentStep === 1  && (
-                <button
-                  onClick={handleCancel}
-                  className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
-                >
-                  Cancel
-                </button>
-              )}
-                 { currentStep === 2 && (
-                <button
-                  onClick={handleCancel}
-                  className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
-                >
-                  Cancel
-                </button>
-              )}
-                     { currentStep === 3 && (
-                <button
-                  onClick={handleCancel}
-                  className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
-                >
-                  Cancel
-                </button>
-              )}
-
-</div>
+                {/* Cancel Button (Only on Step 1) */}
+                {currentStep === 1 && (
+                  <button
+                    onClick={handleCancel}
+                    className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
+                  >
+                    Cancel
+                  </button>
+                )}
+                {currentStep === 2 && (
+                  <button
+                    onClick={handleCancel}
+                    className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
+                  >
+                    Cancel
+                  </button>
+                )}
+                {currentStep === 3 && (
+                  <button
+                    onClick={handleCancel}
+                    className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
               {currentStep === 3 ? (
-                <button
-                  onClick={handleFormSubmit}
-                  // className="bg-blue-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-all duration-300"
-                  disabled={!formData.termsAccepted}
-                  className={`${
-                    formData.termsAccepted
-                      ? "bg-indigo-600 hover:bg-indigo-700"
-                      : "bg-gray-400 cursor-not-allowed"
-                  }  text-white py-2 px-10 rounded-lg font-semibold shadow-md  transition-all duration-300`}
-                >
-                  {isLoading ? "Submitting..." : "Submit"}
-                </button>
+                <div className="flex gap-4">
+                  {/* Publish Button (Without Approval) */}
+                  <button
+                    onClick={() => handleFormSubmit(false)}
+                    className={`${
+                      formData.termsAccepted
+                        ? "bg-green-600 hover:bg-green-700"
+                        : "bg-gray-400 cursor-not-allowed"
+                    } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
+                    disabled={!formData.termsAccepted}
+                  >
+                    {isLoading ? "Submitting..." : "Submit"}
+                  </button>
+
+                  {/* Submit Button (With Approval) */}
+                  <button
+                    onClick={() => handleFormSubmit(true)}
+                    className={`${
+                      formData.termsAccepted
+                        ? "bg-indigo-600 hover:bg-indigo-700"
+                        : "bg-gray-400 cursor-not-allowed"
+                    } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
+                    disabled={!formData.termsAccepted}
+                  >
+                    {isLoading ? "Publishing... " : " Publish"}
+                  </button>
+                </div>
               ) : (
                 <button
                   onClick={nextStep}

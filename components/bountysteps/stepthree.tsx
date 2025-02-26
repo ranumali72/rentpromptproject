@@ -14,19 +14,14 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
 
     setFormData({
       ...formData,
-      [name]: type === "checkbox" ? checked : value, // Update based on input type
+      [name]: type === "checkbox" ? checked : value,
     });
   };
 
   useEffect(() => {
-    // setFile(formData.product_files);
     if (formData.product_files) {
       setFileUploaded(true);
     }
-    // setFormData((prev) => ({
-    //   ...prev,
-    //   product_files: formData?.product_files?.id,
-    // }));
   }, [formData.product_files]);
 
   const handleFileChange = async (e) => {
@@ -39,17 +34,14 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
     console.log("selectedFile", selectedFile);
     setErrors((prevErrors) => ({
       ...prevErrors,
-      product_files: "", // Remove the specific error
+      product_files: "",
     }));
     setLoading(true);
     setFileUploaded(false);
-    setFile(selectedFile); // For displaying file name
+    setFile(selectedFile);
     try {
       const fileFormData = new FormData();
       fileFormData.append("file", selectedFile);
-      // console.log("fileFormData", fileFormData);
-
-      // Uploading the file
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`,
         {
@@ -64,36 +56,26 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
       }
 
       const fileData = await response.json();
-      // console.log("fileData", fileData);
-
-      // Assuming the API returns an object or array of file details
-      const uploadedFileIds = fileData.doc.id; // Extract IDs
-      // console.log("Uploaded File IDs:", uploadedFileIds);
-      // Update formData with uploaded file IDs
+      const uploadedFileIds = fileData.doc.id;
       setFormData((prev) => ({
         ...prev,
         product_files: uploadedFileIds,
       }));
       setErrors((prevErrors) => ({
         ...prevErrors,
-        product_files: "", // Remove the specific error
+        product_files: "",
       }));
       setFileUploaded(true);
-      // toast.success("File uploaded successfully!");
     } catch (error) {
       console.error("Error uploading file:", error);
       toast.error("Failed to upload product files. Please try again.");
     } finally {
-      setLoading(false); // Stop the loader
+      setLoading(false);
     }
   };
 
   return (
     <div className="grid gap-6">
-      {/* <h2 className="text-4xl font-extrabold text-center text-white break-words whitespace-normal">
-        Step 3: Completion Details
-      </h2> */}
-      {/* Related Files */}
       <div className="flex flex-col">
         <label className="text-sm font-medium">Related Files:</label>
         <Input
@@ -102,8 +84,9 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
           onChange={handleFileChange}
           className="w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
-         <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
-          Upload if any file is required for better understanding of bounty requirements.
+        <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
+          Upload if any file is required for better understanding of bounty
+          requirements.
         </p>
         <div className="mt-2 flex flex-wrap items-center space-x-2">
           {file && (
@@ -120,11 +103,6 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
                 ✅ File uploaded successfully!
               </span>
             )}
-            {/* {errors.product_files && (
-              <p className="text-red-500 text-sm mt-0">
-                {errors.product_files}
-              </p>
-            )} */}
           </div>
         </div>
       </div>
@@ -138,12 +116,9 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
             className="mr-2"
             required
           />
-           <Link
-            href={"/bountytandc"}
-             target="_blank"
-            >
-              Accept Terms and Conditions
-            </Link>
+          <Link href={"/bountytandc"} target="_blank">
+            Accept Terms and Conditions
+          </Link>
         </label>
         <p className="text-sm text-gray-400 mt-1 ms-1">
           Accepting bounty terms and conditions is mandatory.
@@ -151,24 +126,6 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
         {errors.termsAccepted && (
           <p className="text-red-500 text-sm mt-1">{errors.termsAccepted}</p>
         )}
-      </div>
-
-      {/* Send for Approval */}
-      <div>
-        <label className="flex items-center cursor-pointer">
-          <input
-            type="checkbox"
-            name="needsApproval"
-            checked={formData.needsApproval}
-            onChange={handleInputChange}
-            className="mr-2"
-            required
-          />
-          Send for Approval
-        </label>
-        <p className="text-sm text-gray-400 mt-1 ms-1">
-                  Mark this as needing approval by admin.
-        </p>
       </div>
     </div>
   );
