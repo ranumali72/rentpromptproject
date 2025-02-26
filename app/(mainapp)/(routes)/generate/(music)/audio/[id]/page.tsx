@@ -6,7 +6,7 @@ import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Download } from "lucide-react";
+import { ArrowLeft, Copy, Download, Zap } from "lucide-react";
 import { Label } from "@radix-ui/react-dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useParams, useRouter } from "next/navigation";
@@ -94,13 +94,9 @@ const ModelDetails = () => {
     try {
       setSpinLoading(true);
       toast.loading("Running...");
-
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
-      // console.log("audio formObject", formObject);
       const finalModelSetting = modelSettings ? modelSettings : model.settings;
-      // console.log("finalModelSetting audio", finalModelSetting);
-
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
         { obj: formObject, settings: finalModelSetting, url: base64Image }
@@ -110,10 +106,8 @@ const ModelDetails = () => {
         toast.error(runResponse.message);
         return;
       }
-      // console.log("runResponse audio", runResponse);
       const { output } = runResponse;
       const newAudioFile = output?.audio_file?.url;
-      // console.log("newAudioFile", newAudioFile);
       setAudioFile(null);
       setAudioFile(newAudioFile);
       setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
@@ -355,9 +349,16 @@ const ModelDetails = () => {
               <button
                 type="submit"
                 disabled={spinLoading}
-                className="w-full py-3 mt-4 rounded-lg text-lg font-semibold text-white bg-gradient-to-r from-yellow-500 to-yellow-500 hover:from-yellow-600 hover:to-yellow-500 transition-all ease-in-out shadow-lg"
+                className="w-full py-3 mt-4 rounded-lg text-lg font-semibold text-white 
+                bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700
+                transition-all ease-in-out shadow-lg"
               >
-                {spinLoading ? "Running..." : "Run Model"}
+              {spinLoading ? "Generating..." :
+               <div className="flex items-center justify-center text-center space-x-2">
+               <span>Generate</span>
+               <Zap className="fill-yellow-500 stroke-2 w-6 h-6" />
+             </div>
+              }
               </button>
             </form>
 

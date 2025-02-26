@@ -413,7 +413,8 @@ const Pricing: React.FC = () => {
 
                 <button
                   onClick={() => handleButtonClick(plan)} // Function to open the popup
-                  className="bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700 text-white text-sm font-medium py-2 px-4 rounded-md w-full"
+                  className="bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700
+                   text-white text-sm font-medium py-2 px-4 rounded-md w-full"
                 >
                   {plan.button}
                 </button>

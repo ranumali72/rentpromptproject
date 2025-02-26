@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
-import { Copy, Download, Pencil } from "lucide-react";
+import { Copy, Download, Pencil, Zap } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import coinImage from "../../public/img/coin-png.png";
@@ -307,7 +307,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         <h2 className="text-xl font-bold">Try this App </h2>
         {user && rapp.creatorId === user?.id && (
           <a
-            href={`https://rentprompts.ai/`}
+            href={`https://rentprompts.ai/dashboard/projects`}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -590,9 +590,16 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         <div className="w-full text-center px-4">
           <button
             type="submit"
-            className=" bg-gradient-to-br from-indigo-700 to-indigo-800 text-white px-10 py-4 mb-2 rounded  w-[300px] mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20"
+            className="bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700
+             text-white font-bold px-10 py-4 mb-2 rounded w-full mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20"
           >
-            {spinLoading ? <div>Generating...</div> : <div>Generate</div>}
+            {spinLoading ? <div>Generating...</div> : 
+            // <div>Generate   <Zap className="fill-yellow-400" /></div>
+            <div className="flex items-center justify-center text-center space-x-2">
+  <span>Generate</span>
+  <Zap className="fill-yellow-500 stroke-2 w-6 h-6" />
+</div>
+            }
           </button>
         </div>
 

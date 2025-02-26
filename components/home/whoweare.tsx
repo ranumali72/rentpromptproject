@@ -56,7 +56,7 @@ const WhoWeAre = () => {
                   Explore Marketplace
                 </Button>
                 </Link>
-                <Link href="/">
+                <Link href="https://rentprompts.ai/">
                 <Button variant="gradient">
                   Launch AI Studio
                 </Button>
