@@ -35,6 +35,7 @@ export default function CreateBountyForm({ user }) {
     slug: "",
     bountyType: "",
   });
+  const [clickedButton, setClickedButton] = useState(null);
 
   const [errors, setErrors] = useState({
     title: "",
@@ -240,6 +241,18 @@ export default function CreateBountyForm({ user }) {
     }
   };
 
+  const handleSubmitWrapper = (needsApprovalValue) => {
+    if (clickedButton !== null) return; // Prevent multiple clicks
+
+    setClickedButton(needsApprovalValue ? "publish" : "submit"); // Track which button was clicked
+    setIsLoading(true);
+
+    handleFormSubmit(needsApprovalValue).finally(() => {
+      setIsLoading(false);
+      setClickedButton(null); // Reset clicked button after request completes
+    });
+  };
+
   useEffect(() => {
     const savedStep = localStorage.getItem("formStep");
     const savedData = localStorage.getItem("formData");
@@ -362,28 +375,31 @@ export default function CreateBountyForm({ user }) {
                 <div className="flex gap-4">
                   {/* Publish Button (Without Approval) */}
                   <button
-                    onClick={() => handleFormSubmit(false)}
+                    onClick={() => handleSubmitWrapper(false)}
                     className={`${
                       formData.termsAccepted
                         ? "bg-green-600 hover:bg-green-700"
                         : "bg-gray-400 cursor-not-allowed"
                     } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
-                    disabled={!formData.termsAccepted}
+                    disabled={!formData.termsAccepted || clickedButton !== null}
                   >
-                    {isLoading ? "Submitting..." : "Submit"}
+                    {isLoading && clickedButton === "submit"
+                      ? "Submitting..."
+                      : "Submit"}
                   </button>
 
-                  {/* Submit Button (With Approval) */}
                   <button
-                    onClick={() => handleFormSubmit(true)}
+                    onClick={() => handleSubmitWrapper(true)}
                     className={`${
                       formData.termsAccepted
                         ? "bg-indigo-600 hover:bg-indigo-700"
                         : "bg-gray-400 cursor-not-allowed"
                     } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
-                    disabled={!formData.termsAccepted}
+                    disabled={!formData.termsAccepted || clickedButton !== null}
                   >
-                    {isLoading ? "Publishing... " : " Publish"}
+                    {isLoading && clickedButton === "publish"
+                      ? "Publishing..."
+                      : "Publish"}
                   </button>
                 </div>
               ) : (
