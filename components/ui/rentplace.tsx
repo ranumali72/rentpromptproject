@@ -242,6 +242,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       setFilters(initialFilters.productsOnly);
     } else if (selectedView === "rapps") {
       setDisplayProducts(false);
+      handleClearFilters();
       setFilters(initialFilters.all);
     }
   }, [selectedView]);
