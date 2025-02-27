@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 
 interface ConfirmationModalProps {
   isOpen: boolean;
-  onConfirm: () => void;
+  onConfirm: (e: any) => void;
   onCancel: () => void;
   title?: string;
   message?: string;

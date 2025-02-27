@@ -120,9 +120,6 @@ export const runModelHandler: PayloadHandler = async (
       output: modelOutput,
       message: "Model run successfully",
     });
-
-    // console.log("modeloutput \n", modelOutput);
-
   } catch (error) {
     console.error("Error in runModelHandler:", error);
     res.status(500).send({ success: false, message: error.message });
