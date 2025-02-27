@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 
 interface ConfirmationModalProps {
+  component?: string;
   isOpen: boolean;
   onConfirm: (e: any) => void;
   onCancel: () => void;
@@ -9,6 +10,7 @@ interface ConfirmationModalProps {
 }
 
 const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
+  component,
   isOpen,
   onConfirm,
   onCancel,
@@ -37,14 +39,14 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div className={`fixed inset-0 bg-black ${component === "pro1st" || "pro2nd" || "pro3rd" || "bountyForm" || "blogForm" ? "bg-opacity-85" : "bg-opacity-50"} flex items-center justify-center z-50`}>
       <div
         className="bg-[#111C44] p-6 rounded shadow-lg max-w-sm w-full "
         ref={modalRef}
       >
         <h2 className="text-lg font-semibold mb-4">{title}</h2>
         <p className="text-sm text-white mb-6">{message}</p>
-        <div className="flex justify-end space-x-3">
+        <div className="flex justify-end space-x-3"> 
           <button
             // onClick={onCancel}
             onClick={(e) => {

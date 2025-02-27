@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import StepNavigation from "../ui/dashboard/StepNavigation";
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
+import ConfirmationModal from "../ui/dashboard/confirmdelete";
 
 const BlogMultiStepForm = ({ user }) => {
   const router = useRouter();
@@ -511,11 +512,13 @@ const BlogMultiStepForm = ({ user }) => {
   h6 { font-size: 0.67rem; }
 </style>${formData.richText}`;
 
-  const handleCancel = () => {
+  const confirmDelete = () => {
     localStorage.removeItem("blogFormData");
     localStorage.removeItem("blogFormStep");
     router.push("/dashboard");
   };
+  
+  const closeModal = () => setIsModalOpen(false);
 
   if (!isClient) return null;
   return (
@@ -843,7 +846,15 @@ const BlogMultiStepForm = ({ user }) => {
           </div>
         </div>
       </div>
-      {isModalOpen && (
+      <ConfirmationModal
+      component="blogForm"
+        isOpen={isModalOpen}
+        onConfirm={confirmDelete}
+        onCancel={closeModal}
+        title="Confirm Cancel"
+        message={`Are you sure you want to cancel?`}
+      />
+      {/* {isModalOpen && (
       <SpaceModal
         title=""
         description=""
@@ -866,7 +877,7 @@ const BlogMultiStepForm = ({ user }) => {
           </div>
         </div>
       </SpaceModal>
-    )}
+    )} */}
     </>
   );
 };

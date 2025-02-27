@@ -7,6 +7,7 @@ import coinImage from "../../public/img/coin-png.png";
 import { useRouter } from "next/navigation";
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
+import ConfirmationModal from "../ui/dashboard/confirmdelete";
 
 interface FormDataType {
   name: string;
@@ -76,10 +77,12 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
     }
   };
 
-  const handleCancel=()=>{
+  const confirmDelete = () => {
     localStorage.removeItem("productFormData");
     router.push("/dashboard");
-  }
+  };
+
+  const closeModal = () => setIsModalOpen(false);
 
   return (
     <>
@@ -178,7 +181,15 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
         </button>
       </div>
     </div>
-    {isModalOpen && (
+    <ConfirmationModal
+      component="prod2nd"
+        isOpen={isModalOpen}
+        onConfirm={confirmDelete}
+        onCancel={closeModal}
+        title="Confirm Cancel"
+        message={`Are you sure you want to cancel?`}
+      />
+    {/* {isModalOpen && (
       <SpaceModal
         title=""
         description=""
@@ -201,7 +212,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           </div>
         </div>
       </SpaceModal>
-    )}
+    )} */}
     </>
   );
 };
