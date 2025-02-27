@@ -186,7 +186,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               <img
                 src={userImage}
                 alt={`${userName}'s Profile`}
-                className="w-8 h-8 md:w-10 md:h-10 rounded-full"
+                className="w-8 h-8 md:w-10 md:h-10 rounded-full object-cover"
                  loading="lazy"
               />
             ) : (
