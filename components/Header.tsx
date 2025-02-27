@@ -231,6 +231,7 @@ const Navbar = ({ user }) => {
               { href: "/bounties", label: "BOUNTY" },
               { href: "/ai-apps", label: "AI APPS" },
               { href: "/marketplace", label: "MARKETPLACE" },
+              // { href: "/products", label: "PRODUCTS" },
               { href: "/generate", label: "GENERATE" },
               { href: "/academy", label: "ACADEMY" },
               { href: "/blog", label: "BLOGS" },
@@ -247,7 +248,7 @@ const Navbar = ({ user }) => {
               >
                 <button
                   className={`${
-                    ["/ai-apps", "/marketplace", "/generate"].includes(href)
+                    ["/ai-apps", "/marketplace", "/products", "/generate"].includes(href)
                       ? "bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent"
                       : ""
                   } ${

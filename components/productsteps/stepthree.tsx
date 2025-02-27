@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { Input } from "../ui/input";
 import CustomDropdown from "../ui/dashboard/customdropdown";
 import { useRouter } from "next/navigation";
+import { SpaceModal } from "@/components/SpaceModal";
+import { Button } from "@/components/ui/button";
 
 type ValidationErrors = {
   images?: string;
@@ -16,6 +18,7 @@ type ValidationErrors = {
 };
 
 export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [images, setImages] = useState(formData.images || []);
   const [affiliated_with, setaffiliated_with] = useState(
     formData.affiliated_with || ""
@@ -247,6 +250,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   }
 
   return (
+    <>
     <div className="p-8 mx-auto text-white">
       {/* <h3 className="md:text-3xl text-2xl font-bold text-center mb-6">
         Step 3 : Product Details
@@ -381,7 +385,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             Previous
           </button>
           <button
-            onClick={handleCancel}
+            onClick={()=>setIsModalOpen(true)}
             className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
           >
             Cancel
@@ -396,5 +400,30 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         </button>
       </div>
     </div>
+    {isModalOpen && (
+      <SpaceModal
+        title=""
+        description=""
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+        }}
+      >
+        <div className="space-y-3 py-2 pb-2">
+          <p className="text-2xl font-bold">
+            Are you sure you want to cancel? This will erase all your filled data.
+          </p>
+          <div className="pt-6 space-x-2 flex items-center justify-end">
+            <Button variant="outline" onClick={() => setIsModalOpen(false)}>
+              Close
+            </Button>
+            <Button variant="outline" onClick={handleCancel}>
+              Confirm
+            </Button>
+          </div>
+        </div>
+      </SpaceModal>
+    )}
+    </>
   );
 };

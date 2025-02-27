@@ -11,6 +11,8 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import StepNavigation from "../ui/dashboard/StepNavigation";
+import { SpaceModal } from "@/components/SpaceModal";
+import { Button } from "@/components/ui/button";
 
 const BlogMultiStepForm = ({ user }) => {
   const router = useRouter();
@@ -20,6 +22,7 @@ const BlogMultiStepForm = ({ user }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isPublishLoading, setisPublishLoading] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
@@ -562,7 +565,7 @@ const BlogMultiStepForm = ({ user }) => {
                 </div>
                 <div className="flex justify-between">
                   <button
-                    onClick={handleCancel}
+                    onClick={()=>setIsModalOpen(true)}
                     className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200"
                   >
                     Cancel
@@ -608,7 +611,7 @@ const BlogMultiStepForm = ({ user }) => {
                 <div className="flex mt-10 mb-5 md:mb-0 justify-between">
                   <div className="flex gap-4">
                     <button
-                      onClick={handleCancel}
+                      onClick={()=>setIsModalOpen(true)}
                       className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200"
                     >
                       Cancel
@@ -728,7 +731,7 @@ const BlogMultiStepForm = ({ user }) => {
                 <div className="flex justify-between mt-6 mb-5 md:mb-0">
                   <div className="flex gap-4">
                     <button
-                      onClick={handleCancel}
+                      onClick={()=>setIsModalOpen(true)}
                       className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200"
                     >
                       Cancel
@@ -840,6 +843,30 @@ const BlogMultiStepForm = ({ user }) => {
           </div>
         </div>
       </div>
+      {isModalOpen && (
+      <SpaceModal
+        title=""
+        description=""
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+        }}
+      >
+        <div className="space-y-3 py-2 pb-2">
+          <p className="text-2xl font-bold">
+            Are you sure you want to cancel? This will erase all your filled data.
+          </p>
+          <div className="pt-6 space-x-2 flex items-center justify-end">
+            <Button variant="outline" onClick={() => setIsModalOpen(false)}>
+              Close
+            </Button>
+            <Button variant="outline" onClick={handleCancel}>
+              Confirm
+            </Button>
+          </div>
+        </div>
+      </SpaceModal>
+    )}
     </>
   );
 };

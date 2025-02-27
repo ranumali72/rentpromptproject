@@ -616,6 +616,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
               filters={productReelFilterCriteria}
               title=""
               user={user}
+              component="marketplace"
             />
           ) : (
             <div className="flex flex-col">

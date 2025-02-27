@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { SpaceModal } from "@/components/SpaceModal";
+import { Button } from "@/components/ui/button";
 
 import StepNavigation from "../ui/dashboard/StepNavigation";
 
@@ -18,6 +20,7 @@ export default function CreateBountyForm({ user }) {
   const id = searchParams.get("Id");
   const [currentStep, setCurrentStep] = useState(1);
   const [step, setStep] = useState(1);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
@@ -345,7 +348,7 @@ export default function CreateBountyForm({ user }) {
                 {/* Cancel Button (Only on Step 1) */}
                 {currentStep === 1 && (
                   <button
-                    onClick={handleCancel}
+                    onClick={() => setIsModalOpen(true)}
                     className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
                   >
                     Cancel
@@ -353,7 +356,8 @@ export default function CreateBountyForm({ user }) {
                 )}
                 {currentStep === 2 && (
                   <button
-                    onClick={handleCancel}
+
+                    onClick={() => setIsModalOpen(true)}
                     className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
                   >
                     Cancel
@@ -361,7 +365,7 @@ export default function CreateBountyForm({ user }) {
                 )}
                 {currentStep === 3 && (
                   <button
-                    onClick={handleCancel}
+                    onClick={() => setIsModalOpen(true)}
                     className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
                   >
                     Cancel
@@ -411,6 +415,31 @@ export default function CreateBountyForm({ user }) {
           </div>
         </div>
       </div>
+      {isModalOpen && (
+        <SpaceModal
+          title=""
+          description=""
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false);
+          }}
+        >
+          <div className="space-y-3 py-2 pb-2">
+            <p className="text-2xl font-bold">
+              Are you sure you want to cancel? This will erase all your filled
+              data.
+            </p>
+            <div className="pt-6 space-x-2 flex items-center justify-end">
+              <Button variant="outline" onClick={() => setIsModalOpen(false)}>
+                Close
+              </Button>
+              <Button variant="outline" onClick={handleCancel}>
+                Confirm
+              </Button>
+            </div>
+          </div>
+        </SpaceModal>
+      )}
     </>
   );
 }

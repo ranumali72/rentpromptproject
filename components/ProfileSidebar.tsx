@@ -52,7 +52,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
             pathname === "profile" ? "block bg-card " : " "
           }`}
         >
-          <div className="px-3 md:py-6">
+          <div className="px-3 md:py-6"> 
             <div className="space-y-1">
             <Link href={"/profile"}>
               <Button variant="ghost" className="w-full justify-start hover:bg-popover">
@@ -74,7 +74,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
               </Link>
 
               {pathname === "/profile" ?
-              <Link href="/sell" target="_blank">
+              <Link href="/dashboard">
               <Button variant="ghost" className="w-full justify-start my-2 hover:bg-popover">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"

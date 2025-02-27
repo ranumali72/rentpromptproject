@@ -17,12 +17,13 @@ interface ProductReelProps {
   filters?: { [key: string]: string[] };
   query: TQueryValidator;
   user: User
+  component?: string;
 }
 
 const FALLBACK_LIMIT = 4;
 
 const ProductReel = (props: ProductReelProps) => {
-  const { title, subtitle, href, query, filters, user } = props;
+  const { title, subtitle, href, query, filters, user, component } = props;
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef(null);
@@ -50,6 +51,9 @@ const ProductReel = (props: ProductReelProps) => {
     fetchProducts();
   }, [query, filters]);
 
+  console.log("Fetching products response result>>>>>>>>>>>>>>", data);
+  
+
   const products = data ? data?.items : [];
 
   let map: (Product | null)[] = [];
@@ -67,7 +71,7 @@ const ProductReel = (props: ProductReelProps) => {
     );
   }
   return (
-    <section className="md:py-14 py-10">
+    <section className={`${component === "rentplacePro" || "marketplace" ? "md:py-0 py-0" : "md:py-14 py-10"}`}>
       <div className="flex mb-4 justify-between items-center">
         <div className="max-w-2xl lg:max-w-4xl lg:px-0">
           {title ? (
