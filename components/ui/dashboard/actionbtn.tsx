@@ -45,10 +45,10 @@ function ActionBtn({
   }
   const closeModal = () => setIsModalOpen(false);
 
-  const confirmDelete = () => {
+  const confirmDelete = (e) => {
     handleDelete(slug, collectionName);
     closeModal();
-
+    onClick(e)
   };
 
   return (

@@ -103,7 +103,7 @@ const Footer = () => {
 
             </div>
             <p className="mt-5 text-xs hidden lg:flex">
-              © 2024 CREX RentPrompts Pvt Ltd. All rights reserved.
+               © 2025 CREX RentPrompts Pvt Ltd. All rights reserved.
             </p>
           </div>
           <div className="grid grid-cols-3 gap-8 lg:col-span-2 sm:grid-cols-3 lg:grid-cols-3">
