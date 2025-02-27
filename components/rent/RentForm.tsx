@@ -669,14 +669,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     <h1 className="text-xl font-bold mb-4">Output:</h1>
                     <div className="relative flex-1">
                       <div
-                        className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
+                        className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-indigo-800 rounded-full"
                         onClick={handleDownload}
                       >
-                        {spinLoading ? (
-                          <div className="loader"></div>
-                        ) : (
                           <Download />
-                        )}
                       </div>
 
                       {/* Image Component */}
@@ -691,11 +687,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
                       onClick={handleDownload}
                     >
-                      {spinLoading ? (
-                        <div className="loader"></div>
-                      ) : (
-                        <Download className="" />
-                      )}
+                      <Download className="" />
                     </div>
                     <video
                       className="rounded-lg shadow-lg"

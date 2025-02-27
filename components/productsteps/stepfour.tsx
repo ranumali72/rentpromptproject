@@ -80,7 +80,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       // console.log("Response data:", responseData);
       localStorage.removeItem("productFormData");
 
-      toast.success("Data saved successfully! ");
+      toast.success("Product Created Successfully! ");
       router.push("/dashboard/products");
     } catch (error) {
       console.error("api error", error);
@@ -150,7 +150,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       if (!response.ok) throw new Error("Failed to submit data");
 
       const responseData = await response.json();
-      toast.success("Data submitted successfully! Send for approve...");
+      toast.success("Product Created Successfully and Sent for Approval");
       // console.log("Response Data:", responseData);
       localStorage.removeItem("productFormData");
       router.push("/dashboard/products");
