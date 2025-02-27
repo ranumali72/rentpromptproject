@@ -147,12 +147,18 @@ const AIAppList = ({
             : "No description Available"}
         </p>
         <div className="flex justify-between gap-1 text-base font-medium text-gray-400 mb-2 ">
+          <div className="flex items-center gap-2">
           <Badge className=" bg-indigo-300">
             <div>
               <img src={coinImage.src} alt="" className="h-5 w-5" />
             </div>
             <p className="pl-1 text-sm"> {data.price}</p>
           </Badge>
+
+          <Badge className=" bg-indigo-300">
+          <p className="pl-1 text-sm"> {data.status}</p>
+          </Badge>
+          </div>
           <div className="flex items-center  gap-2 text-gray-400">
             {/* <div className="text-sm font-medium">
               {data.category && (
