@@ -231,7 +231,7 @@ const Navbar = ({ user }) => {
               { href: "/bounties", label: "BOUNTY" },
               { href: "/ai-apps", label: "AI APPS" },
               { href: "/marketplace", label: "MARKETPLACE" },
-              { href: "/products", label: "PRODUCTS" },
+              // { href: "/products", label: "PRODUCTS" },
               { href: "/generate", label: "GENERATE" },
               { href: "/academy", label: "ACADEMY" },
               { href: "/blog", label: "BLOGS" },

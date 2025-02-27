@@ -71,7 +71,7 @@ const ProductReel = (props: ProductReelProps) => {
     );
   }
   return (
-    <section className={`${component === "rentplacePro" ? "md:py-0 py-0" : "md:py-14 py-10"}`}>
+    <section className={`${component === "rentplacePro" || "marketplace" ? "md:py-0 py-0" : "md:py-14 py-10"}`}>
       <div className="flex mb-4 justify-between items-center">
         <div className="max-w-2xl lg:max-w-4xl lg:px-0">
           {title ? (
@@ -84,7 +84,7 @@ const ProductReel = (props: ProductReelProps) => {
 
         {href ? (
           <Link
-          href="/products"
+          href="/marketplace?displayProducts=true"
             className="bg-white/20  hover:bg-white/40 text-white font-semibold py-1 px-2 md:px-3 rounded-full flex items-center gap-1 min-w-fit text-sm md:text-md"
           >
             View All

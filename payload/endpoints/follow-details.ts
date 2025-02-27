@@ -23,10 +23,11 @@ export const followDetails: PayloadHandler = async (
       depth: 2,
     });
 
-    const followingList =
-      (loggedInUser?.following as { user: { id: string } }[])?.map(
-        (followedUser: any) => (followedUser?.user as User)?.id
-      ) ?? [];
+    const followingList = 
+      (loggedInUser?.following as { user?: { id: string } }[])
+      ?.filter(followedUser => followedUser && followedUser.user?.id) // Filter out invalid liked users
+      ?.map(followedUser => followedUser?.user?.id) ?? [];
+
     const isFollowing = followingList?.includes(userId);
 
     if (isFollowing) {
@@ -51,9 +52,10 @@ export const followDetails: PayloadHandler = async (
       });
 
       const followerList =
-        (userPortfolio?.followers as { user: { id: string } }[])?.map(
-          (followedUser) => (followedUser?.user as User)?.id
-        ) ?? [];
+        (userPortfolio?.followers as { user?: { id: string } }[])
+        ?.filter(followedUser => followedUser && followedUser.user?.id) // Filter out invalid liked users
+        ?.map(followedUser => followedUser?.user?.id) ?? [];
+
       const updatedFollower = followerList?.filter(
         (follow: any) => follow !== loggedInUserId
       );
@@ -94,9 +96,10 @@ export const followDetails: PayloadHandler = async (
       });
 
       const followerList =
-        (userPortfolio?.followers as { user: { id: string } }[])?.map(
-          (followedUser) => (followedUser?.user as User)?.id
-        ) ?? [];
+        (userPortfolio?.followers as { user?: { id: string } }[])
+        ?.filter(followedUser => followedUser && followedUser.user?.id) // Filter out invalid liked users
+        ?.map(followedUser => followedUser?.user?.id) ?? [];
+        
       const updatedFollower = [...followerList, loggedInUserId];
       const updatedFollowerArray = updatedFollower?.map((id) => {
         return { user: id };
