@@ -220,7 +220,7 @@ export default function CreateBountyForm({ user }) {
       if (bountyResponse.ok) {
         const result = await bountyResponse.json();
         toast.success(
-          id ? "Bounty updated successfully!" : "Bounty created successfully!"
+          id ? "Bounty Updated Successfully!" : "Bounty Created Successfully!"
         );
 
         localStorage.removeItem("formStep");
