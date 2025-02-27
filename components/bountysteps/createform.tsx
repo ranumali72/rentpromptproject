@@ -356,6 +356,7 @@ export default function CreateBountyForm({ user }) {
                 )}
                 {currentStep === 2 && (
                   <button
+
                     onClick={() => setIsModalOpen(true)}
                     className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
                   >
