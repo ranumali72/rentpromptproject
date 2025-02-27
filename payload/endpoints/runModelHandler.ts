@@ -95,8 +95,6 @@ export const runModelHandler: PayloadHandler = async (
           : model.testkeys?.falai?.modelname) ?? "";
     }
 
-    // console.log("settings:", settings);
-
     const modelOutput = await getOutput({
       // modelName: modelName,
       // apiKey: apiKey,
@@ -106,14 +104,14 @@ export const runModelHandler: PayloadHandler = async (
       // systemPrompt: systemPrompt,
       // // settings: model.type === "text" || model.type === "vision" ? {} : settings,
       // settings: settings,
-      // image: image,
+      // image: image, 
       modelName,
       apiKey,
-      provider: model.provider,
+      provider: model.provider, 
       prompt,
       negativePrompt,
       systemPrompt,
-      settings,
+      settings: model.type === "text" || model.type === "vision" ? {} : settings,
       image,
     });
     // Return success with the model output
