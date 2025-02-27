@@ -166,7 +166,7 @@ const ProductsList = ({
 
   {/* Right Section */}
   <div>
-    <p className="text-sm text-slate-300 capitalize">status: {data.approvedForSale}</p>
+     <Badge className="bg-indigo-300 py-1 px-2"> {data.approvedForSale}</Badge>
   </div>
 </div>
       </div>
