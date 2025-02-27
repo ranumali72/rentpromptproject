@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import StepNavigation from "../ui/dashboard/StepNavigation";
 
-const BlogMultiStepForm = ({user}) => {
+const BlogMultiStepForm = ({ user }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const id = searchParams.get("Id");
@@ -44,7 +44,7 @@ const BlogMultiStepForm = ({user}) => {
   const [error, setError] = useState("");
   const [imageUpload, setImageUpload] = useState(false);
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const defaultTags = ["Case Study", "Development", "Learning", "Research"];
   const tagOptions = [
@@ -72,8 +72,16 @@ const BlogMultiStepForm = ({user}) => {
 
       if (savedFormData) setFormData(savedFormData);
       if (savedStep) setStep(savedStep);
+
+      if (!id) {
+        setStep(1);
+        localStorage.setItem(STORAGE_KEY_STEP, "1");
+      } else {
+        setStep(savedStep);
+      }
+  
     }
-  }, [isClient]);
+  }, [isClient,id]);
 
   useEffect(() => {
     if (isClient) {
@@ -96,26 +104,25 @@ const BlogMultiStepForm = ({user}) => {
           const content = block.children
             .map((child) => child.text || "")
             .join("");
-          return `<p className="break-words">${content}</p>`; 
+          return `<p className="break-words">${content}</p>`;
         }
         return "";
       })
-      .join(""); 
+      .join("");
   };
 
   useEffect(() => {
-      if (!user) {
-        router.push("/sign-in");
-      }
+    if (!user) {
+      router.push("/sign-in");
+    }
   }, [user]);
 
   useEffect(() => {
-    
     if (id) {
       // setStep(4);
       const fetchBlogs = async () => {
         try {
-          const response = await fetch(`/api/blogs/${id}`); 
+          const response = await fetch(`/api/blogs/${id}`);
           // console.log("response", response);
           if (response.ok) {
             const blogsData = await response.json();
@@ -148,7 +155,6 @@ const BlogMultiStepForm = ({user}) => {
 
       fetchBlogs();
     }
-    
   }, [id]);
 
   const parseRichText = (richTextArray) => {
@@ -189,15 +195,15 @@ const BlogMultiStepForm = ({user}) => {
     }
     if (files.length > 1) {
       toast("You can only upload up to 1 images.");
-      e.target.value = ""; 
+      e.target.value = "";
       return;
     }
 
     const validFiles = Array.from(files);
 
     if (validFiles.length > 0) {
-      setLoading(true); 
-      setImageUpload(false); 
+      setLoading(true);
+      setImageUpload(false);
       const fileFormData = new FormData();
       validFiles.forEach((file) => fileFormData.append("file", file));
 
@@ -217,10 +223,10 @@ const BlogMultiStepForm = ({user}) => {
           const uploadedImages = Array.isArray(mediaData.doc)
             ? mediaData.doc.map((item: { id: string; url: string }) => ({
                 id: item.id,
-                image: item.url, 
+                image: item.url,
               }))
             : mediaData.doc?.url
-              ? [{ id: mediaData.doc.id, image: mediaData.doc.url }] 
+              ? [{ id: mediaData.doc.id, image: mediaData.doc.url }]
               : [];
 
           setFormData((prevData) => ({
@@ -229,7 +235,7 @@ const BlogMultiStepForm = ({user}) => {
           }));
 
           setImageUpload(true);
-          setLoading(false); 
+          setLoading(false);
 
           setError("");
         } else {
@@ -242,7 +248,7 @@ const BlogMultiStepForm = ({user}) => {
       setError("Please select valid image files (max 2MB each).");
     }
   };
-  
+
   useEffect(() => {
     if (user) {
       setFormData((prev) => ({
@@ -259,7 +265,6 @@ const BlogMultiStepForm = ({user}) => {
     }));
   };
 
- 
   const nextStep = () => {
     if (step < totalSteps) {
       setStep(step + 1);
@@ -344,7 +349,7 @@ const BlogMultiStepForm = ({user}) => {
           };
         } else if (/^H[1-6]$/.test(node.nodeName)) {
           return {
-            type: `heading-${node.nodeName.slice(1)}`, 
+            type: `heading-${node.nodeName.slice(1)}`,
             children: Array.from(node.childNodes).map(parseNode),
           };
         } else if (node.nodeName === "OL") {
@@ -365,7 +370,6 @@ const BlogMultiStepForm = ({user}) => {
           };
         }
 
-       
         return {
           text: node.textContent || "",
         };
@@ -400,7 +404,7 @@ const BlogMultiStepForm = ({user}) => {
   const handleSave = async () => {
     setIsLoading(true);
 
-    await saveBlog(formData, false); 
+    await saveBlog(formData, false);
 
     setIsLoading(false);
   };
@@ -513,11 +517,7 @@ const BlogMultiStepForm = ({user}) => {
   if (!isClient) return null;
   return (
     <>
-      <TopHeader
-        user={user}
-        title="Create Blog"
-        buttonName="Blogs"
-      />
+      <TopHeader user={user} title="Create Blog" buttonName="Blogs" />
       <div className="bg-dash-foreground max-4 md:m-6 rounded-lg py-2">
         <StepNavigation step={step} totalSteps={totalSteps} />
         <div className="md:flex  mt-6">
@@ -692,7 +692,7 @@ const BlogMultiStepForm = ({user}) => {
                           ? "bg-indigo-600 text-white"
                           : "bg-indigo-800 text-white"
                       }`}
-                      onClick={() => handleTagClick(option.value)} 
+                      onClick={() => handleTagClick(option.value)}
                     >
                       {option.label}
                     </div>
@@ -710,12 +710,16 @@ const BlogMultiStepForm = ({user}) => {
                   </label>
                   <Input
                     type="number"
-                    min="0"
+                    min="1"
                     value={formData.time}
                     onChange={(e) => handleInputChange("time", e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "-" || e.key === "e") e.preventDefault();
+                    }}
                     className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none"
                     placeholder="Enter total minutes"
                   />
+
                   <p className="text-sm text-gray-400 mt-1 ms-1">
                     Mention reading time for the blog.
                   </p>
@@ -751,7 +755,6 @@ const BlogMultiStepForm = ({user}) => {
                           : "Save"}
                     </button>
 
-                   
                     <button
                       onClick={() => handlePublish()}
                       className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-green-600 hover:bg-green-700"
