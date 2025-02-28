@@ -7,6 +7,8 @@ import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../lib/payload-utils";
 import AcademyChild from "./components/AcademyChild";
 import { Metadata } from "next";
+import { toast } from "sonner";
+import { redirect } from "next/navigation";
 
 const words = ["Better", "Strong", "Advance", "Modern"];
 
@@ -84,7 +86,19 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
 
 const AcademyPage = async () => {
   const nextCookies = cookies();
-  const { user } = await getServerSideUser(nextCookies);
+  const response = await getServerSideUser(nextCookies);
+
+  if (response.status === 401) {
+    toast.error("Session expired. Please log in again.");
+    redirect('/sign-in');
+    return <div>Loading...</div>;
+  }
+
+  const { user } = response;
+  if (!user) {
+    redirect("/sign-in");
+    return null;
+  }
 
  
 

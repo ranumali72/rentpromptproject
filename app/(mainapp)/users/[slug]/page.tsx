@@ -1,7 +1,7 @@
 import Image from "next/image";
 import dummyImage from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import { getPayloadClient } from "@/server/get-payload";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { MessageSquarePlus, Rocket, Dot, Info } from "lucide-react";
 import FollowButton from "@/components/FollowButton";
 import LikeAndThumbButton from "@/components/LikeAndThumbButton";
@@ -19,6 +19,7 @@ import Course from "./Course";
 import Bounty from "./Bounty";
 import ExpandableList from "@/components/ui/ExpandableList";
 import ProductExpandableList from "@/components/ui/productExpandableList";
+import { toast } from "sonner";
 
 interface PageProps {
   params: {
@@ -28,8 +29,19 @@ interface PageProps {
 
 const page = async ({ params }: PageProps) => {
   const nextCookies = cookies();
-  const { user } = await getServerSideUser(nextCookies);
+  const response = await getServerSideUser(nextCookies);
 
+  if (response.status === 401) {
+    toast.error("Session expired. Please log in again.");
+    redirect('/sign-in');
+    return <div>Loading...</div>;
+  }
+
+  const { user } = response;
+ if (!user) {
+      redirect("/sign-in"); // Redirect to login page
+      return null; // Ensure no further rendering
+    }
   const { slug } = params;
 
   

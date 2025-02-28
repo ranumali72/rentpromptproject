@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
 import Providers from "@/components/Providers";
 const cabin = Cabin({ subsets: ["latin"] });
-import { Toaster } from "sonner";
+import { toast, Toaster } from "sonner";
 import Footer from "@/components/Footer";
 // import SecondaryNav from "@/components/SecondaryNav";
 import Script from "next/script";
@@ -12,6 +12,7 @@ import { cookies } from "next/headers";
 import HeaderItems from "@/components/ui/header/headeritems";
 import { getServerSideUser } from "@/lib/payload-utils";
 import FooterItems from "@/components/ui/header/footeritems";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -47,7 +48,15 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const nextCookies = cookies();
-  const { user } = await getServerSideUser(nextCookies);
+  const response = await getServerSideUser(nextCookies);
+
+  if (response.status === 401) {
+    toast.error("Session expired. Please log in again.");
+    redirect("/sign-in");
+    return <html lang="en" className="no-scrollbar"><body>Loading...</body></html>;
+  }
+
+  const { user } = response;
 
   return (
     <html lang="en" className="no-scrollbar">
@@ -58,10 +67,10 @@ export default async function RootLayout({
       <Script id="G-S8TFD37YL7" strategy="afterInteractive">
         {`
           window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
 
-  gtag('config', 'G-S8TFD37YL7');
+          gtag('config', 'G-S8TFD37YL7');
 
         `}
       </Script>

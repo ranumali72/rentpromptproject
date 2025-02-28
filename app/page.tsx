@@ -15,6 +15,9 @@ import HeroSlider from "@/components/home/heroSlider";
 import HeaderItems from "@/components/ui/header/headeritems";
 import Footer from "@/components/Footer";
 import dynamic from "next/dynamic";
+import { redirect } from "next/navigation";
+import { toast } from "sonner";
+
 const Walkthrough = dynamic(() => import("@/components/ui/walkthrough"), {
   ssr: false, // Disable server-side rendering for this component
 });
@@ -121,16 +124,21 @@ export const metadata: Metadata =
 
 const Home = async () => {
   const nextCookies = cookies();
-  const { user } = await getServerSideUser(nextCookies);
-  const image = "/png/Dashboard.png";
+  const response = await getServerSideUser(nextCookies);
+
+  if (response.status === 401) {
+    toast.error('Session expired. Please log in again.'); 
+    redirect('/sign-in'); 
+    return <div>Loading...</div>;
+  }
+
+  const { user } = response;
 
   return (
     <>
       <HeaderItems user={user} />
       <div className="relative isolate bg-dash md:pt-[calc(60px+40px)]">
-        {/* <SVGComponent className="absolute -z-20 top-[100px] h-auto" /> */}
         <HeroSlider />
-        {/* <Wiget /> */}
       </div>
       <Container>
         <Loader />
@@ -154,21 +162,21 @@ const Home = async () => {
             user={user}
           /> */}
 
-          <RappReel
-            query={{ limit: 8, sort: "likes" }}
-            href="/marketplace"
-            title="Trending AI Apps"
-            subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
-            user={user}
-          />
+            <RappReel
+              query={{ limit: 8, sort: "likes" }}
+              href="/marketplace"
+              title="Trending AI Apps"
+              subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
+              user={user}
+            />
 
-          <ProductReel
-            query={{ sort: "-likes", limit: 8 }}
-            href="/marketplace"
-            title="Trending Products"
+            <ProductReel
+              query={{ sort: "-likes", limit: 8 }}
+              href="/marketplace"
+              title="Trending Products"
             subtitle = "Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
-            user={user}
-          />
+              user={user}
+            />
           </div>
           {/* <div>
           <h3 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">

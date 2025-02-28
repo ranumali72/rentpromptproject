@@ -7,6 +7,7 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import DataCards from "@/components/ui/dashboard/datatable";
 import { redirect } from "next/navigation";
 import { Target } from "lucide-react";
+import { toast } from "sonner";
 
 const CardData = [
   {
@@ -45,14 +46,19 @@ const CardData = [
 
 const DashBoard = async () => {
   const nextCookies = cookies();
-  const { user } = await getServerSideUser(nextCookies);
+  const response = await getServerSideUser(nextCookies);
 
-  // Redirect if the user is not logged in
-  if (!user) {
+  if (response.status === 401) {
+    toast.error("Session expired. Please log in again.");
     redirect("/sign-in"); // Replace "/login" with your login route
     return null;
   }
 
+  const { user } = response;
+ if (!user) {
+      redirect("/sign-in"); // Redirect to login page
+      return null; // Ensure no further rendering
+    }
   const earningsData = [
     {
       title: "Balance",
@@ -104,7 +110,8 @@ const DashBoard = async () => {
                   of={CardData}
                   render={(item, index) => (
                     <DashboardCard
-                    items={item}
+                      key={index}
+                      items={item}
                       // key={index}
                       // title={item.title}
                       // description={item.description}
