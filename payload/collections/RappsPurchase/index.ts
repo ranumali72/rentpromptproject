@@ -9,7 +9,8 @@ export const RappsPurchase: CollectionConfig = {
   admin: {
     group: "User",
     useAsTitle: "rapps", 
-    defaultColumns: [ "rapps"]
+    defaultColumns: [ "rapps"],
+    hidden: ({ user }) => user.role !== "admin",
   },
   access: {
     read: readAccess,

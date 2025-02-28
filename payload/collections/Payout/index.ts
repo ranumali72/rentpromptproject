@@ -11,6 +11,7 @@ export const Payout: CollectionConfig = {
   admin: {
     defaultColumns: ["username", "status", "user"],
     group:"User",
+    hidden: ({ user }) => user.role !== "admin",
   },
 
   access: {

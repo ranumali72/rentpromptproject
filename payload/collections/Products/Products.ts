@@ -15,6 +15,7 @@ export const Products: CollectionConfig = {
     useAsTitle: "name",
     group: "Listing",
     defaultColumns: ["name", "approvedForSale", "price"],
+    hidden: ({ user }) => user.role !== "admin",
   },
   access: {
     create: adminsOrLoggedIn,

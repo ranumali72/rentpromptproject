@@ -17,6 +17,7 @@ export const Orders: CollectionConfig = {
       "total",
       "paymentMethod",
     ],
+    hidden: ({ user }) => user.role !== "admin",
   },
   access: {
     read: readAccess,
