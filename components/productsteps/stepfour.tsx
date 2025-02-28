@@ -20,39 +20,36 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
   const save = async () => {
     const price = parseFloat(formData.price);
-
     setLoading(true);
 
     try {
       const productimg = formData.images
         .map((item) => {
           if (item.image && item.image.id) {
-            // Keep existing images (from the API response format)
             return { image: item.image.id };
           } else if (item.id) {
-            // Include new images (uploaded locally)
             return { image: item.id };
           }
-          return null; // Filter out invalid entries
+          return null;
         })
         .filter(Boolean);
+
       const productFile_id = formData.product_files?.id;
-      // console.log("productimg", productimg);
       const dataToSend = {
         ...formData,
         price,
         product_files: productFile_id,
         images: productimg,
       };
-      // console.log("dataToSend", dataToSend);
 
       let response;
-      if (id) {
-        // If id exists in the query parameters, perform an update (PUT request)
+      let isUpdate = !!id; 
+
+      if (isUpdate) {
         response = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/${id}`,
           {
-            method: "PATCH", // Use PUT to update the existing product
+            method: "PATCH",
             headers: {
               "Content-Type": "application/json",
             },
@@ -60,11 +57,10 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           }
         );
       } else {
-        // If id does not exist, perform a new product creation (POST request)
         response = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products`,
           {
-            method: "POST", // Use POST to create a new product
+            method: "POST",
             headers: {
               "Content-Type": "application/json",
             },
@@ -75,10 +71,15 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       if (!response.ok) throw new Error("Failed to save data");
 
-      const responseData = await response.json();
+      await response.json();
       localStorage.removeItem("productFormData");
 
-      toast.success("Product Created Successfully! ");
+      if (isUpdate) {
+        toast.success("Product Updated Successfully!"); 
+      } else {
+        toast.success("Product Created Successfully!");
+      }
+
       router.push("/dashboard/products");
     } catch (error) {
       console.error("api error", error);
@@ -89,7 +90,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
   };
 
   const SubmitData = async () => {
-    setIsSubmitting(true); 
+    setIsSubmitting(true);
     setFormData((prev) => ({
       ...prev,
       needsApproval: true,
@@ -115,15 +116,15 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         product_files: productFile_id,
         needsApproval: true,
       };
-   
 
       let response;
-      if (id) {
-        // If id exists, perform an update (PUT request)
+      let isUpdate = !!id; 
+
+      if (isUpdate) {
         response = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/${id}`,
           {
-            method: "PATCH", 
+            method: "PATCH",
             headers: {
               "Content-Type": "application/json",
             },
@@ -134,7 +135,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         response = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products`,
           {
-            method: "POST", 
+            method: "POST",
             headers: {
               "Content-Type": "application/json",
             },
@@ -145,16 +146,23 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       if (!response.ok) throw new Error("Failed to submit data");
 
-      const responseData = await response.json();
-      toast.success("Product Created Successfully and Sent for Approval");
+      await response.json();
       localStorage.removeItem("productFormData");
+
+      if (isUpdate) {
+        toast.success("Product Updated Successfully and Sent for Approval!");
+      } else {
+        toast.success("Product Created Successfully and Sent for Approval");
+      }
+
       router.push("/dashboard/products");
     } catch (error) {
       toast.error("An error occurred during submission.");
     } finally {
-      setIsSubmitting(false); 
+      setIsSubmitting(false);
     }
   };
+
   const handleDropdownChange = (value: string) => {
     setFormData((prev) => ({
       ...prev,
@@ -200,7 +208,9 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       </div>
 
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-1">Product Description</label>
+        <label className="block text-sm font-medium mb-1">
+          Product Description
+        </label>
         <textarea
           name="description"
           value={formData.description}
@@ -222,9 +232,10 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         />
       </div>
 
-    
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-1">Affiliated With</label>
+        <label className="block text-sm font-medium mb-1">
+          Affiliated With
+        </label>
         <input
           type="text"
           name="affiliated_with"
@@ -235,9 +246,10 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         />
       </div>
 
-    
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-1">Uploaded Images</label>
+        <label className="block text-sm font-medium mb-1">
+          Uploaded Images
+        </label>
         {formData.images && formData.images.length > 0 ? (
           <div className="flex flex-wrap gap-4">
             {formData.images.map((image, index) => (
@@ -266,7 +278,9 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       </div>
 
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-1">Product File(s)</label>
+        <label className="block text-sm font-medium mb-1">
+          Product File(s)
+        </label>
         <input
           type="file"
           name="product_files"
@@ -306,12 +320,12 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
             disabled={loading}
           >
-            {loading ? "Saving..." : "Save"}
+           {loading ? (id ? "Updating..." : "Saving...") : id ? "Update" : "Save"}
           </button>
           <button
             onClick={SubmitData}
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
-            disabled={isSubmitting} 
+            disabled={isSubmitting}
           >
             {isSubmitting ? "Publishing..." : "Publish"}
           </button>
