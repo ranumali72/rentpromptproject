@@ -20,16 +20,10 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    // if (name === "price") {
-    //   // Allow only numbers with an optional single decimal point and prevent negative values
-    //   if (!/^\d*\.?\d{0,1}$/.test(value) || parseFloat(value) < 0) {
-    //     return; // Prevent invalid input
-    //   }
-    // }
     if (name === "price") {
       // Ensure the input doesn't allow negative values or more than one decimal point
       if (!/^\d*\.?\d{0,1}$/.test(value)) {
-        return; // Prevent invalid input
+        return; 
       }
 
       // Prevent negative values programmatically
@@ -45,14 +39,6 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
     }
   };
 
-  // const handleNextStep = () => {
-  //   if (!formData.name || !formData.description) {
-  //     alert("Please fill all required fields.");
-  //   } else {
-  //     nextStep();
-  //   }
-  // };
-
   const handleNextStep = () => {
     const newErrors: Partial<FormDataType> = {};
 
@@ -64,10 +50,6 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
     if (!formData.description || formData.description.trim() === "") {
       newErrors.description = "Product Description is required.";
     }
-
-    // if (!formData.price || formData.price == 0) {
-    //   newErrors.price = "Product Price is required and must be greater than 0.";
-    // }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -84,12 +66,8 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
   return (
     <>
      <div className="p-8 rounded-lg mx-auto text-gray-100">
-      {/* <h3 className="md:text-4xl text-2xl font-extrabold text-center mb-8">
-        Step 2: Enter Product Details
-      </h3> */}
-
       <div className="mb-5">
-        <label htmlFor="" className="text-sm mb-1">
+        <label htmlFor="" className="block text-sm font-medium mb-1">
           Product Title <span className="text-red-500">*</span>{" "}
         </label>
         <Input
@@ -108,7 +86,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
         </p>
       </div>
       <div className="mb-5">
-        <label htmlFor="" className="mt-4 mb-1 text-sm ">
+        <label htmlFor="" className="mt-4 block text-sm font-medium mb-1">
           Product Description <span className="text-red-500">*</span>{" "}
         </label>
         <Textarea
@@ -128,7 +106,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
       </div>
 
       <div className="mb-5">
-        <label htmlFor="" className="mt-4 mb-1 text-sm">
+        <label htmlFor="" className="mt-4 mb-1 text-sm block  font-medium ">
           Product Price{" "}
         </label>
         <Input

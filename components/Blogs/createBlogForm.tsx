@@ -529,7 +529,7 @@ const BlogMultiStepForm = ({ user }) => {
             {step === 1 && (
               <div>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium mb-2">
+                  <label className="block text-sm font-medium mb-1">
                     Blog Title <span className="text-red-500">*</span> :
                   </label>
                   <Input
@@ -548,7 +548,7 @@ const BlogMultiStepForm = ({ user }) => {
                   </p>
                 </div>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium mb-2">
+                  <label className="block text-sm font-medium mb-1">
                     Blog Description <span className="text-red-500">*</span> :
                   </label>
                   <Textarea
@@ -591,7 +591,7 @@ const BlogMultiStepForm = ({ user }) => {
             {step === 2 && (
               <div>
                 <div className="mb-4 relative">
-                  <label className="block text-sm font-medium mb-2">
+                  <label className="block text-sm font-medium mb-1">
                     Blog Content <span className="text-red-500">*</span> :
                   </label>
                   <ReactQuill
@@ -647,7 +647,7 @@ const BlogMultiStepForm = ({ user }) => {
                   <div className="mb-5">
                     <label
                       htmlFor="image"
-                      className="block text-sm font-medium mb-2"
+                      className="block text-sm font-medium mb-1"
                     >
                       Upload Images <span className="text-red-500">*</span> :
                     </label>
@@ -682,7 +682,7 @@ const BlogMultiStepForm = ({ user }) => {
 
                 <label
                   htmlFor=""
-                  className="block text-sm font-medium mt-10 mb-2"
+                  className="block text-sm font-medium mt-10 mb-1"
                 >
                   Choose a tag <span className="text-red-500">*</span> :
                 </label>
@@ -707,7 +707,7 @@ const BlogMultiStepForm = ({ user }) => {
                 </p>
 
                 <div className="mt-10 mb-6">
-                  <label className="block text-sm font-medium mb-2">
+                  <label className="block text-sm font-medium mb-1">
                     Reading Time (in minutes){" "}
                     <span className="text-red-500">*</span> :
                   </label>

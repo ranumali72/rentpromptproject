@@ -53,7 +53,7 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
   }, [formData]);
 
   const handleBoxClick = (index) => {
-    console.log("index", index);
+    // console.log("index", index);
     setSelectedBox(index);
     setError("");
     setFormData((prevData) => ({
@@ -76,12 +76,9 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
   return (
     <>
       <div className="p-8 rounded-lg max-w-4xl mx-auto text-white">
-        {/* <h3 className="md:text-4xl text-2xl font-extrabold text-center mb-8">
-        Step 1 : Choose a Product Type
-      </h3> */}
         <div className=" mb-3">
-          <label className="text-sm">
-            Select the type for the product{" "}
+          <label className="block text-sm font-medium mb-1">
+          Choose the type of Product{" "}
             <span className="text-red-500">*</span>
           </label>
         </div>
