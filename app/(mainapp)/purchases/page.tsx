@@ -4,8 +4,6 @@ import { getPayloadClient } from "@/server/get-payload";
 import Loader from "@/components/Loader";
 import PurchaseCourse from "@/components/PurchaseCourse";
 import PurchaseProduct from "@/components/PurchaseProduct";
-import { toast } from "sonner";
-import { redirect } from "next/navigation";
 
 interface PageProps {
   searchParams: {
@@ -15,11 +13,9 @@ interface PageProps {
 
 const PurchasesPage = async ({ searchParams }: PageProps) => {
   const nextCookies = cookies();
-  const response = await getServerSideUser(nextCookies);
+  const { user }: { user: any } = await getServerSideUser(nextCookies);
 
-  if (response.status === 401 || !response.user) {
-    toast.error("Session Expired, Please Login Again");
-    redirect("/sign-in")
+  if (!user) {
     return (
       <div className="mt-28 text-2xl text-center font-semibold">
         Can&apos;t Access Without Login
@@ -27,7 +23,6 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
     );
   }
 
-  const { user } = response;
   const payload = await getPayloadClient();
 
   const { docs: purchasesProduct }: any = await payload.find({
