@@ -116,7 +116,7 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
             className="mr-2"
             required
           />
-          <Link href={"/bountytandc"} target="_blank">
+          <Link href={"/bountytandc"} target="_blank" className="text-blue-500 hover:underline">
             Accept Terms and Conditions
           </Link>
         </label>
