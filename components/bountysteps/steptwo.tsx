@@ -59,11 +59,8 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
   const today = new Date().toISOString().split("T")[0];
   return (
     <div className="grid gap-6">
-      {/* <h2 className="text-4xl font-extrabold text-center text-white break-words whitespace-normal">
-        Step 2: Completion Details
-      </h2> */}
       <div className="flex flex-col">
-        <label className="text-sm font-medium">
+        <label className="block text-sm font-medium mb-1">
           Bounty Price <span className="text-red-500">*</span> :
         </label>
         <Input
@@ -91,7 +88,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
       </div>
 
       <div className="flex flex-col">
-        <label className="text-sm font-medium">
+        <label className="block text-sm font-medium mb-1">
           Completion Date <span className="text-red-500">*</span> :
         </label>
         <Input

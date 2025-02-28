@@ -91,7 +91,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           );
 
           const mediaData = await mediaRes.json();
-          console.log("mediaData", mediaData);
+          // console.log("mediaData", mediaData);
           if (mediaRes.ok && mediaData?.doc?.id) {
             // const allImages = Array.isArray(mediaData)? :""
             uploadedImages.push({
@@ -255,10 +255,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   return (
     <>
     <div className="p-8 mx-auto text-white">
-      {/* <h3 className="md:text-3xl text-2xl font-bold text-center mb-6">
-        Step 3 : Product Details
-      </h3> */}
-
       <div className="mb-5">
         <label htmlFor="images" className="block text-sm font-medium mb-1">
           Upload Product Thumbnail Images{" "}

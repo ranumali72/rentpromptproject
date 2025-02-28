@@ -31,7 +31,7 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
       toast.error("No file selected. Please choose a file.");
       return;
     }
-    console.log("selectedFile", selectedFile);
+    // console.log("selectedFile", selectedFile);
     setErrors((prevErrors) => ({
       ...prevErrors,
       product_files: "",
@@ -77,7 +77,7 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
   return (
     <div className="grid gap-6">
       <div className="flex flex-col">
-        <label className="text-sm font-medium">Related Files:</label>
+        <label className="block text-sm font-medium mb-1">Related Files:</label>
         <Input
           type="file"
           name="product_files"
@@ -116,7 +116,7 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
             className="mr-2"
             required
           />
-          <Link href={"/bountytandc"} target="_blank">
+          <Link href={"/bountytandc"} target="_blank" className="text-blue-500 hover:underline">
             Accept Terms and Conditions
           </Link>
         </label>

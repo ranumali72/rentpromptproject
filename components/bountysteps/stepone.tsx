@@ -126,13 +126,10 @@ const StepOne = ({
 
   return (
     <div className="grid grid-cols-1 gap-6">
-      {/* <h2 className="text-4xl font-extrabold text-center text-white mb-8">
-        Step 1: Basic Details
-      </h2> */}
 
       {/* Bounty Title */}
       <div className="flex flex-col">
-        <label htmlFor="title" className="text-sm font-medium">
+        <label htmlFor="title" className=" text-sm font-medium mb-1">
           Bounty Title <span className="text-red-500">*</span> :
         </label>
         <Input
@@ -155,7 +152,7 @@ const StepOne = ({
 
       {/* Bounty Description */}
       <div className="flex flex-col">
-        <label htmlFor="description" className="text-sm font-medium mb-1">
+        <label htmlFor="description" className=" text-sm font-medium mb-1">
           Bounty Description <span className="text-red-500">*</span> :
         </label>
         <Textarea

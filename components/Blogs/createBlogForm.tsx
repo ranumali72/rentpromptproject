@@ -14,6 +14,8 @@ import StepNavigation from "../ui/dashboard/StepNavigation";
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
+import { Maximize2, Minimize2 } from 'lucide-react';
+
 
 const BlogMultiStepForm = ({ user }) => {
   const router = useRouter();
@@ -24,6 +26,11 @@ const BlogMultiStepForm = ({ user }) => {
   const [isPublishLoading, setisPublishLoading] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isEditorFullScreen, setIsEditorFullScreen] = useState(false);
+
+  const toggleEditorFullScreen = () => {
+    setIsEditorFullScreen(!isEditorFullScreen);
+  };
 
   useEffect(() => {
     setIsClient(true);
@@ -44,6 +51,22 @@ const BlogMultiStepForm = ({ user }) => {
     return savedStep ? parseInt(savedStep, 10) : 1;
   };
 
+  // Validation functions
+  const validateStep1 = () => {
+    if (!formData.title || !formData.content) {
+      toast.error("Please fill in all fields before proceeding.");
+      return false;
+    }
+    return true;
+  };
+
+  const validateStep2 = () => {
+    if (!formData.richText) {
+      toast.error("Please fill in blog content before proceeding.");
+      return false;
+    }
+    return true;
+  };
   const [isBlurred, setIsBlurred] = useState(true);
   const [error, setError] = useState("");
   const [imageUpload, setImageUpload] = useState(false);
@@ -83,7 +106,7 @@ const BlogMultiStepForm = ({ user }) => {
       } else {
         setStep(savedStep);
       }
-  
+
     }
   }, [isClient,id]);
 
@@ -226,9 +249,9 @@ const BlogMultiStepForm = ({ user }) => {
         if (mediaRes.ok) {
           const uploadedImages = Array.isArray(mediaData.doc)
             ? mediaData.doc.map((item: { id: string; url: string }) => ({
-                id: item.id,
-                image: item.url,
-              }))
+              id: item.id,
+              image: item.url,
+            }))
             : mediaData.doc?.url
               ? [{ id: mediaData.doc.id, image: mediaData.doc.url }]
               : [];
@@ -526,13 +549,66 @@ const BlogMultiStepForm = ({ user }) => {
       <TopHeader user={user} title="Create Blog" buttonName="Blogs" />
       <div className="bg-dash-foreground max-4 md:m-6 rounded-lg py-2">
         <StepNavigation step={step} totalSteps={totalSteps} />
+        {/* Sticky navigation buttons */}
+        {
+          step === 2 && (
+            <div className="sticky top-0 z-10 bg-dash-foreground border-b border-indigo-400/30 py-2 px-4 flex justify-between items-center">
+              <div className="flex items-center space-x-2">
+                <button
+                  onClick={() => setIsModalOpen(true)}
+                  className="py-2 px-3 rounded text-dash text-sm font-medium focus:outline-none bg-white hover:bg-slate-200"
+                >
+                  Cancel
+                </button>
+                {step > 1 && (
+                  <button
+                    onClick={prevStep}
+                    className="py-2 px-3 rounded text-dash text-sm font-medium focus:outline-none bg-white hover:bg-slate-200"
+                  >
+                    Previous
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center space-x-2">
+
+                {step < totalSteps ? (
+                  <button
+                    onClick={() => {
+                      if (step === 2 && validateStep2()) {
+                        nextStep();
+                      }
+                    }}
+                    className="py-2 px-3 rounded text-white text-sm font-medium focus:outline-none bg-indigo-600 hover:bg-indigo-700"
+                  >
+                    Save & Next
+                  </button>
+                ) : (
+                  <div className="flex gap-2">
+                    <button
+                      onClick={handleSave}
+                      className="py-1 px-3 rounded text-white text-sm font-medium focus:outline-none bg-indigo-600 hover:bg-indigo-700"
+                    >
+                      {isLoading ? (id ? "Updating..." : "Saving...") : (id ? "Update" : "Save")}
+                    </button>
+                    <button
+                      onClick={handlePublish}
+                      className="py-1 px-3 rounded text-white text-sm font-medium focus:outline-none bg-green-600 hover:bg-green-700"
+                    >
+                      {isPublishLoading ? "Publishing..." : "Publish"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         <div className="md:flex  mt-6">
           {/* Left Panel */}
           <div className=" md:w-1/2 px-4 md:px-6">
             {step === 1 && (
               <div>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium mb-2">
+                  <label className="block text-sm font-medium mb-1">
                     Blog Title <span className="text-red-500">*</span> :
                   </label>
                   <Input
@@ -551,7 +627,7 @@ const BlogMultiStepForm = ({ user }) => {
                   </p>
                 </div>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium mb-2">
+                  <label className="block text-sm font-medium mb-1">
                     Blog Description <span className="text-red-500">*</span> :
                   </label>
                   <Textarea
@@ -593,28 +669,77 @@ const BlogMultiStepForm = ({ user }) => {
 
             {step === 2 && (
               <div>
-                <div className="mb-4 relative">
-                  <label className="block text-sm font-medium mb-2">
-                    Blog Content <span className="text-red-500">*</span> :
-                  </label>
-                  <ReactQuill
-                    theme="snow"
-                    value={formData.richText}
-                    onChange={(value) => handleInputChange("richText", value)}
-                    placeholder="Enter blog content."
-                    className="text-white rounded-lg shadow-md"
-                    style={{ minHeight: "300px", border: "1px solid" }}
-                    modules={modules}
-                  />
-                  <p className="text-sm text-gray-400 mt-1 ms-1">
-                    Write the blog here.
-                  </p>
-                </div>
+                {isEditorFullScreen ? (
+                  <div className="fixed inset-0 z-50 bg-slate-800 p-4 flex flex-col overflow-hidden">
+                    <div className="flex justify-between items-center mb-2">
+                      <label className="block text-sm font-medium text-white">
+                        Blog Content <span className="text-red-500">*</span> :
+                      </label>
+                      <button
+                        type="button"
+                        onClick={toggleEditorFullScreen}
+                        className="p-2 rounded-md hover:bg-slate-700 transition-colors text-white"
+                        aria-label="Exit full screen"
+                        title="Exit full screen"
+                      >
+                        <Minimize2 size={18} />
+                      </button>
+                    </div>
 
-                <div className="flex mt-10 mb-5 md:mb-0 justify-between">
+                    <ReactQuill
+                      theme="snow"
+                      value={formData.richText}
+                      onChange={(value) => handleInputChange("richText", value)}
+                      placeholder="Enter blog content."
+                      className="text-white rounded-lg shadow-md flex-grow"
+                      style={{
+                        height: "calc(100vh - 200px)",
+                        marginBottom: "40px",
+                        
+                      }}
+                      modules={modules}
+                    />
+                  </div>
+                ) : (
+                  <div className="mb-4 relative">
+                    <div className="sticky top-0 z-10 bg-dash-foreground border-b border-indigo-400/30 py-2 px-4 flex justify-between items-center">
+                      <label className="block text-sm font-medium">
+                        Blog Content <span className="text-red-500">*</span> :
+                      </label>
+                      <button
+                        type="button"
+                        onClick={toggleEditorFullScreen}
+                        className="p-2 rounded-md hover:bg-slate-700 transition-colors"
+                        aria-label="Enter full screen"
+                        title="Enter full screen"
+                      >
+                        <Maximize2 size={18} />
+                      </button>
+                    </div>
+
+                    <ReactQuill
+                      theme="snow"
+                      value={formData.richText}
+                      onChange={(value) => handleInputChange("richText", value)}
+                      placeholder="Enter blog content."
+                      className="text-white rounded-lg shadow-md"
+                      style={{
+                        minHeight: "300px",
+                        border: "1px solid"
+                      }}
+                      modules={modules}
+                    />
+
+                    <p className="text-sm text-gray-400 mt-1 ms-1">
+                      Write the blog here.
+                    </p>
+                  </div>
+                )}
+
+                {/* <div className="flex mt-10 mb-5 md:mb-0 justify-between">
                   <div className="flex gap-4">
                     <button
-                      onClick={()=>setIsModalOpen(true)}
+                      onClick={() => setIsModalOpen(true)}
                       className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200"
                     >
                       Cancel
@@ -640,7 +765,7 @@ const BlogMultiStepForm = ({ user }) => {
                   >
                     Save & Next
                   </button>
-                </div>
+                </div> */}
               </div>
             )}
 
@@ -650,7 +775,7 @@ const BlogMultiStepForm = ({ user }) => {
                   <div className="mb-5">
                     <label
                       htmlFor="image"
-                      className="block text-sm font-medium mb-2"
+                      className="block text-sm font-medium mb-1"
                     >
                       Upload Images <span className="text-red-500">*</span> :
                     </label>
@@ -685,7 +810,7 @@ const BlogMultiStepForm = ({ user }) => {
 
                 <label
                   htmlFor=""
-                  className="block text-sm font-medium mt-10 mb-2"
+                  className="block text-sm font-medium mt-10 mb-1"
                 >
                   Choose a tag <span className="text-red-500">*</span> :
                 </label>
@@ -695,9 +820,9 @@ const BlogMultiStepForm = ({ user }) => {
                       key={index}
                       className={`cursor-pointer px-4 py-2 rounded-full ${
                         formData.tags === option.value
-                          ? "bg-indigo-600 text-white"
-                          : "bg-indigo-800 text-white"
-                      }`}
+                        ? "bg-indigo-600 text-white"
+                        : "bg-indigo-800 text-white"
+                        }`}
                       onClick={() => handleTagClick(option.value)}
                     >
                       {option.label}
@@ -710,7 +835,7 @@ const BlogMultiStepForm = ({ user }) => {
                 </p>
 
                 <div className="mt-10 mb-6">
-                  <label className="block text-sm font-medium mb-2">
+                  <label className="block text-sm font-medium mb-1">
                     Reading Time (in minutes){" "}
                     <span className="text-red-500">*</span> :
                   </label>
@@ -776,7 +901,7 @@ const BlogMultiStepForm = ({ user }) => {
           <div
             className={`md:w-1/2 px-4 max-sm:py-4 md:h-[70vh] md:overflow-y-auto md:whitespace-nowrap md:p-6 border md:border-indigo-400 transition-all rounded-lg duration-1000 ${
               isBlurred ? "shadow-2xl blur-md" : "shadow-2xl blur-none"
-            }`}
+              }`}
           >
             <div className="overflow-hidden max-w-2xl w-full">
               <div className="bg-dash-foreground">

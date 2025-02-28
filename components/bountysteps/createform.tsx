@@ -265,7 +265,7 @@ export default function CreateBountyForm({ user }) {
     if (savedData) {
       try {
         const parsedData = JSON.parse(savedData);
-        console.log("Loaded formData from localStorage:", parsedData);
+        // console.log("Loaded formData from localStorage:", parsedData);
         setFormData((prev) => ({ ...prev, ...parsedData }));
       } catch (error) {
         console.error("Error parsing saved form data:", error);

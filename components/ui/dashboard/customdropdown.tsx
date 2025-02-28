@@ -50,7 +50,7 @@ const CustomDropdown = ({ options, selectedValue, onSelect, label, error,disable
       <div
         // className="w-full px-3 py-2 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none cursor-pointer flex justify-between"
         className={`w-full px-3 py-2 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none cursor-pointer flex justify-between ${
-          disabled ? "cursor-not-allowed opacity-50 cursor-not-allowed" : ""
+          disabled ? "cursor-not-allowed opacity-50 " : ""
         }`}
         onClick={toggleDropdown}
       >

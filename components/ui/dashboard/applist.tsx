@@ -98,6 +98,7 @@ const AIAppList = ({
               <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg">
                 <Link
                   href={`https://rentprompts.ai/dashboard/projects`}
+                  target="_blank"
                   className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
                   onClick={(e) => e.stopPropagation()}
                 >

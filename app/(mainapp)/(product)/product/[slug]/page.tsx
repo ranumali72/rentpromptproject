@@ -110,9 +110,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   const [product]: any = products;
 
-  // console.log("======product======");
-  // console.log("product",product);
-
   if (!product) return notFound();
 
   const label = PRODUCT_CATEGORIES.find(
@@ -120,7 +117,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
   )?.label;
 
   const validUrls = product.images
-    .map(({ image }: any) => (typeof image === "string" ? image : image.url))
+    .map(({ image }: any) => (typeof image === "string" ? image : image?.url))
     .filter(Boolean) as string[];
   const productId = product.id;
   const userName = (product?.user as User)?.user_name;
@@ -276,10 +273,13 @@ const Page = async ({ params: { slug } }: PageProps) => {
                         )}
                       </div>
                       <div className="ml-4 rounded bg-pink-500 text-white px-2 pb-[3px] md:px-2 text-base md:text-md">
-                        {label}
+                        {product.product_type}
                       </div>
                     </div>
-                    <BuyNowProductWrapper product={product} user={user} />
+                    {
+                      product?.user.id !== user?.id && (
+                        <BuyNowProductWrapper product={product} user={user} />)
+                    }
                   </div>
                   <div className="">
                     <AnimatedModelProduct
@@ -310,13 +310,16 @@ const Page = async ({ params: { slug } }: PageProps) => {
             </div>
           </div>
 
-          <ProductReel
+          {(product?.user?.id !== user?.id) &&
+            <ProductReel
             href="/products"
             query={{ category: product.category, limit: 4 }}
             title={`Similar products`}
             subtitle={`Browse similar products just like '${product.name}'`}
             user={user}
           />
+          }
+          
         </div>
       </Container>
     </>

@@ -63,11 +63,11 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const handleOnSubmit = async (e: any) => {
     e.preventDefault();
     if (!user) {
-      toast.error("Please login to use this space");
+      toast.error("Please login to use this app");
       return;
     }
     if (user.coinBalance <= rapp.totalCost) {
-      toast.error("Insufficient Credits to Run this rapps");
+      toast.error("Insufficient Credits to Run this app");
       return;
     }
     try {
@@ -102,28 +102,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         return;
       }
 
-      //audio generation model
+      //audio generation model    
       const { output } = runResponse;
-      console.log("runResponse.output", runResponse.output);
-      const imageUrl = runResponse.output.result || runResponse.output[0];
-      const responseimage = await fetch(imageUrl);
-
-      console.log("responseimage", responseimage);
-      const contentType = responseimage.headers.get("content-type");
-
-      // if (!contentType || !contentType.startsWith("image/")) {
-      //   toast.error("The server returned an invalid image file.");
-      //   console.error("Invalid MIME type:", contentType);
-      //   return;
-      // }
-
-      const blob = await responseimage.blob();
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64Image = reader.result as string;
-        setOutput(base64Image);
-      };
-      reader.readAsDataURL(blob);
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchases/purchaseRapps`,
@@ -142,17 +122,42 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       toast.dismiss();
 
       if (response.ok) {
-        toast.success("Rapp Run Successful and Credits have been deducted.");
+        toast.success("App Run Successful and Credits have been deducted.");
       } else {
         toast.error(result.message);
       }
-      setData(runResponse.output);
-      setVideoOutput(runResponse?.output?.video?.url);
-      const newAudioFile = runResponse?.output?.audio_file?.url;
-      setAudioFile(newAudioFile);
-      setAudioKey((prevKey) => prevKey + 1);
 
-      setOutput(runResponse.output.result || runResponse.output[0]);
+      if(rapp.modelType === "text"){
+        setOutput(runResponse.output.result || runResponse.output[0]);
+        setData(runResponse.output);
+      }else if(rapp.modelType === "audio"){
+
+        const newAudioFile = runResponse?.output?.audio_file?.url;
+        setAudioFile(newAudioFile);
+        setAudioKey((prevKey) => prevKey + 1);
+      }else if(rapp.modelType === "video"){
+        setVideoOutput(runResponse?.output?.video?.url);
+
+      }else{
+        const imageUrl = runResponse.output.result || runResponse.output[0];
+        const responseimage = await fetch(imageUrl);
+
+          const contentType = responseimage.headers.get("content-type");
+          
+          const blob = await responseimage.blob();
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const base64Image = reader.result as string;
+            setOutput(base64Image);
+          };
+          reader.readAsDataURL(blob);
+          setOutput(runResponse.output.result || runResponse.output[0]);
+          setData(runResponse.output);
+      }
+      
+      
+      
+
     } catch (error) {
       toast.dismiss();
       console.log("Error caught in catch block:", error); // Check if it enters here
@@ -161,7 +166,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         console.log("Response error:", error.response); // Log error response details
         toast.error(error.response.data.message);
       } else {
-        console.error("Error during request:", error);
         toast.error("An error occurred. Please try again.");
       }
     } finally {
