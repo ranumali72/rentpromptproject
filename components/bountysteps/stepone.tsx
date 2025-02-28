@@ -143,7 +143,7 @@ const StepOne = ({
           required
         />
         <p className="text-sm text-gray-400 mt-1 ms-1">
-          Enter the bounty title.
+          Please enter the bounty title.
         </p>
         {errors.title && (
           <p className="text-red-500 text-sm mt-1">{errors.title}</p>
@@ -166,7 +166,7 @@ const StepOne = ({
           required
         />
         <p className="text-sm text-gray-400 mt-1 ms-1">
-          Provide a detailed description of the requirements and criteria needed
+          Please provide a detailed description of the requirements and criteria needed
           to complete the bounty.
         </p>
         {errors.content && (
@@ -176,7 +176,7 @@ const StepOne = ({
 
       {/* Tags */}
       <div className="flex flex-col">
-        <label className="text-sm font-medium mb-1">Tags:</label>
+        <label className="text-sm font-medium mb-1">Bounty Tags:</label>
         <div className="max-w-sm md:max-w-none">
           {formData.tags.length > 0 && (
             <div className="flex flex-wrap mt-2 overflow-x-auto whitespace-nowrap max-w-sm md:max-w-none">
@@ -237,12 +237,8 @@ const StepOne = ({
           )}
         </div>
         
-        {/* {errors.tags && (
-          <p className="text-red-500 text-sm mt-1">{errors.tags}</p>
-        )} */}
         <p className="text-sm text-gray-400 mt-1 ms-1">
-          Add tag for the bounty based on its type. You can also select multiple
-          tags.
+          Please select all tags that are applicable to your bounty.
         </p>
       </div>
     </div>

@@ -259,7 +259,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     <div className="p-8 mx-auto text-white">
       <div className="mb-5">
         <label htmlFor="images" className="block text-sm font-medium mb-1">
-          Upload Product Thumbnail Images{" "}
+          Please pload Product Thumbnail Images{" "}
           <span className="text-red-500">*</span>
         </label>
         <input
@@ -306,7 +306,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             </div>
           )}
           <p className="text-sm text-gray-400 mt-1">
-            You can upload up to 4 images.
+            You can upload up to 4 images max.
           </p>
         </div>
 
@@ -327,7 +327,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             className="w-full p-3 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
           />
           <p className="text-sm text-gray-400 mt-1 ms-1">
-            Specify the affiliation, if any.
+            Please specify the affiliation, if any.
           </p>
         </div>
 
@@ -340,8 +340,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             error={errors.listingCategory}
           />
           <p className="text-sm text-gray-400 mt-1 ms-1">
-            Select assets if you are selling images,audio or video , Select prompt
-            if you are selling prompt to user
+            If you are selling digital media(images, audio, or video), please select Assest. If you are selling a prompt, please select Prompt.
           </p>
         </div>
 
@@ -350,7 +349,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             htmlFor="product_files"
             className="block text-sm font-medium mb-1"
           >
-            Upload Product File <span className="text-red-500">*</span>
+            Please upload Product File <span className="text-red-500">*</span>
           </label>
           <Input
             type="file"
@@ -394,30 +393,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         title="Confirm Cancel"
         message={`Are you sure you want to cancel?`}
       />
-    {/* {isModalOpen && (
-      <SpaceModal
-        title=""
-        description=""
-        isOpen={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false);
-        }}
-      >
-        <div className="space-y-3 py-2 pb-2">
-          <p className="text-2xl font-bold">
-            Are you sure you want to cancel? This will erase all your filled data.
-          </p>
-          <div className="pt-6 space-x-2 flex items-center justify-end">
-            <Button variant="outline" onClick={() => setIsModalOpen(false)}>
-              Close
-            </Button>
-            <Button variant="outline" onClick={handleCancel}>
-              Confirm
-            </Button>
-          </div>
-        </div>
-      </SpaceModal>
-    )} */}
     </>
   );
 };

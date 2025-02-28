@@ -77,7 +77,7 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
   return (
     <div className="grid gap-6">
       <div className="flex flex-col">
-        <label className="block text-sm font-medium mb-1">Related Files:</label>
+        <label className="block text-sm font-medium mb-1">Bounty Related Files:</label>
         <Input
           type="file"
           name="product_files"
@@ -85,8 +85,7 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
           className="w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
         <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
-          Upload if any file is required for better understanding of bounty
-          requirements.
+          If you have any file that would help clarify the bounty requirements, please attach it.
         </p>
         <div className="mt-2 flex flex-wrap items-center space-x-2">
           {file && (

@@ -89,7 +89,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
 
       <div className="flex flex-col">
         <label className="block text-sm font-medium mb-1">
-          Completion Date <span className="text-red-500">*</span> :
+          Bounty Completion Date <span className="text-red-500">*</span> :
         </label>
         <Input
           name="completionDate"
@@ -105,7 +105,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
           <p className="text-red-500 text-sm mt-1">{errors.completionDate}</p>
         )}
         <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
-          Specify the deadline by which the bounty must be completed.{" "}
+          Please specify the deadline by which the bounty must be completed.{" "}
         </p>
       </div>
 
@@ -125,7 +125,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
           <p className="text-red-500 text-sm mt-1">{errors.bountyType}</p>
         )}
         <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
-          Mention the category or field the bounty is related to.{" "}
+          Please choose the bounty category that best fits your needs.{" "}
         </p>
       </div>
     </div>

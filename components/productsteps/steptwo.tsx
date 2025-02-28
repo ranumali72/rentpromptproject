@@ -85,12 +85,12 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           <p className="text-sm text-red-500 mt-1">{errors.name}</p>
         )}
         <p className="text-sm text-gray-400 mt-1 ms-1">
-          Enter the product title.
+          Please enter the product title.
         </p>
       </div>
       <div className="mb-5">
         <label htmlFor="" className="mt-4 block text-sm font-medium mb-1">
-          Product Description <span className="text-red-500">*</span>{" "}
+          Please add product description <span className="text-red-500">*</span>{" "}
         </label>
         <Textarea
           name="description"
@@ -103,14 +103,14 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           <p className="text-sm text-red-500 mt-1">{errors.description}</p>
         )}
         <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-normal max-w-full">
-          Highlight what makes your product unique and valuable to potential
+          Please highlight what makes your product unique and valuable to potential
           buyers. A thorough and engaging description can help boost your sales.
         </p>
       </div>
 
       <div className="mb-5">
         <label htmlFor="" className="mt-4 mb-1 text-sm block  font-medium ">
-          Product Price{" "}
+          Please provide product price{" "}
         </label>
         <Input
           type="number"
@@ -125,7 +125,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           <p className="text-sm text-red-500 mt-1">{errors.price}</p>
         )}
         <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
-          Enter the product price in credits. (1
+          Please enter the product price in credits. (1
           <img
             src={coinImage.src}
             alt=""
@@ -167,30 +167,6 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
         title="Confirm Cancel"
         message={`Are you sure you want to cancel?`}
       />
-    {/* {isModalOpen && (
-      <SpaceModal
-        title=""
-        description=""
-        isOpen={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false);
-        }}
-      >
-        <div className="space-y-3 py-2 pb-2">
-          <p className="text-2xl font-bold">
-            Are you sure you want to cancel? This will erase all your filled data.
-          </p>
-          <div className="pt-6 space-x-2 flex items-center justify-end">
-            <Button variant="outline" onClick={() => setIsModalOpen(false)}>
-              Close
-            </Button>
-            <Button variant="outline" onClick={handleCancel}>
-              Confirm
-            </Button>
-          </div>
-        </div>
-      </SpaceModal>
-    )} */}
     </>
   );
 };

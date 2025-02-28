@@ -173,10 +173,10 @@ const BlogMultiStepForm = ({ user }) => {
               setImageUpload(true);
             }
           } else {
-            console.error("Failed to fetch product data.");
+            console.error("Failed to fetch blog data.");
           }
         } catch (error) {
-          console.error("Error fetching product:", error);
+          console.error("Error fetching blogs:", error);
         }
       };
 
@@ -245,7 +245,6 @@ const BlogMultiStepForm = ({ user }) => {
         );
 
         const mediaData = await mediaRes.json();
-        console.log("mediaRes", mediaRes);
         if (mediaRes.ok) {
           const uploadedImages = Array.isArray(mediaData.doc)
             ? mediaData.doc.map((item: { id: string; url: string }) => ({
@@ -623,7 +622,7 @@ const BlogMultiStepForm = ({ user }) => {
                     <p className="mt-2 text-sm text-red-400">{error}</p>
                   )}
                   <p className="text-sm text-gray-400 mt-1 ms-1">
-                    Enter the blog title.
+                  Please enter the blog title.
                   </p>
                 </div>
                 <div className="mb-4">
@@ -639,7 +638,7 @@ const BlogMultiStepForm = ({ user }) => {
                     className="w-full p-3 h-80 border border-gray-300 rounded-lg overflow-y-auto bg-dash text-white focus:outline-none"
                   />
                   <p className="text-sm text-gray-400 mt-1 ms-1">
-                    Enter the blog description.
+                  Please enter the blog description.
                   </p>
                 </div>
                 <div className="flex justify-between">
@@ -731,41 +730,12 @@ const BlogMultiStepForm = ({ user }) => {
                     />
 
                     <p className="text-sm text-gray-400 mt-1 ms-1">
-                      Write the blog here.
+                      Please write the blog here.
                     </p>
                   </div>
                 )}
 
-                {/* <div className="flex mt-10 mb-5 md:mb-0 justify-between">
-                  <div className="flex gap-4">
-                    <button
-                      onClick={() => setIsModalOpen(true)}
-                      className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={prevStep}
-                      className="py-2 px-4 rounded text-dash font-bold focus:outline-none bg-white hover:bg-slate-200"
-                    >
-                      Previous
-                    </button>
-                  </div>
-                  <button
-                    onClick={() => {
-                      if (!formData.richText) {
-                        toast.error(
-                          "Please fill in all fields before proceeding."
-                        );
-                      } else {
-                        nextStep();
-                      }
-                    }}
-                    className="py-2 px-4 rounded text-white font-bold focus:outline-none bg-indigo-600 hover:bg-indigo-700"
-                  >
-                    Save & Next
-                  </button>
-                </div> */}
+               
               </div>
             )}
 
@@ -777,7 +747,7 @@ const BlogMultiStepForm = ({ user }) => {
                       htmlFor="image"
                       className="block text-sm font-medium mb-1"
                     >
-                      Upload Images <span className="text-red-500">*</span> :
+                    Upload Blog Image <span className="text-red-500">*</span> :
                     </label>
                     <Input
                       type="file"
@@ -792,7 +762,7 @@ const BlogMultiStepForm = ({ user }) => {
                     )}
                     <div className="flex items-center mt-1">
                       <p className="text-sm text-gray-400 ms-1">
-                        Upload thumbnail image for the blog.
+                      Please upload thumbnail image for the blog.
                       </p>
                       <div className="flex items-center space-x-2 ms-2">
                         {loading && (
@@ -830,7 +800,7 @@ const BlogMultiStepForm = ({ user }) => {
                   ))}
                 </div>
                 <p className="text-sm text-gray-400 mt-1 ms-1">
-                  Select a tag best suitable for the blog for better user
+                Please select a tag that is best suitable for the blog for better user
                   understanding.
                 </p>
 
@@ -852,7 +822,7 @@ const BlogMultiStepForm = ({ user }) => {
                   />
 
                   <p className="text-sm text-gray-400 mt-1 ms-1">
-                    Mention reading time for the blog.
+                  Please mention reading time for the blog.
                   </p>
                 </div>
 
@@ -979,30 +949,6 @@ const BlogMultiStepForm = ({ user }) => {
         title="Confirm Cancel"
         message={`Are you sure you want to cancel?`}
       />
-      {/* {isModalOpen && (
-      <SpaceModal
-        title=""
-        description=""
-        isOpen={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false);
-        }}
-      >
-        <div className="space-y-3 py-2 pb-2">
-          <p className="text-2xl font-bold">
-            Are you sure you want to cancel? This will erase all your filled data.
-          </p>
-          <div className="pt-6 space-x-2 flex items-center justify-end">
-            <Button variant="outline" onClick={() => setIsModalOpen(false)}>
-              Close
-            </Button>
-            <Button variant="outline" onClick={handleCancel}>
-              Confirm
-            </Button>
-          </div>
-        </div>
-      </SpaceModal>
-    )} */}
     </>
   );
 };

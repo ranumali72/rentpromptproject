@@ -81,7 +81,7 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
       <div className="p-8 rounded-lg max-w-4xl mx-auto text-white">
         <div className=" mb-3">
           <label className="block text-sm font-medium mb-1">
-          Choose the type of Product{" "}
+          Please choose the type of Product{" "}
             <span className="text-red-500">*</span>
           </label>
         </div>
