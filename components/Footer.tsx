@@ -3,6 +3,7 @@ import React from "react";
 import { Icons } from "./Icons";
 
 const Footer = () => {
+  const currentYear = new Date().getFullYear();
   return (
     <footer className="">
       <div className="max-w-screen-xl px-4 py-16  mx-auto sm:px-6 lg:px-8 bg-gray/5 border-t-2 border-t-muted-foreground mt-16">
@@ -103,7 +104,7 @@ const Footer = () => {
 
             </div>
             <p className="mt-5 text-xs hidden lg:flex">
-               © 2025 CREX RentPrompts Pvt Ltd. All rights reserved.
+               © {currentYear} CREX RentPrompts Pvt Ltd. All rights reserved.
             </p>
           </div>
           <div className="grid grid-cols-3 gap-8 lg:col-span-2 sm:grid-cols-3 lg:grid-cols-3">
