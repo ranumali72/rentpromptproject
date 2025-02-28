@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
+import ConfirmationModal from "../ui/dashboard/confirmdelete";
 
 export const Step1 = ({ nextStep, setFormData, formData }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -69,10 +70,12 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
       nextStep();
     }
   };
-  const handleCancel = () => {
+  const confirmDelete = () => {
     localStorage.removeItem("productFormData");
     router.push("/dashboard");
   };
+
+  const closeModal = () => setIsModalOpen(false);
   return (
     <>
       <div className="p-8 rounded-lg max-w-4xl mx-auto text-white">
@@ -131,7 +134,15 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
           </button>
         </div>
       </div>
-      {isModalOpen && (
+      <ConfirmationModal
+      component="prod1st"
+        isOpen={isModalOpen}
+        onConfirm={confirmDelete}
+        onCancel={closeModal}
+        title="Confirm Cancel"
+        message={`Are you sure you want to cancel?`}
+      />
+      {/* {isModalOpen && (
         <SpaceModal
           title=""
           description=""
@@ -140,7 +151,7 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
             setIsModalOpen(false);
           }}
         >
-          <div className="space-y-3 py-2 pb-2">
+          <div className="space-y-3 py-2 pb-2 bg-[#111C44] p-6 rounded shadow-lg max-w-sm w-full">
             <p className="text-2xl font-bold">
               Are you sure you want to cancel? This will erase all your filled data.
             </p>
@@ -154,7 +165,7 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
             </div>
           </div>
         </SpaceModal>
-      )}
+      )} */}
     </>
   );
 };

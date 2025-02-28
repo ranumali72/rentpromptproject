@@ -8,6 +8,7 @@ import CustomDropdown from "../ui/dashboard/customdropdown";
 import { useRouter } from "next/navigation";
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
+import ConfirmationModal from "../ui/dashboard/confirmdelete";
 
 type ValidationErrors = {
   images?: string;
@@ -244,10 +245,12 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
       setErrors((prevErrors) => ({ ...prevErrors, category: "" }));
     }
   };
-  const handleCancel=()=>{
+  const confirmDelete = () => {
     localStorage.removeItem("productFormData");
     router.push("/dashboard");
-  }
+  };
+  
+  const closeModal = () => setIsModalOpen(false);
 
   return (
     <>
@@ -396,7 +399,15 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         </button>
       </div>
     </div>
-    {isModalOpen && (
+    <ConfirmationModal
+      component="prod3rd"
+        isOpen={isModalOpen}
+        onConfirm={confirmDelete}
+        onCancel={closeModal}
+        title="Confirm Cancel"
+        message={`Are you sure you want to cancel?`}
+      />
+    {/* {isModalOpen && (
       <SpaceModal
         title=""
         description=""
@@ -419,7 +430,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           </div>
         </div>
       </SpaceModal>
-    )}
+    )} */}
     </>
   );
 };

@@ -10,6 +10,10 @@ import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg
 import { User } from "@/server/payload-types";
 import { Blog, Media } from "@/server/payload-types";
 import { Badge } from "@/components/ui/badge";
+import { getServerSideUser } from "../../../../lib/payload-utils";
+import { cookies } from "next/headers";
+import { Button } from "@/components/ui/button";
+import BlogDetailButtons from "@/components/BlogDetailButtons";
 
 interface PageProps {
   params: {
@@ -18,8 +22,10 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params }): Promise<Metadata> {
+  
   const payload = await getPayloadClient();
   // const previousImage = (await parent).openGraph?.images || [];
+  
 
   const blog: any = await payload.find({
     collection: "blogs",
@@ -61,6 +67,8 @@ export async function generateMetadata({ params }): Promise<Metadata> {
 }
 
 const BlogDetails = async ({ params: { slug } }: PageProps) => {
+  const nextCookies = cookies();
+  const { user } = await getServerSideUser(nextCookies);
   const payload = await getPayloadClient();
   const blog = await payload.find({
     collection: "blogs",
@@ -75,11 +83,12 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
   }
 
   const blogData = blog.docs[0] as any;
-  const userName = (blogData?.user as User).user_name;
+  const userName = (blogData?.user as User)?.user_name;
   const userEmailName = (blogData?.user as User)?.email?.split("@")[0];
   const userId = (blogData?.user as User)?.id;
   const userImage = (blogData?.user as any)?.profileImage?.url;
-  const imageUrls = blogData.images.map((item) => item.image.url);
+  const imageUrls = blogData?.images.map((item) => item.image.url);
+  const blogId = blogData?.id;  
 
   return (
     <>
@@ -118,6 +127,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                 </h3> */}
               </div>
 
+              <div className="flex justify-between">
                 <div className="flex gap-3 items-center">
                   <Link href={`/users/${userName}`}>
                     <Image
@@ -130,35 +140,36 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     />
                   </Link>
                   <div className="flex flex-col md:flex-row md:space-x-2">
-                  <div className="flex flex-row gap-2">
-                    <div>
-                      <Link
-                        className="text-md font-medium"
-                        href={`/users/${userName}`}
-                      >
-                        {userName ?? userEmailName}
-                      </Link>
+                    <div className="flex flex-row gap-2">
+                      <div>
+                        <Link
+                          className="text-md font-medium"
+                          href={`/users/${userName}`}
+                        >
+                          {userName ?? userEmailName}
+                        </Link>
+                      </div>
                     </div>
-                    
+                    <span className="hidden md:flex">•</span>
+                    <div className="flex flex-row gap-2">
+                      <h4 className="text-md font-medium">
+                        {new Date(blogData?.createdAt).toLocaleDateString(
+                          "en-US",
+                          {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                          }
+                        )}
+                      </h4>
+                      <span>•</span>
+                      <h4 className="text-md font-medium">
+                        {blogData?.time} min read
+                      </h4>
+                    </div>
                   </div>
-                  <span className="hidden md:flex">•</span>
-                  <div className="flex flex-row gap-2">
-                  <h4 className="text-md font-medium">
-                      {new Date(blogData.createdAt).toLocaleDateString(
-                        "en-US",
-                        {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        }
-                      )}
-                    </h4>
-                    <span>•</span>
-                  <h4 className="text-md font-medium">
-                     {blogData?.time} min read
-                    </h4>
-                  </div>
-                  </div>
+                </div>
+                <BlogDetailButtons user={user} userId={userId} blogId={blogId} />
               </div>
 
               <RichText content={blogData?.richText} className="mt-8" />
@@ -166,11 +177,12 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
 
             {/* Right Side */}
             <div className="lg:w-3/12 max-w-sm space-y-4">
-            <div className="">
-            <h2 className="text-xl font-semibold mb-2">Tags:</h2>
-<div className="flex flex-wrap">
-<Badge variant="gradient">#{blogData?.tags} </Badge>
-  </div>            </div>
+              <div className="">
+                <h2 className="text-xl font-semibold mb-2">Tags:</h2>
+                <div className="flex flex-wrap">
+                  <Badge variant="gradient">#{blogData?.tags} </Badge>
+                </div>{" "}
+              </div>
               {/* <div className="shadow-lg p-4 rounded-xl border border-muted-foreground">
                 <h2 className="text-xl font-semibold mb-4">Explore Topics</h2>
                 <ul className="space-y-2">

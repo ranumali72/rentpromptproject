@@ -13,7 +13,9 @@ import { Textarea } from "@/components/ui/textarea";
 import StepNavigation from "../ui/dashboard/StepNavigation";
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
+import ConfirmationModal from "../ui/dashboard/confirmdelete";
 import { Maximize2, Minimize2 } from 'lucide-react';
+
 
 const BlogMultiStepForm = ({ user }) => {
   const router = useRouter();
@@ -533,11 +535,13 @@ const BlogMultiStepForm = ({ user }) => {
   h6 { font-size: 0.67rem; }
 </style>${formData.richText}`;
 
-  const handleCancel = () => {
+  const confirmDelete = () => {
     localStorage.removeItem("blogFormData");
     localStorage.removeItem("blogFormStep");
     router.push("/dashboard");
   };
+  
+  const closeModal = () => setIsModalOpen(false);
 
   if (!isClient) return null;
   return (
@@ -967,30 +971,38 @@ const BlogMultiStepForm = ({ user }) => {
           </div>
         </div>
       </div>
-      {isModalOpen && (
-        <SpaceModal
-          title=""
-          description=""
-          isOpen={isModalOpen}
-          onClose={() => {
-            setIsModalOpen(false);
-          }}
-        >
-          <div className="space-y-3 py-2 pb-2">
-            <p className="text-2xl font-bold">
-              Are you sure you want to cancel? This will erase all your filled data.
-            </p>
-            <div className="pt-6 space-x-2 flex items-center justify-end">
-              <Button variant="outline" onClick={() => setIsModalOpen(false)}>
-                Close
-              </Button>
-              <Button variant="outline" onClick={handleCancel}>
-                Confirm
-              </Button>
-            </div>
+      <ConfirmationModal
+      component="blogForm"
+        isOpen={isModalOpen}
+        onConfirm={confirmDelete}
+        onCancel={closeModal}
+        title="Confirm Cancel"
+        message={`Are you sure you want to cancel?`}
+      />
+      {/* {isModalOpen && (
+      <SpaceModal
+        title=""
+        description=""
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+        }}
+      >
+        <div className="space-y-3 py-2 pb-2">
+          <p className="text-2xl font-bold">
+            Are you sure you want to cancel? This will erase all your filled data.
+          </p>
+          <div className="pt-6 space-x-2 flex items-center justify-end">
+            <Button variant="outline" onClick={() => setIsModalOpen(false)}>
+              Close
+            </Button>
+            <Button variant="outline" onClick={handleCancel}>
+              Confirm
+            </Button>
           </div>
-        </SpaceModal>
-      )}
+        </div>
+      </SpaceModal>
+    )} */}
     </>
   );
 };

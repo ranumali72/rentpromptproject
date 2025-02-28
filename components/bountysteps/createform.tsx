@@ -12,6 +12,7 @@ import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
 
 import StepNavigation from "../ui/dashboard/StepNavigation";
+import ConfirmationModal from "../ui/dashboard/confirmdelete";
 
 export default function CreateBountyForm({ user }) {
   const router = useRouter();
@@ -280,11 +281,13 @@ export default function CreateBountyForm({ user }) {
     }
   }, [currentStep, formData]);
 
-  const handleCancel = () => {
+  const confirmDelete = () => {
     localStorage.removeItem("formStep");
     localStorage.removeItem("formData");
     router.push("/dashboard");
   };
+  
+  const closeModal = () => setIsModalOpen(false);
 
   const renderStep = () => {
     if (!formData) return <p>Loading...</p>;
@@ -415,7 +418,15 @@ export default function CreateBountyForm({ user }) {
           </div>
         </div>
       </div>
-      {isModalOpen && (
+      <ConfirmationModal
+      component="bountyForm"
+        isOpen={isModalOpen}
+        onConfirm={confirmDelete}
+        onCancel={closeModal}
+        title="Confirm Cancel"
+        message={`Are you sure you want to cancel?`}
+      />
+      {/* {isModalOpen && (
         <SpaceModal
           title=""
           description=""
@@ -439,7 +450,7 @@ export default function CreateBountyForm({ user }) {
             </div>
           </div>
         </SpaceModal>
-      )}
+      )} */}
     </>
   );
 }
