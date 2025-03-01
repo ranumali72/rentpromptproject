@@ -9,6 +9,7 @@ import { extractVariablesInBrackets } from "../../../app/utils/extractVariables"
 import { getRappRating, rappRating } from "../../endpoints/rappRating";
 import { purchasePrompt } from "../../endpoints/purchasePrompt";
 import { rappPurchased } from "../../endpoints/rappPurchased";
+import { addAuditLogs } from "../globalHooks/auditlog";
 //import { pdfimport } from "../../endpoints/pdf-import";
 
 const mongoose = require("mongoose");
@@ -36,6 +37,9 @@ export const Rapps: CollectionConfig = {
     read: readAccess,
     update: adminsOrLoggedIn,
     delete: adminsOrLoggedIn,
+  },
+  hooks:{
+    beforeChange:[addAuditLogs]
   },
   endpoints: [
     {
@@ -582,6 +586,30 @@ export const Rapps: CollectionConfig = {
       relationTo: "tags",
       hasMany: true,
       label: "Tags",
+    },
+    {
+      name: "createdBy",
+      label: "Created By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
+    {
+      name: "updatedBy",
+      label: "Updated By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
     },
     // textGroqSettings,
     // textReplicateSettings,

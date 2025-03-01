@@ -1,5 +1,6 @@
 import { CollectionConfig } from "payload/types";
 import readAccess from "./access/readAccess";
+import { addAuditLogs } from "../globalHooks/auditlog";
 
 
 export const PrivateRapps: CollectionConfig = {
@@ -17,7 +18,9 @@ export const PrivateRapps: CollectionConfig = {
     update: () => true,
     delete: () => true,
   },
-
+  hooks:{
+    beforeChange:[addAuditLogs]
+  },
   fields: [
     // type
     {
@@ -556,6 +559,30 @@ export const PrivateRapps: CollectionConfig = {
           properties: {},
         },
         uri: 'a://b/foo.json',
+      },
+    },
+    {
+      name: "createdBy",
+      label: "Created By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
+    {
+      name: "updatedBy",
+      label: "Updated By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
       },
     },
   ],

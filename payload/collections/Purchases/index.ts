@@ -7,6 +7,7 @@ import { adminsOrLoggedIn } from '../../../payload/access/adminsOrLoggedIn';
 import { admins } from '../../../payload/access/admins';
 // import { purchasePrompt } from '@/payload/endpoints/purchasePrompt';
 import { purchasePrompt } from '../../endpoints/purchasePrompt';
+import { addAuditLogs } from '../globalHooks/auditlog';
 
 export const Purchases: CollectionConfig = {
   slug: 'purchases',
@@ -21,6 +22,9 @@ export const Purchases: CollectionConfig = {
     create: ({ req }) => req.user.role === 'admin',
     update: admins,
     delete: admins,
+  },
+  hooks:{
+    beforeChange:[addAuditLogs]
   },
   endpoints: [
     {
@@ -118,6 +122,30 @@ export const Purchases: CollectionConfig = {
       type: 'relationship',
       relationTo: 'users',
       required: true,
+    },
+    {
+      name: "createdBy",
+      label: "Created By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
+    {
+      name: "updatedBy",
+      label: "Updated By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
     },
   ],
 };

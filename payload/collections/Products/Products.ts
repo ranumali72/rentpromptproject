@@ -8,6 +8,7 @@ import readAccess from "./access/readAccess";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import { getProductRating, productRating } from "../../endpoints/productRating";
 import autoGenerateSlug from "./hook/generateSlug";
+import { addAuditLogs } from "../globalHooks/auditlog";
 
 export const Products: CollectionConfig = {
   slug: "products",
@@ -22,6 +23,9 @@ export const Products: CollectionConfig = {
     read: adminsOrLoggedIn,
     update: adminsOrLoggedIn,
     delete: adminsOrLoggedIn,
+  },
+  hooks: {
+    beforeChange:[addAuditLogs],
   },
   endpoints: [
     {
@@ -448,6 +452,30 @@ export const Products: CollectionConfig = {
           required: true,
         },
       ],
+    },
+    {
+      name: "createdBy",
+      label: "Created By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
+    {
+      name: "updatedBy",
+      label: "Updated By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
     },
   ],
 };

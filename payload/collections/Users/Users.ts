@@ -13,6 +13,7 @@ import { productCount } from "./endpoints/productCount";
 import { meapi } from "./endpoints/meapi";
 import { User_Interests } from "../../../constants";
 import readAccess from "./access/readAccess";
+import { addAuditLogs } from "../globalHooks/auditlog";
 
 const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   if (user && user.role === "admin") return true;
@@ -83,6 +84,9 @@ export const Users: CollectionConfig = {
     create: anyone,
     update: adminsAndUser,
     delete: admins,
+  },
+  hooks:{
+    beforeChange:[addAuditLogs]
   },
   endpoints: [
     {
@@ -533,6 +537,29 @@ export const Users: CollectionConfig = {
         readOnly: true,
       },
     },
-
+    {
+      name: "createdBy",
+      label: "Created By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
+    {
+      name: "updatedBy",
+      label: "Updated By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
   ],
 };
