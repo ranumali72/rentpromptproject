@@ -1,5 +1,8 @@
 import { Field, FieldHook } from "payload/types";
 import slugify from "slugify";
+import totalCost from "../collections/Rapps/component/totalcost";
+//import totalCost from "../collections/Rapps/components/totalCost";
+
 const addTotalCost: FieldHook = async ({ data }) => {
   data.totalCost = data.price;
 };
@@ -112,6 +115,9 @@ export const listing: Field[] = [
     required: true,
     admin: {
       position: "sidebar",
+      components: {
+        Field: totalCost,
+      },
     },
   },
   // {

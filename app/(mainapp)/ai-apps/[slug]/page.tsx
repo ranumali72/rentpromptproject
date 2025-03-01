@@ -18,6 +18,7 @@ import StarRating from "@/components/RatingStar";
 import { log } from "node:console";
 import { AnimatedModalDemo } from "@/components/AnimatedModalDemo";
 import GetPrompt from "@/components/ui/GetPrompt";
+import React, { useEffect } from "react";
 // import { AppleCardsCarouselDemo } from "@/components/AppleCardCarousel";
 
 interface PageProps {
@@ -93,9 +94,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
     (like: any) => like.user?.id === user?.id
   );
   const Profile = (rapp.creatorProfile as any)?.url;
-  
-  // console.log("Rapppeds", rapp);
-  // console.log("Rapppeds created", rapp.newest);
 
   const getRelativeTime = (dateString: string): string => {
     const createdAt = new Date(dateString).getTime(); // Convert to timestamp (number)
@@ -121,6 +119,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
       return ` ${diffInMin} minute${diffInMin > 1 ? "s" : ""} ago`;
     return "Created just now";
   };
+
+  console.log("rapp total cost " , rapp.totalCost);
+
   return (
     <Container>
       <Loader />
