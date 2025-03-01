@@ -26,8 +26,12 @@ function PlanCard({
   type,
   className,
 }: PlanCardProps) {
+  
   return (
-    <Link href={`/generate/${type}/${id}`} className="h-full">
+   <Link 
+      href={type === "text" ? `/generate/${type}` : `/generate/${type}/${id}`} 
+      className="h-full"
+    >
       <CardContainer className=" p-2 max-lg:min-w-80">
         <CardBody className="relative border shadow-sm rounded-xl overflow-hidden dark:border-neutral-700 cursor-pointer flex flex-col h-auto w-full">
           {/* Background Image */}
@@ -100,7 +104,9 @@ function PlanCard({
           </div>
         </CardBody>
       </CardContainer>
-    </Link>
+     </Link>
+
+
   );
 }
 
