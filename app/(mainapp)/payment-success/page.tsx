@@ -5,7 +5,6 @@ import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import coinImage from '../../../public/img/coin-png.png'
 import Loader from '@/components/Loader'
-import { toast } from 'sonner'
 
 interface PageProps {
   searchParams: {
@@ -20,7 +19,6 @@ const Page = async ({ searchParams }: PageProps) => {
   const response = await getServerSideUser(nextCookies);
 
   if (response.status === 401) {
-    toast.error("Session expired. Please log in again.");
     redirect('/sign-in');
     return <div>Loading...</div>;
   }

@@ -7,7 +7,6 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import DataCards from "@/components/ui/dashboard/datatable";
 import { redirect } from "next/navigation";
 import { Target } from "lucide-react";
-import { toast } from "sonner";
 
 const CardData = [
   {
@@ -49,7 +48,6 @@ const DashBoard = async () => {
   const response = await getServerSideUser(nextCookies);
 
   if (response.status === 401) {
-    toast.error("Session expired. Please log in again.");
     redirect("/sign-in"); // Replace "/login" with your login route
     return null;
   }

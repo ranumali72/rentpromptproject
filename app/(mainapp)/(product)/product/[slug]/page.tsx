@@ -22,10 +22,6 @@ import DescriptionToggle from "../../../../../components/DescriptionToggle";
 import StarRating from "@/components/RatingStar";
 import { log } from "node:console";
 import { AnimatedModelProduct } from "../../../../../components/AnimatedModelProduct";
-import { toast } from "sonner";
-import { redirect } from "next/navigation";
-import { toast } from "sonner";
-import { redirect } from "next/navigation";
 
 interface PageProps {
   params: {
