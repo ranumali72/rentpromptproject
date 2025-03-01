@@ -722,7 +722,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             ) : (
               <p className="text-2xl font-bold text-center mt-28 animate-pulse">
                 Running this app will deduct {"  "}
-                {rapp?.totalCost}
+                {rapp.totalCost + rapp.price}
                 <img
                   src={coinImage.src}
                   alt="Coin"
