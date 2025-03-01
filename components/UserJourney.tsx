@@ -7,6 +7,7 @@ import { User } from "@/server/payload-types";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import debounce from "lodash.debounce";
+import Link from "next/link";
 
 const User_Interests = [
   {
@@ -337,6 +338,15 @@ const UserJourney = ({
                   </label>
 
                   <label
+                    className={`w-full text-center border flex gap-1 items-center justify-center border-indigo-400 rounded-lg p-2 text-base font-semibold ${selectedUserType === "individual" ? "bg-indigo-600 text-indigo-200" : "bg-indigo-200 text-indigo-800"}`}
+                  >
+                    <span className={``}>If you are an enterprise, visit our AI Studio
+                    </span>
+                       <Link href={'https://rentprompts.ai/'}>
+                       AI Studio</Link>
+                  </label>
+
+                  {/* <label
                     className={`w-full text-center border border-indigo-400 rounded-lg p-2 text-base font-semibold ${selectedUserType === "enterprise" ? "bg-indigo-600 text-indigo-200" : "bg-indigo-200 text-indigo-800"}`}
                   >
                     <input
@@ -351,7 +361,8 @@ const UserJourney = ({
                       onChange={handleOptionChange}
                     />
                     <span>Enterprise</span>
-                  </label>
+                  </label> */}
+
                 </div>
                 {errors.userType && (
                   <p className="text-yellow-200 text-xs mt-1">

@@ -436,12 +436,19 @@ export const Users: CollectionConfig = {
       type: 'relationship',
       relationTo: 'users',
       hasMany: true,
+      admin: {
+        condition: ({ role }) => { return role && role.includes('admin')},
+      },
+      
     },
     {
       name: 'associatedWith',
       label: 'Associated with',
       type: 'relationship',
       relationTo: 'users',
+      admin: {
+        condition: ({ role }) => { return role && role.includes('admin')},
+      },
       filterOptions: () => {
         return {
           role: {
@@ -461,6 +468,7 @@ export const Users: CollectionConfig = {
       },
       admin: {
         readOnly: true,
+        condition: ({ role }) => { return role && role.includes('admin')},
       },
       fields: [
         {
@@ -510,6 +518,9 @@ export const Users: CollectionConfig = {
       defaultValue: false,
       access: {
         update: admins,
+      },
+      admin: {
+        condition: ({ role }) => { return role && role.includes('admin')},
       },
     },
     {

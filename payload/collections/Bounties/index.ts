@@ -23,6 +23,7 @@ export const Bounties: CollectionConfig = {
     useAsTitle: "title",
     group: "Community",
     defaultColumns: ["title", "status", "estimatedPrice"],
+    hidden: ({ user }) => user.role !== "admin",
   },
   access: {
     read: readAccess,

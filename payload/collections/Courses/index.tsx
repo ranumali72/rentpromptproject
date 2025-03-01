@@ -15,6 +15,7 @@ const Courses: CollectionConfig = {
     useAsTitle: "title",
     group: "Community",
     defaultColumns: ["title", "status", "level"],
+    hidden: ({ user }) => user.role !== "admin",
   },
 
   access: {

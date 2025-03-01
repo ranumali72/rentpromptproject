@@ -17,18 +17,18 @@ export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {
         title: {
-          default: "RentPrompts - We’re RARE",
+          default: "RentPrompts - We’re RARE! One Stop Marketplace for Generative AI",
           template: "RentPrompts - %s",
         },
         metadataBase: new URL("https://rentprompts.com"),
         alternates: {
           canonical: "/",
         },
-        description: "One Stop Marketplace for Generative AI",
+        description: "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
         twitter: {
           card: "summary_large_image",
-          title: "RentPrompts - We’re RARE",
-          description: "One Stop Marketplace for Generative AI",
+          title: "RentPrompts - We’re RARE! One Stop Marketplace for Generative AI",
+          description: "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
           creator: "https://rentprompts.com/",
         },
         verification: {

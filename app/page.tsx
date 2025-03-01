@@ -23,14 +23,24 @@ export const metadata: Metadata =
     ? {
         title: {
           absolute:
-            "RentPrompts - We’re RARE! One Stop Marketplace for AI Services",
+            "RentPrompts - We’re RARE! One Stop Marketplace for Generative AI",
         },
         keywords: [
           "Rentprompts",
+          "lease prompt",
+          "lease AI prompt",
           "prompts",
           "sell prompts",
+          "buy prompts",
+          "AI prompts",
+          "buy prompt",
+          "sell prompt",
           "sell Al assets",
           "generate content",
+          "generate images",
+          "generate audio",
+          "generate video",
+          "generate music",
           "AI prompts",
           "monetize AI apps",
           "create AI apps",
@@ -38,10 +48,12 @@ export const metadata: Metadata =
           "AI Bounties",
           "bounty rewards",
           "All AI Models",
+          "All in one",
           "gpt-4",
           "gpt",
           "flux",
           "llama",
+          "llama 3.70B",
           "sdxl",
           "pulid",
           "codeformer",
@@ -49,6 +61,9 @@ export const metadata: Metadata =
           "stable audio",
           "stable diffusion",
           "llama vision model",
+          "pay as you go",
+          "relavent AI",
+          "responsible AI",,
           "gpt-4o",
           "gemini",
           "groq models",
@@ -67,7 +82,7 @@ export const metadata: Metadata =
           "AI in awareness",
           "AI for content creation",
           "AI for automations",
-          "Rentprompts",
+          "Rent prompts",
           "lease prompts",
           "no code AI App builder",
           "AI Agents",
@@ -92,12 +107,12 @@ export const metadata: Metadata =
           canonical: "/",
         },
         description:
-          "Create, Explore and Monetize AI Apps. Generate and Sell Assets. Learn with Community and Earn with AI Bounties ",
+          "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties ",
         openGraph: {
           title:
-            "RentPrompts - We’re RARE! One Stop Marketplace for AI Services ",
+            "RentPrompts - We’re RARE! One Stop Marketplace for Generative AI",
           description:
-            "Create, Explore and Monetize AI Apps. Generate and Sell Assets. Learn with Community and Earn with AI Bounties.",
+            "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
           url: "/",
           siteName: "RentPrompts",
           images: [

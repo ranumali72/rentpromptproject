@@ -10,6 +10,7 @@ import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
 
+import Image from "next/image";
 type ValidationErrors = {
   images?: string;
   affiliated_with?: string;
@@ -36,7 +37,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     formData.product_files || null
   );
   const [errors, setErrors] = useState<ValidationErrors>({});
-   const router = useRouter();
+  const router = useRouter();
   const validateFields = () => {
     const newErrors: ValidationErrors = {};
 
@@ -75,7 +76,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     if (validFiles.length > 0) {
       setLoading(true);
       let uploadedImages: { id: string; image: string }[] = [];
-
+      console.log("Uploading images", uploadedImages)
       try {
         for (const file of validFiles) {
           const fileFormData = new FormData();
@@ -109,6 +110,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             images: [...(prevData.images || []), ...uploadedImages],
           })); // Replace old images
           setErrors({ images: "" });
+          console.log("adfjdk", formData.Image);
         } else {
           setErrors({ images: "No images were uploaded." });
         }
@@ -174,14 +176,14 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
       const uploadedFilesIds = Array.isArray(mediaData.doc)
         ? mediaData.doc.map((file: { id: string; filename: string }) => ({
-            id: file.id,
-            filename: file.filename,
-          }))
+          id: file.id,
+          filename: file.filename,
+        }))
         : mediaData.doc
           ? {
-              id: mediaData.doc.id,
-              filename: mediaData.doc.filename,
-            }
+            id: mediaData.doc.id,
+            filename: mediaData.doc.filename,
+          }
           : [];
 
       // Update the product file state
@@ -257,7 +259,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     <div className="p-8 mx-auto text-white">
       <div className="mb-5">
         <label htmlFor="images" className="block text-sm font-medium mb-1">
-          Upload Product Thumbnail Images{" "}
+          Please pload Product Thumbnail Images{" "}
           <span className="text-red-500">*</span>
         </label>
         <input
@@ -272,124 +274,108 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           <p className="mt-2 text-sm text-red-400">{errors.images}</p>
         )}
 
-        <div className="flex items-center mt-2">
-          {loading && (
-            <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
-          )}
-          {!loading && formData.images.length > 0 && (
-            <span className="text-green-500 font-medium">
-              ✅ Image uploaded!
-            </span>
-          )}
-        </div>
-
-        {/* Image Preview */}
-        {formData.images.length > 0 && (
-          <div className="mt-3 grid grid-cols-4 gap-2">
-            {formData.images.map((img, index) => (
-              <div key={index} className="relative">
-                <img
-                  src={img.image}
-                  alt="Uploaded"
-                  className="w-full h-20 object-cover rounded-lg"
-                />
-                <button
-                  onClick={() => removeImages(index)}
-                  className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full text-xs"
-                >
-                  ✕
-                </button>
-              </div>
-            ))}
+          <div className="flex items-center mt-2">
+            {loading && (
+              <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
+            )}
+            {!loading && formData.images.length > 0 && (
+              <span className="text-green-500 font-medium">
+                ✅ Image uploaded!
+              </span>
+            )}
           </div>
-        )}
-        <p className="text-sm text-gray-400 mt-1">
-          You can upload up to 4 images.
-        </p>
-      </div>
 
-      <div className="mb-5">
-        <label
-          htmlFor="affiliated_with"
-          className="block text-sm font-medium mb-1"
-        >
-          Affiliated With
-        </label>
-        <Input
-          type="text"
-          id="affiliated_with"
-          name="affiliated_with"
-          value={formData.affiliated_with}
-          onChange={handleChange}
-          placeholder="Enter affiliation link"
-          className="w-full p-3 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
-        />
-        <p className="text-sm text-gray-400 mt-1 ms-1">
-          Specify the affiliation, if any.
-        </p>
-      </div>
-
-      <div className="mb-5">
-        <CustomDropdown
-          label={<>Listing Category</>}
-          options={["asset", "prompt"]}
-          selectedValue={listingCategory}
-          onSelect={handleListingCategoryChange}
-          error={errors.listingCategory}
-        />
-        <p className="text-sm text-gray-400 mt-1 ms-1">
-          Select assets if you are selling images,audio or video , Select prompt
-          if you are selling prompt to user
-        </p>
-      </div>
-
-      <div className="mb-5">
-        <label
-          htmlFor="product_files"
-          className="block text-sm font-medium mb-1"
-        >
-          Upload Product File <span className="text-red-500">*</span>
-        </label>
-        <Input
-          type="file"
-          id="product_files"
-          accept="application/pdf, application/zip, application/octet-stream"
-          onChange={handleProductFileChange}
-          className="w-full border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
-        />
-        {errors.product_files && (
-          <p className="mt-2 text-sm text-red-400">{errors.product_files}</p>
-        )}
-
-        {!fileLoading && productFile && (
-          <span className="text-green-500 font-medium">✅ File uploaded!</span>
-        )}
-
-        <div className="mt-2 flex items-end space-x-2">
-          <p className="text-sm text-gray-400 mt-1 ms-1">
-            Upload the product file in PDF, ZIP, or other accepted formats.
-          </p>
-          {fileLoading && (
-            <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
+          {/* Image Preview */}
+          {formData.images.length > 0 && (
+            <div className="mt-3 grid grid-cols-4 gap-2">
+              {formData.images.map((img, index) => (
+                <div key={index} className="relative">
+                  <img
+                    src={img?.image?.url || img?.image}
+                    alt="Uploaded"
+                    className="w-full h-20 object-cover rounded-lg"
+                  />
+                  <button
+                    onClick={() => removeImages(index)}
+                    className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full text-xs"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
+          <p className="text-sm text-gray-400 mt-1">
+            You can upload up to 4 images max.
+          </p>
         </div>
-      </div>
 
-      <div className="flex justify-between mt-6 items-center">
-        <div className="flex gap-3">
-          <button
-            onClick={prevStep}
-            className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"
+        <div className="mb-5">
+          <label
+            htmlFor="affiliated_with"
+            className="block text-sm font-medium mb-1"
           >
-            Previous
-          </button>
-          <button
-            onClick={()=>setIsModalOpen(true)}
-            className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
-          >
-            Cancel
-          </button>
+            Affiliated With
+          </label>
+          <Input
+            type="text"
+            id="affiliated_with"
+            name="affiliated_with"
+            value={formData.affiliated_with}
+            onChange={handleChange}
+            placeholder="Enter affiliation link"
+            className="w-full p-3 border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+          />
+          <p className="text-sm text-gray-400 mt-1 ms-1">
+            Please specify the affiliation, if any.
+          </p>
         </div>
+
+        <div className="mb-5">
+          <CustomDropdown
+            label={<>Listing Category</>}
+            options={["asset", "prompt"]}
+            selectedValue={listingCategory}
+            onSelect={handleListingCategoryChange}
+            error={errors.listingCategory}
+          />
+          <p className="text-sm text-gray-400 mt-1 ms-1">
+            If you are selling digital media(images, audio, or video), please select Assest. If you are selling a prompt, please select Prompt.
+          </p>
+        </div>
+
+        <div className="mb-5">
+          <label
+            htmlFor="product_files"
+            className="block text-sm font-medium mb-1"
+          >
+            Please upload Product File <span className="text-red-500">*</span>
+          </label>
+          <Input
+            type="file"
+            id="product_files"
+            accept="application/pdf, application/zip, application/octet-stream"
+            onChange={handleProductFileChange}
+            className="w-full border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+          />
+          {errors.product_files && (
+            <p className="mt-2 text-sm text-red-400">{errors.product_files}</p>
+          )}
+          {formData.product_file &&
+            <Link href={formData.product_file.url}>
+              {/* <Image
+                alt="pdf"
+                src={pdfimg}
+                width="40"
+                height="40"
+              /> */}
+              click to check pdf file
+            </Link>
+
+          }
+          {!fileLoading && productFile && (
+            <span className="text-green-500 font-medium">✅ File uploaded!</span>
+          )}
 
         <button
           onClick={handleNext}
@@ -407,30 +393,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         title="Confirm Cancel"
         message={`Are you sure you want to cancel?`}
       />
-    {/* {isModalOpen && (
-      <SpaceModal
-        title=""
-        description=""
-        isOpen={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false);
-        }}
-      >
-        <div className="space-y-3 py-2 pb-2">
-          <p className="text-2xl font-bold">
-            Are you sure you want to cancel? This will erase all your filled data.
-          </p>
-          <div className="pt-6 space-x-2 flex items-center justify-end">
-            <Button variant="outline" onClick={() => setIsModalOpen(false)}>
-              Close
-            </Button>
-            <Button variant="outline" onClick={handleCancel}>
-              Confirm
-            </Button>
-          </div>
-        </div>
-      </SpaceModal>
-    )} */}
     </>
   );
 };

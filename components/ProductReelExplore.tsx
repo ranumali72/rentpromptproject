@@ -51,9 +51,6 @@ const ProductReel = (props: ProductReelProps) => {
     fetchProducts();
   }, [query, filters]);
 
-  console.log("Fetching products response result>>>>>>>>>>>>>>", data);
-  
-
   const products = data ? data?.items : [];
 
   let map: (Product | null)[] = [];

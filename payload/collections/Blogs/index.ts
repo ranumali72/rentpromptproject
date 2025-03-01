@@ -55,6 +55,7 @@ export const Blogs: CollectionConfig = {
         return `${process.env.PAYLOAD_PUBLIC_SITE_URL}/livepreview/${documentInfo.slug}?id=${data.id}`;
       },
     },
+    hidden: ({ user }) => user.role !== "admin",
   },
   access: {
     read: isAdminOrHasAccess,
