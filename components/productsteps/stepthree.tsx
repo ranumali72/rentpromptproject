@@ -340,7 +340,8 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             error={errors.listingCategory}
           />
           <p className="text-sm text-gray-400 mt-1 ms-1">
-            If you are selling digital media(images, audio, or video), please select Assest. If you are selling a prompt, please select Prompt.
+            If you are selling digital media(images, audio, or video), please select Assest. 
+            If you are selling a prompt, please select Prompt.
           </p>
         </div>
 
@@ -377,12 +378,29 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             <span className="text-green-500 font-medium">✅ File uploaded!</span>
           )}
 
+<div className="flex justify-between mt-6 items-start sm:items-center flex-col sm:flex-row gap-3">
+        <div className="flex gap-3">
+          <button
+            onClick={prevStep}
+            className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"
+          >
+            Previous
+          </button>
+          <button
+            onClick={()=>setIsModalOpen(true)}
+            className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
+            >
+            Cancel
+          </button>
+        </div>
+
         <button
           onClick={handleNext}
           className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 flex items-center justify-center"
         >
           Save & Next
         </button>
+        </div>
       </div>
     </div>
     <ConfirmationModal
