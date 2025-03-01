@@ -18,8 +18,6 @@ import StarRating from "@/components/RatingStar";
 import { log } from "node:console";
 import { AnimatedModalDemo } from "@/components/AnimatedModalDemo";
 import GetPrompt from "@/components/ui/GetPrompt";
-import { toast } from "sonner";
-import { redirect } from "next/navigation";
 // import { AppleCardsCarouselDemo } from "@/components/AppleCardCarousel";
 
 interface PageProps {
@@ -79,20 +77,7 @@ export async function generateMetadata({
 
 const Page = async ({ params: { slug } }: PageProps) => {
   const nextCookies = cookies();
-  const response = await getServerSideUser(nextCookies);
-
-  if (response.status === 401) {
-    toast.error("Session expired. Please log in again.");
-    redirect('/sign-in');
-    return <div>Loading...</div>;
-  }
-
-  const { user } = response;
-
-  if (!user) {
-    redirect("/sign-in"); // Redirect to login page
-    return null; // Ensure no further rendering
-  }
+  const { user } = await getServerSideUser(nextCookies);
   const { data: rapp } = await axios.get(
     `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`
   );

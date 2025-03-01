@@ -22,8 +22,6 @@ import DescriptionToggle from "../../../../../components/DescriptionToggle";
 import StarRating from "@/components/RatingStar";
 import { log } from "node:console";
 import { AnimatedModelProduct } from "../../../../../components/AnimatedModelProduct";
-import { toast } from "sonner";
-import { redirect } from "next/navigation";
 
 interface PageProps {
   params: {
@@ -93,19 +91,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
   // const { productId } = params;
 
   const nextCookies = cookies();
-  const response = await getServerSideUser(nextCookies);
+  const { user } = await getServerSideUser(nextCookies);
 
-  if (response.status === 401) {
-    toast.error("Session expired. Please log in again.");
-    redirect('/sign-in');
-    return <div>Loading...</div>;
-  }
-
-  const { user } = response;
-  if (!user) {
-    redirect("/sign-in"); // Redirect to login page
-    return null; // Ensure no further rendering
-  }
   const payload = await getPayloadClient();
 
   const { docs: products } = await payload.find({

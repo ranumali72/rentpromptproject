@@ -5,19 +5,10 @@ import { getPayloadClient } from "@/server/get-payload";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import React from "react";
-import { toast } from "sonner";
 
 async function AllProducts() {
   const nextCookies = cookies();
-  const response = await getServerSideUser(nextCookies);
-
-  if (response.status === 401) {
-    toast.error("Session expired. Please log in again.");
-    redirect('/sign-in');
-    return <div>Loading...</div>;
-  }
-
-  const { user } = response;
+  const { user } = await getServerSideUser(nextCookies);
   // console.log("user inside create product", user);
 
   if (!user) {

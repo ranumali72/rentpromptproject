@@ -6,20 +6,10 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import React from "react";
-import { toast } from "sonner";
 
 async function AllBlogs() {
   const nextCookies = cookies();
-  const response = await getServerSideUser(nextCookies);
-
-  if (response.status === 401) {
-    toast.error("Session expired. Please log in again.");
-    redirect('/sign-in');
-    return <div>Loading...</div>;
-  }
-
-  const { user } = response;
-  
+  const { user } = await getServerSideUser(nextCookies);
     if (!user) {
       redirect("/sign-in"); // Redirect to login page
       return null; // Ensure no further rendering
