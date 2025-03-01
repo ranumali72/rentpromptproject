@@ -35,7 +35,7 @@ const WhoWeAre = () => {
               }}
             />
           </div>
-          <section className="relative px-4 py-16 md:py-16">
+          <section className="relative md:px-4 py-16 md:py-16">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-12 md:grid-cols-2 md:gap-16">
             <div className="flex flex-col justify-center">
