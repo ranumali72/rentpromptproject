@@ -9,6 +9,7 @@ import Link from 'next/link'
 import DownloadButton from './DownloadButton' // Adjust the import path
 //import coinImage from '../../public/img/coin-png.png'
 import Loader from '@/components/Loader'
+import { toast } from 'sonner'
 
 interface PageProps {
   searchParams: {
@@ -20,7 +21,19 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
   const purchaseId = searchParams.purchaseId
   const nextCookies = cookies()
 
-  const { user }: { user: any } = await getServerSideUser(nextCookies)
+  const response = await getServerSideUser(nextCookies);
+
+  // if (response.status === 401) {
+  //   toast.error("Session expired. Please log in again.");
+  //   redirect('/sign-in');
+  //   return <div>Loading...</div>;
+  // }
+
+  const { user } = response;
+  if (!user) {
+    redirect("/sign-in"); // Redirect to login page
+    return null; // Ensure no further rendering
+  }
   const payload = await getPayloadClient()
 
 
