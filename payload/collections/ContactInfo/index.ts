@@ -2,6 +2,7 @@ import { CollectionConfig } from "payload/types";
 import { admins } from "../../access/admins";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import readAccess from "./access/readAccess";
+import { addAuditLogs } from "../globalHooks/auditlog";
 
 
 export const ContactInfo: CollectionConfig = {
@@ -19,7 +20,9 @@ export const ContactInfo: CollectionConfig = {
     update: admins, 
     delete: admins, 
   },
-
+  hooks:{
+    beforeChange:[addAuditLogs]
+  },
   fields: [
     {
       name: "userName",
@@ -50,6 +53,30 @@ export const ContactInfo: CollectionConfig = {
       type: "text",
       required: true,
       label: "Query",
+    },
+    {
+      name: "createdBy",
+      label: "Created By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
+    {
+      name: "updatedBy",
+      label: "Updated By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
     },
    ],
   timestamps: true,

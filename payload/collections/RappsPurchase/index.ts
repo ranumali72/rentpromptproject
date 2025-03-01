@@ -3,6 +3,7 @@ import { adminsOrLoggedIn } from '../../../payload/access/adminsOrLoggedIn';
 import { admins } from '../../../payload/access/admins';
 import { purchaseRapps } from '../../endpoints/purchaseRapps';
 import readAccess from './access/readAccess';
+import { addAuditLogs } from '../globalHooks/auditlog';
 
 export const RappsPurchase: CollectionConfig = {
   slug: 'rappsPurchases',
@@ -24,6 +25,9 @@ export const RappsPurchase: CollectionConfig = {
       handler: purchaseRapps,
     },
   ],
+  hooks:{
+    beforeChange:[addAuditLogs]
+  },
   fields: [
     {
       name: 'rapps',

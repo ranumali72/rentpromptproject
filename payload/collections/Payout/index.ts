@@ -4,6 +4,7 @@ import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import readAccess from "./access/readAccess";
 import beforeChange from "./access/beforeChange";
 import createAccess from "./access/createAccess";
+import { addAuditLogs } from "../globalHooks/auditlog";
 
 
 export const Payout: CollectionConfig = {
@@ -21,7 +22,7 @@ export const Payout: CollectionConfig = {
     delete: adminsOrLoggedIn, 
   },
   hooks: {
-    beforeChange: [beforeChange]
+    beforeChange: [beforeChange,addAuditLogs]
   },
 
   fields: [
@@ -151,6 +152,30 @@ export const Payout: CollectionConfig = {
       hasMany: false,
       admin: {
         allowCreate: false,
+        readOnly: true,
+      },
+    },
+    {
+      name: "createdBy",
+      label: "Created By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
+    {
+      name: "updatedBy",
+      label: "Updated By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
         readOnly: true,
       },
     },

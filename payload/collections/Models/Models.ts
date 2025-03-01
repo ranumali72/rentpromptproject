@@ -5,6 +5,7 @@ import { replicate } from "./providers/Replicate/field";
 import { openai } from "./providers/Openai/field";
 import { falai } from "./providers/FalAi/field";
 import readAccess from "./access/readAccess";
+import { addAuditLogs } from "../globalHooks/auditlog";
 export const Models: CollectionConfig = {
   slug: "models",
   admin: {
@@ -17,6 +18,9 @@ export const Models: CollectionConfig = {
       },
     },
     hidden: ({ user }) => user.role !== "admin",
+  },
+  hooks:{
+    beforeChange:[addAuditLogs]
   },
   endpoints: [
     {
@@ -410,6 +414,30 @@ export const Models: CollectionConfig = {
           },
         },
       ],
+    },
+    {
+      name: "createdBy",
+      label: "Created By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
+    {
+      name: "updatedBy",
+      label: "Updated By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
     },
   ],
 };

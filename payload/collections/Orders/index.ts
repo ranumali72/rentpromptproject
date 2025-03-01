@@ -3,6 +3,7 @@ import { buyCoins } from "../../endpoints/buy-coins";
 import { admins } from "../../access/admins";
 import readAccess from "./access/readAccess";
 import fieldReadAccess from "../../access/fieldReadAccess";
+import { addAuditLogs } from "../globalHooks/auditlog";
 
 export const Orders: CollectionConfig = {
   slug: "orders",
@@ -23,6 +24,9 @@ export const Orders: CollectionConfig = {
     update: admins,
     create: admins,
     delete: admins,
+  },
+  hooks:{
+    beforeChange:[addAuditLogs]
   },
   endpoints: [
     {
@@ -149,9 +153,20 @@ export const Orders: CollectionConfig = {
       access: {
         read: ({ req: { user } }) => user?.role === "admin", // Only admins can see
       },
-      hasMany: false,
       admin: {
         position: "sidebar",
+      },
+    },
+    {
+      name: "updatedBy",
+      label: "Updated By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
       },
     },
   ],

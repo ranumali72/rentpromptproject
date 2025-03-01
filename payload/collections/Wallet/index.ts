@@ -2,6 +2,7 @@ import type { CollectionConfig } from "payload/types";
 import { anyone } from "../../access/anyone";
 import { admins } from "../../access/admins";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
+import { addAuditLogs } from "../globalHooks/auditlog";
 
 export const Wallet: CollectionConfig = {
   slug: "wallet",
@@ -16,6 +17,9 @@ export const Wallet: CollectionConfig = {
     create: adminsOrLoggedIn,
     update: adminsOrLoggedIn,
     delete: admins,
+  },
+  hooks:{
+    beforeChange:[addAuditLogs]
   },
   fields: [
     {
@@ -64,7 +68,30 @@ export const Wallet: CollectionConfig = {
       required: true,
       defaultValue: 0,
     },
-    
+    {
+      name: "createdBy",
+      label: "Created By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
+    {
+      name: "updatedBy",
+      label: "Updated By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
   ],
   timestamps: true,
 };

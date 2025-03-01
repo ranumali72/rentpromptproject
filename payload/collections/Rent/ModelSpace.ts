@@ -5,6 +5,7 @@ import {
   import { PRODUCT_CATEGORIES,Product_Type } from '../../../constants'
   import { Access, CollectionConfig } from 'payload/types'
   import {  Product, User } from '../../../server/payload-types'
+import { addAuditLogs } from '../globalHooks/auditlog'
   
   const addUser: BeforeChangeHook<Product> = async ({
     req,
@@ -86,6 +87,9 @@ import {
       read: isAdminOrHasAccess(),
       update: isAdminOrHasAccess(),
       delete: isAdminOrHasAccess(),
+    },
+    hooks:{
+      beforeChange:[addAuditLogs]
     },
     // hooks: {
     //   afterChange: [syncUser],
@@ -247,6 +251,30 @@ import {
             required: true,
           },
         ],
+      },
+      {
+        name: "createdBy",
+        label: "Created By",
+        type: "text",
+        access: {
+          read: ({ req: { user } }) => user?.role === "admin",
+        },
+        admin: {
+          position: "sidebar",
+          readOnly: true,
+        },
+      },
+      {
+        name: "updatedBy",
+        label: "Updated By",
+        type: "text",
+        access: {
+          read: ({ req: { user } }) => user?.role === "admin",
+        },
+        admin: {
+          position: "sidebar",
+          readOnly: true,
+        },
       },
     ],
   }
