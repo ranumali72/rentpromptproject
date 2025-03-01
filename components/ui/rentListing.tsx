@@ -308,7 +308,7 @@ const RentListing = ({
                     {" "}
                     {rentproduct.totalCost === 0
                       ? "FREE"
-                      : rentproduct.totalCost}
+                      : rentproduct.totalCost + rentproduct.price}
                   </p>
                   {rentproduct.totalCost === 0 ? (
                     ""

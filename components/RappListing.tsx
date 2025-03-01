@@ -372,7 +372,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   >
                     <p className="text-xl font-bold">
                       {" "}
-                      {rapp.totalCost === 0 ? "FREE" : rapp.totalCost}
+                      {rapp.totalCost === 0 ? "FREE" : rapp.totalCost + rapp.price}
                     </p>
                     {rapp.totalCost === 0 ? (
                       ""

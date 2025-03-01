@@ -18,7 +18,7 @@ import StarRating from "@/components/RatingStar";
 import { log } from "node:console";
 import { AnimatedModalDemo } from "@/components/AnimatedModalDemo";
 import GetPrompt from "@/components/ui/GetPrompt";
-import React, { useEffect } from "react";
+
 // import { AppleCardsCarouselDemo } from "@/components/AppleCardCarousel";
 
 interface PageProps {
@@ -176,7 +176,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
             </div>
           </div>
           <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded pl-[10px] text-lg font-bold pr-[-3px]">
-            <Price price={rapp.totalCost} />
+            <Price price={rapp.totalCost + rapp.price} />
             &nbsp;
           </div>
 
