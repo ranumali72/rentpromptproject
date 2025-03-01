@@ -259,7 +259,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     <div className="p-8 mx-auto text-white">
       <div className="mb-5">
         <label htmlFor="images" className="block text-sm font-medium mb-1">
-          Please pload Product Thumbnail Images{" "}
+          Product Thumbnail Images{" "}
           <span className="text-red-500">*</span>
         </label>
         <input
@@ -271,7 +271,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
         {errors.images && (
-          <p className="mt-2 text-sm text-red-400">{errors.images}</p>
+          <p className="mt-1 text-sm text-red-400">{errors.images}</p>
         )}
 
           <div className="flex items-center mt-2">
@@ -305,7 +305,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
               ))}
             </div>
           )}
-          <p className="text-sm text-gray-400 mt-1">
+          <p className="text-sm text-gray-400 ">
             You can upload up to 4 images max.
           </p>
         </div>
@@ -350,7 +350,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             htmlFor="product_files"
             className="block text-sm font-medium mb-1"
           >
-            Please upload Product File <span className="text-red-500">*</span>
+            Product File <span className="text-red-500">*</span>
           </label>
           <Input
             type="file"
@@ -362,6 +362,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           {errors.product_files && (
             <p className="mt-2 text-sm text-red-400">{errors.product_files}</p>
           )}
+          <p  className="text-sm text-gray-400 mt-1 ms-1">Please Upload Product File here</p>
           {formData.product_file &&
             <Link href={formData.product_file.url}>
               {/* <Image

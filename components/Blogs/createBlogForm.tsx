@@ -322,7 +322,7 @@ const BlogMultiStepForm = ({ user }) => {
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsBlurred(false);
-    }, 4000);
+    }, 2000);
 
     return () => clearTimeout(timer);
   }, []);
@@ -869,7 +869,7 @@ const BlogMultiStepForm = ({ user }) => {
           </div>
           {/* Right Panel */}
           <div
-            className={`md:w-1/2 px-4 max-sm:py-4 md:h-[70vh] md:overflow-y-auto md:whitespace-nowrap md:p-6 border md:border-indigo-400 transition-all rounded-lg duration-1000 ${
+            className={`md:w-1/2 px-4 max-sm:py-4 break-words whitespace-pre-wrap md:p-6 border-l md:border-indigo-400 transition-all duration-1000 ${
               isBlurred ? "shadow-2xl blur-md" : "shadow-2xl blur-none"
               }`}
           >
@@ -890,7 +890,7 @@ const BlogMultiStepForm = ({ user }) => {
                 <h2 className="text-3xl font-extrabold text-white mt-2">
                   {formData.title || "Blog Title"}
                 </h2>
-                <p className="font-semibold text-white mt-2 break-words whitespace-pre-wrap w-full overflow-auto">
+                <p className="font-semibold text-white mt-2 break-words whitespace-pre-wrap w-full ">
                   {formData.content || "Blog Content"}
                 </p>
               </div>
@@ -925,17 +925,20 @@ const BlogMultiStepForm = ({ user }) => {
                 </div>
               </div>
               <div className="p-4">
-                <p>Content:</p>
+                <p className="flex justify-between items-center mb-4">
+                <p className="text-md font-semibold">Content:</p>
 
+                <p className="text-md font-semibold">
+                  Status: {formData.needsApproval ? "Approved" : "Pending"}
+                </p>
+                </p>
                 <div
                   className="text-white break-words whitespace-pre-wrap w-full overflow-auto"
                   dangerouslySetInnerHTML={{
                     __html: htmlWithStyles || "No content available yet.",
                   }}
                 />
-                <p className="text-sm font-semibold mt-2">
-                  Status: {formData.needsApproval ? "Approved" : "Pending"}
-                </p>
+                
               </div>
             </div>
           </div>
