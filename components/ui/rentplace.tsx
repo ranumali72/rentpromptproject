@@ -545,7 +545,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           buttonHref1="/dashboard"
           buttonText=""
           buttonText1="LIST NOW"
-          description="The ultimate platform for AI engineers, and creative minds to buy, sell, and monetize AI prompts and applications effortlessly."
+          description="The ultimate platform for AI engineers, and creative minds to buy, sell, and monetize AI assests, prompts and applications effortlessly."
           tag="Explore"
           title="Marketplace"
           image="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/marketplace.png"

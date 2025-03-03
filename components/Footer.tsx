@@ -154,6 +154,13 @@ const Footer = () => {
                   {" "}
                   Marketplace{" "}
                 </Link>
+                <Link
+                  className="hover:text-indigo-500 text-center"
+                  href="/pricing"
+                >
+                  {" "}
+                  Pricing{" "}
+                </Link>
               </nav>
             </div>
             <div>

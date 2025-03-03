@@ -25,12 +25,8 @@ export const rappPurchased: PayloadHandler = async (req: PayloadRequest, res) =>
     (rapp?.purchases as { user?: { id: string } }[])
       ?.filter(purchaseUser => purchaseUser && purchaseUser.user?.id)
       .map(purchaseUser => purchaseUser.user.id) ?? [];
-
-    // console.log("purchasesList>>>>>>>>>>>>>>", purchasesList);
-
+      
     const isPurchased = purchasesList.includes(loggedInUserId);
-
-    // console.log("isPurchsed>>>>>>>>>>>>>>", isPurchased);
     
     return res.status(201).json({ success: true, isPurchased });
   } catch (error) {

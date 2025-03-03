@@ -303,11 +303,6 @@ export const Rapps: CollectionConfig = {
       method: "post",
       handler: purchasePrompt,
     },
-    // {
-    //   path: '/pdf-import',
-    //   method: 'post',
-    //   handler: pdfimport,
-    // },
   ],
 
   fields: [

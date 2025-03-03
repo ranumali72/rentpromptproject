@@ -57,7 +57,9 @@ const About = () => {
           isVision={true}
           title="Our Vision"
           shortdescrip="Our vision is to inspire..."
-          description="At RentPrompts, our vision is to be at the forefront of generative AI and technology transformations, empowering individuals and businesses with innovative tools."
+          description="Our vision is to democratize generative AI, making it accessible, userfriendly, affordable, relevant, and responsible for all. We aim to
+revolutionize content creation and automation for individuals and
+businesses."
           imgSrc="/img/our-vision.png"
           points={visionPoints} // Pass vision points
           className=" transition-shadow"
@@ -68,7 +70,11 @@ const About = () => {
           isVision={false}
           title="Our Mission"
           shortdescrip="Our mission is to achieve..."
-          description="At RentPrompts, our mission is to empower creativity and innovation through the transformative power of generative AI, offering unique solutions to help bring ideas to life."
+          description="Our mission is to build powerful automation capabilities that can
+empower individuals and foster a supportive community of
+engineers. We're dedicated to simplifying the generative AI
+process, making it easy to access, monetize creations, and drive
+widespread adoption."
           imgSrc="/img/our-mission.png"
           points={missionPoints} // Pass mission points
           className="mt-10 transition-shadow"

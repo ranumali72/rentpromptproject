@@ -248,7 +248,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   className={`rounded px-1 pl-[5px] ${rapp.totalCost === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}
                 >
                   <span className="mb-[1px] text-md pr-[2px]">
-                    {rapp.totalCost === 0 ? "FREE" : rapp.totalCost}
+                    {rapp.totalCost === 0 ? "FREE" : rapp.totalCost+ rapp.price}
                   </span>
                   {rapp.totalCost === 0 ? (
                     ""

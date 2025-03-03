@@ -96,7 +96,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           url: base64Image,
         }
       );
-      console.log("runResponse ===>", runResponse);
       if (runResponse.success === false) {
         toast.error(runResponse.message);
         return;
