@@ -8,8 +8,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const blogs: any = await payload.find({
     collection: "blogs",
+    limit: 0,
+    where: {
+      status: {
+        equals: "approved",
+      },
+    },
   });
-
+  // console.log("blogs sitemap", blogs);
   const getBlogsDetailsUrl = blogs?.docs?.map((blogs: any) => {
     return {
       // url: `http://localhost:3000/blog/slug?id=${blogs.id}`,
@@ -23,7 +29,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const rapps: any = await payload.find({
     collection: "rapps",
+    limit: 0,
+    where: {
+      status: {
+        equals: "approved",
+      },
+    },
   });
+  // console.log("rapps sitemap", rapps);
   const getRappsDetailsUrl = rapps?.docs?.map((rapps: any) => {
     return {
       url: `${url}/ai-apps/${rapps.slug}`,
@@ -32,6 +45,73 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     };
   });
+
+  // const models: any = await payload.find({
+  //   collection: "models",
+  //   limit: 0,
+  // });
+  // console.log("models sitemap", models);
+  // const getAllModel = models?.docs?.map((modelsData: any) => {
+  //   return {
+  //     url: `${url}/generate/${modelsData.type}`,
+  //     lastModified: new Date(),
+  //     changeFrequency: "weekly",
+  //     priority: 0.5,
+  //   };
+  // });
+
+  const bounties: any = await payload.find({
+    collection: "bounties",
+    limit: 0,
+    where: {
+      status: {
+        equals: "approved",
+      },
+    },
+  });
+  // console.log("bounties sitemap", bounties);
+  const getBountiessDetailsUrl = bounties?.docs?.map((bountiesData: any) => {
+    return {
+      url: `${url}/bounties/${bountiesData.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.5,
+    };
+  });
+
+  const products: any = await payload.find({
+    collection: "products",
+    limit: 0,
+    where: {
+      approvedForSale: {
+        equals: "approved",
+      },
+    },
+  });
+  // console.log("products", products);
+  const getProductsDetailsUrl = products?.docs?.map((productsData: any) => {
+    return {
+      url: `${url}/product/${productsData.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.5,
+    };
+  });
+
+  // const publicProfile: any = await payload.find({
+  //   collection: "users",
+  //   limit: 0,
+    
+  // });
+  // const getPublicProfileDetails = publicProfile?.docs?.map((PublicProfile: any) => {
+  //   return {
+  //     url: `${url}/users/${PublicProfile.user_name}`,
+  //     lastModified: new Date(),
+  //     changeFrequency: "weekly",
+  //     priority: 0.5,
+  //   };
+  // });
+
   return [
     {
       url: url,
@@ -40,19 +120,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
     },
     {
-      url: `${url}/services`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.5,
-    },
-    {
       url: `${url}/community`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.5,
-    },
-    {
-      url: `${url}/blog`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.5,
@@ -63,8 +131,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.5,
     },
+    ...getBountiessDetailsUrl,
     {
       url: `${url}/ai-apps`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.5,
+    },
+    ...getRappsDetailsUrl,
+    {
+      url: `${url}/marketplace`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.5,
@@ -76,7 +152,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     },
     {
-      url: `${url}/marketplace`,
+      url: `${url}/generate/image`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.5,
+    },
+    {
+      url: `${url}/generate/audio`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.5,
+    },
+    {
+      url: `${url}/generate/text`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.5,
+    },
+    {
+      url: `${url}/generate/video`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.5,
@@ -88,18 +182,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     },
     {
-      url: `${url}/bounties`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.5,
-    },
-    {
       url: `${url}/pricing`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.5,
     },
+    {
+      url: `${url}/blog`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.5,
+    },
     ...getBlogsDetailsUrl,
-    ...getRappsDetailsUrl,
+    ...getProductsDetailsUrl,
+    // ...getPublicProfileDetails,
   ];
 }
