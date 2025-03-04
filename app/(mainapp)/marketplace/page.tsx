@@ -89,7 +89,7 @@ export const metadata: Metadata =
           siteName: "RentPrompts",
           images: [
             {
-              url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png",
+              url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp",
               alt: "RentPrompts Explore Banner",
               width: 1200,
               height: 630,
@@ -103,7 +103,7 @@ export const metadata: Metadata =
             "The ultimate platform for AI engineers, and creative minds to buy, sell, and monetize AI prompts and applications effortlessly.",
           images: [
             {
-              url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png",
+              url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp",
               alt: "RentPrompts Twitter Banner",
             },
           ],

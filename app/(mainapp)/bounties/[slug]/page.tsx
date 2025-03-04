@@ -43,7 +43,7 @@ const bountieTitle = bountieData?.title ?? "Default Blog Title"; // Fallback tit
   const bountieContent = bountieData?.content?.slice(0, 150) ?? "Default description";
   // const img = bountie?.docs[0]?.images[0]?.image?.url;
   const bountieUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/bounties/${bountie.slug}`;
-  const bountieimg = "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png";
+  const bountieimg = "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
 
   const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
   ? {
@@ -192,7 +192,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
             ) : (
               <img
                 src={
-                  "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png"
+                  "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp"
                 }
                 alt={`${userName}'s Profile`}
                 className="w-8 h-8 md:w-10 md:h-10 rounded-full"
@@ -217,7 +217,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
           <ul>
             <li className="text-gray-300 text-sm md:text-lg md:font-bold md:list-disc">
               {(() => {
-                const createdAtDate = new Date(bounty.createdAt);
+                const createdAtDate = new Date(bounty.createdAt as any);
                 const currentDate = new Date();
                 const timeDifference =
                   currentDate.getTime() - createdAtDate.getTime();
@@ -273,8 +273,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
               <div className="py-2">
                 <h3 className="text-lg font-bold pb-1 ">APPLICANTS</h3>
                 <p className="text-lg text-indigo-200 ">
-                  {applicant.length !== 0
-                    ? `${applicant.length} Applied`
+                  {(applicant as any []).length !== 0
+                    ? `${(applicant as any []).length as any} Applied`
                     : "No applicants"}
                 </p>
               </div>

@@ -917,7 +917,7 @@ const BlogMultiStepForm = ({ user }) => {
                     </div>
                   ) : (
                     <img
-                      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png"
+                      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp"
                       alt="Placeholder"
                       className="h-96 mx-auto mt-4 rounded-lg"
                     />

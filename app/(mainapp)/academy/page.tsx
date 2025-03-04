@@ -61,7 +61,7 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
         siteName: "RentPrompts Academy",
         images: [
           {
-            url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png",
+            url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp",
             alt: "RentPrompts Academy Banner",
           },
         ],
@@ -70,7 +70,7 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
         card: "summary_large_image",
         title: "RentPrompts Academy - Learn & Advance Your Skills",
         description: "Unlock your potential with expert-led AI courses at RentPrompts Academy. Explore now.",
-        images: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.png",
+        images: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp",
       },
       verification: {
         google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
