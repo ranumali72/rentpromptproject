@@ -81,20 +81,20 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
       </div>
       <div className="flex overflow-x-scroll whitespace-nowrap space-x-4 mb-4 no-scrollbar">
         {images.length > 1 &&
-        images.slice(1).map((url, i) => (
-          <div key={i}>
-            <Image
-              width="500"
-              height="500"
-              src={url}
-              alt={`Thumbnail ${i}`}
-              className={`object-cover min-w-36 h-28 cursor-pointer ${
-                i === selectedImageIndex ? "border-2 border-indigo-500" : ""
-              }`}
-              onClick={() => handleImageClick(i)}
-            />
-          </div>
-        ))}
+          images.slice(1).map((url, i) => (
+            <div key={i}>
+              <Image
+                width="500"
+                height="500"
+                src={url}
+                alt={`Thumbnail ${i + 1}`}
+                className={`object-cover min-w-36 h-28 cursor-pointer ${
+                  i === selectedImageIndex ? "border-2 border-indigo-500" : ""
+                }`}
+                onClick={() => handleImageClick(i + 1)}
+              />
+            </div>
+          ))}
       </div>
 
       {/* Full-Image Popup */}
@@ -110,7 +110,6 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
             aria-label="Close full image"
           >
             <Cross1Icon />
-           
           </button>
 
           {/* Previous Button */}
@@ -123,7 +122,6 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
             aria-label="Previous Image"
           >
             <ChevronLeft />
-            
           </button>
 
           {/* Next Button */}
