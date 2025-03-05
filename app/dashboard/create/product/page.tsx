@@ -54,6 +54,7 @@ export default function MultiStepForm() {
     needsApproval: false,
     listingCategory: "asset",
     product_files: null,
+    productCategory: "",
     slug: "",
   });
 
@@ -101,6 +102,7 @@ export default function MultiStepForm() {
       const fetchProduct = async () => {
         try {
           const response = await fetch(`/api/products/${id}`);
+  
           if (response.ok) {
             const productData = await response.json();
             setFormData((prev) => ({
@@ -113,6 +115,7 @@ export default function MultiStepForm() {
               category: productData.category || "",
               images: productData.images || [],
               affiliated_with: productData.affiliated_with || "",
+              productCategory: productData.productCategory || "",
               needsApproval: productData.needsApproval || false,
               listingCategory: productData.listingCategory || "asset",
               product_files: productData.product_files || null,

@@ -1,10 +1,11 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import CustomDropdown from "../ui/dashboard/customdropdown";
+import axios from "axios";
 
 export const Step4 = ({ prevStep, formData, setFormData }) => {
   const [loading, setLoading] = useState(false);
@@ -12,7 +13,24 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
   const router = useRouter();
   const searchParams = useSearchParams(); // Use this to get query parameters
   const id = searchParams.get("Id");
-  // console.log("step 4 ", formData);
+
+  const [productCategories, setProductCategories] = useState([]);
+ 
+
+  useEffect(() => {
+    if (!formData.productCategory || productCategories.length === 0) return;
+
+    const selectedCategory = productCategories.find(
+      (cat) => cat.id === formData.productCategory
+    );
+    if (selectedCategory) {
+      setFormData((prev) => ({
+        ...prev,
+        productCategoryLabel: selectedCategory.label || "Unknown Category",
+      }));
+    }
+  }, [formData.productCategory, productCategories]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -43,7 +61,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       };
 
       let response;
-      let isUpdate = !!id; 
+      let isUpdate = !!id;
 
       if (isUpdate) {
         response = await fetch(
@@ -75,7 +93,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       localStorage.removeItem("productFormData");
 
       if (isUpdate) {
-        toast.success("Product Updated Successfully!"); 
+        toast.success("Product Updated Successfully!");
       } else {
         toast.success("Product Created Successfully!");
       }
@@ -118,7 +136,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       };
 
       let response;
-      let isUpdate = !!id; 
+      let isUpdate = !!id;
 
       if (isUpdate) {
         response = await fetch(
@@ -176,6 +194,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       listingCategory: value,
     }));
   };
+
   return (
     <div className="p-8 mx-auto text-white">
       {/* Existing fields */}
@@ -241,6 +260,20 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           name="affiliated_with"
           value={formData.affiliated_with}
           onChange={handleChange}
+          readOnly
+          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
+        />
+      </div>
+
+      <div className="mb-6">
+        <label className="block text-sm font-medium mb-1">
+          Product Category
+        </label>
+        <input
+          type="text"
+          value={
+            formData.productCategoryLabel || formData.productCategory.label
+          }
           readOnly
           className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
         />
@@ -320,7 +353,13 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
             disabled={loading}
           >
-           {loading ? (id ? "Updating..." : "Saving...") : id ? "Update" : "Save"}
+            {loading
+              ? id
+                ? "Updating..."
+                : "Saving..."
+              : id
+                ? "Update"
+                : "Save"}
           </button>
           <button
             onClick={SubmitData}
