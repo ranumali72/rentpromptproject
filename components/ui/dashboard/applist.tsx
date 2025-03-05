@@ -185,7 +185,7 @@ const AIAppList = ({
       {rapps.length === 0 ? (
         <CreateNew
           messg="No Apps available. Create your first AI App!"
-          link="/sell"
+          link="https://rentprompts.ai/dashboard"
           moduleName="AI Apps"
         />
       ) : (
