@@ -62,7 +62,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   }, []);
 
   const handleProductChange = (selectedOption) => {
-    console.log("Selected Category:", selectedOption);
   
     setProductCategory(selectedOption || null); 
   
@@ -72,9 +71,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     }));
   };
   
-  
-  
-  
+
 
   useEffect(() => {
     if (formData.productCategory && productCategories.length > 0) {
