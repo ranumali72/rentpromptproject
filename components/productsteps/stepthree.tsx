@@ -45,7 +45,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await axios.get("/api/category?limit=100");
+        const response = await axios.get("/api/category");
         const categories = response.data.docs.map((cat) => ({
           id: cat.id,
           label: cat.label,
@@ -62,22 +62,21 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   }, []);
 
   const handleProductChange = (selectedOption) => {
-  
-    setProductCategory(selectedOption || null); 
+    setProductCategory(selectedOption || null);
   
     setFormData((prev) => ({
       ...prev,
       productCategory: selectedOption ? selectedOption.id : null, 
+      productCategoryLabel: selectedOption ? selectedOption.label : "",
     }));
   };
   
 
-
   useEffect(() => {
     if (formData.productCategory && productCategories.length > 0) {
-   
       const selectedCategory = productCategories.find(
-        (cat) => cat.id === (formData.productCategory.id || formData.productCategory)
+        (cat) =>
+          cat.id === (formData.productCategory.id || formData.productCategory)
       );
 
       if (selectedCategory) {
@@ -85,11 +84,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
       }
     }
   }, [formData.productCategory, productCategories]);
-  
-  
-  
-  
-  
 
   const validateFields = () => {
     const newErrors: ValidationErrors = {};
@@ -305,7 +299,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
   const closeModal = () => setIsModalOpen(false);
 
-
   return (
     <>
       <div className="p-8 mx-auto text-white">
@@ -455,30 +448,35 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             id="product_files"
             accept="application/pdf, application/zip, application/octet-stream"
             onChange={handleProductFileChange}
-            className="w-full border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+            className="w-full border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-white"
           />
           {errors.product_files && (
             <p className="mt-2 text-sm text-red-400">{errors.product_files}</p>
           )}
+          <div className="flex items-center mt-2">
+            {fileLoading && (
+              <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
+            )}
+            {!fileLoading && productFile && (
+              <span className="text-green-500 font-medium">
+                ✅ File uploaded!
+              </span>
+            )}
+          </div>
           <p className="text-sm text-gray-400 mt-1 ms-1">
             Please Upload Product File here
           </p>
-          {formData.product_file && (
+          {/* {formData.product_file && (
             <Link href={formData.product_file.url}>
-              {/* <Image
+              <Image
                 alt="pdf"
                 src={pdfimg}
                 width="40"
                 height="40"
-              /> */}
+              />
               click to check pdf file
             </Link>
-          )}
-          {!fileLoading && productFile && (
-            <span className="text-green-500 font-medium">
-              ✅ File uploaded!
-            </span>
-          )}
+          )} */}
 
           <div className="flex justify-between mt-6 items-start sm:items-center flex-col sm:flex-row gap-3">
             <div className="flex gap-3">
