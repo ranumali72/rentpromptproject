@@ -9,8 +9,9 @@ import { useRouter } from "next/navigation";
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
-
+import Select from "react-select";
 import Image from "next/image";
+import axios from "axios";
 type ValidationErrors = {
   images?: string;
   affiliated_with?: string;
@@ -38,6 +39,61 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   );
   const [errors, setErrors] = useState<ValidationErrors>({});
   const router = useRouter();
+  const [productCategory, setProductCategory] = useState([]);
+  const [productCategories, setProductCategories] = useState([]);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await axios.get("/api/category?limit=100");
+        const categories = response.data.docs.map((cat) => ({
+          id: cat.id,
+          label: cat.label,
+          value: cat.value || cat.id,
+        }));
+
+        setProductCategories(categories);
+      } catch (error) {
+        console.error("Error fetching categories:", error);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  const handleProductChange = (selectedOption) => {
+    console.log("Selected Category:", selectedOption);
+  
+    setProductCategory(selectedOption || null); 
+  
+    setFormData((prev) => ({
+      ...prev,
+      productCategory: selectedOption ? selectedOption.id : null, 
+    }));
+  };
+  
+  
+  
+  
+
+  useEffect(() => {
+    if (formData.productCategory && productCategories.length > 0) {
+   
+      const selectedCategory = productCategories.find(
+        (cat) => cat.id === (formData.productCategory.id || formData.productCategory)
+      );
+
+      if (selectedCategory) {
+        setProductCategory(selectedCategory);
+      }
+    }
+  }, [formData.productCategory, productCategories]);
+  
+  
+  
+  
+  
+
   const validateFields = () => {
     const newErrors: ValidationErrors = {};
 
@@ -67,7 +123,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
     if (files.length > 4) {
       setErrors({ images: "You can only upload up to 4 images." });
-      e.target.value = ""; // Clear input
+      e.target.value = "";
       return;
     }
 
@@ -76,7 +132,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     if (validFiles.length > 0) {
       setLoading(true);
       let uploadedImages: { id: string; image: string }[] = [];
-      console.log("Uploading images", uploadedImages)
+      // console.log("Uploading images", uploadedImages);
       try {
         for (const file of validFiles) {
           const fileFormData = new FormData();
@@ -92,9 +148,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           );
 
           const mediaData = await mediaRes.json();
-          // console.log("mediaData", mediaData);
           if (mediaRes.ok && mediaData?.doc?.id) {
-            // const allImages = Array.isArray(mediaData)? :""
             uploadedImages.push({
               id: mediaData.doc.id,
               image: mediaData.doc.url,
@@ -176,14 +230,14 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
       const uploadedFilesIds = Array.isArray(mediaData.doc)
         ? mediaData.doc.map((file: { id: string; filename: string }) => ({
-          id: file.id,
-          filename: file.filename,
-        }))
+            id: file.id,
+            filename: file.filename,
+          }))
         : mediaData.doc
           ? {
-            id: mediaData.doc.id,
-            filename: mediaData.doc.filename,
-          }
+              id: mediaData.doc.id,
+              filename: mediaData.doc.filename,
+            }
           : [];
 
       // Update the product file state
@@ -251,28 +305,28 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     localStorage.removeItem("productFormData");
     router.push("/dashboard");
   };
-  
+
   const closeModal = () => setIsModalOpen(false);
+
 
   return (
     <>
-    <div className="p-8 mx-auto text-white">
-      <div className="mb-5">
-        <label htmlFor="images" className="block text-sm font-medium mb-1">
-          Product Thumbnail Images{" "}
-          <span className="text-red-500">*</span>
-        </label>
-        <input
-          type="file"
-          id="images"
-          accept="image/*"
-          multiple
-          onChange={handleFileChange}
-          className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
-        />
-        {errors.images && (
-          <p className="mt-1 text-sm text-red-400">{errors.images}</p>
-        )}
+      <div className="p-8 mx-auto text-white">
+        <div className="mb-5">
+          <label htmlFor="images" className="block text-sm font-medium mb-1">
+            Product Thumbnail Images <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="file"
+            id="images"
+            accept="image/*"
+            multiple
+            onChange={handleFileChange}
+            className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+          />
+          {errors.images && (
+            <p className="mt-1 text-sm text-red-400">{errors.images}</p>
+          )}
 
           <div className="flex items-center mt-2">
             {loading && (
@@ -340,9 +394,56 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             error={errors.listingCategory}
           />
           <p className="text-sm text-gray-400 mt-1 ms-1">
-            If you are selling digital media(images, audio, or video), please select Assest. 
-            If you are selling a prompt, please select Prompt.
+            If you are selling digital media(images, audio, or video), please
+            select Assest. If you are selling a prompt, please select Prompt.
           </p>
+        </div>
+
+        <div className="mb-5">
+          <label
+            htmlFor="productCategory"
+            className="block text-sm font-medium mb-1 text-white"
+          >
+            Product Categories
+          </label>
+
+          <Select
+            options={productCategories}
+            className="w-full"
+            getOptionLabel={(e) => e.label}
+            getOptionValue={(e) => e.id}
+            value={productCategory}
+            onChange={handleProductChange}
+            isLoading={productCategories.length === 0}
+            styles={{
+              control: (base) => ({
+                ...base,
+                backgroundColor: "#0B1437", // Indigo-800
+                color: "#4b5563", // Gray-600
+              }),
+              singleValue: (base) => ({
+                ...base,
+                color: "#4b5563", // Gray-600
+              }),
+              multiValueLabel: (base) => ({
+                ...base,
+                color: "#4b5563", // Gray-600
+              }),
+              placeholder: (base) => ({
+                ...base,
+                color: "#9ca3af", // Gray-400
+              }),
+              menu: (base) => ({
+                ...base,
+                backgroundColor: "#0B1437", // Indigo-800
+              }),
+              option: (base, state) => ({
+                ...base,
+                backgroundColor: state.isFocused ? "#4b5563" : "#0B1437",
+                color: "#ffffff", // White
+              }),
+            }}
+          />
         </div>
 
         <div className="mb-5">
@@ -362,8 +463,10 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           {errors.product_files && (
             <p className="mt-2 text-sm text-red-400">{errors.product_files}</p>
           )}
-          <p  className="text-sm text-gray-400 mt-1 ms-1">Please Upload Product File here</p>
-          {formData.product_file &&
+          <p className="text-sm text-gray-400 mt-1 ms-1">
+            Please Upload Product File here
+          </p>
+          {formData.product_file && (
             <Link href={formData.product_file.url}>
               {/* <Image
                 alt="pdf"
@@ -373,39 +476,40 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
               /> */}
               click to check pdf file
             </Link>
-
-          }
+          )}
           {!fileLoading && productFile && (
-            <span className="text-green-500 font-medium">✅ File uploaded!</span>
+            <span className="text-green-500 font-medium">
+              ✅ File uploaded!
+            </span>
           )}
 
-<div className="flex justify-between mt-6 items-start sm:items-center flex-col sm:flex-row gap-3">
-        <div className="flex gap-3">
-          <button
-            onClick={prevStep}
-            className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"
-          >
-            Previous
-          </button>
-          <button
-            onClick={()=>setIsModalOpen(true)}
-            className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
-            >
-            Cancel
-          </button>
-        </div>
+          <div className="flex justify-between mt-6 items-start sm:items-center flex-col sm:flex-row gap-3">
+            <div className="flex gap-3">
+              <button
+                onClick={prevStep}
+                className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 hover:shadow-lg transition-all duration-300"
+              >
+                Previous
+              </button>
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
+              >
+                Cancel
+              </button>
+            </div>
 
-        <button
-          onClick={handleNext}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 flex items-center justify-center"
-        >
-          Save & Next
-        </button>
+            <button
+              onClick={handleNext}
+              className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 flex items-center justify-center"
+            >
+              Save & Next
+            </button>
+          </div>
         </div>
       </div>
-    </div>
-    <ConfirmationModal
-      component="prod3rd"
+      <ConfirmationModal
+        component="prod3rd"
         isOpen={isModalOpen}
         onConfirm={confirmDelete}
         onCancel={closeModal}
