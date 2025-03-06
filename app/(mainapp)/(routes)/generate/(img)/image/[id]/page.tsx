@@ -415,11 +415,9 @@ const ModelDetails = () => {
                       className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
                       onClick={handleDownload}
                     >
-                      {spinLoading ? (
-                        <div className="loader"></div>
-                      ) : (
+                      
                         <Download />
-                      )}
+                   
                     </div>
 
                     {/* Image Component */}

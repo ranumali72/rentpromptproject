@@ -107,7 +107,7 @@ const ModelDetails = () => {
         return;
       }
       const { output } = runResponse;
-      const newAudioFile = output?.audio_file?.url;
+      const newAudioFile = output;
       setAudioFile(null);
       setAudioFile(newAudioFile);
       setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render

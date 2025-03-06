@@ -45,6 +45,8 @@ interface ReplicateInputProps {
     face_upsample?: boolean; //default true
     background_enhance?: boolean; //default true
     codeformer_fidelity?: number; //default 0.5 max 1 min 0
+    voice?: string;
+    speed?: number;
   };
 }
 
@@ -83,6 +85,17 @@ const runReplicate = async (args: ReplicateInputProps) => {
   } = settings;
 
   const replicate = new Replicate({ auth: apiKey });
+
+  if (model.includes("kokoro")) {
+    const kokoroInput = {
+      text: prompt,
+      voice: settings.voice || "hf_alpha",
+      speed: settings.speed || 1.0, 
+    };
+
+    const output = await replicate.run(model, { input: kokoroInput });
+    return output;
+  }
 
   const input = {
     system_prompt: systemPrompt,
