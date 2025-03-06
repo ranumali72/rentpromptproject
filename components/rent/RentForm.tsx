@@ -130,12 +130,13 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         setOutput(runResponse.output.result || runResponse.output[0]);
         setData(runResponse.output);
       }else if(rapp.modelType === "audio"){
-
         const newAudioFile = runResponse?.output;
         setAudioFile(newAudioFile);
         setAudioKey((prevKey) => prevKey + 1);
+        setOutput(runResponse.output)
       }else if(rapp.modelType === "video"){
         setVideoOutput(runResponse?.output?.video?.url);
+        setOutput(runResponse.output)
 
       }else{
         const imageUrl = runResponse.output.result || runResponse.output[0];
@@ -704,7 +705,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                   </div>
                 ) : null}
 
-                {audioFile ? (
+                {rapp.modelType === "audio" ? (
                   <div className="relative flex flex-col justify-between h-full">
                     <div className="relative flex-1">
                       <h2 className="text-lg font-semibold text-yellow-400 mb-4">
