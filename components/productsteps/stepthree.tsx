@@ -61,29 +61,29 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     fetchCategories();
   }, []);
 
-  const handleProductChange = (selectedOption) => {
-    setProductCategory(selectedOption || null);
+  // const handleProductChange = (selectedOption) => {
+  //   setProductCategory(selectedOption || null);
   
-    setFormData((prev) => ({
-      ...prev,
-      productCategory: selectedOption ? selectedOption.id : null, 
-      productCategoryLabel: selectedOption ? selectedOption.label : "",
-    }));
-  };
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     productCategory: selectedOption ? selectedOption.id : null, 
+  //     productCategoryLabel: selectedOption ? selectedOption.label : "",
+  //   }));
+  // };
   
 
-  useEffect(() => {
-    if (formData.productCategory && productCategories.length > 0) {
-      const selectedCategory = productCategories.find(
-        (cat) =>
-          cat.id === (formData.productCategory.id || formData.productCategory)
-      );
+  // useEffect(() => {
+  //   if (formData.productCategory && productCategories.length > 0) {
+  //     const selectedCategory = productCategories.find(
+  //       (cat) =>
+  //         cat.id === (formData.productCategory.id || formData.productCategory)
+  //     );
 
-      if (selectedCategory) {
-        setProductCategory(selectedCategory);
-      }
-    }
-  }, [formData.productCategory, productCategories]);
+  //     if (selectedCategory) {
+  //       setProductCategory(selectedCategory);
+  //     }
+  //   }
+  // }, [formData.productCategory, productCategories]);
 
   const validateFields = () => {
     const newErrors: ValidationErrors = {};
@@ -389,7 +389,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           </p>
         </div>
 
-        <div className="mb-5">
+        {/* <div className="mb-5">
           <label
             htmlFor="productCategory"
             className="block text-sm font-medium mb-1 text-white"
@@ -434,7 +434,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
               }),
             }}
           />
-        </div>
+        </div> */}
 
         <div className="mb-5">
           <label
