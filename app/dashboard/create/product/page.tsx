@@ -15,18 +15,17 @@ export default function MultiStepForm() {
   const searchParams = useSearchParams();
   const id = searchParams.get("Id");
 
-  // ✅ Prevent hydration issues by checking if it's client-side
+
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    setIsClient(true); // This ensures localStorage runs only on the client
+    setIsClient(true);
   }, []);
 
-  // Unique localStorage keys
+
   const STORAGE_KEY_FORM = "productFormData";
   const STORAGE_KEY_STEP = "productFormStep";
 
-  // Function to get stored form data
   const getStoredFormData = () => {
     if (typeof window === "undefined") return null;
     const savedData = localStorage.getItem(STORAGE_KEY_FORM);
@@ -40,7 +39,6 @@ export default function MultiStepForm() {
     return savedStep ? parseInt(savedStep, 10) : 1;
   };
 
-  // ✅ Initialize state safely (use default values before hydration)
   const [step, setStep] = useState(1);
   const [user, setUser] = useState(null);
   const [formData, setFormData] = useState({
@@ -54,7 +52,7 @@ export default function MultiStepForm() {
     needsApproval: false,
     listingCategory: "asset",
     product_files: null,
-    productCategory: "",
+    // productCategory: null,
     slug: "",
   });
 
