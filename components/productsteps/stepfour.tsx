@@ -14,21 +14,21 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
   const searchParams = useSearchParams(); // Use this to get query parameters
   const id = searchParams.get("Id");
 
-  // const [productCategories, setProductCategories] = useState([]);
+  const [productCategories, setProductCategories] = useState([]);
 
-  // useEffect(() => {
-  //   if (!formData.productCategory || productCategories.length === 0) return;
+  useEffect(() => {
+    if (!formData.productCategory || productCategories.length === 0) return;
 
-  //   const selectedCategory = productCategories.find(
-  //     (cat) => cat.id === formData.productCategory
-  //   );
-  //   if (selectedCategory) {
-  //     setFormData((prev) => ({
-  //       ...prev,
-  //       productCategoryLabel: selectedCategory.label || "Unknown Category",
-  //     }));
-  //   }
-  // }, [formData.productCategory, productCategories]);
+    const selectedCategory = productCategories.find(
+      (cat) => cat.id === formData.productCategory
+    );
+    if (selectedCategory) {
+      setFormData((prev) => ({
+        ...prev,
+        productCategoryLabel: selectedCategory.label || "Unknown Category",
+      }));
+    }
+  }, [formData.productCategory, productCategories]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -263,20 +263,18 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
         />
       </div>
-      {/* 
+      
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1">
           Product Category
         </label>
         <input
-          type="text"
-          value={
-            formData.productCategoryLabel || formData.productCategory.label
-          }
-          readOnly
-          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
-        />
-      </div> */}
+  type="text"
+  value={formData.productCategory?.label || formData.productCategoryLabel}
+  readOnly
+  className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
+/>
+      </div>
 
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1">
