@@ -52,7 +52,7 @@ export default function MultiStepForm() {
     needsApproval: false,
     listingCategory: "asset",
     product_files: null,
-    // productCategory: null,
+    productCategory: null,
     slug: "",
   });
 

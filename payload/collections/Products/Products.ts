@@ -324,7 +324,7 @@ export const Products: CollectionConfig = {
       name: "productCategory",
       type: "relationship",
       relationTo: "category",
-      hasMany: true,
+      hasMany: false,
       label: "Category",
       // required: true,
       // admin: {

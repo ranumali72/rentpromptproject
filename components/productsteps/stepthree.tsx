@@ -39,7 +39,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   );
   const [errors, setErrors] = useState<ValidationErrors>({});
   const router = useRouter();
-  const [productCategory, setProductCategory] = useState([]);
+  const [productCategory, setProductCategory] = useState(null);
   const [productCategories, setProductCategories] = useState([]);
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         const categories = response.data.docs.map((cat) => ({
           id: cat.id,
           label: cat.label,
-          value: cat.value || cat.id,
+          value: cat.value,
         }));
 
         setProductCategories(categories);
@@ -61,29 +61,31 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     fetchCategories();
   }, []);
 
-  // const handleProductChange = (selectedOption) => {
-  //   setProductCategory(selectedOption || null);
-  
-  //   setFormData((prev) => ({
-  //     ...prev,
-  //     productCategory: selectedOption ? selectedOption.id : null, 
-  //     productCategoryLabel: selectedOption ? selectedOption.label : "",
-  //   }));
-  // };
-  
+  const handleProductChange = (selectedOption) => {
+    setProductCategory(selectedOption || null);
 
-  // useEffect(() => {
-  //   if (formData.productCategory && productCategories.length > 0) {
-  //     const selectedCategory = productCategories.find(
-  //       (cat) =>
-  //         cat.id === (formData.productCategory.id || formData.productCategory)
-  //     );
+    setFormData((prev) => ({
+      ...prev,
+      productCategory: selectedOption ? selectedOption.id : null,
+      productCategoryLabel: selectedOption ? selectedOption.label : "",
+    }));
+  };
 
-  //     if (selectedCategory) {
-  //       setProductCategory(selectedCategory);
-  //     }
-  //   }
-  // }, [formData.productCategory, productCategories]);
+  useEffect(() => {
+    if (formData.productCategory && productCategories.length > 0) {
+      const selectedCategory = productCategories.find(
+        (cat) =>
+          cat.id ===
+          (typeof formData.productCategory === "object"
+            ? formData.productCategory.id
+            : formData.productCategory)
+      );
+
+      if (selectedCategory) {
+        setProductCategory(selectedCategory);
+      }
+    }
+  }, [formData.productCategory, productCategories]);
 
   const validateFields = () => {
     const newErrors: ValidationErrors = {};
@@ -389,7 +391,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           </p>
         </div>
 
-        {/* <div className="mb-5">
+        <div className="mb-5">
           <label
             htmlFor="productCategory"
             className="block text-sm font-medium mb-1 text-white"
@@ -401,7 +403,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             options={productCategories}
             className="w-full"
             getOptionLabel={(e) => e.label}
-            getOptionValue={(e) => e.id}
+            getOptionValue={(e) => String(e.id)}
             value={productCategory}
             onChange={handleProductChange}
             isLoading={productCategories.length === 0}
@@ -434,7 +436,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
               }),
             }}
           />
-        </div> */}
+        </div>
 
         <div className="mb-5">
           <label
