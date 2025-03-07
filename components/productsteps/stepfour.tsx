@@ -288,7 +288,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
               <img
                 key={index}
                 src={image?.image?.url ? image?.image?.url : image?.image}
-                // alt={Uploaded ${index}}
+                alt="Product Image"
                 className="w-32 h-32 object-cover rounded-lg"
               />
             ))}

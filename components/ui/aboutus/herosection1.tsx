@@ -24,7 +24,7 @@ function HeroSection1() {
             <div className="flex items-center justify-center p-6 mt-8 lg:mt-0 h-72 sm:h-80 lg:h-96 xl:h-112 2xl:h-128">
               <img
                 src="/img/aboutus-rentprompts.png"
-                alt=""
+                alt="aboutus-rentprompts"
                 className="object-contain h-72 sm:h-80 lg:h-96 xl:h-112 2xl:h-128 rounded-xl"
                  loading="lazy"
               />

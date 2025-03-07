@@ -909,7 +909,7 @@ const BlogMultiStepForm = ({ user }) => {
                                 ? image?.image?.url
                                 : image.image
                             }
-                            // alt={Uploaded ${index}}
+                            alt={"Blog image"}
                             className="w-full  object-cover rounded-lg"
                           />
                         ))}
