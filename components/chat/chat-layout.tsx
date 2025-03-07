@@ -214,11 +214,11 @@ export function ChatLayout({
                       key={m.id}
                       onClick={() => {
                         setSelectedModel(m.id);
-                        setSelectedModelId(m.id);
+                        // setSelectedModelId(m.id);
                       }}
                       className={cn(
                         "border rounded-lg  cursor-pointer flex items-center justify-between  transition-colors duration-300 relative", // Flex to divide left and right
-                        selectedModelId === m.id
+                        selectedModel === m.id
                           ? "bg-indigo-600"
                           : "bg-indigo-600 hover:bg-indigo-900"
                       )}
@@ -250,7 +250,7 @@ export function ChatLayout({
                             "opacity-100 " // Hide default content on hover
                           )}
                         >
-                          {selectedModelId === m.id && (
+                          {selectedModel === m.id && (
                             <Check size={18} className="mr-2 text-white" />
                           )}
                           <p className="text-white">{m.name}</p>

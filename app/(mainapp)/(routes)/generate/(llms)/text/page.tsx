@@ -61,8 +61,7 @@ const Chatgpt = () => {
   const formRef = useRef<HTMLFormElement>(null);
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
-const [isLoading, setIsLoading] = useState(false);
-
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (messages.length < 1) {
@@ -98,7 +97,6 @@ const [isLoading, setIsLoading] = useState(false);
 
     addMessage({ role: "user", content: input, id: chatId });
     setInput("");
-
   };
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -112,7 +110,7 @@ const [isLoading, setIsLoading] = useState(false);
 
     try {
       // Send the input and the base64 image to the API endpoint
-
+      console.log("selectedModel", selectedModel);
       const response = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${selectedModel}`,
         {
@@ -121,7 +119,7 @@ const [isLoading, setIsLoading] = useState(false);
         },
         { signal }
       );
-      
+
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
         {
@@ -136,9 +134,9 @@ const [isLoading, setIsLoading] = useState(false);
       );
 
       const data = await purchaseResponse.json();
-      
-      if(data.status === "success"){
-        toast.success("Credits has been deducted for this run")
+
+      if (data.status === "success") {
+        toast.success("Credits has been deducted for this run");
       }
 
       if (response.status === 200) {
@@ -190,7 +188,7 @@ const [isLoading, setIsLoading] = useState(false);
       <Loader />
       <Container>
         <main className="flex h-[calc(90vh)] mx-4 flex-col items-center relative">
-            {/* <button
+          {/* <button
               onClick={() => router.push("/generate")}
               className="flex ml-3 md:ml-10 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200 absolute top-20 left-0 md:-left-12 md:top-20"
             >

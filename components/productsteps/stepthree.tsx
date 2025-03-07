@@ -10,7 +10,10 @@ import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
 import Select from "react-select";
+import pdfimg from "../../public/PDF-icon.svg.webp";
+
 import Image from "next/image";
+
 import axios from "axios";
 type ValidationErrors = {
   images?: string;
@@ -39,7 +42,50 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   );
   const [errors, setErrors] = useState<ValidationErrors>({});
   const router = useRouter();
-  const [productCategory, setProductCategory] = useState(null);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await axios.get("/api/category");
+        const categories = response.data.docs.map((cat) => ({
+          id: cat.id,
+          label: cat.label,
+          value: cat.value || cat.id,
+        }));
+
+        setProductCategories(categories);
+      } catch (error) {
+        console.error("Error fetching categories:", error);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  // const handleProductChange = (selectedOption) => {
+  //   setProductCategory(selectedOption || null);
+
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     productCategory: selectedOption ? selectedOption.id : null,
+  //     productCategoryLabel: selectedOption ? selectedOption.label : "",
+  //   }));
+  // };
+
+  // useEffect(() => {
+  //   if (formData.productCategory && productCategories.length > 0) {
+  //     const selectedCategory = productCategories.find(
+  //       (cat) =>
+  //         cat.id === (formData.productCategory.id || formData.productCategory)
+  //     );
+
+  //     if (selectedCategory) {
+  //       setProductCategory(selectedCategory);
+  //     }
+  //   }
+  // }, [formData.productCategory, productCategories]);
+
+  const [productCategory, setProductCategory] = useState([]);
   const [productCategories, setProductCategories] = useState([]);
 
   useEffect(() => {
@@ -125,7 +171,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     if (validFiles.length > 0) {
       setLoading(true);
       let uploadedImages: { id: string; image: string }[] = [];
-      // console.log("Uploading images", uploadedImages);
+      // console.log("Uploading images", uploadedImages)
       try {
         for (const file of validFiles) {
           const fileFormData = new FormData();
@@ -157,7 +203,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             images: [...(prevData.images || []), ...uploadedImages],
           })); // Replace old images
           setErrors({ images: "" });
-          console.log("adfjdk", formData.Image);
+          // console.log("adfjdk", formData.Image);
         } else {
           setErrors({ images: "No images were uploaded." });
         }
@@ -209,6 +255,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         const uploadedFile = {
           id: mediaData.doc.id,
           filename: mediaData.doc.filename,
+          url: mediaData?.doc?.url,
         };
         setProductFile(uploadedFile);
         setFileLoading(false); // Stop the loader
@@ -225,11 +272,13 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         ? mediaData.doc.map((file: { id: string; filename: string }) => ({
             id: file.id,
             filename: file.filename,
+            url: mediaData?.doc?.url,
           }))
         : mediaData.doc
           ? {
-              id: mediaData.doc.id,
-              filename: mediaData.doc.filename,
+              id: mediaData?.doc?.id,
+              filename: mediaData?.doc?.filename,
+              url: mediaData?.doc?.url,
             }
           : [];
 
@@ -301,6 +350,13 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
   const closeModal = () => setIsModalOpen(false);
 
+  const handleRemovePdf = () => {
+    setProductFile(null);
+    setFormData((prev) => ({ ...prev, product_files: null }));
+  };
+
+  // console.log("create create", formData.product_files);
+  // console.log("productFile", productFile);
   return (
     <>
       <div className="p-8 mx-auto text-white">
@@ -343,9 +399,9 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
                   />
                   <button
                     onClick={() => removeImages(index)}
-                    className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full text-xs"
+                    className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full text-xs hover:scale-110 transition-transform duration-200 hover:bg-red-700"
                   >
-                    ✕
+                    ✖
                   </button>
                 </div>
               ))}
@@ -468,17 +524,25 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           <p className="text-sm text-gray-400 mt-1 ms-1">
             Please Upload Product File here
           </p>
-          {/* {formData.product_file && (
-            <Link href={formData.product_file.url}>
-              <Image
-                alt="pdf"
-                src={pdfimg}
-                width="40"
-                height="40"
-              />
-              click to check pdf file
-            </Link>
-          )} */}
+          {formData?.product_files?.url && (
+            <div className="flex gap-2 items-center mt-2">
+              <div className="relative">
+                <Link href={formData?.product_files?.url} target="_blank">
+                  <Image alt="pdf" src={pdfimg} width={40} height={40} />
+                </Link>
+                {/* Close (X) Button */}
+                <button
+                  className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs"
+                  onClick={() => handleRemovePdf()} // Replace with your function
+                >
+                  ✖
+                </button>
+              </div>
+              <Link href={formData?.product_files?.url} target="_blank">
+                click to check pdf file
+              </Link>
+            </div>
+          )}
 
           <div className="flex justify-between mt-6 items-start sm:items-center flex-col sm:flex-row gap-3">
             <div className="flex gap-3">
