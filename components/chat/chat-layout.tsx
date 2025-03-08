@@ -215,7 +215,7 @@ export function ChatLayout({
                       }}
                       className={cn(
                         "border rounded-lg  cursor-pointer flex items-center justify-between  transition-colors duration-300 relative", // Flex to divide left and right
-                        selectedModelId === m.id
+                        selectedModel === m.id
                           ? "bg-indigo-600"
                           : "bg-indigo-600 hover:bg-indigo-900"
                       )}
