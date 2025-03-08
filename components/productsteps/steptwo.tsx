@@ -128,7 +128,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           Please enter the product price in credits. (1
           <img
             src={coinImage.src}
-            alt=""
+            alt="coin"
             className="h-5 w-5 inline-block mx-1"
           />
           = 1 INR ~ 0.012 USD)

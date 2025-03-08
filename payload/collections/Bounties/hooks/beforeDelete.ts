@@ -13,7 +13,7 @@ const beforeDeleteHook: CollectionBeforeDeleteHook = async ({ req, id }) => {
 
   const url = req.headers.referer || "";
   const isAdmin = user?.role?.includes("admin");
-  const isDashboard = url.includes("/sell/collections/bounties");
+  const isDashboard = url.includes("/admin/collections/bounties");
   
     // Check if the user is an admin
     if(isDashboard){

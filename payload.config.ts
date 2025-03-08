@@ -65,7 +65,7 @@ export default buildConfig({
     Payout
   ],
   routes: {
-    admin: "/sell",
+    admin: "/admin",
   },
   endpoints: [
     {

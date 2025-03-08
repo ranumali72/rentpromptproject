@@ -5,7 +5,7 @@ const fieldReadAccess: any = async ({ req }: { req: PayloadRequest }) => {
   const user = req.user as User | undefined;
   const url = req.headers.referer || "";
   const isAdmin = user?.role?.includes("admin");
-  const isDashboard = url.includes("/sell");
+  const isDashboard = url.includes("/admin");
 
   // Means user is in dashboard
   if (isDashboard) {

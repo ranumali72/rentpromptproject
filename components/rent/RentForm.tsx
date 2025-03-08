@@ -126,8 +126,17 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         toast.error(result.message);
       }
 
-      if(rapp.modelType === "text"){
-        setOutput(runResponse.output.result || runResponse.output[0]);
+      if(rapp.modelType === "text" || rapp.modelType === "vision"){
+        if(rapp.modelName === 'deepseek-r1'){
+          let output = runResponse.output?.result || runResponse.output[0];
+  
+          output = output.replace(/<\/?think>/g, '');
+          output = output.trim();
+          setOutput(output);
+        }else{
+          setOutput(runResponse.output?.result || runResponse.output[0])
+        }
+        // setOutput(runResponse.output.result || runResponse.output[0]);
         setData(runResponse.output);
       }else if(rapp.modelType === "audio"){
         const newAudioFile = runResponse?.output;

@@ -39,11 +39,8 @@ export default function ChatList({
   };
 
   const handleCopy = (content, id) => {
-    console.log("adk",content)
-    console.log("id",id)
-
     navigator.clipboard
-      .writeText(content.result ?? content )
+      .writeText(content)
       .then(() => {
         setCopiedMessageId(id);
         setTimeout(() => setCopiedMessageId(null), 2000); // Reset the copied state after 2 seconds
@@ -246,20 +243,20 @@ export default function ChatList({
                           height={300}
                           className="object-contain rounded-md"
                         />
-                      ) : message?.content ? (
-                        <Markdown key={index} remarkPlugins={[remarkGfm]}>
-                          {message?.content?.result}
-                        </Markdown>
-                      ) : null}
-                      {isLoading &&
-                        messages?.indexOf(message) === messages?.length - 1 && (
-                          <span
-                            className="animate-pulse text-white"
-                            aria-label="Typing"
-                          >
-                            ...asd
-                          </span>
-                        )}
+                      ) : (
+                        message?.content ? (
+                          <Markdown key={index} remarkPlugins={[remarkGfm]}>
+                            {message?.content }
+                          </Markdown>
+                        ) : null
+                       
+                      )}
+                        {isLoading &&
+                      messages?.indexOf(message) === messages?.length - 1 && (
+                        <span className="animate-pulse text-white"  aria-label="Typing">
+                          ...asd
+                        </span>
+                      )}
                     </span>
                   </div>
                   <button

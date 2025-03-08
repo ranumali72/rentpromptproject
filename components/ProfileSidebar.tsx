@@ -97,7 +97,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
 
               {pathname === "/dashboard" && (
   <>
-    <Link href="/allproducts">
+    <Link href="/marketplace">
       <Button variant="ghost" className="w-full justify-start my-2 hover:bg-popover">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -117,7 +117,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
         All Products
       </Button>
     </Link>
-    <Link href="/sell" target="_blank">
+    <Link href="/bounties" target="_blank">
       <Button variant="ghost" className="w-full justify-start  hover:bg-popover">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -134,10 +134,10 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
           <rect width="7" height="7" x="14" y="14" rx="1" />
           <rect width="7" height="7" x="3" y="14" rx="1" />
         </svg>
-        All Bountys
+        All Bounties
       </Button>
     </Link>
-    <Link href="/sell" target="_blank">
+    <Link href="/blogs" target="_blank">
       <Button variant="ghost" className="w-full justify-start my-2 hover:bg-popover">
         <svg
           xmlns="http://www.w3.org/2000/svg"

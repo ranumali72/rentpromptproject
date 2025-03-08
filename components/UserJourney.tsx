@@ -64,7 +64,7 @@ const EnterpriseStageThree = [
   },
   {
     name: "For Create Private or Public AI App",
-    link: "/sell/collections/rapps?limit=10",
+    link: "/dashboard",
   },
   {
     name: "Affiliate with Community Members",

@@ -22,7 +22,7 @@ const ExampleComponent: React.FC /* <YourComponentProps> */ = () => {
                 /> */}
                 <img
                 src='..\public\img\2.png'
-                alt=""
+                alt="image"
                  loading="lazy"
                  />
               </div>

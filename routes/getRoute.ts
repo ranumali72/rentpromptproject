@@ -379,7 +379,7 @@ const Models = async (req: Request, res: Response) => {
     const { docs: items } = await payload.find({
       collection: "models",
       depth: 1,
-      limit:0,
+      limit: 0,
     });
 
     const { type } = req.query as { type?: string }; // Extract type from the query

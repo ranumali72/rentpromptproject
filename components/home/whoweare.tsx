@@ -39,13 +39,13 @@ const WhoWeAre = () => {
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-12 md:grid-cols-2 md:gap-16">
             <div className="flex flex-col justify-center">
-              <h1 className="mb-6 text-4xl font-bold tracking-tight md:text-6xl">
+              <h2 className="mb-6 text-4xl font-bold tracking-tight md:text-6xl">
                 The Ultimate AI
                 <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
                   {" "}
                   Marketplace & Studio
                 </span>
-              </h1>
+              </h2>
               <p className="mb-8 text-lg text-gray-300 md:text-xl">
                 Discover, create, and monetize AI assets. From prompts to full applications, rentprompts is
                 your one-stop platform for generative AI innovation.
