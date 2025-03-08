@@ -55,9 +55,9 @@ const Video = () =>  {
               <ArrowLeft className="w-5 h-5" />
             </button>
           </div>
-          <h2 className="text-3xl md:text-5xl font-bold text-center">
+          <h1 className="text-3xl md:text-5xl font-bold text-center">
             Explore AI Models
-          </h2>
+          </h1>
           <p className="text-white md:text-lg mt-6 text-center">
             Generate content using advanced AI models with ease.
           </p>

@@ -111,7 +111,7 @@ const BountyList = ({
         {/* Title Section */}
         <div className="flex items-center gap-1 text-2xl font-medium">
           <div>
-            <img src={coinImage.src} alt="" className="h-6 w-6" />
+            <img src={coinImage.src} alt="coin" className="h-6 w-6" />
           </div>
           <p>{data.estimatedPrice}</p>
         </div>

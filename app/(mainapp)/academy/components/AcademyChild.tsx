@@ -364,9 +364,9 @@ const AcademyChild = ({user}:AcademyChildProps) => {
           Learn and teach generative AI affordably with courses designed to
           enhance skills and share expertise.
         </h3>
-        <h1 className="text-center py-4 text-xl font-bold">
+        <h3 className="text-center py-4 text-xl font-bold">
           Join now to make AI education accessible to all!
-        </h1>
+        </h3>
       </div>
 
       {isModalOpen && (

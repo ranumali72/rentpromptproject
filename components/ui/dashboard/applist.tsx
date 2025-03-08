@@ -70,7 +70,7 @@ const AIAppList = ({
           ) : 
         <img
         src={"https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"}
-        alt=""
+        alt="App list"
         style={{ width: "350px", height: "400px" }}
          loading="lazy"
       />
@@ -151,7 +151,7 @@ const AIAppList = ({
           <div className="flex items-center gap-2">
           <Badge className=" bg-indigo-300">
             <div>
-              <img src={coinImage.src} alt="" className="h-5 w-5" />
+              <img src={coinImage.src} alt="coin" className="h-5 w-5" />
             </div>
             <p className="pl-1 text-sm"> {data.price}</p>
           </Badge>

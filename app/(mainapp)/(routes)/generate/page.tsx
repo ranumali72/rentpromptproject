@@ -22,7 +22,7 @@ import DynamicSquareBackground from "@/components/landingWiget";
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {
-        title: "Generate",
+        title: "Generate Text, Images, Audio & Video with Top AI Models | AI Content Generator",
         description:
           "Discover AI-powered generation AI labs at RentPrompts. Generate text, images, videos, music, and 3D models effortlessly with our advanced generation tools. We’re RARE.",
         alternates: {

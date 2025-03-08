@@ -80,7 +80,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
           Enter the bounty price in credits. (1
           <img
             src={coinImage.src}
-            alt=""
+            alt="coin"
             className="h-5 w-5 inline-block mx-1"
           />
           = 1 INR ~ 0.012 USD)

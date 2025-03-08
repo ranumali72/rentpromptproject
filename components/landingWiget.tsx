@@ -44,9 +44,9 @@ export default function DynamicSquareBackground({
         <div className="flex items-center w-[80%] z-20 py-6">
           <div className="z-20 md:w-1/2 h-full items-center">
             <div className="">
-              <h3 className="inline font-semibold text-2xl text-neutral-100">
+              <h1 className="inline font-semibold text-2xl text-neutral-100">
                 {title}
-              </h3>
+              </h1>
               <p className="ml-2 inline rounded-sm border px-0.5 align-top font-medium text-xs uppercase tracking-tight border-neutral-400">
                 {tag}
               </p>
@@ -84,7 +84,7 @@ export default function DynamicSquareBackground({
         <div className="absolute w-full h-full items-center z-0">
             {/* First Image */}
             {image && (
-                <img src={image} alt="" className="object-cover w-full h-full object-center" />
+                <img src={image} alt="widget image" className="object-cover w-full h-full object-center" />
             )}
 
             {/* Second Image */}
