@@ -34,18 +34,18 @@ const BlogDetailButtons = ({ user, userId, blogId}:BlogDetailButtonsProps) => {
           });
       
           if (response.ok) {
-            toast.success(`${collectionName} deleted successfully.`);
+            toast.success(`Blog deleted successfully.`);
             setLoading(false);
             setISDialogOpen(false)
             router.push("/dashboard");
             // Optionally, you can refresh or update the product list here
             // window.location.reload(); // Reload the page or re-fetch products
           } else {
-            toast.error(`Failed to delete the ${collectionName}. Please try again.`);
+            toast.error(`Failed to delete the blog. Please try again.`);
           }
         } catch (error) {
-          console.error(`Error deleting ${collectionName}:`, error);
-          toast.error(`Failed to delete the ${collectionName}. Please try again.`);
+          console.error(`Error deleting blog:`, error);
+          toast.error(`Failed to delete the blog. Please try again.`);
         }
       }
     
@@ -80,7 +80,7 @@ const BlogDetailButtons = ({ user, userId, blogId}:BlogDetailButtonsProps) => {
                 </button>
                 <h1 className="text-center text-bold py-2 text-lg md:text-2xl">
                   {" "}
-                  Are you sure want to delete bounty ?{" "}
+                  Are you sure want to delete blog ?{" "}
                 </h1>
                 <div className="flex justify-center gap-2 mt-3">
                   <Button

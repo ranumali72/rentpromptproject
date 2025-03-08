@@ -61,7 +61,7 @@ export const buyCoins: PayloadHandler = async (req: PayloadRequest, res) => {
         }
       } catch (error) {
         const totalCoins = Coins;
-        const taxRate = 18; // Default tax rate
+        const taxRate = 0; // Default tax rate
         const totalBasePrice = Coins; // Use totalCoins as base price
         const totalTax =  (taxRate / 100) * totalBasePrice;
         const total = Number(totalBasePrice) + Number(totalTax); 

@@ -11,7 +11,7 @@ const readAccess: Access = async ({ req }: { req: PayloadRequest }) => {
 
   const url = req.headers.referer || '';
   const isAdmin = user?.role?.includes('admin');
-  const isDashboard = url.includes('/sell/collections/rappsPurchase');
+  const isDashboard = url.includes('/admin/collections/rappsPurchase');
 
   if(req.originalUrl === '/api/rappsPurchases')
     {

@@ -30,7 +30,7 @@ export const Rapps: CollectionConfig = {
       },
     },
     defaultColumns: ["name", "description", "status"],
-    hidden: ({ user }) => user.role !== "admin",
+    hidden: () => true,
   },
   access: {
     create: adminsOrLoggedIn,

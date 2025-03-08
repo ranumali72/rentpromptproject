@@ -245,7 +245,7 @@ export default function ChatList({
                       ) : (
                         message?.content ? (
                           <Markdown key={index} remarkPlugins={[remarkGfm]}>
-                            {message?.content?.result }
+                            {message?.content }
                           </Markdown>
                         ) : null
                        

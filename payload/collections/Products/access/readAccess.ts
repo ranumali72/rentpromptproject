@@ -7,7 +7,7 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
   
   const url = req.headers.referer || "";
   const isAdmin = user?.role?.includes("admin");
-  const isDashboard = url.includes("/sell/collections/products");
+  const isDashboard = url.includes("/admin/collections/products");
 
     //check to prevent api security 
     if(req.originalUrl === '/api/products')

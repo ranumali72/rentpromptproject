@@ -142,15 +142,20 @@ const [isLoading, setIsLoading] = useState(false);
       }
 
       if (response.status === 200) {
-        const { output } = response.data;
-
-        // Add assistant's response to the chat
-        addMessage({
-          role: "assistant",
-          content: output,
-          id: `assistant-${Date.now()}`,
-        });
-
+        let { output } = response.data;
+        if (process.env.NEXT_PUBLIC_SERVER_URL === 'http://localhost:3000' ? selectedModel === '67c959068748b9f360130523' : selectedModel === '67c960c61312cc2db5915a34') {
+          output = output?.result.replace(/<\/?think>/g, ''); 
+          output = output.trim(); 
+        }else{
+          output = output?.result;
+        }
+          addMessage({
+            role: "assistant",
+            content: output,
+            id: `assistant-${Date.now()}`,
+          });
+        
+        
         // Store messages in local storage (if needed)
         localStorage.setItem(`chat_${chatId}`, JSON.stringify(messages));
         window.dispatchEvent(new Event("storage"));

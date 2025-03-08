@@ -39,7 +39,7 @@ const readAccess: any = async ({ req }: { req: PayloadRequest }) => {
 
   const url = req.headers.referer || "";
   const isAdmin = user?.role?.includes("admin");
-  const isDashboard = url.includes("/sell/collections/bounties");
+  const isDashboard = url.includes("/admin/collections/bounties");
 
   if (!user) {
     if (isDashboard) {
