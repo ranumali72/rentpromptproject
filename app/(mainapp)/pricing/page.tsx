@@ -231,7 +231,7 @@ const Pricing: React.FC = () => {
     } else if (plan.button === "Choose Plan") {
       setIsPopupOpen(true);
     } else if (plan.button === "Contact Sales") {
-      router.push("/services#write-to-us");
+      router.push("/aboutus#write-to-us");
     }
   };
 
