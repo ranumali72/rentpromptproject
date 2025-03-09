@@ -97,7 +97,7 @@ const Checkout = () => {
           key: process.env.RAZORPAY_KEY, // need to remove hardcoded keys
           amount: new String(amount),
           currency: currency ? currency : "INR",
-          name: "RentPrompts Pvt. Ltd.",
+          name: "RentPrompts",
           description: "User purchase of credits for generative AI and Cloud Infra services",
           order_id: id ? id : body.data.id,
           handler: async function (response: any) {
@@ -205,7 +205,7 @@ const Checkout = () => {
   }) => {
 
     if (packageName === "Enterprice") {
-      router.push("/services#write-to-us");
+      router.push("/aboutus#about-us");
     } else {
       try {
         const result = await fetch(
