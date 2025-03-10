@@ -39,11 +39,18 @@ const initialFilters = {
         { label: "GPT 4o Mini", value: "GPT-4o-Mini", checked: false },
         { label: "GPT 4o", value: "GPT-4o", checked: false },
         { label: "LLAMA3", value: "LLAMA3-70B", checked: false },
-        { label: "Llama-3.2-90b-vision", value: "Llama-3.2-90b-vision", checked: false },
+        { label: "Llama-3.2-11b-vision", value: "llama-3.2-11b-vision", checked: false },
         { label: "llava v1.5", value: "llavav1.5", checked: false },
         { label: "PuLID-Image Editing", value: "PuLID-Image", checked: false },
         { label: "Stable Audio Open", value: "Stable Audio Open", checked: false },
         { label: "SDXL", value: "SDXL", checked: false },
+        { label: "Codeformer", value: "Codeformer", checked: false },
+        { label: "Ltx-video", value: "ltx-video", checked: false },
+        { label: "Ideogram-v2a", value: "ideogram-v2a", checked: false },
+        { label: "Gemma2-9b-it", value: "gemma2-9b-it", checked: false },
+        { label: "Qwen-2.5-32b", value: "qwen-2.5-32b", checked: false },
+        { label: "Kokoro-82m", value: "kokoro-82m", checked: false },
+        { label: "DeepSeek-R1", value: "DeepSeek-R1", checked: false },
       ],
     },
     {
@@ -116,8 +123,8 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const fetchCategoriesAndTags = useCallback(async () => {
     try {
       const [categoryResponse, tagResponse] = await Promise.all([
-        axios.get(`/api/category?limit=100`),
-        axios.get(`/api/tags?limit=100`),
+        axios.get(`/api/category?limit=0`),
+        axios.get(`/api/tags?limit=0`),
       ]);
 
       const categories = categoryResponse.data.docs.map((category) => ({
