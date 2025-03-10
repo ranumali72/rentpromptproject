@@ -670,7 +670,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
                     const updatedSelection = isSelected
                       ? selected.filter((item) => item !== opt)
                       : [...selected, opt];
-
+                      onSettingsChange(updatedSelection)
                     // setFormData((prev) => ({
                     //   ...prev,
                     //   settings: {
