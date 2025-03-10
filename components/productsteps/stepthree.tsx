@@ -74,7 +74,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await axios.get("/api/category");
+        const response = await axios.get("/api/category?limit=0");
         const categories = response.data.docs.map((cat) => ({
           id: cat.id,
           label: cat.label,
@@ -424,7 +424,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             onSelect={handleListingCategoryChange}
             error={errors.listingCategory}
           />
-          <p className="text-sm text-gray-400 mt-1 ms-1">
+          <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
             If you are selling digital media(images, audio, or video), please
             select Assest. If you are selling a prompt, please select Prompt.
           </p>
