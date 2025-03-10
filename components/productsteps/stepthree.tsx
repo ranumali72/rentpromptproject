@@ -558,7 +558,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         onConfirm={confirmDelete}
         onCancel={closeModal}
         title="Confirm Cancel"
-        message={`Are you sure you want to cancel?`}
+        message={`Are you sure want to cancel?`}
       />
     </>
   );
