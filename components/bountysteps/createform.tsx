@@ -453,7 +453,7 @@ export default function CreateBountyForm({ user }) {
         onConfirm={confirmDelete}
         onCancel={closeModal}
         title="Confirm Cancel"
-        message={`Are you sure you want to cancel? ${id ? "Your changes will not be saved." : "This will erase all your filled data."}`}
+        message={`Are you sure want to cancel?`}
       />
       {/* {isModalOpen && (
         <SpaceModal
