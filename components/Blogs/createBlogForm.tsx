@@ -90,7 +90,7 @@ const BlogMultiStepForm = ({ user }) => {
     needsApproval: false,
     user: null,
     slug: "",
-    status: "",
+    status: "pending",
   });
 
   useEffect(() => {
