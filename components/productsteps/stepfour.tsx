@@ -63,6 +63,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       let isUpdate = !!id;
       if (isUpdate) {
         dataToSend.productCategory = formData.productCategory ;
+        dataToSend.needsApproval = formData.needsApproval;
       }
       if (isUpdate) {
         response = await fetch(

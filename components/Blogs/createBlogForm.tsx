@@ -419,7 +419,7 @@ const BlogMultiStepForm = ({ user }) => {
 
   const handleSave = async () => {
     setIsLoading(true);
-    await saveBlog({ ...formData, needsApproval: false }, false); // Save with needsApproval: false
+    await saveBlog({ ...formData, needsApproval: formData.needsApproval }, false); // Save with needsApproval: false
     setIsLoading(false);
   };
   
