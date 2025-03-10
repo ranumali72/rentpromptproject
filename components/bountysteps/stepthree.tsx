@@ -84,7 +84,7 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
           onChange={handleFileChange}
           className="w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
-        <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
+        <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
           If you have any file that would help clarify the bounty requirements, please attach it.
         </p>
         <div className="mt-2 flex flex-wrap items-center space-x-2">

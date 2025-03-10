@@ -120,7 +120,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
     return "Created just now";
   };
 
-  console.log("rapp total cost " , rapp.totalCost);
 
   return (
     <Container>
