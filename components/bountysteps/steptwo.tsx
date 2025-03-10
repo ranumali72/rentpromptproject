@@ -3,7 +3,7 @@ import { Input } from "../ui/input";
 import CustomBountyDropdown from "../ui/dashboard/bountydropdown";
 import coinImage from "../../public/img/coin-png.png";
 
-const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
+const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
   const handleInputChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -71,6 +71,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
           className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
           placeholder="Enter bounty price"
           required
+          disabled={!!id}
           autoComplete="off"
         />
         {errors.estimatedPrice && (
@@ -104,7 +105,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors }) => {
         {errors.completionDate && (
           <p className="text-red-500 text-sm mt-1">{errors.completionDate}</p>
         )}
-        <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
+        <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
           Please specify the deadline by which the bounty must be completed.{" "}
         </p>
       </div>

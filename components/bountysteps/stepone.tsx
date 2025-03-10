@@ -165,7 +165,7 @@ const StepOne = ({
           rows={3}
           required
         />
-        <p className="text-sm text-gray-400 mt-1 ms-1">
+        <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
           Please provide a detailed description of the requirements and criteria needed
           to complete the bounty.
         </p>

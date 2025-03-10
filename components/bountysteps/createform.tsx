@@ -218,7 +218,7 @@ export default function CreateBountyForm({ user }) {
       // Use the passed `needsApprovalValue` instead of formData.needsApproval
       formDataToSend.append(
         "needsApproval",
-        needsApprovalValue ? "true" : "false"
+        needsApprovalValue ? "true" : formData.needsApproval
       );
 
       // Only append product_files if it exists and has a value
@@ -235,7 +235,7 @@ export default function CreateBountyForm({ user }) {
 
       // Submit bounty data
       let bountyResponse;
-      let apiUrl = `${process.env.NEXT_PUBLIC_SERVER_URL || ''}/api/bounties`;
+      let apiUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`;
       
       if (id) {
         bountyResponse = await fetch(
@@ -353,6 +353,7 @@ export default function CreateBountyForm({ user }) {
             setFormData={setFormData}
             errors={errors}
             setErrors={setErrors}
+            id={id}
           />
         );
       case 3:
@@ -381,7 +382,7 @@ export default function CreateBountyForm({ user }) {
           <div className="space-y-4 py-4 mx-4">
             <StepNavigation step={currentStep} totalSteps={totalSteps} />
             <div>{renderStep()}</div>
-            <div className="flex justify-between pt-4">
+            <div className="flex justify-between flex-col gap-2 sm:gap-0 sm:flex-row pt-4">
               <div className="flex gap-4">
                 {currentStep !== 1 && (
                   <button
@@ -416,24 +417,28 @@ export default function CreateBountyForm({ user }) {
                       : id ? "Update" : "Submit"}
                   </button>
 
-                  <button
-                    onClick={() => handleSubmitWrapper(true)}
-                    className={`${
-                      formData.termsAccepted
-                        ? "bg-indigo-600 hover:bg-indigo-700"
-                        : "bg-gray-400 cursor-not-allowed"
-                    } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
-                    disabled={!formData.termsAccepted || clickedButton !== null}
-                  >
-                    {isLoading && clickedButton === "publish"
-                      ? "Publishing..."
-                      : id ? "Update & Publish" : "Publish"}
-                  </button>
+                  {
+                    !formData.needsApproval && (<button
+                      onClick={() => handleSubmitWrapper(true)}
+                      className={`${
+                        formData.termsAccepted
+                          ? "bg-indigo-600 hover:bg-indigo-700"
+                          : "bg-gray-400 cursor-not-allowed"
+                      } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
+                      disabled={!formData.termsAccepted || clickedButton !== null}
+                    >
+                      {isLoading && clickedButton === "publish"
+                        ? "Publishing..."
+                        : id ? "Update & Publish" : "Publish"}
+                    </button>)
+                  }
+
+                  
                 </div>
               ) : (
                 <button
                   onClick={nextStep}
-                  className="bg-indigo-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-indigo-700 transition-all duration-300"
+                  className="bg-indigo-600 text-white py-2 px-10 rounded-lg w-fit font-semibold shadow-md hover:bg-indigo-700 transition-all duration-300"
                 >
                   Save & Next
                 </button>
