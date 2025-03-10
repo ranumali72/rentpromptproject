@@ -72,6 +72,7 @@ function ImageUploader({ model, setBase64Image}) {
         )}
       </label>
 
+      
       <div
         className={`flex items-center justify-center w-full h-48 border border-dashed rounded-xl transition-shadow duration-300 ${
           isDragOver ? "bg-indigo-700 border-white shadow-lg" : "border-indigo-500 bg-gradient-to-br from-indigo-700 to-indigo-800"
@@ -203,6 +204,10 @@ function ImageUploader({ model, setBase64Image}) {
 
         </label>
       </div>
+
+
+
+
     </div>
   );
 }

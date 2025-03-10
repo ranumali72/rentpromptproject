@@ -334,17 +334,12 @@ const ModelDetails = () => {
               </div>
             )}
 
-            {/* {model.imageinput && (
+            {(model.imageinputopt || model.imageinput) && (
               <ImageUploader 
               model={model} 
               setBase64Image={setBase64Image} 
               />
-             )}  */}
-            
-              <ImageUploader 
-              model={model} 
-              setBase64Image={setBase64Image} 
-              />
+            )}
            
             {/* Advanced Settings */}
             <div className="mb-4">
