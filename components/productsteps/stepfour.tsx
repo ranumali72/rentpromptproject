@@ -61,7 +61,9 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       let response;
       let isUpdate = !!id;
-
+      if (isUpdate) {
+        dataToSend.productCategory = formData.productCategory?.id ;
+      }
       if (isUpdate) {
         response = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/${id}`,
@@ -133,6 +135,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         product_files: productFile_id,
         needsApproval: true,
       };
+
 
       let response;
       let isUpdate = !!id;

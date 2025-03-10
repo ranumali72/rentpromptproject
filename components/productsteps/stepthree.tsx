@@ -43,24 +43,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   const [errors, setErrors] = useState<ValidationErrors>({});
   const router = useRouter();
 
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await axios.get("/api/category");
-        const categories = response.data.docs.map((cat) => ({
-          id: cat.id,
-          label: cat.label,
-          value: cat.value || cat.id,
-        }));
-
-        setProductCategories(categories);
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-      }
-    };
-
-    fetchCategories();
-  }, []);
+  
 
   // const handleProductChange = (selectedOption) => {
   //   setProductCategory(selectedOption || null);
