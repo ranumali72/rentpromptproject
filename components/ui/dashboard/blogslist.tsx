@@ -1,6 +1,6 @@
 "use client";
 import { getPayloadClient } from "@/server/get-payload";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { BellRing, Pencil, PlusCircle, Trash } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -33,6 +33,10 @@ const BlogList = ({
     const data = await res.json();
     return { items: data.docs, total: data.totalDocs };
   };
+
+  useEffect(() => {
+    fetchBlogs;
+  }, []);
 
   const renderBlogs = (data: any) => (
     <article

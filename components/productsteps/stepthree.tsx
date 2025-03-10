@@ -450,19 +450,19 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
               control: (base) => ({
                 ...base,
                 backgroundColor: "#0B1437", // Indigo-800
-                color: "#4b5563", // Gray-600
+                color: "#e2e8f0", // Gray-600
               }),
               singleValue: (base) => ({
                 ...base,
-                color: "#4b5563", // Gray-600
+                color: "#e2e8f0", // Gray-600
               }),
               multiValueLabel: (base) => ({
                 ...base,
-                color: "#4b5563", // Gray-600
+                color: "#e2e8f0", // Gray-600
               }),
               placeholder: (base) => ({
                 ...base,
-                color: "#9ca3af", // Gray-400
+                color: "#e2e8f0", // Gray-400
               }),
               menu: (base) => ({
                 ...base,
