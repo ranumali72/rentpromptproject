@@ -713,7 +713,7 @@ const SerializeModel = (model: Model, user: any, id: string) => {
                       <Download className="" />
                     )}
                   </div>
-                  <img src={output} alt="" className="rounded-lg" loading="lazy"/>
+                  <img src={output} alt="preview" className="rounded-lg" loading="lazy"/>
                 </div>
               ) : null}
               {model.type === "video" ? (

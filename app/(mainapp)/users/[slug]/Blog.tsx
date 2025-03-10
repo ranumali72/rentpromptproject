@@ -26,10 +26,10 @@ const Blog = ({ blogs, user }) => {
 
   const renderImage = (image: string | Media | undefined) => {
     if (typeof image === "string") {
-     return <img src={image ?? undefined} />;
+     return <img src={image ?? undefined} alt="Blog Image" />;
       //return <Image src={image ?? placeholderImg }  alt="Blog Image" layout="fill" objectFit="cover" loading="lazy" className="px-6" />;
     } else if (image && image.sizes && image.sizes.thumbnail) {
-      return <img src={image.sizes.thumbnail.url ?? undefined} />;
+      return <img src={image.sizes.thumbnail.url ?? undefined} alt={image.sizes.thumbnail.url ?? undefined}/>;
     }
     return null;
   };

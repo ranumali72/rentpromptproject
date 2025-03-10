@@ -18,7 +18,7 @@ export const Media: CollectionConfig = {
       }
     
       const url = req.headers.referer || "";
-      const isDashboard = url.includes("/sell");
+      const isDashboard = url.includes("/admin");
     
 
       // Allow admins to see all media files

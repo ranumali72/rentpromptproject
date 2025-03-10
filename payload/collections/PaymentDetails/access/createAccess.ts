@@ -10,7 +10,7 @@ const createAccess: Access = ({ req }: { req: PayloadRequest }) => {
 
   const url = req.headers.referer || '';
   const isAdmin = user?.role?.includes('admin');
-  const isDashboard = url.includes('/sell/collections/paymentdetails');
+  const isDashboard = url.includes('/admin/collections/paymentdetails');
 
 
   // If user is in dashboard and not an admin, deny access

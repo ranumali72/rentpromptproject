@@ -56,7 +56,7 @@ const runFalAi = async (args: FalAiInputProps) => {
       //   }
       // },
     });
-    return result.data; // Return the result data containing video URL
+    return result.data.audio_file?.url; // Return the result data containing video URL
   } catch (error) {
     console.error("FalAIClient Error:", error);
     throw new Error(

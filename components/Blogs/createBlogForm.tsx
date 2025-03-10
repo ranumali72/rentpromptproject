@@ -50,7 +50,7 @@ const BlogMultiStepForm = ({ user }) => {
     const savedStep = localStorage.getItem(STORAGE_KEY_STEP);
     return savedStep ? parseInt(savedStep, 10) : 1;
   };
-
+  
   // Validation functions
   const validateStep1 = () => {
     if (!formData.title || !formData.content) {
@@ -97,8 +97,8 @@ const BlogMultiStepForm = ({ user }) => {
       const savedFormData = getStoredFormData();
       const savedStep = getStoredStep();
 
-      if (savedFormData) setFormData(savedFormData);
-      if (savedStep) setStep(savedStep);
+      if (savedFormData  && !id) setFormData(savedFormData);
+      if (savedStep  && !id) setStep(savedStep);
 
       if (!id) {
         setStep(1);
@@ -111,11 +111,11 @@ const BlogMultiStepForm = ({ user }) => {
   }, [isClient,id]);
 
   useEffect(() => {
-    if (isClient) {
+    if (isClient && !id) {
       localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(formData));
       localStorage.setItem(STORAGE_KEY_STEP, step.toString());
     }
-  }, [formData, step, isClient]);
+  }, [formData, step, isClient,id]);
 
   const totalSteps = 3;
   const handleInputChange = (field, value) => {
@@ -909,7 +909,7 @@ const BlogMultiStepForm = ({ user }) => {
                                 ? image?.image?.url
                                 : image.image
                             }
-                            // alt={Uploaded ${index}}
+                            alt={"Blog image"}
                             className="w-full  object-cover rounded-lg"
                           />
                         ))}

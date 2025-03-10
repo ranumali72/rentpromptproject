@@ -342,7 +342,7 @@ const SerializeRapp = (
                             <Download className="" />
                           )}
                         </div>
-                        <img src={output} alt="" className="rounded-lg" loading="lazy" />
+                        <img src={output} alt="preview" className="rounded-lg" loading="lazy" />
                       </div>
                     ) : null}
                     {audioFile ? (

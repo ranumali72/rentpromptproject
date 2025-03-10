@@ -6,7 +6,7 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
   const userId = user?.id;
 
   const url = req.headers.referer || "";
-  const isDashboard = url.includes("/sell/collections/rapps");
+  const isDashboard = url.includes("/admin/collections/rapps");
 
   const { RappsId } = req.body;
 

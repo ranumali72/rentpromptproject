@@ -14,7 +14,6 @@ import { INITIAL_QUESTIONS } from "@/app/utils/initial-questions";
 import { Icons } from "../Icons";
 import { Copy } from "lucide-react";
 
-
 export default function ChatList({
   messages,
   input,
@@ -67,10 +66,12 @@ export default function ChatList({
     if (messages.length === 0) {
       const questionCount = isMobile ? 2 : 4;
       // const questionsToUse = generateType === "text" ? INITIAL_QUESTIONS : IMAGE_GENERATION_QUESTIONS;
-      const questionsToUse = generateType === "text" ? INITIAL_QUESTIONS : INITIAL_QUESTIONS ;
+      const questionsToUse =
+        generateType === "text" ? INITIAL_QUESTIONS : INITIAL_QUESTIONS;
 
       setInitialQuestions(
-        questionsToUse.sort(() => Math.random() - 0.5)
+        questionsToUse
+          .sort(() => Math.random() - 0.5)
           .slice(0, questionCount)
           .map((message) => {
             return {
@@ -245,7 +246,7 @@ export default function ChatList({
                       ) : (
                         message?.content ? (
                           <Markdown key={index} remarkPlugins={[remarkGfm]}>
-                            {message?.content?.result }
+                            {message?.content }
                           </Markdown>
                         ) : null
                        
@@ -259,21 +260,22 @@ export default function ChatList({
                     </span>
                   </div>
                   <button
-                        className="ml-11 relative -mt-1 group hover:text-gray-500 text-gray-300 px-2 py-[2px] rounded"
-                        onClick={() => handleCopy(message.content, message.id)}
-                      >
-                        {copiedMessageId === message.id ? "Copied!" : <Copy />}
-                        
-                        {/* Tooltip for 'Copy to clipboard' */}
-                        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 bg-gray-700 text-white text-xs rounded-md px-2 py-1">
-                          Copy
-                        </div>
-                      </button>                </div>
+                    className="ml-11 relative -mt-1 group hover:text-gray-500 text-gray-300 px-2 py-[2px] rounded"
+                    onClick={() => handleCopy(message.content, message.id)}
+                  >
+                    {copiedMessageId === message.id ? "Copied!" : <Copy />}
+
+                    {/* Tooltip for 'Copy to clipboard' */}
+                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 bg-gray-700 text-white text-xs rounded-md px-2 py-1">
+                      Copy
+                    </div>
+                  </button>{" "}
+                </div>
               )}
             </div>
           </motion.div>
         ))}
-{loadingSubmit && (
+        {loadingSubmit && (
           <div className="flex pl-4 pb-4 gap-2 items-center">
             <Avatar className="flex justify-start items-center">
               <AvatarImage
@@ -292,7 +294,8 @@ export default function ChatList({
               </div>
             </div>
           </div>
-        )}      </div>
+        )}{" "}
+      </div>
       <div id="anchor" ref={bottomRef}></div>
     </div>
   );

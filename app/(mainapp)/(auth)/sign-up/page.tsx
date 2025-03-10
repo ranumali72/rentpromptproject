@@ -94,7 +94,7 @@ const Page = () => {
     <>
       <Container>
       <div
-        className={`text-4xl text-center w-11/12 mx-auto  font-bold mt-[100px] md:mt-28 ${
+        className={`text-xl md:text-4xl text-center w-11/12 mx-auto  font-bold mt-[100px] md:mt-28 ${
           isVisible ? 'animate-[fadeInUp_1s_ease-in-out]' : 'opacity-0'
         }`}
       >

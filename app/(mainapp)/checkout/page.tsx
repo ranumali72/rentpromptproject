@@ -22,6 +22,27 @@ const Checkout = () => {
   const userEmail = searchParams.get("userEmail");
 
 
+  const formatIndianNumber = (number) => {
+    const numStr = number.toString();
+    const parts = numStr.split('.');
+    let wholePart = parts[0];
+    const decimalPart = parts[1] || '';
+  
+    // Add commas in Indian style
+    let lastThree = wholePart.slice(-3);
+    let otherDigits = wholePart.slice(0, -3);
+    if (otherDigits !== '') {
+      lastThree = ',' + lastThree;
+    }
+    let result = otherDigits.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + lastThree;
+  
+    // Add decimal part if it exists
+    if (decimalPart) {
+      result += '.' + decimalPart;
+    }
+  
+    return result;
+  };
   // -------------------------- Razorpay Handler ----------------------------------
 
   const loadRazorpayScript = () => {
@@ -76,7 +97,7 @@ const Checkout = () => {
           key: process.env.RAZORPAY_KEY, // need to remove hardcoded keys
           amount: new String(amount),
           currency: currency ? currency : "INR",
-          name: "RentPrompts Pvt. Ltd.",
+          name: "RentPrompts",
           description: "User purchase of credits for generative AI and Cloud Infra services",
           order_id: id ? id : body.data.id,
           handler: async function (response: any) {
@@ -184,7 +205,7 @@ const Checkout = () => {
   }) => {
 
     if (packageName === "Enterprice") {
-      router.push("/services#write-to-us");
+      router.push("/aboutus#about-us");
     } else {
       try {
         const result = await fetch(
@@ -245,12 +266,12 @@ const Checkout = () => {
           </div>
           <div className="flex justify-between text-gray-700">
             <span>Package Amount:</span>
-            <span className="font-semibold">₹{packageAmount}</span>
+            <span className="font-semibold">₹{formatIndianNumber(packageAmount)}</span>
           </div>
           <div className="flex justify-between text-gray-700">
             <span>Number of Credits:</span>
             <span className="font-semibold flex items-center">
-              {receivedCoins}
+              {formatIndianNumber(receivedCoins)}
               <img
                 src={coinImage.src}
                 alt="Coin"
@@ -266,7 +287,7 @@ const Checkout = () => {
 
           <div className="border-t pt-4 flex justify-between text-gray-700">
             <span className="font-bold text-lg">Total Paid:</span>
-            <span className="font-bold text-lg">₹{totalPaidAmount}</span>
+            <span className="font-bold text-lg">₹{formatIndianNumber(totalPaidAmount)}</span>
           </div>
         </div>
 

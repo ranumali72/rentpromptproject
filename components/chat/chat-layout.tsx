@@ -70,13 +70,10 @@ export function ChatLayout({
   const [fetchedModel, setFetchedModel] = useState<any>(null);
 
   useEffect(() => {
-    if (generateType === "text" || generateType === "vision"|| generateType === "both") { 
-      setSelectedModelId("66b3ca89c94560d255a7f14d");
-    } else {
-      setSelectedModelId(selectedModel);
-      setSelectedModel(selectedModel);
-    }
-  }, [generateType, selectedModel]);
+
+      setSelectedModel('66bf9e21a186c6e3a02b1825');
+    
+  }, [generateType]);
 
   useEffect(() => {
     const checkScreenWidth = () => {
@@ -213,12 +210,12 @@ export function ChatLayout({
                     <div
                       key={m.id}
                       onClick={() => {
+                        // setSelectedModelId(m.id);
                         setSelectedModel(m.id);
-                        setSelectedModelId(m.id);
                       }}
                       className={cn(
                         "border rounded-lg  cursor-pointer flex items-center justify-between  transition-colors duration-300 relative", // Flex to divide left and right
-                        selectedModelId === m.id
+                        selectedModel === m.id
                           ? "bg-indigo-600"
                           : "bg-indigo-600 hover:bg-indigo-900"
                       )}
@@ -250,7 +247,7 @@ export function ChatLayout({
                             "opacity-100 " // Hide default content on hover
                           )}
                         >
-                          {selectedModelId === m.id && (
+                          {selectedModel === m.id && (
                             <Check size={18} className="mr-2 text-white" />
                           )}
                           <p className="text-white">{m.name}</p>

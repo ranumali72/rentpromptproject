@@ -53,7 +53,7 @@ export const ProductFiles: CollectionConfig = {
       }
     
       const url = req.headers.referer || "";
-      const isDashboard = url.includes("/sell/collections");
+      const isDashboard = url.includes("/admin/collections");
     
 
       // Allow admins to see all media files

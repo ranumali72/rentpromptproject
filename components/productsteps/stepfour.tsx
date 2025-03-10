@@ -15,7 +15,6 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
   const id = searchParams.get("Id");
 
   const [productCategories, setProductCategories] = useState([]);
- 
 
   useEffect(() => {
     if (!formData.productCategory || productCategories.length === 0) return;
@@ -264,19 +263,17 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
         />
       </div>
-
+      
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1">
           Product Category
         </label>
         <input
-          type="text"
-          value={
-            formData.productCategoryLabel || formData.productCategory.label
-          }
-          readOnly
-          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
-        />
+  type="text"
+  value={formData.productCategory?.label || formData.productCategoryLabel}
+  readOnly
+  className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
+/>
       </div>
 
       <div className="mb-6">
@@ -289,7 +286,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
               <img
                 key={index}
                 src={image?.image?.url ? image?.image?.url : image?.image}
-                // alt={Uploaded ${index}}
+                alt="Product Image"
                 className="w-32 h-32 object-cover rounded-lg"
               />
             ))}

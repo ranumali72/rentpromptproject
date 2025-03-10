@@ -198,7 +198,7 @@ const Pricing: React.FC = () => {
         topUp.numberOfCoins + (topUp.numberOfCoins * topUp.discount) / 100
       );
       const totalBasePrice = topUp.numberOfCoins;
-      const totalTax = ((topUp?.tax ? topUp?.tax : 18) / 100) * totalBasePrice; // configure tax
+      const totalTax = ((topUp?.tax ? topUp?.tax : 0) / 100) * totalBasePrice; 
       const total = totalBasePrice + totalTax;
       const receivedCoins = Math.round(
         topUp.numberOfCoins + (topUp.numberOfCoins * topUp.discount) / 100
@@ -231,7 +231,7 @@ const Pricing: React.FC = () => {
     } else if (plan.button === "Choose Plan") {
       setIsPopupOpen(true);
     } else if (plan.button === "Contact Sales") {
-      router.push("/services#write-to-us");
+      router.push("/aboutus#write-to-us");
     }
   };
 
@@ -253,7 +253,7 @@ const Pricing: React.FC = () => {
     const updatedPackage = {
       id, // Include the unique ID
       discount: 0,
-      tax: 18,
+      tax: 0,
       packageName: `Top-up (${customAmount} Rs)`,
       numberOfCoins: amountInINR, // Update number of coins with entered amount
       amountInDollars: amountInDollars.toFixed(2), // Add converted amount
@@ -279,6 +279,29 @@ const Pricing: React.FC = () => {
     }
 
     setCustomAmount(value); // Update state with valid input
+  };
+
+  const formatIndianNumber = (number) => {
+    const numStr = number.toString();
+  
+    const parts = numStr.split('.');
+    let wholePart = parts[0];
+    const decimalPart = parts[1] || '';
+  
+    // Add commas in Indian style
+    let lastThree = wholePart.slice(-3);
+    let otherDigits = wholePart.slice(0, -3);
+    if (otherDigits !== '') {
+      lastThree = ',' + lastThree;
+    }
+    let result = otherDigits.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + lastThree;
+  
+    // Add decimal part if it exists
+    if (decimalPart) {
+      result += '.' + decimalPart;
+    }
+  
+    return result;
   };
 
   return (
@@ -327,26 +350,6 @@ const Pricing: React.FC = () => {
                   </h2>
                   {plan.numberOfCoins !== 0 ? (
                     <>
-                      {/* <p className="text-2xl flex text-center align-middle gap-2 font-bold mb-2">
-                      <span className={`font-bold flex gap-[2px] items-center`}>
-                        {plan.priceInDollars === '0' ? (
-    <span>Free</span>
-  ) : (
-    <span>${plan.priceInDollars}</span>
-  )}
-                        <div className="flex -rotate-45">
-                                      <div className=" motion-preset-stretch motion-duration-2000">
-                                      <Image
-                                      src="./img/coin-png.png"
-                                      width={48}
-                                      height={48}
-                                      alt="Coin"
-                                      />
-                                      </div>
-                        </div>
-                      </span>
-                    </p> */}
-
                       <p
                         className={`text-lg font-bold mb-4 ${
                           index === Math.floor(plansDummyData.length / 2)
@@ -435,49 +438,6 @@ const Pricing: React.FC = () => {
                   </button>
 
                   <div className=" mt-3 overflow-y-auto max-md:no-scrollbar md:w-full mx-auto border-white flex flex-col gap-4 no-scrollbar">
-                    {/* {topUp.map((topUpItem, index) => (
-                      <div
-                        className="relative flex justify-between p-4 rounded-xl bg-dash-foreground text-white overflow-clip w-full"
-                        key={index}
-                      >
-                        <div
-                          className={`flex gap-12 md:gap-16 justify-between items-center`}
-                        >
-                          <div className="absolute -left-24 md:-left-16 -top-20 md:-top-20 z-0 w-1/2 md:w-1/3 -rotate-[65deg] bg-indigo-600 h-48 items-center"></div>
-                          <p className="z-10 ">
-                            <span className="text-lg md:text-4xl font-extrabold ">
-                              ₹{topUpItem.numberOfCoins}
-                            </span>
-                          </p>
-                          <p className="flex absolute right-0 left-0 justify-self-center gap-3 items-center text-xl md:text-4xl z-10 ">
-                            Get{" "}
-                            <span className="font-bold flex gap-[2px] text-xl md:text-4xl items-center">
-                              {" "}
-                              {topUpItem.numberOfCoins}{" "}
-                              <div className="flex -rotate-45">
-                                <div className="motion-preset-stretch motion-duration-2000">
-                                  <Image
-                                    src="/img/coin-png.png"
-                                    width={50}
-                                    height={50}
-                                    alt="Coin"
-                                  />
-                                </div>
-                              </div>
-                            </span>
-                          </p>
-                        </div>
-
-                        <div className="flex gap-2 items-center">
-                          <Button
-                            onClick={() => handlePayClick(topUpItem)}
-                            className="bg-yellow-400 hover:bg-yellow-500 text-black font-semibold py-2 px-6 rounded-lg transition disabled:opacity-50"
-                          >
-                            Pay
-                          </Button>
-                        </div>
-                      </div>
-                    ))} */}
                     <div className="relative p-6 rounded-xl bg-dash-foreground text-white w-full shadow-lg">
                       <TopUpSlider topUp={topUp} onPayClick={handlePayClick} />
 
@@ -499,10 +459,23 @@ const Pricing: React.FC = () => {
                             type="number"
                             id="rechargeAmount"
                             value={customAmount}
-                            onChange={handleCustomPrice}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              if (/^\d*$/.test(value) && value.length <= 7) {
+                                setCustomAmount(value);
+                              }
+                            }}
+                            onKeyPress={(e) => {
+                              if (e.key === '.' || e.key === '-' || e.key === 'e') {
+                                e.preventDefault();
+                              }
+                            }}
                             placeholder="Enter amount"
                             className="w-full p-3 text-white font-bold text-xl rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400"
                           />
+                          {customAmount.length > 7 && (
+                            <p className="text-red-500 text-sm mt-1">Maximum 7 digits allowed.</p>
+                          )}
                         </div>
                       </div>
 
@@ -517,7 +490,7 @@ const Pricing: React.FC = () => {
                               className="rotate-45"
                             />
                             <p className="text-2xl font-bold">
-                              Get {customAmount} Joules
+                              Get {formatIndianNumber(customAmount)} Joules
                             </p>
                           </div>
                         </div>
@@ -542,7 +515,7 @@ const Pricing: React.FC = () => {
             >
               Pay Now<span className="mx-1 text-xl font-bold"></span>
           <span className="md:text-xl font-bold">
-            ₹{customAmount}
+            ₹{formatIndianNumber(customAmount)}
           </span>
           <span className="mx-1 text-xl font-bold">/</span>
           <span className="text-sm font-bold justify-self-end">
