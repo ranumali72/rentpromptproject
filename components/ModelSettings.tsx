@@ -535,7 +535,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
   // console.log("model setting", model.settings);
   const [localSettings, setLocalSettings] =
     useState<Record<string, string | number>>(settings);
-
+    const [selectedOptions, setSelectedOptions] = useState<string | null>(null);
   useEffect(() => {
     if (!model) return;
 
@@ -578,6 +578,12 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
     onSettingsChange(updatedSettings);
   };
 
+  const handleTagClick = (opt: string) => {
+    const updatedSelection = selectedOptions === opt ? null : opt; // toggle selection
+    setSelectedOptions(updatedSelection); // update local state
+    onSettingsChange({ selectedTag: updatedSelection }); // pass as object to match expected type
+  };
+
   const generateFieldConfig = (setting) => {
     switch (setting.type) {
       case "integer":
@@ -611,15 +617,15 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
 
     switch (type) {
       case "integer":
-        case"float":
+      case "float":
         return (
           <div className="mb-4 w-full" key={name}>
             <RangeSliderInput
-          key={name}
-          setting={setting}
-          value={model.settings[name]}
-          onChange={handleFieldChange}
-        />
+              key={name}
+              setting={setting}
+              value={model.settings[name]}
+              onChange={handleFieldChange}
+            />
           </div>
         );
       case "boolean":
@@ -629,21 +635,21 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
               className="h-6 w-6"
               checked={model.settings[name] || false}
               // onCheckedChange={(checked) =>
-                // setFormData((prev) => ({
-                //   ...prev,
-                //   settings: {
-                //     ...prev.settings,
-                //     [name]: checked,
-                //   },
-                // }))
+              // setFormData((prev) => ({
+              //   ...prev,
+              //   settings: {
+              //     ...prev.settings,
+              //     [name]: checked,
+              //   },
+              // }))
               // }
             />
             <div className="flex flex-col items-start">
               <Label className="text-lg">{name}</Label>
               {description && (
                 <p className="italic text-sm text-yellow-400/[0.6] break-words whitespace-normal">
-                {description || "Click on an option to select it."}
-              </p>
+                  {description || "Click on an option to select it."}
+                </p>
               )}
             </div>
           </div>
@@ -655,8 +661,8 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
               <Label className="text-lg">{name}</Label>
               {description && (
                 <p className="italic text-sm text-yellow-400/[0.6] break-words whitespace-normal">
-                {description || "Click on an option to select it."}
-              </p>
+                  {description || "Click on an option to select it."}
+                </p>
               )}
             </div>
 
@@ -664,27 +670,34 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
               {options?.map((opt, index) => (
                 <div
                   key={opt.id || index}
-                  onClick={() => {
-                    const selected = model.settings[name] || [];
-                    const isSelected = selected.includes(opt);
-                    const updatedSelection = isSelected
-                      ? selected.filter((item) => item !== opt)
-                      : [...selected, opt];
+                  // onClick={() => {
+                  //   const selected = options || [];
+                  //   console.log("selected",selected)
+                  //   const isSelected = selected.includes(opt);
+                  //   console.log("isSelected",isSelected)
 
-                    // setFormData((prev) => ({
-                    //   ...prev,
-                    //   settings: {
-                    //     ...prev.settings,
-                    //     [name]: allowMultiple
-                    //       ? updatedSelection
-                    //       : [opt],
-                    //   },
-                    // }));
-                  }}
-                  className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] break-normal whitespace-normal break-all ${model.settings[name]?.includes(opt)
-                    ? "bg-indigo-900 border-muted-foreground border-opacity-40 text-white"
-                    : "bg-indigo-700"
-                    }`}
+                  //   const updatedSelection = isSelected
+                  //     ? selected.filter((item) => item !== opt)
+                  //     :  opt;
+                  //   console.log("updatedSelection",updatedSelection)
+
+                  //     onSettingsChange(updatedSelection)
+                  //   // setFormData((prev) => ({
+                  //   //   ...prev,
+                  //   //   settings: {
+                  //   //     ...prev.settings,
+                  //   //     [name]: allowMultiple
+                  //   //       ? updatedSelection
+                  //   //       : [opt],
+                  //   //   },
+                  //   // }));
+                  // }}
+                  onClick={() => handleTagClick(opt)}
+                  className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] break-normal whitespace-normal break-all ${
+                    selectedOptions === opt
+                      ? "bg-indigo-900 border-muted-foreground border-opacity-40 text-white"
+                      : "bg-indigo-700"
+                  }`}
                 >
                   {opt}
                 </div>
@@ -701,8 +714,8 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
               <Label className="text-lg">{name}</Label>
               {description && (
                 <p className="italic text-sm text-yellow-400/[0.6] break-words whitespace-normal">
-                {description || "Click on an option to select it."}
-              </p>
+                  {description || "Click on an option to select it."}
+                </p>
               )}
             </div>
             <Input
@@ -815,7 +828,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
                 {/* <label className="block text-lg font-semibold text-white mb-2">
                   {setting.name.replace(/_/g, " ")}:
                 </label> */}
-                    <div key={setting.name}>{renderSettingInput(setting)}</div>
+                <div key={setting.name}>{renderSettingInput(setting)}</div>
                 {/* <DynamicFormField
                   setting={setting.name}
                   value={localSettings[setting.name] || ""}

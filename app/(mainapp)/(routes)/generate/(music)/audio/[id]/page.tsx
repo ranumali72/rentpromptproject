@@ -50,6 +50,7 @@ const ModelDetails = () => {
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
+  // console.log("modelSettings",modelSettings)
   // console.log("audio model data", model);
   useEffect(() => {
     if (!id) return;
@@ -192,6 +193,8 @@ const ModelDetails = () => {
   const handleSettingsChange = (
     updatedSettings: Record<string, number | string>
   ) => {
+    // console.log("handleSettingsChange",updatedSettings)
+
     setModelSettings(updatedSettings);
   };
 
