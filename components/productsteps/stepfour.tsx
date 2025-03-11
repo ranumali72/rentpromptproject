@@ -62,7 +62,8 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       let response;
       let isUpdate = !!id;
       if (isUpdate) {
-        dataToSend.productCategory = formData.productCategory?.id ;
+        dataToSend.productCategory = formData.productCategory ;
+        dataToSend.needsApproval = formData.needsApproval;
       }
       if (isUpdate) {
         response = await fetch(
@@ -91,14 +92,14 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       if (!response.ok) throw new Error("Failed to save data");
 
       await response.json();
-      localStorage.removeItem("productFormData");
 
       if (isUpdate) {
         toast.success("Product Updated Successfully!");
       } else {
         toast.success("Product Created Successfully!");
       }
-
+      localStorage.removeItem("productFormData");
+      
       router.push("/dashboard/products");
     } catch (error) {
       console.error("api error", error);
@@ -169,13 +170,13 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       if (!response.ok) throw new Error("Failed to submit data");
 
       await response.json();
-      localStorage.removeItem("productFormData");
-
+     
       if (isUpdate) {
         toast.success("Product Updated Successfully and Sent for Approval!");
       } else {
         toast.success("Product Created Successfully and Sent for Approval");
       }
+      localStorage.removeItem("productFormData");
 
       router.push("/dashboard/products");
     } catch (error) {
@@ -353,7 +354,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           <button
             onClick={save}
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
-            disabled={loading}
+            disabled={loading || isSubmitting}
           >
             {loading
               ? id
@@ -363,13 +364,16 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
                 ? "Update"
                 : "Save"}
           </button>
-          <button
-            onClick={SubmitData}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? "Publishing..." : "Publish"}
-          </button>
+          {
+            !formData.needsApproval && (<button
+              onClick={SubmitData}
+              className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
+              disabled={isSubmitting || loading}
+            >
+              {isSubmitting ? "Publishing..." : "Publish"}
+            </button>)
+          }
+          
         </div>
       </div>
     </div>

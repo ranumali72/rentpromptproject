@@ -74,7 +74,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await axios.get("/api/category");
+        const response = await axios.get("/api/category?limit=0");
         const categories = response.data.docs.map((cat) => ({
           id: cat.id,
           label: cat.label,
@@ -424,7 +424,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             onSelect={handleListingCategoryChange}
             error={errors.listingCategory}
           />
-          <p className="text-sm text-gray-400 mt-1 ms-1">
+          <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
             If you are selling digital media(images, audio, or video), please
             select Assest. If you are selling a prompt, please select Prompt.
           </p>
@@ -450,19 +450,19 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
               control: (base) => ({
                 ...base,
                 backgroundColor: "#0B1437", // Indigo-800
-                color: "#4b5563", // Gray-600
+                color: "#e2e8f0", // Gray-600
               }),
               singleValue: (base) => ({
                 ...base,
-                color: "#4b5563", // Gray-600
+                color: "#e2e8f0", // Gray-600
               }),
               multiValueLabel: (base) => ({
                 ...base,
-                color: "#4b5563", // Gray-600
+                color: "#e2e8f0", // Gray-600
               }),
               placeholder: (base) => ({
                 ...base,
-                color: "#9ca3af", // Gray-400
+                color: "#e2e8f0", // Gray-400
               }),
               menu: (base) => ({
                 ...base,
@@ -558,7 +558,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         onConfirm={confirmDelete}
         onCancel={closeModal}
         title="Confirm Cancel"
-        message={`Are you sure you want to cancel?`}
+        message={`Are you sure want to cancel?`}
       />
     </>
   );

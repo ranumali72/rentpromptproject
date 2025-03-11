@@ -39,6 +39,11 @@ const ProductsList = ({
     const data = await res.json();
     return { items: data.docs, total: data.totalDocs };
   };
+
+  useEffect(() => {
+    fetchProducts;
+  }, []);
+
   const handleArrowClick = (e: React.MouseEvent) => {
     e.stopPropagation();
   };

@@ -1,6 +1,6 @@
 "use client";
 import { getPayloadClient } from "@/server/get-payload";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { BellRing, Pencil, PlusCircle, Trash } from "lucide-react";
 import { Each } from "@/components/each";
@@ -42,6 +42,10 @@ const BountyList = ({
     const data = await res.json();
     return { items: data.docs, total: data.totalDocs };
   };
+
+  useEffect(() => {
+    fetchBounties;
+  }, []);
 
   const renderBounties = (data: any) => (
     <article

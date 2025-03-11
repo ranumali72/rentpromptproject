@@ -9,6 +9,7 @@ import isAdminOrHasAccess from "./access/isAdminOrHasAccess";
 import beforeDeleteHook from "./hooks/beforeDelete";
 import fieldReadAccess from "../../access/fieldReadAccess";
 import slugify from "slugify";
+import { getBlogById } from './access/getBlog';
 
 const autoGenerateSlug: FieldHook = ({ data, value }) => {
   if (data?.title && !value) {
@@ -57,6 +58,13 @@ export const Blogs: CollectionConfig = {
     },
     hidden: ({ user }) => user.role !== "admin",
   },
+  endpoints: [
+    {
+      path: "/:blogId",
+      method: "get",
+      handler: getBlogById,
+    },
+  ],
   access: {
     read: isAdminOrHasAccess,
     create: adminsOrLoggedIn,
