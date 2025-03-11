@@ -141,7 +141,7 @@ const Chatgpt = () => {
 
       if (response.status === 200) {
         let { output } = response.data;
-        if (process.env.NEXT_PUBLIC_SERVER_URL === 'http://localhost:3000' || 'https://beta.rentprompts.com' ? selectedModel === '67c959068748b9f360130523' : selectedModel === '67c960c61312cc2db5915a34') {
+        if (process.env.NEXT_PUBLIC_SERVER_URL === 'https://rentprompts.com' ? selectedModel === '67c960c61312cc2db5915a34'  : selectedModel === '67c959068748b9f360130523') {
           output = output?.result.replace(/<\/?think>/g, ''); 
           output = output.trim(); 
         }else{
