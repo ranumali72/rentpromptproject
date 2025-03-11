@@ -604,6 +604,12 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
     onSettingsChange(updatedSettings);
   };
 
+  const handleTagClick = (opt: string) => {
+    const updatedSelection = selectedOptions === opt ? null : opt; // toggle selection
+    setSelectedOptions(updatedSelection); // update local state
+    onSettingsChange({ selectedTag: updatedSelection }); // pass as object to match expected type
+  };
+
   const generateFieldConfig = (setting) => {
     switch (setting.type) {
       case "integer":

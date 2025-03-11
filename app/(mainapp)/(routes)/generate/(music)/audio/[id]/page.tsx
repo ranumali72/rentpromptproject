@@ -194,7 +194,7 @@ const ModelDetails = () => {
   const handleSettingsChange = (
     updatedSettings: Record<string, number | string>
   ) => {
-    console.log("handleSettingsChange",updatedSettings)
+    // console.log("handleSettingsChange",updatedSettings)
 
     setModelSettings(updatedSettings);
   };
