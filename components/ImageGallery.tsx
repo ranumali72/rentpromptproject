@@ -10,11 +10,17 @@ interface ImageGalleryProps {
 }
 
 const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
+  const [mainImageIndex, setMainImageIndex] = useState<number>(0);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
   const [isFullImageOpen, setIsFullImageOpen] = useState<boolean>(false);
 
+  const mainImage =
+  images[mainImageIndex] ||
+  "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
+
   const selectedImage =
-    images[selectedImageIndex] ||
+  (selectedImageIndex !== null && images[selectedImageIndex]) ||
+    
     "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
 
   const handleImageClick = (index: number) => {
@@ -59,10 +65,14 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
         <Image
           width="500"
           height="500"
-          src={selectedImage}
+          src={mainImage}
           alt="Selected Image"
           className="h-60 lg:h-96 object-cover rounded mr-3 mb-3 w-full cursor-pointer"
-          onClick={() => setIsFullImageOpen(true)}
+          // onClick={() => setSelectedImageIndex(mainImageIndex)}
+          onClick={() => {
+            setSelectedImageIndex(mainImageIndex);
+            setIsFullImageOpen(true); // <-- Open popup on click
+          }}
         />
         {/* <button
           className="absolute top-1/2 left-2 transform -translate-y-1/2 bg-white text-black rounded-full p-2"
