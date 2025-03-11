@@ -149,7 +149,7 @@ const BlogMultiStepForm = ({ user }) => {
     if (id) {
       const fetchBlogs = async () => {
         try {
-          const response = await fetch(`/api/blogs/${id}`, {
+          const response = await fetch(`/api/blogs/getBlogById/${id}`, {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
