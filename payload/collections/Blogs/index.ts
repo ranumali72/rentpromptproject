@@ -60,7 +60,7 @@ export const Blogs: CollectionConfig = {
   },
   endpoints: [
     {
-      path: "/:blogId",
+      path: "/getBlogById/:blogId",
       method: "get",
       handler: getBlogById,
     },
