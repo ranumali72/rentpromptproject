@@ -117,14 +117,16 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     [key: string]: string[];
   }>({});
   const [selectedView, setSelectedView] = useState("rapps");
+  const [modelOptions, setModelOptions] = useState([]);
   const [categoryOptions, setCategoryOptions] = useState([]);
   const [tagOptions, setTagOptions] = useState([]);
 
-  const fetchCategoriesAndTags = useCallback(async () => {
+  const fetchCategoriesAndTagsAndModels = useCallback(async () => {
     try {
-      const [categoryResponse, tagResponse] = await Promise.all([
+      const [categoryResponse, tagResponse, modelResponse] = await Promise.all([
         axios.get(`/api/category?limit=0`),
         axios.get(`/api/tags?limit=0`),
+        axios.get(`/api/models?limit=0`),
       ]);
 
       const categories = categoryResponse.data.docs.map((category) => ({
@@ -133,28 +135,45 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         checked: false,
       }));
 
+      console.log("Get Category>>>>>>>>>>>>", categories);
+      
+
       const tags = tagResponse.data.docs.map((tag) => ({
         label: tag.label,
         value: tag.value,
         checked: false,
       }));
 
+      console.log("Get tags>>>>>>>>>>>>", tags);
+
+
+      const models = modelResponse.data.docs.map((model) => ({
+        label: model.name,
+        value: model.name,
+        checked: false,
+      }));
+
+      console.log("Get models>>>>>>>>>>>>", modelResponse.data);
+
+
       setCategoryOptions(categories);
       setTagOptions(tags);
+      setModelOptions(models);
     } catch (error) {
       console.error("Error fetching categories or tags:", error);
     }
   }, []);
 
   useEffect(() => {
-    if (categoryOptions.length === 0 || tagOptions.length === 0) {
-      fetchCategoriesAndTags();
+    if (categoryOptions.length === 0 || tagOptions.length === 0 || modelOptions.length === 0) {
+      fetchCategoriesAndTagsAndModels();
     }
-  }, [categoryOptions, tagOptions, fetchCategoriesAndTags]);
+  }, [categoryOptions, tagOptions, modelOptions, fetchCategoriesAndTagsAndModels]);
 
   useEffect(() => {
     const categoryFromURL = searchParams?.get("category") || "";
     const tagFromURL = searchParams?.get("tag") || "";
+    const modelFromURL = searchParams?.get("model") || "";
     const productTypeFromURL = searchParams?.get("productType") || "";
     const valueFromURL = searchParams?.get("value") || "";
     const labelFromURL = searchParams?.get("label") || "";
@@ -180,6 +199,18 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             ...tagOptions.map((option) => ({
               ...option,
               checked: tagFromURL === option.value,
+            })),
+          ],
+        };
+      }
+      if (section.title === "Model" && !displayProducts) {
+        return {
+          ...section,
+          options: [
+            { label: "All", value: "all", checked: !modelFromURL },
+            ...modelOptions.map((option) => ({
+              ...option,
+              checked: modelFromURL === option.value,
             })),
           ],
         };
@@ -218,6 +249,14 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       }));
     }
 
+    if (modelFromURL && !displayProducts) {
+      setModelString(modelFromURL);
+      setRentReelFilterCriteria((prev) => ({
+        ...prev,
+        model: [modelFromURL],
+      }));
+    }
+
     if (productTypeFromURL && displayProducts) {
       setProductTypeString(productTypeFromURL);
       setProductReelFilterCriteria((prev) => ({
@@ -225,7 +264,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         productType: [productTypeFromURL],
       }));
     }
-  }, [searchParams, displayProducts, categoryOptions, tagOptions]);
+  }, [searchParams, displayProducts, categoryOptions, tagOptions, modelOptions]);
   
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -269,6 +308,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     setModelString("");
     setCategoryString("");
     setTagsString("");
+    setModelString("");
     setProductTypeString("");
     setProductReelFilterCriteria({});
     setRentReelFilterCriteria({});
@@ -278,6 +318,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       const url = new URL(window.location.href);
       url.searchParams.delete("category");
       url.searchParams.delete("tag");
+      url.searchParams.delete("model");
       url.searchParams.delete("productType");
       window.history.replaceState({}, "", url.toString());
     }
@@ -294,6 +335,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         if (
           section.title === "Tags" ||
           section.title === "Category" ||
+          section.title === "Model" ||
           section.title === "Product Type"
         ) {
           if (optionValue === "all") {
