@@ -62,8 +62,8 @@ export default function MultiStepForm() {
       const savedFormData = getStoredFormData();
       const savedStep = getStoredStep();
 
-      if (savedFormData) setFormData(savedFormData);
-      if (savedStep) setStep(savedStep);
+      if (savedFormData && !id) setFormData(savedFormData);
+      if (savedStep && !id) setStep(savedStep);
     }
   }, [isClient]);
 
