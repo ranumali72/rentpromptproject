@@ -113,6 +113,7 @@ export default function MultiStepForm() {
           if (response.ok) {
             const productData = await response.json();
             const product = productData.data;
+            
             setFormData((prev) => ({
               ...prev,
               product_type: product.product_type || "",
@@ -169,7 +170,7 @@ export default function MultiStepForm() {
         <div className="max-w-3xl w-full">
           {step === 1 && <Step1 nextStep={nextStep} formData={formData} setFormData={setFormData} />}
           {step === 2 && <Step2 nextStep={nextStep} prevStep={prevStep} formData={formData} setFormData={setFormData} />}
-          {step === 3 && <Step3 nextStep={nextStep} prevStep={prevStep} formData={formData} setFormData={setFormData} />}
+          {step === 3 && <Step3 nextStep={nextStep} prevStep={prevStep} formData={formData} setFormData={setFormData} productId={id} />}
           {step === 4 && <Step4 prevStep={prevStep} formData={formData} setFormData={setFormData} />}
         </div>
       </div>

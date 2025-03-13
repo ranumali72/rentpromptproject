@@ -21,9 +21,10 @@ type ValidationErrors = {
   listingCategory?: string;
   category?: string;
   product_files?: string;
+  productId?: string; 
 };
 
-export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
+export const Step3 = ({ nextStep, prevStep, formData, setFormData, productId }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [images, setImages] = useState(formData.images || []);
   const [affiliated_with, setaffiliated_with] = useState(
@@ -376,7 +377,8 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
               {formData.images.map((img, index) => (
                 <div key={index} className="relative">
                   <img
-                    src={img?.image?.url || img?.image}
+                    // src={img?.image?.url || img?.image}
+                    src={productId ? img : img?.image?.url || img?.image}
                     alt="Uploaded"
                     className="w-full h-20 object-cover rounded-lg"
                   />
@@ -507,10 +509,10 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           <p className="text-sm text-gray-400 mt-1 ms-1">
             Please Upload Product File here
           </p>
-          {formData?.product_files?.url && (
+          {formData?.product_files?.url || formData?.product_files && (
             <div className="flex gap-2 items-center mt-2">
               <div className="relative">
-                <Link href={formData?.product_files?.url} target="_blank">
+                <Link href={productId ? formData?.product_files : formData?.product_files?.url} target="_blank">
                   <Image alt="pdf" src={pdfimg} width={40} height={40} />
                 </Link>
                 {/* Close (X) Button */}
@@ -521,7 +523,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
                   ✖
                 </button>
               </div>
-              <Link href={formData?.product_files?.url} target="_blank">
+              <Link href={productId ? formData?.product_files : formData?.product_files?.url} target="_blank">
                 click to check pdf file
               </Link>
             </div>

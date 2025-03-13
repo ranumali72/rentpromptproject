@@ -1,6 +1,6 @@
 import { PayloadRequest } from "payload/types";
 import { PayloadHandler } from "payload/config";
-import { User } from "../../server/payload-types";
+import { Media, User } from "../../server/payload-types";
 
 export const productDetail: PayloadHandler = async (
   req: PayloadRequest,
@@ -26,17 +26,20 @@ export const productDetail: PayloadHandler = async (
       depth: 2,
     });
 
+    console.log("product>>>>>>>>>>>>>>>>>>>", product);
+    
+
     const productDetails = {
       product_type: product.product_type,
       slug: product.slug,
       name: product.name,
       description: product.description,
       price: product.price,
-      images: product.images,
+      images: product.images.map(img => (img.image as Media).url),
       affiliated_with: product.affiliated_with,
       needsApproval: product.needsApproval,
       listingCategory: product.listingCategory,
-      product_files: product.product_files,
+      product_files: (product.product_files as Media).url,
      };
   
     return res.status(200).json( {success: true, data: productDetails });
