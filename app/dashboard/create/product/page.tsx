@@ -96,27 +96,36 @@ export default function MultiStepForm() {
   // Fetch product details if ID is present
   useEffect(() => {
     if (id) {
-      setStep(4);
       const fetchProduct = async () => {
         try {
-          const response = await fetch(`/api/products/${id}`);
-  
+          const response = await fetch(
+            `/api/products/product-detail/${id}`,
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+                "Access-Control-Allow-Origin": "*",
+              },
+              credentials: "include",
+            }
+          );
+          
           if (response.ok) {
             const productData = await response.json();
+            const product = productData.data;
             setFormData((prev) => ({
               ...prev,
-              product_type: productData.product_type || "",
-              slug: productData.slug || "",
-              name: productData.name || "",
-              description: productData.description || "",
+              product_type: product.product_type || "",
+              slug: product.slug || "",
+              name: product.name || "",
+              description: product.description || "",
               price: productData.price || 0,
-              category: productData.category || "",
-              images: productData.images || [],
-              affiliated_with: productData.affiliated_with || "",
-              productCategory: productData.productCategory || "",
-              needsApproval: productData.needsApproval || false,
-              listingCategory: productData.listingCategory || "asset",
-              product_files: productData.product_files || null,
+              category: product.category || "",
+              images: product.images || [],
+              affiliated_with: product.affiliated_with || "",
+              needsApproval: product.needsApproval || false,
+              listingCategory: product.listingCategory || "asset",
+              product_files: product.product_files || null,
             }));
           } else {
             toast.error("Failed to fetch product data.");
@@ -127,7 +136,7 @@ export default function MultiStepForm() {
       };
 
       fetchProduct();
-    }else {
+    } else {
       // Creating a new product
       const savedFormData = getStoredFormData();
       if (savedFormData) setFormData(savedFormData);

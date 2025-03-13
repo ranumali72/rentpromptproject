@@ -135,25 +135,36 @@ export default function CreateBountyForm({ user }) {
     if (id) {
       const fetchProduct = async () => {
         try {
-          const response = await fetch(`/api/bounties/${id}`);
-          if (response.ok) {
+          const response = await fetch(
+            `/api/bounties/bounty-detail/${id}`,
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+                "Access-Control-Allow-Origin": "*",
+              },
+              credentials: "include",
+            }
+          );
+          if (response.ok) { 
             const bountyData = await response.json();
-
+            const bounty = bountyData.data;
+            
             const completionDate =
-              bountyData?.completionDate &&
-              new Date(bountyData.completionDate).toISOString().split("T")[0];
+              bounty?.completionDate &&
+              new Date(bounty.completionDate).toISOString().split("T")[0];
             setFormData({
-              title: bountyData?.title || "",
-              content: bountyData?.content || "",
-              user: bountyData?.user?.id || user?.id || "",
+              title: bounty?.title || "",
+              content: bounty?.content || "",
+              user: bounty?.user?.id || "",
               completionDate: completionDate || "",
-              estimatedPrice: bountyData?.estimatedPrice || "",
-              product_files: bountyData?.product_files?.id || "",
-              termsAccepted: bountyData?.termsAccepted || false,
-              slug: bountyData?.slug || "",
-              needsApproval: bountyData?.needsApproval || false,
-              tags: bountyData?.tags || [],
-              bountyType: bountyData?.bountyType || "",
+              estimatedPrice: bounty?.estimatedPrice || "",
+              product_files: bounty?.product_files.id || "",
+              termsAccepted: "",
+              slug: bounty?.slug || "",
+              needsApproval: bounty?.needsApproval || "",
+              tags: bounty?.tags || [],
+              bountyType: bounty.bountyType,
             });
           } else {
             console.error("Failed to fetch bounty data.");
