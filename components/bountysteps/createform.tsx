@@ -137,8 +137,6 @@ export default function CreateBountyForm({ user }) {
           if (response.ok) { 
             const bountyData = await response.json();
             const bounty = bountyData.data;
-            console.log("bounty-detail response>>>>>>>>>>>>>>>", bounty);
-            
             
             const completionDate =
               bounty?.completionDate &&
