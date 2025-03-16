@@ -14,6 +14,7 @@ interface FalAiInputProps {
     guidance_scale?: number;
     num_frames?: number;
     export_fps?: number;
+   
   };
 }
 
@@ -45,9 +46,9 @@ const runFalAi = async (args: FalAiInputProps) => {
         guidance_scale: settings.guidance_scale || 7.5,
         num_frames: settings.num_frames || 16,
         export_fps: settings.export_fps || 8,
-        seconds_start: 0 ,
-        seconds_total: 30 ,
-        steps: 100 ,
+        seconds_start: 0,
+        seconds_total: 30,
+        steps: 100,
       },
       // logs: true,
       // onQueueUpdate: (update) => {

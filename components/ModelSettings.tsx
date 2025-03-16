@@ -581,7 +581,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
   const handleTagClick = (opt: string) => {
     const updatedSelection = selectedOptions === opt ? null : opt; // toggle selection
     setSelectedOptions(updatedSelection); // update local state
-    onSettingsChange({ selectedTag: updatedSelection }); // pass as object to match expected type
+    onSettingsChange({ voice: updatedSelection }); // pass as object to match expected type
   };
 
   const generateFieldConfig = (setting) => {
