@@ -18,6 +18,7 @@ import StarRating from "@/components/RatingStar";
 import { log } from "node:console";
 import { AnimatedModalDemo } from "@/components/AnimatedModalDemo";
 import GetPrompt from "@/components/ui/GetPrompt";
+import coinImage from "../../../../public/img/coin-png.png";
 
 // import { AppleCardsCarouselDemo } from "@/components/AppleCardCarousel";
 
@@ -174,8 +175,22 @@ const Page = async ({ params: { slug } }: PageProps) => {
               </div>
             </div>
           </div>
-          <div className="flex items-center mb-4 bg-white/30 text-white max-w-fit rounded pl-[10px] text-lg font-bold pr-[-3px]">
-            <Price price={rapp.totalCost + rapp.price} />
+          <div className={`flex items-center mb-4 ${(rapp.totalCost + rapp.price) === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} max-w-fit rounded pl-[10px] text-lg font-bold pr-[-3px]`}>
+          <p className="text-xl font-bold">
+                      {" "}
+                      {(rapp.totalCost + rapp.price ) === 0 ? "FREE" : <Price price={rapp.totalCost + rapp.price} />}
+                    </p>
+                    {(rapp.totalCost + rapp.price ) === 0 ? (
+                      ""
+                    ) : (
+                      <img
+                        src={coinImage.src}
+                        alt="Coin"
+                        style={{ width: "23px", height: "23px" }}
+                        loading="lazy"
+                      />
+                    )}
+            
             &nbsp;
           </div>
 
