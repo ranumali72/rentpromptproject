@@ -70,9 +70,9 @@ const CommunityAcademy = () => {
           {cardsData.map((card, index) => (
             <div
               key={index}
-              className="relative flex flex-col justify-center overflow-hidden"
+              className="relative flex flex-col justify-center overflow-hidden rounded-xl pt-2"
             >
-              <div className="group flex relative cursor-pointer overflow-hidden bg-indigo-600 px-6 md:px-3 pt-6 pb-8 h-72 md:h-80 shadow-xl ring-1 ring-gray-900/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl sm:mx-auto sm:max-w-sm sm:rounded-lg sm:px-10 justify-center my-auto">
+              <div className="group flex relative cursor-pointer overflow-hidden bg-indigo-600 px-6 md:px-3 pt-6 pb-8 h-72 md:h-80 shadow-xl ring-1 ring-gray-900/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl sm:mx-auto sm:max-w-sm sm:rounded-xl sm:px-10 justify-center my-auto">
                 <span className="absolute top-6 z-0 h-20 w-20 rounded-full bg-indigo-950 transition-all duration-300 group-hover:scale-[10]"></span>
                 <div className="flex flex-col items-center relative z-10 max-w-md">
                   <div className="grid h-20 w-20 place-items-center p-2 rounded-full bg-indigo-950 transition-all duration-300 group-hover:bg-indigo-600">
