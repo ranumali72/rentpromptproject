@@ -30,7 +30,7 @@ export const projects = [
 
 const CommunityHeroSec = () => {
   return (
-    <div className="w-11/12 mx-auto pb-24">
+    <div className="w-11/12 mx-auto pb-12 md:pb-24">
       <div className="text-xl sm:text-2xl md:text-4xl text-white font-medium mb-8">
         Rentprompts members are always first in line
       </div>

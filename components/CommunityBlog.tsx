@@ -27,7 +27,7 @@ const CommunityBlog = () => {
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs?limit=1000`);
+        const response = await axios.get(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs?limit=0`);
         setBlogs(response.data.docs);
         setFilteredBlogs(response.data.docs);
         setLoading(false);
@@ -61,7 +61,7 @@ const CommunityBlog = () => {
 
   return (
     <>
-      <div className="w-11/12 mx-auto pb-24">
+      <div className="w-11/12 mx-auto pb-12 md:pb-24">
         <div className="flex items-center justify-between mb-10">
           <div className="text-white text-3xl md:text-4xl font-medium">
             Featured Blogs
@@ -118,7 +118,7 @@ const CommunityBlog = () => {
                     {blog.content.substring(0, 155)}...
                   </p>
                   </div>
-                  <div className="flex flex-wrap gap-2 absolute bottom-2">
+                  <div className="flex flex-wrap gap-2 absolute bottom-3">
                     {blog.tags.split(",").map((tag, index) => (
                       <span
                         key={index}
