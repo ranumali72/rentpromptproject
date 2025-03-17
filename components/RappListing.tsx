@@ -245,12 +245,12 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
               <div className=" w-auto">
                 <p
-                  className={`rounded px-1 pl-[5px] ${rapp.totalCost === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}
+                  className={`rounded px-1 pl-[5px] ${(rapp.totalCost + rapp.price ) === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}
                 >
                   <span className="mb-[1px] text-md pr-[2px]">
-                    {rapp.totalCost === 0 ? "FREE" : rapp.totalCost+ rapp.price}
+                    {(rapp.totalCost + rapp.price ) === 0 ? "FREE" : rapp.totalCost+ rapp.price}
                   </span>
-                  {rapp.totalCost === 0 ? (
+                  {(rapp.totalCost + rapp.price ) === 0 ? (
                     ""
                   ) : (
                     <img
@@ -368,13 +368,13 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
                 <div className="flex justify-between ">
                   <div
-                    className={`flex flex-row rounded ${rapp.totalCost === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} w-fit mb-3 px-2 items-center`}
+                    className={`flex flex-row rounded ${(rapp.totalCost + rapp.price ) === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} w-fit mb-3 px-2 items-center`}
                   >
                     <p className="text-xl font-bold">
                       {" "}
-                      {rapp.totalCost === 0 ? "FREE" : rapp.totalCost + rapp.price}
+                      {(rapp.totalCost + rapp.price ) === 0 ? "FREE" : rapp.totalCost + rapp.price}
                     </p>
-                    {rapp.totalCost === 0 ? (
+                    {(rapp.totalCost + rapp.price ) === 0 ? (
                       ""
                     ) : (
                       <img
