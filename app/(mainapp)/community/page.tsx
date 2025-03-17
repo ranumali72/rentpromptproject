@@ -1,6 +1,6 @@
 import React from "react";
 import Container from "@/components/ui/container";
-import { ConnectWithPeople } from "@/components/ConnectWithPeople";
+import { GlowingEffectDemo } from "@/components/ConnectWithPeople";
 import { BountySection } from "@/components/Bounty-section";
 import CommunityHeroSec from "@/components/CommunityHeroSec";
 import CommunityFeatures from "@/components/CommunityFeatures";
@@ -13,6 +13,7 @@ import Link from "next/link";
 import Image from "next/image";
 import Loader from "@/components/Loader";
 import { Metadata } from "next";
+import { Icons } from "@/components/Icons";
 
 export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
 ? {
@@ -120,7 +121,7 @@ const page = async () => {
       {/* <CommunityMembers sortedUsers={sortedUsers} /> */}
 
       {/* ---------------------- Connect with people --------------------*/}
-      <ConnectWithPeople />
+      <GlowingEffectDemo />
 
       {/* ----------------------- Bounties ------------------ */}
       <BountySection />
@@ -138,7 +139,7 @@ const page = async () => {
       <CommunityDiscussion />
 
       {/* --------------------------- Join Commmunity Section--------------------------- */}
-      <div className="flex flex-col w-11/12 mx-auto pb-36 py-12 justify-center items-center gap-5">
+      {/* <div className="flex flex-col w-11/12 mx-auto pb-36 py-12 justify-center items-center gap-5">
         <Image
           height={400}
           width={1100}
@@ -159,17 +160,56 @@ const page = async () => {
           learn, grow, and contribute to the future of generative AI.
         </div>
         <div className="m-4 flex justify-center text-center">
-          <HoverBorderGradient
-            containerClassName="rounded-xl"
-            as="button"
-            className="dark:bg-black bg-gradient-to-r from-amber-500 to-pink-500 text-2xl md:text-3xl text-white dark:text-white flex items-center space-x-2 px-10 py-3 hover:text-black"
-          >
-            <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank">
-              Join Us
-            </Link>
-          </HoverBorderGradient>
+        <HoverBorderGradient
+                containerClassName="rounded-xl"
+                as="button"
+                className="
+                 text-xl md:text-2xl text-white flex items-center space-x-2 hover:bg-blue-500"
+              >
+                <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank" className="bg-gradient-to-br from-amber-500 to-pink-500 transform hover:scale-105 duration-200  px-6 md:px-10 py-1 md:py-3 rounded-xl font-black">
+                  JOIN US
+                </Link>
+              </HoverBorderGradient>
+        </div>
+      </div> */}
+
+      <div className="bg-indigo-600 text-white rounded-xl p-10 md:p-12 text-center relative overflow-hidden space-y-3 mx-4 md:mx-8">
+      {/* Discord Background Logo */}
+      <div className="absolute -bottom-4 right-0 opacity-10">
+      <Icons.discord size={40} className="mb-2 h-96 w-auto -rotate-45 text-indigo-800" fill="black" />
+      </div>
+
+      {/* Content */}
+      <div className="relative z-10 flex flex-col items-center">
+        {/* Discord Icon + Text */}
+
+        <h2 className="text-3xl md:text-4xl font-bold">Join Rentprompts Engineer&apos;s Community</h2>
+
+        {/* Description */}
+        <p className="mt-4 text-lg max-w-2xl mx-auto">
+        Welcome to the premier community for generative AI engineers and
+          enthusiasts! Explore a dynamic hub where innovation, collaboration,
+          and cutting-edge AI technology converge. Our community is dedicated to
+          pushing the boundaries of generative AI, offering a space for
+          knowledge sharing, skill development, and groundbreaking AI projects.
+          Whether you&apos;re an experienced engineer or new to the field, join us to
+          learn, grow, and contribute to the future of generative AI.
+        </p>
+
+        <div className="m-4 flex justify-center text-center">
+        <HoverBorderGradient
+                containerClassName="rounded-xl"
+                as="button"
+                className="
+                 text-xl md:text-2xl text-white flex items-center space-x-2 hover:bg-blue-500"
+              >
+                <Link href={"https://discord.gg/kPkYbzMvN3"} target="_blank" className="bg-gradient-to-br from-amber-500 to-pink-500 transform hover:scale-105 duration-200  px-6 md:px-10 py-1 md:py-3 rounded-xl font-black">
+                  JOIN US
+                </Link>
+              </HoverBorderGradient>
         </div>
       </div>
+    </div>
     </Container>
   );
 };
