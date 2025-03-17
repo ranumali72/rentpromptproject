@@ -2,7 +2,7 @@ import "./globals.css";
 // import Header from "@/components/Header";
 import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
-import Providers from "@/components/Providers";
+import {Providers} from "@/components/Providers";
 const cabin = Cabin({ subsets: ["latin"] });
 import { toast, Toaster } from "sonner";
 import Footer from "@/components/Footer";
