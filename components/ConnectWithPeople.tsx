@@ -91,7 +91,7 @@ import Link from "next/link";
 
 export function GlowingEffectDemo() {
   return (
-    <div className="pb-24 w-11/12 mx-auto">
+    <div className="pb-12 md:pb-24 w-11/12 mx-auto">
     <h2 className="text-3xl md:text-4xl mx-auto text-white font-medium mb-10">
          Connect With Community
        </h2>
@@ -116,7 +116,7 @@ export function GlowingEffectDemo() {
         area="md:[grid-area:2/1/3/7] xl:[grid-area:1/5/3/8]"
         icon={<GraduationCap className="h-10 w-10 text-white dark:text-neutral-400" />}
         title="Academy"
-        description="Empowering learners with comprehensive courses and expert guidance to unlock their full potential."
+        description="Empowering learners with comprehensive courses and expert guidance to unlock their full potential. "
         href="/academy"
       />
 
@@ -151,7 +151,7 @@ interface GridItemProps {
 const GridItem = ({ area, icon, title, description, href }: GridItemProps) => {
   return (
     <Link className={`min-h-[12rem] list-none ${area}`} href={href}>
-      <div className="relative h-full rounded-xl border-4  p-2  md:p-1 transform hover:scale-105 duration-200">
+      <div className="relative h-full rounded-xl border-4  md:p-2 transform hover:scale-105 duration-200">
         
         <GlowingEffect
           spread={40}

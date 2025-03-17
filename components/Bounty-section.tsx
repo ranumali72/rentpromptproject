@@ -23,103 +23,115 @@ export const BountySection = () => {
 
     fetchBounties();
   }, []);
-  return (
-    <div className="pb-24 w-11/12 mx-auto">
-      <h2 className="text-3xl md:text-4xl mx-auto text-white font-medium mb-10">
-         Bounties
-       </h2>
-      {/* <div className="text-3xl md:text-4xl mx-auto text-white font-medium mb-10">
-        Bounties
-      </div>
-      <Link
-        className="p-10 lg:p-14 flex justify-center items-center bg-gradient-to-br from-indigo-600 to-indigo-700 flex-col md:flex-row gap-6 md:gap-0 rounded-md"
-        href={"/bounties"}
-      >
-        <div className="border border-white/[0.2] dark:border-white/[0.2] flex flex-col items-start w-full mx-auto p-4 relative h-[30rem]">
-          <Icon className="absolute h-6 w-6 -top-3 -left-3 dark:text-white text-white/[0.3]" />
-          <Icon className="absolute h-6 w-6 -bottom-3 -left-3 dark:text-white text-white/[0.3]" />
-          <Icon className="absolute h-6 w-6 -top-3 -right-3 dark:text-white text-white/[0.3]" />
-          <Icon className="absolute h-6 w-6 -bottom-3 -right-3 dark:text-white text-white/[0.3]" />
 
-          <EvervaultCard text="Explore Bounties" />
+  const calculateDaysLeft = (completionDate: string) => {
+    const completionDateObj = new Date(completionDate);
+    const currentDate = new Date();
+    const timeDiff = completionDateObj.getTime() - currentDate.getTime();
+    const daysLeft = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+    return daysLeft;
+  };
+
+  return (
+    <div className="pb-12 md:pb-24 w-11/12 mx-auto">
+      <h2 className="text-3xl md:text-4xl mx-auto text-white font-medium mb-10">
+        Bounties
+      </h2>
+
+      {loading ? (
+        <div className="flex justify-center items-center">
+          <p className="text-gray-200">Loading bounties...</p>
         </div>
-      </Link> */}
-      {bounties?.length > 0 ? (
-              <div className="w-full grid grid-cols-1 gap-6 md:grid-cols-2">
-                {bounties?.map((bounty, i) => (
-                  <React.Fragment key={i}>
-                    {bounty.status === "approved" && (
-                      <Link href={`/bounties/${bounty.slug}`}>
-                        <div className="flex w-full">
-                          <div className="bg-indigo-700 w-full p-4 rounded-xl shadow-md border border-slate-300 hover:shadow-lg hover:border-indigo-400 transition-all transform hover:-translate-y-1">
-                            <div className="flex justify-between items-center mb-4">
-                              {/* Price Section */}
-                              {bounty.isFeatured === true && (
-                                <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-                                  <div className="relative bg-gradient-to-r from-amber-500 to-pink-500 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
-                                    FEATURED
-                                    <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-                                  </div>
-                                </div>
-                              )}
-      
-                              <div className="text-white text-4xl flex items-center font-bold">
-                                {bounty.estimatedPrice === 0 ? (
-                                  <div className="px-3 py-1 rounded-full bg-gradient-to-r  text-white text-xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
-                                    FREE
-                                  </div>
-                                ) : (
-                                  bounty.estimatedPrice
-                                )}
-                                {bounty.estimatedPrice === 0 ? (
-                                  ""
-                                ) : (
-                                  <img
-                                    src={coinImg.src}
-                                    style={{ width: "35px", height: "39px" }}
-                                    alt="coin"
-                                     loading="lazy"
-                                  />
-                                )}
-                              </div>
-                              <button className="bg-gray-800 text-white text-sm rounded-full px-3 py-1 hover:bg-gray-600">
-                                Open
-                              </button>
-                            </div>
-      
-                            {/* Bounty Title */}
-                            <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 leading-tight line-clamp-2">
-                              {bounty.title.length > 25
-                                ? `${bounty.title.substring(0, 30)}...`
-                                : bounty.title}
-                            </h3>
-      
-                            {/* Content Preview */}
-                            <p className="text-gray-300 mb-4 line-clamp-1 text-md sm:text-lg">
-                              {bounty.content.length > 30
-                                ? `${bounty.content.substring(0, 50)}...`
-                                : bounty.content}
-                            </p>
-      
-                            {/* Bounty Type and Applicants */}
-                            <div className="flex justify-between items-center">
-                              <p className="text-sm text-indigo-200 ">
-                                type: {bounty.bountyType}
-                              </p>
-                              <p className="text-white text-sm">
-                                {bounty?.applicants?.length} applicants
-                              </p>
+      ) : bounties?.length > 0 ? (
+        <div className="w-full grid grid-cols-1 gap-6 md:grid-cols-2">
+          {bounties
+            ?.filter((bounty) => bounty.isFeatured) // Get only featured bounties
+            .slice(0, 4) // Show only the first 4
+            .map((bounty, i) => {
+              const daysLeft = calculateDaysLeft(bounty.completionDate);
+              const isExpired = daysLeft < 0;
+              const isCompleted = bounty.status === "completed";
+
+              return (
+                <Link key={bounty.slug} href={`/bounties/${bounty.slug}`}>
+                  <div className="flex w-full">
+                    <div className="bg-indigo-700 w-full p-4 rounded-xl shadow-md border border-slate-300 hover:shadow-lg hover:border-indigo-400 transition-all transform hover:-translate-y-1">
+                      <div className="flex justify-between items-center mb-4">
+                        {/* Price Section */}
+                        {bounty.isFeatured === true && (
+                          <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+                            <div className="relative bg-gradient-to-r from-amber-500 to-pink-500 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+                              FEATURED
+                              <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
                             </div>
                           </div>
+                        )}
+
+                        <div className="text-white text-4xl flex items-center font-bold">
+                          {bounty.estimatedPrice === 0 ? (
+                            <div className="px-3 py-1 rounded-full bg-gradient-to-r  text-white text-xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
+                              FREE
+                            </div>
+                          ) : (
+                            bounty.estimatedPrice
+                          )}
+                          {bounty.estimatedPrice === 0 ? (
+                            ""
+                          ) : (
+                            <img
+                              src={coinImg.src}
+                              style={{ width: "35px", height: "39px" }}
+                              alt="coin"
+                              loading="lazy"
+                            />
+                          )}
                         </div>
-                      </Link>
-                    )}
-                  </React.Fragment>
-                ))}
-              </div>
-            ) : (
-              <p className="text-gray-200">No Bounties yet.</p>
-            )}
+                        <button className="bg-gray-800 text-white text-sm rounded-full px-3 py-1 hover:bg-gray-600">
+                        {isCompleted ? (
+                          <p className="text-green-500 text-sm">Completed</p>
+                        ) : isExpired ? (
+                          <p className="text-red-500 text-sm">Expired</p>
+                        ) : (
+                          <p className="text-yellow-500 text-sm">
+                            {daysLeft} day{daysLeft === 1 ? "" : "s"} left
+                          </p>
+                        )}
+                        </button>
+                      </div>
+
+                      {/* Bounty Title */}
+                      <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 leading-tight line-clamp-2">
+                        {bounty.title.length > 25
+                          ? `${bounty.title.substring(0, 30)}...`
+                          : bounty.title}
+                      </h3>
+
+                      {/* Content Preview */}
+                      <p className="text-gray-300 mb-4 line-clamp-1 text-md sm:text-lg">
+                        {bounty.content.length > 30
+                          ? `${bounty.content.substring(0, 50)}...`
+                          : bounty.content}
+                      </p>
+
+                      {/* Bounty Type and Applicants */}
+                      <div className="flex justify-between items-center">
+                        <p className="text-sm text-indigo-200 ">
+                          type: {bounty.type}
+                        </p>
+                        <p className="text-white text-sm">
+                          {bounty?.applicants} applicants
+                        </p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+        </div>
+      ) : (
+        <p className="text-gray-200">No Bounties yet.</p>
+      )}
     </div>
   );
 };
