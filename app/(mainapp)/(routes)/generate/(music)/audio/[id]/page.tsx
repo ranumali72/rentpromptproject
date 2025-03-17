@@ -194,7 +194,7 @@ const ModelDetails = () => {
   const handleSettingsChange = (
     updatedSettings: Record<string, number | string>
   ) => {
-    // console.log("handleSettingsChange",updatedSettings)
+    console.log("handleSettingsChange",updatedSettings)
 
     setModelSettings(updatedSettings);
   };
@@ -357,12 +357,14 @@ const ModelDetails = () => {
                 bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700
                 transition-all ease-in-out shadow-lg"
               >
-              {spinLoading ? "Generating..." :
-               <div className="flex items-center justify-center text-center space-x-2">
-               <span>Generate</span>
-               <Zap className="fill-yellow-500 stroke-2 w-6 h-6" />
-             </div>
-              }
+                {spinLoading ? (
+                  "Generating..."
+                ) : (
+                  <div className="flex items-center justify-center text-center space-x-2">
+                    <span>Generate</span>
+                    <Zap className="fill-yellow-500 stroke-2 w-6 h-6" />
+                  </div>
+                )}
               </button>
             </form>
 
