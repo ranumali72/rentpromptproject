@@ -32,7 +32,7 @@ const page = async ({ params }: PageProps) => {
 
   const { slug } = params;
 
-  
+  const decodedSlug = decodeURIComponent(slug);
 
   const payload = await getPayloadClient();
   const { docs: portfolioUsers }: any = await payload.find({
@@ -40,7 +40,7 @@ const page = async ({ params }: PageProps) => {
     limit: 1,
     where: {
       user_name: {
-        equals: slug,
+        equals: decodedSlug,
       },
     },
   });
@@ -79,7 +79,6 @@ const page = async ({ params }: PageProps) => {
       },
     },
   });
-// console.log("products+products+products",products);
 
   const { docs: blogs }: any = await payload.find({
     collection: "blogs",
