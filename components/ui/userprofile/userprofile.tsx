@@ -237,9 +237,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
     } else if (formData.profileImage && formData.profileImage.length > 0) {
       const fileFormData = new FormData();
       Array.from(formData.profileImage).forEach((file) => {
-        console.log('File before formdata>>>>>>>>>>>>>>>>', file);
         fileFormData.append("file", file);
-        console.log('FileFormdata>>>>>>>>>>>>>>>>', fileFormData);
       });
 
       try {
@@ -368,7 +366,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
     }
 
     setFnLoading(true);
-    console.log("formdata.name:", formData)
 
     try {
       const req = await fetch(
@@ -508,6 +505,11 @@ const UserProfile = ({ user }: UserProfileProps) => {
                         debouncedCheckUsernameExists(enteredUsername);
                       }}
                       value={username}
+                      onKeyDown={(e) => {
+                        if (e.key === ' ') {
+                          e.preventDefault() // Prevent space key input
+                        }
+                      }}
                       className="border border-gray-300 px-2 py-1 rounded text-indigo-900"
                       autoFocus
                     />
@@ -524,11 +526,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
                         checking username...
                       </p>
                     )}
-                    {/* {errors.user_name && (
-                      <p className="text-yellow-200 text-xs mt-1">
-                        {errors.user_name.message}
-                      </p>
-                    )} */}
                     {!loading && usernameExists && (
                       <p className="text-yellow-200 text-xs mt-1">
                         Username already exists. Please choose another.
@@ -655,9 +652,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
                 key={index}
                 className="flex flex-col items-center justify-center"
               >
-                {/* <h4 className="text-2xl font-bold text-navy-700 dark:text-white">
-                  {info.value}
-                </h4> */}
                 <div className="flex items-center">
                   <h4 className="text-lg md:text-2xl font-bold text-navy-700 dark:text-white">
                     {info.value}
