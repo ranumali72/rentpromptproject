@@ -535,7 +535,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
   // console.log("model setting", model.settings);
   const [localSettings, setLocalSettings] =
     useState<Record<string, string | number>>(settings);
-    const [selectedOptions, setSelectedOptions] = useState<string | null>(null);
+  const [selectedOptions, setSelectedOptions] = useState<string | null>(null);
   useEffect(() => {
     if (!model) return;
 
@@ -569,19 +569,39 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
     setLocalSettings(relevantSettings);
   }, [model]);
 
-  const handleFieldChange = (name: string, value: any) => {
-    // console.log("name and values", name, value);
-    const updatedSettings = { ...localSettings, [name]: value };
-    // console.log("updatedSettings", updatedSettings);
+  // const handleFieldChang = (name: string, value: any) => {
+  //   console.log("name and values", name, value);
+  //   const updatedSettings = { ...localSettings, [name]: value };
+  //   console.log("updatedSettings", updatedSettings);
+
+  //   setLocalSettings(updatedSettings);
+  //   onSettingsChange(updatedSettings);
+  // };
+
+  // const handleTagClick = (opt: string) => {
+  //   const updatedSelection = selectedOptions === opt ? null : opt; // toggle selection
+  //   setSelectedOptions(updatedSelection); // update local state
+  //   onSettingsChange({ voice: updatedSelection }); // pass as object to match expected type
+  // };
+
+  const handleFieldChange = (name?: string, value?: any, type?: string) => {
+    
+    let updatedSettings = { ...localSettings };
+
+    // console.log(" let updatedSettings", updatedSettings);
+    if (type === "select") {
+      // For select/tag options, toggle selection
+      const updatedSelection = selectedOptions === value ? null : value;
+      setSelectedOptions(updatedSelection); // Update selected option
+      updatedSettings = { ...updatedSettings, [name]: updatedSelection }; // Add to settings
+    } else {
+      // For other types (string, integer, float, boolean)
+      updatedSettings = { ...updatedSettings, [name]: value };
+    }
+    // console.log(" after", updatedSettings);
 
     setLocalSettings(updatedSettings);
     onSettingsChange(updatedSettings);
-  };
-
-  const handleTagClick = (opt: string) => {
-    const updatedSelection = selectedOptions === opt ? null : opt; // toggle selection
-    setSelectedOptions(updatedSelection); // update local state
-    onSettingsChange({ selectedTag: updatedSelection }); // pass as object to match expected type
   };
 
   const generateFieldConfig = (setting) => {
@@ -611,6 +631,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
         };
     }
   };
+  // console.log("model.settings",model.settings)
 
   const renderSettingInput = (setting: any) => {
     const { name, description, type, options, allowMultiple } = setting;
@@ -625,6 +646,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
               setting={setting}
               value={model.settings[name]}
               onChange={handleFieldChange}
+              // onChange={(value) => handleFieldChange(name, value)}
             />
           </div>
         );
@@ -643,6 +665,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
               //   },
               // }))
               // }
+              onCheckedChange={() => handleFieldChange()}
             />
             <div className="flex flex-col items-start">
               <Label className="text-lg">{name}</Label>
@@ -692,7 +715,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
                   //   //   },
                   //   // }));
                   // }}
-                  onClick={() => handleTagClick(opt)}
+                  onClick={() => handleFieldChange(name, opt, "select")}
                   className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] break-normal whitespace-normal break-all ${
                     selectedOptions === opt
                       ? "bg-indigo-900 border-muted-foreground border-opacity-40 text-white"
@@ -706,26 +729,27 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
           </div>
         );
 
-      case "string":
-      default:
-        return (
-          <div className="mb-4 w-full" key={name}>
-            <div className="flex flex-col items-start">
-              <Label className="text-lg">{name}</Label>
-              {description && (
-                <p className="italic text-sm text-yellow-400/[0.6] break-words whitespace-normal">
-                  {description || "Click on an option to select it."}
-                </p>
-              )}
+        case "string":
+        default:
+          return (
+            <div className="mb-4 w-full" key={name}>
+              <div className="flex flex-col items-start">
+                <Label className="text-lg">{name}ss</Label>
+                {description && (
+                  <p className="italic text-sm text-yellow-400/[0.6] break-words whitespace-normal">
+                    {description || "Click on an option to select it."}
+                  </p>
+                )}
+              </div>
+              <Input
+                type="text"
+                name={name}
+                value={model.settings[name] || ""}
+                // onChange={handleFieldChange}
+                onChange={(e) => handleFieldChange(name, e.target.value)}
+              />
             </div>
-            <Input
-              type="text"
-              name={name}
-              value={model.settings[name] || ""}
-              // onChange={handleFieldChange}
-            />
-          </div>
-        );
+          );
     }
   };
 

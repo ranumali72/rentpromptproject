@@ -114,6 +114,7 @@ export const runModelHandler: PayloadHandler = async (
       settings: model.type === "text" || model.type === "vision" ? {} : settings,
       image,
     });
+    // console.log("modelOutput",modelOutput)
     // Return success with the model output
     res.status(200).send({
       success: true,
