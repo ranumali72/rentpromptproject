@@ -173,7 +173,7 @@ const page = async () => {
         </div>
       </div> */}
 
-      <div className="bg-indigo-600 text-white rounded-xl p-10 md:p-12 text-center relative overflow-hidden space-y-3 mx-4 md:mx-8">
+      <div className="bg-indigo-600 text-white rounded-xl p-6 md:p-12 text-center relative overflow-hidden space-y-3 mx-4 md:mx-8">
       {/* Discord Background Logo */}
       <div className="absolute -bottom-4 right-0 opacity-10">
       <Icons.discord size={40} className="mb-2 h-96 w-auto -rotate-45 text-indigo-800" fill="black" />

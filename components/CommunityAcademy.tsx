@@ -54,7 +54,7 @@ const CommunityAcademy = () => {
   return (
     <>
       {/* --------------------Academy Section------------------------ */}
-      <div className="w-11/12 mx-auto pb-24">
+      <div className="w-11/12 mx-auto pb-12 md:pb-24">
         <div className="flex items-center justify-between mb-10">
           <div className="text-white text-3xl md:text-4xl font-medium">
             Academy
