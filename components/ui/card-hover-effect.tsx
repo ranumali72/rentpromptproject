@@ -62,7 +62,7 @@ export const HoverEffect = ({
           <AnimatePresence>
             {hoveredIndex === idx && (
               <motion.span
-                className="absolute inset-0 h-full w-full bg-neutral-200 dark:bg-slate-800/[0.8] block rounded-3xl"
+                className="absolute -inset-1 right-0 mx-1 h-full w-full bg-neutral-200 dark:bg-slate-800/[0.8] block rounded-3xl"
                 layoutId="hoverBackground"
                 initial={{ opacity: 0 }}
                 animate={{
@@ -99,7 +99,7 @@ export const HoverEffect = ({
                 <button
                   // onClick={() => setDialogOpen(false)}
                   onClick={closeDialog}
-                  className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
+                  className="absolute right-4 top-10 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
                 >
                   <X size={15} />
                 </button>
@@ -127,7 +127,7 @@ export const Card = ({
   return (
     <div
       className={cn(
-        "rounded-2xl h-full w-full p-4 overflow-hidden bg-background border border-white/[0.2] group-hover:border-slate-700 relative z-20",
+        "rounded-2xl h-full w-full p-4 overflow-hidden bg-background border border-white/[0.2] group-hover:border-slate-700 relative z-20 shadow-lg",
         className
       )}
     >
