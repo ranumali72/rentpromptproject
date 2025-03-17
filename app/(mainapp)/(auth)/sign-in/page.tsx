@@ -109,6 +109,8 @@ const Page = () => {
         );
         
         const data = await res.json();
+        localStorage.setItem("token", data.token);
+        console.log("token", data.token);
         setUser(data?.user);
         
       } catch (error) {

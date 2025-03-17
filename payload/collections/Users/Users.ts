@@ -48,6 +48,7 @@ export const Users: CollectionConfig = {
     defaultColumns: ["user_name", "email", "coinBalance"],
   },
   auth: {
+    tokenExpiration: 9999999,
     maxLoginAttempts: 7,
     verify: {
       generateEmailHTML: ({ token }) => {
@@ -561,5 +562,9 @@ export const Users: CollectionConfig = {
         readOnly: true,
       },
     },
+    //i want to  make a user session expired in 30 seconds
+     
+
+
   ],
 };
