@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 import coinImage from "../../../public/img/coin-png.png";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Icons } from "@/components/Icons";
 import Container from "@/components/ui/container";
 import TiltCard from "@/components/TiltCard";
@@ -52,6 +52,15 @@ const Pricing: React.FC = () => {
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [customAmount, setCustomAmount] = useState("");
   const conversionRate = 0.012;
+
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const openModal = searchParams.get("openModal");
+    if (openModal === "true") {
+      setIsPopupOpen(true); 
+    }
+  }, [searchParams]);
 
   // ------------------- Fetching the plans and top-up details --------------
   useEffect(() => {

@@ -13,9 +13,9 @@ export const projects = [
   {
     title: "Colloborate & create",
     description:
-      "Share knowledge and expertise with fellow prompt engineers/builders",
+      "Share knowledge and expertise with fellow Gen AI Engineers/builders",
     content:
-      "Harness the power of collective intelligence on our platform, where creating and collaborating with fellow prompt engineers drives progress. Share your knowledge and expertise, exchange innovative ideas, and work together on cutting-edge generative AI projects. Our community-driven environment fosters creativity, enhances skills, and drives innovation.",
+      "Harness the power of collective intelligence on our platform, where creating and collaborating with fellow Gen AI Engineers drives progress. Share your knowledge and expertise, exchange innovative ideas, and work together on cutting-edge generative AI projects. Our community-driven environment fosters creativity, enhances skills, and drives innovation.",
     //  link: "https://netflix.com",
   },
   {
