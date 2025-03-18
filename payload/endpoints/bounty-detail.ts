@@ -20,7 +20,7 @@ export const bountyDetail: PayloadHandler = async (
     const bounty = await payload.findByID({
       collection: "bounties",
       id: bountyId,
-      depth: 2,
+      depth: 1,
     });
 
     const bountyDetails = {
@@ -28,7 +28,7 @@ export const bountyDetail: PayloadHandler = async (
     content: bounty?.content,
     completionDate: bounty.completionDate,
     estimatedPrice: bounty?.estimatedPrice,
-    product_files: (bounty?.product_files as ProductFile)?.id,
+    product_files: bounty?.product_files,
     termsAccepted: "",
     slug: bounty?.slug,
     needsApproval: bounty?.needsApproval,
