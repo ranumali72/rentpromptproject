@@ -20,7 +20,7 @@ export const useAuth = () => {
       if (!res.ok) throw new Error()
 
       toast.success('Signed out successfully')
-
+      localStorage.removeItem('token')
       router.push('/sign-in')
       router.refresh()
     } catch (err) {

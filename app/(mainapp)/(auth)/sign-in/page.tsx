@@ -109,6 +109,7 @@ const Page = () => {
         );
         
         const data = await res.json();
+        localStorage.setItem("token", data.token);
         setUser(data?.user);
         
       } catch (error) {
@@ -120,7 +121,7 @@ const Page = () => {
       } 
       else {
           toast.success("Signed in Successfully");
-          router.push(redirectTo);
+          window.location.replace(redirectTo);
         }
       
     } catch (e) {
