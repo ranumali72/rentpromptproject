@@ -120,7 +120,7 @@ export default function MultiStepForm() {
               slug: product.slug || "",
               name: product.name || "",
               description: product.description || "",
-              price: productData.price || 0,
+              price: product.price || 0,
               category: product.category || "",
               images: product.images || [],
               affiliated_with: product.affiliated_with || "",
@@ -170,7 +170,7 @@ export default function MultiStepForm() {
         <div className="max-w-3xl w-full">
           {step === 1 && <Step1 nextStep={nextStep} formData={formData} setFormData={setFormData} />}
           {step === 2 && <Step2 nextStep={nextStep} prevStep={prevStep} formData={formData} setFormData={setFormData} />}
-          {step === 3 && <Step3 nextStep={nextStep} prevStep={prevStep} formData={formData} setFormData={setFormData} productId={id} />}
+          {step === 3 && <Step3 nextStep={nextStep} prevStep={prevStep} formData={formData} setFormData={setFormData} />}
           {step === 4 && <Step4 prevStep={prevStep} formData={formData} setFormData={setFormData} />}
         </div>
       </div>
