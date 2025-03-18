@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/app/context/AuthContext';
 import { isTokenExpired } from '@/payload/utilities/isTokenExpired';
+
 export const Providers: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [queryClient] = useState(() => new QueryClient());
 
@@ -21,35 +22,28 @@ export const Providers: React.FC<{ children: React.ReactNode }> = ({ children })
 const TokenExpirationChecker: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { token, setToken } = useAuth();
   const router = useRouter();
-  console.log("token from provvvvv", token);
+
+  // Function to handle token expiration
+  const handleTokenExpiration = () => {
+    if (token && isTokenExpired(token)) {
+      setToken(null); // Clear token from state
+      localStorage.removeItem('token'); // Remove token from localStorage
+      router.push('/sign-in'); // Redirect to sign-in page
+    }
+  };
+
   // Check token expiration on initial load
   useEffect(() => {
-    if (token && isTokenExpired(token)) {
-      setToken(null);
-      localStorage.removeItem('token');
-      setTimeout(() => {
-        window.location.replace('/sign-in');
-      }, 500);
-    }
+    handleTokenExpiration();
   }, [token, setToken, router]);
 
+  // Periodically check token expiration every 5 seconds
   useEffect(() => {
     const interval = setInterval(() => {
-      console.log("Checking token expiration");
-      console.log("token from prov", token);
-  console.log("istokenexpired :", isTokenExpired(token));
+      handleTokenExpiration();
+    }, 5000); // Check every 5 seconds
 
-      if (token && isTokenExpired(token)) {
-        setToken(null);
-        localStorage.removeItem('token');
-        setTimeout(() => {
-          window.location.replace('/sign-in');
-        }, 500);
-      }
-
-    }, 5000);
-
-    return () => clearInterval(interval);
+    return () => clearInterval(interval); // Cleanup interval on unmount
   }, [token, setToken, router]);
 
   return <>{children}</>;
