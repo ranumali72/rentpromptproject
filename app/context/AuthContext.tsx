@@ -21,9 +21,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Check token expiration on initial load
   useEffect(() => {
     const storedToken = localStorage.getItem('token');
-    console.log("storedToken 1", storedToken);
     if (storedToken) {
-      console.log("storedToken", storedToken);
       setToken(storedToken);
     }
   }, []);

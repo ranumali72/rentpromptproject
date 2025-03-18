@@ -48,7 +48,7 @@ export const Users: CollectionConfig = {
     defaultColumns: ["user_name", "email", "coinBalance"],
   },
   auth: {
-    tokenExpiration: 9999999,
+    tokenExpiration: 60 * 60 * 24,
     maxLoginAttempts: 7,
     verify: {
       generateEmailHTML: ({ token }) => {

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Textarea } from "../ui/textarea";
 import { Input } from "../ui/input";
 import coinImage from "../../public/img/coin-png.png";
@@ -18,6 +18,24 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errors, setErrors] = useState<Partial<FormDataType>>({});
     const router = useRouter();
+    const textareaRef = useRef(null);
+  const [height, setHeight] = useState("auto"); 
+
+  // Adjust the height of the textarea based on its content
+  const adjustTextareaHeight = () => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = "auto"; 
+      textarea.style.height = `${textarea.scrollHeight}px`;
+      setHeight(`${textarea.scrollHeight}px`); 
+    }
+  };
+
+  // Adjust height on initial render (for pre-filled content)
+  useEffect(() => {
+    adjustTextareaHeight();
+  }, [formData.description]); 
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -96,8 +114,15 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           name="description"
           value={formData.description}
           onChange={handleChange}
+          onInput={(e) => {
+            const textarea = e.target as HTMLTextAreaElement;
+            textarea.style.height = "auto";
+            textarea.style.height = `${textarea.scrollHeight}px`;
+          }}
+          style={{ height }}
+          ref={textareaRef}
           placeholder="Product Description"
-          className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400 h-35"
+          className={`w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400  no-scrollbar`}
         ></Textarea>
         {errors.description && (
           <p className="text-sm text-red-500 mt-1">{errors.description}</p>
@@ -124,18 +149,19 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
         {errors.price && (
           <p className="text-sm text-red-500 mt-1">{errors.price}</p>
         )}
-        <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
+        <p className="text-sm text-gray-400 mt-1 ms-1  items-center break-words whitespace-pre-wrap">
           Please enter the product price in credits. (1
-          <img
+          <span><img
             src={coinImage.src}
             alt="coin"
-            className="h-5 w-5 inline-block mx-1"
-          />
+            className="h-5 w-5 inline mx-1"
+          /></span>
+          
           = 1 INR ~ 0.012 USD)
         </p>
       </div>
 
-      <div className="flex justify-between mt-8">
+      <div className="flex flex-col sm:flex-row justify-between mt-8 gap-3">
         <div className="flex gap-3">
           <button
             onClick={prevStep}
@@ -153,7 +179,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
 
         <button
           onClick={handleNextStep}
-          className="bg-indigo-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-indigo-700 transition-all duration-300"
+          className="bg-indigo-600 w-fit text-white py-2 px-6 rounded-lg font-semibold shadow-md hover:bg-indigo-700 transition-all duration-300"
         >
            Save & Next 
         </button>
