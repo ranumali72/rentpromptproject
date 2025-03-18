@@ -56,7 +56,7 @@ const UserBalance = ({ user }: any) => {
   }
 
   return (
-    <Link href="/pricing" className="cursor-pointer">
+    <Link href="/pricing?openModal=true" className="cursor-pointer">
     <ShinnyButton
       className={`flex items-center text-sm font-semibold text-white pl-2 pr-0 py-1 rounded-xl transition-all duration-300 ease-in-out transform ${
         loading ? "cursor-not-allowed opacity-70" : "hover:scale-105"
