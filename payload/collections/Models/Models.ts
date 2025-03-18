@@ -45,6 +45,15 @@ export const Models: CollectionConfig = {
         });
       },
     },
+    {
+      path: "/get-model-name",
+      method: "get",
+      handler: async (req, res) => {
+        const model = await req.payload.find({ collection: "models", limit: 0 });
+        const modelsArr = model.docs.map(m => m.name);
+        res.send({modelsArr});
+      },
+    },
   ],
   access: {
     read: readAccess,

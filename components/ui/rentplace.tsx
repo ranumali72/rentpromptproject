@@ -34,23 +34,23 @@ const initialFilters = {
     {
       title: "Model",
       options: [
-        { label: "All", value: "all", checked: true },
-        { label: "FLUX", value: "FLUX-SCHNELL", checked: false },
-        { label: "GPT 4o Mini", value: "GPT-4o-Mini", checked: false },
-        { label: "GPT 4o", value: "GPT-4o", checked: false },
-        { label: "LLAMA3", value: "LLAMA3-70B", checked: false },
-        { label: "Llama-3.2-11b-vision", value: "llama-3.2-11b-vision", checked: false },
-        { label: "llava v1.5", value: "llavav1.5", checked: false },
-        { label: "PuLID-Image Editing", value: "PuLID-Image", checked: false },
-        { label: "Stable Audio Open", value: "Stable Audio Open", checked: false },
-        { label: "SDXL", value: "SDXL", checked: false },
-        { label: "Codeformer", value: "Codeformer", checked: false },
-        { label: "Ltx-video", value: "ltx-video", checked: false },
-        { label: "Ideogram-v2a", value: "ideogram-v2a", checked: false },
-        { label: "Gemma2-9b-it", value: "gemma2-9b-it", checked: false },
-        { label: "Qwen-2.5-32b", value: "qwen-2.5-32b", checked: false },
-        { label: "Kokoro-82m", value: "kokoro-82m", checked: false },
-        { label: "DeepSeek-R1", value: "DeepSeek-R1", checked: false },
+        // { label: "All", value: "all", checked: true },
+        // { label: "FLUX", value: "FLUX-SCHNELL", checked: false },
+        // { label: "GPT 4o Mini", value: "GPT-4o-Mini", checked: false },
+        // { label: "GPT 4o", value: "GPT-4o", checked: false },
+        // { label: "LLAMA3", value: "LLAMA3-70B", checked: false },
+        // { label: "Llama-3.2-11b-vision", value: "llama-3.2-11b-vision", checked: false },
+        // { label: "llava v1.5", value: "llavav1.5", checked: false },
+        // { label: "PuLID-Image Editing", value: "PuLID-Image", checked: false },
+        // { label: "Stable Audio Open", value: "Stable Audio Open", checked: false },
+        // { label: "SDXL", value: "SDXL", checked: false },
+        // { label: "Codeformer", value: "Codeformer", checked: false },
+        // { label: "Ltx-video", value: "ltx-video", checked: false },
+        // { label: "Ideogram-v2a", value: "ideogram-v2a", checked: false },
+        // { label: "Gemma2-9b-it", value: "gemma2-9b-it", checked: false },
+        // { label: "Qwen-2.5-32b", value: "qwen-2.5-32b", checked: false },
+        // { label: "Kokoro-82m", value: "kokoro-82m", checked: false },
+        // { label: "DeepSeek-R1", value: "DeepSeek-R1", checked: false },
       ],
     },
     {
@@ -126,7 +126,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       const [categoryResponse, tagResponse, modelResponse] = await Promise.all([
         axios.get(`/api/category?limit=0`),
         axios.get(`/api/tags?limit=0`),
-        axios.get(`/api/models?limit=0`),
+        axios.get(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/models//get-model-name`),
       ]);
 
       const categories = categoryResponse.data.docs.map((category) => ({
@@ -134,27 +134,18 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         value: category.value,
         checked: false,
       }));
-
-      console.log("Get Category>>>>>>>>>>>>", categories);
       
-
       const tags = tagResponse.data.docs.map((tag) => ({
         label: tag.label,
         value: tag.value,
         checked: false,
       }));
 
-      console.log("Get tags>>>>>>>>>>>>", tags);
-
-
-      const models = modelResponse.data.docs.map((model) => ({
-        label: model.name,
-        value: model.name,
+      const models = modelResponse.data.modelsArr.map((model) => ({
+        label: model,
+        value: model,
         checked: false,
       }));
-
-      console.log("Get models>>>>>>>>>>>>", modelResponse.data);
-
 
       setCategoryOptions(categories);
       setTagOptions(tags);

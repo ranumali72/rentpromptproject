@@ -243,7 +243,7 @@ if (name.length > 0) {
         ...nameFilter, // Apply name filter
         ...queryOpts,
       },
-      depth: 2,
+      depth: 1,
       limit:fetchLimit, // Use the provided limit (default to 10)
       page,
     });
