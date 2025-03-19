@@ -137,14 +137,14 @@ export default function CreateBountyForm({ user }) {
           if (response.ok) { 
             const bountyData = await response.json();
             const bounty = bountyData.data;
-            
+
             const completionDate =
               bounty?.completionDate &&
               new Date(bounty.completionDate).toISOString().split("T")[0];
             setFormData({
               title: bounty?.title || "",
               content: bounty?.content || "",
-              user: bounty?.user?.id || "",
+              user: bounty?.product_files?.user || "",
               completionDate: completionDate || "",
               estimatedPrice: bounty?.estimatedPrice || "",
               product_files: bounty?.product_files.id || "",

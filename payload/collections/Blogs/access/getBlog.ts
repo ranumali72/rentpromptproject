@@ -12,6 +12,7 @@ export const getBlogById = async (req: PayloadRequest, res: any) => {
         const blog: any = await req.payload.findByID({
             collection: "blogs",
             id: blogId,
+            depth: 1,
         });
 
         if (!blog) {

@@ -118,7 +118,6 @@ export const Products: CollectionConfig = {
         }
       },
     },
-
     {
       path: "/comment/:productId",
       method: "get",

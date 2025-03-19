@@ -158,6 +158,7 @@ const BlogMultiStepForm = ({ user }) => {
           if (response.ok) {
             const Blog = await response.json();
             const blogsData = Blog.blogData;
+            
             const richTextHTML = payloadRichTextToHTML(
               blogsData?.richText || []
             );
@@ -501,10 +502,10 @@ const BlogMultiStepForm = ({ user }) => {
               ? "Blog Created Successfully and Sent for Approval"
               : "Blog saved Successfully"
         );
-
+        
         localStorage.removeItem("blogFormData");
         localStorage.removeItem("blogFormStep");
-        router.push("/dashboard/blogs");
+        router.push("/dashboard/blogs"); 
 
         setFormData({
           title: "",

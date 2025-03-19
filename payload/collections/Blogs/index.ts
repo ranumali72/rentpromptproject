@@ -10,6 +10,8 @@ import beforeDeleteHook from "./hooks/beforeDelete";
 import fieldReadAccess from "../../access/fieldReadAccess";
 import slugify from "slugify";
 import { getBlogById } from './access/getBlog';
+import { getAllBlogs } from '../../endpoints/get-all-blogs';
+import { getFeaturedBlogs } from '../../endpoints/get-featured-blogs';
 
 const autoGenerateSlug: FieldHook = ({ data, value }) => {
   if (data?.title && !value) {
@@ -63,6 +65,16 @@ export const Blogs: CollectionConfig = {
       path: "/getBlogById/:blogId",
       method: "get",
       handler: getBlogById,
+    },
+    {
+      path: "/getFeaturedBlogs",
+      method: "get",
+      handler: getFeaturedBlogs,
+    },
+    {
+      path: "/getAllBlogs",
+      method: "get",
+      handler: getAllBlogs,
     },
   ],
   access: {
