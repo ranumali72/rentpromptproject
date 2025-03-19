@@ -109,7 +109,7 @@ const ModelDetails = () => {
         return;
       }
       const { output } = runResponse;
-      const newAudioFile = output;
+      const newAudioFile = output;  
       setAudioFile(null);
       setAudioFile(newAudioFile);
       setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
@@ -194,7 +194,7 @@ const ModelDetails = () => {
   const handleSettingsChange = (
     updatedSettings: Record<string, number | string>
   ) => {
-    console.log("handleSettingsChange",updatedSettings)
+    // console.log("handleSettingsChange",updatedSettings)
 
     setModelSettings(updatedSettings);
   };

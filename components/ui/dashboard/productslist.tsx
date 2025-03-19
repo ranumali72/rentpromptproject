@@ -48,7 +48,6 @@ const ProductsList = ({
     e.stopPropagation();
   };
   const renderProduct = (data: any) => (
-    
     <article
       key={data.id}
       className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60 mx-4 md:mx-6 cursor-pointer"
@@ -89,7 +88,7 @@ const ProductsList = ({
           </div>
           <div className="flex gap-2 items-center">
             <div className="relative group">
-              <button 
+              <button
                 className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none"
                 onClick={(e) => e.stopPropagation()}
               >
@@ -105,12 +104,15 @@ const ProductsList = ({
                   Edit
                 </Link>
 
-                <div className="flex items-center text-white space-x-2 p-2 hover:bg-indigo-700 rounded-b-lg">
-                <Trash className="text-gray-400 h-4" /> 
+                <div
+                  className="flex items-center text-white space-x-2 hover:bg-indigo-700 rounded-b-lg"
+                
+                >
+                  {/* <Trash className="text-gray-400 h-4" />  */}
                   <ActionBtn
                     slug={data.id}
                     collectionName="products"
-                    className="flex items-center .prevent-navigation w-full"
+                    className="flex gap-2 items-center .prevent-navigation w-full p-2"
                     onClick={(e) => e.stopPropagation()}
                   />
                 </div>
@@ -136,9 +138,7 @@ const ProductsList = ({
         </div>
         <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal">
           {/* <Link href={`/product/${data.slug}`}> */}
-            {data.name
-              ? `${data.name.substring(0, 45)}...`
-              : "No name Available"}
+          {data.name ? `${data.name.substring(0, 45)}...` : "No name Available"}
         </h2>
         <p className="text-sm text-gray-300 mb-4 break-all whitespace-normal">
           {data.description
@@ -146,39 +146,40 @@ const ProductsList = ({
             : "No description Available"}
         </p>
         <div className="flex justify-between items-center gap-4 text-base font-medium text-gray-400">
-  {/* Left Section */}
-  <div className="flex items-center gap-3">
-    {/* Price Badge */}
-    <Badge className="bg-indigo-300 flex items-center gap-0.5 py-0.5 px-2 rounded-lg">
-      <img src={coinImage.src} alt="Coin" className="h-5 w-5" />
-      <p className="text-base text-gray-800 font-bold">{data.price}</p>
-    </Badge>
+          {/* Left Section */}
+          <div className="flex items-center gap-3">
+            {/* Price Badge */}
+            <Badge className="bg-indigo-300 flex items-center gap-0.5 py-0.5 px-2 rounded-lg">
+              <img src={coinImage.src} alt="Coin" className="h-5 w-5" />
+              <p className="text-base text-gray-800 font-bold">{data.price}</p>
+            </Badge>
 
-    {/* Category and Product Type Badges */}
-    <div className="flex items-center gap-2">
-      {data.category && (
-        <Badge className="bg-indigo-300 text-gray-800 text-sm font-medium py-1 px-2 rounded-lg cursor-default">
-          {data.category || "Unknown category"}
-        </Badge>
-      )}
-      {data.product_type && (
-        <Badge className="bg-indigo-300 text-gray-800 text-sm font-medium py-1 px-2 rounded-lg cursor-default">
-          {data.product_type || "Unknown product_type"}
-        </Badge>
-      )}
-    </div>
-  </div>
+            {/* Category and Product Type Badges */}
+            <div className="flex items-center gap-2">
+              {data.category && (
+                <Badge className="bg-indigo-300 text-gray-800 text-sm font-medium py-1 px-2 rounded-lg cursor-default">
+                  {data.category || "Unknown category"}
+                </Badge>
+              )}
+              {data.product_type && (
+                <Badge className="bg-indigo-300 text-gray-800 text-sm font-medium py-1 px-2 rounded-lg cursor-default">
+                  {data.product_type || "Unknown product_type"}
+                </Badge>
+              )}
+            </div>
+          </div>
 
-  {/* Right Section */}
-  <div>
-     <Badge className="bg-indigo-300 py-1 px-2"> {data.approvedForSale}</Badge>
-  </div>
-</div>
+          {/* Right Section */}
+          <div>
+            <Badge className="bg-indigo-300 py-1 px-2">
+              {" "}
+              {data.approvedForSale}
+            </Badge>
+          </div>
+        </div>
       </div>
     </article>
-  
   );
-
 
   return (
     <div className="relative overflow-x-hidden">

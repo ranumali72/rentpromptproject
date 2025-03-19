@@ -82,12 +82,12 @@ const BountyList = ({
                   <Pencil className="text-gray-400 h-4 w-4 mr-2" />
                   Edit
                 </Link>
-                <div className="flex items-center text-white space-x-2 p-2 hover:bg-indigo-700 rounded-b-lg">
-                  <Trash className="text-gray-400 h-4 w-4 " />
+                <div className="flex items-center text-white space-x-2 hover:bg-indigo-700 rounded-b-lg">
+                  {/* <Trash className="text-gray-400 h-4 w-4 " /> */}
                   <ActionBtn
                     slug={data.id}
                     collectionName="bounties"
-                    className="flex items-center w-full "
+                    className="flex items-center w-full gap-2 p-2"
                     onClick={(e) => e.stopPropagation()}
                   />
                 </div>

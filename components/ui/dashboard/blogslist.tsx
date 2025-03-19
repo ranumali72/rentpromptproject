@@ -90,12 +90,12 @@ const BlogList = ({
                   <Pencil className="text-gray-400 h-4 w-4 mr-2" />
                   Edit
                 </Link>
-                <div className="flex items-center space-x-2 p-2 text-white hover:bg-indigo-700 rounded-b-lg">
-                  <Trash className="text-gray-400 h-4" /> 
+                <div className="flex items-center space-x-2  text-white hover:bg-indigo-700 rounded-b-lg">
+                  {/* <Trash className="text-gray-400 h-4" />  */}
                   <ActionBtn
                     slug={data.id}
                     collectionName="blogs"
-                    className="flex items-center .prevent-navigation w-full"
+                    className="flex gap-2 items-center .prevent-navigation w-full p-2"
                     onClick={(e) => e.stopPropagation()}
                   />
                 </div>
