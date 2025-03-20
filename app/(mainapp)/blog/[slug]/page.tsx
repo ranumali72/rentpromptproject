@@ -119,12 +119,10 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
               </div>
 
               <div className="mt-4 mb-8">
-                <h1 className="text-2xl md:text-4xl font-bold text-white/80 mb-2">
+                <h1 className="text-2xl md:text-4xl font-bold bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text 
+                text-transparent mb-2">
                   {blogData?.title}
                 </h1>
-                {/* <h3 className="text-muted-foreground font-bold">
-                  {blogData?.content}
-                </h3> */}
               </div>
 
               <div className="flex justify-between">
@@ -173,7 +171,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                 <BlogDetailButtons user={user} userId={userId} blogId={blogId} />
               </div>
 
-              <RichText content={blogData?.richText} className="mt-8" />
+              <RichText content={blogData?.richText} className="mt-8 text-white/80  " />
             </div>
 
             {/* Right Side */}
@@ -184,31 +182,6 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                   <Badge variant="gradient">#{blogData?.tags} </Badge>
                 </div>{" "}
               </div>
-              {/* <div className="shadow-lg p-4 rounded-xl border border-muted-foreground">
-                <h2 className="text-xl font-semibold mb-4">Explore Topics</h2>
-                <ul className="space-y-2">
-                  <li className="flex justify-between">
-                    <span>Research</span>
-                    <span>02</span>
-                  </li>
-                  <li className="flex justify-between">
-                    <span>Casestudy</span>
-                    <span>02</span>
-                  </li>
-                  <li className="flex justify-between">
-                    <span>Learning</span>
-                    <span>03</span>
-                  </li>
-                  <li className="flex justify-between">
-                    <span>Development</span>
-                    <span>05</span>
-                  </li>
-                  <li className="flex justify-between">
-                    <span>Trending</span>
-                    <span>03</span>
-                  </li>
-                </ul>
-              </div> */}
             </div>
           </div>
         </TracingBeam>
