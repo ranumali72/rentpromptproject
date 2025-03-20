@@ -6,6 +6,9 @@ import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import CustomDropdown from "../ui/dashboard/customdropdown";
 import axios from "axios";
+import Link from "next/link";
+import Image from "next/image";
+import pdfimg from "../../public/PDF-icon.svg.webp";
 
 export const Step4 = ({ prevStep, formData, setFormData }) => {
   const [loading, setLoading] = useState(false);
@@ -62,7 +65,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       let response;
       let isUpdate = !!id;
       if (isUpdate) {
-        dataToSend.productCategory = formData.productCategory ;
+        dataToSend.productCategory = formData.productCategory?.id;
         dataToSend.needsApproval = formData.needsApproval;
       }
       if (isUpdate) {
@@ -99,7 +102,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         toast.success("Product Created Successfully!");
       }
       localStorage.removeItem("productFormData");
-      
+
       router.push("/dashboard/products");
     } catch (error) {
       console.error("api error", error);
@@ -137,11 +140,10 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         needsApproval: true,
       };
 
-
       let response;
       let isUpdate = !!id;
       if (isUpdate) {
-        dataToSend.productCategory = formData.productCategory?.id ;
+        dataToSend.productCategory = formData.productCategory?.id;
       }
       if (isUpdate) {
         response = await fetch(
@@ -170,7 +172,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       if (!response.ok) throw new Error("Failed to submit data");
 
       await response.json();
-     
+
       if (isUpdate) {
         toast.success("Product Updated Successfully and Sent for Approval!");
       } else {
@@ -192,7 +194,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       product_type: value,
     }));
   };
-
+// console.log("formdata.productfile step 4",formData)
   const handleListingCategorySelect = (value: string) => {
     setFormData((prevData) => ({
       ...prevData,
@@ -269,17 +271,19 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
         />
       </div>
-      
+
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1">
           Product Category
         </label>
         <input
-  type="text"
-  value={formData.productCategory?.label || formData.productCategoryLabel}
-  readOnly
-  className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
-/>
+          type="text"
+          value={
+            formData.productCategory?.label || formData.productCategoryLabel
+          }
+          readOnly
+          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
+        />
       </div>
 
       <div className="mb-6">
@@ -315,9 +319,9 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1">
-          Product File(s)
+          Product File
         </label>
-        <input
+        {/* <input
           type="file"
           name="product_files"
           onChange={(e) => {
@@ -331,15 +335,32 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           }}
           disabled
           className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
-        />
-        {formData.product_files && (
+        /> */}
+        {formData?.product_files && (
+          <div className="flex gap-2 items-center mt-3">
+            <div className="relative">
+              <Link href={formData?.product_files?.url} target="_blank">
+                <Image alt="pdf" src={pdfimg} width={30} height={40} />
+              </Link>
+            </div>
+            <Link href={formData?.product_files?.url} target="_blank">
+              <p className="text-gray-500">
+                {formData.product_files?.filename
+                  ? formData.product_files?.filename
+                  : formData.product_files?.name}
+              </p>
+              Click here to view the PDF file.
+            </Link>
+          </div>
+        )}
+        {/* {formData.product_files && (
           <p className="mt-2 text-gray-500">
             File:{" "}
             {formData.product_files?.filename
               ? formData.product_files?.filename
               : formData.product_files?.name}
           </p>
-        )}
+        )} */}
       </div>
 
       {/* Submit Section */}
@@ -364,16 +385,15 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
                 ? "Update"
                 : "Save"}
           </button>
-          {
-            !formData.needsApproval && (<button
+          {!formData.needsApproval && (
+            <button
               onClick={SubmitData}
               className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
               disabled={isSubmitting || loading}
             >
               {isSubmitting ? "Publishing..." : "Publish"}
-            </button>)
-          }
-          
+            </button>
+          )}
         </div>
       </div>
     </div>

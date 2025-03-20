@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { log } from "node:console";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "../ui/input";
 import CustomDropdown from "../ui/dashboard/customdropdown";
@@ -41,9 +41,10 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     formData.product_files || null
   );
   const [errors, setErrors] = useState<ValidationErrors>({});
-  const router = useRouter();
+  const fileInputRef = useRef(null);
+  const ImageRef = useRef(null);
 
-  
+  const router = useRouter();
 
   // const handleProductChange = (selectedOption) => {
   //   setProductCategory(selectedOption || null);
@@ -142,9 +143,13 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
       setErrors({ images: "No files selected." });
       return;
     }
-
-    if (files.length > 4) {
-      setErrors({ images: "You can only upload up to 4 images." });
+    if (formData?.images?.length >= 4) {
+      setErrors({ images: "You have already uploaded 4 images." });
+      e.target.value = ""; // Reset file input
+      return;
+    }
+    if (formData?.images?.length + files.length > 4) {
+      setErrors({ images: "You can only upload up to 4 images in total." });
       e.target.value = "";
       return;
     }
@@ -153,7 +158,8 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
     if (validFiles.length > 0) {
       setLoading(true);
-      let uploadedImages: { id: string; image: string }[] = [];
+      let uploadedImages: { id: string; image: string; filename: string }[] =
+        [];
       // console.log("Uploading images", uploadedImages)
       try {
         for (const file of validFiles) {
@@ -172,8 +178,9 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           const mediaData = await mediaRes.json();
           if (mediaRes.ok && mediaData?.doc?.id) {
             uploadedImages.push({
-              id: mediaData.doc.id,
-              image: mediaData.doc.url,
+              id: mediaData?.doc?.id,
+              image: mediaData?.doc?.url,
+              filename: mediaData?.doc?.filename,
             });
           } else {
             throw new Error("Failed to upload an image.");
@@ -242,7 +249,10 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
         };
         setProductFile(uploadedFile);
         setFileLoading(false); // Stop the loader
-
+        setFormData((prevData) => ({
+          ...prevData,
+          product_files: uploadedFile,
+        }));
         setErrors((prev) => ({ ...prev, product_files: "" }));
       } else {
         setErrors((prev) => ({
@@ -264,9 +274,12 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
               url: mediaData?.doc?.url,
             }
           : [];
-
       // Update the product file state
       setProductFile(uploadedFilesIds);
+      setFormData((prevData) => ({
+        ...prevData,
+        product_files: uploadedFilesIds,
+      }));
     } catch (error) {
       setErrors((prev) => ({ ...prev, product_files: "File upload failed." }));
       toast.error("Media upload failed. Please try again.");
@@ -338,7 +351,8 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     setFormData((prev) => ({ ...prev, product_files: null }));
   };
 
-  // console.log("create create", formData.product_files);
+  // console.log("create create formData.images", formData);
+
   // console.log("productFile", productFile);
   return (
     <>
@@ -347,13 +361,28 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           <label htmlFor="images" className="block text-sm font-medium mb-1">
             Product Thumbnail Images <span className="text-red-500">*</span>
           </label>
+          <Input
+            type="text"
+            className="cursor-pointer w-full mx-auto border p-2 text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+            // className="w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+            value={
+              formData.images.length === 1
+                ? formData.images[0]?.image?.filename || "1 image selected"
+                : formData.images.length > 1
+                  ? `${formData.images.length} images selected`
+                  : "Click here to upload images"
+            }
+            readOnly
+            onClick={() => ImageRef.current?.click()} // Clicking will trigger file input
+          />
           <input
             type="file"
             id="images"
+            ref={ImageRef}
             accept="image/*"
             multiple
             onChange={handleFileChange}
-            className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+            className="hidden w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
           />
           {errors.images && (
             <p className="mt-1 text-sm text-red-400">{errors.images}</p>
@@ -485,44 +514,66 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             Product File <span className="text-red-500">*</span>
           </label>
           <Input
+            type="text"
+            className="cursor-pointer w-full mx-auto border p-2 text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+            // className="w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+            value={
+              productFile
+                ? productFile.filename
+                  ? productFile?.filename
+                  : productFile?.name
+                : "Click here to upload a file"
+            }
+            readOnly
+            onClick={() => fileInputRef.current?.click()} // Clicking will trigger file input
+          />
+          <Input
             type="file"
             id="product_files"
+            ref={fileInputRef}
             accept="application/pdf, application/zip, application/octet-stream"
             onChange={handleProductFileChange}
-            className="w-full border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-white"
+            className="hidden w-full border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-white"
           />
           {errors.product_files && (
             <p className="mt-2 text-sm text-red-400">{errors.product_files}</p>
           )}
           <div className="flex items-center mt-2">
             {fileLoading && (
-              <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
+              <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin me-1"></span>
             )}
-            {!fileLoading && productFile && (
+            {!fileLoading && productFile ? (
               <span className="text-green-500 font-medium">
                 ✅ File uploaded!
               </span>
+            ) : (
+              <p className="text-sm text-gray-400 mt-1 ms-1">
+                Please Upload Product File here
+              </p>
             )}
           </div>
-          <p className="text-sm text-gray-400 mt-1 ms-1">
-            Please Upload Product File here
-          </p>
+
           {formData?.product_files?.url && (
             <div className="flex gap-2 items-center mt-2">
               <div className="relative">
                 <Link href={formData?.product_files?.url} target="_blank">
-                  <Image alt="pdf" src={pdfimg} width={40} height={40} />
+                  <Image alt="pdf" src={pdfimg} width={30} height={40} />
                 </Link>
                 {/* Close (X) Button */}
                 <button
-                  className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs"
+                  className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"
                   onClick={() => handleRemovePdf()} // Replace with your function
                 >
                   ✖
                 </button>
               </div>
               <Link href={formData?.product_files?.url} target="_blank">
-                click to check pdf file
+                <p className="text-gray-500">
+                  {formData.product_files?.filename
+                    ? formData.product_files?.filename
+                    : formData.product_files?.name}
+                </p>
+                Click here to view the PDF file.
               </Link>
             </div>
           )}

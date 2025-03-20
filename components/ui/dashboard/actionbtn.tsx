@@ -59,7 +59,7 @@ function ActionBtn({
         }}
         className={className}        
         >
-        {/* <Trash className="text-gray-400 h-4" /> */}
+        <Trash className="text-gray-400 h-4 w-4" />
         Delete
       </button>
 

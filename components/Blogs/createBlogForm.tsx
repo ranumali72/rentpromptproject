@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import "react-quill/dist/quill.snow.css";
 const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
@@ -69,6 +69,7 @@ const BlogMultiStepForm = ({ user }) => {
   const [isBlurred, setIsBlurred] = useState(true);
   const [error, setError] = useState("");
   const [imageUpload, setImageUpload] = useState(false);
+  const fileInputRef = useRef(null);
 
   const [loading, setLoading] = useState(false);
 
@@ -251,21 +252,30 @@ const BlogMultiStepForm = ({ user }) => {
         );
 
         const mediaData = await mediaRes.json();
+        // console.log("mediaData", mediaData);
         if (mediaRes.ok) {
           const uploadedImages = Array.isArray(mediaData.doc)
-            ? mediaData.doc.map((item: { id: string; url: string }) => ({
-                id: item.id,
-                image: item.url,
-              }))
+            ? mediaData.doc.map(
+                (item: { id: string; url: string; filename: string }) => ({
+                  id: item?.id,
+                  image: item?.url,
+                  filename: item?.filename,
+                })
+              )
             : mediaData.doc?.url
-              ? [{ id: mediaData.doc.id, image: mediaData.doc.url }]
+              ? [
+                  {
+                    id: mediaData?.doc?.id,
+                    image: mediaData?.doc?.url,
+                    filename: mediaData?.doc?.filename,
+                  },
+                ]
               : [];
-
+          // console.log("uploadedImages", uploadedImages);
           setFormData((prevData) => ({
             ...prevData,
             images: uploadedImages,
           }));
-
           setImageUpload(true);
           setLoading(false);
 
@@ -332,6 +342,7 @@ const BlogMultiStepForm = ({ user }) => {
 
     return () => clearTimeout(timer);
   }, []);
+  // console.log("formData ==>>", formData);
 
   const modules = {
     toolbar: [
@@ -750,12 +761,27 @@ const BlogMultiStepForm = ({ user }) => {
                       Upload Blog Image <span className="text-red-500">*</span>
                     </label>
                     <Input
+                      type="text"
+                      className="cursor-pointer w-full mx-auto border p-2 text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+                      // className="w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+                      value={
+                        formData?.images[0]
+                          ? formData?.images[0]?.filename
+                            ? formData?.images[0]?.filename
+                            : formData?.images[0]?.image?.filename
+                          : "Click here to upload a image"
+                      }
+                      readOnly
+                      onClick={() => fileInputRef.current?.click()} // Clicking will trigger file input
+                    />
+                    <Input
                       type="file"
                       id="image"
                       accept="image/*"
+                      ref={fileInputRef}
                       multiple
                       onChange={handleFileChange}
-                      className="w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+                      className="hidden w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
                     />
                     {error && (
                       <p className="mt-2 text-sm text-red-400">{error}</p>
@@ -768,7 +794,7 @@ const BlogMultiStepForm = ({ user }) => {
                         {loading && (
                           <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
                         )}
-                        {imageUpload && (
+                        {imageUpload && formData.images.length > 0  &&(
                           <span className="text-green-500 font-medium">
                             ✅ Image uploaded!
                           </span>
@@ -868,7 +894,7 @@ const BlogMultiStepForm = ({ user }) => {
                             src={
                               image?.image?.url
                                 ? image?.image?.url
-                                : image.image
+                                : image?.image
                             }
                             alt={"Blog image"}
                             className="w-full  object-cover rounded-lg"

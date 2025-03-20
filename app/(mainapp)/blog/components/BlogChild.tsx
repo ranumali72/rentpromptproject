@@ -46,7 +46,7 @@ const BlogChild = () => {
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs?limit=1000`);
+        const response = await axios.get(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs?limit=0`);
         setBlogs(response.data.docs);
         setFilteredBlogs(response.data.docs);
         setLoading(false);
