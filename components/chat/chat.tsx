@@ -2,7 +2,6 @@ import React from "react";
 import ChatTopbar from "./chat-topbar";
 import ChatList from "./chat-list";
 import ChatBottombar from "./chat-bottombar";
-import { Message, useChat } from "ai/react";
 import { ChatRequestOptions } from "ai";
 import { v4 as uuidv4 } from "uuid";
 
@@ -27,11 +26,13 @@ export interface ChatProps {
   setInput?: React.Dispatch<React.SetStateAction<string>>;
   model?: any;
   generateType?: string;
+  selectedModel?:string;
 }
 
 export default function Chat({
   messages,
   generateType,
+  selectedModel,
   input,
   handleInputChange,
   handleSubmit,
@@ -76,6 +77,8 @@ export default function Chat({
 
       <ChatBottombar
         setSelectedModel={setSelectedModel}
+        selectedModel={selectedModel}
+        models={models}
         messages={messages}
         input={input}
         onImageUrlChange={onImageUrlChange}

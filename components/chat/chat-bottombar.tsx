@@ -13,6 +13,8 @@ import { Mic, SendHorizonal } from "lucide-react";
 // import useSpeechToText from "@/app/hooks/useSpeechRecognition";
 
 export default function ChatBottombar({
+  selectedModel,
+  models,
   messages,
   input,
   handleInputChange,
@@ -48,6 +50,13 @@ export default function ChatBottombar({
       window.removeEventListener("resize", checkScreenWidth);
     };
   }, []);
+
+  const modelImageSelect =
+    models?.filter(
+      (model) => model.id === selectedModel && model.imageinputopt === true
+    ) || [];
+
+  
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -100,11 +109,11 @@ export default function ChatBottombar({
 
     const formData = {
       message: input,
-      image: imagePreview,//base64 image url
+      image: imagePreview, //base64 image url
     };
     setInput("");
     handleClearImage();
-    handleSubmit(e); 
+    handleSubmit(e);
   };
 
   return (
@@ -118,7 +127,7 @@ export default function ChatBottombar({
                   src={imagePreview}
                   alt="Preview"
                   className="w-24 h-24 object-cover rounded-lg"
-                   loading="lazy"
+                  loading="lazy"
                 />
                 <button
                   onClick={handleClearImage}
@@ -131,22 +140,24 @@ export default function ChatBottombar({
           )}
 
           <div className="absolute left-3 z-10">
-            <Button
-              className="shrink-0 rounded-full hover:bg-indigo-600 p-2"
-              variant="ghost"
-              size="icon"
-            >
-              <label htmlFor="image-upload" className="cursor-pointer ">
-                <ImageIcon className="w-5 h-5" />
-              </label>
-              <input
-                type="file"
-                id="image-upload"
-                accept="image/*"
-                className="hidden"
-                onChange={handleImageUpload}
-              />
-            </Button>
+            {modelImageSelect[0]?.imageinputopt && (
+              <Button
+                className="shrink-0 rounded-full hover:bg-indigo-600 p-2"
+                variant="ghost"
+                size="icon"
+              >
+                <label htmlFor="image-upload" className="cursor-pointer ">
+                  <ImageIcon className="w-5 h-5" />
+                </label>
+                <input
+                  type="file"
+                  id="image-upload"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleImageUpload}
+                />
+              </Button>
+            )}
           </div>
           <form
             onSubmit={submitForm}

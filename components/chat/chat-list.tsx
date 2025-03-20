@@ -50,7 +50,6 @@ export default function ChatList({
 
   useEffect(() => {
     scrollToBottom();
-    console.log("mesage", messages);
   }, [messages]);
 
   useEffect(() => {
