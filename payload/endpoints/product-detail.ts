@@ -22,7 +22,6 @@ export const productDetail: PayloadHandler = async (
       id: productId,
       depth: 1,
     });
-
     const productDetails = {
       product_type: product.product_type,
       slug: product.slug,
@@ -32,6 +31,7 @@ export const productDetail: PayloadHandler = async (
       images: product.images,
       affiliated_with: product.affiliated_with,
       needsApproval: product.needsApproval,
+      productCategory:product.productCategory,
       listingCategory: product.listingCategory,
       product_files: product.product_files,
      };
