@@ -25,6 +25,7 @@ const CommunityBlog = () => {
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
+
         const response = await fetch(`/api/blogs/getFeaturedBlogs`, {
           method: "GET",
           headers: {
@@ -39,6 +40,7 @@ const CommunityBlog = () => {
           setFilteredBlogs(featuredBlogs.data);
           setLoading(false);
         }
+
       } catch (err) {
         setLoading(false);
       }
@@ -120,6 +122,7 @@ const CommunityBlog = () => {
                       · {blog.time} mins
                     </p>
                   </div>
+
                   <div className="px-4 py-2 mb-6 flex flex-col justify-between">
                     <div>
                       <h5 className="text-gray-100 font-bold text-lg tracking-tight mb-2 break-words whitespace-normal line-clamp-2">
@@ -139,6 +142,7 @@ const CommunityBlog = () => {
                         </span>
                       ))}
                     </div>
+
                   </div>
                 </div>
               </Link>

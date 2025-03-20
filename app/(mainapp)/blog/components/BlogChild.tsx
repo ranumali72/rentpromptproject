@@ -51,6 +51,7 @@ const BlogChild = () => {
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
+
         const response = await fetch(`/api/blogs/getAllBlogs`, {
           method: "GET",
           headers: {
@@ -65,6 +66,7 @@ const BlogChild = () => {
           setFilteredBlogs(AllBlogs.data);
           setLoading(false);
         }
+
       } catch (err) {
         setLoading(false);
       }

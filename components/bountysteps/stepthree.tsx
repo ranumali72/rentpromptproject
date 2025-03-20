@@ -1,11 +1,14 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "../ui/input";
 import Link from "next/link";
+import Image from "next/image";
+import pdfimg from "../../public/PDF-icon.svg.webp";
 
 const StepThree = ({ formData, setFormData, errors, setErrors }) => {
-  const [file, setFile] = useState(null);
+  const fileInputRef = useRef(null);
+  const [file, setFile] = useState(formData?.product_files || null);
   const [loading, setLoading] = useState(false);
   const [fileUploaded, setFileUploaded] = useState(false);
 
@@ -31,7 +34,6 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
       toast.error("No file selected. Please choose a file.");
       return;
     }
-    // console.log("selectedFile", selectedFile);
     setErrors((prevErrors) => ({
       ...prevErrors,
       product_files: "",
@@ -56,10 +58,17 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
       }
 
       const fileData = await response.json();
-      const uploadedFileIds = fileData.doc.id;
+
+      // console.log("fileData", fileData);
+      // const uploadedFileIds = fileData.doc.id;
+      const uploadedFile = {
+        id: fileData.doc.id,
+        filename: fileData.doc.filename,
+        url: fileData?.doc?.url,
+      };
       setFormData((prev) => ({
         ...prev,
-        product_files: uploadedFileIds,
+        product_files: uploadedFile,
       }));
       setErrors((prevErrors) => ({
         ...prevErrors,
@@ -74,33 +83,90 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
     }
   };
 
+  const handleRemovePdf = () => {
+    // setProductFile(null);
+    setFile(null);
+    setFormData((prev) => ({
+      ...prev,
+      product_files: "",
+    }));
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+  // console.log("file?.file", file);
+
   return (
     <div className="grid gap-6">
       <div className="flex flex-col">
-        <label className="block text-sm font-medium mb-1">Bounty Related Files:</label>
+        <label className="block text-sm font-medium mb-1">
+          Bounty Related Files
+        </label>
+        <Input
+          type="text"
+          className="cursor-pointer w-full mx-auto border p-2 text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+          // className="w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+
+          value={
+            formData.product_files
+              ? formData.product_files?.filename
+                ? formData.product_files?.filename
+                : formData.product_files?.name
+              : "Click here to upload a file"
+          }
+          readOnly
+          onClick={() => fileInputRef.current?.click()} // Clicking will trigger file input
+        />
         <Input
           type="file"
           name="product_files"
+          ref={fileInputRef}
           onChange={handleFileChange}
-          className="w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="hidden w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
         />
         <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
-          If you have any file that would help clarify the bounty requirements, please attach it.
-        </p>
-        <div className="mt-2 flex flex-wrap items-center space-x-2">
-          {file && (
-            <p className="mt-2 text-sm text-gray-500">
-              Selected file: {file.name ?? file.filename}
-            </p>
+          {loading && (
+            <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin me-1"></span>
           )}
-          <div className="mt-2 flex items-end space-x-2">
-            {loading && (
-              <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
-            )}
-            {fileUploaded && (
+          {"  "}
+          If you have any file that would help clarify the bounty requirements,
+          please attach it.
+        </p>
+        <div className="mt-2 flex flex-col  space-x-2">
+          {/* {file && (
+              <p className="mt-2 text-sm text-gray-500">
+                Selected file: {file.name ?? file.filename}
+              </p>
+            )} */}
+          <div className="mt-2 flex flex-col space-x-2">
+            {fileUploaded && formData?.product_files && (
               <span className="text-green-500 font-medium">
                 ✅ File uploaded successfully!
               </span>
+            )}
+            {formData?.product_files?.url && (
+              <div className="flex gap-2 items-center mt-2">
+                <div className="relative">
+                  <Link href={formData?.product_files?.url} target="_blank">
+                    <Image alt="pdf" src={pdfimg} width={30} height={40} />
+                  </Link>
+                  {/* Close (X) Button */}
+                  <button
+                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"
+                    onClick={() => handleRemovePdf()}
+                  >
+                    ✖
+                  </button>
+                </div>
+                <Link href={formData?.product_files?.url} target="_blank">
+                  <p className="text-gray-500">
+                    {formData.product_files?.filename
+                      ? formData.product_files?.filename
+                      : formData.product_files?.name}
+                  </p>
+                  Click here to view the PDF file.
+                </Link>
+              </div>
             )}
           </div>
         </div>
@@ -115,7 +181,11 @@ const StepThree = ({ formData, setFormData, errors, setErrors }) => {
             className="mr-2"
             required
           />
-          <Link href={"/bountytandc"} target="_blank" className="text-blue-500 hover:underline">
+          <Link
+            href={"/bountytandc"}
+            target="_blank"
+            className="text-blue-500 hover:underline"
+          >
             Accept Terms and Conditions
           </Link>
         </label>

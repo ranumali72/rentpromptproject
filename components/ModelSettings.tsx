@@ -532,7 +532,6 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
   onSettingsChange,
   showAdvancedSettings,
 }) => {
-  // console.log("model setting", model.settings);
   const [localSettings, setLocalSettings] =
     useState<Record<string, string | number>>(settings);
   const [selectedOptions, setSelectedOptions] = useState<string | null>(null);
@@ -588,7 +587,6 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
     
     let updatedSettings = { ...localSettings };
 
-    // console.log(" let updatedSettings", updatedSettings);
     if (type === "select") {
       // For select/tag options, toggle selection
       const updatedSelection = selectedOptions === value ? null : value;
@@ -598,16 +596,9 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
       // For other types (string, integer, float, boolean)
       updatedSettings = { ...updatedSettings, [name]: value };
     }
-    // console.log(" after", updatedSettings);
 
     setLocalSettings(updatedSettings);
     onSettingsChange(updatedSettings);
-  };
-
-  const handleTagClick = (opt: string) => {
-    const updatedSelection = selectedOptions === opt ? null : opt; // toggle selection
-    setSelectedOptions(updatedSelection); // update local state
-    onSettingsChange({ selectedTag: updatedSelection }); // pass as object to match expected type
   };
 
   const generateFieldConfig = (setting) => {
@@ -638,6 +629,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
     }
   };
   // console.log("model.settings",model.settings)
+
 
   const renderSettingInput = (setting: any) => {
     const { name, description, type, options, allowMultiple } = setting;
@@ -740,7 +732,8 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
           return (
             <div className="mb-4 w-full" key={name}>
               <div className="flex flex-col items-start">
-                <Label className="text-lg">{name}ss</Label>
+                <Label className="text-lg">{name}</Label>
+
                 {description && (
                   <p className="italic text-sm text-yellow-400/[0.6] break-words whitespace-normal">
                     {description || "Click on an option to select it."}
