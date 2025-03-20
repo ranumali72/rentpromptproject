@@ -9,6 +9,7 @@ import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
 import { getProductRating, productRating } from "../../endpoints/productRating";
 import autoGenerateSlug from "./hook/generateSlug";
 import { addAuditLogs } from "../globalHooks/auditlog";
+import { productDetail } from "../../endpoints/product-detail";
 
 export const Products: CollectionConfig = {
   slug: "products",
@@ -28,6 +29,11 @@ export const Products: CollectionConfig = {
     beforeChange:[addAuditLogs],
   },
   endpoints: [
+    {
+      path: "/product-detail/:productId",
+      method: "get",
+      handler: productDetail, 
+    },
     {
       path: "/likes/:productId",
       method: "get",
@@ -112,7 +118,6 @@ export const Products: CollectionConfig = {
         }
       },
     },
-
     {
       path: "/comment/:productId",
       method: "get",

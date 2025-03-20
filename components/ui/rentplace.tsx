@@ -34,23 +34,23 @@ const initialFilters = {
     {
       title: "Model",
       options: [
-        { label: "All", value: "all", checked: true },
-        { label: "FLUX", value: "FLUX-SCHNELL", checked: false },
-        { label: "GPT 4o Mini", value: "GPT-4o-Mini", checked: false },
-        { label: "GPT 4o", value: "GPT-4o", checked: false },
-        { label: "LLAMA3", value: "LLAMA3-70B", checked: false },
-        { label: "Llama-3.2-11b-vision", value: "llama-3.2-11b-vision", checked: false },
-        { label: "llava v1.5", value: "llavav1.5", checked: false },
-        { label: "PuLID-Image Editing", value: "PuLID-Image", checked: false },
-        { label: "Stable Audio Open", value: "Stable Audio Open", checked: false },
-        { label: "SDXL", value: "SDXL", checked: false },
-        { label: "Codeformer", value: "Codeformer", checked: false },
-        { label: "Ltx-video", value: "ltx-video", checked: false },
-        { label: "Ideogram-v2a", value: "ideogram-v2a", checked: false },
-        { label: "Gemma2-9b-it", value: "gemma2-9b-it", checked: false },
-        { label: "Qwen-2.5-32b", value: "qwen-2.5-32b", checked: false },
-        { label: "Kokoro-82m", value: "kokoro-82m", checked: false },
-        { label: "DeepSeek-R1", value: "DeepSeek-R1", checked: false },
+        // { label: "All", value: "all", checked: true },
+        // { label: "FLUX", value: "FLUX-SCHNELL", checked: false },
+        // { label: "GPT 4o Mini", value: "GPT-4o-Mini", checked: false },
+        // { label: "GPT 4o", value: "GPT-4o", checked: false },
+        // { label: "LLAMA3", value: "LLAMA3-70B", checked: false },
+        // { label: "Llama-3.2-11b-vision", value: "llama-3.2-11b-vision", checked: false },
+        // { label: "llava v1.5", value: "llavav1.5", checked: false },
+        // { label: "PuLID-Image Editing", value: "PuLID-Image", checked: false },
+        // { label: "Stable Audio Open", value: "Stable Audio Open", checked: false },
+        // { label: "SDXL", value: "SDXL", checked: false },
+        // { label: "Codeformer", value: "Codeformer", checked: false },
+        // { label: "Ltx-video", value: "ltx-video", checked: false },
+        // { label: "Ideogram-v2a", value: "ideogram-v2a", checked: false },
+        // { label: "Gemma2-9b-it", value: "gemma2-9b-it", checked: false },
+        // { label: "Qwen-2.5-32b", value: "qwen-2.5-32b", checked: false },
+        // { label: "Kokoro-82m", value: "kokoro-82m", checked: false },
+        // { label: "DeepSeek-R1", value: "DeepSeek-R1", checked: false },
       ],
     },
     {
@@ -117,14 +117,16 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     [key: string]: string[];
   }>({});
   const [selectedView, setSelectedView] = useState("rapps");
+  const [modelOptions, setModelOptions] = useState([]);
   const [categoryOptions, setCategoryOptions] = useState([]);
   const [tagOptions, setTagOptions] = useState([]);
 
-  const fetchCategoriesAndTags = useCallback(async () => {
+  const fetchCategoriesAndTagsAndModels = useCallback(async () => {
     try {
-      const [categoryResponse, tagResponse] = await Promise.all([
+      const [categoryResponse, tagResponse, modelResponse] = await Promise.all([
         axios.get(`/api/category?limit=0`),
         axios.get(`/api/tags?limit=0`),
+        axios.get(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/models//get-model-name`),
       ]);
 
       const categories = categoryResponse.data.docs.map((category) => ({
@@ -132,29 +134,37 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         value: category.value,
         checked: false,
       }));
-
+      
       const tags = tagResponse.data.docs.map((tag) => ({
         label: tag.label,
         value: tag.value,
         checked: false,
       }));
 
+      const models = modelResponse.data.modelsArr.map((model) => ({
+        label: model,
+        value: model,
+        checked: false,
+      }));
+
       setCategoryOptions(categories);
       setTagOptions(tags);
+      setModelOptions(models);
     } catch (error) {
       console.error("Error fetching categories or tags:", error);
     }
   }, []);
 
   useEffect(() => {
-    if (categoryOptions.length === 0 || tagOptions.length === 0) {
-      fetchCategoriesAndTags();
+    if (categoryOptions.length === 0 || tagOptions.length === 0 || modelOptions.length === 0) {
+      fetchCategoriesAndTagsAndModels();
     }
-  }, [categoryOptions, tagOptions, fetchCategoriesAndTags]);
+  }, [categoryOptions, tagOptions, modelOptions, fetchCategoriesAndTagsAndModels]);
 
   useEffect(() => {
     const categoryFromURL = searchParams?.get("category") || "";
     const tagFromURL = searchParams?.get("tag") || "";
+    const modelFromURL = searchParams?.get("model") || "";
     const productTypeFromURL = searchParams?.get("productType") || "";
     const valueFromURL = searchParams?.get("value") || "";
     const labelFromURL = searchParams?.get("label") || "";
@@ -180,6 +190,18 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             ...tagOptions.map((option) => ({
               ...option,
               checked: tagFromURL === option.value,
+            })),
+          ],
+        };
+      }
+      if (section.title === "Model" && !displayProducts) {
+        return {
+          ...section,
+          options: [
+            { label: "All", value: "all", checked: !modelFromURL },
+            ...modelOptions.map((option) => ({
+              ...option,
+              checked: modelFromURL === option.value,
             })),
           ],
         };
@@ -218,6 +240,14 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       }));
     }
 
+    if (modelFromURL && !displayProducts) {
+      setModelString(modelFromURL);
+      setRentReelFilterCriteria((prev) => ({
+        ...prev,
+        model: [modelFromURL],
+      }));
+    }
+
     if (productTypeFromURL && displayProducts) {
       setProductTypeString(productTypeFromURL);
       setProductReelFilterCriteria((prev) => ({
@@ -225,7 +255,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         productType: [productTypeFromURL],
       }));
     }
-  }, [searchParams, displayProducts, categoryOptions, tagOptions]);
+  }, [searchParams, displayProducts, categoryOptions, tagOptions, modelOptions]);
   
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -269,6 +299,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     setModelString("");
     setCategoryString("");
     setTagsString("");
+    setModelString("");
     setProductTypeString("");
     setProductReelFilterCriteria({});
     setRentReelFilterCriteria({});
@@ -278,6 +309,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       const url = new URL(window.location.href);
       url.searchParams.delete("category");
       url.searchParams.delete("tag");
+      url.searchParams.delete("model");
       url.searchParams.delete("productType");
       window.history.replaceState({}, "", url.toString());
     }
@@ -294,6 +326,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         if (
           section.title === "Tags" ||
           section.title === "Category" ||
+          section.title === "Model" ||
           section.title === "Product Type"
         ) {
           if (optionValue === "all") {

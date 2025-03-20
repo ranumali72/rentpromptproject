@@ -16,6 +16,7 @@ import beforeChange from "./hooks/beforeChange";
 import fieldReadAccess from "../../access/fieldReadAccess";
 import slugify from "slugify";
 import autoGenerateSlug from "./hooks/generateSlug";
+import { bountyDetail } from "../../endpoints/bounty-detail";
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
@@ -37,6 +38,14 @@ export const Bounties: CollectionConfig = {
     beforeDelete: [beforeDeleteHook],
     afterDelete: [afterDeleteHook],
   },
+
+  endpoints: [
+    {
+      path: "/bounty-detail/:bountyId",
+      method: "get",
+      handler: bountyDetail, 
+    },
+  ],
 
   fields: [
     {

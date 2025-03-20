@@ -175,37 +175,40 @@ export default function CreateBountyForm({ user }) {
     if (id) {
       const fetchProduct = async () => {
         try {
-          const response = await fetch(`/api/bounties/${id}`);
 
-          if (response.ok) {
+          const response = await fetch(
+            `/api/bounties/bounty-detail/${id}`,
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+                "Access-Control-Allow-Origin": "*",
+              },
+              credentials: "include",
+            }
+          );
+          if (response.ok) { 
+
             const bountyData = await response.json();
+            const bounty = bountyData.data;
 
             const completionDate =
-              bountyData?.completionDate &&
-              new Date(bountyData.completionDate).toISOString().split("T")[0];
 
+              bounty?.completionDate &&
+              new Date(bounty.completionDate).toISOString().split("T")[0];
             setFormData({
-              title: bountyData?.title || "",
-
-              content: bountyData?.content || "",
-
-              user: bountyData?.user?.id || "",
-
+              title: bounty?.title || "",
+              content: bounty?.content || "",
+              user: bounty?.product_files?.user || "",
               completionDate: completionDate || "",
-
-              estimatedPrice: bountyData?.estimatedPrice || "",
-
-              product_files: bountyData?.product_files || "",
-
+              estimatedPrice: bounty?.estimatedPrice || "",
+              product_files: bounty?.product_files.id || "",
               termsAccepted: "",
+              slug: bounty?.slug || "",
+              needsApproval: bounty?.needsApproval || "",
+              tags: bounty?.tags || [],
+              bountyType: bounty.bountyType,
 
-              slug: bountyData?.slug || "",
-
-              needsApproval: bountyData?.needsApproval || "",
-
-              tags: bountyData?.tags || [],
-
-              bountyType: bountyData.bountyType,
             });
           } else {
             console.error("Failed to fetch product data.");
@@ -269,8 +272,6 @@ export default function CreateBountyForm({ user }) {
       // console.log("formData?.product_files", formData?.product_files);
       formDataToSend.append("product_files", formData?.product_files?.id || "");
 
-      // Add tags
-
       formData.tags.forEach((tag) => {
         formDataToSend.append("tags", tag);
       });
@@ -278,6 +279,7 @@ export default function CreateBountyForm({ user }) {
       // Submit bounty data
 
       let bountyResponse;
+
 
       if (id) {
         bountyResponse = await fetch(
@@ -319,7 +321,6 @@ export default function CreateBountyForm({ user }) {
         router.push("/dashboard/bounties");
       } else {
         const error = await bountyResponse.json();
-
         console.error("Failed to create bounty:", error);
 
         toast.error(
@@ -352,6 +353,7 @@ export default function CreateBountyForm({ user }) {
   useEffect(() => {
     const savedStep = localStorage.getItem("formStep");
 
+
     const savedData = localStorage.getItem("formData");
 
     if (savedStep) {
@@ -361,8 +363,6 @@ export default function CreateBountyForm({ user }) {
     if (savedData) {
       try {
         const parsedData = JSON.parse(savedData);
-
-        // console.log("Loaded formData from localStorage:", parsedData);
 
         setFormData((prev) => ({ ...prev, ...parsedData }));
       } catch (error) {
@@ -377,7 +377,6 @@ export default function CreateBountyForm({ user }) {
 
       localStorage.setItem("formData", JSON.stringify(formData));
 
-      // console.log("Saved formData:", formData);
     }
   }, [currentStep, formData]);
 
@@ -461,7 +460,6 @@ export default function CreateBountyForm({ user }) {
                 )}
 
                 {/* Cancel Button (Only on Step 1) */}
-
                 {currentStep === 1 && (
                   <button
                     onClick={() => setIsModalOpen(true)}
@@ -473,6 +471,7 @@ export default function CreateBountyForm({ user }) {
 
                 {currentStep === 2 && (
                   <button
+
                     onClick={() => setIsModalOpen(true)}
                     className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
                   >
@@ -536,12 +535,13 @@ export default function CreateBountyForm({ user }) {
       </div>
 
       <ConfirmationModal
-        component="bountyForm"
+      component="bountyForm"
         isOpen={isModalOpen}
         onConfirm={confirmDelete}
         onCancel={closeModal}
         title="Confirm Cancel"
         message={`Are you sure you want to cancel?`}
+
       />
 
       {/* {isModalOpen && (

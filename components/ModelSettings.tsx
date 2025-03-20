@@ -596,7 +596,6 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
       // For other types (string, integer, float, boolean)
       updatedSettings = { ...updatedSettings, [name]: value };
     }
-   
 
     setLocalSettings(updatedSettings);
     onSettingsChange(updatedSettings);
@@ -629,6 +628,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
         };
     }
   };
+  // console.log("model.settings",model.settings)
 
 
   const renderSettingInput = (setting: any) => {
@@ -733,6 +733,7 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
             <div className="mb-4 w-full" key={name}>
               <div className="flex flex-col items-start">
                 <Label className="text-lg">{name}</Label>
+
                 {description && (
                   <p className="italic text-sm text-yellow-400/[0.6] break-words whitespace-normal">
                     {description || "Click on an option to select it."}
