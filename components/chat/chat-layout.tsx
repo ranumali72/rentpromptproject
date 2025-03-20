@@ -34,6 +34,7 @@ interface Model {
   id: string;
   name: string;
   description: string;
+  imageinputopt : boolean;
   modelType: string;
   cost: number;
   commission: number;
@@ -287,7 +288,7 @@ export function ChatLayout({
           formRef={formRef}
           isMobile={isMobile}
           setInput={setInput}
-          model={model}
+          selectedModel={selectedModel}
         />
       </ResizablePanel>
     </ResizablePanelGroup>

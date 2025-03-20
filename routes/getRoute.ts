@@ -404,6 +404,7 @@ const Models = async (req: Request, res: Response) => {
       isFeatured : item.isFeatured,
       organization : item.organization,
       organizationImage : item.organizationImage,
+      imageinputopt: item.imageinputopt,
     }));
     return res.status(200).json({
       data: models,
