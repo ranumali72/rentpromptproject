@@ -132,7 +132,8 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                   <Link href={`/users/${userName}`}>
                     <Image
                       alt={userImage}
-                      src={userImage}
+                      // src={userImage}
+                      src={userImage ?? "/png/avatar/2.png"}
                       height={40}
                       width={40}
                       className="object-cover rounded-full aspect-square shadow-md"
