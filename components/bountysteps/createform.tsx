@@ -112,7 +112,7 @@ export default function CreateBountyForm({ user }) {
 
     const newErrors = { ...errors };
 
-    if (!formData.estimatedPrice) {
+    if (formData.estimatedPrice === "") {
       newErrors.estimatedPrice = "Estimated Price is required";
 
       valid = false;
@@ -201,8 +201,8 @@ export default function CreateBountyForm({ user }) {
               content: bounty?.content || "",
               user: bounty?.product_files?.user || "",
               completionDate: completionDate || "",
-              estimatedPrice: bounty?.estimatedPrice || "",
-              product_files: bounty?.product_files.id || "",
+              estimatedPrice: bounty?.estimatedPrice === 0 ? 0 : bounty?.estimatedPrice,
+              product_files: bounty?.product_files || "",
               termsAccepted: "",
               slug: bounty?.slug || "",
               needsApproval: bounty?.needsApproval || "",
