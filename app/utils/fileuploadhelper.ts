@@ -1,55 +1,104 @@
-export const handleFileChange = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    setFile: (file: any) => void,
-    setFileLoading: (loading: boolean) => void,
-    setFormData: (data: any) => void,
-    setErrors: (errors: any) => void
-  ) => {
-    const file = e.target.files?.[0];
+type UploadFileParams = {
+    event: React.ChangeEvent<HTMLInputElement>;
+    updateFileState: (file: any) => void;
+    setLoading: (loading: boolean) => void;
+    updateFormData: (data: any) => void;
+    updateErrors: (errors: any) => void;
+    allowedFileTypes?: string[]; // Pass file types dynamically (optional)
+    maxFileSize?: number; // Pass max file size dynamically (optional, in bytes)
+  };
+  
+  export const handleUploadFile = async ({
+    event,
+    updateFileState,
+    setLoading,
+    updateFormData,
+    updateErrors,
+    allowedFileTypes = [], // Default: No restriction
+    maxFileSize, // Default: No size limit
+  }: UploadFileParams) => {
+    const file = event.target.files?.[0];
   
     if (!file) {
-      setErrors((prev) => ({ ...prev, product_files: "No file selected." }));
+      updateErrors((prev) => ({ ...prev, product_files: "No file selected." }));
       return;
     }
   
-    setFileLoading(true);
+    // Check file type (if allowedFileTypes is provided)
+    if (allowedFileTypes.length > 0 && !allowedFileTypes.includes(file.type)) {
+      updateErrors((prev) => ({
+        ...prev,
+        product_files: `Invalid file type. Allowed types: ${allowedFileTypes.join(", ")}`,
+      }));
+      return;
+    }
+  
+    // Check file size (if maxFileSize is provided)
+    if (maxFileSize && file.size > maxFileSize) {
+      updateErrors((prev) => ({
+        ...prev,
+        product_files: `File size exceeds the ${maxFileSize / (1024 * 1024)}MB limit.`,
+      }));
+      return;
+    }
+  
+    setLoading(true);
   
     try {
       const fileFormData = new FormData();
       fileFormData.append("file", file);
   
-      const mediaRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`, {
-        method: "POST",
-        credentials: "include",
-        body: fileFormData,
-      });
+      const mediaRes = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`,
+        {
+          method: "POST",
+          credentials: "include",
+          body: fileFormData,
+        }
+      );
+  
+      if (!mediaRes.ok) {
+        throw new Error(`File upload failed: ${mediaRes.statusText}`);
+      }
   
       const mediaData = await mediaRes.json();
   
-      if (mediaRes.ok) {
-        const uploadedFile = {
-          id: mediaData.doc.id,
-          filename: mediaData.doc.filename,
-          url: mediaData?.doc?.url,
-        };
-        setFile(uploadedFile);
-        setFormData((prevData) => ({ ...prevData, product_files: uploadedFile }));
-        setErrors((prev) => ({ ...prev, product_files: "" }));
-      } else {
-        setErrors((prev) => ({ ...prev, product_files: "File upload failed." }));
+      if (!mediaData?.doc?.id || !mediaData?.doc?.url) {
+        throw new Error("Invalid response from server.");
       }
-    } catch (error) {
-      setErrors((prev) => ({ ...prev, product_files: "File upload failed." }));
+  
+      const uploadedFile = {
+        id: mediaData.doc.id,
+        filename: mediaData.doc.filename,
+        url: mediaData.doc.url,
+      };
+  
+      updateFileState(uploadedFile);
+      updateFormData((prevData) => ({
+        ...prevData,
+        product_files: uploadedFile,
+      }));
+      updateErrors((prev) => ({ ...prev, product_files: "" }));
+    } catch (error: any) {
+      updateErrors((prev) => ({
+        ...prev,
+        product_files: error.message || "File upload failed.",
+      }));
     } finally {
-      setFileLoading(false);
+      setLoading(false);
     }
   };
   
-  export const handleRemoveFile = (
-    setFile: (file: any) => void,
-    setFormData: (data: any) => void
-  ) => {
-    setFile(null);
-    setFormData((prevData) => ({ ...prevData, product_files: null }));
+  type RemoveFileParams = {
+    updateFileState: (file: any) => void;
+    updateFormData: (data: any) => void;
+  };
+  
+  export const handleRemoveFile = ({
+    updateFileState,
+    updateFormData,
+  }: RemoveFileParams) => {
+    updateFileState(null);
+    updateFormData((prevData) => ({ ...prevData, product_files: null }));
   };
   

@@ -55,19 +55,22 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         .filter(Boolean);
 
       const productFile_id = formData.product_files?.id;
+      const productCategory_id = formData.productCategory?.id
       const dataToSend = {
         ...formData,
         price,
         product_files: productFile_id,
         images: productimg,
+        productCategory: productCategory_id,
       };
 
       let response;
       let isUpdate = !!id;
       if (isUpdate) {
-        dataToSend.productCategory = formData.productCategory?.id;
+        // dataToSend.productCategory = formData.productCategory?.id;
         dataToSend.needsApproval = formData.needsApproval;
       }
+      // console.log("dataToSend save",dataToSend)
       if (isUpdate) {
         response = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/${id}`,
@@ -132,19 +135,25 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         .filter(Boolean);
 
       const productFile_id = formData.product_files?.id;
+      const productCategory_id = formData.productCategory?.id
+
       const dataToSend = {
         ...formData,
         price: parseFloat(formData.price),
         images: productimg,
         product_files: productFile_id,
         needsApproval: true,
+        productCategory: productCategory_id,
+        
       };
 
       let response;
       let isUpdate = !!id;
-      if (isUpdate) {
-        dataToSend.productCategory = formData.productCategory?.id;
-      }
+      // if (isUpdate) {
+      //   dataToSend.productCategory = formData.productCategory?.id;
+      // }
+      // console.log("dataToSend submit",dataToSend)
+
       if (isUpdate) {
         response = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/${id}`,

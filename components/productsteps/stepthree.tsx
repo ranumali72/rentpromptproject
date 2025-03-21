@@ -15,6 +15,10 @@ import pdfimg from "../../public/PDF-icon.svg.webp";
 import Image from "next/image";
 
 import axios from "axios";
+import {
+  handleRemoveFile,
+  handleUploadFile,
+} from "@/app/utils/fileuploadhelper";
 type ValidationErrors = {
   images?: string;
   affiliated_with?: string;
@@ -38,7 +42,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
     formData.listingCategory || "asset"
   );
   const [productFile, setProductFile] = useState(
-    formData.product_files || null
+    formData?.product_files || null
   );
   const [errors, setErrors] = useState<ValidationErrors>({});
   const fileInputRef = useRef(null);
@@ -92,11 +96,12 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   }, []);
 
   const handleProductChange = (selectedOption) => {
+    // console.log("selectedOption", selectedOption);
     setProductCategory(selectedOption || null);
 
     setFormData((prev) => ({
       ...prev,
-      productCategory: selectedOption ? selectedOption.id : null,
+      productCategory: selectedOption,
       productCategoryLabel: selectedOption ? selectedOption.label : "",
     }));
   };
@@ -216,75 +221,75 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
   // console.log("after upload mulitple images", formData.images);
 
-  const handleProductFileChange = async (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = e.target.files?.[0];
-    if (!file) {
-      setErrors((prev) => ({ ...prev, product_files: "No file selected." }));
-      return;
-    }
-    setFileLoading(true);
+  // const handleProductFileChange = async (
+  //   e: React.ChangeEvent<HTMLInputElement>
+  // ) => {
+  //   const file = e.target.files?.[0];
+  //   if (!file) {
+  //     setErrors((prev) => ({ ...prev, product_files: "No file selected." }));
+  //     return;
+  //   }
+  //   setFileLoading(true);
 
-    try {
-      const fileFormData = new FormData();
-      fileFormData.append("file", file);
+  //   try {
+  //     const fileFormData = new FormData();
+  //     fileFormData.append("file", file);
 
-      const mediaRes = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`,
-        {
-          method: "POST",
-          credentials: "include",
-          body: fileFormData,
-        }
-      );
+  //     const mediaRes = await fetch(
+  //       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`,
+  //       {
+  //         method: "POST",
+  //         credentials: "include",
+  //         body: fileFormData,
+  //       }
+  //     );
 
-      const mediaData = await mediaRes.json();
+  //     const mediaData = await mediaRes.json();
 
-      if (mediaRes.ok) {
-        const uploadedFile = {
-          id: mediaData.doc.id,
-          filename: mediaData.doc.filename,
-          url: mediaData?.doc?.url,
-        };
-        setProductFile(uploadedFile);
-        setFileLoading(false); // Stop the loader
-        setFormData((prevData) => ({
-          ...prevData,
-          product_files: uploadedFile,
-        }));
-        setErrors((prev) => ({ ...prev, product_files: "" }));
-      } else {
-        setErrors((prev) => ({
-          ...prev,
-          product_files: "File upload failed.",
-        }));
-      }
+  //     if (mediaRes.ok) {
+  //       const uploadedFile = {
+  //         id: mediaData.doc.id,
+  //         filename: mediaData.doc.filename,
+  //         url: mediaData?.doc?.url,
+  //       };
+  //       setProductFile(uploadedFile);
+  //       setFileLoading(false); // Stop the loader
+  //       setFormData((prevData) => ({
+  //         ...prevData,
+  //         product_files: uploadedFile,
+  //       }));
+  //       setErrors((prev) => ({ ...prev, product_files: "" }));
+  //     } else {
+  //       setErrors((prev) => ({
+  //         ...prev,
+  //         product_files: "File upload failed.",
+  //       }));
+  //     }
 
-      const uploadedFilesIds = Array.isArray(mediaData.doc)
-        ? mediaData.doc.map((file: { id: string; filename: string }) => ({
-            id: file.id,
-            filename: file.filename,
-            url: mediaData?.doc?.url,
-          }))
-        : mediaData.doc
-          ? {
-              id: mediaData?.doc?.id,
-              filename: mediaData?.doc?.filename,
-              url: mediaData?.doc?.url,
-            }
-          : [];
-      // Update the product file state
-      setProductFile(uploadedFilesIds);
-      setFormData((prevData) => ({
-        ...prevData,
-        product_files: uploadedFilesIds,
-      }));
-    } catch (error) {
-      setErrors((prev) => ({ ...prev, product_files: "File upload failed." }));
-      toast.error("Media upload failed. Please try again.");
-    }
-  };
+  //     const uploadedFilesIds = Array.isArray(mediaData.doc)
+  //       ? mediaData.doc.map((file: { id: string; filename: string }) => ({
+  //           id: file.id,
+  //           filename: file.filename,
+  //           url: mediaData?.doc?.url,
+  //         }))
+  //       : mediaData.doc
+  //         ? {
+  //             id: mediaData?.doc?.id,
+  //             filename: mediaData?.doc?.filename,
+  //             url: mediaData?.doc?.url,
+  //           }
+  //         : [];
+  //     // Update the product file state
+  //     setProductFile(uploadedFilesIds);
+  //     setFormData((prevData) => ({
+  //       ...prevData,
+  //       product_files: uploadedFilesIds,
+  //     }));
+  //   } catch (error) {
+  //     setErrors((prev) => ({ ...prev, product_files: "File upload failed." }));
+  //     toast.error("Media upload failed. Please try again.");
+  //   }
+  // };
 
   useEffect(() => {
     return () => {
@@ -346,14 +351,24 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
   const closeModal = () => setIsModalOpen(false);
 
-  const handleRemovePdf = () => {
-    setProductFile(null);
-    setFormData((prev) => ({ ...prev, product_files: null }));
-  };
+  // const handleRemovePdf = () => {
+  //   setProductFile(null);
+  //   setFormData((prev) => ({ ...prev, product_files: null }));
+  // };
 
   // console.log("create create formData.images", formData);
 
   // console.log("productFile", productFile);
+
+  // const handleProductFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   handleUploadFile(e, setProductFile, setFileLoading, setFormData, setErrors);
+  // };
+
+  // const handleRemovePdf = () => {
+  //   handleRemoveFile(setProductFile, setFormData);
+  // };
+  // console.log("productCategory", productCategory);
+  // console.log("formData.productCategory", formData);
   return (
     <>
       <div className="p-8 mx-auto text-white">
@@ -367,7 +382,9 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             // className="w-full mx-auto border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
             value={
               formData.images.length === 1
-                ? formData.images[0]?.image?.filename || "1 image selected"
+                ? formData.images[0]?.filename
+                  ? formData.images[0]?.filename
+                  : formData.images[0]?.image?.filename || "1 image selected"
                 : formData.images.length > 1
                   ? `${formData.images.length} images selected`
                   : "Click here to upload images"
@@ -532,7 +549,17 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             id="product_files"
             ref={fileInputRef}
             accept="application/pdf, application/zip, application/octet-stream"
-            onChange={handleProductFileChange}
+            // onChange={handleProductFileChange}
+            onChange={(e) =>
+              handleUploadFile({
+                event: e,
+                updateFileState: setProductFile,
+                setLoading: setFileLoading,
+                updateFormData: setFormData,
+                updateErrors: setErrors,
+                // allowedFileTypes: ["application/pdf, application/zip, application/octet-stream"], // Only PDF allowed
+              })
+            }
             className="hidden w-full border border-gray-300 bg-dash rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-white"
           />
           {errors.product_files && (
@@ -559,10 +586,16 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
                 <Link href={formData?.product_files?.url} target="_blank">
                   <Image alt="pdf" src={pdfimg} width={30} height={40} />
                 </Link>
-                {/* Close (X) Button */}
+
                 <button
                   className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"
-                  onClick={() => handleRemovePdf()} // Replace with your function
+                  // onClick={() => handleRemovePdf()} // Replace with your function
+                  onClick={() =>
+                    handleRemoveFile({
+                      updateFileState: setProductFile,
+                      updateFormData: setFormData,
+                    })
+                  }
                 >
                   ✖
                 </button>

@@ -112,6 +112,7 @@ export default function MultiStepForm() {
           
           if (response.ok) {
             const productData = await response.json();
+            
             const product = productData.data;
             
             setFormData((prev) => ({
@@ -124,6 +125,7 @@ export default function MultiStepForm() {
               category: product.category || "",
               images: product.images || [],
               affiliated_with: product.affiliated_with || "",
+              productCategory:product.productCategory || "",
               needsApproval: product.needsApproval || false,
               listingCategory: product.listingCategory || "asset",
               product_files: product.product_files || null,
