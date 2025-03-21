@@ -226,7 +226,7 @@ export function ChatLayout({
                         <p className=" text-white px-2 py-1 rounded-md flex gap-1">
                            Cost:<p className="font-bold">{m.cost === 0 ? <span className="text-green-400">Free</span> : (
                             <div className="flex items-center">
-                               {m.cost} 
+                               {m.cost.toFixed(2)}
                               <img
                                 src={coinImage.src}
                                 alt="Coin"

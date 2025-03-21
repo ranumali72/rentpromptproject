@@ -223,7 +223,7 @@ export default function ChatList({
                 <div className="flex flex-col items-start gap-2 mb-6">
                   <div className="flex items-start">
                     <img
-                      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/favicon.ico" // AI image
+                      src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/favicon.ico" // AI image
                       alt="Assistant"
                       width={40}
                       height={40}
