@@ -178,7 +178,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
           <div className={`flex items-center mb-4 ${(rapp.totalCost + rapp.price) === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} max-w-fit rounded pl-[10px] text-lg font-bold pr-[-3px]`}>
           <p className="text-xl font-bold">
                       {" "}
-                      {(rapp.totalCost + rapp.price ) === 0 ? "FREE" : <Price price={rapp.totalCost + rapp.price} />}
+                      {(rapp.totalCost + rapp.price ) === 0 ? "FREE" : (rapp.totalCost + rapp.price)}
                     </p>
                     {(rapp.totalCost + rapp.price ) === 0 ? (
                       ""
