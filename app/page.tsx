@@ -26,7 +26,7 @@ export const metadata: Metadata =
     ? {
         title: {
           absolute:
-            "RentPrompts - We’re RARE! One Stop Marketplace for Generative AI",
+            "RentPrompts - One Stop Marketplace for Generative AI",
         },
         keywords: [
           "Rentprompts",
@@ -113,7 +113,7 @@ export const metadata: Metadata =
           "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties ",
         openGraph: {
           title:
-            "RentPrompts - We’re RARE! One Stop Marketplace for Generative AI",
+            "RentPrompts - One Stop Marketplace for Generative AI",
           description:
             "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
           url: "/",
