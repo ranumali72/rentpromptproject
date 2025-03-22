@@ -8,7 +8,7 @@ import Image from "next/image";
 import placeholderImg from "@/public/png/blog-placeholder-img.png";
 import dynamic from "next/dynamic";
 import { CardContainer } from "@/components/ui/3d-card";
-import BlogSkeleton from "@/components/ui/loder";
+import { Loader2 } from "lucide-react";
 
 
 const BlogSidebar = dynamic(() => import("@/components/BlogSidebar"), { ssr: false });
@@ -225,7 +225,9 @@ const BlogChild = () => {
           )}
 
           {isFetching && (
-            <div className="text-center py-4">Loading more blogs...</div>
+            <div className="flex justify-center items-center mt-5">
+              <Loader2 className="h-8 w-8 spin-animation font-normal" />
+            </div>
           )}
           <div id="load-more-trigger" className="h-10"></div>
         </div>
