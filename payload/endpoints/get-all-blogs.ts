@@ -1,6 +1,8 @@
 import { PayloadRequest } from "payload/types";
 
 export const getAllBlogs = async (req: PayloadRequest, res: any) => {
+  const   { page ,limit } :any  =req.query;
+
   try {
     const blog: any = await req.payload.find({
       collection: "blogs",
@@ -9,12 +11,15 @@ export const getAllBlogs = async (req: PayloadRequest, res: any) => {
           equals: "approved" 
         },
       },
-      limit: 1000,
+      limit, 
       depth: 1,
+      page ,
+
+    
     });
 
     if (!blog) {
-      return res.status(404).json({ error: "Blog not found" });
+      return res.status(404).json({ error: "Blog nooot found" });
     }
 
     const AllBlogs = blog.docs.map((blog) => ({
