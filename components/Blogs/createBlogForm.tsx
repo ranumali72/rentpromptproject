@@ -244,7 +244,7 @@ const BlogMultiStepForm = ({ user }) => {
 
       try {
         const mediaRes = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/Media`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/Media?depth=0`,
           {
             method: "POST",
             credentials: "include",
@@ -486,7 +486,7 @@ const BlogMultiStepForm = ({ user }) => {
       if (id) {
         // Edit mode: Update the existing blog
         response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs/${id}`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs/${id}?depth=0`,
           {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
@@ -496,7 +496,7 @@ const BlogMultiStepForm = ({ user }) => {
       } else {
         // Create mode: Create a new blog
         response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/blogs?depth=0`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
