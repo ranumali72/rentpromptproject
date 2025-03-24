@@ -283,7 +283,7 @@ export default function CreateBountyForm({ user }) {
 
       if (id) {
         bountyResponse = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${id}`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${id}?depth=0`,
 
           {
             method: "PATCH",
@@ -295,7 +295,7 @@ export default function CreateBountyForm({ user }) {
         );
       } else {
         bountyResponse = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?depth=0`,
 
           {
             method: "POST",
