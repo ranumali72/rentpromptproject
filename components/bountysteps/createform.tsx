@@ -85,6 +85,10 @@ export default function CreateBountyForm({ user }) {
     product_files: "",
   });
 
+  // Separate storage keys for create and edit modes
+  const getStorageKey = () => (id ? "editFormData" : "createFormData");
+  const getStepKey = () => (id ? "editFormStep" : "createFormStep");
+
   const validateStepOne = () => {
     let valid = true;
 
@@ -179,15 +183,15 @@ export default function CreateBountyForm({ user }) {
           const response = await fetch(
             `/api/bounties/bounty-detail/${id}`,
             {
-              method: "GET",
-              headers: {
-                "Content-Type": "application/json",
-                "Access-Control-Allow-Origin": "*",
-              },
-              credentials: "include",
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": "*",
+            },
+            credentials: "include",
             }
           );
-          if (response.ok) { 
+          if (response.ok) {
 
             const bountyData = await response.json();
             const bounty = bountyData.data;
@@ -222,7 +226,7 @@ export default function CreateBountyForm({ user }) {
     }
   }, [id]);
 
-  const handleFormSubmit = async (needsApprovalValue: boolean) => {
+  const handleFormSubmit = async (needsApprovalValue) => {
     setIsLoading(true);
 
     if (!validateStepThree()) {
@@ -286,11 +290,11 @@ export default function CreateBountyForm({ user }) {
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${id}`,
 
           {
-            method: "PATCH",
+          method: "PATCH",
 
-            credentials: "include",
+          credentials: "include",
 
-            body: formDataToSend,
+          body: formDataToSend,
           }
         );
       } else {
@@ -298,26 +302,19 @@ export default function CreateBountyForm({ user }) {
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties`,
 
           {
-            method: "POST",
+          method: "POST",
 
-            credentials: "include",
+          credentials: "include",
 
-            body: formDataToSend,
+          body: formDataToSend,
           }
         );
       }
 
       if (bountyResponse.ok) {
-        const result = await bountyResponse.json();
-
-        toast.success(
-          id ? "Bounty Updated Successfully!" : "Bounty Created Successfully!"
-        );
-
-        localStorage.removeItem("formStep");
-
-        localStorage.removeItem("formData");
-
+        toast.success(id ? "Bounty Updated Successfully!" : "Bounty Created Successfully!");
+        localStorage.removeItem(getStepKey());
+        localStorage.removeItem(getStorageKey());
         router.push("/dashboard/bounties");
       } else {
         const error = await bountyResponse.json();
@@ -351,16 +348,12 @@ export default function CreateBountyForm({ user }) {
   };
 
   useEffect(() => {
-    const savedStep = localStorage.getItem("formStep");
-
-
-    const savedData = localStorage.getItem("formData");
-
-    if (savedStep) {
+    const savedStep = localStorage.getItem(getStepKey());
+    const savedData = localStorage.getItem(getStorageKey());
+    if (savedStep && !id) { // Only load step if not editing
       setCurrentStep(parseInt(savedStep, 10));
     }
-
-    if (savedData) {
+    if (savedData && !id) { // Only load data if not editing (unless no saved data for edit)
       try {
         const parsedData = JSON.parse(savedData);
 
@@ -369,22 +362,18 @@ export default function CreateBountyForm({ user }) {
         console.error("Error parsing saved form data:", error);
       }
     }
-  }, []);
+  }, [id]);
 
   useEffect(() => {
     if (formData.title) {
-      localStorage.setItem("formStep", currentStep.toString());
-
-      localStorage.setItem("formData", JSON.stringify(formData));
-
+      localStorage.setItem(getStepKey(), currentStep.toString());
+      localStorage.setItem(getStorageKey(), JSON.stringify(formData));
     }
-  }, [currentStep, formData]);
+  }, [currentStep, formData, id]);
 
   const confirmDelete = () => {
-    localStorage.removeItem("formStep");
-
-    localStorage.removeItem("formData");
-
+    localStorage.removeItem(getStepKey());
+    localStorage.removeItem(getStorageKey());
     router.push("/dashboard");
   };
 
@@ -499,7 +488,7 @@ export default function CreateBountyForm({ user }) {
                       formData.termsAccepted
                         ? "bg-green-600 hover:bg-green-700"
                         : "bg-gray-400 cursor-not-allowed"
-                    } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
+                      } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
                     disabled={!formData.termsAccepted || clickedButton !== null}
                   >
                     {isLoading && clickedButton === "submit"
@@ -513,7 +502,7 @@ export default function CreateBountyForm({ user }) {
                       formData.termsAccepted
                         ? "bg-indigo-600 hover:bg-indigo-700"
                         : "bg-gray-400 cursor-not-allowed"
-                    } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
+                      } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
                     disabled={!formData.termsAccepted || clickedButton !== null}
                   >
                     {isLoading && clickedButton === "publish"
@@ -535,7 +524,7 @@ export default function CreateBountyForm({ user }) {
       </div>
 
       <ConfirmationModal
-      component="bountyForm"
+        component="bountyForm"
         isOpen={isModalOpen}
         onConfirm={confirmDelete}
         onCancel={closeModal}
