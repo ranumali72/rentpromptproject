@@ -131,7 +131,7 @@ export function Sidebar({
         </Button>
 
         <div className="flex flex-col pt-10 gap-2">
-          <p className="pl-4 text-4xl font-medium">Choose a Modal:</p>
+          {/* <p className="pl-4 text-4xl font-medium">Choose a Modal:</p> */}
           {localChats.length > 0 && (
             <div>
               {localChats.map(({ chatId, messages }, index) => (
