@@ -9,15 +9,17 @@ import {
 } from "@/components/ui/resizable";
 import { cn } from "@/lib/utils";
 import { Sidebar } from "../sidebar";
-import { Message, useChat } from "ai/react";
 import Chat, { ChatProps } from "./chat";
 import ChatList from "./chat-list";
 import { HamburgerMenuIcon } from "@radix-ui/react-icons";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { ChevronsUpDown, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Icons } from "../Icons";
 import { Check } from "lucide-react";
 import coinImage from "../../public/img/coin-png.png";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
+import { Message } from "ai";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 
 interface ChatLayoutProps {
   defaultLayout: number[] | undefined;
@@ -66,9 +68,10 @@ export function ChatLayout({
 }: MergedProps): React.JSX.Element {
   const [isCollapsed, setIsCollapsed] = React.useState(defaultCollapsed);
   const [isMobile, setIsMobile] = useState(false);
-  const [model, setModel] = useState<Model>();
+  const [model, setModel] = useState<Model[]>([]);
   const [selectedModelId, setSelectedModelId] = useState<any>();
   const [fetchedModel, setFetchedModel] = useState<any>(null);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
 
@@ -128,6 +131,12 @@ export function ChatLayout({
     }
   }, [generateType, selectedModelId]);
 
+  const handleSelect = (id) => {
+    setSelectedModel(id);
+    setOpen(false); // Close the popover when selecting a model
+  };
+
+
   return (
     <ResizablePanelGroup
       direction="horizontal"
@@ -159,7 +168,7 @@ export function ChatLayout({
         className={cn(
           isCollapsed
             ? "min-w-[50px] md:min-w-[70px] transition-all duration-300 ease-in-out"
-            : "hidden md:block min-w-[25%]"
+            : "hidden lg:block min-w-[25%]"
         )}
       >
     
@@ -186,83 +195,58 @@ export function ChatLayout({
             </Button>
 
             <div className="flex flex-col gap-2">
-              <p className="pl-4 text-3xl font-medium">Choose a Model</p>
-            </div>
+      <p className="pl-4 text-3xl font-medium">Choose a Model</p>
 
-            <div className="mt-4">
-              <div className="flex flex-col gap-3 h-74 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300">
-                {/* Conditionally render based on generateType */}
-                {generateType === "image" && fetchedModel ? (
-                  <div
-                    key={fetchedModel.id}
-                    className="border rounded-md py-5 cursor-pointer flex items-center justify-center px-4 transition-colors duration-300 relative bg-indigo-600 hover:bg-indigo-900"
-                  >
-                    {/* Display model name and description for image generation */}
-                    <div className="flex flex-col items-start">
-                      <p className="text-white">{fetchedModel.name}</p>
-                      <p className="text-gray-300 text-sm">
-                        {fetchedModel.description}
-                      </p>
-                    </div>
-                  </div>
-                ) : // Map over the models if not generating an image
-                model ? (
-                  model.map((m) => (
-                    <div
-                      key={m.id}
-                      onClick={() => {
-                        // setSelectedModelId(m.id);
-                        setSelectedModel(m.id);
-                      }}
-                      className={cn(
-                        "border rounded-lg  cursor-pointer flex items-center justify-between  transition-colors duration-300 relative", // Flex to divide left and right
-                        selectedModel === m.id
-                          ? "bg-indigo-600"
-                          : "bg-indigo-600 hover:bg-indigo-900"
-                      )}
-                    >
-                      {/* Left side: model cost (30% width) */}
-                      <div className="w-[40%] flex items-center flex-col justify-start bg-indigo-900 py-2 rounded-lg ">
-                        <p className=" text-white px-2 py-1 rounded-md flex gap-1">
-                           Cost:<p className="font-bold">{m.cost === 0 ? <span className="text-green-400">Free</span> : (
-                            <div className="flex items-center">
-                               {m.cost.toFixed(2)}
-                              <img
-                                src={coinImage.src}
-                                alt="Coin"
-                                style={{ width: "17px", height: "20px" }}
-                                className="inline"
-                                loading="lazy"
-                              />
-                            </div>
-                          )}</p>
-                          
-                        </p>
-                      </div>
-                
-                      {/* Right side: model name and checkmark (70% width) */}
-                      <div className="w-[60%] flex items-center justify-end">
-                        {/* Default content (model name and checkmark) */}
-                        <div className={cn(
-                            "flex items-center justify-center w-full transition-opacity duration-300",
-                            "opacity-100 " // Hide default content on hover
-                          )}
-                        >
-                          {selectedModel === m.id && (
-                            <Check size={18} className="mr-2 text-white" />
-                          )}
-                          <p className="text-white">{m.name}</p>
-                        </div>
-                
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <p>Loading models...</p>
-                )}
-                
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger className="w-full px-4 py-3 bg-indigo-950/40 rounded-xl text-white text-left flex flex-row justify-between items-center border border-white">
+          {selectedModel
+            ? model.find((m) => m.id === selectedModel)?.name || "Select a Model"
+            : "Select a Model"}
+          <ChevronsUpDown size={18} className="text-white" />
+        </PopoverTrigger>
+
+        <PopoverContent className="w-full max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300 xl:min-w-[300px] rounded-xl bg-indigo-950">
+          {generateType === "image" && fetchedModel ? (
+            <div
+            onClick={() => handleSelect(fetchedModel.id)}
+              className="cursor-pointer flex items-center justify-between px-4 py-2 transition-colors duration-300 bg-indigo-600 hover:bg-indigo-900 text-white rounded-xl"
+            >
+              <div className="flex flex-col items-start">
+                <p>{fetchedModel.name}</p>
+                <p className="text-gray-300 text-sm">{fetchedModel.description}</p>
               </div>
+              {selectedModel === fetchedModel.id && <Check size={18} className="text-white" />}
             </div>
+          ) : model ? (
+            model.map((m) => (
+              <div
+                key={m.id}
+                onClick={() => handleSelect(m.id)}
+                className="cursor-pointer flex items-center justify-between px-4 py-2 transition-colors duration-300 hover:bg-indigo-900 w-full rounded-lg"
+              >
+                <div className="flex flex-row items-center gap-2 justify-between w-full">
+                  <p className="text-white flex flex-row items-center gap-2">
+                    {m.name} {selectedModel === m.id && <Check size={18} className="text-white" />}
+                  </p>
+                  <div className="flex items-center text-yellow-400">
+                    {m.cost === 0 ? "Free" : `${m.cost.toFixed(2)}`}
+                    <img
+                      src={coinImage.src}
+                      alt="Coin"
+                      style={{ width: "17px", height: "20px" }}
+                      className="inline"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+              </div>
+            ))
+          ) : (
+            <p className="px-4 py-2 text-white">Loading models...</p>
+          )}
+        </PopoverContent>
+      </Popover>
+    </div>
           </div>
         </div>
       </ResizablePanel>
@@ -288,6 +272,7 @@ export function ChatLayout({
           formRef={formRef}
           isMobile={isMobile}
           setInput={setInput}
+          fetchedModel={fetchedModel}
           selectedModel={selectedModel}
         />
       </ResizablePanel>
