@@ -10,9 +10,11 @@ export interface TextareaProps
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ className, value, onChange, ...props }, ref) => {
+    const defaultHeight = 116; 
     const radius = 150; // change this to increase the rdaius of the hover effect
     const [visible, setVisible] = React.useState(false);
     const [isExpanded, setIsExpanded] = React.useState(true);
+    const [shouldShowToggle, setShouldShowToggle] = React.useState(false);
 
     const textareaRef = useRef(null);
     let mouseX = useMotionValue(0);
@@ -24,7 +26,12 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       mouseX.set(clientX - left);
       mouseY.set(clientY - top);
     }
-
+    const checkOverflow = () => {
+      if (textareaRef.current) {
+        const { scrollHeight, clientHeight } = textareaRef.current;
+        setShouldShowToggle(scrollHeight > defaultHeight); // Show button only if content exceeds default height
+      }
+    };
     const adjustHeight = () => {
       if (textareaRef.current) {
         textareaRef.current.style.height = "auto"; // Reset height
@@ -32,12 +39,13 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         if (isExpanded) {
           textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`; // Adjust height to content
         } else {
-          textareaRef.current.style.height = `116px`; // Fixed height for 5 rows
+          textareaRef.current.style.height = `${defaultHeight}px`; // Fixed height for 5 rows
         }
       }
     };
     React.useEffect(() => {
       adjustHeight();
+      checkOverflow();
     }, [value, isExpanded]);
     return (
       <motion.div
@@ -83,19 +91,24 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             }
           }}
           value={value}
+          // onChange={(e) => {
+          //   if (onChange) onChange(e);
+          //   if (e.target.value.trim()) {
+          //     setIsExpanded(true); // Expand when user starts typing
+          //   } else {
+          //     setIsExpanded(false); // Collapse if empty
+          //   }
+          //   adjustHeight();
+          // }}
           onChange={(e) => {
             if (onChange) onChange(e);
-            if (e.target.value.trim()) {
-              setIsExpanded(true); // Expand when user starts typing
-            } else {
-              setIsExpanded(false); // Collapse if empty
-            }
-            adjustHeight();
+            checkOverflow();
           }}
           // ref={ref}
           {...props}
         />
-        {typeof value === "string" && value.trim() && (
+
+        {shouldShowToggle && (
           <button
             type="button"
             onClick={() => {
