@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
 import ImageUploader from "@/components/ui/ImageUploader";
+import { Textarea } from "@/components/ui/textarea";
 
 interface Model {
   settings: any;
@@ -43,6 +44,8 @@ const ModelDetails = () => {
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [settingsValues, setSettingsValues] = useState({});
+  const [prompt, setPrompt] = React.useState("");
+
   const toggleAdvancedSettings = () => setShowAdvanced((prev) => !prev);
   const router = useRouter();
   const [modelSettings, setModelSettings] = useState<
@@ -266,18 +269,19 @@ const ModelDetails = () => {
                   >
                     Enter Prompt:
                   </label>
-                  <textarea
-                    rows={4}
+                  <Textarea
                     name="prompt"
                     id="prompt"
-                    className="w-full p-3 bg-indigo-600 border border-indigo-400 rounded-lg text-lg text-white focus:outline-none focus:ring-2"
+                    className=" text-white bg-indigo-600 border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    // className="w-full p-3 bg-indigo-600 border border-indigo-400 rounded-lg text-lg text-white focus:outline-none focus:ring-2"
                     placeholder="Type your prompt here..."
                     required
-                    onInput={(e) => {
-                      const target = e.target as HTMLTextAreaElement;
-                      target.style.height = "auto";
-                      target.style.height = `${target.scrollHeight}px`;
+                    value={prompt} // Bind state
+                    onChange={(e) => {
+                      setPrompt(e.target.value); // Update state
                     }}
+                    style={{ overflow: "hidden", resize: "none" }}
+                    rows={5}
                   />
                 </div>
               )}
@@ -317,12 +321,14 @@ const ModelDetails = () => {
                  bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700
                 transition-all ease-in-out shadow-lg"
               >
-              {spinLoading ? "Generating..." :
-               <div className="flex items-center justify-center text-center space-x-2">
-               <span>Generate</span>
-               <Zap className="fill-yellow-500 stroke-2 w-6 h-6" />
-             </div>
-              }
+                {spinLoading ? (
+                  "Generating..."
+                ) : (
+                  <div className="flex items-center justify-center text-center space-x-2">
+                    <span>Generate</span>
+                    <Zap className="fill-yellow-500 stroke-2 w-6 h-6" />
+                  </div>
+                )}
               </button>
             </form>
 

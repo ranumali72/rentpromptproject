@@ -249,6 +249,7 @@ export function AnimatedModelProduct({ user, productId, product }) {
                     type: "spring",
                     duration: 0.6,
                   }}
+                  onClick={handleOpenSettings}
                 >
                   <div className="h-full">
                     <div
