@@ -34,6 +34,7 @@ export async function generateMetadata({ params }): Promise<Metadata> {
         equals: params.slug,
       },
     },
+    depth: 0,
   });
   const blogData = blog?.docs[0] as any;
   const img = blog?.docs[0]?.images[0]?.image?.url;
@@ -77,11 +78,12 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
         equals: slug,
       },
     },
+    depth: 1,
   });
   if (!blog) {
     return <p>Blog not found</p>;
   }
-
+  
   const blogData = blog.docs[0] as any;
   const userName = (blogData?.user as User)?.user_name;
   const userEmailName = (blogData?.user as User)?.email?.split("@")[0];

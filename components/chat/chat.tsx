@@ -27,6 +27,7 @@ export interface ChatProps {
   model?: any;
   generateType?: string;
   selectedModel?:string;
+  fetchedModel?:string;
 }
 
 export default function Chat({
@@ -47,7 +48,8 @@ export default function Chat({
   formRef,
   isMobile,
   setInput,
-  model
+  model,
+  fetchedModel,
 }: ChatProps) {
   return (
     <div className="flex flex-col justify-between w-full max-w-3xl h-full ">
@@ -58,6 +60,9 @@ export default function Chat({
         models={models}
         messages={messages}
         model = {model}
+        fetchedModel={fetchedModel}
+        generateType={generateType}
+        selectedModel={selectedModel}
       />
 
       <ChatList

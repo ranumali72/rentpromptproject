@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Popover,
   PopoverContent,
@@ -15,21 +15,36 @@ import {
 import { Button } from "../ui/button";
 import { CaretSortIcon, HamburgerMenuIcon, CheckIcon } from "@radix-ui/react-icons";
 import { Sidebar } from "../sidebar";
-import { Message } from "ai/react";
 import { toast } from "sonner";
 import coinImage from "../../public/img/coin-png.png";
-import { Check } from "lucide-react";
+import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Message } from "ai";
 
 interface ChatTopbarProps {
   setSelectedModel: React.Dispatch<React.SetStateAction<string>>;
   isLoading: boolean;
   chatId?: string;
   messages: Message[];
-  model: any;
+  model?: any;
   models: any;
+  selectedModel?:string;
+  generateType?: string;
+  fetchedModel?: any;
 }
  
+interface fetchedModel {
+  map(arg0: (m: any) => React.JSX.Element): import("react-i18next").ReactI18NextChild | Iterable<import("react-i18next").ReactI18NextChild>;
+  id: string;
+  name: string;
+  description: string;
+  imageinputopt : boolean;
+  modelType: string;
+  cost: number;
+  commission: number;
+  provider: { text: string; image: string };
+  examples: { example: string; id: string }[];
+}
 
 
 export default function ChatTopbar({
@@ -37,13 +52,16 @@ export default function ChatTopbar({
   isLoading,
   chatId,
   messages,
-  model, 
-  models
+  model,
+  selectedModel,
+  generateType,
+  fetchedModel,
+  models,
 }: ChatTopbarProps) {
   // const [models, setModels] = React.useState<string[]>([]);
 
-  const [open, setOpen] = React.useState(false);
   const [currentModel, setCurrentModel] = React.useState<string | null>(null);
+  const [open, setOpen] = useState(false);
   const [selectedModelId, setSelectedModelId] = React.useState(
     "66b3ca89c94560d255a7f14d"
   );
@@ -83,9 +101,15 @@ export default function ChatTopbar({
     setOpen(false);
   };
 
+  const handleSelect = (id) => {
+    setSelectedModel(id);
+    setOpen(false); // Close the popover when selecting a model
+  };
+
+
   return (
     <div className="w-full flex px-4 py-6  items-center justify-between lg:justify-center ">
-      <Sheet>
+      {/* <Sheet>
         <SheetTrigger>
           <HamburgerMenuIcon className="lg:hidden w-5 h-5" />
         </SheetTrigger>
@@ -101,51 +125,54 @@ export default function ChatTopbar({
             }}
           />
         </SheetContent>
-      </Sheet>
+      </Sheet> */}
 
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            disabled={isLoading}
-            variant="outline"
-            role="combobox"
-            aria-expanded={open}
-            className="w-[300px] rounded-xl justify-between md:hidden"
-          >
-            {currentModel || "Select model"}
-            <CaretSortIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-          </Button>
+<Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger className="w-[300px] px-4 py-3 bg-indigo-950/40 rounded-xl text-white text-left flex flex-row justify-between items-center border border-white lg:hidden">
+          {selectedModel
+            ? models.find((m) => m.id === selectedModel)?.name || "Select a Model"
+            : "Select a Model"}
+          <ChevronsUpDown size={18} className="text-white" />
         </PopoverTrigger>
-        <PopoverContent className="w-[300px] p-3 pl-5">
-          {model ? (
-            model.map((singleModel) => (
+
+        <PopoverContent className="w-full max-h-60 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300 xl:min-w-[300px] rounded-xl bg-indigo-950 lg:hidden">
+          {generateType === "image" && fetchedModel ? (
+            <div
+            onClick={() => handleSelect(fetchedModel?.id)}
+              className="cursor-pointer flex items-center justify-between px-4 py-2 transition-colors duration-300 bg-indigo-600 hover:bg-indigo-900 text-white rounded-xl"
+            >
+              <div className="flex flex-col items-start">
+                <p>{fetchedModel?.name}</p>
+                <p className="text-gray-300 text-sm">{fetchedModel?.description}</p>
+              </div>
+              {selectedModel === fetchedModel.id && <Check size={18} className="text-white" />}
+            </div>
+          ) : models ? (
+            models.map((m) => (
               <div
-                key={singleModel.id}
-                // variant="ghost"
-                className="w-full flex items-center pl-5 p-2 relative"
-                onClick={() => {
-                  setSelectedModel(singleModel.id);
-                  setCurrentModel(singleModel.name);
-                }}
+                key={m.id}
+                onClick={() => handleSelect(m.id)}
+                className="cursor-pointer flex items-center justify-between px-4 py-2 transition-colors duration-300 hover:bg-indigo-900 w-full rounded-lg"
               >
-                {currentModel === singleModel.name && (
-                  <CheckIcon className="absolute -left-2 h-6 w-6 text-white" />
-                )}
-                {singleModel.name} 
-                {currentModel === singleModel.name && (
-                  <div className="absolute right-2 flex items-center">{singleModel.cost === 0 ? <span className="text-green-400">Free</span> : <>{singleModel.cost} <img
-                  src={coinImage.src}
-                  alt="Coin"
-                  style={{ width: "17px", height: "20px" }}
-                  className="inline ml-[2px]"
-                  loading="lazy"
-                /></>} </div>
-                )}
-               
+                <div className="flex flex-row items-center gap-2 justify-between w-full">
+                  <p className="text-white flex flex-row items-center gap-2">
+                    {m.name} {selectedModel === m.id && <Check size={18} className="text-white" />}
+                  </p>
+                  <div className="flex items-center text-yellow-400">
+                    {m.cost === 0 ? "Free" : `${m.cost.toFixed(2)}`}
+                    <img
+                      src={coinImage.src}
+                      alt="Coin"
+                      style={{ width: "17px", height: "20px" }}
+                      className="inline"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
               </div>
             ))
           ) : (
-            <p>Loading models...</p>
+            <p className="px-4 py-2 text-white">Loading models...</p>
           )}
         </PopoverContent>
       </Popover>

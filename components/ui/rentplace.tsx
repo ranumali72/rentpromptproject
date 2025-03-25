@@ -126,7 +126,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       const [categoryResponse, tagResponse, modelResponse] = await Promise.all([
         axios.get(`/api/category?limit=0`),
         axios.get(`/api/tags?limit=0`),
-        axios.get(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/models//get-model-name`),
+        axios.get(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/models/get-model-name`),
       ]);
 
       const categories = categoryResponse.data.docs.map((category) => ({
