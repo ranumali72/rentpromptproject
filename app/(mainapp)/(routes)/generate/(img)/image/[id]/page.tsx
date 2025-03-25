@@ -17,6 +17,7 @@ import ModelSettings from "@/components/ModelSettings"; // Import your ModelSett
 import ImageUploader from "@/components/ui/ImageUploader";
 import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 import { render } from "@react-email/components";
+import { Textarea } from "@/components/ui/textarea";
 
 export interface Model {
   id: string;
@@ -27,7 +28,7 @@ export interface Model {
   commission: number;
   enablePrompt: boolean;
   imageinput: boolean;
-  imageinputopt : boolean;
+  imageinputopt: boolean;
   provider: string;
   examples: { example: string; id: string }[];
   settings: any; // Ensure the settings type is consistent
@@ -43,6 +44,7 @@ const ModelDetails = () => {
   const { id } = useParams();
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [prompt, setPrompt] = React.useState("");
   const [settingsValues, setSettingsValues] = useState({});
   const router = useRouter();
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
@@ -78,7 +80,7 @@ const ModelDetails = () => {
 
       const formObject = Object.fromEntries(formData.entries());
       // console.log("=== *formObject * ===", formObject);
-     
+
       const selectedFields = {
         image: formObject.image || base64Image, // Use base64Image if `image` is missing
         prompt: formObject.prompt || "", // Default to empty string if `prompt` is missing
@@ -98,7 +100,7 @@ const ModelDetails = () => {
             },
             {} as Record<string, any>
           );
- 
+
       // Run the model and get the response
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
@@ -108,7 +110,7 @@ const ModelDetails = () => {
           url: base64Image,
         }
       );
-   
+
       if (runResponse.success === false) {
         toast.error(runResponse.message);
         return;
@@ -219,7 +221,6 @@ const ModelDetails = () => {
   if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
   if (!model) return <p>No model found.</p>;
 
-
   return (
     <div className="min-h-screen py-10 ">
       <div className="flex justify-start">
@@ -318,7 +319,7 @@ const ModelDetails = () => {
                 >
                   Enter Prompt:
                 </label>
-                <textarea
+                {/* <textarea
                   rows={4}
                   name="prompt"
                   id="prompt"
@@ -330,17 +331,29 @@ const ModelDetails = () => {
                     target.style.height = "auto";
                     target.style.height = `${target.scrollHeight}px`;
                   }}
+                /> */}
+
+                <Textarea
+                  name="prompt"
+                  id="prompt"
+                  className=" text-white bg-indigo-600 border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                  // className="w-full p-3  border border-indigo-400 rounded-lg text-lg text-white focus:outline-none focus:ring-2"
+                  placeholder="Type your prompt here..."
+                  required
+                  value={prompt} // Bind state
+                  onChange={(e) => {
+                    setPrompt(e.target.value); // Update state
+                  }}
+                  style={{ overflow: "hidden", resize: "none" }}
+                  rows={5}
                 />
               </div>
             )}
 
             {(model.imageinputopt || model.imageinput) && (
-              <ImageUploader 
-              model={model} 
-              setBase64Image={setBase64Image} 
-              />
+              <ImageUploader model={model} setBase64Image={setBase64Image} />
             )}
-           
+
             {/* Advanced Settings */}
             <div className="mb-4">
               <button
@@ -371,12 +384,14 @@ const ModelDetails = () => {
               bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700
                transition-all ease-in-out shadow-lg"
             >
-              {spinLoading ? "Generating..." :
-               <div className="flex items-center justify-center text-center space-x-2">
-               <span>Generate</span>
-               <Zap className="fill-yellow-500 stroke-2 w-6 h-6" />
-             </div>
-              }
+              {spinLoading ? (
+                "Generating..."
+              ) : (
+                <div className="flex items-center justify-center text-center space-x-2">
+                  <span>Generate</span>
+                  <Zap className="fill-yellow-500 stroke-2 w-6 h-6" />
+                </div>
+              )}
             </button>
           </form>
 
@@ -410,9 +425,7 @@ const ModelDetails = () => {
                       className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
                       onClick={handleDownload}
                     >
-                      
-                        <Download />
-                   
+                      <Download />
                     </div>
 
                     {/* Image Component */}

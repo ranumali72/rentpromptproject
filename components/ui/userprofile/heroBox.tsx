@@ -29,7 +29,7 @@ function PlanCard({
   
   return (
    <Link 
-      href={type === "text" ? `/generate/${type}` : `/generate/${type}/${id}`} 
+      href={type === "text" ? `/generate/${type}?id=${id}` : `/generate/${type}/${id}`} 
       className="h-full"
     >
       <CardContainer className=" p-2 max-lg:min-w-80">

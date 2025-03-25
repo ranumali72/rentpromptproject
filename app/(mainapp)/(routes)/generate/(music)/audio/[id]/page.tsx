@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
 import ImageUploader from "@/components/ui/ImageUploader";
+import { Textarea } from "@/components/ui/textarea";
 
 interface Model {
   settings: any;
@@ -43,6 +44,8 @@ const ModelDetails = () => {
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [settingsValues, setSettingsValues] = useState({});
+  const [prompt, setPrompt] = React.useState("");
+
   const [audioFile, setAudioFile] = useState<string | null>(null);
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
   const router = useRouter();
@@ -109,7 +112,7 @@ const ModelDetails = () => {
         return;
       }
       const { output } = runResponse;
-      const newAudioFile = output;  
+      const newAudioFile = output;
       setAudioFile(null);
       setAudioFile(newAudioFile);
       setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
@@ -307,7 +310,7 @@ const ModelDetails = () => {
                   >
                     Enter Prompt:
                   </label>
-                  <textarea
+                  {/* <textarea
                     rows={4}
                     name="prompt"
                     id="prompt"
@@ -319,6 +322,20 @@ const ModelDetails = () => {
                       target.style.height = "auto";
                       target.style.height = `${target.scrollHeight}px`;
                     }}
+                  /> */}
+                  <Textarea
+                    name="prompt"
+                    id="prompt"
+                    className=" text-white bg-indigo-600 border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    // className="w-full p-3 bg-indigo-600 border border-indigo-400 rounded-lg text-lg text-white focus:outline-none focus:ring-2"
+                    placeholder="Type your prompt here..."
+                    required
+                    value={prompt} // Bind state
+                    onChange={(e) => {
+                      setPrompt(e.target.value); // Update state
+                    }}
+                    style={{ overflow: "hidden", resize: "none" }}
+                    rows={5}
                   />
                 </div>
               )}

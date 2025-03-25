@@ -159,7 +159,7 @@ const BlogMultiStepForm = ({ user }) => {
           if (response.ok) {
             const Blog = await response.json();
             const blogsData = Blog.blogData;
-            
+
             const richTextHTML = payloadRichTextToHTML(
               blogsData?.richText || []
             );
@@ -513,10 +513,10 @@ const BlogMultiStepForm = ({ user }) => {
               ? "Blog Created Successfully and Sent for Approval"
               : "Blog saved Successfully"
         );
-        
+
         localStorage.removeItem("blogFormData");
         localStorage.removeItem("blogFormStep");
-        router.push("/dashboard/blogs"); 
+        router.push("/dashboard/blogs");
 
         setFormData({
           title: "",
@@ -672,7 +672,11 @@ const BlogMultiStepForm = ({ user }) => {
                       handleInputChange("content", e.target.value)
                     }
                     placeholder="Enter description"
-                    className="w-full p-3 h-80 border border-gray-300 rounded-lg overflow-y-auto bg-dash text-white focus:outline-none"
+                    // className="w-full p-3 border border-gray-300 rounded-lg overflow-y-auto bg-dash text-white focus:outline-none no-scrollbar"
+                    className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    style={{ overflow: "hidden", resize: "none" }}
+                    rows={5}
+                    cols={50}
                   />
                   <p className="text-sm text-gray-400 mt-1 ms-1">
                     Please enter the blog description.
@@ -715,7 +719,7 @@ const BlogMultiStepForm = ({ user }) => {
                   </div>
                 ) : (
                   <div className="mb-4 relative">
-                    <div className="sticky top-0 z-10 bg-dash-foreground border-b border-indigo-400/30 py-2 px-4 flex justify-between items-center">
+                    <div className="sticky top-0 z-10 bg-dash-foreground border-b border-indigo-400/30 flex justify-between items-center">
                       <label className="block text-sm font-medium">
                         Blog Content <span className="text-red-500">*</span> :
                       </label>
@@ -795,7 +799,7 @@ const BlogMultiStepForm = ({ user }) => {
                         {loading && (
                           <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
                         )}
-                        {imageUpload && formData.images.length > 0  &&(
+                        {imageUpload && formData.images.length > 0 && (
                           <span className="text-green-500 font-medium">
                             ✅ Image uploaded!
                           </span>

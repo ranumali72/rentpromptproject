@@ -249,21 +249,27 @@ export function AnimatedModelProduct({ user, productId, product }) {
                     type: "spring",
                     duration: 0.6,
                   }}
+                  onClick={handleOpenSettings}
                 >
                   <div className="h-full">
-                    <div className="flex h-full flex-col justify-between gap-2 transition-all duration-300">
+                    <div
+                      className="flex h-full flex-col justify-between gap-2 transition-all duration-300"
+                      onClick={handleOpenSettings}
+                    >
                       <div className="group flex items-center justify-between gap-2 transition-all duration-300">
                         {isOpen ? (
                           <button
                             className="flex gap-2 p-2 font-medium text-indigo-200 text-sm transition-all group-hover:text-indigo-100"
-                            onClick={() => setIsOpen(false)}
+                            // onClick={() => setIsOpen(false)}
+                            onClick={handleOpenSettings}
                           >
                             Add Review
                           </button>
                         ) : (
                           <button
                             className="flex gap-2 p-2 font-medium text-indigo-200 text-sm transition-all group-hover:text-indigo-100"
-                            onClick={() => setIsOpen(true)}
+                            // onClick={() => setIsOpen(true)}
+                            onClick={handleOpenSettings}
                           >
                             Add Review
                           </button>

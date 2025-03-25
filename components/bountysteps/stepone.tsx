@@ -126,7 +126,6 @@ const StepOne = ({
 
   return (
     <div className="grid grid-cols-1 gap-6">
-
       {/* Bounty Title */}
       <div className="flex flex-col">
         <label htmlFor="title" className=" text-sm font-medium mb-1">
@@ -161,13 +160,16 @@ const StepOne = ({
           placeholder="Enter Bounty Description"
           value={formData.content}
           onChange={handleInputChange}
-          className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
-          rows={3}
+          // className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
+          style={{ overflow: "hidden", resize: "none" }}
+          rows={5}
+          // col={50}
           required
         />
         <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
-          Please provide a detailed description of the requirements and criteria needed
-          to complete the bounty.
+          Please provide a detailed description of the requirements and criteria
+          needed to complete the bounty.
         </p>
         {errors.content && (
           <p className="text-red-500 text-sm mt-1">{errors.content}</p>
@@ -236,7 +238,7 @@ const StepOne = ({
             </div>
           )}
         </div>
-        
+
         <p className="text-sm text-gray-400 mt-1 ms-1">
           Please select all tags that are applicable to your bounty.
         </p>

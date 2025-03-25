@@ -135,7 +135,7 @@ export default function ChatTopbar({
           <ChevronsUpDown size={18} className="text-white" />
         </PopoverTrigger>
 
-        <PopoverContent className="w-full max-h-60 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300 xl:min-w-[300px] rounded-xl bg-indigo-950 lg:hidden">
+        <PopoverContent className="z-50 w-full max-h-60 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300 xl:min-w-[300px] rounded-xl bg-indigo-950 lg:hidden">
           {generateType === "image" && fetchedModel ? (
             <div
             onClick={() => handleSelect(fetchedModel?.id)}

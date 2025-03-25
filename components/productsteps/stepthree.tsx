@@ -50,29 +50,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
 
   const router = useRouter();
 
-  // const handleProductChange = (selectedOption) => {
-  //   setProductCategory(selectedOption || null);
-
-  //   setFormData((prev) => ({
-  //     ...prev,
-  //     productCategory: selectedOption ? selectedOption.id : null,
-  //     productCategoryLabel: selectedOption ? selectedOption.label : "",
-  //   }));
-  // };
-
-  // useEffect(() => {
-  //   if (formData.productCategory && productCategories.length > 0) {
-  //     const selectedCategory = productCategories.find(
-  //       (cat) =>
-  //         cat.id === (formData.productCategory.id || formData.productCategory)
-  //     );
-
-  //     if (selectedCategory) {
-  //       setProductCategory(selectedCategory);
-  //     }
-  //   }
-  // }, [formData.productCategory, productCategories]);
-
   const [productCategory, setProductCategory] = useState([]);
   const [productCategories, setProductCategories] = useState([]);
 

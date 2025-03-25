@@ -222,39 +222,48 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
               <span className="flex gap-1">
                 <motion.div
                   animate={{
-                    height: isOpen ? 220 : 52, 
+                    height: isOpen ? 220 : 52,
                   }}
                   className={cn(
                     "items-center justify-between overflow-hidden rounded-lg bg-black/30 text-indigo-400 p-2 border border-violet-400 hover:border-neo-foreground shadow-lg",
-                    "w-full" 
+                    "w-full"
                   )}
                   transition={{
                     type: "spring",
                     duration: 0.6,
                   }}
+                  onClick={handleOpenSettings}
                 >
-                  <div className="h-full">
+                  <div className="h-full" >
                     <div className="flex h-full flex-col justify-between gap-2 transition-all duration-300">
                       <div className="group flex items-center justify-between gap-2 transition-all duration-300">
                         {isOpen ? (
                           <div className="flex gap-2 items-center">
                             <button
-                            className="flex gap-2 p-2 font-medium text-indigo-200 text-sm transition-all group-hover:text-indigo-100"
-                            onClick={() => setIsOpen(false)}
-                          >
-                            Add Review
-                          </button>
-                          {isPurchased && <div className="bg-indigo-200 text-indigo-800 p-1 font-bold rounded-lg text-sm">Purchased</div>}
+                              className="flex gap-2 p-2 font-medium text-indigo-200 text-sm transition-all group-hover:text-indigo-100"
+                              onClick={() => setIsOpen(false)}
+                            >
+                              Add Review
+                            </button>
+                            {isPurchased && (
+                              <div className="bg-indigo-200 text-indigo-800 p-1 font-bold rounded-lg text-sm">
+                                Purchased
+                              </div>
+                            )}
                           </div>
                         ) : (
                           <div className="flex gap-2 items-center">
                             <button
-                            className="flex gap-2 p-2 font-medium text-indigo-200 text-sm transition-all group-hover:text-indigo-100"
-                            onClick={() => setIsOpen(true)}
-                          >
-                            Add Review
-                          </button>
-                            {isPurchased && <div className="bg-indigo-200 text-indigo-800 p-1 font-bold rounded-lg text-sm">Purchased</div>}
+                              className="flex gap-2 p-2 font-medium text-indigo-200 text-sm transition-all group-hover:text-indigo-100"
+                              onClick={() => setIsOpen(true)}
+                            >
+                              Add Review
+                            </button>
+                            {isPurchased && (
+                              <div className="bg-indigo-200 text-indigo-800 p-1 font-bold rounded-lg text-sm">
+                                Purchased
+                              </div>
+                            )}
                           </div>
                         )}
                         <button
