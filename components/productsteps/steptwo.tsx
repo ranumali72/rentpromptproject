@@ -114,15 +114,18 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           name="description"
           value={formData.description}
           onChange={handleChange}
-          onInput={(e) => {
-            const textarea = e.target as HTMLTextAreaElement;
-            textarea.style.height = "auto";
-            textarea.style.height = `${textarea.scrollHeight}px`;
-          }}
-          style={{ height }}
-          ref={textareaRef}
+          // onInput={(e) => {
+          //   const textarea = e.target as HTMLTextAreaElement;
+          //   textarea.style.height = "auto";
+          //   textarea.style.height = `${textarea.scrollHeight}px`;
+          // }}
+          // style={{ height }}
+          // ref={textareaRef}
           placeholder="Product Description"
-          className={`w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400  no-scrollbar`}
+          // className={`w-full p-3 border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400  no-scrollbar`}
+          className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
+          style={{ overflow: "hidden", resize: "none" }}
+          rows={5}
         ></Textarea>
         {errors.description && (
           <p className="text-sm text-red-500 mt-1">{errors.description}</p>
