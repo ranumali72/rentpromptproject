@@ -34,7 +34,6 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
         setLoading(true);
         const res = await fetch(`/api2/bounties`);
         const getdata = await res.json();
-        console.log("Fetched Data:", getdata); // Debugging log
         setData(getdata?.data || []);
       } catch (error) {
         console.error("Error fetching bounties:", error);

@@ -59,7 +59,7 @@ const Navbar = ({ user }) => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await fetch("/api/category?limit=100");
+        const response = await fetch("/api/category?limit=0");
         const data = await response.json();
         setCategories(data.docs);
         setLoading(false);

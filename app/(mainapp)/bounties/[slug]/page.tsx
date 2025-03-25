@@ -34,10 +34,9 @@ export async function generateMetadata(
         equals: params.slug,
       },
     },
+    depth: 0,
   });
 const bountieData= bountie?.docs[0] as any;
-
-// console.log("bountieData===>>",bountieData);
 
 const bountieTitle = bountieData?.title ?? "Default Blog Title"; // Fallback title
   const bountieContent = bountieData?.content?.slice(0, 150) ?? "Default description";
@@ -68,19 +67,12 @@ const bountieTitle = bountieData?.title ?? "Default Blog Title"; // Fallback tit
 }
 
 const Page = async ({ params: { slug } }: PageProps) => {
-  // const {
-  //   searchParams: { id },
-  //   onEdit,
-  // } = args;
 
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
 
   const payload = await getPayloadClient();
-  // const bounty: any = await payload.findByID({
-  //   collection: "bounties",
-  //   id: id,
-  // });
+
   const bountyData = await payload.find({
     collection: "bounties",
     where: {
@@ -88,10 +80,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
         equals: slug,
       },
     },
+    depth: 0,
   });
   const bounty = bountyData.docs[0];
-  // console.log(">>>>>bountybountybountybounty");
-  // console.log("bounty", bounty);
 
   if (!bounty) {
     return <div>Bounty not found</div>;
@@ -121,9 +112,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   const userImage = (bounty?.user as any)?.profileImage?.url;
 
-  // const Expired = (date) => {
-  //   return currentDate > completionDate;
-  // };
   const applicant = bounty.applicants;
 
   const isCompleted=bounty.status==="completed"
