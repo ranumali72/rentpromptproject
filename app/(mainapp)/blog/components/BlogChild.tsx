@@ -28,42 +28,34 @@ const BlogChild = () => {
   const [isFetching, setIsFetching] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
 
-  
-  const firstLoad = useRef(true);
-
   const fetchBlogs = async () => {
-
-  if (isFetching || !hasMore) return; 
-
-  if (firstLoad.current) {
-    firstLoad.current = false;
-    return;
-  }// Prevent unnecessary calls
-  setIsFetching(true);
-
-  try {
-    const response = await fetch(`/api/blogs/getAllBlogs?page=${page}&limit=10`);
-    if (!response.ok) throw new Error("Failed to load blogs");
-
-    const data = await response.json();
-
-    if (data.data.length === 0) {
-      setHasMore(false); // Stop fetching when no more blogs are returned
-    } else {
-      setBlogs((prev) => [...prev, ...data.data]);
-      setFilteredBlogs((prev) => [...prev, ...data.data]);
-
+    if (isFetching || !hasMore) return; // Prevent unnecessary calls
+  
+    setIsFetching(true);
+  
+    try {
+      const response = await fetch(`/api/blogs/getAllBlogs?page=${page}&limit=10`);
+      if (!response.ok) throw new Error("Failed to load blogs");
+  
+      const data = await response.json();
+  
       if (data.data.length === 0) {
-        setHasMore(false); // No more pages if less than 10 blogs are returned
+        setHasMore(false); // Stop fetching when no more blogs are returned
+      } else {
+        setBlogs((prev) => [...prev, ...data.data]);
+        setFilteredBlogs((prev) => [...prev, ...data.data]);
+  
+        if (data.data.length < 10) {
+          setHasMore(false); // No more pages if less than 10 blogs are returned
+        }
       }
+    } catch (err) {
+      setError("Failed to load blogs");
+    } finally {
+      setLoading(false);
+      setIsFetching(false);
     }
-  } catch (err) {
-    setError("Failed to load blogs");
-  }
-
-  setLoading(false);
-  setIsFetching(false);
-};
+  };
 
   useEffect(() => {
     fetchBlogs();
