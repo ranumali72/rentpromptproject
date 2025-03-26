@@ -80,7 +80,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
         equals: slug,
       },
     },
-    depth: 0,
+    depth: 1,
   });
   const bounty = bountyData.docs[0];
 
