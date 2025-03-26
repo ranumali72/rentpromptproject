@@ -663,7 +663,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-6 border-t-2 border-indigo-600 py-4 items-center justify-between">
                 <RentReel
                   href=""
-                  query={{ limit: 0 }}
+                  query={{  }}
                   sort={sortingString}
                   model={modelString}
                   category={categoryString}
@@ -671,6 +671,8 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
                   className="h-60 sm:h-48 md:h-48 lg:h-44 xl:h-40 max-w-full transform transition duration-200 hover:scale-105 hover:shadow-xl"
                   user={user}
                   rentReelFilterCriteria={rentReelFilterCriteria}
+                  paginate={true}
+                 
                 />
               </div>
             </div>

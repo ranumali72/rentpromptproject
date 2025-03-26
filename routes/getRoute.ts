@@ -153,12 +153,12 @@ const products = async (req: Request, res: Response) => {
 
 const rapps = async (req: Request, res: Response) => { 
   try {
-    const { query, cursor } = req.body;
-    const { sort, model, category, tags, limit,name = "", ...queryOpts } = query;
+    const { query, } = req.body;
+    const { sort, model, category, tags, limit,page, name = "", ...queryOpts } = query;
 
     const payload = await getPayloadClient();
-    const page = cursor && cursor > 0 ? cursor : 1;
-
+   // const page = cursor && cursor > 0 ? cursor : 1;
+   const currentPage = page && page > 0 ? page : 1;
     let modelIdFilter = {}; // Default: No restriction on model
     let categoryIdFilter = {}; // Default: No restriction on category
     let tagsIdFilter = {}; // Default: No restriction on tags
@@ -245,7 +245,7 @@ if (name.length > 0) {
       },
       depth: 1,
       limit:fetchLimit, // Use the provided limit (default to 10)
-      page,
+      page:currentPage
     });
 
     let finalItems = items.map((item: any) => ({
