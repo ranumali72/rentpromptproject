@@ -73,7 +73,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       // console.log("dataToSend save",dataToSend)
       if (isUpdate) {
         response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/${id}`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/${id}?depth=0`,
           {
             method: "PATCH",
             headers: {
@@ -84,7 +84,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         );
       } else {
         response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products?depth=0`,
           {
             method: "POST",
             headers: {
@@ -156,7 +156,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
 
       if (isUpdate) {
         response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/${id}`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products/${id}?depth=0`,
           {
             method: "PATCH",
             headers: {
@@ -167,7 +167,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         );
       } else {
         response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/products?depth=0`,
           {
             method: "POST",
             headers: {
@@ -188,6 +188,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         toast.success("Product Created Successfully and Sent for Approval");
       }
       localStorage.removeItem("productFormData");
+      localStorage.removeItem("productFormStep");
 
       router.push("/dashboard/products");
     } catch (error) {

@@ -4,6 +4,7 @@ export const getFeaturedBlogs = async (req: PayloadRequest, res: any) => {
   try {
     const blog: any = await req.payload.find({
       collection: "blogs",
+      limit: 4,
       where: {
         isFeatured: {
           equals: true,

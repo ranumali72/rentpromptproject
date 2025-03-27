@@ -49,7 +49,7 @@ type UploadFileParams = {
       fileFormData.append("file", file);
   
       const mediaRes = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`,
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files?depth=0`,
         {
           method: "POST",
           credentials: "include",
