@@ -53,6 +53,7 @@ export async function generateMetadata(
       },
     },
   });
+  console.log("products products",products)
   const ProductData = products?.docs[0] || "";
 
   const producturl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/product/${ProductData.slug}`;
