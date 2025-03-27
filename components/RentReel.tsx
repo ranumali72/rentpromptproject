@@ -170,7 +170,7 @@ const RentReel: React.FC<RentReelProps> = ({
             {paginate && hasMore && isLoading && (
                <div className="col-span-full"> 
                <div className="flex justify-center items-center py-4">
-                 <Loader2 />
+                 <Loader2 className="h-8 w-8 spin-animation font-normal" />
                </div>
              </div>
             )}
