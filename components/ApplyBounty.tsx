@@ -31,7 +31,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
     setLoading(true)
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`,
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
         {
           method: "DELETE",
           credentials: "include",
@@ -182,7 +182,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
   
       try {
         const mediaRes = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files?depth=0`,
           {
             method: "POST",
             credentials: "include",
@@ -216,7 +216,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
     try {
       // Fetch existing bounty applicants
       const { data: existingBounty } = await axios.get(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`
       );
       
   
@@ -235,7 +235,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
 
       try {
         await axios.patch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
           { applicants: newUpdatedApplicants }
         );
         toast.success("Applied Successfully!");

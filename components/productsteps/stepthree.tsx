@@ -149,7 +149,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           fileFormData.append("file", file);
 
           const mediaRes = await fetch(
-            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/Media`,
+            `${process.env.NEXT_PUBLIC_SERVER_URL}/api/Media?depth=0`,
             {
               method: "POST",
               credentials: "include",

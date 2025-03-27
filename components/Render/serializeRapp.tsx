@@ -116,7 +116,7 @@ const SerializeRapp = (
       let imageUrl = null;
       if (children.imageinput) {
         const res = await axios.post(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media?depth=0`,
           {
             file: imageFile,
           },
