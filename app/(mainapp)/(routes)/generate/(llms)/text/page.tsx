@@ -109,8 +109,6 @@ const Chatgpt = () => {
     const { signal } = abortControllerRef.current;
 
     try {
-      // Send the input and the base64 image to the API endpoint
-      console.log("selectedModel", selectedModel);
       const response = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${selectedModel}`,
         {

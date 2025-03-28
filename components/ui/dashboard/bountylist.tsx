@@ -148,9 +148,6 @@ const BountyList = ({
       </div>
     </article>
   );
-  // console.log("Fetched initialBounty: ", initialBounty);
-
-  // console.log("Fetched bounties: ", bountyData);
 
   return (
     <div className="relative overflow-x-hidden">

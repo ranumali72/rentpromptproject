@@ -81,7 +81,6 @@ const FollowButton: React.FC<FollowButtonProps> = ({
     }
 
     setLoading(true);
-    // console.log("isFollowing true or false when function called>>>>>>>>>>>>>", isFollowing);
     
     const result = await fetch(
       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/follow-details/${userId}`,

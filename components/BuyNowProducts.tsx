@@ -23,7 +23,6 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // console.log("user", user)
   const router = useRouter();
 
   const handleBuyNow = () => {
