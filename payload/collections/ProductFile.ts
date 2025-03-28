@@ -81,7 +81,8 @@ export const ProductFiles: CollectionConfig = {
 
   upload: {
     disableLocalStorage: true,
-    staticURL: "/product_files",
+    // staticURL: "/product_files",
+    staticURL: process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "/product_files",
     staticDir: "product_files",
     mimeTypes: [
       "image/*",
