@@ -73,13 +73,13 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   }, []);
 
   const handleProductChange = (selectedOption) => {
-    // console.log("selectedOption", selectedOption);
+    console.log("selectedOption", selectedOption);
     setProductCategory(selectedOption || null);
 
     setFormData((prev) => ({
       ...prev,
       productCategory: selectedOption,
-      productCategoryLabel: selectedOption ? selectedOption.label : "",
+      productCategoryLabel: selectedOption ? selectedOption?.label : "",
     }));
   };
 
@@ -158,6 +158,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           );
 
           const mediaData = await mediaRes.json();
+          console.log("mediaData",mediaData)
           if (mediaRes.ok && mediaData?.doc?.id) {
             uploadedImages.push({
               id: mediaData?.doc?.id,

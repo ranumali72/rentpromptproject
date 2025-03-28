@@ -84,12 +84,12 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
   // const label = PRODUCT_CATEGORIES.find(
   //   ({ value }) => value === product.category
   // )?.label;
+  // console.log("product?.productCategory", product?.productCategory);
+  const categoryLabel = Array.isArray(product?.productCategory)
+    ? product?.productCategory[0]?.label
+    : product?.productCategory?.label || "";
 
-  const categoryLabel = Array.isArray(product?.productCategory) 
-  ? product?.productCategory[0]?.label 
-  : product?.productCategory;
-
-  const listingCategory = product?.listingCategory;
+  const listingCategory = product?.listingCategory || "";
 
   const handleImageClick = (imageSrc: string) => setActiveImage(imageSrc);
 
@@ -144,31 +144,30 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
     router.push(`/product/${product.slug}`);
   };
 
+  const getRelativeTime = (dateString: string): string => {
+    const createdAt = new Date(dateString).getTime(); // Convert to timestamp (number)
+    const now = new Date().getTime(); // Convert to timestamp (number)
+    const diffInMs = now - createdAt; // Now both are numbers
 
-const getRelativeTime = (dateString: string): string => {
-  const createdAt = new Date(dateString).getTime(); // Convert to timestamp (number)
-  const now = new Date().getTime(); // Convert to timestamp (number)
-  const diffInMs = now - createdAt; // Now both are numbers
+    const diffInSec = Math.floor(diffInMs / 1000);
+    const diffInMin = Math.floor(diffInSec / 60);
+    const diffInHours = Math.floor(diffInMin / 60);
+    const diffInDays = Math.floor(diffInHours / 24);
+    const diffInMonths = Math.floor(diffInDays / 30);
+    const diffInYears = Math.floor(diffInMonths / 12);
 
-  const diffInSec = Math.floor(diffInMs / 1000);
-  const diffInMin = Math.floor(diffInSec / 60);
-  const diffInHours = Math.floor(diffInMin / 60);
-  const diffInDays = Math.floor(diffInHours / 24);
-  const diffInMonths = Math.floor(diffInDays / 30);
-  const diffInYears = Math.floor(diffInMonths / 12);
-
-  if (diffInYears > 0)
-    return ` ${diffInYears} year${diffInYears > 1 ? "s" : ""} ago`;
-  if (diffInMonths > 0)
-    return ` ${diffInMonths} month${diffInMonths > 1 ? "s" : ""} ago`;
-  if (diffInDays > 0)
-    return ` ${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`;
-  if (diffInHours > 0)
-    return ` ${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`;
-  if (diffInMin > 0)
-    return ` ${diffInMin} minute${diffInMin > 1 ? "s" : ""} ago`;
-  return "Created just now";
-};
+    if (diffInYears > 0)
+      return ` ${diffInYears} year${diffInYears > 1 ? "s" : ""} ago`;
+    if (diffInMonths > 0)
+      return ` ${diffInMonths} month${diffInMonths > 1 ? "s" : ""} ago`;
+    if (diffInDays > 0)
+      return ` ${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`;
+    if (diffInHours > 0)
+      return ` ${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`;
+    if (diffInMin > 0)
+      return ` ${diffInMin} minute${diffInMin > 1 ? "s" : ""} ago`;
+    return "Created just now";
+  };
   return (
     <>
       <GlowingStarsBackgroundCard>
@@ -229,11 +228,11 @@ const getRelativeTime = (dateString: string): string => {
 
           <div className="mt-4">
             <div className="flex gap-1 items-center justify-between">
-              {categoryLabel &&
-              <p className="px-2 text-sm py-[2px] rounded bg-pink-500 text-white font-semibold">
-                 {categoryLabel||''}
-              </p>
-              }
+              {categoryLabel && (
+                <p className="px-2 text-sm py-[2px] rounded bg-pink-500 text-white font-semibold">
+                  {categoryLabel || ""}
+                </p>
+              )}
               <div className=" w-auto">
                 <p
                   className={`rounded px-1 pl-[5px] ${product.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}
@@ -248,13 +247,15 @@ const getRelativeTime = (dateString: string): string => {
                       src={coinImage.src}
                       alt="Coin"
                       style={{ width: "20px", height: "20px" }}
-                       loading="lazy"
+                      loading="lazy"
                     />
                   )}
                 </p>
               </div>
               <div>
-                <p className="rounded px-1  pl-[5px] bg-white/30 text-white flex items-center justify-center font-bold">{listingCategory}</p>
+                <p className="rounded px-1  pl-[5px] bg-white/30 text-white flex items-center justify-center font-bold">
+                  {listingCategory}
+                </p>
               </div>
             </div>
           </div>
@@ -380,7 +381,7 @@ const getRelativeTime = (dateString: string): string => {
                         src={coinImage.src}
                         alt="Coin"
                         style={{ width: "23px", height: "23px" }}
-                         loading="lazy"
+                        loading="lazy"
                       />
                     )}
                   </p>
@@ -391,7 +392,7 @@ const getRelativeTime = (dateString: string): string => {
                         src={coinImage.src}
                         alt="Coin"
                         style={{ width: "20px", height: "20px" }}
-                         loading="lazy"
+                        loading="lazy"
                       />{" "}
                       = <span className="text-xl font-semibold">1</span>
                       <span className="font-medium mt-[2px]">₹</span>
@@ -400,25 +401,27 @@ const getRelativeTime = (dateString: string): string => {
                 </div>
 
                 <div className="pb-16 lg:pb-20 flex justify-between">
-                 <div>
-                 {product.affiliated_with ? (
-                    <div>
-                      Affiliated With :{" "}
-                      <a
-                        href={product.affiliated_with}
-                        className="text-green-500 underline "
-                        target="_blank"
-                      >
-                        {product.affiliated_with.substring(0, 30) + "..."}
-                      </a>
-                    </div>
-                  ) : (
-                    ""
-                  )}
-                 </div>
-               
-                <div className="text-sm bg-white/30 text-white px-2 py-1 rounded"> {getRelativeTime(product.createdAt)}</div>
-                
+                  <div>
+                    {product.affiliated_with ? (
+                      <div>
+                        Affiliated With :{" "}
+                        <a
+                          href={product.affiliated_with}
+                          className="text-green-500 underline "
+                          target="_blank"
+                        >
+                          {product.affiliated_with.substring(0, 30) + "..."}
+                        </a>
+                      </div>
+                    ) : (
+                      ""
+                    )}
+                  </div>
+
+                  <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">
+                    {" "}
+                    {getRelativeTime(product.createdAt)}
+                  </div>
                 </div>
                 <div className="flex gap-2 absolute bottom-2 w-full">
                   <BuyNowProducts product={product} user={user} />

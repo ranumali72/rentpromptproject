@@ -253,11 +253,11 @@ const Page = async ({ params: { slug } }: PageProps) => {
                           </div>
                         )}
                       </div>
-                      <div className="text-sm  bg-white/30 text-white px-2 py-1 rounded"> {getRelativeTime(product.createdAt)}</div>
-                   
+                      <div className="text-sm  bg-white/30 text-white px-2 py-1 rounded">
+                        {" "}
+                        {getRelativeTime(product.createdAt)}
+                      </div>
                     </div>
-                   
-              
                   </div>
                   <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-6 h-[1px] w-full" />
                   {/* Add to cart part */}
@@ -287,10 +287,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
                         {product.product_type}
                       </div>
                     </div>
-                    {
-                      product?.user.id !== user?.id && (
-                        <BuyNowProductWrapper product={product} user={user} />)
-                    }
+                    {product?.user.id !== user?.id && (
+                      <BuyNowProductWrapper product={product} user={user} />
+                    )}
                   </div>
                   <div className="">
                     <AnimatedModelProduct
@@ -321,16 +320,15 @@ const Page = async ({ params: { slug } }: PageProps) => {
             </div>
           </div>
 
-          {(product?.user?.id !== user?.id) &&
+          {product?.user?.id !== user?.id && (
             <ProductReel
-            href="/products"
-            query={{ category: product.category, limit: 4 }}
-            title={`Similar products`}
-            subtitle={`Browse similar products just like '${product.name}'`}
-            user={user}
-          />
-          }
-          
+              href="/products"
+              query={{ category: product.category, limit: 4 }}
+              title={`Similar products`}
+              subtitle={`Browse similar products just like '${product.name}'`}
+              user={user}
+            />
+          )}
         </div>
       </Container>
     </>
