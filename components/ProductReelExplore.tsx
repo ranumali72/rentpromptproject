@@ -41,7 +41,6 @@ const ProductReel = (props: ProductReelProps) => {
           }, 
           limit: query.limit ?? FALLBACK_LIMIT,
         });
-        console.log("result queary"  ,result)
         setData(result?.data);
       } catch (error) {
         console.error("Error fetching products:", error);

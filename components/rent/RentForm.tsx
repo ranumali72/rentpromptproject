@@ -172,7 +172,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       console.log("Error caught in catch block:", error); // Check if it enters here
 
       if (error.response) {
-        console.log("Response error:", error.response); // Log error response details
         toast.error(error.response.data.message);
       } else {
         toast.error("An error occurred. Please try again.");
@@ -303,7 +302,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const handleImageClick = () => {
     setIsModalOpen(true);
   };
-  console.log(rapp);
 
   const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     e.target.style.height = "auto"; // Reset height to auto to calculate new height

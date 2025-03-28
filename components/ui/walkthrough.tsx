@@ -16,8 +16,6 @@ const Walkthrough = ({ steps }) => {
     if (["finished", "skipped"].includes(status)) {
       setIsRunning(false); // Stop the walkthrough if completed or skipped
     }
-
-    console.log(data); // Log walkthrough events for debugging
   };
 
   return (

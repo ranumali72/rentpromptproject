@@ -139,7 +139,6 @@ export function ChatLayout({
         }
 
         const { data } = await res.json();
-        console.log("dat", data);
         if (generateType === "image") {
           setFetchedModel(data);
         } else {

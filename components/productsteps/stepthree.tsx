@@ -73,7 +73,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   }, []);
 
   const handleProductChange = (selectedOption) => {
-    console.log("selectedOption", selectedOption);
     setProductCategory(selectedOption || null);
 
     setFormData((prev) => ({
@@ -158,7 +157,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           );
 
           const mediaData = await mediaRes.json();
-          console.log("mediaData",mediaData)
           if (mediaRes.ok && mediaData?.doc?.id) {
             uploadedImages.push({
               id: mediaData?.doc?.id,
@@ -176,7 +174,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             images: [...(prevData.images || []), ...uploadedImages],
           })); // Replace old images
           setErrors({ images: "" });
-          // console.log("adfjdk", formData.Image);
         } else {
           setErrors({ images: "No images were uploaded." });
         }

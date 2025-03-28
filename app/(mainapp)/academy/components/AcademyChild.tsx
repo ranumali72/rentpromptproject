@@ -135,7 +135,6 @@ const AcademyChild = ({user}:AcademyChildProps) => {
             toast("Failed to download file"), setLoading(false);
           });
       } else {
-        console.log(result.message);
         toast.dismiss();
         toast.error(result.message);
 
