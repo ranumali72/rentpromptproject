@@ -53,7 +53,6 @@ const MultistepForm: React.FC<MultistepFormProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Submitted Data:", JSON.stringify(formData, null, 2));
     onSubmit(formData);
   };
 

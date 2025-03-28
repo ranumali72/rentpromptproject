@@ -64,8 +64,6 @@ export default NextAuth({
             tokens:0
           },
         });
-
-        console.log("user created success")
         
         const credentials = {
           email: user.email,

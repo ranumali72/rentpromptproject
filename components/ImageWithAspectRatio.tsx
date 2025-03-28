@@ -89,7 +89,6 @@ const FullScreenImageEditor: React.FC<ImageWithEditorProps> = ({ imageSrc }) => 
           editorInstance
             .loadImageFromURL(imageSrc, "Editable Image")
             .then(() => {
-              console.log("Image loaded successfully");
               setIsLoading(false); // Hide loading spinner
             })
             .catch((error) => {

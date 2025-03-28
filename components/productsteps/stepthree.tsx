@@ -73,13 +73,12 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   }, []);
 
   const handleProductChange = (selectedOption) => {
-    // console.log("selectedOption", selectedOption);
     setProductCategory(selectedOption || null);
 
     setFormData((prev) => ({
       ...prev,
       productCategory: selectedOption,
-      productCategoryLabel: selectedOption ? selectedOption.label : "",
+      productCategoryLabel: selectedOption ? selectedOption?.label : "",
     }));
   };
 
@@ -175,7 +174,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             images: [...(prevData.images || []), ...uploadedImages],
           })); // Replace old images
           setErrors({ images: "" });
-          // console.log("adfjdk", formData.Image);
         } else {
           setErrors({ images: "No images were uploaded." });
         }

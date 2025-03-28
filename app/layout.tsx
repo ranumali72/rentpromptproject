@@ -2,7 +2,7 @@ import "./globals.css";
 // import Header from "@/components/Header";
 import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
-import {Providers} from "@/components/Providers";
+import { Providers } from "@/components/Providers";
 const cabin = Cabin({ subsets: ["latin"] });
 import { toast, Toaster } from "sonner";
 import Footer from "@/components/Footer";
@@ -25,11 +25,13 @@ export const metadata: Metadata =
         alternates: {
           canonical: "/",
         },
-        description: "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
+        description:
+          "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
         twitter: {
           card: "summary_large_image",
           title: "RentPrompts - One Stop Marketplace for Generative AI",
-          description: "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
+          description:
+            "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
           creator: "https://rentprompts.com/",
         },
         verification: {
@@ -74,7 +76,10 @@ export default async function RootLayout({
 
         `}
       </Script>
-      <body className={cabin.className}>
+      <body
+        className={cabin.className}
+        style={{ margin: "0px", padding: "0px" }}
+      >
         <Providers>{children}</Providers>
         <Toaster position="top-center" richColors />
       </body>

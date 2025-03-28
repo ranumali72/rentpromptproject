@@ -29,7 +29,6 @@ export const Models: CollectionConfig = {
       handler: async (req, res) => {
         const id = req.params.id;
         const model = await req.payload.findByID({ collection: "models", id });
-        // console.log("model from api", model);
         res.send({
           name: model.name,
           description: model.description,

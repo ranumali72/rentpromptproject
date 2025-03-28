@@ -193,7 +193,6 @@ const SerializeRapp = (
       console.log("Error caught in catch block:", error); // Check if it enters here
 
       if (error.response) {
-        console.log("Response error:", error.response); // Log error response details
         toast.error(error.response.data.message);
       } else {
         console.error("Error during request:", error);

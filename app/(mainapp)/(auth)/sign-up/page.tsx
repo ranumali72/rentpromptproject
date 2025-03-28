@@ -43,7 +43,6 @@ const Page = () => {
     try {
       const response = await fetch("/api/auth/session");
       const sessionData = await response.json();
-      console.log("Session data:", sessionData);
     } catch (error) {
       console.error("Failed to fetch session:", error);
     }
@@ -67,7 +66,6 @@ const Page = () => {
       router.push("/verify-email?to=" + email);
       
     } catch (e) {
-      console.log("Error:", e);
       toast.error("Something went wrong. Please try again.");
     }
   };
