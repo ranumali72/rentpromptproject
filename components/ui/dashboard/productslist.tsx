@@ -50,7 +50,7 @@ const ProductsList = ({
   const renderProduct = (data: any) => (
     <article
       key={data.id}
-      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60 mx-4 md:mx-6 cursor-pointer"
+      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60  md:mx-6 cursor-pointer"
       //onClick={() => router.push(`/product/${data.slug}`)} // Navigate on click
       onClick={(e) => {
         const target = e.target as HTMLElement; // Cast to HTMLElement
@@ -77,7 +77,7 @@ const ProductsList = ({
       </div>
 
       {/* Right Content Section */}
-      <div className="md:w-3/4 px-5 text-white">
+      <div className="md:w-3/4 p-5 text-white">
         <div className="flex justify-between items-center text-xs text-gray-400 mb-1">
           <div>
             {new Date(data.createdAt).toLocaleDateString("en-US", {
@@ -182,7 +182,7 @@ const ProductsList = ({
   );
 
   return (
-    <div className="relative overflow-x-hidden">
+    <div className="relative overflow-x-hidden px-4 md:px-0">
       {products.length === 0 ? (
         <CreateNew
           messg="No products available. Create your first products!"

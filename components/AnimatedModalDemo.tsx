@@ -63,12 +63,10 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
       toast.error("You are not logged in.");
       return;
     }
-
     setLoading(true);
-
     try {
       await fetch(
-        `   ${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/comment/${rappId}`,
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/comment/${rappId}`,
         {
           method: "POST",
           headers: {
@@ -81,7 +79,7 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
       toast.success("Comment added successfully!");
       fetchComments();
       setComments("");
-      window.location.reload();
+      setIsOpen(false); 
     } catch (error) {
       toast.error("Failed to add comment. Please try again.");
     } finally {
@@ -205,7 +203,7 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
 
   return (
     <>
-      <div className="flex flex-col mt-24 mb-4">
+      <div className="flex flex-col mt-24 mb-4 px-3 md:px-0">
         <div className="flex items-center justify-between text-lg">
           <h2 className="text-lg">Reviews</h2>
           <span className="text-lg"> Comments </span>
@@ -235,7 +233,7 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
                 >
                   <div className="h-full" >
                     <div className="flex h-full flex-col justify-between gap-2 transition-all duration-300">
-                      <div className="group flex items-center justify-between gap-2 transition-all duration-300">
+                      <div className="group flex items-center justify-between gap-2 transition-all duration-300 cursor-pointer">
                         {isOpen ? (
                           <div className="flex gap-2 items-center">
                             <button
@@ -267,7 +265,7 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
                         )}
                         <button
                           className="size-8 transform-gpu text-neutral-400 transition-colors duration-500 hover:text-neutral-300"
-                          onClick={handleOpenSettings}
+                          onClick={() => setIsOpen(false)} // Change to just close modal
                           type="button"
                         >
                           <PlusIcon
@@ -288,6 +286,7 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
                         <textarea
                           value={comments}
                           onChange={(e) => setComments(e.target.value)}
+                          onClick={(e) => e.stopPropagation()} // Add this line
                           className="rounded-[6px] h-28 bg-indigo-900 px-2 mx-2 py-[6px] text-sm text-white placeholder:text-white/30"
                           placeholder="Add a new comment"
                         />
@@ -297,7 +296,8 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
                               commentData.user.id === user?.id ? (
                                 <button
                                   key={commentData.id}
-                                  onClick={() => handleEditClick(commentData)}
+                                  onClick={(e) => { e.stopPropagation();
+                                    handleEditClick(commentData)}}
                                   className="text-white underline text-end mb-2"
                                 >
                                   Edit
@@ -309,7 +309,7 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
                             className="rounded-lg bg-indigo-900 px-2 py-1 font-medium text-indigo-200"
                             onClick={() => {
                               handleAddComment();
-                              handleOpenSettings();
+                              // handleOpenSettings();
                             }}
                             type="submit"
                           >
@@ -379,10 +379,10 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
         </div>
       </div>
 
-      <div className="">
+      <div className="px-3 md:px-0">
         {userComments.length > 0 ? (
           <div className="w-full flex mt-4">
-            <div className="relative w-full rounded-lg shadow-2xl p-0 overflow-hidden">
+            <div className="relative w-full rounded-lg p-0 overflow-hidden">
               {/* <div
                 className="overflow-y-auto h-64  rounded-lg shadow-md"
                 style={{ height: "400px" }}
@@ -390,7 +390,7 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
               {userComments.map((commentData, index) => (
                 <div
                   key={commentData.id}
-                  className="flex flex-col mb-4 p-4 bg-black/30 rounded-lg shadow-md"
+                  className="flex flex-col mb-4 p-4 bg-black/30 rounded-lg"
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <Image

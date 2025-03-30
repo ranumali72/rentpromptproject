@@ -19,7 +19,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
           <SidebarComponent/>
           <Providers>
-            <div className="flex w-full h-[calc(100vh-64px)] lg:h-screen lg:justify-between no-scrollbar flex-col overflow-y-auto whitespace-nowrap">
+            <div className="flex w-full h-[calc(100vh-64px)] lg:h-screen justify-between no-scrollbar flex-col overflow-y-auto whitespace-nowrap">
                 <div>
                 {children}
                 </div>
