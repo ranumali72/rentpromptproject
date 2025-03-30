@@ -163,7 +163,7 @@ export function AnimatedModelProduct({ user, productId, product }) {
   }
   return (
     <>
-      <div className="flex flex-col mt-24 mb-4">
+      <div className="flex flex-col mt-16 mb-4">
         <div className="flex items-center justify-between text-lg px-2">
           <h2 className="text-lg">Reviews</h2>
           <span className="text-lg"> Comments </span>
