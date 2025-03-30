@@ -19,7 +19,6 @@ interface OpenaiInputProps {
 
 const runOpenAi = async (args: OpenaiInputProps) => {
   const { apiKey, model, prompt, settings, image } = args;
-  console.log("image of client", image);
   const {
     maxTokens,
     frequencyPenalty,
