@@ -68,7 +68,7 @@ export function AnimatedModelProduct({ user, productId, product }) {
       toast.success("Comment added successfully!");
       fetchComments();
       setComments("");
-      window.location.reload();
+      setIsOpen(false);
     } catch (error) {
       toast.error("Failed to add comment. Please try again.");
     } finally {
@@ -163,78 +163,18 @@ export function AnimatedModelProduct({ user, productId, product }) {
   }
   return (
     <>
-      <div className="flex flex-col mt-16 mb-4">
+      <div className="flex flex-col mt-16 mb-4 px-4">
         <div className="flex items-center justify-between text-lg px-2">
           <h2 className="text-lg">Reviews</h2>
           <span className="text-lg"> Comments </span>
         </div>
         <div className="border-t-2 border-gray-300 my-2"></div>
-        <div className="flex  items-center justify-between">
-          {/* <Modal>
-            <ModalTrigger className="bg-indigo-700 mr-2 dark:bg-white dark:text-black text-white flex justify-center group/modal-btn">
-              <span
-                onClick={handleReviewClick}
-                className="text-center transition duration-500"
-              >
-                <span className="flex gap-1">
-                  Comment{" "}
-                  <span>
-                    <Plus />
-                  </span>
-                </span>
-              </span>
-            </ModalTrigger>
-            {isReviewOpen && (
-              <ModalBody className="bg-indigo-600">
-                <ModalContent>
-                  <div className="flex flex-col mt-4">
-                    {userComments.map((commentData) =>
-                      commentData.user.id === user?.id ? (
-                        <button
-                          key={commentData.id}
-                          onClick={() => handleEditClick(commentData)}
-                          className="text-white underline text-end mb-2"
-                        >
-                          Edit Comment
-                        </button>
-                      ) : null
-                    )}
-                  </div>
-                  <div className="w-full mt-2">
-                    <h2 className="text-xl font-semibold mb-4">
-                      {isEditing
-                        ? "Edit Your Comment Here..."
-                        : "Comment Here..."}
-                    </h2>
-                    <textarea
-                      value={comments}
-                      onChange={(e) => setComments(e.target.value)}
-                      placeholder="Write your comment here..."
-                      className="w-full max-h-40 h-32 p-2 border bg-indigo-700 rounded mb-4 outline-none text-white resize-none overflow-y-auto"
-                    />
-                  </div>
-                  <button
-                    onClick={handleAddComment}
-                    disabled={loading}
-                    className="bg-black/30 text-white dark:bg-white dark:text-black text-sm px-2 py-1 rounded-md border border-black/30 w-28"
-                  >
-                    {loading
-                      ? isEditing
-                        ? "Editing..."
-                        : "Commenting..."
-                      : isEditing
-                        ? "Save"
-                        : "Comment"}
-                  </button>
-                </ModalContent>
-              </ModalBody>
-            )}
-          </Modal> */}
+        <div className="flex items-center justify-between">
 
           <Modal>
             <span
               onClick={handleReviewClick}
-              className="text-center transition duration-500"
+              className="text-center transition duration-500 w-full"
             >
               <span className="flex gap-1">
                 <motion.div
@@ -253,7 +193,7 @@ export function AnimatedModelProduct({ user, productId, product }) {
                 >
                   <div className="h-full">
                     <div
-                      className="flex h-full flex-col justify-between gap-2 transition-all duration-300"
+                      className="flex h-full flex-col justify-between gap-2 transition-all duration-300 cursor-pointer"
                       onClick={handleOpenSettings}
                     >
                       <div className="group flex items-center justify-between gap-2 transition-all duration-300">
@@ -276,7 +216,7 @@ export function AnimatedModelProduct({ user, productId, product }) {
                         )}
                         <button
                           className="size-8 transform-gpu text-neutral-400 transition-colors duration-500 hover:text-neutral-300"
-                          onClick={handleOpenSettings}
+                          onClick={() => setIsOpen(false)} // Change to just close modal
                           type="button"
                         >
                           <PlusIcon
@@ -294,9 +234,10 @@ export function AnimatedModelProduct({ user, productId, product }) {
                         initial={{ opacity: 0, filter: "blur(4px)" }}
                         transition={{ duration: 1.2, type: "spring" }}
                       >
-                        <textarea
+                       <textarea
                           value={comments}
                           onChange={(e) => setComments(e.target.value)}
+                          onClick={(e) => e.stopPropagation()} // Add this line
                           className="rounded-[6px] h-28 bg-indigo-900 px-2 mx-2 py-[6px] text-sm text-white placeholder:text-white/30"
                           placeholder="Add a new comment"
                         />
@@ -306,7 +247,10 @@ export function AnimatedModelProduct({ user, productId, product }) {
                               commentData.user.id === user?.id ? (
                                 <button
                                   key={commentData.id}
-                                  onClick={() => handleEditClick(commentData)}
+                                  onClick={(e) =>{
+                                    e.stopPropagation(); // Prevent modal from closing
+                                    handleEditClick(commentData);
+                                  }}
                                   className="text-white underline text-end mb-2"
                                 >
                                   Edit
@@ -318,7 +262,7 @@ export function AnimatedModelProduct({ user, productId, product }) {
                             className="rounded-lg bg-indigo-900 px-2 py-1 font-medium text-indigo-200"
                             onClick={() => {
                               handleAddComment();
-                              handleOpenSettings();
+                              // handleOpenSettings();
                             }}
                             type="submit"
                           >
@@ -388,14 +332,14 @@ export function AnimatedModelProduct({ user, productId, product }) {
         </div>
       </div>
 
-      <div className="">
+      <div className="px-4">
         {userComments.length > 0 ? (
           <div className="w-full flex  mt-4">
-            <div className="relative w-full  rounded-lg shadow-2xl p-0 overflow-hidden">
+            <div className="relative w-full  rounded-lg p-0 overflow-hidden">
               {userComments.map((commentData) => (
                 <div
                   key={commentData.id}
-                  className="flex flex-col mb-4 p-4 bg-black/30 rounded-lg shadow-md"
+                  className="flex flex-col mb-4 p-4 bg-black/30 rounded-lg"
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <Image

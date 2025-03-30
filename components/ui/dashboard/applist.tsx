@@ -47,7 +47,7 @@ const AIAppList = ({
   const renderRapp = (data: any) => (
     <article
       key={data.id}
-      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60 mx-4 md:mx-6 cursor-pointer"
+      className="md:flex items-center bg-dash-foreground rounded-lg shadow-lg overflow-hidden md:h-60 md:mx-6 cursor-pointer"
       onClick={(e) => {
         const target = e.target as HTMLElement; // Cast to HTMLElement
         if (!target.closest(".prevent-navigation")) {
@@ -148,7 +148,7 @@ const AIAppList = ({
             ? `${data.description.substring(0, 250)}...`
             : "No description Available"}
         </p>
-        <div className="flex justify-between gap-1 text-base font-medium text-gray-400 mb-2 ">
+        <div className="flex justify-between gap-1 text-base font-medium text-gray-400 ">
           <div className="flex items-center gap-2">
             <Badge className=" bg-indigo-300">
               <div>

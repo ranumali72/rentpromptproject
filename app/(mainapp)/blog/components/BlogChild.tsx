@@ -118,7 +118,7 @@ const BlogChild = () => {
 
 
     return (
-      <div className="px-4 md:flex lg:space-x-12 sm:space-x-2">
+      <div className="px-4 md:flex lg:space-x-12 sm:space-x-2 mt-3 md:mt-0">
         <div className="mt-3 hidden md:block">
           <BlogSidebar onFilterChange={handleFilter} />
         </div>
