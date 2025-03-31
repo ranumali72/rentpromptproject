@@ -54,6 +54,7 @@ const getOutput = async (props: GetOutputPropts) => {
         model: modelName,
         prompt: prompt,
         settings: settings,
+        image: image,
       });
       break;
     case "replicate":

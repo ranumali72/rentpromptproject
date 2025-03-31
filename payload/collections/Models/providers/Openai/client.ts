@@ -14,7 +14,6 @@ interface OpenaiInputProps {
     temperature?: number;
     topP?: number;
     presencePenalty?: number;
-    // streaming?: boolean;
   };
 }
 
@@ -31,18 +30,23 @@ const runOpenAi = async (args: OpenaiInputProps) => {
   } = settings;
 
   try {
-    const chat = new ChatOpenAI({
+    // Only include stopSequences if it exists and has at least one item
+    const config: any = {
       model: model,
       maxTokens: maxTokens || 500,
       apiKey: apiKey,
       frequencyPenalty: frequencyPenalty || 0,
       maxConcurrency: maxConcurrency || 1,
-      stopSequences: stopSequences || [],
       temperature: temperature || 0.5,
       topP: topP || 1,
       presencePenalty: presencePenalty || 0,
-      //   streaming: true,
-    });
+    };
+
+    if (stopSequences && stopSequences.length > 0) {
+      config.stopSequences = stopSequences;
+    }
+
+    const chat = new ChatOpenAI(config);
 
     const textContent = {
       type: "text",
@@ -76,4 +80,5 @@ const runOpenAi = async (args: OpenaiInputProps) => {
     return { error: e.message };
   }
 };
+
 export default runOpenAi;
