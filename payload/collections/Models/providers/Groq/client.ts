@@ -11,7 +11,7 @@ interface GroqInputProps {
   audio?: any;
   settings: {
     temperature?: number;
-    maxTokens?: number;
+    maxtokens?: number;
     seed?: number;
     stopSequences?: Array<string>;
     // streaming?: boolean;
@@ -35,7 +35,7 @@ const runGroq = async (args: GroqInputProps) => {
     systemPrompt,
   } = args;
   const {
-    maxTokens,
+    maxtokens,
     temperature,
     seed,
     stopSequences,
@@ -83,7 +83,7 @@ const runGroq = async (args: GroqInputProps) => {
           ],
           model: model,
           temperature: temperature,
-          max_tokens: maxTokens,
+          max_tokens: maxtokens,
           seed: seed,
           stop: stopSequences,
           frequency_penalty: frequency_penalty,
@@ -108,7 +108,7 @@ const runGroq = async (args: GroqInputProps) => {
           ],
           model: model,
           temperature: temperature,
-          max_tokens: maxTokens || 500,
+          max_tokens: maxtokens || 500,
           seed: seed,
           stop: stopSequences,
           frequency_penalty: frequency_penalty,
