@@ -19,6 +19,7 @@ import { log } from "node:console";
 import { AnimatedModalDemo } from "@/components/AnimatedModalDemo";
 import GetPrompt from "@/components/ui/GetPrompt";
 import coinImage from "../../../../public/img/coin-png.png";
+import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 
 // import { AppleCardsCarouselDemo } from "@/components/AppleCardCarousel";
 
@@ -109,15 +110,15 @@ const Page = async ({ params: { slug } }: PageProps) => {
     const diffInYears = Math.floor(diffInMonths / 12);
 
     if (diffInYears > 0)
-      return ` ${diffInYears} year${diffInYears > 1 ? "s" : ""} ago`;
+      return ` ${diffInYears} Year${diffInYears > 1 ? "s" : ""} ago`;
     if (diffInMonths > 0)
-      return ` ${diffInMonths} month${diffInMonths > 1 ? "s" : ""} ago`;
+      return ` ${diffInMonths} Month${diffInMonths > 1 ? "s" : ""} ago`;
     if (diffInDays > 0)
-      return ` ${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`;
+      return ` ${diffInDays} Day${diffInDays > 1 ? "s" : ""} ago`;
     if (diffInHours > 0)
-      return ` ${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`;
+      return ` ${diffInHours} Hour${diffInHours > 1 ? "s" : ""} ago`;
     if (diffInMin > 0)
-      return ` ${diffInMin} minute${diffInMin > 1 ? "s" : ""} ago`;
+      return ` ${diffInMin} Minute${diffInMin > 1 ? "s" : ""} ago`;
     return "Created just now";
   };
 
@@ -138,7 +139,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
             <ImageGallery images={validUrls} />
             <div>
               <div className="flex justify-between items-start md:items-center mb-3 flex-col-reverse md:flex-row gap-2">
-                <h1 className="text-3xl font-bold">{rapp.name}</h1>
+                <h1 className="text-3xl font-bold capitalize">{rapp.name}</h1>
                 <LikeButton
                   productId={rapp.id}
                   userId={user?.id ?? null}
@@ -206,10 +207,10 @@ const Page = async ({ params: { slug } }: PageProps) => {
         
         <div className="flex justify-between">
         <div className="flex flex-row gap-2">
-            <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
+            <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase ">
               {rapp.modelType}
             </h2>
-            <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded">
+            <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase">
               {rapp.modelName} 
             </h2>
           </div>
@@ -229,9 +230,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
             <Link
               href={`/users/${rapp.creatorName}`}
               // target="_blank"
-              className="bg-white text-indigo-600 px-2 py-1 rounded"
+              className="bg-white text-indigo-600 px-2 py-1 rounded first-letter:uppercase"
             >
-              @{rapp.creatorName == undefined ? "Anonymous" : rapp.creatorName}
+              @ {capitalizeFirstLetter(rapp.creatorName == undefined ? "Anonymous" : rapp.creatorName)}
             </Link>
           </div>
 

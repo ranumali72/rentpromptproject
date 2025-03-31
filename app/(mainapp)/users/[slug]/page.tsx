@@ -103,6 +103,7 @@ const page = async ({ params }: PageProps) => {
       },
     },
   });
+
   const { docs: bounties }: any = await payload.find({
     collection: "bounties",
     where: {
@@ -175,7 +176,7 @@ const page = async ({ params }: PageProps) => {
                   {interests.map((interest, i) => (
                     <div
                       key={i}
-                      className="bg-white/20 text-white px-2 py-1 rounded-full text-sm"
+                      className="bg-white/20 text-white px-2 py-1 rounded-full text-sm first-letter:uppercase"
                     >
                       {interest.trim()}
                     </div>
@@ -200,7 +201,7 @@ const page = async ({ params }: PageProps) => {
                   {skills.map((skill, i) => (
                     <div
                       key={i}
-                      className="bg-white/20 text-white px-2 py-1 rounded-full text-sm"
+                      className="bg-white/20 text-white px-2 py-1 rounded-full text-sm first-letter:uppercase"
                     >
                       {skill}
                     </div>
@@ -227,7 +228,7 @@ const page = async ({ params }: PageProps) => {
                       Working as <strong>{profession}</strong>
                     </p>
                   )}
-                  {experience && <p>{experience} years experienced</p>}
+                  {experience && <p>{experience} Years experienced</p>}
                 </div>
               )}
             </div>

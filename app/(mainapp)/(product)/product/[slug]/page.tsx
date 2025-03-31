@@ -153,15 +153,15 @@ const Page = async ({ params: { slug } }: PageProps) => {
     const diffInYears = Math.floor(diffInMonths / 12);
 
     if (diffInYears > 0)
-      return ` ${diffInYears} year${diffInYears > 1 ? "s" : ""} ago`;
+      return ` ${diffInYears} Year${diffInYears > 1 ? "s" : ""} ago`;
     if (diffInMonths > 0)
-      return ` ${diffInMonths} month${diffInMonths > 1 ? "s" : ""} ago`;
+      return ` ${diffInMonths} Month${diffInMonths > 1 ? "s" : ""} ago`;
     if (diffInDays > 0)
-      return ` ${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`;
+      return ` ${diffInDays} Day${diffInDays > 1 ? "s" : ""} ago`;
     if (diffInHours > 0)
-      return ` ${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`;
+      return ` ${diffInHours} Hour${diffInHours > 1 ? "s" : ""} ago`;
     if (diffInMin > 0)
-      return ` ${diffInMin} minute${diffInMin > 1 ? "s" : ""} ago`;
+      return ` ${diffInMin} Minute${diffInMin > 1 ? "s" : ""} ago`;
     return "Created just now";
   };
 
@@ -182,7 +182,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 <div className="border-x border-b border-muted mt-6">
                   <div className="lg:px-4 px-2 pt-1">
                     <div className="mt-4 flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-                      <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-50">
+                      <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-50 capitalize">
                         {product?.name}
                       </h1>
                       <ProductLikeButton
@@ -206,8 +206,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
                           />
                         </div>
                         <Link
-                          className="text-white ml-2 text-base md:text-xl"
+                          className="text-white ml-2 text-base md:text-xl first-letter:uppercase"
                           href={`/users/${userName}`}
+
                         >
                           {/* {(userName ?? userEmailName == undefined)
                             ? "Anonymous"
@@ -283,7 +284,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                           />
                         )}
                       </div>
-                      <div className="ml-4 rounded bg-pink-500 text-white px-2 pb-[3px] md:px-2 text-base md:text-md">
+                      <div className="ml-4 rounded bg-pink-500 text-white px-2 pb-[3px] md:px-2 text-base md:text-md uppercase">
                         {product.product_type}
                       </div>
                     </div>

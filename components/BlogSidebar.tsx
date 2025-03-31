@@ -51,10 +51,10 @@ const BlogSidebar = ({ className, onFilterChange = () => {} }: { className?: str
                 <div
                   key={menu.id}
                   onClick={() => handleSelectChange(menu.name)}
-                  className="flex items-center p-2 hover:bg-indigo-700 cursor-pointer rounded"
+                  className="flex items-center p-2 hover:bg-indigo-700 cursor-pointer rounded "
                 >
                   <div>{React.createElement(menu.icon, { size: "20", className: "mr-2" })}</div>
-                  <span>{menu.name}</span>
+                  <span className="first-letter:uppercase">{menu.name}</span>
                 </div>
               ))}
             </div>
@@ -73,7 +73,7 @@ const BlogSidebar = ({ className, onFilterChange = () => {} }: { className?: str
             }`}
           >
             <div>{menu.icon && React.createElement(menu.icon, { size: "20" })}</div>
-            <h3 style={{ transitionDelay: `${i + 3}00ms` }} className="whitespace-pre duration-500">
+            <h3 style={{ transitionDelay: `${i + 3}00ms` }} className="whitespace-pre duration-500 first-letter:uppercase">
               {menu.name}
             </h3>
           </button>

@@ -60,14 +60,14 @@ const Bounty = ({ bounties, user }) => {
                       </div>
 
                       {/* Bounty Title */}
-                      <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 leading-tight line-clamp-2">
+                      <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 leading-tight line-clamp-2 capitalize">
                         {bounty.title.length > 25
                           ? `${bounty.title.substring(0, 30)}...`
                           : bounty.title}
                       </h3>
 
                       {/* Content Preview */}
-                      <p className="text-gray-300 mb-4 line-clamp-2 text-md sm:text-lg">
+                      <p className="text-gray-300 mb-4 line-clamp-2 text-md sm:text-lg first-letter:uppercase">
                         {bounty.content.length > 30
                           ? `${bounty.content.substring(0, 50)}...`
                           : bounty.content}
@@ -76,10 +76,10 @@ const Bounty = ({ bounties, user }) => {
                       {/* Bounty Type and Applicants */}
                       <div className="flex justify-between items-center">
                         <p className="text-sm text-indigo-200 ">
-                          type: {bounty.bountyType}
+                          Type: {bounty.bountyType}
                         </p>
                         <p className="text-white text-sm">
-                          {bounty?.applicants?.length} applicants
+                          {bounty?.applicants?.length} Applicants
                         </p>
                       </div>
                     </div>

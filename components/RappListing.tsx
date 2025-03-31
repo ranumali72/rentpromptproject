@@ -22,6 +22,7 @@ import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
 import StarRating from "./RatingStar";
 import TotalRating from "./TotalRating";
+import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 
 interface RappListingProps {
   rapp: any | null;
@@ -128,7 +129,6 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
     window.location.href = `/ai-apps/${rapp.slug}`;
   };
 
-
   const getRelativeTime = (dateString: string): string => {
     const createdAt = new Date(dateString).getTime(); // Convert to timestamp (number)
     const now = new Date().getTime(); // Convert to timestamp (number)
@@ -142,15 +142,15 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
     const diffInYears = Math.floor(diffInMonths / 12);
 
     if (diffInYears > 0)
-      return ` ${diffInYears} year${diffInYears > 1 ? "s" : ""} ago`;
+      return ` ${diffInYears} Year${diffInYears > 1 ? "s" : ""} ago`;
     if (diffInMonths > 0)
-      return ` ${diffInMonths} month${diffInMonths > 1 ? "s" : ""} ago`;
+      return ` ${diffInMonths} Month${diffInMonths > 1 ? "s" : ""} ago`;
     if (diffInDays > 0)
-      return ` ${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`;
+      return ` ${diffInDays} Day${diffInDays > 1 ? "s" : ""} ago`;
     if (diffInHours > 0)
-      return ` ${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`;
+      return ` ${diffInHours} Hour${diffInHours > 1 ? "s" : ""} ago`;
     if (diffInMin > 0)
-      return ` ${diffInMin} minute${diffInMin > 1 ? "s" : ""} ago`;
+      return ` ${diffInMin} Minute${diffInMin > 1 ? "s" : ""} ago`;
     return "Created just now";
   };
   return (
@@ -234,23 +234,25 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
               <p className="font-bold">{likes}</p>
             </div> */}
             <div className="">
-              <p className="px-2 py-[1px] flex items-center pb-[3px] text-sm rounded bg-indigo-400 text-white font-semibold ">
+              <p className="px-2 py-[2px] flex items-center text-sm rounded bg-indigo-400 text-white font-semibold uppercase">
                 {rapp.modelType}
               </p>
             </div>
             <div className="flex gap-1 ">
-              <p className="px-2 flex items-center text-xs rounded bg-white text-indigo-600 font-bold border">
+              <p className="px-2 flex items-center text-xs rounded bg-white text-indigo-600 font-bold border uppercase">
                 {rapp.modelName}
               </p>
 
               <div className=" w-auto">
                 <p
-                  className={`rounded px-1 pl-[5px] ${(rapp.totalCost + rapp.price ) === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}
+                  className={`rounded px-1 pl-[5px] ${rapp.totalCost + rapp.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}
                 >
                   <span className="mb-[1px] text-md pr-[2px]">
-                    {(rapp.totalCost + rapp.price ) === 0 ? "FREE" : rapp.totalCost+ rapp.price}
+                    {rapp.totalCost + rapp.price === 0
+                      ? "FREE"
+                      : rapp.totalCost + rapp.price}
                   </span>
-                  {(rapp.totalCost + rapp.price ) === 0 ? (
+                  {rapp.totalCost + rapp.price === 0 ? (
                     ""
                   ) : (
                     <img
@@ -267,12 +269,12 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
           <div className="flex flex-col-2 items-start gap-4 md:gap-6 justify-between mt-1 w-full">
             <div className="w-[78%]">
-              <h3 className="font-medium truncate text-lg md:text-md">
+              <h3 className="font-medium truncate text-lg md:text-md capitalize">
                 {rapp.name}
               </h3>
             </div>
           </div>
-          <h3 className="mt-1 font-medium break-words line-clamp-2 text-md md:text-sm">
+          <h3 className="mt-1 font-medium break-words line-clamp-2 text-md md:text-sm first-letter:uppercase">
             {rapp.description}
           </h3>
         </Link>
@@ -314,7 +316,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
               </div>
               <div className=" md:w-1/2 flex-grow relative">
                 <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
-                  <DrawerTitle className="text-xl mb-1">
+                  <DrawerTitle className="text-xl mb-1 capitalize">
                     {rapp.name}
                   </DrawerTitle>
                   <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
@@ -337,7 +339,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                           href={href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-500 hover:underline"
+                          className="text-blue-500 hover:underline first-letter:uppercase"
                         >
                           {children}
                         </a>
@@ -348,8 +350,10 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                     className="inline"
                   >
                     {isDescriptionExpanded
-                      ? rapp.description
-                      : `${rapp.description?.substring(0, 100)}...`}
+                      ? capitalizeFirstLetter(rapp.description)
+                      : capitalizeFirstLetter(
+                          `${rapp.description?.substring(0, 100)}...`
+                        )}
                   </ReactMarkdown>
                   <span
                     className="text-indigo-500 cursor-pointer"
@@ -362,19 +366,24 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                 <div className="flex flex-col gap-2"></div>
                 <DrawerTitle className="mb-3 hover:text-indigo-400">
                   <Link href={`/users/${rapp?.creator?.user_name}`}>
-                    @ {rapp?.creator?.user_name || "Anonymous"}
+                    @{" "}
+                    {capitalizeFirstLetter(
+                      rapp?.creator?.user_name || "Anonymous"
+                    )}
                   </Link>
                 </DrawerTitle>
 
                 <div className="flex justify-between ">
                   <div
-                    className={`flex flex-row rounded ${(rapp.totalCost + rapp.price ) === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} w-fit mb-3 px-2 items-center`}
+                    className={`flex flex-row rounded ${rapp.totalCost + rapp.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} w-fit px-2 items-center`}
                   >
-                    <p className="text-xl font-bold">
+                    <p className="text-md font-bold">
                       {" "}
-                      {(rapp.totalCost + rapp.price ) === 0 ? "FREE" : rapp.totalCost + rapp.price}
+                      {rapp.totalCost + rapp.price === 0
+                        ? "FREE"
+                        : rapp.totalCost + rapp.price}
                     </p>
-                    {(rapp.totalCost + rapp.price ) === 0 ? (
+                    {rapp.totalCost + rapp.price === 0 ? (
                       ""
                     ) : (
                       <img
@@ -386,7 +395,9 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                     )}
                   </div>
                   <div>
-                    <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">{getRelativeTime(rapp.newest)}</div>
+                    <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">
+                      {getRelativeTime(rapp.newest)}
+                    </div>
                   </div>
                 </div>
                 <p className="pb-16 lg:pb-16">

@@ -75,7 +75,7 @@ const Course = ({ courses, user }) => {
                             <p className="text-sm">{course.time}</p>
                           </div>
 
-                          <p className="flex gap-1 items-center">
+                          <p className="flex gap-1 items-center  first-letter:uppercase">
                             <SignalMedium size={28} className="mb-2 -mr-2" />
                             {course.level}
                           </p>
@@ -83,13 +83,13 @@ const Course = ({ courses, user }) => {
                       </div>
 
                       <div className="flex items-center gap-1 "></div>
-                      <h4 className="text-3xl">{`${
+                      <h4 className="text-3xl capitalize">{`${
                         course.title.length > 15
                           ? course.title.substring(0, 15) + "..."
                           : course.title
                       }`}</h4>
                       <div className="flex justify-between items-center gap-3 ">
-                        <h4 className="text-md text-gray-300 line-clamp-2">
+                        <h4 className="text-md text-gray-300 line-clamp-2 first-letter:uppercase">
                           {`${
                             course.description.length > 50
                               ? course.description.substring(0, 60) + "..."

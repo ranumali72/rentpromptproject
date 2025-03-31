@@ -314,13 +314,13 @@ const AcademyChild = ({user}:AcademyChildProps) => {
                     </div>
 
                     <div className="flex items-center gap-1 "></div>
-                    <h4 className="text-3xl">{`${
+                    <h4 className="text-3xl capitalize">{`${
                       course.title.length > 50
                         ? course.title.substring(0, 50) + "..."
                         : course.title
                     }`}</h4>
                     <div className="flex justify-between items-center gap-3">
-                      <h4 className="text-md text-gray-300">
+                      <h4 className="text-md text-gray-300 first-letter:uppercase">
                         {`${
                           course.description.length > 100
                             ? course.description.substring(0, 110) + "..."
@@ -329,7 +329,7 @@ const AcademyChild = ({user}:AcademyChildProps) => {
                       </h4>
                     </div>
                     <div className="flex justify-between mt-2 gap-5 z-10">
-                      <span className="bg-white px-2 py-1 rounded-lg text-indigo-800 whitespace-nowrap">
+                      <span className="bg-white px-2 py-1 rounded-lg text-indigo-800 whitespace-nowrap first-letter:uppercase">
                         {course.type}
                       </span>
                       <button
@@ -426,7 +426,7 @@ const AcademyChild = ({user}:AcademyChildProps) => {
           }}
         >
           <div className="space-y-3 py-2 pb-2">
-            <p className="text-2xl font-bold">{showAlldescription?.title}</p>
+            <p className="text-2xl font-bold capitalize">{showAlldescription?.title}</p>
             <div className="text-lg max-h-72 overflow-y-auto">
               <ReactMarkdown
                 components={{
@@ -435,12 +435,13 @@ const AcademyChild = ({user}:AcademyChildProps) => {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-500 hover:underline"
+                      className="text-blue-500 hover:underline "
                     >
                       {children}
                     </a>
                   ),
                 }}
+                className="first-letter:uppercase"
                 remarkPlugins={[remarkGfm]}
                 rehypePlugins={[rehypeRaw]}
               >

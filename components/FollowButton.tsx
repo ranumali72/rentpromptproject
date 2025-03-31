@@ -109,7 +109,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
   return (
     <div className="flex flex-col gap-3 sm:gap-4 justify-center sm:justify-start items-center sm:items-start ">
       <div className="flex gap-6 sm:gap-8 justify-center items-center">
-        <div className="text-white text-3xl font-medium">
+        <div className="text-white text-3xl font-medium first-letter:uppercase">
           {userName ?? userEmail}
         </div>
         <button
