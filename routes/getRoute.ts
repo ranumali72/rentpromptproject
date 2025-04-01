@@ -228,11 +228,11 @@ if (name.length > 0) {
 }
 
     // Step 5: Fetch `rapps` with filters applied
-    const fetchLimit = sort === "isFeatured" ? 100 : limit; // Fetch more items if sorting by isFeatured
+    // const fetchLimit = sort === "isFeatured" ? 100 : limit; // Fetch more items if sorting by isFeatured
     const {
       docs: items,
-      hasNextPage,
-      nextPage,
+      // hasNextPage,
+      // nextPage,
     } = await payload.find({
       collection: "rapps",
       where: {
@@ -244,8 +244,8 @@ if (name.length > 0) {
         ...queryOpts,
       },
       depth: 1,
-      limit:fetchLimit, // Use the provided limit (default to 10)
-      page:currentPage
+       limit:1000 // Use the provided limit (default to 10)
+      // page:currentPage
     });
 
     let finalItems = items.map((item: any) => ({
@@ -286,12 +286,22 @@ if (name.length > 0) {
         finalItems = finalItems.filter((item: any) => item.isFeatured === true);        
       }
     }
-    
+
+    const startIndex = (currentPage - 1) * limit;
+    const paginatedItems = finalItems.slice(startIndex, startIndex + limit);
 
     return res.json({
-      items: finalItems,
-      nextPage: hasNextPage ? nextPage : null,
+      items: paginatedItems,
+      nextPage: startIndex + limit < finalItems.length ? currentPage + 1 : null,
     });
+
+    
+    
+
+    // return res.json({
+    //   items: finalItems,
+    //   nextPage: hasNextPage ? nextPage : null,
+    // });
 
   } catch (error) {
     console.error("Error fetching rapps:", error);
@@ -302,8 +312,14 @@ if (name.length > 0) {
 
 
 const bounties = async (req: Request, res: Response) => {
+
+  
   try {
     const payload = await getPayloadClient();
+
+    const { page , limit  } = req.query;
+    const pageNumber = parseInt(page as string, 10) ;
+    const pageSize = parseInt(limit as string, 10) ;
 
       const { docs: items } = await payload.find({
         collection: "bounties",
@@ -329,8 +345,14 @@ const bounties = async (req: Request, res: Response) => {
       createdAt: bounty.createdAt,
     }));
 
+
+    const startIndex = (pageNumber - 1) * pageSize;
+    const paginatedBounties = Bounties.slice(startIndex, startIndex + pageSize);
+    const hasMore = startIndex + pageSize < Bounties.length;
+
     return res.status(200).json({
-      data: Bounties,
+      data: paginatedBounties,
+      hasMore,
     });
   } catch (error) {
     console.error("Error fetching :", error);

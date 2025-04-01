@@ -652,11 +652,12 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           </div>
           {displayProducts ? (
             <ProductReelExplore
-              query={{ limit: 0 }}
+              query={{  }}
               filters={productReelFilterCriteria}
               title=""
               user={user}
               component="marketplace"
+              
             />
           ) : (
             <div className="flex flex-col">

@@ -45,7 +45,7 @@ const RentReel: React.FC<RentReelProps> = ({
     const [noMoreData, setNoMoreData] = useState(false);
 
     const fetchRapps = async (queryParams, pageToFetch, limit) => {
-        console.log("fetchRapps called with:", queryParams, pageToFetch, limit);
+      
         setIsLoading(true);
     
         try {
