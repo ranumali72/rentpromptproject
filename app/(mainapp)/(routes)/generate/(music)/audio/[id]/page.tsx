@@ -53,8 +53,7 @@ const ModelDetails = () => {
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
-  // console.log("modelSettings",modelSettings)
-  // console.log("audio model data", model);
+
   useEffect(() => {
     if (!id) return;
     const fetchModel = async () => {
@@ -228,7 +227,7 @@ const ModelDetails = () => {
           {/* Model Information Section */}
           <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700">
             <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
-              <h1 className="text-3xl font-extrabold text-white">
+              <h1 className="text-3xl font-extrabold text-white capitalize">
                 {model.name}
               </h1>
               <div className="text-base bg-indigo-600 px-3 py-2 rounded-md shadow-md">
@@ -256,7 +255,7 @@ const ModelDetails = () => {
                 </span>
               </div>
             </div>
-            <p className="text-lg text-gray-300 mb-4">{model.description}</p>
+            <p className="text-lg text-gray-300 mb-4 first-letter:uppercase">{model.description}</p>
             <p className="text-base mb-2">
               <strong>Model Type:</strong>
               <div className=" px-2 py-[2px] rounded-md w-fit inline ml-2 bg-indigo-600 uppercase">

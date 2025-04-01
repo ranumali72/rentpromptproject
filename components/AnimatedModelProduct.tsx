@@ -354,7 +354,7 @@ export function AnimatedModelProduct({ user, productId, product }) {
                     />
                     <Link
                       href={`/users/${commentData.user.user_name}`}
-                      className=" text-white font-semibold py-1 rounded"
+                      className=" text-white font-semibold py-1 rounded first-letter:uppercase"
                     >
                       {commentData.user.user_name}
                     </Link>

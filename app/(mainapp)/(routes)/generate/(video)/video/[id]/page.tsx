@@ -98,9 +98,7 @@ const ModelDetails = () => {
 
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
-      // console.log("formObject", formObject);
-
-      // console.log("modelSettings video", modelSettings);
+      
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
         { obj: formObject, settings: modelSettings, url: base64Image }
@@ -167,7 +165,7 @@ const ModelDetails = () => {
   if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
   if (!model) return <p>No model found.</p>;
 
-  // console.log("model video", model);
+
   return (
     <>
       <div className="min-h-screen py-10">
@@ -187,7 +185,7 @@ const ModelDetails = () => {
           {/* Model Information Section */}
           <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700">
             <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
-              <h1 className="text-3xl font-extrabold text-white">
+              <h1 className="text-3xl font-extrabold text-white capitalize">
                 {model.name}
               </h1>
               <div className="text-base bg-indigo-600 px-3 py-2 rounded-md shadow-md">
@@ -242,7 +240,7 @@ const ModelDetails = () => {
                       key={example.id}
                       className="bg-indigo-600 text-white p-4 mt-3 rounded-md border border-indigo-500 w-fit"
                     >
-                      <p>
+                      <p className="first-letter:uppercase">
                         <strong className="text-yellow-400">
                           Example {index + 1}:
                         </strong>{" "}

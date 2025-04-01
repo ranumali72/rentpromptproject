@@ -22,6 +22,7 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
 import { actionAsyncStorage } from "next/dist/client/components/action-async-storage.external";
+import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 
 interface RentListingProps {
   rentproduct: Rapp | any;
@@ -124,8 +125,8 @@ const RentListing = ({
   }, [index]);
 
   if (!rentproduct || !isVisible) return <ProductPlaceholder />;
-  
   const getRelativeTime = (dateString: string): string => {
+    
     const createdAt = new Date(dateString).getTime(); // Convert to timestamp (number)
     const now = new Date().getTime(); // Convert to timestamp (number)
     const diffInMs = now - createdAt; // Now both are numbers
@@ -138,15 +139,15 @@ const RentListing = ({
     const diffInYears = Math.floor(diffInMonths / 12);
 
     if (diffInYears > 0)
-      return ` ${diffInYears} year${diffInYears > 1 ? "s" : ""} ago`;
+      return ` ${diffInYears} Year${diffInYears > 1 ? "s" : ""} ago`;
     if (diffInMonths > 0)
-      return ` ${diffInMonths} month${diffInMonths > 1 ? "s" : ""} ago`;
+      return ` ${diffInMonths} Month${diffInMonths > 1 ? "s" : ""} ago`;
     if (diffInDays > 0)
-      return ` ${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`;
+      return ` ${diffInDays} Day${diffInDays > 1 ? "s" : ""} ago`;
     if (diffInHours > 0)
-      return ` ${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`;
+      return ` ${diffInHours} Hour${diffInHours > 1 ? "s" : ""} ago`;
     if (diffInMin > 0)
-      return ` ${diffInMin} minute${diffInMin > 1 ? "s" : ""} ago`;
+      return ` ${diffInMin} Minute${diffInMin > 1 ? "s" : ""} ago`;
     return "Created just now";
   };
   return (
@@ -179,7 +180,7 @@ const RentListing = ({
           />
           <div className="text-white absolute bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 px-2 py-1 w-full bottom-0 left-0 z-20">
             <div className="flex justify-between items-center gap-2">
-              <p className="font-bold text-sm truncate">{rentproduct.name}</p>
+              <p className="font-bold text-sm truncate capitalize">{rentproduct.name}</p>
               <div
                 className={`flex ${totalRating ? "gap-2" : "gap-1"} items-center  px-2 py-1 rounded-md`}
               >
@@ -207,7 +208,7 @@ const RentListing = ({
               </div>
             </div>
           </div>
-          <div className="absolute top-2 left-2 bg-indigo-500 px-2 py-1 rounded text-xs">
+          <div className="absolute top-2 left-2 bg-indigo-500 px-2 py-1 rounded text-xs uppercase">
             {rentproduct.modelType}
           </div>
           {/* <div className="absolute top-2 right-2 bg-indigo-500 px-2 py-1 rounded text-xs">
@@ -251,7 +252,7 @@ const RentListing = ({
               </div>
               <div className=" md:w-1/2 flex-grow relative">
                 <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
-                  <DrawerTitle className="text-xl mb-1 truncate">
+                  <DrawerTitle className="text-xl mb-1 truncate capitalize">
                     {rentproduct.name}
                   </DrawerTitle>
                   <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
@@ -280,6 +281,7 @@ const RentListing = ({
                         </a>
                       ),
                     }}
+                    className="first-letter:uppercase"
                     remarkPlugins={[remarkGfm]}
                     rehypePlugins={[rehypeRaw]}
                   >
@@ -296,8 +298,8 @@ const RentListing = ({
                 </DrawerDescription>
 
                 <Link href={`/users/${rentproduct?.creator?.user_name}`}>
-                  <p className="my-2 hover:text-indigo-400">
-                    @{rentproduct?.creator?.user_name || "Anonymous"}
+                  <p className="my-2 hover:text-indigo-400 first-letter:uppercase">
+                    @{capitalizeFirstLetter(rentproduct?.creator?.user_name || "Anonymous")}
                   </p>
                 </Link>
              <div className="flex justify-between">
@@ -322,7 +324,7 @@ const RentListing = ({
                   )}
                 </div>
                 <div>
-                <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">{getRelativeTime(rentproduct.newest)}</div>
+                <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">{getRelativeTime(rentproduct?.newest || rentproduct?.createdAt || "")}</div>
                 </div>
              </div>
                 <p className="pb-16 lg:pb-16">

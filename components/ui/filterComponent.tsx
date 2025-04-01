@@ -69,27 +69,31 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
           Reset Filters ✖
         </button>
         {sections.map((section) => (
-  <div className="mb-4" key={section.title}>
-    <h3 className="font-bold mb-2">{section.title}</h3>
-    <div className="flex flex-wrap gap-2">
-      {section.options.map((option) => (
-        <div
-          key={option.value}
-          className={`cursor-pointer flex items-center justify-center px-3 py-1 border rounded-lg text-xs font-semibold ${
-            option.checked
-              ? "bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 text-white border-indigo-600"
-              : "bg-white text-dash border-indigo-400"
-          }`}
-          onClick={() =>
-            handleCheckboxChange(section.title, option.value, !option.checked)
-          }
-        >
-          {option.label}
-        </div>
-      ))}
-    </div>
-  </div>
-))}
+          <div className="mb-4" key={section.title}>
+            <h3 className="font-bold mb-2">{section.title}</h3>
+            <div className="flex flex-wrap gap-2">
+              {section.options.map((option) => (
+                <div
+                  key={option.value}
+                  className={`cursor-pointer flex items-center justify-center px-3 py-1 border rounded-lg text-xs font-semibold ${
+                    option.checked
+                      ? "bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 text-white border-indigo-600"
+                      : "bg-white text-dash border-indigo-400"
+                  }`}
+                  onClick={() =>
+                    handleCheckboxChange(
+                      section.title,
+                      option.value,
+                      !option.checked
+                    )
+                  }
+                >
+                 <span className="first-letter:uppercase"> {option.label} </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
 
         {/* <div className="mb-4">
           <h3 className="font-bold mb-2">Assets Type</h3>
@@ -196,7 +200,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                               )
                             }
                           />
-                          <span className="ml-2">{option.label}</span>
+                          <span className="ml-2 first-letter:uppercase">{option.label}</span>
                         </label>
                       ))}
                     </div>
@@ -208,21 +212,20 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
             <div className="mb-4">
               <h3 className="font-bold mb-2">Assets Type</h3>
               <div className="flex items-center gap-3 mb-2">
-              <Button
-      variant={`${displayProducts ? 'gradient' : 'white'}`}
-      className="w-full p-2 text-center rounded-lg"
-      onClick={ onToggleDisplay}
-    >
-      AI Apps
-    </Button>
-    <Button
-      variant={`${displayProducts ? 'white' : 'gradient'}`}
-      className="w-full p-2 text-center rounded-lg"
-      onClick={ onToggleDisplay}
-
-    >
-      Products
-    </Button>
+                <Button
+                  variant={`${displayProducts ? "gradient" : "white"}`}
+                  className="w-full p-2 text-center rounded-lg"
+                  onClick={onToggleDisplay}
+                >
+                  AI Apps
+                </Button>
+                <Button
+                  variant={`${displayProducts ? "white" : "gradient"}`}
+                  className="w-full p-2 text-center rounded-lg"
+                  onClick={onToggleDisplay}
+                >
+                  Products
+                </Button>
               </div>
             </div>
             <button

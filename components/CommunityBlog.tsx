@@ -25,7 +25,6 @@ const CommunityBlog = () => {
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-
         const response = await fetch(`/api/blogs/getFeaturedBlogs`, {
           method: "GET",
           headers: {
@@ -40,7 +39,6 @@ const CommunityBlog = () => {
           setFilteredBlogs(featuredBlogs.data);
           setLoading(false);
         }
-
       } catch (err) {
         setLoading(false);
       }
@@ -125,10 +123,10 @@ const CommunityBlog = () => {
 
                   <div className="px-4 py-2 mb-6 flex flex-col justify-between">
                     <div>
-                      <h5 className="text-gray-100 font-bold text-lg tracking-tight mb-2 break-words whitespace-normal line-clamp-2">
+                      <h5 className="text-gray-100 font-bold text-lg tracking-tight mb-2 break-words whitespace-normal line-clamp-2 capitalize">
                         {blog.title}
                       </h5>
-                      <p className="font-normal text-xs text-gray-200 mb-3 line-clamp-3">
+                      <p className="font-normal text-xs text-gray-200 mb-3 line-clamp-3 first-letter:uppercase">
                         {blog.content.substring(0, 155)}...
                       </p>
                     </div>
@@ -136,13 +134,12 @@ const CommunityBlog = () => {
                       {blog.tags.split(",").map((tag, index) => (
                         <span
                           key={index}
-                          className="bg-gray-100 text-gray-800 text-xs font-medium px-2 py-1 rounded"
+                          className="bg-gray-100 text-gray-800 text-xs font-medium px-2 py-1 rounded first-letter:uppercase"
                         >
                           {tag}
                         </span>
                       ))}
                     </div>
-
                   </div>
                 </div>
               </Link>

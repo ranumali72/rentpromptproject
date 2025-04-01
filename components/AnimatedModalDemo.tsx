@@ -406,7 +406,7 @@ export function AnimatedModalDemo({ user, rappId, rapp }) {
                     <Link
                       href={`/users/${commentData.user.user_name}`}
                       // target="_blank"
-                      className=" text-white font-semibold py-1 rounded"
+                      className=" text-white font-semibold py-1 rounded first-letter:uppercase"
                     >
                       {/* <p className="text-indigo-600 font-medium text-base"> */}
                       {commentData.user.user_name}

@@ -161,6 +161,9 @@ module.exports = {
 		  pulse: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite "
 		},
   },
+  corePlugins: {
+    firstLetter: true, // Ensure this utility is enabled
+  },
   plugins: [require("tailwindcss-animate"), require('tailwindcss-motion'), addVariablesForColors,
   function ({ addUtilities }:any) {
     addUtilities({

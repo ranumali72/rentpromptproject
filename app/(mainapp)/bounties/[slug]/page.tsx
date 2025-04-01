@@ -147,12 +147,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
               </>
             )}
           </span>
-          <h1 className="text-3xl py-2 mt-2 md:text-4xl">
+          <h1 className="text-3xl py-2 mt-2 md:text-4xl capitalize">
             {bounty.title as string}
           </h1>
         </div>
         <div className="my-2 mb-2 space-x-2">
-          <span className="px-3 py-1 rounded-lg text-indigo-700 bg-white">
+          <span className="px-3 py-1 rounded-lg text-indigo-700 bg-white uppercase">
             {bounty.bountyType as string}
           </span>
           <span className="space-x-2">
@@ -160,7 +160,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               bounty.tags.map((item, index) => (
                 <span
                   key={item}
-                  className="px-3 py-1 rounded-lg text-indigo-700 bg-white space-x-2"
+                  className="px-3 py-1 rounded-lg text-indigo-700 bg-white space-x-2 uppercase"
                 >
                   {item}
                   {index < (bounty.tags as string[]).length - 1}

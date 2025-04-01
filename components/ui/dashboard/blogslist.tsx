@@ -103,8 +103,12 @@ const BlogList = ({
             </div>
             {data.adminReview && (
               <div
-                className="cursor-pointer"
-                onClick={() => setAdminReview(!adminReview)}
+                className="cursor-pointer hover:bg-indigo-800  rounded-full p-2"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setAdminReview(!adminReview);
+                }}
+                // onClick={() => setAdminReview(!adminReview)}
               >
                 <BellRing size={18} />
                 <SpaceModal
@@ -149,7 +153,7 @@ const BlogList = ({
 
     </article>
   );
-  // console.log("blogs", blogs);
+ 
   return (
     <div className="relative ">
       <div className="relative overflow-x-hidden">

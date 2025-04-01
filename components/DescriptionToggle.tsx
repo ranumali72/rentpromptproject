@@ -24,6 +24,7 @@ const DescriptionToggle = ({ description }) => {
             </a>
           ),
         }}
+        className='first-letter:uppercase'
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw]}
       >
