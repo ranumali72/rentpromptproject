@@ -111,9 +111,9 @@ const BountyCard: React.FC<BountyCardProps> = ({
                           const weeksDifference = Math.floor(
                             daysDifference / 7
                           );
-                          return `${weeksDifference} week${weeksDifference > 1 ? "s" : ""} ago`;
+                          return `${weeksDifference} Week${weeksDifference > 1 ? "s" : ""} ago`;
                         } else {
-                          return `${daysDifference} day${daysDifference > 1 ? "s" : ""} ago`;
+                          return `${daysDifference} Day${daysDifference > 1 ? "s" : ""} ago`;
                         }
                       })()}
                     </li>
@@ -128,7 +128,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
               </div>
 
               <div>
-                <h3 className="text-2xl md:text-3xl font-medium">
+                <h3 className="text-2xl md:text-3xl font-medium capitalize">
                   {`${
                     bounty?.title?.length > 50
                       ? bounty?.title.substring(0, 50) + "..."
@@ -138,7 +138,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
               </div>
 
               <div className="flex justify-between sm:items-center flex-col sm:flex-row gap-3 -mt-1 md:mt-2">
-                <p className="text-sm text-gray-300">
+                <p className="text-sm text-gray-300 first-letter:uppercase">
                   {`${
                     bounty?.content?.length > 100
                       ? bounty?.content.substring(0, 120) + "..."
@@ -149,9 +149,9 @@ const BountyCard: React.FC<BountyCardProps> = ({
                   <div className="flex flex-row items-center justify-end ml-4-4">
                     {/* <AnimatedTooltip items={people} component={'bountypage'} /> */}
                     {bounty?.applicants > 0 ? (
-                      <div>{bounty?.applicants} applicants</div>
+                      <div>{bounty?.applicants} Applicants</div>
                     ) : (
-                      <div> No applicants</div>
+                      <div> No Applicants</div>
                     )}
                   </div>
                 </div>
@@ -227,9 +227,9 @@ const BountyCard: React.FC<BountyCardProps> = ({
                           const weeksDifference = Math.floor(
                             daysDifference / 7
                           );
-                          return `${weeksDifference} week${weeksDifference > 1 ? "s" : ""} ago`;
+                          return `${weeksDifference} Week${weeksDifference > 1 ? "s" : ""} ago`;
                         } else {
-                          return `${daysDifference} day${daysDifference > 1 ? "s" : ""} ago`;
+                          return `${daysDifference} Day${daysDifference > 1 ? "s" : ""} ago`;
                         }
                       })()}
                     </li>
@@ -248,7 +248,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
               </div>
 
               <div>
-                <h3 className="text-2xl md:text-3xl font-medium line-clamp-2 leading-7 mt-1 ">
+                <h3 className="text-2xl md:text-3xl font-medium line-clamp-2 leading-7 mt-1 capitalize">
                   {`${
                     bounty?.title.length > 50
                       ? bounty?.title.substring(0, 50) + "..."
@@ -258,7 +258,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
               </div>
 
               <div className="flex justify-between sm:items-center flex-col sm:flex-row gap-3 mt-1 md:mt-2">
-                <p className="text-sm text-gray-300">
+                <p className="text-sm text-gray-300 first-letter:uppercase">
                   {`${
                     bounty?.content.length > 100
                       ? bounty?.content.substring(0, 120) + "..."
@@ -269,9 +269,9 @@ const BountyCard: React.FC<BountyCardProps> = ({
                   <div className="flex flex-row items-center justify-end  ml-4">
                     {/* <AnimatedTooltip items={people} component={'bountypage'} /> */}
                     {bounty?.applicants > 0 ? (
-                      <div>{bounty?.applicants} applicants</div>
+                      <div>{bounty?.applicants} Applicants</div>
                     ) : (
-                      <div>No applicants</div>
+                      <div>No Applicants</div>
                     )}
                   </div>
                 </div>

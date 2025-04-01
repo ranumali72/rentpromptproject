@@ -38,8 +38,8 @@ export const Timeline = ({ data }: { data: TimelineEntry[] }) => {
       ref={containerRef}
     >
       <div className=" mx-auto text-center flex items-center justify-center py-6 px-4 md:px-8 lg:px-8">
-        <h2 className="text-lg text-center md:text-5xl font-black mb-4 text-white dark:text-white max-w-4xl">
-          Rentprompt's journey
+        <h2 className="text-4xl text-center md:text-5xl font-black mb-4 text-white dark:text-white max-w-4xl">
+          Rentprompt&apos;s journey
         </h2>
       </div>
 

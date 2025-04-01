@@ -28,6 +28,7 @@ import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
 import ProductTotalRating from "./ProductTotalRating";
 import { log } from "node:console";
+import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 
 interface ProductListingProps {
   product: any | null;
@@ -157,17 +158,25 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
     const diffInYears = Math.floor(diffInMonths / 12);
 
     if (diffInYears > 0)
-      return ` ${diffInYears} year${diffInYears > 1 ? "s" : ""} ago`;
+      return ` ${diffInYears} Year${diffInYears > 1 ? "s" : ""} ago`;
     if (diffInMonths > 0)
-      return ` ${diffInMonths} month${diffInMonths > 1 ? "s" : ""} ago`;
+      return ` ${diffInMonths} Month${diffInMonths > 1 ? "s" : ""} ago`;
     if (diffInDays > 0)
-      return ` ${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`;
+      return ` ${diffInDays} Day${diffInDays > 1 ? "s" : ""} ago`;
     if (diffInHours > 0)
-      return ` ${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`;
+      return ` ${diffInHours} Hour${diffInHours > 1 ? "s" : ""} ago`;
     if (diffInMin > 0)
-      return ` ${diffInMin} minute${diffInMin > 1 ? "s" : ""} ago`;
+      return ` ${diffInMin} Minute${diffInMin > 1 ? "s" : ""} ago`;
     return "Created just now";
   };
+
+  const userName =
+  product?.user?.user_name ??
+  product?.user_name ??
+  (product?.user?.user_email || product?.user_email
+    ? (product?.user?.user_email || product?.user_email).split("@")[0]
+    : "Anonymous");
+
   return (
     <>
       <GlowingStarsBackgroundCard>
@@ -237,7 +246,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 <p
                   className={`rounded px-1 pl-[5px] ${product.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} text-white flex items-center justify-center font-bold`}
                 >
-                  <span className="mb-[1px] text-md pr-[2px]">
+                  <span className="mb-[1px] text-sm pr-[2px]">
                     {product.price === 0 ? "FREE" : product.price}
                   </span>
                   {product.price === 0 ? (
@@ -253,7 +262,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </p>
               </div>
               <div>
-                <p className="rounded px-1  pl-[5px] bg-white/30 text-white flex items-center justify-center font-bold">
+                <p className="rounded px-1 py-1 pl-[5px] bg-white/30 text-white flex items-center justify-center font-bold uppercase text-sm">
                   {listingCategory}
                 </p>
               </div>
@@ -262,12 +271,12 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
 
           <div className="flex flex-col-2 items-start gap-4 md:gap-6 justify-between mt-1 w-full">
             <div className="w-[78%]">
-              <h3 className="font-medium truncate text-lg md:text-md">
+              <h3 className="font-medium truncate text-lg md:text-md capitalize">
                 {product.name}
               </h3>
             </div>
           </div>
-          <h3 className="mt-1 font-medium truncate text-md md:text-sm">
+          <h3 className="mt-1 font-medium truncate text-md md:text-sm first-letter:uppercase">
             {product.description}
           </h3>
           {/* <div className="hover:cursor-default">
@@ -308,7 +317,9 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
               </div>
               <div className="md:w-1/2 flex-grow relative">
                 <div className="flex justify-between items-center mb-2 sm:mb-2 lg:mb-3">
-                  <DrawerTitle className="text-xl">{product.name}</DrawerTitle>
+                  <DrawerTitle className="text-xl capitalize">
+                    {product.name}
+                  </DrawerTitle>
                   <div className="flex rounded-xl items-center bg-white/30 px-2 py-1 gap-2">
                     <Heart
                       className={`cursor-pointer ${
@@ -342,8 +353,10 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                     rehypePlugins={[rehypeRaw]}
                   >
                     {isDescriptionExpanded
-                      ? product.description
-                      : `${product?.description?.substring(0, 100)}...`}
+                      ? capitalizeFirstLetter(product.description)
+                      : capitalizeFirstLetter(
+                          `${product?.description?.substring(0, 100)}...`
+                        )}
                   </ReactMarkdown>
                   <span
                     className="cursor-pointer text-gray-300"
@@ -356,15 +369,10 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 <DrawerTitle className="mb-3 hover:text-indigo-400">
                   <Link
                     href={`/users/${product?.user?.user_name ?? product?.user_name}`}
+                    className="first-letter:uppercase"
                   >
-                    @{" "}
-                    {product?.user?.user_name ??
-                      product?.user_name ??
-                      (product?.user?.user_email || product?.user_email
-                        ? (
-                            product?.user?.user_email || product?.user_email
-                          ).split("@")[0]
-                        : "Anonymous")}
+                    @{" "}{capitalizeFirstLetter(userName)}
+                 
                   </Link>
                 </DrawerTitle>
                 <div className="flex justify-between items-center mb-2 lg:mb-3">

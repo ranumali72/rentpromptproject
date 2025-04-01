@@ -121,7 +121,11 @@ const AIAppList = ({
             {data.adminReview && (
               <div
                 className="cursor-pointer"
-                onClick={() => setAdminReview(!adminReview)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setAdminReview(!adminReview);
+                }}
+                // onClick={() => setAdminReview(!adminReview)}
               >
                 <BellRing size={18} />
                 <SpaceModal

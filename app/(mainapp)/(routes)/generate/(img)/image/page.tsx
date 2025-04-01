@@ -108,7 +108,7 @@ const Imgen = () => {
                     {/* Card Title */}
                     <CardItem
                       translateZ="40"
-                      className="text-lg font-bold text-white line-clamp-1"
+                      className="text-lg font-bold text-white line-clamp-1 capitalize"
                     >
                       {m.organization}/{m.name}
                     </CardItem>
@@ -117,7 +117,7 @@ const Imgen = () => {
                     <CardItem
                       as="p"
                       translateZ="40"
-                      className="text-gray-300 text-sm mt-2 line-clamp-3"
+                      className="text-gray-300 text-sm mt-2 line-clamp-3 first-letter:uppercase"
                     >
                       {m.description ||
                         "Effortlessly generate stunning images using our AI model."}

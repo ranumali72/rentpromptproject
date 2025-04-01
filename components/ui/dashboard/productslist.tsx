@@ -37,6 +37,7 @@ const ProductsList = ({
   const fetchProducts = async (page: number) => {
     const res = await fetch(`/api/products?userId=${userId}&page=${page}`);
     const data = await res.json();
+    
     return { items: data.docs, total: data.totalDocs };
   };
 
@@ -121,7 +122,10 @@ const ProductsList = ({
             {data.adminReview && (
               <div
                 className="cursor-pointer"
-                onClick={() => setAdminReview(!adminReview)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setAdminReview(!adminReview);
+                }}
               >
                 <BellRing size={18} />
                 <SpaceModal

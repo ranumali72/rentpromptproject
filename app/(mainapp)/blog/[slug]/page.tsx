@@ -122,7 +122,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
 
               <div className="mt-4 mb-8">
                 <h1 className="text-2xl md:text-4xl font-bold bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text 
-                text-transparent mb-2">
+                text-transparent mb-2 capitalize">
                   {blogData?.title}
                 </h1>
               </div>
@@ -144,7 +144,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     <div className="flex flex-row gap-2">
                       <div>
                         <Link
-                          className="text-md font-medium"
+                          className="text-md font-medium capitalize"
                           href={`/users/${userName}`}
                         >
                           {userName ?? userEmailName}

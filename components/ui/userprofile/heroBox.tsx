@@ -58,7 +58,7 @@ function PlanCard({
               translateZ="40"
               className="text-gray-300 absolute bottom-2 right-2 text-sm flex items-center bg-indigo-600 px-2 py-1 rounded-lg"
             >
-              <span className="font-bold">{type}</span>
+              <span className="font-bold uppercase">{type}</span>
             </CardItem>
             {/* Overlay */}
             {/* <div className="absolute inset-0 bg-gradient-to-b from-gray-900/80 to-transparent" /> */}
@@ -69,7 +69,7 @@ function PlanCard({
             {/* Card Title */}
             <CardItem
               translateZ="40"
-              className="text-lg font-bold text-white line-clamp-1 break-words whitespace-normal"
+              className="text-lg font-bold text-white line-clamp-1 break-words whitespace-normal capitalize"
             >
               {name}
             </CardItem>
@@ -78,7 +78,7 @@ function PlanCard({
             <CardItem
               as="p"
               translateZ="40"
-              className="text-gray-300 text-sm mt-2 line-clamp-3 break-words whitespace-normal"
+              className="text-gray-300 text-sm mt-2 line-clamp-3 break-words whitespace-normal first-letter:upercase"
             >
               {description ||
                 "Effortlessly generate stunning images using our AI model."}
@@ -89,7 +89,7 @@ function PlanCard({
               translateZ="40"
               className="text-gray-300 absolute bottom-3 text-sm flex items-center bg-white/20 px-2 py-1 rounded-lg"
             >
-              <span className="font-bold">{organization}</span>
+              <span className="font-bold first-letter:uppercase">{organization}</span>
             </CardItem>
 
             {/* Arrow Button */}

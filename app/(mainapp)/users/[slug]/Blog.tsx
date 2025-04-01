@@ -65,8 +65,8 @@ const Blog = ({ blogs, user }) => {
                             }
                           )}{" "}
                         </h1>
-                        <Badge className="bg-indigo-300 rounded-lg">
-                          {blog.tags}{" "}
+                        <Badge className="bg-indigo-300 rounded-lg ">
+                          <span className="first-letter:uppercase">{blog.tags}{" "}</span>
                         </Badge>
                         {blog.isFeatured === true && (
                           <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
@@ -89,14 +89,14 @@ const Blog = ({ blogs, user }) => {
                       </div>
                     </CardItem>
                     <CardItem>
-                      <div className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 px-6 mt-4">
+                      <div className="font-bold text-lg bg-transparent md:text-sm lg:text-lg text-indigo-900 px-6 mt-4 capitalize">
                         {`${blog.title.substring(0, 25)}...`}
                       </div>
                     </CardItem>
                     <CardItem>
                       <div className="font-semibold px-6 text-indigo-400 py-2">
                         {/* </Button> */}
-                        <h2 className="font-normal text-sm text-indigo-600">{`${blog.content.substring(
+                        <h2 className="font-normal text-sm text-indigo-600 first-letter:uppercase">{`${blog.content.substring(
                           0,
                           100
                         )}...`}</h2>
