@@ -140,24 +140,31 @@ export default function ChatBottombar({
           )}
 
           <div className="absolute left-3 z-10">
-            {modelImageSelect[0]?.imageinputopt && (
-              <Button
-                className="shrink-0 rounded-full hover:bg-indigo-600 p-2"
-                variant="ghost"
-                size="icon"
-              >
-                <label htmlFor="image-upload" className="cursor-pointer ">
-                  <ImageIcon className="w-5 h-5" />
-                </label>
-                <input
-                  type="file"
-                  id="image-upload"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handleImageUpload}
-                />
-              </Button>
-            )}
+           
+          <Button
+  className={`shrink-0 rounded-full p-2 transition-colors ${
+    modelImageSelect[0]?.imageinputopt
+      ? "hover:bg-indigo-600"
+      : "cursor-not-allowed"
+  }`}
+  variant="ghost"
+  size="icon"
+  disabled={!modelImageSelect[0]?.imageinputopt} 
+>
+  <label htmlFor="image-upload" className="cursor-pointer">
+    <ImageIcon className="w-5 h-5" />
+  </label>
+  <input
+    type="file"
+    id="image-upload"
+    accept="image/*"
+    className="hidden"
+    onChange={handleImageUpload}
+    disabled={!modelImageSelect[0]?.imageinputopt} 
+  />
+</Button>
+
+      
           </div>
           <form
             onSubmit={submitForm}
