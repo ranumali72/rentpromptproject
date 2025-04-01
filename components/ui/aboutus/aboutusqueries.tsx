@@ -95,27 +95,25 @@ const AboutUsQueries = ({ showFields }) => {
   // );r
 
   return (
-    <section className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 px-8 py-8 lg:py-16">
-      <div className=" py-10 rounded-xl  container mx-auto text-center" >
-        <div className="  gap-x-6 gap-y-6 flex flex-col md:flex-row items-start ">
+    <section className="p-4 md:p-6 lg:py-16">
+      <div className=" py-10 rounded-xl mx-auto text-center" >
+        <div className="gap-x-6 gap-y-6 flex flex-col md:flex-row items-start ">
 
-          <div className="md:w-1/2 h-fit bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 p-5 rounded-xl hover:border-gray-300">
+          <div className="w-full md:w-1/2 h-fit bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 p-5 rounded-xl hover:border-gray-300">
             <Label
               color="blue-gray"
-              className="mb-4 !text-3xl lg:!text-5xl"
+              className="mb-2!text-3xl lg:!text-4xl"
             >
               Contact us
               {/* We&apos;re Here to Help */}
             </Label>
-            <iframe className="mt-10 h-80"
-              width="530" height="400" id="gmap_canvas" src="https://maps.google.com/maps?width=520&amp;height=400&amp;hl=en&amp;q=VF-29,%20Treasure%20Town,IDA%20State%20Indore+(Rentprompts)&amp;t=&amp;z=13&amp;ie=UTF8&amp;iwloc=B&amp;output=embed"></iframe>
+            <iframe className="mt-10 h-60 w-full"
+               id="gmap_canvas" src="https://maps.google.com/maps?width=520&amp;height=400&amp;hl=en&amp;q=VF-29,%20Treasure%20Town,IDA%20State%20Indore+(Rentprompts)&amp;t=&amp;z=13&amp;ie=UTF8&amp;iwloc=B&amp;output=embed"></iframe>
 
-            <div className="flex flex-row mt-8">
-              <div>
-                <Link href="mailto:business@rentprompts.com" target="_blank">
-                  <div className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-5 px-5 cursor-pointer">
-                    <MailOpenIcon width={20} height={29} />
-                    <div className="flex flex-col">
+            <div className="flex flex-col gap-6 md:flex-row mt-8">
+                <Link href="mailto:business@rentprompts.com" className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-5 px-5 cursor-pointer w-full" target="_blank">
+                    <MailOpenIcon className="w-10 h-10" />
+                    <div className="flex flex-col items-start">
                       <h2>
                         <span className="inline-flex font-semibold bg-clip-text text-transparent text-white">
                           Mail
@@ -126,13 +124,11 @@ const AboutUsQueries = ({ showFields }) => {
                         business@rentprompts.com
                       </span>
                     </div>
-                  </div>
                 </Link>
-              </div>
-              <Link href="https://discord.gg/kPkYbzMvN3" target="_blank" className="bg-indigo-800 flex ml-12 w-60 gap-3 rounded-lg py-5 px-5">
-                <BookOpen width={24} height={32} />
+              <Link href="https://discord.gg/kPkYbzMvN3" target="_blank" className="bg-indigo-800 flex gap-3 rounded-lg py-5 px-5 w-full">
+                <BookOpen className="w-10 h-10"  />
 
-                <div className="flex flex-col">
+                <div className="flex flex-col items-start">
                   <h2>
                     <span className="inline-flex font-semibold bg-clip-text text-transparent text-white ">
                       For Enquiry
@@ -150,21 +146,21 @@ const AboutUsQueries = ({ showFields }) => {
           </div>
           <form
             action="#"
-            className="flex p-5 ml-10 bg-gradient-to-bl from-indigo-950 via-indigo-900 to-indigo-950 flex-col gap-3 justify-center md:w-1/2 rounded-xl hover:border-gray-300 "
+            className="flex p-5 bg-gradient-to-bl from-indigo-950 via-indigo-900 to-indigo-950 flex-col gap-3 justify-center md:w-1/2 rounded-xl hover:border-gray-300 "
           >
             <Label
               color="blue-gray"
-              className="mb-4 !text-3xl lg:!text-5xl"
+              className="mb-4 !text-3xl lg:!text-4xl"
             >
               Write to us
               {/* We&apos;re Here to Help */}
             </Label>
-            <Label
+            {/* <Label
 
               className=" flex justify-center text-left !font-semibold !text-white pt-10"
             >
               Select Options for Business Engagement
-            </Label>
+            </Label> */}
 
             <div className="grid grid-cols-2 gap-4 mt-5">
               <div>
