@@ -29,10 +29,6 @@ const getOutput = async (props: GetOutputPropts) => {
   } = props;
 
   let output;
-  // console.log("settings inside get output", settings);
-  // console.log("[provider] inside get output", provider);
-
-
   switch (provider) {
     case "groq": {
       output = await runGroq({

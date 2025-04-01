@@ -7,7 +7,7 @@ interface OpenaiInputProps {
   prompt: string;
   image?: any;
   settings: {
-    maxTokens?: number;
+    maxtokens?: number;
     frequencyPenalty?: number;
     maxConcurrency?: number;
     stopSequences?: Array<string>;
@@ -20,7 +20,7 @@ interface OpenaiInputProps {
 const runOpenAi = async (args: OpenaiInputProps) => {
   const { apiKey, model, prompt, settings, image } = args;
   const {
-    maxTokens,
+    maxtokens,
     frequencyPenalty,
     maxConcurrency,
     presencePenalty,
@@ -33,7 +33,7 @@ const runOpenAi = async (args: OpenaiInputProps) => {
     // Only include stopSequences if it exists and has at least one item
     const config: any = {
       model: model,
-      maxTokens: maxTokens || 500,
+      maxTokens: maxtokens || 500,
       apiKey: apiKey,
       frequencyPenalty: frequencyPenalty || 0,
       maxConcurrency: maxConcurrency || 1,
