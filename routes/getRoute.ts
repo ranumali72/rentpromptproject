@@ -312,23 +312,23 @@ if (name.length > 0) {
 
 
 const bounties = async (req: Request, res: Response) => {
-
-  
   try {
     const payload = await getPayloadClient();
+    const { page, limit  } = req.query;
+    const pageNumber = parseInt(page as string, 10) || 1;
+    const pageSize = parseInt(limit as string, 10) || 4;
 
-    const { page , limit  } = req.query;
-    const pageNumber = parseInt(page as string, 10) ;
-    const pageSize = parseInt(limit as string, 10) ;
+    // Fetch all items that match the condition
+    const { docs: items } = await payload.find({
+      collection: "bounties",
+      where: {
+        status: { in: ["approved", "completed"] },
+      },
+      depth: 3,
+    });
 
-      const { docs: items } = await payload.find({
-        collection: "bounties",
-        where: {
-          status: { in: ["approved", "completed"] },
-        },
-        depth: 3,
-      });
 
+    // Process data
     const Bounties = items.map((bounty: any) => ({
       id: bounty.id,
       title: bounty.title,
@@ -339,23 +339,24 @@ const bounties = async (req: Request, res: Response) => {
       isFeatured: bounty.isFeatured,
       type: bounty.bountyType,
       status: bounty.status,
-      profileImage: bounty?.user.profileImage?.url,
+      profileImage: bounty?.user?.profileImage?.url,
       creator: bounty?.user?.user_name,
       applicants: bounty.applicants?.length,
       createdAt: bounty.createdAt,
     }));
 
-
+    
+    // Paginate manually
+    const totalItems = items.length;
     const startIndex = (pageNumber - 1) * pageSize;
-    const paginatedBounties = Bounties.slice(startIndex, startIndex + pageSize);
-    const hasMore = startIndex + pageSize < Bounties.length;
+    const paginatedItems = items.slice(startIndex, startIndex + pageSize);
 
     return res.status(200).json({
-      data: paginatedBounties,
-      hasMore,
+      data: paginatedItems,
+      hasMore: startIndex + pageSize < totalItems, // Properly calculate hasMore
     });
   } catch (error) {
-    console.error("Error fetching :", error);
+    console.error("Error fetching:", error);
     return res.status(500).json({ error: "Internal server error" });
   }
 };
