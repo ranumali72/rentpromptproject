@@ -34,7 +34,6 @@ export async function generateMetadata(
         equals: params.slug,
       },
     },
-    depth: 0,
   });
 const bountieData= bountie?.docs[0] as any;
 
@@ -80,7 +79,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
         equals: slug,
       },
     },
-    depth: 1,
   });
   const bounty = bountyData.docs[0];
 
