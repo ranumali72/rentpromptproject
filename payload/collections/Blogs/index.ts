@@ -12,6 +12,7 @@ import slugify from "slugify";
 import { getBlogById } from './access/getBlog';
 import { getAllBlogs } from '../../endpoints/get-all-blogs';
 import { getFeaturedBlogs } from '../../endpoints/get-featured-blogs';
+import { clearAdminReviewOnStatusChange } from './hooks/beforeChange';
 
 const autoGenerateSlug: FieldHook = ({ data, value }) => {
   if (data?.title && !value) {
@@ -85,7 +86,7 @@ export const Blogs: CollectionConfig = {
   },
 
   hooks: {
-    beforeChange: [addAuditLogs,generateUniqueSlug],
+    beforeChange: [clearAdminReviewOnStatusChange,addAuditLogs,generateUniqueSlug],
     beforeDelete: [beforeDeleteHook],
   },
   fields: [

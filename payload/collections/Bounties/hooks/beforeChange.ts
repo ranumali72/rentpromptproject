@@ -1,15 +1,24 @@
 import { PayloadRequest } from "payload/types";
 import CustomError from "../../../access/customError";
-
-const beforeChange = async ({ data, req }: { data: any; req: PayloadRequest }) => {
+import { BeforeChangeHook } from "payload/dist/collections/config/types";
+const beforeChange = async ({
+  data,
+  req,
+}: {
+  data: any;
+  req: PayloadRequest;
+}) => {
   const user = req.user;
 
   if (!user) {
-    throw new CustomError("You must be logged in to create or update a bounty.", 403);
+    throw new CustomError(
+      "You must be logged in to create or update a bounty.",
+      403
+    );
   }
-  
-   // Check if this is a create operation
-   if (req.method === 'POST') {
+
+  // Check if this is a create operation
+  if (req.method === "POST") {
     if (user.coinBalance < data.estimatedPrice) {
       throw new CustomError("Insufficient balance, Please recharge.", 403);
     }
@@ -29,3 +38,21 @@ const beforeChange = async ({ data, req }: { data: any; req: PayloadRequest }) =
 };
 
 export default beforeChange;
+
+
+
+export const clearAdminReviewOnStatusChange: BeforeChangeHook<any> = async ({
+  data,
+  originalDoc,
+}) => {
+  if (
+    originalDoc?.status === "denied" &&
+    (data.status === "pending" || data.status === "approved")
+  ) {
+    return {
+      ...data,
+      adminReview: "", // Clear the adminReview field
+    };
+  }
+  return data;
+};

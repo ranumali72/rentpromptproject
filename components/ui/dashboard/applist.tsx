@@ -43,7 +43,7 @@ const AIAppList = ({
   const handleArrowClick = (e: React.MouseEvent) => {
     e.stopPropagation();
   };
-
+console.log("initialRapps",initialRapps)
   const renderRapp = (data: any) => (
     <article
       key={data.id}
@@ -120,7 +120,7 @@ const AIAppList = ({
             </div>
             {data.adminReview && (
               <div
-                className="cursor-pointer"
+                className="cursor-pointer hover:bg-indigo-800  rounded-full p-2"
                 onClick={(e) => {
                   e.stopPropagation();
                   setAdminReview(!adminReview);
