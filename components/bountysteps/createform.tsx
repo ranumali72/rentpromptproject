@@ -65,7 +65,7 @@ export default function CreateBountyForm({ user }) {
     slug: "",
 
     bountyType: "",
-    status:"",
+    status: "pending",
   });
 
   const [clickedButton, setClickedButton] = useState(null);
@@ -195,8 +195,7 @@ export default function CreateBountyForm({ user }) {
             const completionDate =
               bounty?.completionDate &&
               new Date(bounty.completionDate).toISOString().split("T")[0];
-              const blogStatus =
-              bounty.status === "denied" ? "pending" : bounty.status;
+            
             setFormData({
               title: bounty?.title || "",
               content: bounty?.content || "",
@@ -210,8 +209,7 @@ export default function CreateBountyForm({ user }) {
               needsApproval: bounty?.needsApproval || "",
               tags: bounty?.tags || [],
               bountyType: bounty.bountyType,
-              status: blogStatus || "",
-
+              status: bounty?.status || "",
             });
           } else {
             console.error("Failed to fetch product data.");
@@ -246,7 +244,8 @@ export default function CreateBountyForm({ user }) {
 
         return;
       }
-
+      const blogStatus =
+      formData?.status === "denied" ? "pending" : formData?.status;
       // Prepare FormData for bounty creation
 
       const formDataToSend = new FormData();
@@ -262,7 +261,7 @@ export default function CreateBountyForm({ user }) {
       formDataToSend.append("bountyType", formData.bountyType);
 
       formDataToSend.append("user", user?.id);
-
+      formDataToSend.append("status", blogStatus);
       formDataToSend.append("termsAccepted", formData.termsAccepted.toString());
 
       // Use the passed `needsApprovalValue` instead of formData.needsApproval

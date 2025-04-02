@@ -121,7 +121,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
       return ` ${diffInMin} Minute${diffInMin > 1 ? "s" : ""} ago`;
     return "Created just now";
   };
-console.log("rapp saket",rapp)
   return (
     <Container>
       <Loader />

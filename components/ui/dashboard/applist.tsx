@@ -43,7 +43,7 @@ const AIAppList = ({
   const handleArrowClick = (e: React.MouseEvent) => {
     e.stopPropagation();
   };
-console.log("initialRapps",initialRapps)
+
   const renderRapp = (data: any) => (
     <article
       key={data.id}
