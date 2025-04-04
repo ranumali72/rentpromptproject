@@ -249,6 +249,8 @@ const Checkout = () => {
     }
   };
 
+  const paymentGatewayCharge = (parseInt(packageAmount) * 0.02).toFixed(2);
+
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="bg-white shadow-lg rounded-lg max-w-md w-full p-6 space-y-6">
@@ -284,10 +286,16 @@ const Checkout = () => {
             <span>Tax:</span>
             <span className="font-semibold">₹{packageTax}</span>
           </div>
+          <div className="flex justify-between text-gray-700">
+            <span>Payment Gateway Charge(2%):</span>
+            <span className="font-semibold">₹{(formatIndianNumber(packageAmount) * 0.02).toFixed(2)}</span>
+          </div>
 
           <div className="border-t pt-4 flex justify-between text-gray-700">
             <span className="font-bold text-lg">Total Paid:</span>
-            <span className="font-bold text-lg">₹{formatIndianNumber(totalPaidAmount)}</span>
+            <span className="font-bold text-lg">
+  ₹{formatIndianNumber(Number(totalPaidAmount) + Number(paymentGatewayCharge))}
+</span>
           </div>
         </div>
 

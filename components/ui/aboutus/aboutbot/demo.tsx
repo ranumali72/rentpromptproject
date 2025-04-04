@@ -9,14 +9,14 @@ export function SplineSceneBasic() {
 
       <div className="h-full md:h-screen bg-dash mt-14 max-md:py-20 px-4">
         {/* Left content */}
-        <div className="pt-20 z-10 flex flex-col relative justify-center items-center text-center bg-dash">
+        <div className="pt-10 md:pt-20 z-10 flex flex-col relative justify-center items-center text-center bg-dash">
           <h1 className="text-5xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-300">
             Welcome to Rentprompts
           </h1>
           <p className=" mt-4 text-neutral-300 max-w-lg ">
             It is a community-driven Gen
             AI marketplace and builder platform
-            focused on human and AI colaboration.
+            focused on human and AI collaboration.
           </p>
 
         </div>
