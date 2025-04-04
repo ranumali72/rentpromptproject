@@ -179,13 +179,15 @@ const TimelineDemo = () => {
       content: (
         <div>
           <p className="text-white dark:text-neutral-200 text-xs md:text-lg font-medium mb-8">
-            We are releasing our offerings based on customer feedback, Helped 20+ enterprises to reduce cost and save time,
-            • Beta Users: 500+
-            • 𝗔𝗜 𝗔𝗽𝗽𝘀 𝗕𝘂𝗶𝗹𝘁: 400+
-            • 𝗚𝗲𝗻𝗲𝗿𝗮𝘁𝗶𝗼𝗻𝘀: 50,000+
-            • 𝗖𝗼𝗺𝗺𝘂𝗻𝗶𝘁𝘆 𝗠𝗲𝗺𝗯𝗲𝗿𝘀: 5,000
-            • 𝗧𝗶𝗺𝗲 𝗦𝗮𝘃𝗲𝗱: 1,40,000+ hours
-          </p>
+  We are releasing our offerings based on customer feedback, Helped 20+ enterprises to reduce cost and save time,
+</p>
+<ul className="text-white dark:text-neutral-200 text-xs md:text-lg font-medium mb-8 list-disc pl-5 space-y-1">
+  <li>Beta Users: 500+</li>
+  <li><span className="font-bold">AI Apps Built</span>: 400+</li>
+  <li><span className="font-bold">Generations</span>: 50,000+</li>
+  <li><span className="font-bold">Community Members</span>: 5,000</li>
+  <li><span className="font-bold">Time Saved</span>: 1,40,000+ hours</li>
+</ul>
           <div className="grid gap-4">
             {/* <Image
               src="https://assets.aceternity.com/templates/startup-1.webp"

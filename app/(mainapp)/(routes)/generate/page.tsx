@@ -90,6 +90,10 @@ export default function GeneratePage() {
             Ours featured Models
           </p>
         </div> */}
+        <p className="mt-8">
+        <SolidBento/>
+        </p>
+
         <HeroBoxes/>
 
 
@@ -229,7 +233,6 @@ export default function GeneratePage() {
             </Link>
           ))}
         </div> */}
-        <SolidBento/>
 
       </Container>
     </>

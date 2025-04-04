@@ -100,18 +100,18 @@ const AboutUsQueries = ({ showFields }) => {
         <div className="gap-x-6 gap-y-6 flex flex-col md:flex-row items-start ">
 
           <div className="w-full md:w-1/2 h-fit bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 p-5 rounded-xl hover:border-gray-300">
-            <Label
+            <h2
               color="blue-gray"
-              className="mb-2!text-3xl lg:!text-4xl"
+              className="mb-4 !text-3xl lg:!text-4xl font-bold tracking-tight"
             >
               Contact us
               {/* We&apos;re Here to Help */}
-            </Label>
+            </h2>
             <iframe className="mt-10 h-60 w-full"
-               id="gmap_canvas" src="https://maps.google.com/maps?width=520&amp;height=400&amp;hl=en&amp;q=VF-29,%20Treasure%20Town,IDA%20State%20Indore+(Rentprompts)&amp;t=&amp;z=13&amp;ie=UTF8&amp;iwloc=B&amp;output=embed"></iframe>
+               id="gmap_canvas" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d316.155237526922!2d75.88259669549066!3d22.761999986593455!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x804f412bcded6bb5%3A0x774865efae79f015!2sEstancia%20%3B%20The%20pro-working%20space!5e0!3m2!1sen!2sin!4v1743575237738!5m2!1sen!2sin"></iframe>
 
             <div className="flex flex-col gap-6 md:flex-row mt-8">
-                <Link href="mailto:business@rentprompts.com" className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-5 px-5 cursor-pointer w-full" target="_blank">
+                <Link href="mailto:business@rentprompts.com" className="bg-indigo-800 flex gap-3 m-auto rounded-lg py-3 px-5 cursor-pointer w-full" target="_blank">
                     <MailOpenIcon className="w-10 h-10" />
                     <div className="flex flex-col items-start">
                       <h2>
@@ -125,7 +125,7 @@ const AboutUsQueries = ({ showFields }) => {
                       </span>
                     </div>
                 </Link>
-              <Link href="https://discord.gg/kPkYbzMvN3" target="_blank" className="bg-indigo-800 flex gap-3 rounded-lg py-5 px-5 w-full">
+              <Link href="https://discord.gg/kPkYbzMvN3" target="_blank" className="bg-indigo-800 flex gap-3 rounded-lg py-3 px-5 w-full">
                 <BookOpen className="w-10 h-10"  />
 
                 <div className="flex flex-col items-start">
@@ -144,7 +144,7 @@ const AboutUsQueries = ({ showFields }) => {
               </Link>
             </div>
           </div>
-          <form
+          {/* <form
             action="#"
             className="flex p-5 bg-gradient-to-bl from-indigo-950 via-indigo-900 to-indigo-950 flex-col gap-3 justify-center md:w-1/2 rounded-xl hover:border-gray-300 "
           >
@@ -153,14 +153,7 @@ const AboutUsQueries = ({ showFields }) => {
               className="mb-4 !text-3xl lg:!text-4xl"
             >
               Write to us
-              {/* We&apos;re Here to Help */}
             </Label>
-            {/* <Label
-
-              className=" flex justify-center text-left !font-semibold !text-white pt-10"
-            >
-              Select Options for Business Engagement
-            </Label> */}
 
             <div className="grid grid-cols-2 gap-4 mt-5">
               <div>
@@ -230,7 +223,8 @@ const AboutUsQueries = ({ showFields }) => {
             <Button className="w-full" color="gray">
               Send message
             </Button>
-          </form>
+          </form> */}
+      <QuerieForm/>
         </div>
       </div>
     </section>
