@@ -6,19 +6,19 @@ import { Icons } from '../Icons';
 
 const items = [
   {
-    img:"https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/aiapp_updated.png",
+    img:"https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/aiapp_updated.jpg",
     title: 'AI Apps',
     desc: 'Create, share, and monetize AI apps in seconds.',
     sliderName: 'Aiapp',
   },
   {
-    img: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/marketplace_updated.png",
+    img: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/marketplace_updated.jpg",
     title: 'Marketplace',
     desc: 'Discover, buy, and sell AI prompts for all your needs.',
     sliderName: 'Marketplace',
   },
   {
-    img: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/GENERATE_UPDATED.png",
+    img: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/GENERATE_UPDATED.jpg",
     title: 'Generate',
     desc: 'Access leading models to effortlessly create text, images, audio, and videos in one place.',
     sliderName: 'Generate',

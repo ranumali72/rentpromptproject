@@ -283,11 +283,11 @@ const Checkout = () => {
             </span>
           </div>
           <div className="flex justify-between text-gray-700">
-            <span>Tax:</span>
+            <span>GST:</span>
             <span className="font-semibold">₹{packageTax}</span>
           </div>
           <div className="flex justify-between text-gray-700">
-            <span>Payment Gateway Charge(2%):</span>
+            <span>Payment Gateway Charge:</span>
             <span className="font-semibold">₹{(formatIndianNumber(packageAmount) * 0.02).toFixed(2)}</span>
           </div>
 
