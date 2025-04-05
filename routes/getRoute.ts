@@ -153,12 +153,12 @@ const products = async (req: Request, res: Response) => {
 
 const rapps = async (req: Request, res: Response) => { 
   try {
-    const { query, cursor } = req.body;
-    const { sort, model, category, tags, limit,name = "", ...queryOpts } = query;
+    const { query, } = req.body;
+    const { sort, model, category, tags, limit,page, name = "", ...queryOpts } = query;
 
     const payload = await getPayloadClient();
-    const page = cursor && cursor > 0 ? cursor : 1;
-
+   // const page = cursor && cursor > 0 ? cursor : 1;
+   const currentPage = page && page > 0 ? page : 1;
     let modelIdFilter = {}; // Default: No restriction on model
     let categoryIdFilter = {}; // Default: No restriction on category
     let tagsIdFilter = {}; // Default: No restriction on tags
@@ -228,11 +228,11 @@ if (name.length > 0) {
 }
 
     // Step 5: Fetch `rapps` with filters applied
-    const fetchLimit = sort === "isFeatured" ? 100 : limit; // Fetch more items if sorting by isFeatured
+    // const fetchLimit = sort === "isFeatured" ? 100 : limit; // Fetch more items if sorting by isFeatured
     const {
       docs: items,
-      hasNextPage,
-      nextPage,
+      // hasNextPage,
+      // nextPage,
     } = await payload.find({
       collection: "rapps",
       where: {
@@ -244,8 +244,8 @@ if (name.length > 0) {
         ...queryOpts,
       },
       depth: 1,
-      limit:fetchLimit, // Use the provided limit (default to 10)
-      page,
+       limit:1000 // Use the provided limit (default to 10)
+      // page:currentPage
     });
 
     let finalItems = items.map((item: any) => ({
@@ -286,12 +286,22 @@ if (name.length > 0) {
         finalItems = finalItems.filter((item: any) => item.isFeatured === true);        
       }
     }
-    
+
+    const startIndex = (currentPage - 1) * limit;
+    const paginatedItems = finalItems.slice(startIndex, startIndex + limit);
 
     return res.json({
-      items: finalItems,
-      nextPage: hasNextPage ? nextPage : null,
+      items: paginatedItems,
+      nextPage: startIndex + limit < finalItems.length ? currentPage + 1 : null,
     });
+
+    
+    
+
+    // return res.json({
+    //   items: finalItems,
+    //   nextPage: hasNextPage ? nextPage : null,
+    // });
 
   } catch (error) {
     console.error("Error fetching rapps:", error);
@@ -304,15 +314,21 @@ if (name.length > 0) {
 const bounties = async (req: Request, res: Response) => {
   try {
     const payload = await getPayloadClient();
+    const { page, limit  } = req.query;
+    const pageNumber = parseInt(page as string, 10) || 1;
+    const pageSize = parseInt(limit as string, 10) || 4;
 
-      const { docs: items } = await payload.find({
-        collection: "bounties",
-        where: {
-          status: { in: ["approved", "completed"] },
-        },
-        depth: 3,
-      });
+    // Fetch all items that match the condition
+    const { docs: items } = await payload.find({
+      collection: "bounties",
+      where: {
+        status: { in: ["approved", "completed"] },
+      },
+      depth: 3,
+    });
 
+
+    // Process data
     const Bounties = items.map((bounty: any) => ({
       id: bounty.id,
       title: bounty.title,
@@ -323,17 +339,24 @@ const bounties = async (req: Request, res: Response) => {
       isFeatured: bounty.isFeatured,
       type: bounty.bountyType,
       status: bounty.status,
-      profileImage: bounty?.user.profileImage?.url,
+      profileImage: bounty?.user?.profileImage?.url,
       creator: bounty?.user?.user_name,
       applicants: bounty.applicants?.length,
       createdAt: bounty.createdAt,
     }));
 
+    
+    // Paginate manually
+    const totalItems = items.length;
+    const startIndex = (pageNumber - 1) * pageSize;
+    const paginatedItems = items.slice(startIndex, startIndex + pageSize);
+
     return res.status(200).json({
-      data: Bounties,
+      data: paginatedItems,
+      hasMore: startIndex + pageSize < totalItems, // Properly calculate hasMore
     });
   } catch (error) {
-    console.error("Error fetching :", error);
+    console.error("Error fetching:", error);
     return res.status(500).json({ error: "Internal server error" });
   }
 };
