@@ -126,7 +126,7 @@ const TimelineDemo = () => {
       content: (
         <div>
           <p className="text-white dark:text-neutral-200 text-xs md:text-lg font-medium mb-8 ">
-            In our first year, we successfully launched rentprompts.com received positive feedback from early users, and formed partnerships with key industry players.
+            In our first year, we successfully launched RentPrompts Marketplace received positive feedback from early users, and formed partnerships with key industry players.
           </p>
           <div className="grid gap-4">
             <Image

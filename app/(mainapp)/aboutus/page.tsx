@@ -11,10 +11,10 @@ const About = () => {
   return (
     <>
       <SplineSceneBasic />
-      <DemoHeroGeometric />
       <HeroGeometric 
             title1 = "Our Vision"
             content= "Our vision Is to enable human in AI collaboration in order to democratize generative AI, making it responsive, affordable, relevant, and easy for all. We aim to revolutionize content creation and automation for individuals and businesses."/>
+      <DemoHeroGeometric />
       {/* <section className="px-40 justify-center align-middle ">
 
       </section> */}
