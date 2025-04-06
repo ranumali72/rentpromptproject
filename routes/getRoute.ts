@@ -349,7 +349,7 @@ const bounties = async (req: Request, res: Response) => {
     // Paginate manually
     const totalItems = items.length;
     const startIndex = (pageNumber - 1) * pageSize;
-    const paginatedItems = items.slice(startIndex, startIndex + pageSize);
+    const paginatedItems = Bounties.slice(startIndex, startIndex + pageSize);
 
     return res.status(200).json({
       data: paginatedItems,

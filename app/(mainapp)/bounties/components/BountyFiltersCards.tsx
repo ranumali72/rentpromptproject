@@ -27,7 +27,7 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
   const [data, setData] = useState<Bounty[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(4);
+  const [limit, setLimit] = useState(10);
   const [hasMore, setHasMore] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [noMoreData, setNoMoreData] = useState(false);
