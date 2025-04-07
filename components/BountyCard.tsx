@@ -33,7 +33,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
   bountyStatus,
 }) => {
   const [isApplied, setIsApplied] = useState<boolean>(false);
-
+  console.log("bounty", bounty);
   const calculateDaysLeft = () => {
     const completionDate = new Date(bounty?.completionDate as string);
     const currentDate = new Date();
@@ -81,7 +81,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
                         src={coinImage.src}
                         alt="Coin"
                         style={{ width: "50px", height: "55px" }}
-                         loading="lazy"
+                        loading="lazy"
                       />
                     )}
 
@@ -195,7 +195,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
                         src={coinImage.src}
                         alt="Coin"
                         style={{ width: "50px", height: "55px" }}
-                         loading="lazy"
+                        loading="lazy"
                       />
                     )}
 

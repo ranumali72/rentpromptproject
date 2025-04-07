@@ -17,6 +17,7 @@ import fieldReadAccess from "../../access/fieldReadAccess";
 import slugify from "slugify";
 import autoGenerateSlug from "./hooks/generateSlug";
 import { bountyDetail } from "../../endpoints/bounty-detail";
+import { sendApprovalEmail } from "./hooks/sendApprovalEmail";
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
@@ -34,7 +35,7 @@ export const Bounties: CollectionConfig = {
   },
   hooks: {
     beforeChange: [beforeChange, addAuditLogs],
-    afterChange: [purchaseBounty],
+    afterChange: [purchaseBounty,sendApprovalEmail],
     beforeDelete: [beforeDeleteHook],
     afterDelete: [afterDeleteHook],
   },
