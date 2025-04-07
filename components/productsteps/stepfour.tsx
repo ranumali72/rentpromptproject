@@ -201,7 +201,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
   const handleDropdownChange = (value: string) => {
     setFormData((prev) => ({
       ...prev,
-      product_type: value,
+      listingCategory: value,
     }));
   };
 // console.log("formdata.productfile step 4",formData)
@@ -218,11 +218,11 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       <div className="mb-6">
         <CustomDropdown
           label="Product Type"
-          options={["3D", "GPT", "Image", "Music", "Video"]}
-          selectedValue={formData.product_type}
+          options={["Prompts", "Assets", "Datasets", "Models", "Automation"]}
+          selectedValue={formData.listingCategory}
           onSelect={handleDropdownChange}
           error={
-            !formData.product_type ? "Please select a product type." : undefined
+            !formData.listingCategory ? "Please select a product type." : undefined
           }
           disabled
         />
@@ -317,7 +317,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       </div>
 
       {/* New Fields: listingCategory and product_files */}
-      <div className="mb-6">
+      {/* <div className="mb-6">
         <CustomDropdown
           options={["Asset", "Prompt"]}
           selectedValue={formData.listingCategory}
@@ -325,7 +325,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           label="Listing Category"
           disabled
         />
-      </div>
+      </div> */}
 
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1">

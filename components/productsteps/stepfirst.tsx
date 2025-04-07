@@ -5,48 +5,56 @@ import { useEffect, useState } from "react";
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
+import { TbPrompt, TbBoxModel, TbSettingsAutomation } from "react-icons/tb";
+import { LuCassetteTape } from "react-icons/lu";
+import { MdOutlineDatasetLinked } from "react-icons/md";
 
-export const Step1 = ({ nextStep, setFormData, formData }) => {
+export const Step1 = ({ nextStep, setFormData, formData, setProductType }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedBox, setSelectedBox] = useState(null);
   const [error, setError] = useState("");
   const router = useRouter();
   const boxDetails = [
     {
-      name: "text(gpt)",
-      values: "gpt",
-      imgSrc:
-        "https://cdn.iconscout.com/icon/premium/png-512-thumb/chatgpt-10003416-8143577.png?f=webp&w=256",
+      name: "Prompt",
+      values: "prompt",
+      icon: TbPrompt,
+      text: "",
+      description: "(AI-ready prompts for text, image, code, and chatbots.)"
     },
     {
-      name: "image",
-      values: "image",
-      imgSrc:
-        "https://cdn.iconscout.com/icon/premium/png-512-thumb/image-3109656-2592807.png?f=webp&w=256",
+      name: "Asset",
+      values: "asset",
+      icon: LuCassetteTape,
+      text: "",
+      description: "(Stock visuals, UI/UX kits, 3D models, video templates, and audio assets.)"
     },
     {
-      name: "video",
-      values: "video",
-      imgSrc:
-        "https://icons.veryicon.com/png/o/miscellaneous/play-pc-play-page/video-web-play.png",
+      name: "Datasets (Coming Soon)",
+      values: "datasets",
+      icon: MdOutlineDatasetLinked,
+      text: "Coming Soon",
+      description: "(AI-ready labeled data for ML, research, web scraping, and model training.)"
     },
     {
-      name: "music",
-      values: "music",
-      imgSrc:
-        "https://cdn.iconscout.com/icon/premium/png-512-thumb/music-887-537287.png?f=webp&w=256",
+      name: "Models (Coming Soon)",
+      values: "models",
+      icon: TbBoxModel,
+      text: "Coming Soon",
+      description: "(Pre-trained AI models for text, image, speech, chatbots, and computer vision.)"
     },
     {
-      name: "3D",
-      values: "3D",
-      imgSrc:
-        "https://cdn.iconscout.com/icon/premium/png-512-thumb/3d-106-824114.png?f=webp&w=256",
+      name: "Automation (Coming Soon)",
+      values: "automation",
+      icon: TbSettingsAutomation,
+      text: "Coming Soon",
+      description: "(No-code workflows, AI bots, Python scripts, and RPA for streamlining tasks.)"
     },
   ];
 
   useEffect(() => {
     const initialSelection = boxDetails.findIndex(
-      (box) => box.values === formData.product_type
+      (box) => box.values === formData.listingCategory
     );
     if (initialSelection !== -1) {
       setSelectedBox(initialSelection);
@@ -54,18 +62,19 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
   }, [formData]);
 
   const handleBoxClick = (index) => {
-    // console.log("index", index);
+    // console.log("index>>>>>>>>>>>.", index);
     setSelectedBox(index);
     setError("");
     setFormData((prevData) => ({
       ...prevData,
-      product_type: boxDetails[index].values,
+      listingCategory: boxDetails[index].values,
     }));
+    setProductType(boxDetails[index].values);
   };
 
   const handleNextStep = () => {
-    if (selectedBox === null) {
-      setError("Please select an option.");
+    if (selectedBox === null || [2, 3, 4].includes(selectedBox)) {
+      setError("Please select a valid option.");
     } else {
       nextStep();
     }
@@ -90,22 +99,28 @@ export const Step1 = ({ nextStep, setFormData, formData }) => {
           {boxDetails.map((box, index) => (
             <div
               key={index}
-              className={`relative flex flex-col items-center justify-center p-6 rounded-xl transition-all duration-300 cursor-pointer ${
-                selectedBox === index
-                  ? "bg-indigo-800 border-violet-500 shadow-white border-b-2 border-l-2 border-t-0 border-r-0 shadow-sm scale-105"
-                  : "bg-indigo-800 border-violet-400 border-t-2 border-r-2 hover:scale-105 hover:shadow-lg"
-              }`}
+              className={`relative flex flex-col items-center justify-center p-5 rounded-xl transition-all duration-300 ${
+                index === 0 || index === 1
+                ? "cursor-pointer hover:scale-105 hover:shadow-lg"
+                : "cursor-not-allowed opacity-50"
+            } ${
+              selectedBox === index
+                ? "bg-indigo-800 border-violet-500 shadow-white border-b-2 border-l-2 border-t-0 border-r-0 shadow-sm scale-105"
+                : "bg-indigo-800 border-violet-400 border-t-2 border-r-2"
+            }`}
               onClick={() => handleBoxClick(index)}
             >
-              <Image
+              {/* <Image
                 src={box.imgSrc}
                 alt={box.name}
                 width={64}
                 height={64}
                 className="mb-4 object-contain"
                 loading="lazy"
-              />
+              /> */}
+              <box.icon size={60} />
               <div className="text-lg font-semibold capitalize">{box.name}</div>
+              <div className="text-sm capitalize text-wrap text-center mt-2">{box.description}</div>
               {selectedBox === index && (
                 <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-white/20 to-white/5"></div>
               )}
