@@ -19,9 +19,10 @@ interface PageProps {
   index: number;
   user: User | null;
   bountyStatus: string;
+  isApplicantsLimitReached: boolean;
 }
 
-const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
+const ApplyBounty: React.FC<PageProps> = ({ bounty, user ,isApplicantsLimitReached}) => {
   //--------------------------------------------------deleting bounty---------------------------------------------------------
   const deleteBounty = async (bounty: Bounty) => {
     if (bounty.status === "approved") {
@@ -324,6 +325,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
                 onClick={message}
                 variant="outline"
                 className="bg-indigo-900 text-white px-2 py-1 hover:bg-indigo-800"
+                disabled={loading || isApplicantsLimitReached}
               >
                 {isApplied ? "Applied" : "Apply"}
               </Button>

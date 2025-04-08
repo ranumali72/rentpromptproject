@@ -489,6 +489,8 @@ export interface Bounty {
   slug?: string | null;
   content: string;
   completionDate: string;
+  applyExpireDate: string;
+  applicantsLimit: number;
   status?: ('pending' | 'approved' | 'denied' | 'completed') | null;
   adminReview?: string | null;
   needsApproval?: boolean | null;

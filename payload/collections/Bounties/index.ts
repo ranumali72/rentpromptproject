@@ -95,6 +95,17 @@ export const Bounties: CollectionConfig = {
         },
       },
     },
+
+    {
+      name: "applyExpireDate", // required
+      type: "date", // required
+      label: "Apply Expire Date",
+      required: true,
+      admin: {
+        description:"Specify the date after which the bounty will no longer be valid",
+      },
+    },
+    
     {
       name: "status",
       label: "Bounty Status",
@@ -186,6 +197,15 @@ export const Bounties: CollectionConfig = {
       required: true,
       admin: {
         description: "Mention the category or field the bounty is related to.",
+      },
+    },
+    {
+      name: "applicantsLimit",
+      label: "Applicants Limit",
+      type: "number",
+      required: true,
+      admin: {
+        description: "Limit the number of applicants for this bounty.",
       },
     },
     {

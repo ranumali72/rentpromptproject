@@ -51,7 +51,8 @@ export default function CreateBountyForm({ user }) {
     user: "",
 
     completionDate: "",
-
+    applyExpireDate:"",
+    applicantsLimit:"",
     estimatedPrice: "",
 
     product_files: null,
@@ -79,6 +80,9 @@ export default function CreateBountyForm({ user }) {
     estimatedPrice: "",
 
     completionDate: "",
+    applyExpireDate:"",
+    applicantsLimit:"",
+
 
     bountyType: "",
 
@@ -127,6 +131,14 @@ export default function CreateBountyForm({ user }) {
 
       valid = false;
     }
+
+    if (!formData.applyExpireDate) {
+      newErrors.applyExpireDate = "Please select a applyExpire date.";
+
+      valid = false;
+    }
+
+    
 
     if (!formData.bountyType) {
       newErrors.bountyType = "Please select a bounty type.";
@@ -200,11 +212,18 @@ export default function CreateBountyForm({ user }) {
 
               bounty?.completionDate &&
               new Date(bounty.completionDate).toISOString().split("T")[0];
+
+              const applyExpireDate =
+
+              bounty?.applyExpireDate &&
+              new Date(bounty.applyExpireDate).toISOString().split("T")[0];
             setFormData({
               title: bounty?.title || "",
               content: bounty?.content || "",
               user: bounty?.product_files?.user || "",
               completionDate: completionDate || "",
+              applyExpireDate: applyExpireDate || "",
+              applicantsLimit: bounty.applicantsLimit,
               estimatedPrice: bounty?.estimatedPrice === 0 ? 0 : bounty?.estimatedPrice,
               product_files: bounty?.product_files || "",
               termsAccepted: "",
@@ -257,6 +276,8 @@ export default function CreateBountyForm({ user }) {
       formDataToSend.append("content", formData.content);
 
       formDataToSend.append("completionDate", formData.completionDate);
+      formDataToSend.append("applyExpireDate", formData.applyExpireDate);
+      formDataToSend.append("applicantsLimit", formData.applicantsLimit);      
 
       formDataToSend.append("estimatedPrice", formData.estimatedPrice);
 

@@ -336,6 +336,8 @@ const bounties = async (req: Request, res: Response) => {
       content: bounty.content,
       estimatedPrice: bounty.estimatedPrice,
       completionDate: bounty.completionDate,
+    applyExpireDate: bounty.applyExpireDate,
+    applicantsLimit: bounty.applicantsLimit,
       isFeatured: bounty.isFeatured,
       type: bounty.bountyType,
       status: bounty.status,
