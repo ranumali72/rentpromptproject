@@ -139,7 +139,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         // setOutput(runResponse.output.result || runResponse.output[0]);
         setData(runResponse.output);
       }else if(rapp.modelType === "audio"){
-        const newAudioFile = runResponse?.output;
+        const newAudioFile = runResponse?.output?.audioUrl;
         setAudioFile(newAudioFile);
         setAudioKey((prevKey) => prevKey + 1);
         setOutput(runResponse.output)
