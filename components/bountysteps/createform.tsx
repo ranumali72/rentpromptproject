@@ -1,91 +1,53 @@
 "use client";
-
 import StepOne from "@/components/bountysteps/stepone";
-
 import StepThree from "@/components/bountysteps/stepthree";
-
 import StepTwo from "@/components/bountysteps/steptwo";
-
 import TopHeader from "@/components/ui/topheader";
-
 import Link from "next/link";
-
 import { useRouter } from "next/navigation";
-
 import { useSearchParams } from "next/navigation";
-
 import React, { useEffect, useState } from "react";
-
 import { toast } from "sonner";
-
 import { SpaceModal } from "@/components/SpaceModal";
-
 import { Button } from "@/components/ui/button";
-
 import StepNavigation from "../ui/dashboard/StepNavigation";
-
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
-
 // import { useDebounce } from "@/app/hooks/use-debounce";
 
 export default function CreateBountyForm({ user }) {
   const router = useRouter();
-
   const searchParams = useSearchParams();
-
   const id = searchParams.get("Id");
-
   const [currentStep, setCurrentStep] = useState(1);
-
   const [step, setStep] = useState(1);
-
   const [isModalOpen, setIsModalOpen] = useState(false);
-
   const [isLoading, setIsLoading] = useState(false);
-
   const [formData, setFormData] = useState({
     title: "",
-
     content: "",
-
     user: "",
-
     completionDate: "",
-    applyExpireDate:"",
-    applicantsLimit:"",
+    applyExpireDate: "",
+    applicantsLimit: "",
     estimatedPrice: "",
-
     product_files: null,
-
     termsAccepted: "",
-
     needsApproval: "",
-
     tags: [],
-
     slug: "",
-
     bountyType: "",
   });
 
   const [clickedButton, setClickedButton] = useState(null);
-
   const [errors, setErrors] = useState({
     title: "",
-
     content: "",
-
     tags: "",
-
     estimatedPrice: "",
-
     completionDate: "",
-    applyExpireDate:"",
-    applicantsLimit:"",
-
-
+    applyExpireDate: "",
+    applicantsLimit: "",
     bountyType: "",
-
     product_files: "",
   });
 
@@ -95,59 +57,46 @@ export default function CreateBountyForm({ user }) {
 
   const validateStepOne = () => {
     let valid = true;
-
     const newErrors = { ...errors };
 
     if (!formData.title) {
       newErrors.title = "Bounty Title is required";
-
       valid = false;
     }
 
     if (!formData.content) {
       newErrors.content = "Bounty Description is required";
-
       valid = false;
     }
-
     setErrors(newErrors);
-
     return valid;
   };
 
   const validateStepTwo = () => {
     let valid = true;
-
     const newErrors = { ...errors };
 
     if (formData.estimatedPrice === "") {
       newErrors.estimatedPrice = "Estimated Price is required";
-
       valid = false;
     }
 
     if (!formData.completionDate) {
       newErrors.completionDate = "Please select a completion date.";
-
       valid = false;
     }
 
     if (!formData.applyExpireDate) {
       newErrors.applyExpireDate = "Please select a applyExpire date.";
-
       valid = false;
     }
 
-    
-
     if (!formData.bountyType) {
       newErrors.bountyType = "Please select a bounty type.";
-
       valid = false;
     }
 
     setErrors(newErrors);
-
     return valid;
   };
 
@@ -155,9 +104,7 @@ export default function CreateBountyForm({ user }) {
     let valid = true;
 
     const newErrors = { ...errors };
-
     setErrors(newErrors);
-
     return valid;
   };
 
@@ -191,30 +138,23 @@ export default function CreateBountyForm({ user }) {
     if (id) {
       const fetchProduct = async () => {
         try {
-
-          const response = await fetch(
-            `/api/bounties/bounty-detail/${id}`,
-            {
+          const response = await fetch(`/api/bounties/bounty-detail/${id}`, {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
               "Access-Control-Allow-Origin": "*",
             },
             credentials: "include",
-            }
-          );
+          });
           if (response.ok) {
-
             const bountyData = await response.json();
             const bounty = bountyData.data;
 
             const completionDate =
-
               bounty?.completionDate &&
               new Date(bounty.completionDate).toISOString().split("T")[0];
 
-              const applyExpireDate =
-
+            const applyExpireDate =
               bounty?.applyExpireDate &&
               new Date(bounty.applyExpireDate).toISOString().split("T")[0];
             setFormData({
@@ -224,14 +164,14 @@ export default function CreateBountyForm({ user }) {
               completionDate: completionDate || "",
               applyExpireDate: applyExpireDate || "",
               applicantsLimit: bounty.applicantsLimit,
-              estimatedPrice: bounty?.estimatedPrice === 0 ? 0 : bounty?.estimatedPrice,
+              estimatedPrice:
+                bounty?.estimatedPrice === 0 ? 0 : bounty?.estimatedPrice,
               product_files: bounty?.product_files || "",
               termsAccepted: "",
               slug: bounty?.slug || "",
               needsApproval: bounty?.needsApproval || "",
               tags: bounty?.tags || [],
               bountyType: bounty.bountyType,
-
             });
           } else {
             console.error("Failed to fetch product data.");
@@ -256,14 +196,11 @@ export default function CreateBountyForm({ user }) {
 
     try {
       const userCoinBalance = user?.coinBalance ?? 0;
-
       const estimatedPrice = parseFloat(formData.estimatedPrice);
 
       if (userCoinBalance < estimatedPrice) {
         toast.error("Insufficient balance. Please recharge your account.");
-
         setIsLoading(false);
-
         return;
       }
 
@@ -272,31 +209,22 @@ export default function CreateBountyForm({ user }) {
       const formDataToSend = new FormData();
 
       formDataToSend.append("title", formData.title);
-
       formDataToSend.append("content", formData.content);
-
       formDataToSend.append("completionDate", formData.completionDate);
       formDataToSend.append("applyExpireDate", formData.applyExpireDate);
-      formDataToSend.append("applicantsLimit", formData.applicantsLimit);      
-
+      formDataToSend.append("applicantsLimit", formData.applicantsLimit);
       formDataToSend.append("estimatedPrice", formData.estimatedPrice);
-
       formDataToSend.append("bountyType", formData.bountyType);
-
       formDataToSend.append("user", user?.id);
-
       formDataToSend.append("termsAccepted", formData.termsAccepted.toString());
 
       // Use the passed `needsApprovalValue` instead of formData.needsApproval
-
       formDataToSend.append(
         "needsApproval",
-
         needsApprovalValue ? "true" : "false"
       );
       // console.log("formData?.product_files", formData?.product_files);
       formDataToSend.append("product_files", formData?.product_files?.id || "");
-
       formData.tags.forEach((tag) => {
         formDataToSend.append("tags", tag);
       });
@@ -305,49 +233,40 @@ export default function CreateBountyForm({ user }) {
 
       let bountyResponse;
 
-
       if (id) {
         bountyResponse = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${id}?depth=0`,
-
           {
-          method: "PATCH",
-
-          credentials: "include",
-
-          body: formDataToSend,
+            method: "PATCH",
+            credentials: "include",
+            body: formDataToSend,
           }
         );
       } else {
         bountyResponse = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?depth=0`,
-
           {
-          method: "POST",
-
-          credentials: "include",
-
-          body: formDataToSend,
+            method: "POST",
+            credentials: "include",
+            body: formDataToSend,
           }
         );
       }
 
       if (bountyResponse.ok) {
-        toast.success(id ? "Bounty Updated Successfully!" : "Bounty Created Successfully!");
+        toast.success(
+          id ? "Bounty Updated Successfully!" : "Bounty Created Successfully!"
+        );
         localStorage.removeItem(getStepKey());
         localStorage.removeItem(getStorageKey());
         router.push("/dashboard/bounties");
       } else {
         const error = await bountyResponse.json();
         console.error("Failed to create bounty:", error);
-
-        toast.error(
-          error.message || "Failed to create bounty. Please try again."
-        );
+        toast.error(error.message || "Failed to create bounty. Please try again.");
       }
     } catch (error) {
       console.error("Error submitting form:", error);
-
       toast.error("An error occurred. Please try again.");
     } finally {
       setIsLoading(false);
@@ -356,14 +275,11 @@ export default function CreateBountyForm({ user }) {
 
   const handleSubmitWrapper = (needsApprovalValue) => {
     if (clickedButton !== null) return; // Prevent multiple clicks
-
     setClickedButton(needsApprovalValue ? "publish" : "submit"); // Track which button was clicked
-
     setIsLoading(true);
 
     handleFormSubmit(needsApprovalValue).finally(() => {
       setIsLoading(false);
-
       setClickedButton(null); // Reset clicked button after request completes
     });
   };
@@ -371,13 +287,14 @@ export default function CreateBountyForm({ user }) {
   useEffect(() => {
     const savedStep = localStorage.getItem(getStepKey());
     const savedData = localStorage.getItem(getStorageKey());
-    if (savedStep && !id) { // Only load step if not editing
+    if (savedStep && !id) {
+      // Only load step if not editing
       setCurrentStep(parseInt(savedStep, 10));
     }
-    if (savedData && !id) { // Only load data if not editing (unless no saved data for edit)
+    if (savedData && !id) {
+      // Only load data if not editing (unless no saved data for edit)
       try {
         const parsedData = JSON.parse(savedData);
-
         setFormData((prev) => ({ ...prev, ...parsedData }));
       } catch (error) {
         console.error("Error parsing saved form data:", error);
@@ -481,7 +398,6 @@ export default function CreateBountyForm({ user }) {
 
                 {currentStep === 2 && (
                   <button
-
                     onClick={() => setIsModalOpen(true)}
                     className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
                   >
@@ -509,7 +425,7 @@ export default function CreateBountyForm({ user }) {
                       formData.termsAccepted
                         ? "bg-green-600 hover:bg-green-700"
                         : "bg-gray-400 cursor-not-allowed"
-                      } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
+                    } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
                     disabled={!formData.termsAccepted || clickedButton !== null}
                   >
                     {isLoading && clickedButton === "submit"
@@ -523,7 +439,7 @@ export default function CreateBountyForm({ user }) {
                       formData.termsAccepted
                         ? "bg-indigo-600 hover:bg-indigo-700"
                         : "bg-gray-400 cursor-not-allowed"
-                      } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
+                    } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
                     disabled={!formData.termsAccepted || clickedButton !== null}
                   >
                     {isLoading && clickedButton === "publish"
@@ -551,58 +467,7 @@ export default function CreateBountyForm({ user }) {
         onCancel={closeModal}
         title="Confirm Cancel"
         message={`Are you sure you want to cancel?`}
-
       />
-
-      {/* {isModalOpen && (
-
-        <SpaceModal
-
-          title=""
-
-          description=""
-
-          isOpen={isModalOpen}
-
-          onClose={() => {
-
-            setIsModalOpen(false);
-
-          }}
-
-        >
-
-          <div className="space-y-3 py-2 pb-2">
-
-            <p className="text-2xl font-bold">
-
-              Are you sure you want to cancel? This will erase all your filled
-
-              data.
-
-            </p>
-
-            <div className="pt-6 space-x-2 flex items-center justify-end">
-
-              <Button variant="outline" onClick={() => setIsModalOpen(false)}>
-
-                Close
-
-              </Button>
-
-              <Button variant="outline" onClick={handleCancel}>
-
-                Confirm
-
-              </Button>
-
-            </div>
-
-          </div>
-
-        </SpaceModal>
-
-      )} */}
     </>
   );
 }
