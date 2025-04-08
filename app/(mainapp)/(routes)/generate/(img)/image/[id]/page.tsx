@@ -116,7 +116,7 @@ const ModelDetails = () => {
       }
 
       // Fetch the image from the URL provided in the response
-      const imageUrl = runResponse.output;
+      const imageUrl = runResponse.output.imageUrl;
       const response = await fetch(imageUrl);
       const blob = await response.blob();
       const reader = new FileReader();
@@ -124,8 +124,8 @@ const ModelDetails = () => {
         const base64Image = reader.result as string;
         setOutput(base64Image);
       };
-      reader.readAsDataURL(blob);
-
+      reader.readAsDataURL(blob);  
+      
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
         {
@@ -219,6 +219,7 @@ const ModelDetails = () => {
 
   if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
   if (!model) return <p>No model found.</p>;
+
 
   return (
     <div className="min-h-screen py-10 ">

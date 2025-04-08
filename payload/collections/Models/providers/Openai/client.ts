@@ -71,6 +71,8 @@ const runOpenAi = async (args: OpenaiInputProps) => {
     }
 
     const res = await chat.invoke([message]);
+    console.log("Response from OpenAI OPEN AI CLIENT line 74", res.content);
+
     return {
       result: res.content,
       metadata: res.usage_metadata,
