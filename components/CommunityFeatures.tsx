@@ -27,7 +27,7 @@ export const projects = [
     // link: "https://google.com",
   },
   {
-    title: "100% AI Bounty Earnings—Zero Commission",
+    title: "No Commission on AI Bounties",
     description:
       "Keep every Joule you earn on AI bounties; RentPrompts never takes a cut. Start maximizing your rewards today.",
     content:
@@ -43,7 +43,7 @@ export const projects = [
     // link: "https://google.com",
   },
   {
-    title: "Free Prompt Engineering Academy & Income",
+    title: "Learn and Earn",
     description:
       "Master prompt engineering with zero-cost courses and monetize your skills instantly. Learn, build, and earn with us.",
     content:
