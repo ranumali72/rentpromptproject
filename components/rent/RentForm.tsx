@@ -581,7 +581,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           )}
         </div>
 
-        {rapp.imageinput ? (
+        {rapp.imageinput || rapp.imageinputopt ? (
           <div className="mb-4 px-4">
             <Label className="block text-lg font-medium ml-1 mb-1">
               {"Image"}:

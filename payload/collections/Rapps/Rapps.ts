@@ -269,6 +269,7 @@ export const Rapps: CollectionConfig = {
             creatorId: rappData.creator.id,
             creatorProfile: rappData.creator.profileImage,
             imageinput: rappData.imageinput,
+            imageinputopt: rappData.imageinputopt,
             isFeatured: rappData.isFeatured,
             rating: rappData.rating,
             affiliated_with: rappData.affiliated_with,
@@ -507,6 +508,16 @@ export const Rapps: CollectionConfig = {
       },
       defaultValue: false,
       required: true,
+    },
+    {
+      type: "checkbox",
+      name: "imageinputopt",
+      label: "Allow user to send image as Input",
+      admin: {
+        description: "User will be able to give image as input to your Rapp",
+        // condition: (data) => data.modelType === "image",
+      },
+      defaultValue: false,
     },
     {
       type: "checkbox",
