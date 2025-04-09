@@ -7,6 +7,8 @@ import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../lib/payload-utils";
 import AcademyChild from "./components/AcademyChild";
 import { Metadata } from "next";
+import Carousel from "@/components/ui/academy/imageslider";
+
 
 const words = ["Better", "Strong", "Advance", "Modern"];
 
@@ -90,9 +92,11 @@ const AcademyPage = async () => {
 
   return (
     <>
+        <Carousel/>
+
       <Container>
         <Loader />
-        <BackgroundGradientAnimation>
+        {/* <BackgroundGradientAnimation>
           <div className="absolute mt-32 inset-0 items-center justify-center font-bold px-4 pointer-events-none text-3xl text-center md:text-4xl lg:text-7xl">
             <h1 className="sm:text-5xl text-weight lg:text-6xl mx-auto font-normal text-white dark:text-neutral-400">
               Learn & Become
@@ -102,7 +106,7 @@ const AcademyPage = async () => {
               Explore the possibilities and start learning today!
             </h2>
           </div>
-        </BackgroundGradientAnimation>
+        </BackgroundGradientAnimation> */}
 
         <AcademyChild user={user} />
       </Container>

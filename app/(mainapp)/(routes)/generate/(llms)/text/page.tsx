@@ -6,7 +6,7 @@ import { ArrowLeft, MessageSquare } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { Message, useChat } from "ai/react";
+import { useChat } from '@ai-sdk/react'
 import React, { useEffect, useRef, useState } from "react";
 import { ChatOllama } from "@langchain/community/chat_models/ollama";
 import { ChatLayout } from "@/components/chat/chat-layout";
