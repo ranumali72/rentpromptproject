@@ -53,7 +53,7 @@ export function InfoModal({ title, fields, onClose }: InfoModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60">
-      <div className="bg-indigo-700 p-6 rounded-lg w-full max-w-md space-y-4">
+      <div className="bg-indigo-700 p-6 rounded-lg w-full max-w-md space-y-4 max-md:mx-4">
         <h2 className="text-xl font-bold text-white">{title}</h2>
         <form className="space-y-4" onSubmit={handleSubmit}>
           {fields.map((field) => (
@@ -63,12 +63,11 @@ export function InfoModal({ title, fields, onClose }: InfoModalProps) {
               </label>
 
               {field.toLowerCase() === "query" ? (
-                <Textarea
+                <textarea
                   id={field}
                   value={formData[field] || ""}
                   onChange={(e) => handleChange(field, e.target.value)}
-                  className="p-2 bg-indigo-600 text-white rounded resize-none"
-                  rows={4}
+                  className="p-2 bg-indigo-600 text-white rounded max-h-96 outline-none ring-[2px]  ring-muted-foreground"
                 />
               ) : (
                 <Input
