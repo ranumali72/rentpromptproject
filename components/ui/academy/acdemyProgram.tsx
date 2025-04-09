@@ -3,7 +3,6 @@
 import {
   Award,
   Briefcase,
-  BriefcaseBusiness,
   BriefcaseIcon,
   Building2,
   ExternalLink,
@@ -59,7 +58,7 @@ export function GlowingEffectDemo() {
         </GridItem>
 
         <GridItem
-          icon={<BriefcaseBusiness className="h-10 w-10 text-white dark:text-neutral-400" />}
+          icon={<Briefcase className="h-10 w-10 text-white dark:text-neutral-400" />}
           title="Skill-Up for Small-Mid Sized Business"
           description="For teams up to 50. Starting at 5 users."
           buttonLabel="Talk to Sales"
@@ -112,36 +111,36 @@ export function GlowingEffectDemo() {
 
       {/* Conditionally Render Modal */}
       {openModal === "student" && (
-        <InfoModal
-          title="Student Registration"
-          fields={[
-            "Full Name",
-            "Email Address",
-            "Query",
-          ]}
-          onClose={closeModal}
-        />
-      )}
+  <InfoModal
+    title="Student Registration"
+    fields={[
+      { label: "Full Name", name: "userName" },
+      { label: "Email Address", name: "email" },
+      { label: "Your Query", name: "query" },
+    ]}
+    onClose={closeModal}
+  />
+)}
 
-      {openModal === "pro" && (
-        <InfoModal
-          title="Professional Signup"
-          fields={[
-            "Full Name",
-            "Email Address",
-            "Query",
-          ]}
-          onClose={closeModal}
-        />
-      )}
+{openModal === "pro" && (
+  <InfoModal
+    title="Professional Signup"
+    fields={[
+      { label: "Full Name", name: "userName" },
+      { label: "Email Address", name: "email" },
+      { label: "Your Query", name: "query" },
+    ]}
+    onClose={closeModal}
+  />
+)}
 
 {openModal === "bus" && (
         <InfoModal
           title="Businness Registration"
           fields={[
-            "Full Name",
-            "Email Address",
-            "Query",
+            { label: "Full Name", name: "userName" },
+            { label: "Email Address", name: "email" },
+            { label: "Your Query", name: "query" },
           ]}
           onClose={closeModal}
         />
@@ -151,9 +150,9 @@ export function GlowingEffectDemo() {
         <InfoModal
           title="Institute Registration"
           fields={[
-            "Full Name",
-            "Email Address",
-            "Query",
+            { label: "Full Name", name: "userName" },
+            { label: "Email Address", name: "email" },
+            { label: "Your Query", name: "query" },
           ]}
           onClose={closeModal}
         />
@@ -163,9 +162,9 @@ export function GlowingEffectDemo() {
         <InfoModal
           title="Enterprise Registration"
           fields={[
-            "Full Name",
-            "Email Address",
-            "Query",
+            { label: "Full Name", name: "userName" },
+            { label: "Email Address", name: "email" },
+            { label: "Your Query", name: "query" },
           ]}
           onClose={closeModal}
         />
