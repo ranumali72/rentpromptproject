@@ -12,7 +12,7 @@ import { BackgroundBeams } from "@/components/ui/background-beams";
 export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
   ? { 
       title: {
-        absolute: "Accelerate AI Innovation: Post Bounties & Collaborate with Top AI Engineers",
+        absolute: "Accelerate AI Innovation: Post Bounties & Collaborate with Top AI Engineers | Rentprompts",
       },
       keywords: [
         "AI Bounties", 
@@ -71,10 +71,10 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
       },
       description: "Unlock AI-driven innovation with RentPrompt's Bounty Platform. Post challenges, set rewards, and crowdsource solutions from a global community of top AI engineers to turn ideas into reality—fast, affordable, and collaborative",
       openGraph: {
-        title: "Accelerate AI Innovation: Post Bounties & Collaborate with Top AI Engineers",
+        title: "Accelerate AI Innovation: Post Bounties & Collaborate with Top AI Engineers | Rentprompts",
         description: "Unlock AI-driven innovation with RentPrompt's Bounty Platform. Post challenges, set rewards, and crowdsource solutions from a global community of top AI engineers to turn ideas into reality—fast, affordable, and collaborative",
         url: "/bounties",
-        siteName: "RentPrompts",
+        siteName: "Rentprompts",
         images: [
           {
             url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp",
@@ -84,7 +84,7 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
       },
       twitter: {
         card: "summary_large_image",
-        title: "Accelerate AI Innovation: Post Bounties & Collaborate with Top AI Engineers",
+        title: "Accelerate AI Innovation: Post Bounties & Collaborate with Top AI Engineers | Rentprompts",
         description: "Unlock AI-driven innovation with RentPrompt's Bounty Platform. Post challenges, set rewards, and crowdsource solutions from a global community of top AI engineers to turn ideas into reality—fast, affordable, and collaborative",
         images: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp",
       },
