@@ -355,7 +355,9 @@ const ModelDetails = () => {
             )}
 
             {/* Advanced Settings */}
-            <div className="mb-4">
+            {
+              model?.settings?.length > 0 ? 
+              <div className="mb-4">
               <button
                 type="button"
                 onClick={toggleAdvancedSettings}
@@ -365,7 +367,10 @@ const ModelDetails = () => {
                   ? "Hide Advanced Settings"
                   : "Show Advanced Settings"}
               </button>
-            </div>
+            </div> :
+            <div className='py-2'>▶ This model does not support settings.</div>
+            }
+            
 
             {/* Dynamically render the provider-specific settings */}
             {showAdvanced && model.settings.length > 0 && (
