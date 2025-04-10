@@ -139,7 +139,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         // setOutput(runResponse.output.result || runResponse.output[0]);
         setData(runResponse.output);
       }else if(rapp.modelType === "audio"){
-        const newAudioFile = runResponse?.output;
+        const newAudioFile = runResponse?.output?.audioUrl || runResponse?.output;
         setAudioFile(newAudioFile);
         setAudioKey((prevKey) => prevKey + 1);
         setOutput(runResponse.output)
@@ -148,7 +148,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         setOutput(runResponse.output)
 
       }else{
-        const imageUrl = runResponse.output || runResponse.output.result || runResponse.output[0];
+        const imageUrl = runResponse.output?.imageUrl || runResponse.output.result || runResponse.output[0] || runResponse.output;
         const responseimage = await fetch(imageUrl);
 
           const contentType = responseimage.headers.get("content-type");
@@ -581,7 +581,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           )}
         </div>
 
-        {rapp.imageinput ? (
+        {rapp.imageinput || rapp.imageinputopt ? (
           <div className="mb-4 px-4">
             <Label className="block text-lg font-medium ml-1 mb-1">
               {"Image"}:

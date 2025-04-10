@@ -161,6 +161,16 @@ export const PrivateRapps: CollectionConfig = {
       defaultValue: false,
       required: true,
     },
+    {
+      type: 'checkbox',
+      name: 'imageinputopt',
+      label: 'Allow user to send image as Input',
+      admin: {
+        description: 'User will be able to give image as input to your Rapp',
+        // condition: (data) => data.modelType === "image",
+      },
+      defaultValue: false,
+    },
     // purchases
     {
       name: 'purchases',
