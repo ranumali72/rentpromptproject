@@ -36,6 +36,7 @@ import purchaseGenerateText from "./payload/endpoints/purchaseGenerateText";
 import { Category } from "./payload/collections/Category/Category";
 import { Tags } from "./payload/collections/Tags/Tags";
 import { PrivateRapps } from "./payload/collections/PrivateRapps";
+import { modelErrorEmailSent } from "./payload/endpoints/model-error-email-sent";
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
@@ -81,9 +82,13 @@ export default buildConfig({
       method: "post",
     },
     {
+      path: "/model-error-email-sent",
+      handler: modelErrorEmailSent,
+      method: "post",
+    },
+    {
       path: "/runModel/:id",
       handler: runModelHandler,
-
       method:"post",
     },
     {

@@ -103,6 +103,17 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       //audio generation model    
       const { output } = runResponse;
+      if(output.error) {
+        toast.error("Currently Model are not available, Please try after some time.");
+        const emailResponse  = await fetch("/api/model-error-email-sent", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ errorMessage: output.error }),
+        });
+        return;
+      }
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchases/purchaseRapps`,
