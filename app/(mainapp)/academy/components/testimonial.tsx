@@ -27,13 +27,13 @@ const testimonials: Testimonial[] = [
   },
   {
     name: 'Purvi Chelawat',
-    imgUrl: './img/testimonials/Purvi.jpeg',
+    imgUrl: './img/testimonials/Purvi.jpg',
     message: 'RentPrompts provided an incredible learning journey, blending creativity, problem-solving, and hands-on AI experience. Working on real-world projects like the Email Generator RAP and Stanza Studio sharpened my skills in prompt engineering and AI research. The supportive mentorship and innovative environment boosted my confidence and career growth. I highly recommend this internship to anyone eager to explore AI-driven solutions!',
   },
   {
     name: 'Ayushi Gurjar',
     imgUrl: './img/testimonials/ayushi.jpeg',
-    message: 'RentPrompts has been an enriching journey where I gained hands-on experience with NestJS, Payload CMS, and AI model integration. The supportive and collaborative culture empowered my leadership and technical skills. Real-world challenges enhanced my problem-solving abilities and career growth. I felt truly valued as part of the team. "A RARE space where ideas ignite — RentPrompts fuels innovation and growth.',
+    message: 'RentPrompts has been an enriching journey where I gained hands-on experience with NestJS, Payload CMS, and AI model integration. The supportive and collaborative culture empowered my leadership and technical skills. Real-world challenges enhanced my problem-solving abilities and career growth. I felt truly valued as part of the team. "a RARE space where ideas ignite — RentPrompts fuels innovation and growth.',
   },
   {
     name: 'Shrajik Patil',
