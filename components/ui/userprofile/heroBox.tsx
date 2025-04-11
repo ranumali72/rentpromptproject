@@ -71,7 +71,7 @@ function PlanCard({
               translateZ="40"
               className="text-lg font-bold text-white line-clamp-1 break-words whitespace-normal capitalize"
             >
-              {name}
+             {organization}/{name}
             </CardItem>
 
             {/* Card Description */}

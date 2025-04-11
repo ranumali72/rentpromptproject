@@ -1,3 +1,4 @@
+import { Organization } from "@runwayml/sdk/resources/organization";
 import { getPayloadClient } from "../server/get-payload";
 import express, { Request, Response } from "express";
 
@@ -475,6 +476,7 @@ const ModelsById = async (req: Request, res: Response) => {
       name: model.name,
       description: model.description,
       modelType: model.type,
+      organization : model.organization,
       cost: model.cost,
       commission: model.commision,
       provider: model.provider,
