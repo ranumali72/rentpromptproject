@@ -24,6 +24,7 @@ export interface Model {
   name: string;
   description: string;
   modelType: "text" | "audio" | "image" | "video"; // Ensure all definitions match!
+  organization: string;
   cost: number;
   commission: number;
   enablePrompt: boolean;
@@ -238,7 +239,7 @@ const ModelDetails = () => {
         {/* Model Information Section */}
         <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700">
           <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
-            <h2 className="text-3xl font-extrabold text-white capitalize">{model.name}</h2>
+            <h2 className="text-3xl font-extrabold text-white capitalize"> {model.organization}/{model.name}</h2>
             <div className="text-base bg-indigo-600 px-3 py-2 rounded-md shadow-md">
               <span className="mb-1 flex items-center">
                 Cost :
