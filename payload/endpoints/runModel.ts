@@ -1,129 +1,127 @@
 import { PayloadHandler } from "payload/config";
-import { fillTemplate } from "../utilities/constructTemplate";
-import groqChatClient from "../utilities/groqChatClient";
-import replicateChatClient from "../utilities/replicateChatClient";
-import replicateImageClient from "../utilities/replicateImageClient";
-import openAIModelCall from "../utilities/openaiModel";
+import getOutput from "../utilities/runClients";
+import { Model } from "@/server/payload-types";
+import replaceVariables from "../utilities/replaceVariables";
 
 export const handler: PayloadHandler = async (req, res) => {
-  const { obj, url }: { obj: any; url: string | null } = req.body;
+  const {
+    obj,
+    // url,
+    promptValues,
+    negativeValues,
+    systemValues,
+    url,
+  }: {
+    obj: any;
+    // url: string | null;
+    promptValues: any;
+    negativeValues: any;
+    systemValues: any;
+    url: any;
+  } = req.body;
   const payload = req.payload;
-  // console.log("payload", payload);
   const id = req.params.id;
   const urls = req.headers.referer || "";
   const isDashboard = urls.includes("/livepreview/rapps");
   const isStoreFront = urls.includes("/rent");
 
-  // console.log("url", url);
   if (!id) {
     return res.status(400).send({ success: false, message: "Missing id" });
   }
-  let image = null
-  if (url) {
-    image = url
-  }
+  // let image = null;
+  // if (url) {
+  //   image = url;
+  // }
 
   try {
-    const rapp: any = await payload.findByID({
+    const rapp = await payload.findByID({
       collection: "rapps",
       id: id,
     });
 
+    const model = rapp.model as Model;
+    const price = model.cost + (model.commision ?? 0) + (rapp.price ?? 0);
     if (isDashboard) {
-      const price = rapp.computationcost + rapp.commission;
       if (req.user.coinBalance < price) {
         return res
           .status(400)
           .json({ message: "Insufficient balance, Please recharge" });
       }
-    } 
+    }
 
     if (isStoreFront) {
-      if (rapp.totalCost > req.user.coinBalance) {
+      if (price > req.user.coinBalance) {
         return res
           .status(400)
           .json({ message: "Insufficient balance, Please recharge" });
       }
     }
-    
 
-    const filledString = fillTemplate(rapp.prompt ?? "", obj);
+    const prompt = replaceVariables(rapp.prompt ?? "", obj ?? {});
+    const negativePrompt = replaceVariables(
+      rapp.negativeprompt ?? "",
+      negativeValues ?? {}
+    );
+    const systemPrompt = replaceVariables(
+      rapp.systemprompt ?? "",
+      systemValues ?? {}
+    );
 
-    let modelOutput;
-    if (rapp.modelType === "text") {
-      if (rapp.model.provider.text === "groq") {
-        // call groq client
-        modelOutput = await groqChatClient({
-          userPrompt: filledString,
-          systemPrompt: rapp.systemprompt,
-          settings: {
-            // need to add prod logic also
-            apiKey: rapp.model.keys.textgroq?.testapikey ?? "",
-            model: rapp.model.keys.textgroq?.testname ?? "",
+    let apiKey = "";
+    let modelName = "";
 
-            maxTokens: rapp.textreplicatesettings?.maxtokens,
-            stopSequences: rapp.textreplicatesettings?.stopSequences,
-            streaming: rapp.textreplicatesettings?.streaming,
-            temperature: rapp.textreplicatesettings?.temperature,
-          },
-        });
-      } else if (rapp.model.provider.text === "replicate") {
-        // call replicate client
-        modelOutput = await replicateChatClient({
-          userPrompt: filledString,
-          systemPrompt: rapp.systemprompt,
-          settings: {
-            // need to add prod logic also
-            apiKey: rapp.model.keys.textreplicate?.testapikey ?? "",
-            model: rapp.model.keys.textreplicate?.testname ?? "",
-
-            length_penalty: rapp.textreplicatesettings?.length_penalty,
-            maxTokens: rapp.textreplicatesettings?.maxtokens,
-            minTokens: rapp.textreplicatesettings?.mintokens,
-            seed: rapp.textreplicatesettings?.seed,
-            presense_penalty: rapp.textreplicatesettings?.presense_penalty,
-            stopSequences: rapp.textreplicatesettings?.stopSequences,
-            temperature: rapp.textreplicatesettings?.temperature,
-            top_k: rapp.textreplicatesettings?.top_k,
-            top_p: rapp.textreplicatesettings?.top_p,
-          },
-        });
-      } else if (rapp.model.provider.text === "openai") {
-        modelOutput = await openAIModelCall({
-          apiKey: rapp.model.keys.textopenai?.testapikey ?? "",
-          image: image,
-          maxTokens: 1024,
-          model: rapp.model.keys.textopenai?.testname ?? "",
-          prompt: filledString,
-        });
-      }
-    } else if (rapp.modelType === "image") {
-      if (rapp.model.provider.image === "replicate") {
-        // call replicate image client
-        modelOutput = await replicateImageClient({
-          userPrompt: filledString,
-          negativePrompt: rapp.negativeprompt,
-          settings: {
-            // need to add prod logic also
-            apiKey: rapp.model.keys.imagereplicate?.testapikey ?? "",
-            model: rapp.model.keys.imagereplicate?.testname ?? "",
-
-            aspect_ratio: rapp.imagereplicatesettings?.aspect_ratio ?? "1:1",
-            cfg: rapp.imagereplicatesettings?.cfg,
-            output_format: rapp.imagereplicatesettings?.output_format,
-            output_quality: rapp.imagereplicatesettings?.output_quality,
-            prompt_strength: rapp.imagereplicatesettings?.prompt_strength,
-            seed: rapp.imagereplicatesettings?.seed,
-            steps: rapp.imagereplicatesettings?.steps,
-            image: image,
-          },
-        });
-      }
+    if (model.provider === "openai") {
+      apiKey =
+        (rapp?.key === "prod"
+          ? model.prodkeys?.openai?.apikey
+          : model.testkeys?.openai?.apikey) ?? "";
+      modelName =
+        (rapp?.key === "prod"
+          ? model.prodkeys?.openai?.modelname
+          : model.testkeys?.openai?.modelname) ?? "";
+    } else if (model.provider === "groq") {
+      apiKey =
+        (rapp.key === "prod"
+          ? model.prodkeys?.groq?.apikey
+          : model.testkeys?.groq?.apikey) ?? "";
+      modelName =
+        (rapp.key === "prod"
+          ? model.prodkeys?.groq?.modelname
+          : model.testkeys?.groq?.modelname) ?? "";
+    } else if (model.provider === "replicate") {
+      apiKey =
+        (rapp.key === "prod"
+          ? model.prodkeys?.replicate?.apikey
+          : model.testkeys?.replicate?.apikey) ?? "";
+      modelName =
+        (rapp.key === "prod"
+          ? model.prodkeys?.replicate?.modelname
+          : model.testkeys?.replicate?.modelname) ?? "";
+    } else if (model.provider === "falai") {
+      apiKey =
+        (rapp.key === "prod"
+          ? model.prodkeys?.falai?.apikey
+          : model.testkeys?.falai?.apikey) ?? "";
+      modelName =
+        (rapp.key === "prod"
+          ? model.prodkeys?.falai?.modelname
+          : model.testkeys?.falai?.modelname) ?? "";
     }
+
+    const output = await getOutput({
+      modelName: modelName,
+      apiKey: apiKey,
+      provider: model.provider,
+      prompt: prompt,
+      negativePrompt: negativePrompt,
+      systemPrompt: systemPrompt,
+      settings: rapp.settings ?? {},
+      image: url,
+    });
 
     res.status(200).send({
       success: true,
-      output: modelOutput,
+      output: output,
       message: "Model run successfully",
     });
   } catch (error) {

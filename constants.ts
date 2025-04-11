@@ -9,39 +9,51 @@ export const tools = [
     color: "text-yellow-500",
     bgColor: "bg-yellow-500/10",
     href: "/generate/chatgpt",
-    // disc: 'Crafting narratives and ideas through the power of words.'
+    disc: "Crafting narratives and ideas through the power of words.",
+    available: "available",
   },
   {
     label: "Image Generation",
     icon: ImageIcon,
     color: "text-red-500",
     bgColor: "bg-red-500/10",
-    href: "/generate/imgen",
-    // disc: 'Transforming thoughts into visual masterpieces.'
+    href: "/generate/image",
+    disc: "Transforming thoughts into visual masterpieces.",
+    available: "available",
   },
   {
     label: "Video Generation",
     icon: VideoIcon,
     color: "text-indigo-500",
     bgColor: "bg-indigo-500/10",
-    href: "/generate/animatediff",
-    // disc: 'Bringing stories to life through cinematic sorcery.'
+    href: "/generate/video",
+    available: "available",
+    disc: "Bringing stories to life through cinematic sorcery.",
   },
   {
     label: "Music Generation",
     icon: Music,
-    href: "/generate/musicgen",
-    color: "text-emerald-500",
+    href: "/generate/audio",
+    color: "text-green-500",
     bgColor: "bg-emerald-500/10",
-    // disc: 'Composing symphonies from the whispers of inspiration.'
+    available: "available",
+    disc: "Composing symphonies from the whispers of inspiration.",
   },
+  // {
+  //   label: "Video Generation",
+  //   icon: VideoIcon,
+  //   color: "text-indigo-500",
+  //   bgColor: "bg-indigo-500/10",
+  //   href: "/generate/animatediff",
+  //   disc: "Bringing stories to life through cinematic sorcery.",
+  // },
   {
     label: "3D Generation",
     icon: Box,
-    href: "/generate/shape",
+    href: "#",
     color: "text-violet-500",
     bgColor: "bg-violet-500/10",
-    // disc: 'Shaping worlds with the magic of polygons and pixels.'
+    disc: "Shaping worlds with the magic of polygons and pixels.",
   },
 ];
 
@@ -59,7 +71,7 @@ export const spaces = [
     icon: ImageIcon,
     color: "text-pink-700",
     bgColor: "bg-pink-700/10",
-    href: "/generate/imgen",
+    href: "/generate/image",
     // disc: 'Crafting narratives and ideas through the power of words.'
   },
   {
@@ -73,7 +85,7 @@ export const spaces = [
   {
     label: "Music Generation",
     icon: Music,
-    href: "/generate/musicgen",
+    href: "/generate/audio",
     color: "text-emerald-500",
     bgColor: "bg-emerald-500/10",
     // disc: 'Crafting narratives and ideas through the power of words.'
@@ -90,24 +102,49 @@ export const spaces = [
 
 export const Product_Type = [
   {
-    label: "3D",
-    value: "3D" as const,
+    label: "Prompt",
+    value: "prompt" as const,
   },
   {
-    label: "GPT",
-    value: "gpt" as const,
+    label: "Asset",
+    value: "asset" as const,
+  },
+  {
+    label: "Datasets",
+    value: "datasets" as const,
+  },
+  {
+    label: "Models",
+    value: "models" as const,
+  },
+  {
+    label: "Automation",
+    value: "automation" as const,
+  },
+];
+
+export const Generation_Type = [
+  {
+    label: "Text",
+    value: "text" as const,
   },
   {
     label: "Image",
     value: "image" as const,
   },
+
+  {
+    label: "Video",
+    value: "video" as const,
+  },
+
   {
     label: "Music",
     value: "music" as const,
   },
   {
-    label: "Video",
-    value: "video" as const,
+    label: "3D",
+    value: "3d" as const,
   },
 ];
 
@@ -136,24 +173,26 @@ export const Model_type = [
 
 export const Bounty_Type = [
   {
-    label: "Web Application",
-    value: "web" as const,
-  },
-  {
-    label: "Mobile Application",
-    value: "mobile" as const,
+    label: "Artificial Intelligence (AI)",
+    value: "ai" as const,
   },
   {
     label: "Blockchain",
     value: "blockchain" as const,
   },
+
   {
-    label: "Artificial Intelligence (AI)",
-    value: "ai" as const,
+    label: "Mobile Application",
+    value: "mobile" as const,
   },
+
   {
     label: "Machine Learning (ML)",
     value: "ml" as const,
+  },
+  {
+    label: "Web Application",
+    value: "web" as const,
   },
 ];
 
@@ -427,45 +466,45 @@ export const Course_Types = [
     value: "AI Assistants / Agents" as const,
   },
   {
-    label: "Prompt Engineering",
-    value: "Advance Prompt Eng" as const,
+    label: "Blockchain",
+    value: "Basics of DL" as const,
   },
   {
     label: "Knowledge Graph",
     value: "Agent Graph" as const,
   },
   {
+    label: "Prompt Engineering",
+    value: "Advance Prompt Eng" as const,
+  },
+
+  {
     label: "RAG",
     value: "RAG" as const,
   },
-  {
-    label: "Blockchain",
-    value: "Basics of DL" as const,
-  },
+
   {
     label: "UI/UX",
     value: "Basics of Prompt Eng" as const,
   },
-
-
 ];
 
 export const BLOG_TAGS = [
   {
-    label: "Research",
-    value: "research" as const,
-  },
-  {
     label: "Case Study",
     value: "casestudy" as const,
+  },
+  {
+    label: "Development",
+    value: "development" as const,
   },
   {
     label: "Learning",
     value: "learning" as const,
   },
   {
-    label: "Development",
-    value: "development" as const,
+    label: "Research",
+    value: "research" as const,
   },
 ];
 
@@ -475,51 +514,123 @@ export const BOUNTY_TAGS = [
     value: "ai/ml" as const,
   },
   {
-    label: "Prompt",
-    value: "prompt" as const,
-  },
-  {
-    label: "Finetuning",
-    value: "finetuning" as const,
+    label: "Assets",
+    value: "assets" as const,
   },
   {
     label: "Blockchain",
     value: "blockchain" as const,
   },
   {
-    label: "Frontend",
-    value: "frontend" as const,
-  },
-  {
     label: "Backend",
     value: "backend" as const,
   },
   {
-    label: "UI/UX",
-    value: "ui/ux" as const,
+    label: "Bug",
+    value: "bug" as const,
   },
+
   {
-    label: "Fullstack",
-    value: "fullstack" as const,
+    label: "Chatbot",
+    value: "chatbot" as const,
   },
   {
     label: "Design",
     value: "design" as const,
   },
   {
+    label: "Finetuning",
+    value: "finetuning" as const,
+  },
+
+  {
+    label: "Frontend",
+    value: "frontend" as const,
+  },
+  {
+    label: "Fullstack",
+    value: "fullstack" as const,
+  },
+
+  {
+    label: "Prompt",
+    value: "prompt" as const,
+  },
+  {
     label: "Testing",
     value: "testing" as const,
+  },
+  {
+    label: "UI/UX",
+    value: "ui/ux" as const,
+  },
+];
+
+export const User_Interests = [
+  {
+    label: "Prompt Engineering",
+    value: "prompt engineering" as const,
+  },
+  {
+    label: "Content Creation",
+    value: "content creation" as const,
   },
   {
     label: "Assets",
     value: "assets" as const,
   },
   {
-    label: "Bug",
-    value: "bug" as const,
+    label: "AI Applications",
+    value: "ai applications" as const,
   },
   {
-    label: "Chatbot",
-    value: "chatbot" as const,
+    label: "Learning and Courses",
+    value: "learning and courses" as const,
   },
+  {
+    label: "Blogs",
+    value: "blogs" as const,
+  },
+  {
+    label: "Bounties",
+    value: "bounties" as const,
+  },
+  {
+    label: "Community Collaboration",
+    value: "community collaboration" as const,
+  },
+];
+
+export const Rapp_Category = [
+  // { label: "All", value: "all" },
+  { label: "3D", value: "3d" },
+  { label: "Animal", value: "animal" },
+  { label: "Art", value: "art" },
+  { label: "Avatar", value: "avatar" },
+  { label: "Business", value: "business" },
+  { label: "Cartoon", value: "cartoon" },
+  { label: "Chatbot", value: "chatbot" },
+  { label: "Code", value: "code" },
+  { label: "Drawing", value: "drawing" },
+  { label: "Fashion", value: "fashion" },
+  { label: "Finance", value: "finance" },
+  { label: "Food", value: "food" },
+  { label: "Games", value: "games" },
+  { label: "Graphic Design", value: "graphic design" },
+  { label: "Health", value: "health" },
+  { label: "Logo", value: "logo" },
+  { label: "Music", value: "music" },
+  { label: "Nature", value: "nature" },
+  { label: "Pattern", value: "pattern" },
+  { label: "Photography", value: "photography" },
+  { label: "Prompts", value: "prompts" },
+  { label: "SEO", value: "seo" },
+  { label: "Sport", value: "sport" },
+  { label: "Study", value: "study" },
+  { label: "Translate", value: "translate" },
+  { label: "Travel", value: "travel" },
+  { label: "Vehicle", value: "vehicle" },
+  { label: "Wallpaper", value: "wallpaper" },
+  { label: "Writing", value: "writing" },
+  { label: "None", value: "none" },
 ];

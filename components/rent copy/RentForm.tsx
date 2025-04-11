@@ -62,7 +62,7 @@ const RentForm = ({ rapp }: RentFormProps) => {
           ) : null}
           {rapp.modelType === "image" ? (
             <div className="bg-indigo-500 px-4 py-3 rounded-lg">
-              <img src={output} alt="" />
+              <img src={output} alt="preview" loading="lazy" />
             </div>
           ) : null}
         </div>

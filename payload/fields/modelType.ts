@@ -17,14 +17,15 @@ export const modelType: Field = {
       label: "Image Generation Application",
       value: "image",
     },
-    // {
-    //   label: "Music Generation Application",
-    //   value: "music",
-    // },
-    // {
-    //   label: "Video Generation Application",
-    //   value: "video",
-    // },
+    {
+      label: "Audio Generation Application",
+      value: "audio",
+    },
+    //video model 
+    {
+      label: "Video Generation Application",
+      value: "video",
+    },
     // {
     //   label: "3D Generation Application",
     //   value: "3d",

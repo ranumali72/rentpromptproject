@@ -4,7 +4,7 @@ import MaxWidthWrapper from "../MaxWidthWrapper";
 import { GetInTouch } from "./getintouch";
 import { MapPin, MailOpenIcon, BookOpen } from "lucide-react";
 
-const WriteToUs = () => {
+const WriteToUs = ({showFields}) => {
   return (
     <>
       <MaxWidthWrapper className="px-5">
@@ -15,18 +15,18 @@ const WriteToUs = () => {
           <div className="my-4 md:my-8 mb-12 text-center"></div>
           <div className="grid grid-cols-1 md:flex md:flex-row gap-6 w-full">
             {/* First Column: Form (8/12 width on medium screens and above) */}
-            <div className="relative w-full md:w-8/12 mx-auto bg-gradient-to-br from-indigo-600 to-indigo-700 border dark:border-b-white/50 border-b-white/20 sm:border-t-white/20 shadow-[20px_0_20px_20px] shadow-slate-500/10 dark:shadow-white/20 rounded-lg border-white/20 border-l-white/20 border-r-white/20 sm:shadow-sm lg:rounded-xl lg:shadow-none">
+            <div className="relative w-full md:w-8/12 mx-auto bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-lg border-2 border-muted-foreground hover:border-gray-300 shadow-[20px_0_20px_20px] shadow-slate-500/10 dark:shadow-white/20 rounded-md border-white/20 border-l-white/20 border-r-white/20 sm:shadow-sm lg:shadow-none">
               {/* <div className="relative -mb-px h-px w-full bg-gradient-to-r from-transparent via-sky-300 to-transparent"></div> */}
-              <GetInTouch />
+              <GetInTouch showFields={showFields}/>
             </div>
             {/* Second Column: Image (4/12 width on medium screens and above) */}
-            <div className="relative md:md:w-4/12 w-full mx-auto bg-gradient-to-br from-indigo-600 to-indigo-700 border dark:border-b-white/50 border-b-white/20 sm:border-t-white/20 shadow-[20px_0_20px_20px] shadow-slate-500/10 dark:shadow-white/20 rounded-lg border-white/20 border-l-white/20 border-r-white/20 sm:shadow-sm lg:rounded-xl lg:shadow-none">
+            <div className="relative md:md:w-4/12 w-full mx-auto bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-lg border-2 border-muted-foreground hover:border-gray-300 sm:border-t-white/20 shadow-[20px_0_20px_20px] shadow-slate-500/10 dark:shadow-white/20 rounded-lg border-white/20 border-l-white/20 border-r-white/20 sm:shadow-sm lg:shadow-none">
               {/* <!-- Add your image here --> */}
               <div className="w-3/4 h-full m-auto py-4 md:py-8">
                 <div className="mb-3">
-                  <h1 className="text-3xl font-bold tracking-tight sm:text-3xl text-center mb-8">
+                  <h2 className="text-3xl font-bold tracking-tight sm:text-3xl text-center mb-8">
                     Connect to us
-                  </h1>
+                  </h2>
                 </div>
                 <div className="mb-3">
                   <Link href="mailto:business@rentprompts.com" target="_blank">

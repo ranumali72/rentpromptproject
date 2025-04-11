@@ -2,15 +2,16 @@ import React from "react";
 import ChatTopbar from "./chat-topbar";
 import ChatList from "./chat-list";
 import ChatBottombar from "./chat-bottombar";
-import { Message, useChat } from "ai/react";
 import { ChatRequestOptions } from "ai";
 import { v4 as uuidv4 } from "uuid";
 
 export interface ChatProps {
   chatId?: string;
   setSelectedModel: React.Dispatch<React.SetStateAction<string>>;
-  messages: Message[];
+  messages: any;
+  models?:any;
   input: string;
+  onImageUrlChange?: (url: string) => void;
   handleInputChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   handleSubmit: (
     e: React.FormEvent<HTMLFormElement>,
@@ -23,13 +24,21 @@ export interface ChatProps {
   formRef: React.RefObject<HTMLFormElement>;
   isMobile?: boolean;
   setInput?: React.Dispatch<React.SetStateAction<string>>;
+  model?: any;
+  generateType?: string;
+  selectedModel?:string;
+  fetchedModel?:string;
 }
 
 export default function Chat({
   messages,
+  generateType,
+  selectedModel,
   input,
   handleInputChange,
   handleSubmit,
+  onImageUrlChange,
+  models,
   isLoading,
   error,
   stop,
@@ -39,6 +48,8 @@ export default function Chat({
   formRef,
   isMobile,
   setInput,
+  model,
+  fetchedModel,
 }: ChatProps) {
   return (
     <div className="flex flex-col justify-between w-full max-w-3xl h-full ">
@@ -46,12 +57,18 @@ export default function Chat({
         setSelectedModel={setSelectedModel}
         isLoading={isLoading}
         chatId={chatId}
+        models={models}
         messages={messages}
+        model = {model}
+        fetchedModel={fetchedModel}
+        generateType={generateType}
+        selectedModel={selectedModel}
       />
 
       <ChatList
         setSelectedModel={setSelectedModel}
         messages={messages}
+        generateType={generateType}
         input={input}
         handleInputChange={handleInputChange}
         handleSubmit={handleSubmit}
@@ -65,11 +82,15 @@ export default function Chat({
 
       <ChatBottombar
         setSelectedModel={setSelectedModel}
+        selectedModel={selectedModel}
+        models={models}
         messages={messages}
         input={input}
+        onImageUrlChange={onImageUrlChange}
         handleInputChange={handleInputChange}
         handleSubmit={handleSubmit}
         isLoading={isLoading}
+        loadingSubmit={loadingSubmit}
         error={error}
         stop={stop}
         formRef={formRef}

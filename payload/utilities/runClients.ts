@@ -1,0 +1,82 @@
+import runFalAi from "../collections/Models/providers/FalAi/client";
+import runGroq from "../collections/Models/providers/Groq/client";
+import runOpenAi from "../collections/Models/providers/Openai/client";
+import runReplicate from "../collections/Models/providers/Replicate/client";
+
+interface GetOutputPropts {
+  provider: "groq" | "openai" | "replicate" | "falai";
+  apiKey: string;
+  modelName: string;
+  prompt: string;
+  negativePrompt?: string;
+  systemPrompt?: string;
+  settings?: any;
+  image?: any;
+  audio?: any;
+}
+
+const getOutput = async (props: GetOutputPropts) => {
+  const {
+    modelName,
+    apiKey,
+    image,
+    audio,
+    negativePrompt,
+    prompt,
+    systemPrompt,
+    settings,
+    provider,
+  } = props;
+
+  let output;
+  switch (provider) {
+    case "groq": {
+      output = await runGroq({
+        apiKey: apiKey,
+        model: modelName,
+        prompt: prompt,
+        negativePrompt: negativePrompt,
+        systemPrompt: systemPrompt,
+        settings: settings,
+        image: image,
+        audio: audio,
+      });
+      break;
+    }
+    case "openai":
+      // Handle OpenAI integration
+      output = await runOpenAi({
+        apiKey: apiKey,
+        model: modelName,
+        prompt: prompt,
+        settings: settings,
+        image: image,
+      });
+      break;
+    case "replicate":
+      output = await runReplicate({
+        apiKey: apiKey,
+        model: modelName as
+          | `${string}/${string}`
+          | `${string}/${string}:${string}`,
+        prompt: prompt,
+        settings: settings,
+        image: image,
+        systemPrompt: systemPrompt,
+        negativePrompt: negativePrompt,
+      });
+      // Handle Replicate integration
+      break;
+    case "falai":
+      output = await runFalAi({
+        apiKey: apiKey,
+        model: modelName,
+        prompt: prompt,
+        settings: settings,
+        image: image,
+      });
+      break;
+  }
+  return output;
+};
+export default getOutput;

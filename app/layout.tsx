@@ -1,48 +1,67 @@
 import "./globals.css";
-import Header from "@/components/Header";
+// import Header from "@/components/Header";
 import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
-import Providers from "@/components/Providers";
+import { Providers } from "@/components/Providers";
 const cabin = Cabin({ subsets: ["latin"] });
-import { Toaster } from "sonner";
+import { toast, Toaster } from "sonner";
 import Footer from "@/components/Footer";
-import SecondaryNav from "@/components/SecondaryNav";
+// import SecondaryNav from "@/components/SecondaryNav";
 import Script from "next/script";
+import { cookies } from "next/headers";
+import HeaderItems from "@/components/ui/header/headeritems";
+import { getServerSideUser } from "@/lib/payload-utils";
+import FooterItems from "@/components/ui/header/footeritems";
+import { redirect } from "next/navigation";
 
-export const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
-? {
-  title: {
-    default: "RentPrompts - We’re RARE",
-    template: "RentPrompts - %s",
-  },
-  metadataBase: new URL("https://rentprompts.com"),
-  alternates: {
-    canonical: "/",
-  },
-  description: "One Stop Marketplace for Generative AI",
-    twitter: {
-    card: "summary_large_image",
-    title: "RentPrompts - We’re RARE",
-    description: "One Stop Marketplace for Generative AI",
-    creator: "https://rentprompts.com/",
-  },
-  verification: {
-    google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-}
-: null;
+export const metadata: Metadata =
+  process.env.SERVER_ENV === "prod"
+    ? {
+        title: {
+          default: "RentPrompts - One Stop Marketplace for Generative AI",
+          template: "RentPrompts - %s",
+        },
+        metadataBase: new URL("https://rentprompts.com"),
+        alternates: {
+          canonical: "/",
+        },
+        description:
+          "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
+        twitter: {
+          card: "summary_large_image",
+          title: "RentPrompts - One Stop Marketplace for Generative AI",
+          description:
+            "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
+          creator: "https://rentprompts.com/",
+        },
+        verification: {
+          google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+        },
+        robots: {
+          index: true,
+          follow: true,
+        },
+      }
+    : null;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const nextCookies = cookies();
+  const response = await getServerSideUser(nextCookies);
+
+  // if (response.status === 401) {
+  //   toast.error("Session expired. Please log in again.");
+  //   redirect("/sign-in");
+  //   return <html lang="en" className="no-scrollbar"><body>Loading...</body></html>;
+  // }
+
+  const { user } = response;
+
   return (
-    <html lang="en">
+    <html lang="en" className="no-scrollbar">
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=G-S8TFD37YL7`}
         strategy="afterInteractive"
@@ -50,21 +69,18 @@ export default function RootLayout({
       <Script id="G-S8TFD37YL7" strategy="afterInteractive">
         {`
           window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
 
-  gtag('config', 'G-S8TFD37YL7');
+          gtag('config', 'G-S8TFD37YL7');
 
         `}
       </Script>
-      <body className={cabin.className}>
-        <Providers>
-          <Header />
-          <SecondaryNav />
-          {/* <MainMenu sidebarnav={false}/> */}
-          {children}
-          <Footer />
-        </Providers>
+      <body
+        className={cabin.className}
+        style={{ margin: "0px", padding: "0px" }}
+      >
+        <Providers>{children}</Providers>
         <Toaster position="top-center" richColors />
       </body>
     </html>

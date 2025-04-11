@@ -63,10 +63,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
         setIsFollowing(false);
         setLoading(false);
       }
-      // console.log("userPortfolio following>>>>>>>>>>>", userPortfolio?.following);
-      // console.log("userPortfolio followers>>>>>>>>>>>", userPortfolio?.followers);
-      // console.log("loginUser following>>>>>>>>>>>", loginUser?.following);
-      
+
       const followers = userPortfolio?.followers?.map(
         (followedUser: any) => followedUser?.user?.id
       );
@@ -76,8 +73,6 @@ const FollowButton: React.FC<FollowButtonProps> = ({
 
     fetchFollowers();
   }, [userId]);
-  // console.log("isFollowing true or false outside function>>>>>>>>>>>>>", isFollowing);
-  
 
   const handleFollow = async () => {
     if (!loginUser) {
@@ -86,7 +81,6 @@ const FollowButton: React.FC<FollowButtonProps> = ({
     }
 
     setLoading(true);
-    // console.log("isFollowing true or false when function called>>>>>>>>>>>>>", isFollowing);
     
     const result = await fetch(
       `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/follow-details/${userId}`,
@@ -110,26 +104,24 @@ const FollowButton: React.FC<FollowButtonProps> = ({
     setIsFollowing(body.isFollowingUpdated);
     setFollowersCount(body.Followers);
     setLoading(false);
-
-    // console.log("API Response>>>>>>>>>>>", body);
   };
 
   return (
-    <div className="flex flex-col gap-3 sm:gap-4 justify-center sm:justify-start items-center sm:items-start">
+    <div className="flex flex-col gap-3 sm:gap-4 justify-center sm:justify-start items-center sm:items-start ">
       <div className="flex gap-6 sm:gap-8 justify-center items-center">
-        <div className="text-white text-3xl font-medium">
+        <div className="text-white text-3xl font-medium first-letter:uppercase">
           {userName ?? userEmail}
         </div>
         <button
           onClick={handleFollow}
-          className="w-max h-max bg-muted-foreground cursor-pointer px-2 py-[1px] rounded-lg text-muted text-lg font-medium"
+          className="w-max h-max bg-muted-foreground cursor-pointer hover:bg-indigo-500 px-2 py-[1px] rounded-lg text-muted text-lg font-medium"
         >
           {loading ? (
             <div>{isFollowing ? "Unfollowing..." : "Following..."}</div>
           ) : (
             <div>{isFollowing ? "Unfollow" : "Follow"}</div>
           )}
-        </button>
+        </button> 
       </div>
       <div className="flex gap-2">
         <div className="text-muted-foreground">{followersCount} Followers</div>
@@ -141,6 +133,21 @@ const FollowButton: React.FC<FollowButtonProps> = ({
         <div className="text-muted-foreground"> . </div>
         <div className="text-muted-foreground">{followingCount} Following</div>
       </div> */}
+
+      {/* Follow Button 
+       <button
+          onClick={handleFollow}
+          className="h-max w-full bg-muted-foreground cursor-pointer hover:bg-indigo-500 px-2 py-[1px] rounded-lg text-muted 
+          text-lg font-medium hover:border hover:border-cyan-500 "
+        >
+          {loading ? (
+            <div>{isFollowing ? "Unfollowing..." : "Following..."}</div>
+          ) : (
+            <div>{isFollowing ? "Unfollow" : "Follow"}</div>
+          )}
+        </button>
+        */} 
+
       <ul className="flex gap-6">
         {facebookLink ? (
           <li>
@@ -148,7 +155,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
               href={facebookLink}
               rel="noreferrer"
               target="_blank"
-              className="text-primary transition hover:text-gray-700/75"
+              className="text-primary transition hover:text-indigo-500/75"
             >
               <span className="sr-only">Facebook</span>
               <svg
@@ -173,7 +180,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
               href={instagramLink}
               rel="noreferrer"
               target="_blank"
-              className="text-primary transition hover:text-gray-700/75"
+              className="text-primary transition hover:text-indigo-500/75"
             >
               <span className="sr-only">Instagram</span>
               <svg
@@ -198,7 +205,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
               href={twitterLink}
               rel="noreferrer"
               target="_blank"
-              className="text-primary transition hover:text-gray-700/75"
+              className="text-primary transition hover:text-indigo-500/75"
             >
               <span className="sr-only">Twitter</span>
               <svg
@@ -219,7 +226,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
               href={githubLink}
               rel="noreferrer"
               target="_blank"
-              className="text-primary transition hover:text-gray-700/75"
+              className="text-primary transition hover:text-indigo-500/75"
             >
               <span className="sr-only">GitHub</span>
               <svg
@@ -244,7 +251,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({
               href={discordLink}
               rel="noreferrer"
               target="_blank"
-              className="text-primary transition hover:text-gray-700/75"
+              className="text-primary transition hover:text-indigo-500/75"
             >
               <span className="sr-only">Discord</span>
               <svg

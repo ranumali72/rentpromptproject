@@ -11,7 +11,12 @@ const readAccess: Access = async ({ req }: { req: PayloadRequest }) => {
 
   const url = req.headers.referer || '';
   const isAdmin = user?.role?.includes('admin');
-  const isDashboard = url.includes('/sell/collections/rappsPurchase');
+  const isDashboard = url.includes('/admin/collections/rappsPurchase');
+
+  if(req.originalUrl === '/api/rappsPurchases')
+    {
+      return false
+    }
 
   // Means user is in dashboard
   if (isDashboard) {
@@ -20,7 +25,7 @@ const readAccess: Access = async ({ req }: { req: PayloadRequest }) => {
     } else {
       // Fetch only the user's purchases
       const userRappsPurchase = await payload.find({
-        collection: 'rappsPurchase',
+        collection: 'rappsPurchases',
         where: {
           user: {
             equals: user.id,

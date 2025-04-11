@@ -2,6 +2,8 @@ import { CollectionConfig } from "payload/types";
 import { buyCoins } from "../../endpoints/buy-coins";
 import { admins } from "../../access/admins";
 import readAccess from "./access/readAccess";
+import fieldReadAccess from "../../access/fieldReadAccess";
+import { addAuditLogs } from "../globalHooks/auditlog";
 
 export const Orders: CollectionConfig = {
   slug: "orders",
@@ -16,12 +18,16 @@ export const Orders: CollectionConfig = {
       "total",
       "paymentMethod",
     ],
+    hidden: ({ user }) => user.role !== "admin",
   },
   access: {
     read: readAccess,
     update: admins,
     create: admins,
     delete: admins,
+  },
+  hooks:{
+    beforeChange:[addAuditLogs]
   },
   endpoints: [
     {
@@ -58,6 +64,7 @@ export const Orders: CollectionConfig = {
       label: "Total Tax Paid",
       min: 0,
       required: false,
+      
     },
     {
       name: "paymentMethod",
@@ -122,14 +129,12 @@ export const Orders: CollectionConfig = {
     {
       name: "_isPaid",
       type: "checkbox",
+      label: "Is Paid",
       defaultValue: false,
       access: {
-        read: () => true,
+        read: fieldReadAccess,
         create: admins,
         update: admins,
-      },
-      admin: {
-        hidden: true,
       },
       required: true,
     },
@@ -138,6 +143,9 @@ export const Orders: CollectionConfig = {
       type: "relationship",
       relationTo: "users",
       required: true,
+      access: {
+        read: fieldReadAccess,
+      },
     },
     {
       name: "createdBy",
@@ -146,9 +154,20 @@ export const Orders: CollectionConfig = {
       access: {
         read: ({ req: { user } }) => user?.role === "admin", // Only admins can see
       },
-      hasMany: false,
       admin: {
         position: "sidebar",
+      },
+    },
+    {
+      name: "updatedBy",
+      label: "Updated By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
       },
     },
   ],

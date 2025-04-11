@@ -28,16 +28,23 @@ export const likes: PayloadHandler = async (req: PayloadRequest, res) => {
 
     // Normalized likes to an array of user IDs
     const allLikes = product?.likes
-      ? (product?.likes as Array<{ user?: { id: string }; id: string }>).map((like: any) => like?.user?.id || like.id)
-      : [];
-    
-    const hasLiked = allLikes?.includes(loggedInUserId);
-
-    const updatedLikeIds = hasLiked
-      ? allLikes?.filter((id: string) => id !== loggedInUserId)
-      : [...allLikes, loggedInUserId];
-
-    const updatedLikesArray = updatedLikeIds?.map((id) => ({ user: id }));
+    ? (product.likes as Array<{ user?: { id: string }; id: string }>)
+        .filter(like => like && (like.user?.id || like.id)) // Filter out null or undefined likes
+        .map(like => like.user?.id || like.id) // Extract user.id or fallback to like.id
+    : [];
+  
+  const hasLiked = allLikes.includes(loggedInUserId);
+  
+  // Create updated like IDs, filtering out the logged-in user if already liked
+  const updatedLikeIds = hasLiked
+    ? allLikes.filter(id => id !== loggedInUserId) // Exclude the logged-in user if already liked
+    : [...allLikes, loggedInUserId]; // Add the logged-in user ID if not already liked
+  
+  // Map the updated like IDs to the desired format, ensuring no null or undefined IDs
+  const updatedLikesArray = updatedLikeIds
+    .filter(id => id != null) // Filter out any null or undefined IDs
+    .map(id => ({ user: id }));
+  
 
     const updatedProduct = await payload.update({
       collection: "products",
@@ -54,3 +61,8 @@ export const likes: PayloadHandler = async (req: PayloadRequest, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
+
+
+
+
+

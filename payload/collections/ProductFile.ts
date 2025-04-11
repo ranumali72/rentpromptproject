@@ -42,13 +42,18 @@ export const ProductFiles: CollectionConfig = {
     read: async ({ req }) => {
       const { user } = req;
 
+      if(req.originalUrl === '/api/product_files')
+        {
+          return false
+      } 
+
       if (!user) {
         // If user is not logged in, show all productfiles
         return true;
       }
     
       const url = req.headers.referer || "";
-      const isDashboard = url.includes("/sell/collections");
+      const isDashboard = url.includes("/admin/collections");
     
 
       // Allow admins to see all media files
@@ -76,7 +81,8 @@ export const ProductFiles: CollectionConfig = {
 
   upload: {
     disableLocalStorage: true,
-    staticURL: "/product_files",
+    // staticURL: "/product_files",
+    staticURL: process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "/product_files",
     staticDir: "product_files",
     mimeTypes: [
       "image/*",

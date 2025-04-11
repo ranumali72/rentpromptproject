@@ -17,8 +17,11 @@ export interface Config {
     bounties: Bounty;
     blogs: Blog;
     rapps: Rapp;
+    category: Category;
+    tags: Tag;
     purchases: Purchase;
-    rappsPurchase: RappsPurchase;
+    rappsPurchases: RappsPurchase;
+    privateRapps: PrivateRapp;
     prices: Price;
     paymentdetails: Paymentdetail;
     contactInfo: ContactInfo;
@@ -37,8 +40,9 @@ export interface Config {
 export interface User {
   id: string;
   user_name?: string | null;
+  AuthProvider?: string | null;
   coinBalance: number;
-  role: 'admin' | 'user';
+  role: 'admin' | 'entAdmin' | 'entUser' | 'user';
   products?: (string | Product)[] | null;
   product_files?: (string | ProductFile)[] | null;
   purchases?: (string | Purchase)[] | null;
@@ -47,15 +51,25 @@ export interface User {
   rapps?: (string | Rapp)[] | null;
   profileImage?: string | Media | null;
   coverImage?: string | Media | null;
-  genInfo: {
+  genInfo?: {
     education?: string | null;
     skills?: string | null;
     gender?: ('male' | 'female' | 'other') | null;
-    age: number;
-    birthdate?: string | null;
+    age?: number | null;
     profession?: string | null;
-    workExperience?: string | null;
-    interests?: string | null;
+    workExperience?: number | null;
+    interests?:
+      | (
+          | 'prompt engineering'
+          | 'content creation'
+          | 'assets'
+          | 'ai applications'
+          | 'learning and courses'
+          | 'blogs'
+          | 'bounties'
+          | 'community collaboration'
+        )[]
+      | null;
   };
   socialMediaLinks?: {
     facebook?: string | null;
@@ -83,6 +97,23 @@ export interface User {
       }[]
     | null;
   productListing?: number | null;
+  userType?: ('individual' | 'enterprise' | 'student') | null;
+  over18?: boolean | null;
+  domain?: string | null;
+  members?: (string | User)[] | null;
+  associatedWith?: (string | null) | User;
+  rappAccess?:
+    | {
+        rappId: string | PrivateRapp;
+        getAccess?: ('read' | 'delete' | 'create' | 'update')[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  privateRapps?: (string | PrivateRapp)[] | null;
+  createRappPermission?: boolean | null;
+  tokens: number;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -90,6 +121,8 @@ export interface User {
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  _verified?: boolean | null;
+  _verificationToken?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   password: string | null;
@@ -100,31 +133,54 @@ export interface User {
  */
 export interface Product {
   id: string;
-  user?: (string | null) | User;
-  name: string;
+  name?: string | null;
   description?: string | null;
-  price: number;
-  product_type: '3D' | 'gpt' | 'image' | 'music' | 'video';
-  category: 'all' | 'gpt' | 'image';
-  product_files: string | ProductFile;
+  generationType: 'text' | 'image' | 'video' | 'music' | '3d';
+  generationModel?: string | null;
+  price?: number | null;
+  rating?: number | null;
+  userRatings?:
+    | {
+        user?: (string | null) | User;
+        rating?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  userComment?:
+    | {
+        user: string | User;
+        comment?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  listingCategory?: ('prompt' | 'asset' | 'datasets' | 'models' | 'automation') | null;
+  product_files?: (string | null) | ProductFile;
   approvedForSale?: ('pending' | 'approved' | 'denied') | null;
+  adminReview?: string | null;
+  productCategory?: (string | null) | Category;
+  isFeatured?: boolean | null;
   priceId?: string | null;
   stripeId?: string | null;
-  images: {
-    image: string | Media;
-    id?: string | null;
-  }[];
+  images?:
+    | {
+        image?: string | Media | null;
+        id?: string | null;
+      }[]
+    | null;
+  needsApproval?: boolean | null;
+  slug?: string | null;
   affiliated_with?: string | null;
+  user?: (string | null) | User;
   likes?:
     | {
         user: string | User;
         id?: string | null;
       }[]
     | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
-  isFeatured:boolean;
-  needsApproval: boolean;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -143,6 +199,19 @@ export interface ProductFile {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "category".
+ */
+export interface Category {
+  id: string;
+  label: string;
+  value: string;
+  createdBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -194,74 +263,14 @@ export interface Media {
  */
 export interface Purchase {
   id: string;
-  purchaseType: 'bounty' | 'assets' | 'course';
+  purchaseType: 'bounty' | 'assets' | 'course' | 'prompt';
+  prompt?: (string | null) | Rapp;
   product?: (string | null) | Product;
   bounty?: (string | null) | Bounty;
   course?: (string | null) | Course;
   user: string | User;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "bounties".
- */
-export interface Bounty {
-  id: string;
-  title: string;
-  content: string;
-  completionDate: string;
-  status?: ('pending' | 'approved' | 'denied') | null;
-  estimatedPrice: number;
-  bountyType: 'web' | 'mobile' | 'blockchain' | 'ai' | 'ml';
-  product_files?: (string | null) | ProductFile;
-  needsApproval: boolean;
-  tags?:
-    | (
-        | 'ui/ux'
-        | 'frontend'
-        | 'backend'
-        | 'fullstack'
-        | 'design'
-        | 'testing'
-        | 'prompt'
-        | 'assets'
-        | 'bug'
-        | 'chatbot'
-        | 'finetuning'
-      )[]
-    | null;
-  user: string | User;
-  applicants?:
-    | {
-        userId: string | User;
-        linkedin: string;
-        phone: number;
-        approach: string;
-        id?: string | null;
-      }[]
-    | null;
   createdBy?: string | null;
   updatedBy?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "rappsPurchase".
- */
-export interface RappsPurchase {
-  id: string;
-  rapps?: (string | null) | Rapp;
-  user: string | User;
-  updatedAt: string;
-  createdAt: string;
-}
-export interface Wallet {
-  id: string;
-  commisionFrom: 'rapps' |'bounty' | 'assets' | 'course';
-  totalComputeCostReceived?:number | null;
-  totalCommisionReceived: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -271,53 +280,63 @@ export interface Wallet {
  */
 export interface Rapp {
   id: string;
-  modelType: 'text' | 'image';
+  modelType: 'text' | 'image' | 'audio' | 'video';
   model: string | Model;
-  computationcost?: number | null;
-  commission?: number | null;
+  key: 'test' | 'prod';
   systemprompt?: string | null;
-  prompt: string;
+  prompt?: string | null;
   negativeprompt?: string | null;
-  status: 'pending' | 'approved' | 'denied';
-  isFeatured:boolean;
-  needsApproval:boolean;
+  rating: number;
+  userRatings?:
+    | {
+        user: string | User;
+        rating: number;
+        id?: string | null;
+      }[]
+    | null;
+  userComment?:
+    | {
+        user: string | User;
+        comment: string;
+        id?: string | null;
+      }[]
+    | null;
+  status: 'approved' | 'denied' | 'pending';
+  needsApproval: boolean;
+  isFeatured: boolean;
   imageinput: boolean;
+  PDFinput: boolean;
+  affiliated_with?: string | null;
   likes?:
     | {
         user: string | User;
         id?: string | null;
       }[]
     | null;
-  textreplicatesettings?: {
-    temperature?: number | null;
-    mintokens?: number | null;
-    maxtokens?: number | null;
-    seed?: string | null;
-    stopsequences?:
-      | {
-          sequence: string;
-          id?: string | null;
-        }[]
-      | null;
-    top_k?: number | null;
-    top_p?: number | null;
-    length_penalty?: number | null;
-    presense_penalty?: number | null;
-  };
-  imagereplicatesettings?: {
-    quality?: number | null;
-    seed?: string | null;
-    cfg?: number | null;
-    steps?: number | null;
-    prompt_strength?: number | null;
-    aspect_ratio?: ('1_1' | '16_9' | '21_9' | '2_3' | '3_2' | '4_5' | '5_4' | '9_16' | '9_21') | null;
-    output_format?: ('webp' | 'jpg' | 'png') | null;
-  };
+  purchases?:
+    | {
+        user: string | User;
+        id?: string | null;
+      }[]
+    | null;
+  category?: (string | null) | Category;
+  tags?: (string | Tag)[] | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   name: string;
+  slug?: string | null;
   description: string;
-  price: number;
-  totalCost?: number | null;
-  private: boolean;
+  priceapplicable: boolean;
+  price?: number | null;
+  totalCost: number;
+  getprompt: boolean;
+  promptcost?: number | null;
+  promptpurchase?:
+    | {
+        user: string | User;
+        id?: string | null;
+      }[]
+    | null;
   images?:
     | {
         image: string | Media;
@@ -325,6 +344,54 @@ export interface Rapp {
       }[]
     | null;
   creator: string | User;
+  systemVariables?:
+    | {
+        name: string;
+        identifier: string;
+        displayName: string;
+        description?: string | null;
+        placeholder?: string | null;
+        type: 'string' | 'number' | 'boolean' | 'select';
+        allowMultiple: boolean;
+        options?: string[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  promptVariables?:
+    | {
+        name: string;
+        identifier: string;
+        displayName: string;
+        description?: string | null;
+        placeholder?: string | null;
+        type: 'string' | 'number' | 'boolean' | 'select';
+        allowMultiple: boolean;
+        options?: string[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  negativeVariables?:
+    | {
+        name: string;
+        identifier: string;
+        displayName: string;
+        description?: string | null;
+        placeholder?: string | null;
+        type: 'string' | 'number' | 'boolean' | 'select';
+        allowMultiple: boolean;
+        options?: string[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  settings?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -336,65 +403,275 @@ export interface Model {
   id: string;
   name: string;
   description: string;
-  type: 'text' | 'image';
+  type: 'text' | 'image' | 'audio' | 'video' | 'vision';
+  modelImage: {
+    image: string | Media;
+    id?: string | null;
+  }[];
+  organization: string;
+  organizationImage: {
+    image: string | Media;
+    id?: string | null;
+  }[];
+  isFeatured?: boolean | null;
+  imageinput: boolean;
+  imageinputopt: boolean;
+  provider: 'groq' | 'openai' | 'replicate' | 'falai';
+  settings: {
+    name: string;
+    type: 'integer' | 'float' | 'string' | 'boolean' | 'select';
+    minValue?: number | null;
+    maxValue?: number | null;
+    defaultValue?: number | null;
+    description: string;
+    options?: string[] | null;
+    allowMultiple: boolean;
+    id?: string | null;
+  }[];
+  enablePrompt: boolean;
+  systemprompt: boolean;
+  negativeprompt: boolean;
+  prodkeys?: {
+    groq?: {
+      modelname: string;
+      apikey: string;
+    };
+    replicate?: {
+      modelname: string;
+      apikey: string;
+    };
+    openai?: {
+      modelname: string;
+      apikey: string;
+    };
+    falai?: {
+      modelname: string;
+      apikey: string;
+    };
+  };
+  testkeys?: {
+    groq?: {
+      modelname: string;
+      apikey: string;
+    };
+    replicate?: {
+      modelname: string;
+      apikey: string;
+    };
+    openai?: {
+      modelname: string;
+      apikey: string;
+    };
+    falai?: {
+      modelname: string;
+      apikey: string;
+    };
+  };
   cost: number;
-  commision: number;
-  provider?: {
-    text?: ('groq' | 'replicate' | 'openai') | null;
-    image?: 'replicate' | null;
-  };
-  settings?: {
-    groqtextsettings?: ('maxtokens' | 'temperature' | 'stopsequences' | 'streaming')[] | null;
-    openaitextsettings?: ('maxtokens' | 'temperature' | 'stopsequences' | 'streaming')[] | null;
-    replicatetextsettings?:
-      | (
-          | 'maxtokens'
-          | 'mintokens'
-          | 'temperature'
-          | 'seed'
-          | 'stopsequences'
-          | 'top_k'
-          | 'top_p'
-          | 'length_penalty'
-          | 'presense_penalty'
-        )[]
-      | null;
-    replicateimagesettings?:
-      | ('output_quality' | 'aspect_ratio' | 'seed' | 'cfg' | 'steps' | 'output_format' | 'prompt_strength')[]
-      | null;
-  };
+  commissionapplicable: boolean;
+  commision?: number | null;
   examples?:
     | {
         example: string;
         id?: string | null;
       }[]
     | null;
-  keys?: {
-    textgroq?: {
-      testname: string;
-      testapikey: string;
-      prodname: string;
-      prodapikey: string;
-    };
-    textreplicate?: {
-      testname: string;
-      testapikey: string;
-      prodname: string;
-      prodapikey: string;
-    };
-    textopenai?: {
-      testname: string;
-      testapikey: string;
-      prodname: string;
-      prodapikey: string;
-    };
-    imagereplicate?: {
-      testname: string;
-      testapikey: string;
-      prodname: string;
-      prodapikey: string;
-    };
-  };
+  createdBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags".
+ */
+export interface Tag {
+  id: string;
+  label: string;
+  value: string;
+  createdBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bounties".
+ */
+export interface Bounty {
+  id: string;
+  title: string;
+  slug?: string | null;
+  content: string;
+  completionDate: string;
+  status?: ('pending' | 'approved' | 'denied' | 'completed') | null;
+  adminReview?: string | null;
+  needsApproval?: boolean | null;
+  isFeatured?: boolean | null;
+  estimatedPrice: number;
+  bountyType: 'ai' | 'blockchain' | 'mobile' | 'ml' | 'web';
+  product_files?: (string | null) | ProductFile;
+  tags?:
+    | (
+        | 'ai/ml'
+        | 'assets'
+        | 'blockchain'
+        | 'backend'
+        | 'bug'
+        | 'chatbot'
+        | 'design'
+        | 'finetuning'
+        | 'frontend'
+        | 'fullstack'
+        | 'prompt'
+        | 'testing'
+        | 'ui/ux'
+      )[]
+    | null;
+  user: string | User;
+  applicants?:
+    | {
+        userId: string;
+        userName?: string | null;
+        linkedin: string;
+        phone: number;
+        approach: string;
+        relatedFile?: (string | ProductFile)[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "courses".
+ */
+export interface Course {
+  id: string;
+  title: string;
+  description: string;
+  cost: number;
+  level?: ('beginner' | 'intermediate' | 'advance') | null;
+  status?: ('pending' | 'approved' | 'denied') | null;
+  needsApproval?: boolean | null;
+  slug?: string | null;
+  isFeatured?: boolean | null;
+  attachment?: (string | Media)[] | null;
+  time?: ('1day' | '2days' | '4days' | '1week' | '2week' | '1month' | 'above 1month') | null;
+  type: (
+    | 'AI Assistants / Agents'
+    | 'Basics of DL'
+    | 'Agent Graph'
+    | 'Advance Prompt Eng'
+    | 'RAG'
+    | 'Basics of Prompt Eng'
+  )[];
+  pdf: string | ProductFile;
+  user: string | User;
+  createdBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rappsPurchases".
+ */
+export interface RappsPurchase {
+  id: string;
+  rapps?: (string | null) | Rapp;
+  user: string | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "privateRapps".
+ */
+export interface PrivateRapp {
+  id: string;
+  modelType: 'text' | 'image';
+  model: string | Model;
+  key: 'test' | 'prod';
+  systemprompt?: string | null;
+  prompt?: string | null;
+  negativeprompt?: string | null;
+  status: 'pending' | 'approved' | 'denied';
+  slug?: string | null;
+  imageinput: boolean;
+  purchases?:
+    | {
+        user: string | User;
+        id?: string | null;
+      }[]
+    | null;
+  name: string;
+  description: string;
+  price?: number | null;
+  totalCost: number;
+  tokens: number;
+  image?: string | Media | null;
+  creator: string | User;
+  systemVariables?:
+    | {
+        name: string;
+        identifier: string;
+        displayName: string;
+        description?: string | null;
+        placeholder?: string | null;
+        type: 'string' | 'number' | 'boolean' | 'select';
+        allowMultiple: boolean;
+        options?: string[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  promptVariables?:
+    | {
+        name: string;
+        identifier: string;
+        displayName: string;
+        description?: string | null;
+        placeholder?: string | null;
+        type: 'string' | 'number' | 'boolean' | 'select';
+        allowMultiple: boolean;
+        options?: string[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  negativeVariables?:
+    | {
+        name: string;
+        identifier: string;
+        displayName: string;
+        description?: string | null;
+        placeholder?: string | null;
+        type: 'string' | 'number' | 'boolean' | 'select';
+        allowMultiple: boolean;
+        options?: string[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  access?:
+    | {
+        userId: string | User;
+        getAccess: ('read' | 'delete' | 'update')[];
+        id?: string | null;
+      }[]
+    | null;
+  settings?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -415,6 +692,7 @@ export interface Order {
   _isPaid: boolean;
   user: string | User;
   createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -439,6 +717,7 @@ export interface Paymentdetail {
     | boolean
     | null;
   createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -449,25 +728,21 @@ export interface Paymentdetail {
 export interface Blog {
   id: string;
   title: string;
+  slug?: string | null;
   content: string;
-  richText?:
-    | {
-        [k: string]: unknown;
-      }[]
-    | null;
+  richText: {
+    [k: string]: unknown;
+  }[];
   status?: ('pending' | 'approved' | 'denied') | null;
-  isFeatured:boolean;
-  needsApproval:boolean;
-  time: string;
-  images?:
-    | {
-        image: string | Media;
-        id?: string | null;
-        url?: string| null;
-      }[]
-    | null;
-  url?: string | null;
-  tags: ('research' | 'casestudy' | 'learning' | 'development')[];
+  adminReview?: string | null;
+  needsApproval?: boolean | null;
+  isFeatured?: boolean | null;
+  time: number;
+  images: {
+    image: string | Media;
+    id?: string | null;
+  }[];
+  tags: 'casestudy' | 'development' | 'learning' | 'research';
   user: string | User;
   createdBy?: string | null;
   updatedBy?: string | null;
@@ -489,31 +764,8 @@ export interface Price {
   discount: number;
   active: boolean;
   benefits?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-
-export interface Payout {
-  id: string;
-  username?: string | null;
-  bankDetails?: {
-    accountNumber?: number | null;
-    confirmAccountNumber?: number | null;
-    ifscCode?: string | null;
-    withdrawAmountBank: number;
-  };
-  upiDetails?: {
-    upiAddress?: string | null;
-    confirmUpiAddress?: string | null;
-    withdrawAmountUpi: number;
-  };
-  international?: {
-    internationalDetails?: string | null;
-    withdrawAmountInternational: number;
-  };
-  // withdrawAmount: number;
-  status?: ('submitted' | 'processed' | 'completed' | 'denied') | null;
-  user: string | User;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -523,30 +775,54 @@ export interface Payout {
  */
 export interface ContactInfo {
   id: string;
-  userName: string;
-  email: string;
-  phoneNumber: number;
-  organizationName: string;
+  userName?: string | null;
+  email?: string | null;
+  phoneNumber?: number | null;
+  organizationName?: string | null;
   query: string;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "courses".
+ * via the `definition` "wallet".
  */
-export interface Course {
+export interface Wallet {
   id: string;
-  title: string;
-  description: string;
-  cost: number;
-  level?: ('beginner' | 'intermediate' | 'advance') | null;
-  status?: ('pending' | 'approved' | 'denied') | null;
-  attachment?: (string | Media)[] | null;
-  time?: ('2days' | '4days' | '1week' | '2week' | '1month') | null;
-  pdf: string | ProductFile;
+  commisionFrom: 'rapps' | 'generate' | 'assets' | 'course' | 'bounty';
+  totalComputeCostReceived: number;
+  totalCommisionReceived: number;
+  createdBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payout".
+ */
+export interface Payout {
+  id: string;
+  username?: string | null;
+  bankDetails?: {
+    accountNumber?: number | null;
+    confirmAccountNumber?: number | null;
+    ifscCode?: string | null;
+    withdrawAmountBank?: number | null;
+  };
+  upiDetails?: {
+    upiAddress?: string | null;
+    confirmUpiAddress?: string | null;
+    withdrawAmountUpi?: number | null;
+  };
+  international?: {
+    internationalDetails?: string | null;
+    withdrawAmountInternational?: number | null;
+  };
+  status?: ('submitted' | 'processed' | 'completed' | 'denied') | null;
   user: string | User;
-  needsApproval:boolean;
   createdBy?: string | null;
   updatedBy?: string | null;
   updatedAt: string;
@@ -588,6 +864,6 @@ export interface PayloadMigration {
 }
 
 
-// declare module 'payload' {
-//   export interface GeneratedTypes extends Config {}
-// }
+declare module 'payload' {
+  export interface GeneratedTypes extends Config {}
+}

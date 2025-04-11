@@ -73,7 +73,6 @@ export const phonepeStatus: PayloadHandler = async (
     };
 
     const response = await axios.request(options);
-    // payload.logger.info(`Response: ${JSON.stringify(response.data)}`);
 
     const orderAmount = Math.round(order.total*100)/100;
 

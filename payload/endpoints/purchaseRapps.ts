@@ -6,7 +6,7 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
   const userId = user?.id;
 
   const url = req.headers.referer || "";
-  const isDashboard = url.includes("/sell/collections/rapps");
+  const isDashboard = url.includes("/admin/collections/rapps");
 
   const { RappsId } = req.body;
 
@@ -25,7 +25,26 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
     const rapps: any = await req.payload.findByID({
       collection: "rapps",
       id: RappsId,
-    });
+    }); 
+
+    const purchasesList = 
+    (rapps?.purchases as { user?: { id: string } }[])
+      ?.filter(purchaseUser => purchaseUser && purchaseUser.user?.id) // Filter out invalid liked users
+      .map(purchaseUser => purchaseUser.user.id) ?? [];
+
+    if(userId !== rapps?.creator?.id) {
+      const updatedPurchases = [...purchasesList, userId];
+      const updatedPurchasesArray = updatedPurchases?.map((id) => {
+        return { user: id };
+      });
+
+      const updatedRappsPurchases: any = await req.payload.update({
+        collection: "rapps",
+        id: RappsId,
+        data: { purchases: updatedPurchasesArray },
+        depth: 2,
+      });
+    }
 
     //Get the wallet info
     const walletInfos: any = await req.payload.find({
@@ -38,13 +57,18 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
     });
 
     const walletInfo = walletInfos.docs[0];
+    const computeCost = (walletInfo?.totalComputeCostReceived || 0) + (rapps?.model.cost || 0);
 
-    if (
-      isDashboard ||
-      user.id === rapps?.creator?.id ||
-      user.role === "admin"
-    ) {
-      const totalPrice = rapps.computationcost + rapps.commission;
+    //if rapp commission is undefined / null 
+    const commission = (rapps.model.commision != null || rapps.model.commision != undefined )
+     ?  rapps.model.commision
+     : 0;
+
+    const walletCommision = (walletInfo.totalCommisionReceived || 0) + commission;
+
+    if ( isDashboard || user.id === rapps?.creator?.id ) 
+    {
+      const totalPrice = (rapps.model.cost || 0) + commission ;
 
       if (user.coinBalance < totalPrice) {
         return res
@@ -52,16 +76,19 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
           .json({ message: "Insufficient balance, Please recharge" });
       }
 
+      const cost= user.coinBalance - rapps.totalCost;
+
       try {
         const updateRappsUser = await req.payload.update({
           collection: "users",
           id: user.id,
           data: {
-            coinBalance: user.coinBalance - totalPrice, // add the estimated price of rapps to rapp owner account
+            coinBalance: cost, 
+            tokens: user.tokens + totalPrice,
           },
         });
       } catch (error) {
-        console.log("getting error while updating the user/admin account");
+        console.log("getting error while updating the user/admin account", error);
       }
 
       // updating wallet
@@ -70,17 +97,72 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
           collection: "wallet",
           id: walletInfo.id,
           data: {
-            totalComputeCostReceived:
-              walletInfo.totalComputeCostReceived + rapps.computationcost,
-            totalCommisionReceived:
-              walletInfo.totalCommisionReceived + rapps.commission,
+            totalComputeCostReceived: computeCost.toFixed(2),
+            totalCommisionReceived: walletCommision.toFixed(2),
           },
         });
         return res.status(200).json({ message: "rapp run successful" });
       } catch (error) {
         console.log("getting error while updating the wallet info");
       }
-    } else {
+    }
+
+    else if (user.role === "admin") {
+      const totalPrice = (rapps.model.cost || 0) + commission ;
+
+      if (user.coinBalance < totalPrice) {
+        return res
+          .status(400)
+          .json({ message: "Insufficient balance, Please recharge" });
+      }
+
+      const cost= user.coinBalance - rapps.totalCost;
+
+      try {
+        const updateRappsUser = await req.payload.update({
+          collection: "users",
+          id: user.id,
+          data: {
+            coinBalance: cost, 
+            tokens: user.tokens + totalPrice,
+          },
+        });
+      } catch (error) {
+        console.log("getting error while updating the user/admin account", error);
+      }
+
+      // updating rapps owner account
+      try {
+        const updateRappsUser = await req.payload.update({
+          collection: "users",
+          id: rapps?.creator?.id,
+          data: {
+            coinBalance: rapps?.creator?.coinBalance + rapps.price, // add the estimated price of rapps to rapp owner account
+          },
+        });
+      } catch (error) {
+        console.log("getting error while updating the rapps owner account");
+      }
+
+        // updating wallet
+        try {
+          const updateAdminWallet = await req.payload.update({
+            collection: "wallet",
+            id: walletInfo.id,
+            data: {
+              totalComputeCostReceived: computeCost.toFixed(2),
+              totalCommisionReceived: walletCommision.toFixed(2),
+            },
+          });
+          return res.status(200).json({ message: "rapp run successful" });
+        } catch (error) {
+          console.log("getting error while updating the wallet info");
+        }
+      
+      
+    }
+
+     else {
       // Check if user has enough balance
       if (user.coinBalance < rapps.totalCost) {
         return res
@@ -90,7 +172,7 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
 
       // Create a purchase record
       const rappsPurchase = await req.payload.create({
-        collection: "rappsPurchase",
+        collection: "rappsPurchases",
         data: {
           user: userId,
           rapps: RappsId,
@@ -98,17 +180,21 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
       });
 
       // Deduct the balance and update the user's purchases
-      const rappsPurchaseIds = user.rappsPurchases
-        ? user.rappsPurchases.map((purchase: any) => purchase.id)
-        : [];
-
+      const rappsPurchaseIds = Array.isArray(user.rappsPurchases)
+      ? user.rappsPurchases
+          .filter((purchase: any) => purchase && purchase.id) // Filter out invalid purchases
+          .map((purchase: any) => purchase.id) // Extract the id
+      : [];
+      
+      const cost= rapps.totalCost + rapps.price;
       // updating buyer account
       try {
         const updatedUser = await req.payload.update({
           collection: "users",
           id: userId,
           data: {
-            coinBalance: user.coinBalance - rapps.totalCost, // deduct the tatal price of rapps from buyer account
+            coinBalance: user.coinBalance - cost , // deduct the tatal price of rapps from buyer account
+            tokens: user.tokens + rapps.totalCost,
             rappsPurchases: user.rappsPurchases
               ? [...rappsPurchaseIds, rappsPurchase.id]
               : [rappsPurchase.id],
@@ -131,16 +217,14 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
         console.log("getting error while updating the rapps owner account");
       }
 
-      // updating wallet
+      //updating wallet
       try {
         const updateAdminWallet = await req.payload.update({
           collection: "wallet",
           id: walletInfo.id,
           data: {
-            totalComputeCostReceived:
-              walletInfo.totalComputeCostReceived + rapps.computationcost,
-            totalCommisionReceived:
-              walletInfo.totalCommisionReceived + rapps.commission,
+            totalComputeCostReceived: computeCost.toFixed(2),
+            totalCommisionReceived: walletCommision.toFixed(2),
           },
         });
       } catch (error) {
@@ -149,6 +233,8 @@ export const purchaseRapps = async (req: PayloadRequest, res: any) => {
 
       return res.status(200).json({ message: "rapp cycle run successfull" });
     }
+
+
   } catch (error) {
     console.error("Purchase error:", error);
     return res.status(500).json({ message: "Internal server error" });

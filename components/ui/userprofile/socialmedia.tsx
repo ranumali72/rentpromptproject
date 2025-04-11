@@ -6,6 +6,7 @@ import {
   GithubIcon,
   InstagramIcon,
   PencilIcon,
+  TwitterIcon,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { SubmitHandler } from "react-hook-form";

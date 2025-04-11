@@ -1,4 +1,4 @@
-import { PRODUCT_CATEGORIES, Product_Type } from "../../../constants";
+import { Generation_Type, PRODUCT_CATEGORIES, Product_Type } from "../../../constants";
 import { Access, CollectionConfig } from "payload/types";
 import { User } from "../../../server/payload-types";
 import { likes } from "../../endpoints/likes";
@@ -6,7 +6,10 @@ import { secureProductData } from "./endpoints/secureProductData";
 import { admins } from "../../access/admins";
 import readAccess from "./access/readAccess";
 import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
-
+import { getProductRating, productRating } from "../../endpoints/productRating";
+import autoGenerateSlug from "./hook/generateSlug";
+import { addAuditLogs } from "../globalHooks/auditlog";
+import { productDetail } from "../../endpoints/product-detail";
 
 export const Products: CollectionConfig = {
   slug: "products",
@@ -14,14 +17,23 @@ export const Products: CollectionConfig = {
     useAsTitle: "name",
     group: "Listing",
     defaultColumns: ["name", "approvedForSale", "price"],
+    hidden: ({ user }) => user.role !== "admin",
   },
   access: {
     create: adminsOrLoggedIn,
-    read: readAccess,
+    read: adminsOrLoggedIn,
     update: adminsOrLoggedIn,
     delete: adminsOrLoggedIn,
   },
+  hooks: {
+    beforeChange:[addAuditLogs],
+  },
   endpoints: [
+    {
+      path: "/product-detail/:productId",
+      method: "get",
+      handler: productDetail, 
+    },
     {
       path: "/likes/:productId",
       method: "get",
@@ -32,13 +44,119 @@ export const Products: CollectionConfig = {
       method: "get",
       handler: secureProductData,
     },
+    {
+      path: "/rating/:productId",
+      method: "post",
+      handler: productRating,
+    },
+    {
+      path: "/rating/:productId",
+      method: "get",
+      handler: getProductRating,
+    },
+    {
+      path: "/comment/:productId",
+      method: "post",
+      handler: async (req, res) => {
+        const { comments } = req.body;
+        const { productId } = req.params;
+        const { payload, user } = req;
+        // console.log("productId collection",productId);
+
+        try {
+          const product: any = await payload.findByID({
+            collection: "products",
+            id: productId,
+          });
+          // console.log("product post", product);
+
+          if (!product) {
+            return res.status(404).json({ error: "Product not found." });
+          }
+
+          const userIds =
+            (
+              product?.userComment as { user: { id: string }; comment: {} }[]
+            )?.map((commentedUser) => ({
+              user: commentedUser?.user?.id,
+              comment: commentedUser?.comment,
+            })) ?? [];
+
+          const isCommented = userIds.some(
+            (commentedUser) => commentedUser.user === user?.id
+          );
+          // console.log("isCommented",isCommented);
+
+          // console.log("check userIds", userIds);
+
+          // Update or add comment
+          const updatedComment = isCommented
+            ? userIds.map((commentedUser) =>
+                commentedUser.user === user?.id
+                  ? { ...commentedUser, comment: comments }
+                  : commentedUser
+              )
+            : [...userIds, { user: user?.id, comment: comments }];
+
+          // console.log("updatedComment+++", updatedComment);
+
+          // Ensure updatedComment matches the expected structure for userComment
+          const comment = await payload.update({
+            collection: "products",
+            id: productId,
+            data: {
+              userComment: updatedComment,
+            },
+          });
+
+          return res.status(201).json({ success: true, comment });
+        } catch (error) {
+          console.error("Error updating comment:", error);
+          return res
+            .status(500)
+            .json({ error: error.message || "Failed to comment." });
+        }
+      },
+    },
+    {
+      path: "/comment/:productId",
+      method: "get",
+      handler: async (req, res) => {
+        const { productId } = req.params;
+        const { payload, user } = req;
+
+        try {
+          const product: any = await payload.findByID({
+            collection: "products",
+            id: productId,
+          });
+          if (!product) {
+            return res.status(404).json({ error: "Product not found." });
+          }
+
+          // Extract userComments from the product document
+          const userComments =
+            (product?.userComment as { user: { id: string }; comment: {} }[]) ??
+            [];
+
+          return res
+            .status(200)
+            .json({ success: true, comments: userComments });
+        } catch (error) {
+          console.error("Error retrieving comments:", error);
+          return res
+            .status(500)
+            .json({ error: error.message || "Failed to retrieve comments." });
+        }
+      },
+    },
   ],
   fields: [
     {
       name: "name",
       label: "Product Name",
       type: "text",
-      required: true,
+      // required: true,
       admin: {
         description: "This will be the title of the product.",
       },
@@ -48,45 +166,140 @@ export const Products: CollectionConfig = {
       type: "textarea",
       label: "Product Description",
       admin: {
-        description: "Highlight what makes your product unique and valuable to potential buyers. A thorough and engaging description can help boost your sales, also can use markup for increase readability.",
+        description:
+          "Highlight what makes your product unique and valuable to potential buyers. A thorough and engaging description can help boost your sales, also can use markup for increase readability.",
       },
     },
+    {
+      name: "generationType",
+      label: "Generation Type",
+      type: "select",
+      options: Generation_Type.map(({ label, value }) => ({ label, value })),
+      required: true,
+      admin: {
+        description: "Mention the generation type, which type of response product generates",
+      },
+    },
+    {
+      name: "generationModel",
+      label: "Generation Model",
+      type: "text",
+    },
+    // {
+    //   name: "generationModel",
+    //   type: "relationship",
+    //   relationTo: "models",
+    //   hasMany: false,
+    //   label: "Generation Model",
+    //   // required: true,
+    //   // admin: {
+    //   //   description: "Select categories for this Rapp",
+    //   // },
+    // },
     {
       name: "price",
       label: "Product Price",
       min: 0,
       max: 100,
       type: "number",
-      required: true,
+      // required: true,
       admin: {
         description: "Price in credit (1 rupee = 1 credit)",
       },
     },
     {
-      name: "product_type",
-      label: "Product Type",
-      type: "select",
-      options: Product_Type.map(({ label, value }) => ({ label, value })),
-      required: true,
-      admin:{
-         description: "Select the type for the product.",
+      name: "rating",
+      label: "Rating",
+      type: "number",
+      // required: false,
+      min: 0,
+      max: 5,
+      defaultValue: 0,
+
+      admin: {
+        description: "Rate between 1 and 5 stars",
+        step: 0.1,
+
+        hidden: true,
       },
     },
     {
-      name: "category",
-      label: "Model Category",
-      type: "select",
-      options: PRODUCT_CATEGORIES.map(({ label, value }) => ({ label, value })),
-      required: true,
-      admin:{
-        description: "Choose the model category that best fits for the application.",
-     },
+      name: "userRatings",
+      label: "User Ratings",
+      type: "array",
+      admin: {
+        hidden: true,
+      },
+      fields: [
+        {
+          name: "user",
+          type: "relationship",
+          relationTo: "users",
+          required: false,
+        },
+        {
+          name: "rating",
+          type: "number",
+          required: false,
+          min: 0,
+          max: 5,
+        },
+      ],
     },
+
+    {
+      name: "userComment",
+      label: "user comment",
+      type: "array",
+      required: false,
+      admin: {
+        hidden: true,
+      },
+      fields: [
+        {
+          name: "user",
+          type: "relationship",
+          relationTo: "users",
+          required: true,
+        },
+        {
+          name: "comment",
+          type: "text",
+        },
+      ],
+    },
+
+    {
+      name: "listingCategory",
+      label: "Product Type",
+      type: "select",
+      options: Product_Type.map(({ label, value }) => ({ label, value })),
+      // required: false,
+      admin: {
+        description: "Select the type for the product.",
+      },
+    },
+    // {
+    //   name: "listingCategory",
+    //   label: "Listing Category",
+    //   type: "select",
+    //   options: [
+    //     { label: "Asset", value: "asset" },
+    //     { label: "Prompt", value: "prompt" },
+    //   ],
+    //   defaultValue: ({ data }) => (data?.category ? "asset" : "prompt"),
+    //   access: {
+    //     create: admins,
+    //     read: admins,
+    //     update: admins,
+    //     // create: ({ req }) => req.user.role === 'admin',
+    //   },
+    // },
     {
       name: "product_files",
       label: "Product File(s)",
       type: "relationship",
-      required: true,
+      // required: true,
       relationTo: "product_files",
       hasMany: false,
     },
@@ -100,8 +313,8 @@ export const Products: CollectionConfig = {
         read: () => true,
         update: admins,
       },
-      admin:{
-          description:"Product status will be approved by admin only.",
+      admin: {
+        description: "Product status will be approved by admin only.",
       },
       options: [
         {
@@ -119,13 +332,34 @@ export const Products: CollectionConfig = {
       ],
     },
     {
+      name: "adminReview",
+      label: "Admin Review",
+      type: "textarea",
+      admin: {
+        condition: (data) => data.approvedForSale === "denied", // Show only if status is "denied"
+        description: "Provide a reason for denying this product.",
+      },
+    },
+    {
+      name: "productCategory",
+      type: "relationship",
+      relationTo: "category",
+      hasMany: false,
+      label: "Category",
+      // required: true,
+      // admin: {
+      //   description: "Select categories for this Rapp",
+      // },
+    },
+    {
       name: "isFeatured",
       type: "checkbox",
       label: "Is Featured",
       defaultValue: false,
       //required: true,
-      admin:{
-        description:"Highlight the product in the list by marking it as featured."
+      admin: {
+        description:
+          "Highlight the product in the list by marking it as featured.",
       },
       access: {
         read: admins,
@@ -161,7 +395,7 @@ export const Products: CollectionConfig = {
       label: "Product images",
       minRows: 1,
       maxRows: 4,
-      required: true,
+      // required: true,
       labels: {
         singular: "Image",
         plural: "Images",
@@ -171,7 +405,7 @@ export const Products: CollectionConfig = {
           name: "image",
           type: "upload",
           relationTo: "media",
-          required: true,
+          // required: true,
         },
       ],
       admin: {
@@ -189,16 +423,31 @@ export const Products: CollectionConfig = {
       defaultValue: false,
     },
     {
+      name: "slug",
+      label: "Slug",
+      type: "text",
+      // required: false,
+      unique: true,
+      hooks: {
+        beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
+      },
+      admin: {
+        hidden: true,
+        readOnly: true,
+        position: "sidebar", // Make it read-only so users cannot change it manually
+      },
+    },
+    {
       name: "affiliated_with",
       label: "Affiliated With",
       type: "text",
-      required: false,
+      // required: false,
     },
     {
       name: "user",
       type: "relationship",
       relationTo: "users",
-      required: true,
+      // required: true,
       defaultValue: ({ user }) => {
         if (user) return user.id;
         return "";
@@ -223,6 +472,30 @@ export const Products: CollectionConfig = {
           required: true,
         },
       ],
+    },
+    {
+      name: "createdBy",
+      label: "Created By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
+    {
+      name: "updatedBy",
+      label: "Updated By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
     },
   ],
 };

@@ -38,7 +38,7 @@ export const secureProductData: PayloadHandler = async (
       description: product.description,
       price: product.price,
       productType: product.product_type,
-      category: product.category,
+      // category: product.category,
       productFiles: product.product_files,
       images: product.images,
       likes: product.likes,

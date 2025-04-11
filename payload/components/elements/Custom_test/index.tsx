@@ -59,8 +59,8 @@ const Custom_test = () => {
             <h2>ACTIVITY</h2>
             <div className="cards-container">
                 {cards.map((card, index) => (
-                <div>
-                    <div key={index} className="card" style={{ backgroundColor: card.bgColor, borderColor: card.borderColor }}>
+                <div key={index}>
+                    <div className="card" style={{ backgroundColor: card.bgColor, borderColor: card.borderColor }}>
                         <div className="card-header">
                             <h3>{card.title}</h3>
                             <div className="subtitle" style={{ color: card.bgColor }}>{card.subtitle}</div>

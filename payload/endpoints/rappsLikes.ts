@@ -21,19 +21,25 @@ export const rappsLikes: PayloadHandler = async (req: PayloadRequest, res) => {
     }
 
     const allLikes = rentproduct?.likes
-      ? (rentproduct?.likes as { user: { id: string } }[])?.map(
-          (like: any) => like?.user?.id
-        )
-      : [];
-    const hasLiked = allLikes?.includes(loggedInUserId);
-
+    ? (rentproduct.likes as { user: { id: string } }[])
+        .filter(like => like && like.user && like.user.id) // Filter out null or undefined likes and user IDs
+        .map(like => like.user.id)
+    : [];
+  
+    const hasLiked = allLikes.includes(loggedInUserId);
+    
+    // Create updated like IDs, filtering out the logged-in user if already liked
     const updatedLikeIds = hasLiked
-      ? allLikes?.filter((id: string) => id !== loggedInUserId)
-      : [...allLikes, loggedInUserId];
-
-    const updatedLikesArray = updatedLikeIds?.map((id) => {
-      return { user: id };
-    });
+      ? allLikes.filter(id => id !== loggedInUserId) // Exclude the logged-in user if already liked
+      : [...allLikes, loggedInUserId]; // Add the logged-in user ID if not already liked
+    
+    // Map the updated like IDs to the desired format, ensuring no null or undefined IDs
+    const updatedLikesArray = updatedLikeIds
+      .filter(id => id != null) // Filter out any null or undefined IDs
+      .map(id => ({
+        user: id
+      }));
+  
 
     const updatedrentproduct: any = await payload.update({
       collection: "rapps",

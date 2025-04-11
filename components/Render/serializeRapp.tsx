@@ -1,5 +1,4 @@
-"use client"
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { extractVariablesInBrackets } from "../../app/utils/extractVariables";
 import Description from "../Description";
@@ -45,6 +44,8 @@ const SerializeRapp = (
   const [output, setOutput] = useState<string | undefined>();
   const [spinLoading, setSpinLoading] = useState<boolean>(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [audioKey, setAudioKey] = useState(0);
+  const [audioFile, setAudioFile] = useState<string | null>(null);
 
   if (!children) {
     return null;
@@ -115,7 +116,7 @@ const SerializeRapp = (
       let imageUrl = null;
       if (children.imageinput) {
         const res = await axios.post(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media?depth=0`,
           {
             file: imageFile,
           },
@@ -152,9 +153,17 @@ const SerializeRapp = (
 
       if (runResponse.success === false) {
         toast.error(runResponse.message);
-        console.log("runresponse", runResponse);
+        // console.log("runresponse", runResponse);
         return;
       }
+
+      const { output } = runResponse;
+      const newAudioFile = output?.audio_file?.url;
+
+      setAudioFile(null);
+      setAudioFile(newAudioFile);
+      setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
+
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchase/purchaseRapps`,
@@ -175,16 +184,15 @@ const SerializeRapp = (
       if (response.ok) {
         toast.success("Rapp Run Successful and Credits have been deducted.");
       } else {
-        console.log("second", result);
+        // console.log("second", result);
         toast.error(result.message);
       }
 
-      setOutput(runResponse.output);
+      setOutput(runResponse.output.result);
     } catch (error) {
       console.log("Error caught in catch block:", error); // Check if it enters here
 
       if (error.response) {
-        console.log("Response error:", error.response); // Log error response details
         toast.error(error.response.data.message);
       } else {
         console.error("Error during request:", error);
@@ -239,6 +247,10 @@ const SerializeRapp = (
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setImageFile(e.target.files?.[0] || null);
   };
+
+  //const totalcost = {children.commission + children.computationcost} ; 
+  // console.log("computation cost : " , children.computationcost);
+  // console.log("commission cost ",children.commission);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-white p-6">
@@ -306,7 +318,7 @@ const SerializeRapp = (
                           </div>
                         </div>
                         <div className="pt-12">
-                          <div className="overflow-y-scroll max-h-80 custom-scrollbar">
+                          <div >
                             <ReactMarkdown
                               rehypePlugins={[rehypeSanitize]}
                               remarkPlugins={[remarkGfm]}
@@ -329,14 +341,37 @@ const SerializeRapp = (
                             <Download className="" />
                           )}
                         </div>
-                        <img src={output} alt="" className="rounded-lg" />
+                        <img src={output} alt="preview" className="rounded-lg" loading="lazy" />
                       </div>
                     ) : null}
+                    {audioFile ? (
+                <div className="relative flex flex-col justify-between h-full">
+                  <div className="relative flex-1">
+                    <h2 className="text-lg font-semibold text-yellow-400 mb-4">
+                      Audio Output:
+                    </h2>
+                    <audio key={audioKey} controls className="w-full">
+                      <source src={audioFile} type="audio/mpeg" />
+                      Your browser does not support the audio tag.
+                    </audio>
+                  </div>
+                </div>
+              ) : null
+              // (
+              //   <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
+              //     No output generated yet.
+              //   </p>
+              // )
+              }
                   </div>
                 ) : (
                   <p className="text-2xl font-bold text-center mt-28 animate-pulse">
                     Running this rapp will deduct {"  "}
-                    {children.commission + children.computationcost}
+                    {(children.commission != null || children.commission != undefined) ? (
+                        children.computationcost + children.commission
+                      ) : (
+                        children.computationcost
+                      )}
                     <img
                       src={coinImage.src}
                       alt="Coin"
@@ -346,6 +381,7 @@ const SerializeRapp = (
                         display: "inline",
                         margin: "0px 4px 4px 2px",
                       }}
+                       loading="lazy"
                     />
                     from your account.
                   </p>
@@ -355,7 +391,7 @@ const SerializeRapp = (
             <div className="w-full text-center">
               <button
                 type="submit"
-                className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded w-fit mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
+                className="bg-gradient-to-br from-indigo-700 to-indigo-800 text-white py-4 px-8 rounded mt-4 focus:ring-offset-2 text-center transition-all hover:shadow-lg hover:shadow-blue-gray-500/20"
               >
                 {spinLoading ? <div className="loader"></div> : <div>Run</div>}
               </button>

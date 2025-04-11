@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import DownloadButton from "@/app/thank-you/DownloadButton";
+import DownloadButton from "@/app/(mainapp)/thank-you/DownloadButton";
 import Loader from "@/components/Loader";
 import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";

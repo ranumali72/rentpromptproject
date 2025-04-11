@@ -7,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { X } from "lucide-react";
 
 interface ModalProps {
   title: string;
@@ -14,6 +15,7 @@ interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   children?: React.ReactNode;
+  component?: string;
 }
 
 export const SpaceModal: React.FC<ModalProps> = ({
@@ -22,6 +24,7 @@ export const SpaceModal: React.FC<ModalProps> = ({
   isOpen,
   onClose,
   children,
+  component,
 }) => {
   const onChange = (open: boolean) => {
     if (!open) {
@@ -36,6 +39,16 @@ export const SpaceModal: React.FC<ModalProps> = ({
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>{description}</DialogDescription>
+            {component !== "UserJourney" ? (
+              <button
+                onClick={() => onChange(false)}
+                className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity"
+              >
+                <X size={15} />
+              </button>
+            ) : (
+              ""
+            )}
           </DialogHeader>
           <div>{children}</div>
         </DialogContent>

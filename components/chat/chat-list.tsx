@@ -10,7 +10,9 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Button } from "../ui/button";
 import { INITIAL_QUESTIONS } from "@/app/utils/initial-questions";
+//import { IMAGE_GENERATION_QUESTIONS } from "@/app/utils/initial-questions";
 import { Icons } from "../Icons";
+import { Copy } from "lucide-react";
 
 export default function ChatList({
   messages,
@@ -22,6 +24,7 @@ export default function ChatList({
   stop,
   loadingSubmit,
   formRef,
+  generateType,
   isMobile,
 }: ChatProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -29,9 +32,20 @@ export default function ChatList({
   const [localStorageIsLoading, setLocalStorageIsLoading] =
     React.useState(true);
   const [initialQuestions, setInitialQuestions] = React.useState<Message[]>([]);
+  const [copiedMessageId, setCopiedMessageId] = React.useState(null);
 
   const scrollToBottom = () => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  };
+
+  const handleCopy = (content, id) => {
+    navigator.clipboard
+      .writeText(content)
+      .then(() => {
+        setCopiedMessageId(id);
+        setTimeout(() => setCopiedMessageId(null), 2000); // Reset the copied state after 2 seconds
+      })
+      .catch((err) => console.error("Failed to copy: ", err));
   };
 
   useEffect(() => {
@@ -50,9 +64,13 @@ export default function ChatList({
     // Fetch 4 initial questions
     if (messages.length === 0) {
       const questionCount = isMobile ? 2 : 4;
+      // const questionsToUse = generateType === "text" ? INITIAL_QUESTIONS : IMAGE_GENERATION_QUESTIONS;
+      const questionsToUse =
+        generateType === "text" ? INITIAL_QUESTIONS : INITIAL_QUESTIONS;
 
       setInitialQuestions(
-        INITIAL_QUESTIONS.sort(() => Math.random() - 0.5)
+        questionsToUse
+          .sort(() => Math.random() - 0.5)
           .slice(0, questionCount)
           .map((message) => {
             return {
@@ -63,7 +81,7 @@ export default function ChatList({
           })
       );
     }
-  }, [isMobile]);
+  }, [isMobile, generateType]);
 
   const onClickQuestion = (value: string, e: React.MouseEvent) => {
     e.preventDefault();
@@ -85,10 +103,10 @@ export default function ChatList({
   if (messages.length === 0) {
     return (
       <div className="w-full h-full flex justify-center items-center">
-        <div className="relative flex flex-col gap-4 items-center justify-center w-full h-full">
+        <div className="relative flex flex-col gap-4  w-full h-full">
           <div></div>
-          <div className="flex flex-col gap-2 justify-center items-center">
-          <Icons.logo className="h-16 fill-transparent stroke-4 w-24 stroke-white" />
+          <div className="flex flex-col gap-2 justify-center items-center mt-10">
+            <Icons.logo className="h-16 stroke-4 w-24 stroke-white fill-indigo-600" />
             <p className="text-center text-lg text-muted-foreground">
               How can I help you today?
             </p>
@@ -129,6 +147,18 @@ export default function ChatList({
       </div>
     );
   }
+  const isUrl = (str: string) => {
+    const pattern = new RegExp(
+      "^(https?:\\/\\/)?" + // Protocol
+        "((([a-zA-Z0-9$-_@.&+!*\\(\\),])|([a-zA-Z0-9][-a-zA-Z0-9]*[a-zA-Z0-9]))@)?" + // Authentication
+        "((([0-9]{1,3}\\.){3}[0-9]{1,3})|" + // IP Address
+        "([a-zA-Z0-9][-a-zA-Z0-9]{0,61}[a-zA-Z0-9]\\.[a-zA-Z]{2,}))" + // Domain name
+        "(\\:[0-9]{1,5})?" + // Port
+        "(\\/.*)?$", // Path
+      "i"
+    );
+    return pattern.test(str);
+  };
 
   return (
     <div
@@ -158,59 +188,87 @@ export default function ChatList({
           >
             <div className="flex gap-3 items-center">
               {message.role === "user" && (
-                <div className="flex items-end gap-3">
-                  <span className="bg-accent p-3 rounded-md max-w-xs sm:max-w-2xl overflow-x-auto">
-                    {message.content}
+                <div className="flex items-start gap-3 ">
+                  <span className="bg-accent px-3 py-2 rounded-md max-w-xs sm:max-w-2xl overflow-x-auto">
+                    {/* Check if the message is a URL and render image */}
+                    {isUrl(message.content) ? (
+                      <Image
+                        src={message.content}
+                        alt="Image"
+                        width={300}
+                        height={300}
+                        className="object-contain rounded-md"
+                      />
+                    ) : (
+                      message.content
+                    )}
                   </span>
-                  <Avatar className="flex justify-start items-center overflow-hidden">
-                    <AvatarImage
-                      src="/favicon.ico"
-                      alt="user"
-                      width={6}
-                      height={6}
-                      className="object-contain"
+                  <div className="flex items-center">
+                    <img
+                      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/user-image.jpg" // User image
+                      alt="User"
+                      width={40}
+                      height={40}
+                      className="object-contain rounded-full"
+                      loading="lazy"
                     />
-                    <AvatarFallback>
+                    <div className="ml-2">
                       {name && name.substring(0, 2).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
+                    </div>
+                  </div>
                 </div>
               )}
+
               {message.role === "assistant" && (
-                <div className="flex items-end gap-2">
-                  <Avatar className="flex justify-start items-center">
-                    <AvatarImage
-                      src="/favicon.ico"
-                      alt="AI"
-                      width={6}
-                      height={6}
-                      className="object-contain dark:invert"
+                <div className="flex flex-col items-start gap-2 mb-6">
+                  <div className="flex items-start">
+                    <img
+                      src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/favicon.ico" // AI image
+                      alt="Assistant"
+                      width={40}
+                      height={40}
+                      className="object-contain rounded-full"
+                      loading="lazy"
                     />
-                  </Avatar>
-                  <span className="bg-accent p-3 rounded-md max-w-xs sm:max-w-2xl overflow-x-auto">
-                    {/* Check if the message content contains a code block */}
-                    {message.content.split("```").map((part, index) => {
-                      if (index % 2 === 0) {
-                        return (
+                    <div className="ml-2">
+                      {name && name.substring(0, 2).toUpperCase()}
+                    </div>
+                    <span className="bg-accent px-3 py-2 rounded-md max-w-xs sm:max-w-2xl overflow-x-auto">
+                      {isUrl(message?.content) ? (
+                        <Image
+                          src={message.content[0]}
+                          alt="Image"
+                          width={300}
+                          height={300}
+                          className="object-contain rounded-md"
+                        />
+                      ) : (
+                        message?.content ? (
                           <Markdown key={index} remarkPlugins={[remarkGfm]}>
-                            {part}
+                            {message?.content }
                           </Markdown>
-                        );
-                      } else {
-                        return (
-                          <pre className="whitespace-pre-wrap" key={index}>
-                            <CodeDisplayBlock code={part} lang="" />
-                          </pre>
-                        );
-                      }
-                    })}
-                    {isLoading &&
-                      messages.indexOf(message) === messages.length - 1 && (
-                        <span className="animate-pulse" aria-label="Typing">
-                          ...
+                        ) : null
+                       
+                      )}
+                        {isLoading &&
+                      messages?.indexOf(message) === messages?.length - 1 && (
+                        <span className="animate-pulse text-white"  aria-label="Typing">
+                          ...asd
                         </span>
                       )}
-                  </span>
+                    </span>
+                  </div>
+                  <button
+                    className="ml-11 relative -mt-1 group hover:text-gray-500 text-gray-300 px-2 py-[2px] rounded"
+                    onClick={() => handleCopy(message.content, message.id)}
+                  >
+                    {copiedMessageId === message.id ? "Copied!" : <Copy />}
+
+                    {/* Tooltip for 'Copy to clipboard' */}
+                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 bg-gray-700 text-white text-xs rounded-md px-2 py-1">
+                      Copy
+                    </div>
+                  </button>{" "}
                 </div>
               )}
             </div>
@@ -229,13 +287,13 @@ export default function ChatList({
             </Avatar>
             <div className="bg-accent p-3 rounded-md max-w-xs sm:max-w-2xl overflow-x-auto">
               <div className="flex gap-1">
-                <span className="size-1.5 rounded-full bg-slate-700 motion-safe:animate-[bounce_1s_ease-in-out_infinite] dark:bg-slate-300"></span>
-                <span className="size-1.5 rounded-full bg-slate-700 motion-safe:animate-[bounce_0.5s_ease-in-out_infinite] dark:bg-slate-300"></span>
-                <span className="size-1.5 rounded-full bg-slate-700 motion-safe:animate-[bounce_1s_ease-in-out_infinite] dark:bg-slate-300"></span>
+                <span className="size-1.5 rounded-full bg-white motion-safe:animate-[bounce_1s_ease-in-out_infinite] dark:bg-slate-300"></span>
+                <span className="size-1.5 rounded-full bg-white motion-safe:animate-[bounce_0.5s_ease-in-out_infinite] dark:bg-slate-300"></span>
+                <span className="size-1.5 rounded-full bg-white motion-safe:animate-[bounce_1s_ease-in-out_infinite] dark:bg-slate-300"></span>
               </div>
             </div>
           </div>
-        )}
+        )}{" "}
       </div>
       <div id="anchor" ref={bottomRef}></div>
     </div>

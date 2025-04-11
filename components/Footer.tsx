@@ -3,9 +3,10 @@ import React from "react";
 import { Icons } from "./Icons";
 
 const Footer = () => {
+  const currentYear = new Date().getFullYear();
   return (
     <footer className="">
-      <div className="max-w-screen-xl px-4 py-16  mx-auto sm:px-6 lg:px-8 bg-gray/5 border-t-2 border-t-indigo-600 mt-16">
+      <div className="max-w-screen-xl px-4 py-16  mx-auto sm:px-6 lg:px-8 bg-gray/5 border-t-2 border-t-muted-foreground mt-16">
         <div className=" grid grid-cols-1 gap-8 lg:grid-cols-3">
           <div className="pl-0 lg:pl-12 items-center lg:items-start lg:justify-start justify-center">
             <Link
@@ -101,29 +102,9 @@ const Footer = () => {
                 </svg>
               </Link>
 
-              {/* <Link
-                className="hover:text-indigo-500"
-                href="#"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <span className="sr-only"> Discord </span>
-                <svg
-                  className="w-6 h-6"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M21.385 7.162a19.155 19.155 0 0 0-4.766-2.212 13.719 13.719 0 0 0-.659 1.388 17.38 17.38 0 0 0-5.516 0 13.384 13.384 0 0 0-.667-1.388 18.883 18.883 0 0 0-4.78 2.212c-3.042 4.626-3.876 9.146-3.47 13.68a19.107 19.107 0 0 0 5.772 2.928 13.392 13.392 0 0 0 1.175-1.906 10.024 10.024 0 0 1-1.74-.85c.147-.11.291-.223.428-.336 2.08 1.407 4.538 1.423 6.652 0 .137.116.281.227.428.336-.553.327-1.126.612-1.741.851.35.689.786 1.33 1.29 1.906a18.982 18.982 0 0 0 5.779-2.928c.462-5.058-.795-9.53-3.488-13.68zM8.324 14.2c-1.05 0-1.907-.953-1.907-2.12 0-1.167.84-2.121 1.907-2.121s1.907.954 1.907 2.12c0 1.168-.841 2.121-1.907 2.121zm7.336 0c-1.05 0-1.907-.953-1.907-2.12 0-1.167.84-2.121 1.907-2.121s1.907.954 1.907 2.12c0 1.168-.841 2.121-1.907 2.121z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </Link> */}
             </div>
             <p className="mt-5 text-xs hidden lg:flex">
-              © 2024 CREX RentPrompts Pvt Ltd. All rights reserved.
+               © {currentYear} CREX RentPrompts Pvt Ltd. All rights reserved.
             </p>
           </div>
           <div className="grid grid-cols-3 gap-8 lg:col-span-2 sm:grid-cols-3 lg:grid-cols-3">
@@ -137,26 +118,12 @@ const Footer = () => {
                   {" "}
                   Community{" "}
                 </Link>
-                {/* <Link
-                  className="hover:text-indigo-500 text-center"
-                  href="/generate"
-                >
-                  {" "}
-                  Media{" "}
-                </Link> */}
-                {/* <Link
-                  className="hover:text-indigo-500 text-center"
-                  href="/rent"
-                >
-                  {" "}
-                  Prompts{" "}
-                </Link> */}
                 <Link
                   className="hover:text-indigo-500 text-center"
-                  href="/explore"
+                  href="/ai-apps"
                 >
                   {" "}
-                  Rapps{" "}
+                  AI Apps{" "}
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
@@ -182,10 +149,17 @@ const Footer = () => {
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
-                  href="/explore"
+                  href="/marketplace"
                 >
                   {" "}
-                  Explore{" "}
+                  Marketplace{" "}
+                </Link>
+                <Link
+                  className="hover:text-indigo-500 text-center"
+                  href="/pricing"
+                >
+                  {" "}
+                  Pricing{" "}
                 </Link>
               </nav>
             </div>
@@ -201,19 +175,12 @@ const Footer = () => {
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
-                  href="/sell"
+                  href="/dashboard"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   {" "}
                   Sell{" "}
-                </Link>
-                <Link
-                  className="hover:text-indigo-500 text-center"
-                  href="/rent"
-                >
-                  {" "}
-                  Rent{" "}
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
@@ -224,10 +191,31 @@ const Footer = () => {
                 </Link>
                 <Link
                   className="hover:text-indigo-500 text-center"
-                  href="/services"
+                  href="/generate/text"
                 >
                   {" "}
-                  Consulting Services{" "}
+                  Generate Text{" "}
+                </Link>
+                <Link
+                  className="hover:text-indigo-500 text-center"
+                  href="/generate/image"
+                >
+                  {" "}
+                  Generate Images{" "}
+                </Link>
+                <Link
+                  className="hover:text-indigo-500 text-center"
+                  href="/generate/audio"
+                >
+                  {" "}
+                  Generate Audio{" "}
+                </Link>
+                <Link
+                  className="hover:text-indigo-500 text-center"
+                  href="/generate/video"
+                >
+                  {" "}
+                  Generate Video{" "}
                 </Link>
               </nav>
             </div>
@@ -260,7 +248,7 @@ const Footer = () => {
           </div>
         </div>
         <p className="mt-10 text-xs flex px-4 text-center items-center justify-center lg:hidden">
-          © 2024 CREX RentPrompts Pvt Ltd. All rights reserved.
+          © 2025 CREX RentPrompts Pvt Ltd. All rights reserved.
         </p>
       </div>
     </footer>

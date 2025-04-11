@@ -6,7 +6,13 @@ const isAdminOrHasAccess: any = async ({ req }: { req: PayloadRequest }) => {
   const user = req.user as User | undefined;
   const url = req.headers.referer || "";
   const isAdmin = user?.role?.includes("admin");
-  const isDashboard = url.includes("/sell/collections/blogs");
+  const isDashboard = url.includes("/admin/collections/blogs");
+
+    //check to prevent api security 
+    if(req.originalUrl === '/api/blogs')
+      {
+        return false
+      }
 
   if (!user) {
     if (isDashboard) {
@@ -23,9 +29,6 @@ const isAdminOrHasAccess: any = async ({ req }: { req: PayloadRequest }) => {
   // Means user is in dashboard
   if (isDashboard) {
     if (isAdmin) {
-      // Admins should see:
-      // 1. Items that require approval
-      // 2. Their own items that are pending or approved
       return {
         or: [
           { needsApproval: { equals: true } }, // Items needing approval

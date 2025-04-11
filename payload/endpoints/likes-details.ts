@@ -23,20 +23,19 @@ export const likesDetails: PayloadHandler = async (
       depth: 2,
     });
 
-    const likesList =
-      (userPortfolio?.likes as { user: { id: string } }[])?.map(
-        (likedUser: any) => likedUser?.user?.id
-      ) ?? [];
-    const isLike = likesList?.includes(loggedInUserId);
-
+    const likesList = 
+    (userPortfolio?.likes as { user?: { id: string } }[])
+      ?.filter(likedUser => likedUser && likedUser.user?.id) // Filter out invalid liked users
+      .map(likedUser => likedUser.user.id) ?? []; // Extract user.id or fallback to an empty array
+  
+    const isLike = likesList.includes(loggedInUserId);
+    
     if (isLike) {
-      const updatedLikes = likesList?.filter(
-        (like: any) => like !== loggedInUserId
-      );
-      const updatedLikesArray = updatedLikes?.map((id) => {
+      const updatedLikes = likesList.filter((like) => like !== loggedInUserId);
+      const updatedLikesArray = updatedLikes.map((id) => {
         return { user: id };
-      });
-      
+    });
+
       const updatedUserPortfolio: any = await payload.update({
         collection: "users",
         id: userId,

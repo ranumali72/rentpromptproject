@@ -11,7 +11,12 @@ const readAccess: Access = async ({ req }: { req: PayloadRequest }) => {
 
   const url = req.headers.referer || "";
   const isAdmin = user?.role?.includes("admin");
-  const isDashboard = url.includes("/sell/collections/orders");
+  const isDashboard = url.includes("/admin/collections/orders");
+
+  if(req.originalUrl === '/api/orders')
+    {
+      return false
+    }
 
   // Means user is in dashboard
   if (isDashboard) {

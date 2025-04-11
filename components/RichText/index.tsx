@@ -9,7 +9,6 @@ const RichText: React.FC<{ className?: string; content: any }> = ({ className, c
   return (
     <div className={[ className].filter(Boolean).join(' ')}>
        {serialize(content)} 
-       
     </div>
   )
 }

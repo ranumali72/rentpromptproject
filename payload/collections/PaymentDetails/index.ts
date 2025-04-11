@@ -4,6 +4,7 @@ import { admins } from "../../../payload/access/admins";
 import { adminsOrLoggedIn } from "../../../payload/access/adminsOrLoggedIn";
 import createAccess from "./access/createAccess";
 import readAccess from "./access/readAccess";
+import { addAuditLogs } from "../globalHooks/auditlog";
 // import { admins } from "../../access/admins";
 
 // import { adminsOrLoggedIn } from "../../access/adminsOrLoggedIn";
@@ -23,9 +24,9 @@ export const PaymentDetails: CollectionConfig = {
     create: createAccess,
     delete: admins,
   },
-  // hooks: {
-  //   beforeChange: [addAuditLogs],
-  // },
+  hooks: {
+    beforeChange: [addAuditLogs],
+  },
   fields: [
     {
       name: "paymentMethod",
@@ -82,15 +83,15 @@ export const PaymentDetails: CollectionConfig = {
       label: "Last Response Payload",
       type: "json"
     },
-    {
-      name: "createdBy",
-      label: "Created By",
-      type: "text",
-      admin: {
-        position: "sidebar",
-        readOnly: true,
-      },
-    },
+    // {
+    //   name: "createdBy",
+    //   label: "Created By",
+    //   type: "text",
+    //   admin: {
+    //     position: "sidebar",
+    //     readOnly: true,
+    //   },
+    // },
     // {
     //   name: "updatedBy",
     //   label: "Updated By",
@@ -100,6 +101,30 @@ export const PaymentDetails: CollectionConfig = {
     //     readOnly: true,
     //   },
     // },
+    {
+      name: "createdBy",
+      label: "Created By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
+    {
+      name: "updatedBy",
+      label: "Updated By",
+      type: "text",
+      access: {
+        read: ({ req: { user } }) => user?.role === "admin",
+      },
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
   ],
   timestamps: true,
 };

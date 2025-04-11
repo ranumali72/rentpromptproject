@@ -1,0 +1,109 @@
+import { fal } from "@fal-ai/client";
+
+interface FalAiInputProps {
+  apiKey: string;
+  model: string;
+  prompt: string;
+  image?: any;
+  image_url?:any;
+  settings: {
+    seed?: number | null;
+    steps?: number | 1;
+    seconds_start?: number;
+    seconds_total?: number;
+    num_inference_steps?: number;
+    guidance_scale?: number;
+    num_frames?: number;
+    export_fps?: number;
+   
+  };
+}
+
+interface FalAiResponse {
+  audioUrl?: string;
+  imageUrl?: string;
+  requestId?: string;
+  rawResponse: any;
+}
+
+interface FalAIOutput {
+  image_url?: string;
+  video_url?: string;
+  audio_url?: string;
+  // Add other potential output properties based on Fal AI API documentation
+  [key: string]: any; // Allow for other dynamic properties
+}
+
+const runFalAi = async (args: FalAiInputProps) => {
+  const { apiKey, model, prompt, image, image_url, settings } = args;
+  const {
+    export_fps,
+    guidance_scale,
+    num_frames,
+    num_inference_steps,
+    seconds_start,
+    seconds_total,
+    seed,
+    steps,
+  } = settings;
+
+  try {
+    fal.config({
+      credentials: apiKey,
+    });
+
+      // Base input object
+    const input: any = {
+      ...(prompt && { prompt }),
+      ...(image && { image_url: image }),
+    };
+
+    // Add settings if they exist
+    if (settings) {
+      input.seed = seed ?? 2;
+      input.seconds_start = seconds_start || 0;
+      input.seconds_total = seconds_total || 30;
+      input.num_inference_steps = num_inference_steps || 4;
+      input.guidance_scale = guidance_scale || 7.5;
+      input.num_frames = num_frames || 16;
+      input.export_fps = export_fps || 8;
+      input.steps = steps || 10;
+    }
+
+    // Submit the request to the Fal AI API
+    const result = await fal.subscribe(model, {
+      input,
+      logs: true,
+      onQueueUpdate: (update) => {
+        if (update.status === "IN_PROGRESS") {
+          update.logs.map((log) => log.message).forEach(console.log);
+        }
+      },
+    });
+
+    // Determine the output type based on the model/response
+    const response: FalAiResponse = {
+      rawResponse: result,
+      requestId: result.requestId,
+    };
+
+     // Check for audio output
+     if (result.data?.audio_file?.url) {
+      response.audioUrl = result.data.audio_file.url;
+    }
+
+    // Check for image output based on the provided response structure
+    if (result.data?.image?.url) {
+      response.imageUrl = result.data.image.url;
+    }
+
+    return response;
+
+  } catch (error) {
+    console.error("FalAIClient Error:", error);
+    throw new Error(
+      "Failed to communicate with Fal AI. Please contact support."
+    );
+  }
+};
+export default runFalAi;

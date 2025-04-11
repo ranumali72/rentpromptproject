@@ -31,6 +31,12 @@ import { RappsPurchase } from "./payload/collections/RappsPurchase";
 import { Wallet } from "./payload/collections/Wallet";
 import { Nav } from "./payload/components/Nav";
 import { Payout } from "./payload/collections/Payout";
+import { runModelHandler } from "./payload/endpoints/runModelHandler";
+import purchaseGenerateText from "./payload/endpoints/purchaseGenerateText";
+import { Category } from "./payload/collections/Category/Category";
+import { Tags } from "./payload/collections/Tags/Tags";
+import { PrivateRapps } from "./payload/collections/PrivateRapps";
+import { modelErrorEmailSent } from "./payload/endpoints/model-error-email-sent";
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
@@ -47,8 +53,11 @@ export default buildConfig({
     Bounties,
     Blogs,
     Rapps,
+    Category,
+    Tags,
     Purchases,
     RappsPurchase,
+    PrivateRapps,
     Prices,
     PaymentDetails,
     ContactInfo,
@@ -57,7 +66,7 @@ export default buildConfig({
     Payout
   ],
   routes: {
-    admin: "/sell",
+    admin: "/admin",
   },
   endpoints: [
     {
@@ -73,6 +82,21 @@ export default buildConfig({
       method: "post",
     },
     {
+      path: "/model-error-email-sent",
+      handler: modelErrorEmailSent,
+      method: "post",
+    },
+    {
+      path: "/runModel/:id",
+      handler: runModelHandler,
+      method:"post",
+    },
+    {
+      path: "/purchaseGenerateText",
+      handler: purchaseGenerateText,
+      method:"post",
+    },
+    {
       path: "/verify-razorpay",
       method: "post",
       handler: verifyRazorPay,
@@ -83,6 +107,11 @@ export default buildConfig({
       handler: phonepeStatus,
     },
   ],
+  express: {
+    json: {
+      limit: 50,
+    },
+  },
   admin: {
     user: "users",
     css: path.resolve(__dirname, "./payload/style.css"),
@@ -150,6 +179,7 @@ export default buildConfig({
             [path.resolve(__dirname, './payload/collections/Users/access/adminAndUser')]: mockModulePath,
             [path.resolve(__dirname, './payload/collections/Users/endpoints/customer')]: mockModulePath,
             [path.resolve(__dirname, './payload/collections/Users/endpoints/publicProfile')]: mockModulePath,
+            [path.resolve(__dirname, './payload/collections/Users/endpoints/meapi')]: mockModulePath,
             [path.resolve(__dirname, './payload/collections/Users/hooks/ensureFirstUserIsAdmin')]: mockModulePath,
             [path.resolve(__dirname, './payload/collections/Users/hooks/loginAfterCreate')]: mockModulePath,
             [path.resolve(__dirname, './payload/collections/Users/hooks/resolveDuplicatePurchases')]: mockModulePath,

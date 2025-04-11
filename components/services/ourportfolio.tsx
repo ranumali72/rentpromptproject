@@ -30,9 +30,9 @@ const items = [
     imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/image%20(6).webp",
   },
   {
-    title: "Listing and Renting AI Applications (Rapps)",
+    title: "Listing and Renting AI Applications (AI Apps)",
     description:
-      "Explore, list, and rent a variety of generative AI applications (Rapps) to reduce costs and enhance productivity.",
+      "Explore, list, and rent a variety of generative AI applications (AI Apps) to reduce costs and enhance productivity.",
     imageUrl: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/image%20(13).webp",
   },
   {
@@ -90,9 +90,9 @@ export function OurPortfolio({ recentProject }: MenuItemProps) {
     <MaxWidthWrapper>
       <div className="my-[100px]">
         <div className="mb-10 text-center">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-3xl">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-3xl">
             Core Platform Services
-          </h1>
+          </h2>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={closeDialog}>
           <DialogTrigger asChild>
