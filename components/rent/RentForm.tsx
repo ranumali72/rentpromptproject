@@ -14,6 +14,8 @@ import { User } from "@/server/payload-types";
 import RentModal from "./RentModal";
 import Link from "next/link";
 import { jsPDF } from "jspdf";
+import html2pdf from "html2pdf.js";
+import showdown from "showdown";
 import { saveAs } from "file-saver";
 // import { Document, Packer, Paragraph, TextRun } from "docx";
 import { GrDocumentPdf } from "react-icons/gr";
@@ -126,46 +128,46 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         toast.error(result.message);
       }
 
-      if(rapp.modelType === "text" || rapp.modelType === "vision"){
+      if (rapp.modelType === "text" || rapp.modelType === "vision") {
         if (rapp?.modelName.toLowerCase() === 'deepseek-r1') {
           let output = runResponse.output?.result || runResponse.output[0];
-  
+
           output = output.replace(/<\/?think>/g, '');
           output = output.trim();
           setOutput(output);
-        }else{
+        } else {
           setOutput(runResponse.output?.result || runResponse.output[0])
         }
         // setOutput(runResponse.output.result || runResponse.output[0]);
         setData(runResponse.output);
-      }else if(rapp.modelType === "audio"){
-        const newAudioFile = runResponse?.output?.audioUrl || runResponse?.output;
+      } else if (rapp.modelType === "audio") {
+        const newAudioFile = runResponse?.output;
         setAudioFile(newAudioFile);
         setAudioKey((prevKey) => prevKey + 1);
         setOutput(runResponse.output)
-      }else if(rapp.modelType === "video"){
+      } else if (rapp.modelType === "video") {
         setVideoOutput(runResponse?.output?.video?.url);
         setOutput(runResponse.output)
 
-      }else{
-        const imageUrl = runResponse.output?.imageUrl || runResponse.output.result || runResponse.output[0] || runResponse.output;
+      } else {
+        const imageUrl = runResponse.output || runResponse.output.result || runResponse.output[0];
         const responseimage = await fetch(imageUrl);
 
-          const contentType = responseimage.headers.get("content-type");
-          
-          const blob = await responseimage.blob();
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const base64Image = reader.result as string;
-            setOutput(base64Image);
-          };
-          reader.readAsDataURL(blob);
-          setOutput(runResponse.output || runResponse.output.result || runResponse.output[0]);
-          setData(runResponse.output);
+        const contentType = responseimage.headers.get("content-type");
+
+        const blob = await responseimage.blob();
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const base64Image = reader.result as string;
+          setOutput(base64Image);
+        };
+        reader.readAsDataURL(blob);
+        setOutput(runResponse.output || runResponse.output.result || runResponse.output[0]);
+        setData(runResponse.output);
       }
-      
-      
-      
+
+
+
 
     } catch (error) {
       toast.dismiss();
@@ -182,12 +184,19 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     }
   };
 
+ 
+
   const handleCopy = () => {
     setSpinLoading(true);
     if (output) {
-      navigator.clipboard.writeText(output).then(
+      // Strip basic markdown symbols like ##, **, *, etc.
+      const plainText = output
+        .replace(/[#*_`>-]/g, "") // remove markdown symbols
+        .replace(/\n{2,}/g, "\n"); // collapse extra line breaks
+  
+      navigator.clipboard.writeText(plainText).then(
         () => {
-          toast.success("Output copied to clipboard");
+          toast.success("Output copied as plain text");
           setSpinLoading(false);
         },
         (err) => {
@@ -198,34 +207,48 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       );
     }
   };
-
+  
   const [text, setText] = useState("");
   const [showOptions, setShowOptions] = useState(false);
 
+
   const handleDownloadPdf = () => {
-    const doc = new jsPDF();
-    const pageHeight = doc.internal.pageSize.getHeight();
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const margin = 10;
-    const maxWidth = pageWidth - margin * 2;
-    const lineHeight = 10;
-    let cursorY = margin;
-    const lines = doc.splitTextToSize(output, maxWidth);
-    lines.forEach((line) => {
-      if (cursorY + lineHeight > pageHeight - margin) {
-        doc.addPage();
-        cursorY = margin;
-      }
-      doc.text(line, margin, cursorY);
-      cursorY += lineHeight;
-    });
-    doc.save("output.pdf");
+    const element = document.getElementById("content-to-print");
+
+    html2pdf()
+      .set({
+        margin: [15, 10, 15, 10],
+        filename: 'output.pdf',
+        image: { type: 'jpeg', quality: 1 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff" 
+        },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      })
+      .from(element)
+      .save();
+
     setShowOptions(false);
   };
 
   const handleDownloadWord = () => {
-    const blob = new Blob([output], {
-      type: "application/msword",
+
+    const converter = new showdown.Converter();
+    const html = converter.makeHtml(output); // output is your Markdown string
+  
+    const header = `
+      <html xmlns:o='urn:schemas-microsoft-com:office:office' 
+            xmlns:w='urn:schemas-microsoft-com:office:word' 
+            xmlns='http://www.w3.org/TR/REC-html40'>
+      <head><meta charset='utf-8'></head><body>`;
+    const footer = `</body></html>`;
+  
+    const sourceHTML = header + html + footer;
+
+    const blob = new Blob([sourceHTML], {
+      type: "application/msword;charset=utf-8",
     });
     saveAs(blob, "output.doc");
     setShowOptions(false);
@@ -344,37 +367,37 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       </div>
 
                       {variable.type === "string" && (
-                       <>
-                        <Textarea
-                          name={variable.name}
-                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
-                          placeholder={
-                            variable.placeholder ||
-                            `Enter ${variable.displayName}`
-                          }
-                          required={true}
-                          rows={1}
-                        />
-                        <p className="text-sm text-slate-300">{variable.description}</p>
+                        <>
+                          <Textarea
+                            name={variable.name}
+                            className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
+                            placeholder={
+                              variable.placeholder ||
+                              `Enter ${variable.displayName}`
+                            }
+                            required={true}
+                            rows={1}
+                          />
+                          <p className="text-sm text-slate-300">{variable.description}</p>
 
-                       </>
+                        </>
                       )}
 
                       {variable.type === "number" && (
-                      <>
-                        <Input
-                          type="number"
-                          name={variable.name}
-                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
-                          placeholder={
-                            variable.placeholder ||
-                            `Enter ${variable.displayName}`
-                          }
-                          required={true}
-                        />
-                         <p className="text-sm text-slate-300">{variable.description}</p>
+                        <>
+                          <Input
+                            type="number"
+                            name={variable.name}
+                            className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
+                            placeholder={
+                              variable.placeholder ||
+                              `Enter ${variable.displayName}`
+                            }
+                            required={true}
+                          />
+                          <p className="text-sm text-slate-300">{variable.description}</p>
 
-                      </>
+                        </>
                       )}
                       {variable.type === "select" && (
                         <div className="flex flex-col w-full">
@@ -390,17 +413,16 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                                   )
                                 }
                                 // onClick={() => handleSelectOption("system", variable, option)}
-                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${
-                                  Array.isArray(selectedOptions[variable.name])
+                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${Array.isArray(selectedOptions[variable.name])
                                     ? selectedOptions[variable.name].includes(
-                                        option
-                                      ) // Check for multiple selections
+                                      option
+                                    ) // Check for multiple selections
                                       ? "bg-indigo-900 border-muted-foreground text-white"
                                       : "bg-indigo-700"
                                     : selectedOptions[variable.name] === option // Single selection case
                                       ? "bg-indigo-900 border-muted-foreground text-white"
                                       : "bg-indigo-700"
-                                }`}
+                                  }`}
                               >
                                 {option}
                               </div>
@@ -426,35 +448,35 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       </div>
 
                       {variable.type === "string" && (
-                       <>
-                        <Textarea
-                          name={variable.name}
-                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
-                          placeholder={
-                            variable.placeholder ||
-                            `Enter ${variable.displayName}`
-                          }
-                          required={true}
-                          rows={1}
-                        />
+                        <>
+                          <Textarea
+                            name={variable.name}
+                            className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
+                            placeholder={
+                              variable.placeholder ||
+                              `Enter ${variable.displayName}`
+                            }
+                            required={true}
+                            rows={1}
+                          />
                           <p className="text-sm text-slate-300">{variable.description}</p>
-                       </>
+                        </>
                       )}
 
                       {variable.type === "number" && (
-                       <>
-                        <Input
-                          type="number"
-                          name={variable.name}
-                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
-                          placeholder={
-                            variable.placeholder ||
-                            `Enter ${variable.displayName}`
-                          }
-                          required={true}
-                        />
-                        <p className="text-sm text-slate-300">{variable.description}</p>
-                       </>
+                        <>
+                          <Input
+                            type="number"
+                            name={variable.name}
+                            className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
+                            placeholder={
+                              variable.placeholder ||
+                              `Enter ${variable.displayName}`
+                            }
+                            required={true}
+                          />
+                          <p className="text-sm text-slate-300">{variable.description}</p>
+                        </>
                       )}
 
                       {variable.type === "select" && (
@@ -471,17 +493,16 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                                   )
                                 }
                                 // onClick={() => handleSelectOption("system", variable, option)}
-                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${
-                                  Array.isArray(selectedOptions[variable.name])
+                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${Array.isArray(selectedOptions[variable.name])
                                     ? selectedOptions[variable.name].includes(
-                                        option
-                                      ) // Check for multiple selections
+                                      option
+                                    ) // Check for multiple selections
                                       ? "bg-indigo-900 border-muted-foreground text-white"
                                       : "bg-indigo-700"
                                     : selectedOptions[variable.name] === option // Single selection case
                                       ? "bg-indigo-900 border-muted-foreground text-white"
                                       : "bg-indigo-700"
-                                }`}
+                                  }`}
                               >
                                 {option}
                               </div>
@@ -508,33 +529,33 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
                       {variable.type === "string" && (
                         <>
-                        <Textarea
-                          name={variable.name}
-                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
-                          placeholder={
-                            variable.placeholder ||
-                            `Enter ${variable.displayName}`
-                          }
-                          required={true}
-                          rows={1}
-                        />
-                        <p className="text-sm text-slate-300">{variable.description}</p>
+                          <Textarea
+                            name={variable.name}
+                            className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
+                            placeholder={
+                              variable.placeholder ||
+                              `Enter ${variable.displayName}`
+                            }
+                            required={true}
+                            rows={1}
+                          />
+                          <p className="text-sm text-slate-300">{variable.description}</p>
                         </>
                       )}
 
                       {variable.type === "number" && (
                         <>
-                        <Input
-                          type="number"
-                          name={variable.name}
-                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
-                          placeholder={
-                            variable.placeholder ||
-                            `Enter ${variable.displayName}`
-                          }
-                          required={true}
-                        />
-                        <p className="text-sm text-slate-300">{variable.description}</p>
+                          <Input
+                            type="number"
+                            name={variable.name}
+                            className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
+                            placeholder={
+                              variable.placeholder ||
+                              `Enter ${variable.displayName}`
+                            }
+                            required={true}
+                          />
+                          <p className="text-sm text-slate-300">{variable.description}</p>
                         </>
                       )}
 
@@ -552,17 +573,16 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                                   )
                                 }
                                 // onClick={() => handleSelectOption("system", variable, option)}
-                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${
-                                  Array.isArray(selectedOptions[variable.name])
+                                className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${Array.isArray(selectedOptions[variable.name])
                                     ? selectedOptions[variable.name].includes(
-                                        option
-                                      ) // Check for multiple selections
+                                      option
+                                    ) // Check for multiple selections
                                       ? "bg-indigo-900 border-muted-foreground text-white"
                                       : "bg-indigo-700"
                                     : selectedOptions[variable.name] === option // Single selection case
                                       ? "bg-indigo-900 border-muted-foreground text-white"
                                       : "bg-indigo-700"
-                                }`}
+                                  }`}
                               >
                                 {option}
                               </div>
@@ -581,7 +601,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           )}
         </div>
 
-        {rapp.imageinput || rapp.imageinputopt ? (
+        {rapp.imageinput ? (
           <div className="mb-4 px-4">
             <Label className="block text-lg font-medium ml-1 mb-1">
               {"Image"}:
@@ -604,12 +624,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
             className="bg-gradient-to-r from-amber-500 to-pink-500 hover:bg-gradient-to-4 hover:from-amber-600 hover:to-pink-600 hover:bg-purple-700
              text-white font-bold px-10 py-4 mb-2 rounded w-full mt-4 focus:ring-offset-2 text-center transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20"
           >
-            {spinLoading ? <div>Generating...</div> : 
-            // <div>Generate   <Zap className="fill-yellow-400" /></div>
-            <div className="flex items-center justify-center text-center space-x-2">
-  <span>Generate</span>
-  <Zap className="fill-yellow-500 stroke-2 w-6 h-6" />
-</div>
+            {spinLoading ? <div>Generating...</div> :
+              // <div>Generate   <Zap className="fill-yellow-400" /></div>
+              <div className="flex items-center justify-center text-center space-x-2">
+                <span>Generate</span>
+                <Zap className="fill-yellow-500 stroke-2 w-6 h-6" />
+              </div>
             }
           </button>
         </div>
@@ -662,7 +682,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       )}
                     </div>
                     <div className="pt-12">
-                      <div className="overflow-x-auto thin-scrollbar">
+                      <div id="content-to-print"
+                     
+                           className="overflow-x-auto thin-scrollbar text-black bg-white px-10 py-12 max-w-3xl mx-auto rounded-lg shadow-md"
+                      >
                         <ReactMarkdown
                           rehypePlugins={[rehypeSanitize]}
                           remarkPlugins={[remarkGfm]}
@@ -683,7 +706,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                         className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-indigo-800 rounded-full"
                         onClick={handleDownload}
                       >
-                          <Download />
+                        <Download />
                       </div>
 
                       {/* Image Component */}
