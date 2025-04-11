@@ -21,7 +21,31 @@ export const projects = [
   {
     title: "Monetize your ideas",
     description:
-      "Launch your original ideas into the market successfully with our expert insights. ",
+      "Launch your original ideas into the market successfully with our expert insights.",
+    content:
+      "Unlock the future with our platform, your ultimate resource for generative AI.Our platform empowers you to boost efficiency, ignite creativity, and lead in innovation. Plus, members of rentprompts will enjoy exclusive benefits such as access to all models, priority for bounties, sponsorship opportunities, and free credits every week.",
+    // link: "https://google.com",
+  },
+  {
+    title: "No Commission on AI Bounties",
+    description:
+      "Keep every Joule you earn on AI bounties; RentPrompts never takes a cut. Start maximizing your rewards today.",
+    content:
+      "Unlock the future with our platform, your ultimate resource for generative AI.Our platform empowers you to boost efficiency, ignite creativity, and lead in innovation. Plus, members of rentprompts will enjoy exclusive benefits such as access to all models, priority for bounties, sponsorship opportunities, and free credits every week.",
+    // link: "https://google.com",
+  },
+  {
+    title: "Unlimited Proposals",
+    description:
+      "Pitch your AI solutions without limits or credit worries. Your next big project is just one click away.",
+    content:
+      "Unlock the future with our platform, your ultimate resource for generative AI.Our platform empowers you to boost efficiency, ignite creativity, and lead in innovation. Plus, members of rentprompts will enjoy exclusive benefits such as access to all models, priority for bounties, sponsorship opportunities, and free credits every week.",
+    // link: "https://google.com",
+  },
+  {
+    title: "Learn and Earn",
+    description:
+      "Master prompt engineering with zero-cost courses and monetize your skills instantly. Learn, build, and earn with us.",
     content:
       "Unlock the future with our platform, your ultimate resource for generative AI.Our platform empowers you to boost efficiency, ignite creativity, and lead in innovation. Plus, members of rentprompts will enjoy exclusive benefits such as access to all models, priority for bounties, sponsorship opportunities, and free credits every week.",
     // link: "https://google.com",

@@ -53,8 +53,6 @@ const RentReel: React.FC<RentReelProps> = ({
                 query: { ...queryParams, page: pageToFetch, limit: limit },
             });
     
-            console.log("Fetched data:", data);
-    
             if (data && data.items) {
                 setData((prevData) => {
                     if (pageToFetch === 1) {

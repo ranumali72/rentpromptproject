@@ -371,9 +371,10 @@ const Courses = async (req: Request, res: Response) => {
       where: {
         status: { equals: "approved" },
       },
-      depth: 2,
+      depth: 2, // Ensure depth is enough to fetch attachment
     });
 
+    // Mapping through courses safely
     const Courses = items.map((course: any) => ({
       id: course.id,
       title: course.title,
@@ -381,19 +382,21 @@ const Courses = async (req: Request, res: Response) => {
       cost: course.cost,
       level: course.level,
       time: course.time,
-      pdf: course.pdf.filename,
+      pdf: course.pdf?.filename || null, // Ensure pdf exists
       type: course.type,
       isFeatured: course.isFeatured,
+      image: course.attachment?.map((att: any) => att.url).filter(Boolean)[0] || null, // Safely extract URL
     }));
 
     return res.status(200).json({
       data: Courses,
     });
   } catch (error) {
-    console.error("Error fetching :", error);
+    console.error("Error fetching courses:", error);
     return res.status(500).json({ error: "Internal server error" });
   }
 };
+
 
 const Models = async (req: Request, res: Response) => {
   try {

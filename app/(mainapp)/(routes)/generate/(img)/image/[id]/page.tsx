@@ -117,7 +117,7 @@ const ModelDetails = () => {
       }
 
       // Fetch the image from the URL provided in the response
-      const imageUrl = runResponse.output.imageUrl;
+      const imageUrl = runResponse.output.imageUrl || runResponse.output;
       const response = await fetch(imageUrl);
       const blob = await response.blob();
       const reader = new FileReader();
@@ -356,7 +356,9 @@ const ModelDetails = () => {
             )}
 
             {/* Advanced Settings */}
-            <div className="mb-4">
+            {
+              model?.settings?.length > 0 ? 
+              <div className="mb-4">
               <button
                 type="button"
                 onClick={toggleAdvancedSettings}
@@ -366,7 +368,10 @@ const ModelDetails = () => {
                   ? "Hide Advanced Settings"
                   : "Show Advanced Settings"}
               </button>
-            </div>
+            </div> :
+            <div className='py-2'>▶ This model does not support settings.</div>
+            }
+            
 
             {/* Dynamically render the provider-specific settings */}
             {showAdvanced && model.settings.length > 0 && (

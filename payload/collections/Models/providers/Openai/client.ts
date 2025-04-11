@@ -30,17 +30,31 @@ const runOpenAi = async (args: OpenaiInputProps) => {
   } = settings;
 
   try {
-    // Only include stopSequences if it exists and has at least one item
-    const config: any = {
-      model: model,
-      maxTokens: maxtokens || 500,
-      apiKey: apiKey,
-      frequencyPenalty: frequencyPenalty || 0,
-      maxConcurrency: maxConcurrency || 1,
-      temperature: temperature || 0.5,
-      topP: topP || 1,
-      presencePenalty: presencePenalty || 0,
-    };
+
+    if(model === "o3-mini"){
+      var config: any = {
+        model: model,
+        max_completion_tokens: maxtokens || 500,
+        apiKey: apiKey,
+        frequencyPenalty: frequencyPenalty || 0,
+        maxConcurrency: maxConcurrency || 1,
+        // temperature: temperature || 0.5,
+        topP: topP || 1,
+        presencePenalty: presencePenalty || 0,
+      };
+    }else{
+        var config: any = {
+        model: model,
+        maxTokens: maxtokens || 500,
+        apiKey: apiKey,
+        frequencyPenalty: frequencyPenalty || 0,
+        maxConcurrency: maxConcurrency || 1,
+        temperature: temperature || 0.5,
+        topP: topP || 1,
+        presencePenalty: presencePenalty || 0,
+      };
+    }
+    
 
     if (stopSequences && stopSequences.length > 0) {
       config.stopSequences = stopSequences;
@@ -71,8 +85,6 @@ const runOpenAi = async (args: OpenaiInputProps) => {
     }
 
     const res = await chat.invoke([message]);
-    console.log("Response from OpenAI OPEN AI CLIENT line 74", res.content);
-
     return {
       result: res.content,
       metadata: res.usage_metadata,

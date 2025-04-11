@@ -232,7 +232,7 @@ export const Models: CollectionConfig = {
     {
       name: "settings",
       type: "array",
-      //required: true,
+      required: false,
       defaultValue: [],
       label: "Model Settings",
       admin: { description: "Select the settings that your model accepts" },
