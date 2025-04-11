@@ -5,7 +5,7 @@ interface FalAiInputProps {
   model: string;
   prompt: string;
   image?: any;
-  image_url?:any;
+  image_url?: any;
   settings: {
     seed?: number | null;
     steps?: number | 1;
@@ -15,13 +15,14 @@ interface FalAiInputProps {
     guidance_scale?: number;
     num_frames?: number;
     export_fps?: number;
-   
+
   };
 }
 
 interface FalAiResponse {
   audioUrl?: string;
   imageUrl?: string;
+  videoUrl?: any;
   requestId?: string;
   rawResponse: any;
 }
@@ -52,7 +53,7 @@ const runFalAi = async (args: FalAiInputProps) => {
       credentials: apiKey,
     });
 
-      // Base input object
+    // Base input object
     const input: any = {
       ...(prompt && { prompt }),
       ...(image && { image_url: image }),
@@ -87,8 +88,8 @@ const runFalAi = async (args: FalAiInputProps) => {
       requestId: result.requestId,
     };
 
-     // Check for audio output
-     if (result.data?.audio_file?.url) {
+    // Check for audio output
+    if (result.data?.audio_file?.url) {
       response.audioUrl = result.data.audio_file.url;
     }
 
@@ -97,6 +98,11 @@ const runFalAi = async (args: FalAiInputProps) => {
       response.imageUrl = result.data.image.url;
     }
 
+    // Check for video output
+    if (result.data?.video?.url) {
+      response.videoUrl = result.data.video.url;
+    }
+    
     return response;
 
   } catch (error) {

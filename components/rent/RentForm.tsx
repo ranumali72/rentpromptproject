@@ -144,7 +144,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         setAudioKey((prevKey) => prevKey + 1);
         setOutput(runResponse.output)
       }else if(rapp.modelType === "video"){
-        setVideoOutput(runResponse?.output?.video?.url);
+        // setVideoOutput(runResponse?.output?.video?.url);
+        setVideoOutput(runResponse?.output?.videoUrl);
         setOutput(runResponse.output)
 
       }else{

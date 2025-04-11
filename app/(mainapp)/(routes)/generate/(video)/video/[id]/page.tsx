@@ -132,9 +132,12 @@ const ModelDetails = () => {
         toast.success("Successfully run");
       }
       setOutput(
-        runResponse?.output?.video?.url
-          ? runResponse.output.video.url
-          : runResponse.output
+        // runResponse?.output?.video?.url
+        //   ? runResponse.output.video.url
+        //   : runResponse.output
+        runResponse?.output?.videoUrl
+        ? runResponse.output.videoUrl
+        : runResponse.output
       );
       toast.dismiss();
     } catch (error) {
@@ -164,7 +167,6 @@ const ModelDetails = () => {
 
   if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
   if (!model) return <p>No model found.</p>;
-
 
   return (
     <>
@@ -349,6 +351,7 @@ const ModelDetails = () => {
                   width="640"
                   height="360"
                 >
+                  {/* <source src={output} type="video/mp4" /> */}
                   <source src={output} type="video/mp4" />
                   Your browser does not support the video tag.
                 </video>
