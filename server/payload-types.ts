@@ -28,6 +28,8 @@ export interface Config {
     courses: Course;
     wallet: Wallet;
     payout: Payout;
+    chatrooms: Chatroom;
+    messages: Message;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -112,6 +114,8 @@ export interface User {
   privateRapps?: (string | PrivateRapp)[] | null;
   createRappPermission?: boolean | null;
   tokens: number;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -154,7 +158,7 @@ export interface Product {
   product_files?: (string | null) | ProductFile;
   approvedForSale?: ('pending' | 'approved' | 'denied') | null;
   adminReview?: string | null;
-  productCategory?: (string | Category)[] | null;
+  productCategory?: (string | null) | Category;
   isFeatured?: boolean | null;
   priceId?: string | null;
   stripeId?: string | null;
@@ -174,6 +178,8 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -203,6 +209,8 @@ export interface Category {
   id: string;
   label: string;
   value: string;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -262,6 +270,8 @@ export interface Purchase {
   bounty?: (string | null) | Bounty;
   course?: (string | null) | Course;
   user: string | User;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -312,6 +322,8 @@ export interface Rapp {
     | null;
   category?: (string | null) | Category;
   tags?: (string | Tag)[] | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   name: string;
   slug?: string | null;
   description: string;
@@ -338,7 +350,7 @@ export interface Rapp {
         name: string;
         identifier: string;
         displayName: string;
-        description: string;
+        description?: string | null;
         placeholder?: string | null;
         type: 'string' | 'number' | 'boolean' | 'select';
         allowMultiple: boolean;
@@ -364,7 +376,7 @@ export interface Rapp {
         name: string;
         identifier: string;
         displayName: string;
-        description: string;
+        description?: string | null;
         placeholder?: string | null;
         type: 'string' | 'number' | 'boolean' | 'select';
         allowMultiple: boolean;
@@ -465,6 +477,8 @@ export interface Model {
         id?: string | null;
       }[]
     | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -476,6 +490,8 @@ export interface Tag {
   id: string;
   label: string;
   value: string;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -490,13 +506,13 @@ export interface Bounty {
   content: string;
   completionDate: string;
   applyExpireDate: string;
-  applicantsLimit: number;
   status?: ('pending' | 'approved' | 'denied' | 'completed') | null;
   adminReview?: string | null;
   needsApproval?: boolean | null;
   isFeatured?: boolean | null;
   estimatedPrice: number;
   bountyType: 'ai' | 'blockchain' | 'mobile' | 'ml' | 'web';
+  applicantsLimit: number;
   product_files?: (string | null) | ProductFile;
   tags?:
     | (
@@ -524,6 +540,8 @@ export interface Bounty {
         phone: number;
         approach: string;
         relatedFile?: (string | ProductFile)[] | null;
+        status: 'applied' | 'accepted' | 'rejected';
+        message?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -607,7 +625,7 @@ export interface PrivateRapp {
         name: string;
         identifier: string;
         displayName: string;
-        description: string;
+        description?: string | null;
         placeholder?: string | null;
         type: 'string' | 'number' | 'boolean' | 'select';
         allowMultiple: boolean;
@@ -620,7 +638,7 @@ export interface PrivateRapp {
         name: string;
         identifier: string;
         displayName: string;
-        description: string;
+        description?: string | null;
         placeholder?: string | null;
         type: 'string' | 'number' | 'boolean' | 'select';
         allowMultiple: boolean;
@@ -633,7 +651,7 @@ export interface PrivateRapp {
         name: string;
         identifier: string;
         displayName: string;
-        description: string;
+        description?: string | null;
         placeholder?: string | null;
         type: 'string' | 'number' | 'boolean' | 'select';
         allowMultiple: boolean;
@@ -657,6 +675,8 @@ export interface PrivateRapp {
     | number
     | boolean
     | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -677,6 +697,7 @@ export interface Order {
   _isPaid: boolean;
   user: string | User;
   createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -701,6 +722,7 @@ export interface Paymentdetail {
     | boolean
     | null;
   createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -747,6 +769,8 @@ export interface Price {
   discount: number;
   active: boolean;
   benefits?: string | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -761,6 +785,8 @@ export interface ContactInfo {
   phoneNumber?: number | null;
   organizationName?: string | null;
   query: string;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -773,6 +799,8 @@ export interface Wallet {
   commisionFrom: 'rapps' | 'generate' | 'assets' | 'course' | 'bounty';
   totalComputeCostReceived: number;
   totalCommisionReceived: number;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -800,6 +828,32 @@ export interface Payout {
   };
   status?: ('submitted' | 'processed' | 'completed' | 'denied') | null;
   user: string | User;
+  createdBy?: string | null;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chatrooms".
+ */
+export interface Chatroom {
+  id: string;
+  bounty: string | Bounty;
+  owner: string | User;
+  applicant: string | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages".
+ */
+export interface Message {
+  id: string;
+  chatRoom: string | Chatroom;
+  sender: string | User;
+  text: string;
   updatedAt: string;
   createdAt: string;
 }
