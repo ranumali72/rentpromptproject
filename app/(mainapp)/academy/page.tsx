@@ -7,6 +7,8 @@ import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../lib/payload-utils";
 import AcademyChild from "./components/AcademyChild";
 import { Metadata } from "next";
+import Carousel from "@/components/ui/academy/imageslider";
+
 
 const words = ["Better", "Strong", "Advance", "Modern"];
 
@@ -39,12 +41,13 @@ const words = ["Better", "Strong", "Advance", "Modern"];
 export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
   ? { 
       title: {
-        absolute: "RentPrompts Academy - Learn & Advance Your Skills",
+        absolute: "Academy - Learn & Advance Your Skills | Rentprompts",
       },
       keywords: [
         "Online Learning Academy", 
         "Generative AI Courses", 
         "AI Education", 
+        "Rentprompts Academy", 
         "RentPrompts Academy", 
         "Learn AI Online", 
         "AI Courses", 
@@ -55,10 +58,10 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
       },
       description: "Join RentPrompts Academy to explore a variety of courses on Generative AI, machine learning, and more. Learn from industry experts and advance your skills.",
       openGraph: {
-        title: "RentPrompts Academy - Learn & Advance Your Skills",
+        title: "Academy - Learn & Advance Your Skills | Rentprompts",
         description: "Explore cutting-edge courses on AI and Generative AI at RentPrompts Academy. Start learning today and advance your career.",
         url: "/academy",
-        siteName: "RentPrompts Academy",
+        siteName: "Rentprompts Academy",
         images: [
           {
             url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp",
@@ -68,7 +71,7 @@ export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
       },
       twitter: {
         card: "summary_large_image",
-        title: "RentPrompts Academy - Learn & Advance Your Skills",
+        title: "Academy - Learn & Advance Your Skills | Rentprompts",
         description: "Unlock your potential with expert-led AI courses at RentPrompts Academy. Explore now.",
         images: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp",
       },
@@ -90,9 +93,11 @@ const AcademyPage = async () => {
 
   return (
     <>
+        <Carousel/>
+
       <Container>
         <Loader />
-        <BackgroundGradientAnimation>
+        {/* <BackgroundGradientAnimation>
           <div className="absolute mt-32 inset-0 items-center justify-center font-bold px-4 pointer-events-none text-3xl text-center md:text-4xl lg:text-7xl">
             <h1 className="sm:text-5xl text-weight lg:text-6xl mx-auto font-normal text-white dark:text-neutral-400">
               Learn & Become
@@ -102,7 +107,7 @@ const AcademyPage = async () => {
               Explore the possibilities and start learning today!
             </h2>
           </div>
-        </BackgroundGradientAnimation>
+        </BackgroundGradientAnimation> */}
 
         <AcademyChild user={user} />
       </Container>

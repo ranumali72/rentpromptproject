@@ -23,6 +23,7 @@ interface Model {
   name: string;
   description: string;
   modelType: string;
+  organization: string;
   cost: number;
   commission: number;
   enablePrompt: boolean;
@@ -111,7 +112,7 @@ const ModelDetails = () => {
         return;
       }
       const { output } = runResponse;
-      const newAudioFile = output;
+      const newAudioFile = output.audioUrlm || output;
       setAudioFile(null);
       setAudioFile(newAudioFile);
       setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
@@ -228,7 +229,7 @@ const ModelDetails = () => {
           <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700">
             <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
               <h1 className="text-3xl font-extrabold text-white capitalize">
-                {model.name}
+                {model.organization}/{model.name}
               </h1>
               <div className="text-base bg-indigo-600 px-3 py-2 rounded-md shadow-md">
                 <span className="mb-1 flex items-center">
@@ -344,7 +345,9 @@ const ModelDetails = () => {
               )}
 
               {/* Advanced Settings */}
-              <div className="mb-4">
+              {
+                model?.settings?.length > 0 ? 
+                <div className="mb-4">
                 <button
                   type="button"
                   onClick={toggleAdvancedSettings}
@@ -355,6 +358,10 @@ const ModelDetails = () => {
                     : "Show Advanced Settings"}
                 </button>
               </div>
+                : 
+                <div className='py-2'>▶ This model does not support settings.</div>
+              }
+             
 
               {/* Dynamically render the provider-specific settings */}
               {showAdvanced && model.settings.length > 0 && (

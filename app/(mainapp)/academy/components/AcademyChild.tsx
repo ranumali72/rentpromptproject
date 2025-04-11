@@ -1,16 +1,16 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import coinImage from "../../../../public/img/coin-png.png";
 import { Course, User } from "@/server/payload-types";
-import { Download } from "lucide-react";
-import { Clock4 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { SpaceModal } from "@/components/SpaceModal";
-import { SignalMedium } from "lucide-react";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
+import TestimonialsCarousel from "./testimonial";
+import Vision from "@/components/ui/academy/Vision";
+import { GlowingEffectDemo } from "@/components/ui/academy/acdemyProgram";
 
 interface AcademyChildProps {
     user: User | null;
@@ -25,11 +25,50 @@ const AcademyChild = ({user}:AcademyChildProps) => {
   const [showAlldescription, setShowAllDescription] = useState<Course | null>(
     null
   );
+  const [hoveredCardIndex, setHoveredCardIndex] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredCourses, setFilteredCourses] = useState<Course[]>([]);
   const [selectedLevel, setSelectedLevel] = useState<string>("");
   const [selectedPriceFilter, setSelectedPriceFilter] = useState<string>("");
   const [selectedTypeFilter, setSelectedTypeFilter] = useState("");
+  const cardRef = useRef(null);
+  const [position, setPosition] = useState("left-full"); // Default to right side
+
+  useEffect(() => {
+    if (hoveredCardIndex && cardRef.current) {
+      const cardRect = cardRef.current.getBoundingClientRect();
+      const screenWidth = window.innerWidth;
+
+      if (cardRect.right > screenWidth) {
+        setPosition("right-full"); // Move left if it overflows
+      } else {
+        setPosition("left-full"); // Keep right if it fits
+      }
+    }
+  }, [hoveredCardIndex]);
+
+  const courses = [
+    {
+      title: "React for Beginners",
+      instructor: "John Doe",
+      price: "49.99",
+      image: "https://via.placeholder.com/150"
+    },
+    {
+      title: "Advanced JavaScript",
+      instructor: "Jane Smith",
+      price: "69.99",
+      image: "https://via.placeholder.com/150"
+    },
+    {
+      title: "Tailwind CSS Mastery",
+      instructor: "Mike Johnson",
+      price: "39.99",
+      image: "https://via.placeholder.com/150"
+    }
+  ];
+
+  
 
   useEffect(() => {
     const fetchCourses = async () => {
@@ -151,7 +190,7 @@ const AcademyChild = ({user}:AcademyChildProps) => {
   };
 
   useEffect(() => {
-    const filtered = course.filter((course: Course) => {
+    const filtered = course?.filter((course: Course) => {
       const matchesSearch = course.title
         .toLowerCase()
         .includes(searchQuery.toLowerCase());
@@ -188,10 +227,41 @@ const AcademyChild = ({user}:AcademyChildProps) => {
   ]);
   return (
     <>
-      <div>
+    
+    <GlowingEffectDemo/>
+    <Vision/>
+<TestimonialsCarousel />
+    <section className="rounded-2xl p-6 md:p-10 max-w-5xl mx-auto text-center space-y-10">
+      <h2 className="text-3xl sm:text-4xl font-bold text-transparent bg-gradient-to-b from-white to-gray-400 bg-clip-text mb-4">At RentPrompts - We’re RARE Academy, we celebrate the amazing success of our interns!</h2>
+
+      <ul className="text-gray-200 text-base md:text-lg text-center grid grid-cols-1 md:grid-cols-3 gap-8">
+        <li className="bg-indigo-700 border border-indigo-600 p-4 rounded-lg">
+          <strong className="bg-gradient-to-br from-amber-500 to-pink-500 bg-clip-text text-transparent">Internship Wins:</strong> Our students & working professionals have secured hands-on roles with leading companies. 
+        </li>
+        <li className="bg-indigo-700 border border-indigo-600 p-4 rounded-lg">
+          <strong className="bg-gradient-to-br from-amber-500 to-pink-500 bg-clip-text text-transparent">Career Growth:</strong> We’ve helped learners transition into exciting AI careers.
+        </li>
+        <li className="bg-indigo-700 border border-indigo-600 p-4 rounded-lg">
+          <strong className="bg-gradient-to-br from-amber-500 to-pink-500 bg-clip-text text-transparent">Real Impact:</strong> Our interns are solving real-world problems with innovative AI solutions.
+        </li>
+      </ul>
+
+      <p className="text-lg md:text-xl font-medium text-gray-100">
+        Your success is our story! Let’s write the next chapter together.
+      </p>
+    </section>
+
+
+
+      {/* <div>
+      <div className="w-full flex items-center justify-center">
+      <h2 className="text-3xl sm:text-4xl font-bold text-transparent bg-gradient-to-b from-white to-gray-400 bg-clip-text max-w-2xl text-center">
+          Explore our free courses
+        </h2>
+        </div>
         <div className="mt-10 mb-5">
           <div className="flex flex-col md:flex-row justify-center space-y-4 md:space-y-0 md:space-x-4">
-            {/* Search Bar */}
+
             <input
               type="text"
               className="sm:w-9/12 w-11/12 mx-auto md:mx-0 md:w-2/6 px-4 py-2 border rounded-lg text-black"
@@ -200,7 +270,7 @@ const AcademyChild = ({user}:AcademyChildProps) => {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
 
-            {/* Filters */}
+
             <div className="flex flex-row sm:flex-row md:p-0 p-4 gap-2 md:gap-3 md:w-auto mx-auto">
               <select
                 className="w-full sm:w-auto px-1 py-2 rounded-lg font-bold bg-indigo-700"
@@ -248,110 +318,138 @@ const AcademyChild = ({user}:AcademyChildProps) => {
         </div>
       </div>
 
-      <div className="w-11/12 mx-auto md:max-w-3xl lg:max-w-6xl justify-center">
-        {filteredCourses.length > 0 ? (
+      <div className="w-11/12 mx-auto md:max-w-3xl lg:max-w-6xl grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 justify-center">
+        {filteredCourses?.length > 0 ? (
           filteredCourses.map((course: any, index: any) => (
-            <div key={index}>
-              <div
-                className="px-0 mx-auto min-w-full py-4 rounded-lg pt-2 cursor-pointer"
-                key={index}
-                onClick={() => handleCardClick(course)}
-              >
-                <div
-                  className="from-indigo-600 to-indigo-700 text-white rounded-xl  
-              hover:shadow-lg transition duration-200 shadow-input bg-gradient-to-br  border border-transparent hover:scale-[1.06]
-              "
-                >
-                  <div className="relative">
-                    {course.isFeatured === true && (
-                      <div className="absolute top-[-10px] -left-5 w-auto px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
-                        <div className="relative bg-gradient-to-r from-amber-500 to-pink-500 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
-                          FEATURED
-                          <span className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-80 w-full h-full transform translate-x-full animate-slide-glow" />
-                        </div>
-                      </div>
-                    )}
-                  </div>
+            <div
+            key={index}
+      className="relative h-full"
+      onMouseEnter={() => setHoveredCardIndex(index)}
+          onMouseLeave={() => setHoveredCardIndex(null)}
+      onClick={() => handleCardClick(course)}
+    >
+      <CardContainer className="p-2 w-full">
+        <CardBody className="relative border shadow-sm rounded-xl overflow-hidden dark:border-neutral-700 cursor-pointer flex flex-col h-auto w-full">
 
-                  <div className=" flex flex-col justify-between p-4 md:p-6 gap-1">
-                    <div className="flex justify-end "></div>
-                    <div className="flex justify-between">
-                      <div className="flex items-center">
-                        <p className="text-5xl font-extrabold">
-                          {course.cost === 0 ? (
-                            <>
-                              <div className="px-4 py-2 rounded-full bg-gradient-to-r  text-white text-2xl font-bold uppercase tracking-wider shadow-xl border-2 border-white transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
-                                FREE
-                              </div>
-                            </>
-                          ) : (
-                            course.cost
-                          )}
-                        </p>
-                        {course.cost === 0 ? (
-                          ""
-                        ) : (
-                          <img
-                            src={coinImage.src}
-                            alt="Coin"
-                            style={{ width: "44px", height: "50px" }}
-                            className=""
-                             loading="lazy"
-                          />
-                        )}
-                      </div>
-                      <div className="flex justify-end gap-5 items-center">
-                        <div className="flex items-center gap-1">
-                          <Clock4 size={16} />
-                          <p className="text-sm">{course.time}</p>
-                        </div>
-
-                        <p className="flex gap-1 items-center">
-                          <SignalMedium size={28} className="mb-2 -mr-2" />
-                          {course.level}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1 "></div>
-                    <h4 className="text-3xl capitalize">{`${
-                      course.title.length > 50
-                        ? course.title.substring(0, 50) + "..."
-                        : course.title
-                    }`}</h4>
-                    <div className="flex justify-between items-center gap-3">
-                      <h4 className="text-md text-gray-300 first-letter:uppercase">
-                        {`${
-                          course.description.length > 100
-                            ? course.description.substring(0, 110) + "..."
-                            : course.description
-                        }`}
-                      </h4>
-                    </div>
-                    <div className="flex justify-between mt-2 gap-5 z-10">
-                      <span className="bg-white px-2 py-1 rounded-lg text-indigo-800 whitespace-nowrap first-letter:uppercase">
-                        {course.type}
-                      </span>
-                      <button
-                        className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 items-center gap-1 hidden md:flex"
-                        onClick={(e) => handleBuyNow(course, e)}
-                      >
-                        <Download /> Download
-                      </button>
-                    </div>
-                    <div>
-                      <button
-                        className="bg-indigo-900 hover:bg-indigo-800 cursor-pointer px-4 rounded-lg py-1 flex items-center gap-1
-                           md:hidden mt-2"
-                        onClick={(e) => handleBuyNow(course, e)}
-                      >
-                        <Download /> Download
-                      </button>
-                    </div>
-                  </div>
+          <div className="relative">
+            <Image
+              src={
+                course?.image ||
+                "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU_deW0kRi7dabGk6lVHIdhzKsgnHgad5MOt6A8FZkiVtiZx9UTbSyh0gmCQ3plai6jVw&usqp=CAU"
+              }
+              alt={course.name}
+              width={100}
+              height={80}
+              objectFit="cover"
+              className="w-full h-60 sm:h-52 md:h-44 object-cover aspect-video"
+            />
+            {course?.isFeatured && (
+              <div className="absolute top-0 -left-2 px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+                <div className="relative bg-gradient-to-r from-amber-500 to-pink-500 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+                  FEATURED
                 </div>
               </div>
+            )}
+          </div>
+
+
+          <div className="relative z-10 flex flex-col p-4 bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 h-48">
+            <CardItem translateZ="40" className="text-lg font-bold text-white line-clamp-1">
+              {course.organization}{course.title}
+            </CardItem>
+
+            <CardItem
+              as="p"
+              translateZ="40"
+              className="text-gray-300 text-sm mt-2 line-clamp-3"
+            >
+              {course.description || "Effortlessly generate stunning images using our AI model."}
+            </CardItem>
+
+            <CardItem
+              as="p"
+              translateZ="40"
+              className="text-gray-300 absolute bottom-2 text-sm flex items-center bg-white/20 px-2 py-1 rounded-lg"
+            >
+
+              {course.cost === 0 ? (
+                <span className="ml-1">Free</span>
+              ) : (
+                <span className="ml-1 flex items-center">
+                  {course.cost}
+                  <img
+                    src="/coin.png"
+                    alt="Coin"
+                    className="ml-1 w-4 h-4"
+                    loading="lazy"
+                  />
+                </span>
+              )}
+            </CardItem>
+
+            <CardItem
+              as="p"
+              translateZ="40"
+              className="text-gray-300 absolute bottom-10 text-sm flex items-center bg-white/20 px-2 py-1 rounded-lg"
+            >
+              {course.level}
+            </CardItem>
+
+
+            <div className="mt-auto absolute bottom-0 right-0 p-2 flex justify-end">
+              <CardItem
+                translateZ={40}
+                className="flex items-center justify-center px-4 py-2 rounded-lg bg-indigo-100 text-indigo-700 hover:text-white text-xs font-bold hover:bg-indigo-600"
+              >
+                <ArrowRight className="w-4 h-4" />
+              </CardItem>
             </div>
+          </div>
+        </CardBody>
+      </CardContainer>
+
+
+      {hoveredCardIndex === index && (
+          <div
+          ref={cardRef}
+          className={`absolute max-md:hidden ${position} z-40 top-0 bg-white text-black p-6 rounded-2xl shadow-lg w-96 border border-gray-200`}
+        >
+
+          <h2 className="text-xl font-bold">
+            The Complete AI-Powered Copywriting Course & ChatGPT Course
+          </h2>
+  
+
+          <p className="text-gray-600 text-sm mt-2">
+            26.5 total hours · All Levels · Subtitles
+          </p>
+  
+
+          <p className="text-gray-700 text-sm mt-3">
+            Become a Pro Copywriter with the Complete Copywriting and Content Marketing Course.
+            Use ChatGPT. Get 70+ Pro Templates.
+          </p>
+  
+
+          <ul className="mt-3 space-y-2 text-gray-700 text-sm">
+            <li className="flex items-start">
+              ✅ <span className="ml-2">Course Fully Updated: Dive into animated videos, 50 writing assignments, and 60 interactive quizzes.</span>
+            </li>
+            <li className="flex items-start">
+              ✅ <span className="ml-2">Mastering ChatGPT for Content Creation: Learn to generate creative content, SEO, social media, and blogs.</span>
+            </li>
+            <li className="flex items-start">
+              ✅ <span className="ml-2">Advanced Copywriting Skills: Convert website visitors into buyers using persuasive techniques.</span>
+            </li>
+          </ul>
+  
+
+          <button className="bg-purple-600 text-white w-full py-3 rounded-lg mt-4 font-semibold hover:bg-purple-700 transition">
+            Add to cart
+          </button>
+        </div>
+      )}
+    </div>
           ))
         ) : (
           <div className="text-center text-white text-2xl font-bold">
@@ -359,14 +457,9 @@ const AcademyChild = ({user}:AcademyChildProps) => {
           </div>
         )}
 
-        <h3 className=" text-center text-xl mt-24 py-2 font-bold">
-          Learn and teach generative AI affordably with courses designed to
-          enhance skills and share expertise.
-        </h3>
-        <h3 className="text-center py-4 text-xl font-bold">
-          Join now to make AI education accessible to all!
-        </h3>
-      </div>
+      </div> */}
+
+
 
       {isModalOpen && (
         <SpaceModal

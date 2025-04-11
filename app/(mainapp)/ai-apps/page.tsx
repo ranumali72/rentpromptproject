@@ -15,7 +15,7 @@ const Loader = dynamic(() => import("@/components/Loader"), { ssr: false });
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {
-        title: "Explore Top Generative AI Apps",
+        title: "Explore Top Generative AI Apps | Rentprompts",
         description:
           "Explore the best Gen AI apps at RentPrompts, Featured text-to-text, text-image, text-audio , text-video, Gen AI Apps.",
         alternates: {
@@ -75,11 +75,11 @@ export const metadata: Metadata =
           "Create Money Making AI Apps",
         ],
         openGraph: {
-          title: "Explore Top Gen AI Apps",
+          title: "Explore Top Gen AI Apps | Rentprompts",
           description:
             "Explore the best AI apps at RentPrompts, Featured text-to-text, text-image, text-audio, text-video, Gen AI Apps.",
           url: "/ai-apps",
-          siteName: "RentPrompts",
+          siteName: "Rentprompts",
           images: [
             {
               url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095915.jpg",
