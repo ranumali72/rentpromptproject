@@ -103,7 +103,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       //audio generation model    
       const { output } = runResponse;
-
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchases/purchaseRapps`,
         {
@@ -148,10 +147,12 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         setVideoOutput(runResponse?.output?.videoUrl);
         setOutput(runResponse.output)
 
-      }else{
-        const imageUrl = runResponse.output?.imageUrl || runResponse.output.result || runResponse.output[0] || runResponse.output;
+      }
+      
+      else{
+        // const imageUrl = runResponse.output?.imageUrl || runResponse.output.result || runResponse.output[0] || runResponse.output;
+        const imageUrl = runResponse.output?.imageUrl || runResponse.output.result  || runResponse.output;
         const responseimage = await fetch(imageUrl);
-
           const contentType = responseimage.headers.get("content-type");
           
           const blob = await responseimage.blob();
@@ -164,8 +165,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           setOutput(runResponse.output || runResponse.output.result || runResponse.output[0]);
           setData(runResponse.output);
       }
-      
-      
       
 
     } catch (error) {
