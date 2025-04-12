@@ -35,6 +35,7 @@ interface ChatLayoutProps {
   selectedModel: any;
   generateType: string;
   setMessages: (messages: Message[]) => void;
+  sendData: any;
 }
 
 interface Model {
@@ -60,6 +61,7 @@ export function ChatLayout({
   defaultCollapsed = false,
   navCollapsedSize,
   messages,
+  sendData,
   input,
   handleInputChange,
   onImageUrlChange,
@@ -139,6 +141,7 @@ export function ChatLayout({
         }
 
         const { data } = await res.json();
+        sendData(data)
         if (generateType === "image") {
           setFetchedModel(data);
         } else {
