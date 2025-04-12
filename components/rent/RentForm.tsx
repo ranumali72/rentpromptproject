@@ -132,7 +132,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           output = output.replace(/<\/?think>/g, '');
           output = output.trim();
           setOutput(output);
-        }else{
+        }
+        else if (rapp?.modelName.toLowerCase() === 'meta/llama-4-maverick-instruct')  {
+          const textOutput = runResponse.output
+            ? runResponse.output.filter(Boolean).join(' ')
+            : 'No response from model';
+          setOutput(textOutput);
+      }
+        else{
           setOutput(runResponse.output?.result || runResponse.output[0])
         }
         // setOutput(runResponse.output.result || runResponse.output[0]);
