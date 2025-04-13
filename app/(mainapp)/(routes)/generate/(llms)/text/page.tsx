@@ -6,7 +6,7 @@ import { ArrowLeft, MessageSquare } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { Message, useChat } from "ai/react";
+import { useChat } from '@ai-sdk/react'
 import React, { useEffect, useRef, useState } from "react";
 import { ChatOllama } from "@langchain/community/chat_models/ollama";
 import { ChatLayout } from "@/components/chat/chat-layout";
@@ -62,6 +62,7 @@ const Chatgpt = () => {
   const [base64Image, setBase64Image] = useState<string | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [modelId, setModelId] = useState('');
 
   useEffect(() => {
     if (messages.length < 1) {
@@ -139,10 +140,17 @@ const Chatgpt = () => {
 
       if (response.status === 200) {
         let { output } = response.data;
+
         if (process.env.NEXT_PUBLIC_SERVER_URL === 'https://rentprompts.com' ? selectedModel === '67c960c61312cc2db5915a34'  : selectedModel === '67c959068748b9f360130523') {
           output = output?.result.replace(/<\/?think>/g, ''); 
           output = output.trim(); 
-        }else{
+        } 
+        else if (modelId === selectedModel){
+            output = output
+              ? output.filter(Boolean).join(' ')
+              : 'No response from model';
+        }
+        else{
           output = output?.result;
         }
           addMessage({
@@ -186,6 +194,13 @@ const Chatgpt = () => {
     setOpen(isOpen);
   };
 
+     const handleChildData = (childData) => {
+      const filterModel = childData.filter((item) => item.name === 'meta/llama-4-maverick-instruct');
+      setModelId(filterModel[0]?.id);
+    };
+
+  
+
   return (
     <>
       <Loader />
@@ -210,6 +225,7 @@ const Chatgpt = () => {
             loadingSubmit={loadingSubmit}
             selectedModel={selectedModel}
             error={error}
+            sendData={handleChildData}
             stop={handleStop}
             navCollapsedSize={10}
             defaultLayout={[30, 160]}

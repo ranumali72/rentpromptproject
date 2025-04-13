@@ -55,6 +55,12 @@ export const ContactInfo: CollectionConfig = {
       label: "Query",
     },
     {
+      name: "courseName",
+      label: "Course Name",
+      type: "text",
+      // required: true,
+    },
+    {
       name: "createdBy",
       label: "Created By",
       type: "text",
