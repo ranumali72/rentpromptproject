@@ -73,7 +73,6 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData, productType, 
     setFormData((prev) => ({
       ...prev,
       generationModel: selectedOption.name,
-      generationModelLabel: selectedOption ? selectedOption.name : "",
     }));
 
     setErrors((prevErrors) => ({
@@ -129,7 +128,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData, productType, 
     }
   };
 
-  const handleNextStep = () => {
+  const handleNextStep = (productType) => {
     const newErrors: Partial<FormDataType> = {};
 
     // Validation logic for required fields
@@ -145,8 +144,10 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData, productType, 
       newErrors.description = "Product Description is required.";
     }
 
-    if (!formData.generationModel || formData.generationModel.trim() === "") {
-      newErrors.generationModel = "Generation Model is required.";
+    if(productType === "prompt") {
+      if (!formData.generationModel || formData.generationModel.trim() === "") {
+        newErrors.generationModel = "Generation Model is required.";
+      }
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -338,7 +339,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData, productType, 
           </div>
 
           <button
-            onClick={handleNextStep}
+            onClick={() => handleNextStep(productType)}
             className="bg-indigo-600 w-fit text-white py-2 px-6 rounded-lg font-semibold shadow-md hover:bg-indigo-700 transition-all duration-300"
           >
             Save & Next
