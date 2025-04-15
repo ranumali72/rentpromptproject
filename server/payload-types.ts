@@ -405,7 +405,7 @@ export interface Model {
   isFeatured?: boolean | null;
   imageinput: boolean;
   imageinputopt: boolean;
-  provider: 'groq' | 'openai' | 'replicate' | 'falai';
+  provider: 'groq' | 'openai' | 'replicate' | 'falai' | 'runway';
   settings: {
     name: string;
     type: 'integer' | 'float' | 'string' | 'boolean' | 'select';
@@ -437,6 +437,10 @@ export interface Model {
       modelname: string;
       apikey: string;
     };
+    runway?: {
+      modelname: string;
+      apikey: string;
+    };
   };
   testkeys?: {
     groq?: {
@@ -452,6 +456,10 @@ export interface Model {
       apikey: string;
     };
     falai?: {
+      modelname: string;
+      apikey: string;
+    };
+    runway?: {
       modelname: string;
       apikey: string;
     };
