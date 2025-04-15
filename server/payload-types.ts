@@ -25,6 +25,7 @@ export interface Config {
     prices: Price;
     paymentdetails: Paymentdetail;
     contactInfo: ContactInfo;
+    notifications:Notifications;
     courses: Course;
     wallet: Wallet;
     payout: Payout;
@@ -836,7 +837,17 @@ export interface PayloadMigration {
   createdAt: string;
 }
 
+export interface Notifications {
+  id?:string;
+  user: string;
+  message: string;
+  link?: string;
+  read?: boolean;
+  createdAt?:string;
+}
+
 
 declare module 'payload' {
+  
   export interface GeneratedTypes extends Config {}
 }

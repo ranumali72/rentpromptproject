@@ -245,9 +245,9 @@ export const Bounties: CollectionConfig = {
           type: "text",
           // relationTo: "users",
           required: true,
-          access: {
-            read: ({ req: { user } }) => user?.role === "admin",
-          },
+          // access: {
+          //   read: ({ req: { user } }) => user?.role === "admin",
+          // },
         },
         {
           name: "userName",
@@ -261,18 +261,18 @@ export const Bounties: CollectionConfig = {
           label: "Linkedin ID",
           type: "text",
           required: true,
-          access: {
-            read: ({ req: { user } }) => user?.role === "admin",
-          },
+          // access: {
+          //   read: ({ req: { user } }) => user?.role === "admin",
+          // },
         },
         {
           name: "phone",
           label: "Phone Number",
           required: true,
           type: "number",
-          access: {
-            read: ({ req: { user } }) => user?.role === "admin",
-          },
+          // access: {
+          //   read: ({ req: { user } }) => user?.role === "admin",
+          // },
         },
         {
           required: true,

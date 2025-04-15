@@ -36,6 +36,8 @@ import purchaseGenerateText from "./payload/endpoints/purchaseGenerateText";
 import { Category } from "./payload/collections/Category/Category";
 import { Tags } from "./payload/collections/Tags/Tags";
 import { PrivateRapps } from "./payload/collections/PrivateRapps";
+import { Notifications } from "./payload/collections/Notifications";
+
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
@@ -62,7 +64,9 @@ export default buildConfig({
     ContactInfo,
     Courses,
     Wallet,
-    Payout
+    Payout,
+    Notifications,
+
   ],
   routes: {
     admin: "/admin",
@@ -182,6 +186,8 @@ export default buildConfig({
           },
           fallback: {
             ...config.resolve?.fallback,
+            querystring: require.resolve("querystring-es3"),
+            timers: require.resolve("timers-browserify"),
             "fs": false,
             "url": false,
             "zlib": false,
@@ -195,11 +201,13 @@ export default buildConfig({
             "crypto": false,
             "http": false,
             "https": false,
+            
           },
         },
       };
     },
   },
+ 
   rateLimit: {
     max: 2000,
   },
@@ -264,4 +272,5 @@ export default buildConfig({
       },
     }),
   ],
+  
 });

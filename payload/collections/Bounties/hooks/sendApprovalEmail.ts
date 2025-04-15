@@ -1,3 +1,7 @@
+// import { getBountyStatusEmailHTML } from "@/payload/utilities/emailTemplates/bountyStatusUpdate";
+import { getBountyStatusEmailHTML } from "../../../utilities/emailTemplates/bountyStatusUpdate";
+import sendEmail from "../../../utilities/sendEmail";
+import { getIO } from "../../../../server/socketServer";
 import { PayloadRequest } from "payload/types";
 
 export const sendApprovalEmail = async ({
@@ -10,54 +14,120 @@ export const sendApprovalEmail = async ({
   req: PayloadRequest;
 }) => {
   console.log("inside the sendApprovalEmail function");
-  
 
-  
+  if (!previousDoc) {
+    console.log("New bounty creation detected. Skipping email.");
+    return;
+  }
 
-  
+  try {
+    // Get bounty owner (creator of the bounty)
+    const bountyOwner = await req.payload.findByID({
+      collection: "users",
+      id: doc.user,
+    });
 
-  if (doc.status === "approved" && previousDoc?.status !== "approved") {
-    try {
-      // Fetch user details
-      const user = await req.payload.findByID({
-        collection: "users",
-        id: doc.user,
-      });
+    if (!bountyOwner || typeof bountyOwner !== "object") {
+      console.warn("Bounty owner not found or invalid format.");
+      return;
+    }
 
-      console.log("user for send email ", user);
+    const userEmail = bountyOwner.email;
+    const userName = bountyOwner.user_name || "User";
 
-      if (!user || !user.email) {
-        console.log("User email not found");
+    if (!userEmail) {
+      console.warn("No email found for bounty owner.");
+    }
+
+    // Check if status changed
+    if (doc.status !== previousDoc?.status) {
+      if (!["approved", "denied"].includes(doc.status)) {
+        console.log("Status changed but not relevant for email.");
         return;
       }
 
-      // ✅ Use dynamic import to avoid Webpack issues
-      const nodemailer = await import("nodemailer");
+      const htmlContent = getBountyStatusEmailHTML({
+        userName: userName || "User",
+        title: doc.title || "Untitled Bounty",
+        status: doc.status,
+        adminReview: doc.adminReview,
+      });
 
-      // Configure nodemailer
-      const transporter = nodemailer.default.createTransport({
-        service: "gmail",
-        auth: {
-          user: process.env.EMAIL_USER,
-          pass: process.env.EMAIL_PASS,
+      if (userEmail) {
+        await sendEmail({
+          to: userEmail,
+          subject: `Your Bounty Has Been ${doc.status === "denied" ? "Rejected" : "Approved"}!`,
+          html: htmlContent,
+        });
+      }
+      try {
+        const io = getIO();
+        io.emit("new-notification", { userId: doc.user, message: "Notification added" });
+      } catch (err) {
+        console.log("Socket emit failed", err);
+      }
+
+      await req.payload.create({
+        collection: "notifications",
+        data: {
+          user: doc.user,
+          message: `Your bounty "${doc.title}" has been ${doc.status.toUpperCase()}. ${
+            doc.status === "denied"
+              ? doc.adminReview || ""
+              : `You can now view it live.`
+          }`,
+          link: `/bounties/${doc.slug || ""}`,
         },
       });
 
-      console.log("transporter", transporter);
+      console.log(
+        `✅ Status change email and notification sent to ${userEmail || "[no email]"}`
+      );
+    } else {
+      // Check for new applicants
+      const oldApplicants = previousDoc?.applicants || [];
+      const newApplicants = doc?.applicants || [];
 
-      // Email options
-      const mailOptions = {
-        from: process.env.EMAIL_USER,
-        to: user.email,
-        subject: "Your Bounty Has Been Approved!",
-        text: `Hello ${doc?.user_name},\n\nYour bounty titled "${doc.title}" has been approved! You can now view it live.\n\nThank you,\nBounty Platform Team`,
-      };
+      const newEntries = newApplicants.filter((newApp) => {
+        return !oldApplicants.some((oldApp) => oldApp.userId === newApp.userId);
+      });
 
-      // Send email
-      await transporter.sendMail(mailOptions);
-      console.log(`Approval email sent to ${user.email}`);
-    } catch (error) {
-      console.error("Error sending email:", error);
+      if (newEntries.length === 0) {
+        console.log("No new applicants detected.");
+        return doc;
+      }
+
+      const newlyAdded = newEntries[newEntries.length - 1];
+
+      console.log("newlyAdded", newlyAdded);
+
+      if (userEmail) {
+        await req.payload.create({
+          collection: "notifications",
+          data: {
+            user: doc.user,
+            message: `${newlyAdded.userName || "A user"} applied for your bounty "${doc.title}".`,
+            link: `/bounties/${doc.slug || ""}`,
+          },
+        });
+        await sendEmail({
+          to: userEmail,
+          subject: `New applicant on your bounty: ${doc.title}`,
+          html: `
+    <p>Hello ${userName},</p>
+    <p><strong>${newlyAdded.userName || "Someone"}</strong> has applied to your bounty <a href="/bounties/${doc.slug || ""}"><strong>${doc.title}</strong></a>.</p>
+    <p><strong>LinkedIn:</strong> ${newlyAdded.linkedin || "Not Available"}</p>
+    <p><strong>Phone:</strong> ${newlyAdded.phone || "Not Available"}</p>
+    <p><strong>Approach:</strong> ${newlyAdded.approach || "Not Available"}</p>
+  `,
+        });
+
+        console.log(`✅ Applicant email sent to ${userEmail}`);
+      }
     }
+
+    return doc;
+  } catch (err) {
+    console.error("❌ Error in sendApprovalEmail:", err);
   }
 };
