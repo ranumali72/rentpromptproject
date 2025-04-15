@@ -105,8 +105,10 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         toast.success("Product Created Successfully!");
       }
       localStorage.removeItem("productFormData");
+      localStorage.removeItem("productFormStep");
 
       router.push("/dashboard/products");
+      
     } catch (error) {
       console.error("api error", error);
       toast.error("An error occurred while saving data.");

@@ -23,6 +23,7 @@ interface Model {
   name: string;
   description: string;
   modelType: string;
+  organization: string;
   cost: number;
   commission: number;
   enablePrompt: boolean;
@@ -143,9 +144,12 @@ const ModelDetails = () => {
         toast.success("Successfully run");
       }
       setOutput(
-        runResponse?.output?.video?.url
-          ? runResponse.output.video.url
-          : runResponse.output
+        // runResponse?.output?.video?.url
+        //   ? runResponse.output.video.url
+        //   : runResponse.output
+        runResponse?.output?.videoUrl
+        ? runResponse.output.videoUrl
+        : runResponse.output
       );
       toast.dismiss();
     } catch (error) {
@@ -176,14 +180,13 @@ const ModelDetails = () => {
   if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
   if (!model) return <p>No model found.</p>;
 
-
   return (
     <>
       <div className="min-h-screen py-10">
         {/* Navigate Back Button */}
         <div className="flex justify-start">
           <button
-            onClick={() => router.push("/generate/audio")}
+            onClick={() => router.push("/generate/video")}
             className="flex ml-3 md:mt-12 md:ml-20 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -197,7 +200,7 @@ const ModelDetails = () => {
           <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700">
             <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
               <h1 className="text-3xl font-extrabold text-white capitalize">
-                {model.name}
+              {model.organization}/{model.name}
               </h1>
               <div className="text-base bg-indigo-600 px-3 py-2 rounded-md shadow-md">
                 <span className="mb-1 flex items-center">
@@ -300,7 +303,9 @@ const ModelDetails = () => {
               )}
 
               {/* Advanced Settings */}
-              <div className="mb-4">
+              {
+                model?.settings?.length > 0 ?
+                <div className="mb-4">
                 <button
                   type="button"
                   onClick={toggleAdvancedSettings}
@@ -310,7 +315,10 @@ const ModelDetails = () => {
                     ? "Hide Advanced Settings"
                     : "Show Advanced Settings"}
                 </button>
-              </div>
+              </div> : 
+              <div className='py-2'>▶ This model does not support settings.</div>
+              }
+              
 
               {/* Dynamically render the provider-specific settings 
               change this settings to video settings   */}
@@ -360,6 +368,7 @@ const ModelDetails = () => {
                   width="640"
                   height="360"
                 >
+                  {/* <source src={output} type="video/mp4" /> */}
                   <source src={output} type="video/mp4" />
                   Your browser does not support the video tag.
                 </video>

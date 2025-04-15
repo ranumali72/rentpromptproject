@@ -8,7 +8,7 @@ import RentPlaceProduct from "@/components/ui/rentplace-product";
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {
-        title: "RentPrompts Marketplace - Discover Insights on Generative AI",
+        title: "Gen AI Marketplace - Discover Insights on Generative AI | Rentprompts",
         description:
           "Explore the latest Generative AI tools, AI innovations, trends on RentPrompt's Marketplace.",
         keywords: [
@@ -26,11 +26,11 @@ export const metadata: Metadata =
           canonical: `${process.env.PAYLOAD_PUBLIC_SITE_URL}/marketplace`,
         },
         openGraph: {
-          title: "RentPrompts Marketplace - Discover Insights on Generative AI",
+          title: "Gen AI Marketplace - Discover Insights on Generative AI | Rentprompts",
           description:
             "Stay updated with insights on Generative AI tools, marketplace trends, and AI innovations on RentPrompts.",
           url: `${process.env.PAYLOAD_PUBLIC_SITE_URL}/marketplace`,
-          siteName: "RentPrompts",
+          siteName: "Rentprompts",
           images: [
             {
               url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp",
@@ -42,7 +42,7 @@ export const metadata: Metadata =
         },
         twitter: {
           card: "summary_large_image",
-          title: "RentPrompts Explore - Discover Insights on Generative AI",
+          title: "Explore - Discover Insights on Generative AI | Rentprompts",
           description:
             "Discover the latest insights and updates on AI tools, Generative AI, and marketplace trends.",
           images: [

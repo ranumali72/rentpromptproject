@@ -26,7 +26,7 @@ interface Category {
 const categorys: Category[] = [
   {
     id: 1,
-    title: "Text to Video",
+    title: "Generate Video",
     author: "Michael Jordan",
     date: "12.10.1999",
     image: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/text-to-video.webp",
@@ -36,7 +36,7 @@ const categorys: Category[] = [
   },
   {
     id: 2,
-    title: "Text to Text",
+    title: "Generate Text",
     author: "Jane Doe",
     date: "05.07.2023",
     image: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/texttotexttttt.webp",
@@ -46,7 +46,7 @@ const categorys: Category[] = [
   },
   {
     id: 3,
-    title: "Text to Image",
+    title: "Generate Image",
     author: "John Smith",
     date: "18.03.2021",
     image: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/text-to-text.webp",
@@ -56,7 +56,7 @@ const categorys: Category[] = [
   },
   {
     id: 4,
-    title: "Text to Audio",
+    title: "Generate Audio",
     author: "Alice Johnson",
     date: "24.12.2022",
     image: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/texttomusic-1.webp",
@@ -66,7 +66,7 @@ const categorys: Category[] = [
   },
   {
     id: 5,
-    title: "Text to 3D (Coming Soon)",
+    title: "Generate 3D (Coming Soon)",
     author: "Robert Brown",
     date: "02.11.2024",
     image: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/textto3D.webp",

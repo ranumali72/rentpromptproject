@@ -9,7 +9,7 @@ export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {
         title: {
-          absolute: "RentPrompts Blogs - Insights on Generative AI",
+          absolute: "Blogs - Insights on Generative AI | Rentprompts",
         },
         keywords: [
           "Generative AI Blogs",
@@ -26,11 +26,11 @@ export const metadata: Metadata =
         description:
           "Explore our latest blogs on Generative AI, AI tools, marketplace updates, and more on RentPrompts.",
         openGraph: {
-          title: "RentPrompts Blogs - Insights on Generative AI",
+          title: "Blogs - Insights on Generative AI | Rentprompts",
           description:
             "Stay informed with our latest blogs on Generative AI tools, AI marketplace trends, and creative AI innovations.",
           url: "/blogs",
-          siteName: "RentPrompts",
+          siteName: "Rentprompts",
           images: [
             {
               url: "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp",
@@ -40,7 +40,7 @@ export const metadata: Metadata =
         },
         twitter: {
           card: "summary_large_image",
-          title: "RentPrompts Blogs - Insights on Generative AI",
+          title: "Blogs - Insights on Generative AI | Rentprompts",
           description:
             "Discover our latest insights and updates on AI tools and the Generative AI marketplace.",
           images:

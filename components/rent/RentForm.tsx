@@ -144,7 +144,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           output = output.replace(/<\/?think>/g, '');
           output = output.trim();
           setOutput(output);
-        }else{
+        }
+        else if (rapp?.modelName.toLowerCase() === 'meta/llama-4-maverick-instruct')  {
+          const textOutput = runResponse.output
+            ? runResponse.output.filter(Boolean).join(' ')
+            : 'No response from model';
+          setOutput(textOutput);
+      }
+        else{
           setOutput(runResponse.output?.result || runResponse.output[0])
         }
         // setOutput(runResponse.output.result || runResponse.output[0]);
@@ -155,13 +162,16 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         setAudioKey((prevKey) => prevKey + 1);
         setOutput(runResponse.output)
       }else if(rapp.modelType === "video"){
-        setVideoOutput(runResponse?.output?.video?.url);
+        // setVideoOutput(runResponse?.output?.video?.url);
+        setVideoOutput(runResponse?.output?.videoUrl);
         setOutput(runResponse.output)
 
-      }else{
-        const imageUrl = runResponse.output?.imageUrl || runResponse.output.result || runResponse.output[0] || runResponse.output;
+      }
+      
+      else{
+        // const imageUrl = runResponse.output?.imageUrl || runResponse.output.result || runResponse.output[0] || runResponse.output;
+        const imageUrl = runResponse.output?.imageUrl || runResponse.output.result  || runResponse.output;
         const responseimage = await fetch(imageUrl);
-
           const contentType = responseimage.headers.get("content-type");
           
           const blob = await responseimage.blob();
@@ -174,8 +184,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           setOutput(runResponse.output || runResponse.output.result || runResponse.output[0]);
           setData(runResponse.output);
       }
-      
-      
       
 
     } catch (error) {
