@@ -17,6 +17,7 @@ import fieldReadAccess from "../../access/fieldReadAccess";
 import slugify from "slugify";
 import autoGenerateSlug from "./hooks/generateSlug";
 import { bountyDetail } from "../../endpoints/bounty-detail";
+import { createChatRoomOnAccept } from "./hooks/createChatRoomOnAccept";
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
@@ -34,7 +35,7 @@ export const Bounties: CollectionConfig = {
   },
   hooks: {
     beforeChange: [beforeChange, addAuditLogs],
-    afterChange: [purchaseBounty],
+    afterChange: [purchaseBounty,createChatRoomOnAccept],
     beforeDelete: [beforeDeleteHook],
     afterDelete: [afterDeleteHook],
   },
@@ -95,6 +96,17 @@ export const Bounties: CollectionConfig = {
         },
       },
     },
+
+    {
+      name: "applyExpireDate", // required
+      type: "date", // required
+      label: "Apply Expire Date",
+      required: true,
+      admin: {
+        description:"Specify the date after which the bounty will no longer be valid",
+      },
+    },
+    
     {
       name: "status",
       label: "Bounty Status",
@@ -186,6 +198,15 @@ export const Bounties: CollectionConfig = {
       required: true,
       admin: {
         description: "Mention the category or field the bounty is related to.",
+      },
+    },
+    {
+      name: "applicantsLimit",
+      label: "Applicants Limit",
+      type: "number",
+      required: true,
+      admin: {
+        description: "Limit the number of applicants for this bounty.",
       },
     },
     {
@@ -286,6 +307,53 @@ export const Bounties: CollectionConfig = {
           required: false,
           relationTo: "product_files",
           hasMany: true,
+        },
+        {
+          name: "status", 
+          label: "Status",
+          type: "select",
+          required: true,
+          defaultValue: "applied", 
+          options: [
+            {
+              label: "Applied",
+              value: "applied",
+            },
+            {
+              label: "Accepted",
+              value: "accepted",
+            },
+            {
+              label: "Rejected",
+              value: "rejected",
+            },
+          ],
+          access: {
+            // Allow only admins or the owner of the bounty to update the status
+            update: ({ req: { user }, doc }) => {
+              console.log("doc", doc);
+              // Check if the user is an admin or the user who created the bounty (bounty owner)
+              return user?.role === "admin" || doc.user?.toString() === user?.id;
+            },
+            // Allow everyone to read the status
+            read: () => true,
+          },
+          admin: {
+            description: "Track the status of the applicant.",
+            readOnly: false,
+          },
+        },
+        {
+          name: "message",
+          label: "Message",
+          type: "textarea",
+          required: false,
+          admin: {
+            readOnly: false,
+            description: "Write a message for this user (based on status).",
+            condition: (data, siblingData) =>
+              siblingData.status === "accepted" || siblingData.status === "rejected",
+          },
         },
       ],
     },

@@ -36,6 +36,8 @@ import purchaseGenerateText from "./payload/endpoints/purchaseGenerateText";
 import { Category } from "./payload/collections/Category/Category";
 import { Tags } from "./payload/collections/Tags/Tags";
 import { PrivateRapps } from "./payload/collections/PrivateRapps";
+import { ChatRooms } from "./payload/collections/ChatRooms";
+import { Messages } from "./payload/collections/Message";
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
@@ -62,7 +64,9 @@ export default buildConfig({
     ContactInfo,
     Courses,
     Wallet,
-    Payout
+    Payout,
+    ChatRooms,
+    Messages
   ],
   routes: {
     admin: "/admin",

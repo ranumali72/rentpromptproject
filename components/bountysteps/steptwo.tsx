@@ -110,6 +110,51 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
         </p>
       </div>
 
+
+      <div className="flex flex-col">
+        <label className="block text-sm font-medium mb-1">
+          Bounty applyExpire Date <span className="text-red-500">*</span> :
+        </label>
+        <Input
+          name="applyExpireDate"
+          type="date"
+          value={formData.applyExpireDate}
+          onChange={handleInputChange}
+          min={today}
+          className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+          required
+          onClick={(e) => (e.target as HTMLInputElement).showPicker()} // This line ensures the date picker opens on click
+        />
+        {errors.applyExpireDate && (
+          <p className="text-red-500 text-sm mt-1">{errors.applyExpireDate}</p>
+        )}
+        <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
+        Select the last date to apply for this bounty. After this date,no more applications will be accepted
+        </p>
+      </div>
+
+
+      <div className="flex flex-col">
+        <label className="block text-sm font-medium mb-1">
+          Bounty Applicants Limit <span className="text-red-500">*</span> :
+        </label>
+        <Input
+          name="applicantsLimit"
+          type="number"
+          value={formData.applicantsLimit}
+          onChange={handleInputChange}
+          className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+          required
+        />
+        {errors.applicantsLimit && (
+          <p className="text-red-500 text-sm mt-1">{errors.applicantsLimit}</p>
+        )}
+        <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
+        Enter the maximum number of applicants allowed for this bounty. Once the limit is reached, no further applications will be accepted.
+        </p>
+      </div>
+
+
       <div className="flex flex-col">
         {/* <label className="text-sm font-medium">Bounty Related to  :</label> */}
         <CustomBountyDropdown

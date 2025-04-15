@@ -27,6 +27,8 @@ export const bountyDetail: PayloadHandler = async (
     title: bounty?.title,
     content: bounty?.content,
     completionDate: bounty.completionDate,
+    applyExpireDate: bounty.applyExpireDate,
+    applicantsLimit: bounty.applicantsLimit,
     estimatedPrice: bounty?.estimatedPrice,
     product_files: bounty?.product_files,
     termsAccepted: "",
