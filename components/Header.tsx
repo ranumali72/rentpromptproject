@@ -227,18 +227,19 @@ const Navbar = ({ user }) => {
                 </style>
 
                 <button
-                  onClick={() => window.location.href = 'https://rentprompts.ai'}
-                  className="hidden sm:flex relative group items-center justify-center gap-2 bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] text-white font-semibold py-2 px-4 sm:px-5 md:px-6 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 ease-in-out transform hover:scale-[1.05] overflow-hidden"
+                  className="hidden sm:flex relative group items-center justify-center gap-2 bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] text-white font-semibold py-2 px-4  rounded-xl shadow-md hover:shadow-xl transition-all duration-300 ease-in-out transform hover:scale-[1.05] overflow-hidden"
                 >
-                  {/* Shine effect */}
+                  <Link href={'https://rentprompts.ai'} target="_blank" rel="noopener noreferrer">
+                   {/* Shine effect */}
                   <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-sm animate-shimmer" />
 
                   {/* Glow ring on hover */}
                   <span className="absolute -inset-[1px] rounded-xl border border-transparent group-hover:border-white/20 group-hover:shadow-[0_0_12px_2px_rgba(174,72,255,0.5)] pointer-events-none"></span>
 
                   {/* Button content */}
-                  <span className="tracking-wide text-sm sm:text-base z-10">Ai Studio</span>
-                  <FaExternalLinkAlt className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300 z-10" />
+                  <span className="tracking-wide text-sm sm:text-base z-10">AI Studio</span>
+                  {/* <FaExternalLinkAlt className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300 z-10" /> */}
+                  </Link>
                 </button>
               </>
 
