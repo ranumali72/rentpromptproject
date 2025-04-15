@@ -419,19 +419,17 @@ export interface Model {
   imageinput: boolean;
   imageinputopt: boolean;
   provider: 'groq' | 'openai' | 'replicate' | 'falai' | 'runway';
-  settings?:
-    | {
-        name: string;
-        type: 'integer' | 'float' | 'string' | 'boolean' | 'select';
-        minValue?: number | null;
-        maxValue?: number | null;
-        defaultValue?: number | null;
-        description: string;
-        options?: string[] | null;
-        allowMultiple: boolean;
-        id?: string | null;
-      }[]
-    | null;
+  settings: {
+    name: string;
+    type: 'integer' | 'float' | 'string' | 'boolean' | 'select';
+    minValue?: number | null;
+    maxValue?: number | null;
+    defaultValue?: number | null;
+    description: string;
+    options?: string[] | null;
+    allowMultiple: boolean;
+    id?: string | null;
+  }[];
   enablePrompt: boolean;
   systemprompt: boolean;
   negativeprompt: boolean;
@@ -452,6 +450,10 @@ export interface Model {
       modelname: string;
       apikey: string;
     };
+    runway?: {
+      modelname: string;
+      apikey: string;
+    };
   };
   testkeys?: {
     groq?: {
@@ -467,6 +469,10 @@ export interface Model {
       apikey: string;
     };
     falai?: {
+      modelname: string;
+      apikey: string;
+    };
+    runway?: {
       modelname: string;
       apikey: string;
     };
