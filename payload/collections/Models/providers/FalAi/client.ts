@@ -9,6 +9,7 @@ interface FalAiInputProps {
   settings: {
     seed?: number | null;
     steps?: number | 1;
+    strength?: number;
     seconds_start?: number;
     seconds_total?: number;
     num_inference_steps?: number;
@@ -45,6 +46,7 @@ const runFalAi = async (args: FalAiInputProps) => {
     seconds_start,
     seconds_total,
     seed,
+    strength,
     steps,
   } = settings;
 
@@ -61,11 +63,12 @@ const runFalAi = async (args: FalAiInputProps) => {
 
     // Add settings if they exist
     if (settings) {
-      input.seed = seed ?? 2;
+      input.seed = seed ?? 800000;
       input.seconds_start = seconds_start || 0;
       input.seconds_total = seconds_total || 30;
-      input.num_inference_steps = num_inference_steps || 4;
-      input.guidance_scale = guidance_scale || 7.5;
+      input.strength = strength || 0.95
+      input.num_inference_steps = num_inference_steps || 40;
+      input.guidance_scale = guidance_scale || 3.5;
       input.num_frames = num_frames || 16;
       input.export_fps = export_fps || 8;
       input.steps = steps || 10;
@@ -90,17 +93,19 @@ const runFalAi = async (args: FalAiInputProps) => {
 
     // Check for audio output
     if (result.data?.audio_file?.url) {
-      response.audioUrl = result.data.audio_file.url;
+      response.audioUrl = result.data.audio_file?.url;
     }
 
     // Check for image output based on the provided response structure
-    if (result.data?.image?.url) {
-      response.imageUrl = result.data.image.url;
+    if (result.data?.images) {
+      response.imageUrl = result.data.images[0]?.url;
+    }else{
+      response.imageUrl = result.data.image?.url;
     }
 
     // Check for video output
     if (result.data?.video?.url) {
-      response.videoUrl = result.data.video.url;
+      response.videoUrl = result.data.video?.url;
     }
     
     return response;
