@@ -23,7 +23,6 @@ import { isOwnerOrAdminFieldAccess } from "./hooks/accessHook";
 
 import { createChatRoomOnAccept } from "./hooks/createChatRoomOnAccept";
 
-
 export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
@@ -41,9 +40,9 @@ export const Bounties: CollectionConfig = {
   hooks: {
     beforeChange: [beforeChange, addAuditLogs],
 
-    afterChange: [purchaseBounty,sendApprovalEmail,createChatRoomOnAccept],
+    afterChange: [purchaseBounty, sendApprovalEmail, createChatRoomOnAccept],
 
-//     afterChange: [purchaseBounty,createChatRoomOnAccept],
+    //     afterChange: [purchaseBounty,createChatRoomOnAccept],
 
     beforeDelete: [beforeDeleteHook],
     afterDelete: [afterDeleteHook],
@@ -53,7 +52,7 @@ export const Bounties: CollectionConfig = {
     {
       path: "/bounty-detail/:bountyId",
       method: "get",
-      handler: bountyDetail, 
+      handler: bountyDetail,
     },
   ],
 
@@ -112,10 +111,11 @@ export const Bounties: CollectionConfig = {
       label: "Apply Expire Date",
       required: true,
       admin: {
-        description:"Specify the date after which the bounty will no longer be valid",
+        description:
+          "Specify the date after which the bounty will no longer be valid",
       },
     },
-    
+
     {
       name: "status",
       label: "Bounty Status",
@@ -318,7 +318,6 @@ export const Bounties: CollectionConfig = {
           hasMany: true,
         },
 
-
         // add filed to accept/reject applicaitons
         {
           name: "canReapply",
@@ -349,7 +348,8 @@ export const Bounties: CollectionConfig = {
           label: "Rejection Reason",
           type: "textarea",
           admin: {
-            condition: (_, siblingData) => siblingData?.applicantStatus === "rejected",
+            condition: (_, siblingData) =>
+              siblingData?.applicantStatus === "rejected",
           },
           access: {
             update: isOwnerOrAdminFieldAccess,
@@ -364,45 +364,46 @@ export const Bounties: CollectionConfig = {
             update: isOwnerOrAdminFieldAccess,
           },
           admin: {
-            description: "Mark if this applicant is a winner. Multiple winners are allowed.",
+            description:
+              "Mark if this applicant is a winner. Multiple winners are allowed.",
           },
-        }
-=======
-//         {
-//           name: "status", 
-//           label: "Status",
-//           type: "select",
-//           required: true,
-//           defaultValue: "applied", 
-//           options: [
-//             {
-//               label: "Applied",
-//               value: "applied",
-//             },
-//             {
-//               label: "Accepted",
-//               value: "accepted",
-//             },
-//             {
-//               label: "Rejected",
-//               value: "rejected",
-//             },
-//           ],
-//           access: {
-//             // Allow only admins or the owner of the bounty to update the status
-//             update: ({ req: { user }, doc }) => {
-//               console.log("doc", doc);
-//               // Check if the user is an admin or the user who created the bounty (bounty owner)
-//               return user?.role === "admin" || doc.user?.toString() === user?.id;
-//             },
-//             // Allow everyone to read the status
-//             read: () => true,
-//           },
-//           admin: {
-//             description: "Track the status of the applicant.",
-//             readOnly: false,
-//           },
-//         },
+        },
+
+        //         {
+        //           name: "status",
+        //           label: "Status",
+        //           type: "select",
+        //           required: true,
+        //           defaultValue: "applied",
+        //           options: [
+        //             {
+        //               label: "Applied",
+        //               value: "applied",
+        //             },
+        //             {
+        //               label: "Accepted",
+        //               value: "accepted",
+        //             },
+        //             {
+        //               label: "Rejected",
+        //               value: "rejected",
+        //             },
+        //           ],
+        //           access: {
+        //             // Allow only admins or the owner of the bounty to update the status
+        //             update: ({ req: { user }, doc }) => {
+        //               console.log("doc", doc);
+        //               // Check if the user is an admin or the user who created the bounty (bounty owner)
+        //               return user?.role === "admin" || doc.user?.toString() === user?.id;
+        //             },
+        //             // Allow everyone to read the status
+        //             read: () => true,
+        //           },
+        //           admin: {
+        //             description: "Track the status of the applicant.",
+        //             readOnly: false,
+        //           },
+        //         },
         {
           name: "message",
           label: "Message",
@@ -412,10 +413,10 @@ export const Bounties: CollectionConfig = {
             readOnly: false,
             description: "Write a message for this user (based on status).",
             condition: (data, siblingData) =>
-              siblingData.status === "accepted" || siblingData.status === "rejected",
+              siblingData.status === "accepted" ||
+              siblingData.status === "rejected",
           },
         },
-
       ],
     },
     {

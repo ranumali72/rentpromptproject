@@ -2,7 +2,7 @@
 import { CollectionConfig } from "payload/types";
 import { notifyUser } from "./hook/sendNotification";
 import {getUserNotifications} from "../../endpoints/notificatons-endpoints/getUserNotifications"
-import { getIO } from "@/server/socketServer";
+// import { getIO } from "@/server/socketServer";
 export const Notifications: CollectionConfig = {
   slug: "notifications",
   admin: {
@@ -30,14 +30,14 @@ export const Notifications: CollectionConfig = {
   },
   hooks: {
     // afterChange: [notifyUser],
-    afterChange: [
-      async ({ doc, operation }) => {
-        if (operation === 'create') {
-          const io = getIO();
-          io.emit('notification', doc); // emit globally or to a room
-        }
-      },
-    ],
+    // afterChange: [
+    //   async ({ doc, operation }) => {
+    //     if (operation === 'create') {
+    //       const io = getIO();
+    //       io.emit('notification', doc); // emit globally or to a room
+    //     }
+    //   },
+    // ],
   },
   endpoints: [
     getUserNotifications, // 👈 add here
