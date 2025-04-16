@@ -28,10 +28,11 @@
 
       "@/*": [
         "./*"
-      ]
+      ],
       // "@/*" : [
       //   "./src/*"
       // ]
+      "socket.io": ["./node_modules/socket.io"]
     },
     "strictNullChecks": false
 
