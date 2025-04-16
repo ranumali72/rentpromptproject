@@ -369,7 +369,7 @@ export default function CreateBountyForm({ user }) {
       />
 
       <div className="flex-col flex items-center py-2 bg-dash-foreground rounded-lg md:m-6">
-        <div className="max-w-3xl w-full">
+        <div className="max-w-7xl w-full">
           <div className="space-y-4 py-4 mx-4">
             <StepNavigation step={currentStep} totalSteps={totalSteps} />
 

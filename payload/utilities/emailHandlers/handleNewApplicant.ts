@@ -1,0 +1,53 @@
+import sendEmail from "../../utilities/sendEmail";
+import { newApplicantTemplate } from "../emailTemplates/newApplicantTemplate";
+
+export const handleNewApplicant = async ({
+  newlyAdded,
+  userEmail,
+  userName,
+  doc,
+  req,
+}: any) => {
+  if (!userEmail) return;
+
+  try {
+    await req.payload.create({
+      collection: "notifications",
+      data: {
+        user: doc.user,
+        message: `Your bounty "${doc.title}" has been ${doc.status.toUpperCase()}. ${
+          doc.status === "denied"
+            ? doc.adminReview || ""
+            : `You can now view it live.`
+        }`,
+        link: `/bounties/${doc.slug || ""}`,
+      },
+    });
+  } catch (error) {
+    console.log("notification is not created :", error);
+  }
+  const logoUrl = "https://yourdomain.com/logo.png"; // Replace with your actual logo URL
+
+  const html = newApplicantTemplate({
+    userName,
+    bountyTitle: doc.title,
+    bountySlug: doc.slug,
+    applicant: newlyAdded,
+    logoUrl,
+  });
+
+  await sendEmail({
+    to: userEmail,
+    subject: `New applicant on your bounty: ${doc.title}`,
+    // html: `
+    //   <p>Hello ${userName},</p>
+    //   <p><strong>${newlyAdded.userName || "Someone"}</strong> has applied to your bounty <a href="/bounties/${doc.slug || ""}"><strong>${doc.title}</strong></a>.</p>
+    //   <p><strong>LinkedIn:</strong> ${newlyAdded.linkedin || "Not Available"}</p>
+    //   <p><strong>Phone:</strong> ${newlyAdded.phone || "Not Available"}</p>
+    //   <p><strong>Approach:</strong> ${newlyAdded.approach || "Not Available"}</p>
+    // `,
+    html,
+  });
+
+  console.log(`✅ Applicant email sent to ${userEmail}`);
+};

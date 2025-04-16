@@ -366,8 +366,8 @@ export const Bounties: CollectionConfig = {
           admin: {
             description: "Mark if this applicant is a winner. Multiple winners are allowed.",
           },
-        }
-=======
+        },
+
 //         {
 //           name: "status", 
 //           label: "Status",
