@@ -41,7 +41,9 @@ export default function NotificationBell() {
 
     const fetchNotifications = async () => {
       try {
-        const res = await fetch(`/api/notifications/my-notifications?ts=${Date.now()}`);
+        const res = await fetch(
+          `/api/notifications/my-notifications?ts=${Date.now()}`
+        );
         const data = await res.json();
         setNotifications(data.docs);
         console.log("data.notifications bell", data);
@@ -54,21 +56,28 @@ export default function NotificationBell() {
   }, [userId]);
 
   // Live socket updates
-  useEffect(() => {
-    if (!userId) return;
+  
 
-    const handleNotification = (data: any) => {
-      if (data?.user === userId) {
-        setNotifications((prev) => [data, ...prev]);
-      }
-    };
+  // useEffect(() => {
+  //   if (!userId) return;
 
-    // socket.on("new-notification", handleNotification);
+  //   // Join the user's room
+  //   socket.emit("join", userId);
 
-    // return () => {
-    //   socket.off("new-notification", handleNotification);
-    // };
-  }, [userId]);
+  //   // Listen for new notifications
+  //   const handleNotification = (data: any) => {
+  //     console.log("🔔 Received real-time notification:", data);
+  //     if (data?.user === userId) {
+  //       setNotifications((prev) => [data, ...prev]);
+  //     }
+  //   };
+
+  //   socket.on("notification", handleNotification);
+
+  //   return () => {
+  //     socket.off("notification", handleNotification);
+  //   };
+  // }, [userId]);
 
   return (
     <div className="relative">
@@ -80,8 +89,6 @@ export default function NotificationBell() {
           </span>
         )}
       </Link>
-
-   
     </div>
   );
 }

@@ -1,7 +1,7 @@
 // import { getBountyStatusEmailHTML } from "@/payload/utilities/emailTemplates/bountyStatusUpdate";
 import { getBountyStatusEmailHTML } from "../../../utilities/emailTemplates/bountyStatusUpdate";
 import sendEmail from "../../../utilities/sendEmail";
-import { getIO } from "../../../../server/socketServer";
+// import { getIO } from "../../../../server/socketServer";
 import { PayloadRequest } from "payload/types";
 
 export const sendApprovalEmail = async ({
@@ -13,7 +13,7 @@ export const sendApprovalEmail = async ({
   previousDoc: any;
   req: PayloadRequest;
 }) => {
-  console.log("inside the sendApprovalEmail function");
+  // console.log("inside the sendApprovalEmail function");
 
   if (!previousDoc) {
     console.log("New bounty creation detected. Skipping email.");
@@ -60,12 +60,15 @@ export const sendApprovalEmail = async ({
           html: htmlContent,
         });
       }
-      try {
-        const io = getIO();
-        io.emit("new-notification", { userId: doc.user, message: "Notification added" });
-      } catch (err) {
-        console.log("Socket emit failed", err);
-      }
+      // try {
+      //   // const io = getIO();
+      //   io.emit("new-notification", {
+      //     userId: doc.user,
+      //     message: "Notification added",
+      //   });
+      // } catch (err) {
+      //   console.log("Socket emit failed", err);
+      // }
 
       await req.payload.create({
         collection: "notifications",
@@ -92,10 +95,10 @@ export const sendApprovalEmail = async ({
         return !oldApplicants.some((oldApp) => oldApp.userId === newApp.userId);
       });
 
-      if (newEntries.length === 0) {
+      if (newEntries.length > 0) {
         console.log("No new applicants detected.");
-        return doc;
-      }
+        // return doc;
+      
 
       const newlyAdded = newEntries[newEntries.length - 1];
 
@@ -123,6 +126,57 @@ export const sendApprovalEmail = async ({
         });
 
         console.log(`✅ Applicant email sent to ${userEmail}`);
+      }
+    }
+      const updatedApplicants = newApplicants.filter((newApp) => {
+        const oldApp = oldApplicants.find((o) => o.userId === newApp.userId);
+        return (
+          oldApp &&
+          newApp.applicantStatus &&
+          newApp.applicantStatus !== oldApp.applicantStatus &&
+          ["approved", "rejected"].includes(newApp.applicantStatus)
+        );
+      });
+
+      for (const updatedApp of updatedApplicants) {
+        try {
+          const applicant = await req.payload.findByID({
+            collection: "users",
+            id: updatedApp.userId,
+          });
+
+          if (!applicant?.email) continue;
+
+          const subject =
+            updatedApp.applicantStatus === "approved"
+              ? `✅ Your Application for "${doc.title}" is Approved!`
+              : `❌ Your Application for "${doc.title}" is Rejected`;
+
+          const rejectionNote =
+            updatedApp.applicantStatus === "rejected" &&
+            updatedApp.rejectionReason
+              ? `<p><strong>Reason:</strong> ${updatedApp.rejectionReason}</p>`
+              : "";
+
+          const html = `
+          <p>Hello ${updatedApp.userName || "Applicant"},</p>
+          <p>Your application for the bounty <strong>${doc.title}</strong> has been <strong>${updatedApp.applicantStatus.toUpperCase()}</strong>.</p>
+          ${rejectionNote}
+          <p><a href="/bounties/${doc.slug}">View Bounty</a></p>
+        `;
+
+          await sendEmail({
+            to: applicant.email,
+            subject,
+            html,
+          });
+
+          console.log(
+            `✅ Email sent to applicant (${updatedApp.applicantStatus}): ${applicant.email}`
+          );
+        } catch (e) {
+          console.error("❌ Failed to send email to applicant", e);
+        }
       }
     }
 

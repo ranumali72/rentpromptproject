@@ -18,6 +18,7 @@ import slugify from "slugify";
 import autoGenerateSlug from "./hooks/generateSlug";
 import { bountyDetail } from "../../endpoints/bounty-detail";
 import { sendApprovalEmail } from "./hooks/sendApprovalEmail";
+import { isOwnerOrAdminFieldAccess } from "./hooks/accessHook";
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
@@ -235,9 +236,9 @@ export const Bounties: CollectionConfig = {
       access: {
         update: () => true,
       },
-      admin: {
-        readOnly: true,
-      },
+      // admin: {
+      //   readOnly: true,
+      // },
       fields: [
         {
           name: "userId",
@@ -288,6 +289,55 @@ export const Bounties: CollectionConfig = {
           relationTo: "product_files",
           hasMany: true,
         },
+
+        // add filed to accept/reject applicaitons
+        {
+          name: "canReapply",
+          label: "Can Reapply?",
+          type: "checkbox",
+          defaultValue: true,
+          admin: {
+            description: "Allow user to re-apply after rejection.",
+            condition: (data) => data.applicationStatus === "rejected",
+          },
+        },
+        {
+          name: "applicantStatus",
+          label: "Status",
+          type: "select",
+          options: [
+            { label: "Pending", value: "pending" },
+            { label: "Approved", value: "approved" },
+            { label: "Rejected", value: "rejected" },
+          ],
+          defaultValue: "pending",
+          access: {
+            update: isOwnerOrAdminFieldAccess,
+          },
+        },
+        {
+          name: "rejectionReason",
+          label: "Rejection Reason",
+          type: "textarea",
+          admin: {
+            condition: (_, siblingData) => siblingData?.applicantStatus === "rejected",
+          },
+          access: {
+            update: isOwnerOrAdminFieldAccess,
+          },
+        },
+        {
+          name: "winner",
+          label: "Winner",
+          type: "checkbox",
+          defaultValue: false,
+          access: {
+            update: isOwnerOrAdminFieldAccess,
+          },
+          admin: {
+            description: "Mark if this applicant is a winner. Multiple winners are allowed.",
+          },
+        }
       ],
     },
     {
