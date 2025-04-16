@@ -1,15 +1,17 @@
 export const getBountyStatusEmailHTML = ({
-    userName,
-    title,
-    status,
-    adminReview,
-  }: {
-    userName: string;
-    title: string;
-    status: string;
-    adminReview?: string;
-  }) => {
-    return `
+  userName,
+  title,
+  status,
+  adminReview,
+  slug,
+}: {
+  userName: string;
+  title: string;
+  status: string;
+  adminReview?: string;
+  slug;
+}) => {
+  return `
       <div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 30px;">
         <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 30px; border-radius: 10px; box-shadow: 0px 0px 10px rgba(0,0,0,0.1);">
           <div style="text-align: center;">
@@ -17,7 +19,9 @@ export const getBountyStatusEmailHTML = ({
           </div>
           <h2 style="color: #333;">Hello ${userName},</h2>
           <p style="font-size: 16px; color: #555;">
-            Your bounty titled <strong>"${title}"</strong> has been <strong>${status.toUpperCase()}</strong>.
+            Your bounty titled  <a href="${process.env.NEXT_PUBLIC_SERVER_URL}/bounties/${slug}">
+    <strong>"${title}"</strong>
+  </a>  has been <strong>${status.toUpperCase()}</strong>.
           </p>
           ${
             status === "denied"
@@ -33,5 +37,4 @@ export const getBountyStatusEmailHTML = ({
         </div>
       </div>
     `;
-  };
-  
+};
