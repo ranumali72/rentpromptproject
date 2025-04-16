@@ -322,10 +322,9 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
             <DialogTrigger asChild>
               <Button
                 onClick={message}
-                variant="outline"
-                className="bg-indigo-900 text-white px-2 py-1 hover:bg-indigo-800"
+                className="bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm text-white w-full"
               >
-                {isApplied ? "Applied" : "Apply"}
+                {isApplied ? "APPLIED" : "APPLY"}
               </Button>
             </DialogTrigger>
 
