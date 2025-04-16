@@ -36,7 +36,12 @@ import purchaseGenerateText from "./payload/endpoints/purchaseGenerateText";
 import { Category } from "./payload/collections/Category/Category";
 import { Tags } from "./payload/collections/Tags/Tags";
 import { PrivateRapps } from "./payload/collections/PrivateRapps";
+
 import { Notifications } from "./payload/collections/Notifications";
+
+
+import { ChatRooms } from "./payload/collections/ChatRooms";
+import { Messages } from "./payload/collections/Message";
 
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
@@ -66,6 +71,8 @@ export default buildConfig({
     Wallet,
     Payout,
     Notifications,
+    ChatRooms,
+    Messages
 
   ],
   routes: {

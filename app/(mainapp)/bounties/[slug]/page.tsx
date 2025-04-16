@@ -87,7 +87,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
   if (!bounty) {
     return <div>Bounty not found</div>;
   }
-
   //opn/close bounty code
   const createdAtDate = new Date(bounty.createdAt as string);
   const currentDate = new Date();
@@ -99,6 +98,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
     const daysLeft = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
     return daysLeft;
   };
+
+  const applyExpireDate=new Date(bounty.applyExpireDate as string)
+  const isApplyExpired=currentDate > applyExpireDate
 
   const { createdAt, completionDate } = bounty;
   const daysLeft = calculateDaysLeft();
@@ -112,9 +114,15 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   const userImage = (bounty?.user as any)?.profileImage?.url;
 
-  const applicant = bounty.applicants;
-  // console.log("applicant ==>", applicant);
+
   const isCompleted = bounty.status === "completed";
+
+  const applicant = bounty.applicants as any[]; 
+  const applicantsCount = applicant.length;
+
+  // Check if applicantsLimit is reached
+  const isApplicantsLimitReached = applicantsCount >= (bounty.applicantsLimit as number);
+
 
   return (
     <>
@@ -243,16 +251,18 @@ const Page = async ({ params: { slug } }: PageProps) => {
             <div className="text-lg text-indigo-200">
               {isExpired ? " " : ``}
             </div>
-            {!isCompleted && !isExpired ? (
-              <ApplyBounty
-                bounty={bounty}
-                index={0}
-                user={user}
-                bountyStatus={""}
-              />
-            ) : (
-              ``
-            )}
+            {/* New check for applicants limit */}
+        {!isCompleted && !isExpired && !isApplyExpired ? (
+            <ApplyBounty
+              bounty={bounty}
+              index={0}
+              user={user}
+              bountyStatus={""}
+              isApplicantsLimitReached={isApplicantsLimitReached}
+            />
+          ): (
+          ``
+        )}
           </div>
         </div>
         <div className="py-4">
@@ -267,6 +277,10 @@ const Page = async ({ params: { slug } }: PageProps) => {
                     ? `${(applicant as any[]).length as any} Applied`
                     : "No applicants"}
                 </p>
+                <div className="mt-2 text-lg text-indigo-200">
+              <p>Applicants Limit: {bounty.applicantsLimit as number}</p>
+              <p>Remaining Slots: {(bounty.applicantsLimit as number) - applicantsCount}</p>
+        </div>
               </div>
             </div>
             {/* TIME */}

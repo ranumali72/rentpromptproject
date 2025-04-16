@@ -13,15 +13,17 @@ import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import axios from "axios";
 import Link from "next/link";
+import { Info } from "lucide-react"; 
 
 interface PageProps {
   bounty: any;
   index: number;
   user: User | null;
   bountyStatus: string;
+  isApplicantsLimitReached: boolean;
 }
 
-const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
+const ApplyBounty: React.FC<PageProps> = ({ bounty, user ,isApplicantsLimitReached}) => {
   //--------------------------------------------------deleting bounty---------------------------------------------------------
   const deleteBounty = async (bounty: Bounty) => {
     if (bounty.status === "approved") {
@@ -69,7 +71,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
       }, 500);
     });
   };
-
+console.log("bounty", bounty);
   //--------------------------------------update code here ---------------------------------------------------
   const [isApplied, setIsApplied] = useState<boolean>(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -105,6 +107,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
       setDialogOpen(false);
       return;
     }
+    
     if (completionDateTime >= currentDateTime) {
       setDialogOpen(true);
       return;
@@ -320,14 +323,71 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user }) => {
         ) : (
           <Dialog open={dialogOpen}>
             <DialogTrigger asChild>
-              <Button
-                onClick={message}
-                variant="outline"
-                className="bg-indigo-900 text-white px-2 py-1 hover:bg-indigo-800"
-              >
-                {isApplied ? "Applied" : "Apply"}
-              </Button>
+            <Button
+  onClick={message}
+  variant="outline"
+  className="bg-indigo-900 text-white px-2 py-1 hover:bg-indigo-800"
+  disabled={loading || isApplicantsLimitReached}
+>
+  {isApplied ? (
+    <>
+      {bounty?.applicants?.map((applicant: any) => {
+        if (applicant.userId === user?.id) {
+          if (applicant.status === "accepted")
+            return <span key={applicant.id} className="text-green-500">Accepted</span>;
+          if (applicant.status === "rejected")
+            return <span key={applicant.id} className="text-red-500">Rejected</span>;
+          return <span key={applicant.id} className="text-yellow-500">Pending</span>;
+        }
+      })}
+    </>
+  ) : (
+    "Apply"
+  )}
+</Button>
+
             </DialogTrigger>
+            {isApplied && (
+  <>
+    {bounty?.applicants?.map((applicant: any) => {
+      if (applicant.userId === user?.id) {
+        let color = "text-yellow-400";
+        let defaultMessage = "Your application is pending review.";
+        
+        if (applicant.status === "accepted") {
+          color = "text-green-500";
+          defaultMessage = "Your application has been accepted!";
+        } else if (applicant.status === "rejected") {
+          color = "text-red-500";
+          defaultMessage = "Your application has been rejected.";
+        } else if (applicant.status === "pending") {
+          color = "text-yellow-400";
+          defaultMessage = "Your application is pending review.";
+        }
+
+        return (
+          <span
+            key={applicant.id}
+            className="relative group ml-2"
+          >
+            <span
+              className={`w-3 h-3 inline-block rounded-full ${color}`}
+            >
+              <Info />
+            </span>
+
+            {/* Tooltip */}
+            <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10 hidden group-hover:block bg-white text-black text-xs p-2 rounded shadow-md max-w-xs whitespace-pre-line">
+              {applicant.message || defaultMessage}
+            </div>
+          </span>
+        );
+      }
+    })}
+  </>
+)}
+
+
 
             {/* <Dialog open={dialogOpen}> */}
             <DialogContent className="sm:max-w-[425px] text-center justify-between font-bold shadow-md">
