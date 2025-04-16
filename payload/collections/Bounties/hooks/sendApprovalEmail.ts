@@ -46,6 +46,7 @@ export const sendApprovalEmail = async ({
     } else {
       const oldApplicants = previousDoc?.applicants || [];
       const newApplicants = doc?.applicants || [];
+      
       // WHEN NEW APPLICANT APPLY FOR BOUNTIE THEN OWNER GET EMAIL ABOUT ITS
       try {
         const newEntries = newApplicants.filter((newApp) => {

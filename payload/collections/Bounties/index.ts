@@ -204,7 +204,7 @@ export const Bounties: CollectionConfig = {
       type: "select",
       // defaultValue: "AI",
       options: Bounty_Type.map(({ label, value }) => ({ label, value })),
-      required: true,
+      // required: true,  
       admin: {
         description: "Mention the category or field the bounty is related to.",
       },
