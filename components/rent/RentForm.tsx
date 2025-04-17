@@ -20,7 +20,8 @@ import { GrDocumentPdf } from "react-icons/gr";
 import { SpaceModal } from "@/components/SpaceModal";
 import { FaRegFileWord } from "react-icons/fa";
 import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
-import { Textarea } from "../ui/textarea";
+// import { Textarea } from "../ui/textarea";
+import { UpdatedTextArea } from "../ui/updatedTextArea";
 
 interface RentFormProps {
   rapp: any;
@@ -352,7 +353,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
                       {variable.type === "string" && (
                        <>
-                        <Textarea
+                        <UpdatedTextArea
                           name={variable.name}
                           className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
                           placeholder={
@@ -434,7 +435,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
                       {variable.type === "string" && (
                        <>
-                        <Textarea
+                        <UpdatedTextArea
                           name={variable.name}
                           className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
                           placeholder={
@@ -515,7 +516,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
                       {variable.type === "string" && (
                         <>
-                        <Textarea
+                        <UpdatedTextArea
                           name={variable.name}
                           className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
                           placeholder={
