@@ -150,6 +150,7 @@ export default function CreateBountyForm({ user }) {
           if (response.ok) {
             const bountyData = await response.json();
             const bounty = bountyData.data;
+            console.log("bountyType", bounty?.bountyType);  
 
             const completionDate =
               bounty?.completionDate &&
@@ -171,8 +172,8 @@ export default function CreateBountyForm({ user }) {
               slug: bounty?.slug || "",
               needsApproval: bounty?.needsApproval || "",
               tags: bounty?.tags || [],
-              bountyType: bounty.bountyType,
-              status:bounty?.status
+              status:bounty?.status,
+              bountyType: bounty?.bountyType.value || "", // First use case for UI
             });
           } else {
             console.error("Failed to fetch product data.");
@@ -215,7 +216,9 @@ console.log("we hit handle submit")
       formDataToSend.append("applyExpireDate", formData.applyExpireDate);
       formDataToSend.append("applicantsLimit", formData.applicantsLimit);
       formDataToSend.append("estimatedPrice", formData.estimatedPrice);
-      formDataToSend.append("bountyType", formData.bountyType);
+      if (formData.bountyType) {
+        formDataToSend.append("bountyType", formData.bountyType);
+      }
       formDataToSend.append("user", user?.id);
       formDataToSend.append("termsAccepted", formData.termsAccepted.toString());
 

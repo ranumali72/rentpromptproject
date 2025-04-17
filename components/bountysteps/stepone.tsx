@@ -21,39 +21,10 @@ import { ChevronDown, ChevronUp, X } from "lucide-react";
 //   { value: "ui/ux", label: "UI/UX" },
 // ];
 
-const tagOptions = [
-  {
-    value: "ai",
-    label: "Artificial Intelligence (AI)",
-    description: "Extract structured insights from uploaded images using AI.",
-    price: 25,
-  },
-  {
-    value: "blockchain",
-    label: "Blockchain",
-    description: "Automate removal of duplicates and handle missing data.",
-    price: 15,
-  },
-  {
-    value: "ml",
-    label: "Machine Learning (ML)",
-    description: "Generate concise summaries from lengthy documents.",
-    price: 30,
-  },
-  {
-    value: "mobile",
-    label: "Mobile Application",
-    description: "Extract structured insights from uploaded images using AI.",
-    price: 25,
-  },
-  {
-    value: "web",
-    label: "Web Application",
-    description: "Automate removal of duplicates and handle missing data.",
-    price: 15,
-  },
- 
-];
+
+
+
+
 
 const customStyles = {
   control: (base) => ({
@@ -81,6 +52,7 @@ const StepOne = ({
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [tagOptions, setTagOptions] = useState([]);
   const dropdownRef = useRef(null);
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -99,6 +71,28 @@ const StepOne = ({
       }));
     }
   };
+
+  useEffect(() => {
+    const fetchUseCases = async () => {
+      try {
+        const res = await fetch(`/api/useCases`);
+        const data = await res.json();
+        if (data?.docs) {
+          const formatted = data.docs.map((item) => ({
+            value: item.slug || item.id,
+            label: item.title,
+            description: item.description || "No description provided",
+            price: item.price || 0,
+          }));
+          setTagOptions(formatted);
+        }
+      } catch (err) {
+        console.error("Error fetching use cases:", err);
+      }
+    };
+  
+    fetchUseCases();
+  }, []);
 console.log("formData==>",formData)
   const handleSelectChange = (selectedOptions) => {
     setFormData({

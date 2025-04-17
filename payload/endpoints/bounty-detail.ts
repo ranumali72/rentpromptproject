@@ -34,8 +34,8 @@ export const bountyDetail: PayloadHandler = async (
     termsAccepted: "",
     slug: bounty?.slug,
     needsApproval: bounty?.needsApproval,
-    tags: bounty?.tags,
-    bountyType: bounty.bountyType,
+    // tags: bounty?.tags,
+    bountyType: bounty.useCases,
      };
   
     return res.status(200).json( {success: true, data: bountyDetails });

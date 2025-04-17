@@ -227,17 +227,17 @@ export const Bounties: CollectionConfig = {
       hasMany: false,
     },
     {
-      name: "tags",
-      label: "Tags",
-      type: "select",
-      hasMany: true,
-      options: BOUNTY_TAGS.map(({ label, value }) => ({ label, value })),
+      name: "useCases",
+      label: "Related Use Cases",
+      type: "relationship",
+      relationTo: "useCases",
+      hasMany: true, // or false if you only want to relate a single use case
       required: false,
       admin: {
-        description:
-          "Add tag for the bounty based on its type. You can also select multiple tags.",
+        description: "Select one or more related use cases for this bounty.",
       },
     },
+    
     {
       name: "user",
       type: "relationship",

@@ -341,6 +341,7 @@ const bounties = async (req: Request, res: Response) => {
     applicantsLimit: bounty.applicantsLimit,
       isFeatured: bounty.isFeatured,
       type: bounty.bountyType,
+      tag: bounty.tag,
       status: bounty.status,
       profileImage: bounty?.user?.profileImage?.url,
       creator: bounty?.user?.user_name,

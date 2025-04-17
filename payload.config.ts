@@ -42,6 +42,7 @@ import { Notifications } from "./payload/collections/Notifications";
 
 import { ChatRooms } from "./payload/collections/ChatRooms";
 import { Messages } from "./payload/collections/Message";
+import UseCases from "./payload/collections/UseCases";
 
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
@@ -72,7 +73,8 @@ export default buildConfig({
     Payout,
     Notifications,
     ChatRooms,
-    Messages
+    Messages,
+    UseCases
 
   ],
   routes: {
