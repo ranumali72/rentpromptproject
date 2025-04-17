@@ -184,7 +184,6 @@ export const Rapps: CollectionConfig = {
           const rapp: any = await payload.findByID({
             collection: "rapps",
             id: rappId,
-            depth:0,
           });
           if (!rapp) {
             return res.status(404).json({ error: "Rapp not found." });
