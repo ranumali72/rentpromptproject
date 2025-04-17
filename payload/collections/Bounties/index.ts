@@ -198,17 +198,17 @@ export const Bounties: CollectionConfig = {
         description: "Price in credit (1 rupee = 1 credit)",
       },
     },
-    {
-      name: "bountyType",
-      label: "Bounty Related To",
-      type: "select",
-      // defaultValue: "AI",
-      options: Bounty_Type.map(({ label, value }) => ({ label, value })),
-      // required: true,  
-      admin: {
-        description: "Mention the category or field the bounty is related to.",
-      },
-    },
+    // {
+    //   name: "bountyType",
+    //   label: "Bounty Related To",
+    //   type: "select",
+    //   // defaultValue: "AI",
+    //   options: Bounty_Type.map(({ label, value }) => ({ label, value })),
+    //   // required: true,  
+    //   admin: {
+    //     description: "Mention the category or field the bounty is related to.",
+    //   },
+    // },
     {
       name: "applicantsLimit",
       label: "Applicants Limit",

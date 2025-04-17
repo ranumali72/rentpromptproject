@@ -347,6 +347,7 @@ const bounties = async (req: Request, res: Response) => {
       creator: bounty?.user?.user_name,
       applicants: bounty.applicants?.length,
       createdAt: bounty.createdAt,
+      UseCases:bounty.useCases,
     }));
 
     

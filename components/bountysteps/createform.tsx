@@ -36,7 +36,7 @@ export default function CreateBountyForm({ user }) {
     tags: [],
     slug: "",
     status:"",
-    bountyType: "",
+    useCases: [],
   });
 
   const [clickedButton, setClickedButton] = useState(null);
@@ -48,7 +48,7 @@ export default function CreateBountyForm({ user }) {
     completionDate: "",
     applyExpireDate: "",
     applicantsLimit: "",
-    bountyType: "",
+    useCases: "",
     product_files: "",
   });
 
@@ -92,10 +92,7 @@ export default function CreateBountyForm({ user }) {
       valid = false;
     }
 
-    if (!formData.bountyType) {
-      newErrors.bountyType = "Please select a bounty type.";
-      valid = false;
-    }
+  
 
     setErrors(newErrors);
     return valid;
@@ -150,7 +147,6 @@ export default function CreateBountyForm({ user }) {
           if (response.ok) {
             const bountyData = await response.json();
             const bounty = bountyData.data;
-            console.log("bountyType", bounty?.bountyType);  
 
             const completionDate =
               bounty?.completionDate &&
@@ -173,7 +169,7 @@ export default function CreateBountyForm({ user }) {
               needsApproval: bounty?.needsApproval || "",
               tags: bounty?.tags || [],
               status:bounty?.status,
-              bountyType: bounty?.bountyType.value || "", // First use case for UI
+              useCases: bounty?.useCases?.map(useCase => useCase.id) || [],
             });
           } else {
             console.error("Failed to fetch product data.");
@@ -216,9 +212,9 @@ console.log("we hit handle submit")
       formDataToSend.append("applyExpireDate", formData.applyExpireDate);
       formDataToSend.append("applicantsLimit", formData.applicantsLimit);
       formDataToSend.append("estimatedPrice", formData.estimatedPrice);
-      if (formData.bountyType) {
-        formDataToSend.append("bountyType", formData.bountyType);
-      }
+      formData.useCases.forEach((useCaseId) => {
+        formDataToSend.append("useCases", useCaseId);
+      });
       formDataToSend.append("user", user?.id);
       formDataToSend.append("termsAccepted", formData.termsAccepted.toString());
 
