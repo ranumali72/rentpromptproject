@@ -99,7 +99,7 @@ const ModelDetails = () => {
 
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
-      
+      // console.log("modelSettings",modelSettings)
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
         { obj: formObject, settings: modelSettings, url: base64Image }
@@ -159,6 +159,7 @@ const ModelDetails = () => {
   const handleSettingsChange = (
     updatedSettings: Record<string, number | string>
   ) => {
+    // console.log("updatedSettings")
     setModelSettings(updatedSettings);
   };
 
