@@ -35,6 +35,7 @@ export default function CreateBountyForm({ user }) {
     needsApproval: "",
     tags: [],
     slug: "",
+    status:"",
     bountyType: "",
   });
 
@@ -114,7 +115,7 @@ export default function CreateBountyForm({ user }) {
     }
   }, [user]);
 
-  const totalSteps = 3;
+  const totalSteps = 2;
 
   const nextStep = () => {
     let isValid = true;
@@ -164,14 +165,14 @@ export default function CreateBountyForm({ user }) {
               completionDate: completionDate || "",
               applyExpireDate: applyExpireDate || "",
               applicantsLimit: bounty.applicantsLimit,
-              estimatedPrice:
-                bounty?.estimatedPrice === 0 ? 0 : bounty?.estimatedPrice,
+              estimatedPrice:bounty?.estimatedPrice === 0 ? 0 : bounty?.estimatedPrice,
               product_files: bounty?.product_files || "",
               termsAccepted: "",
               slug: bounty?.slug || "",
               needsApproval: bounty?.needsApproval || "",
               tags: bounty?.tags || [],
               bountyType: bounty.bountyType,
+              status:bounty?.status
             });
           } else {
             console.error("Failed to fetch product data.");
@@ -187,12 +188,12 @@ export default function CreateBountyForm({ user }) {
 
   const handleFormSubmit = async (needsApprovalValue) => {
     setIsLoading(true);
+console.log("we hit handle submit")
+    // if (!validateStepTwo()) {
+    //   setIsLoading(false);
 
-    if (!validateStepThree()) {
-      setIsLoading(false);
-
-      return;
-    }
+    //   return;
+    // }
 
     try {
       const userCoinBalance = user?.coinBalance ?? 0;
@@ -303,6 +304,7 @@ export default function CreateBountyForm({ user }) {
   }, [id]);
 
   useEffect(() => {
+    console.log("formdata==>",formData)
     if (formData.title) {
       localStorage.setItem(getStepKey(), currentStep.toString());
       localStorage.setItem(getStorageKey(), JSON.stringify(formData));
@@ -343,15 +345,15 @@ export default function CreateBountyForm({ user }) {
           />
         );
 
-      case 3:
-        return (
-          <StepThree
-            formData={formData}
-            setFormData={setFormData}
-            errors={errors}
-            setErrors={setErrors}
-          />
-        );
+      // case 3:
+      //   return (
+      //     <StepThree
+      //       formData={formData}
+      //       setFormData={setFormData}
+      //       errors={errors}
+      //       setErrors={setErrors}
+      //     />
+      //   );
 
       default:
         return null;
@@ -415,7 +417,7 @@ export default function CreateBountyForm({ user }) {
                 )}
               </div>
 
-              {currentStep === 3 ? (
+              {currentStep === 2? (
                 <div className="flex gap-4">
                   {/* Publish Button (Without Approval) */}
 
