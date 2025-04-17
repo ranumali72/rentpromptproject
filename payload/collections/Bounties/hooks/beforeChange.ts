@@ -45,6 +45,7 @@ export const clearAdminReviewOnStatusChange: BeforeChangeHook<any> = async ({
   data,
   originalDoc,
 }) => {
+  // console.log("originalDoc", originalDoc);
   if (
     originalDoc?.status === "denied" &&
     (data.status === "pending" || data.status === "approved")
