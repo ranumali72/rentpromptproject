@@ -94,7 +94,7 @@ const runReplicate = async (args: ReplicateInputProps) => {
     };
 
     const output = await replicate.run(model, { input: kokoroInput });
-    return output;
+    return {audioUrl: output};
   }
 
   const input = {

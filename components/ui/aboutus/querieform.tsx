@@ -2,7 +2,9 @@
 import React, { useState } from "react";
 import { toast } from "sonner";
 import { Label } from "../label";
-import { Input } from "@/components/services/servicesinput";
+import { Textarea } from "../textarea";
+import { Input } from "../input";
+import { Button } from "../button";
 
 interface FormData {
   email: string;
@@ -52,12 +54,12 @@ export function QuerieForm() {
     if (!formData.query) {
       fieldErrors.query = "Query is required.";
     }
-    if (!isPrivacyChecked) {
-      toast.error("You must agree to the privacy policy.");
-    }
+    // if (!isPrivacyChecked) {
+    //   toast.error("You must agree to the privacy policy.");
+    // }
 
     setErrors(fieldErrors);
-    return Object.keys(fieldErrors).length === 0 && isPrivacyChecked; 
+    return Object.keys(fieldErrors).length === 0; 
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -106,75 +108,76 @@ export function QuerieForm() {
   };
 
   return (
-    <div className="w-full mx-auto rounded-none md:rounded-md pt-10 px-4 md:p-8">
-      <h2 className="text-3xl font-bold tracking-tight sm:text-3xl text-center">
+    <div className="w-full md:w-1/2 mx-auto rounded-xl pt-10 px-4 md:p-8 bg-gradient-to-bl from-indigo-950 via-indigo-900 to-indigo-950">
+      <h2 className="mb-4 !text-3xl lg:!text-4xl font-bold tracking-tight">
         Write to us
       </h2>
 
      
       <form
-        className="rounded-lg text-white w-full mx-auto"
+        className="rounded-lg text-white w-full mx-auto "
         onSubmit={handleSubmit}
       >
         <div className="flex flex-col md:flex-row md:space-x-4 mt-5">
           <div className="w-full md:w-1/2">
-            <label htmlFor="username" className="text-white">
+            <label htmlFor="username" className="text-white flex text-left">
               User Name
             </label>
-            <input
+            <Input
               id="username"
               name="username"
               type="text"
               placeholder="Enter your name"
               value={formData.username}
               onChange={handleChange}
-              className="w-full mt-1 bg-transparent border border-white text-white placeholder-slate-400 py-2 px-3 rounded focus:outline-none"
+              className="focus:border-t-gray-900"
             />
             {errors.username && (
-              <p className="text-yellow-300 text-sm">{errors.username}</p>
+              <p className="text-yellow-300 text-sm text-left">{errors.username}</p>
             )}
           </div>
 
           <div className="w-full md:w-1/2 mt-4 md:mt-0">
-            <label htmlFor="email" className="text-white">
+            <label htmlFor="email" className="text-white flex text-left">
               Email
             </label>
-            <input
+            <Input
               id="email"
               name="email"
               type="email"
               placeholder="Enter your email"
               value={formData.email}
               onChange={handleChange}
-              className="w-full mt-1 bg-transparent border border-white text-white placeholder-slate-400 py-2 px-3 rounded focus:outline-none"
+              className="focus:border-t-gray-900"
             />
             {errors.email && (
-              <p className="text-yellow-300 text-sm">{errors.email}</p>
+              <p className="text-yellow-300 text-sm text-left">{errors.email}</p>
             )}
           </div>
         </div>
 
         <div className="mt-4">
-          <label htmlFor="query" className="text-white">
+          <label htmlFor="query" className="text-white flex text-left">
             Your Query
           </label>
-          <textarea
+          <Textarea
             id="query"
             name="query"
-            placeholder="Enter your comment here"
+            placeholder="Enter your message here"
             value={formData.query}
             onChange={handleChange}
-            className="w-full mt-1 bg-transparent border border-white text-white placeholder-slate-400 py-2 px-3 h-20 rounded resize-none focus:outline-none"
-          ></textarea>
+            className="focus:border-t-gray-900"
+            rows={6}
+          ></Textarea>
           {errors.query && (
-            <p className="text-yellow-300 text-sm">{errors.query}</p>
+            <p className="text-yellow-300 text-sm text-left">{errors.query}</p>
           )}
         </div>
 
         <div className="mb-4 mb-md-0 mt-4 flex flex-col items-start space-y-2 md:flex-row md:items-center md:space-x-2 md:space-y-0">
           {/* Checkbox with equal width */}
-          <div className="w-full md:w-1/3 flex items-center">
-            <input
+          {/* <div className="w-full md:w-1/3 flex items-center">
+            <Input
               id="privacyPolicy"
               name="privacyPolicy"
               type="checkbox"
@@ -191,18 +194,18 @@ export function QuerieForm() {
                 privacy policy
               </a>
             </label>
-          </div>
+          </div> */}
 
           {/* Spacer div for alignment */}
-          <div className="w-full md:w-1/3"></div>
+
 
           {/* Button with equal width */}
-          <button
-            className=" w-full md:w-1/3 bg-background relative from-black dark:from-zinc-900 dark:to-zinc-900 block dark:bg-zinc-800 text-white rounded-md h-10 font-medium"
+          <Button
+            className=" w-full"
             type="submit"
           >
             {isLoading ? "Submitting..." : "Send →"}
-          </button>
+          </Button>
         </div>
 
         {formSubmitted && (

@@ -6,6 +6,7 @@ import { openai } from "./providers/Openai/field";
 import { falai } from "./providers/FalAi/field";
 import readAccess from "./access/readAccess";
 import { addAuditLogs } from "../globalHooks/auditlog";
+//import { runway } from "./providers/Runway/field";
 export const Models: CollectionConfig = {
   slug: "models",
   admin: {
@@ -217,6 +218,8 @@ export const Models: CollectionConfig = {
         { label: "OpenAI", value: "openai" },
         { label: "Replicate", value: "replicate" },
         { label: "Fal AI", value: "falai" },
+        { label: "Runway", value: "runway" },
+
         // { label: 'Azure OpenAI', value: 'azureopenai' },
         // { label: 'Hugging Face', value: 'huggingface' },
       ],
@@ -228,7 +231,7 @@ export const Models: CollectionConfig = {
     {
       name: "settings",
       type: "array",
-      required: true,
+      required: false,
       defaultValue: [],
       label: "Model Settings",
       admin: { description: "Select the settings that your model accepts" },
@@ -354,13 +357,15 @@ export const Models: CollectionConfig = {
       name: "prodkeys",
       label: "Prod Provider Keys",
       type: "group",
-      fields: [groq, replicate, openai, falai],
+      // fields: [groq, replicate, openai, falai , runway],
+      fields: [groq, replicate, openai, falai ],
     },
     // testkeys
     {
       name: "testkeys",
       label: "Test Provider Keys",
       type: "group",
+      // fields: [groq, replicate, openai, falai , runway],
       fields: [groq, replicate, openai, falai],
     },
     {
@@ -411,12 +416,13 @@ export const Models: CollectionConfig = {
       type: "array",
       name: "examples",
       label: "Prompt Examples",
+      required: false,
       fields: [
         {
           type: "text",
           name: "example",
           label: "Example Prompt",
-          required: true,
+          required: false,
           admin: {
             placeholder: "your prompt",
           },

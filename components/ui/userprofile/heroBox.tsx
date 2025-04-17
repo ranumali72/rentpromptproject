@@ -71,7 +71,7 @@ function PlanCard({
               translateZ="40"
               className="text-lg font-bold text-white line-clamp-1 break-words whitespace-normal capitalize"
             >
-              {name}
+             {organization}/{name}
             </CardItem>
 
             {/* Card Description */}
@@ -127,10 +127,10 @@ function HeroBoxes() {
   }, []);
 
   return (
-    <div className="px-4 py-10 mx-auto">
-      {model.length < 0 && (
+    <div className="px-4 py-6 md:py-10 mx-auto">
+      {model.length > 0 && (
         <div className="mb-2 flex flex-col max-w-lg">
-          <h2 className="text-4xl font-semibold text-white">Featured Models</h2>
+          <h2 className="text-2xl md:text-4xl font-semibold text-white">Featured Models</h2>
           <p className="text-gray-400 max-sm:text-sm">
             Explore top-tier AI models handpicked for exceptional performance
             and versatility across various creative and professional tasks.

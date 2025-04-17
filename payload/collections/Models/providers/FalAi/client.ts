@@ -5,6 +5,7 @@ interface FalAiInputProps {
   model: string;
   prompt: string;
   image?: any;
+  image_url?: any;
   settings: {
     seed?: number | null;
     steps?: number | 1;
@@ -14,12 +15,28 @@ interface FalAiInputProps {
     guidance_scale?: number;
     num_frames?: number;
     export_fps?: number;
-   
+
   };
 }
 
+interface FalAiResponse {
+  audioUrl?: string;
+  imageUrl?: string;
+  videoUrl?: any;
+  requestId?: string;
+  rawResponse: any;
+}
+
+interface FalAIOutput {
+  image_url?: string;
+  video_url?: string;
+  audio_url?: string;
+  // Add other potential output properties based on Fal AI API documentation
+  [key: string]: any; // Allow for other dynamic properties
+}
+
 const runFalAi = async (args: FalAiInputProps) => {
-  const { apiKey, model, prompt, image, settings } = args;
+  const { apiKey, model, prompt, image, image_url, settings } = args;
   const {
     export_fps,
     guidance_scale,
@@ -35,29 +52,59 @@ const runFalAi = async (args: FalAiInputProps) => {
     fal.config({
       credentials: apiKey,
     });
-    // console.log("args", args);
-    // console.log("settings falAi", settings);
+
+    // Base input object
+    const input: any = {
+      ...(prompt && { prompt }),
+      ...(image && { image_url: image }),
+    };
+
+    // Add settings if they exist
+    if (settings) {
+      input.seed = seed ?? 2;
+      input.seconds_start = seconds_start || 0;
+      input.seconds_total = seconds_total || 30;
+      input.num_inference_steps = num_inference_steps || 4;
+      input.guidance_scale = guidance_scale || 7.5;
+      input.num_frames = num_frames || 16;
+      input.export_fps = export_fps || 8;
+      input.steps = steps || 10;
+    }
+
     // Submit the request to the Fal AI API
     const result = await fal.subscribe(model, {
-      input: {
-        prompt: prompt,
-        seed: settings.seed ?? 2,
-        num_inference_steps: settings.num_inference_steps || 4,
-        guidance_scale: settings.guidance_scale || 7.5,
-        num_frames: settings.num_frames || 16,
-        export_fps: settings.export_fps || 8,
-        seconds_start: 0,
-        seconds_total: 30,
-        steps: 100,
+      input,
+      logs: true,
+      onQueueUpdate: (update) => {
+        if (update.status === "IN_PROGRESS") {
+          update.logs.map((log) => log.message).forEach(console.log);
+        }
       },
-      // logs: true,
-      // onQueueUpdate: (update) => {
-      //   if (update.status === "IN_PROGRESS") {
-      //     update.logs.map((log) => log.message).forEach(console.log);
-      //   }
-      // },
     });
-    return result.data.audio_file?.url; // Return the result data containing video URL
+
+    // Determine the output type based on the model/response
+    const response: FalAiResponse = {
+      rawResponse: result,
+      requestId: result.requestId,
+    };
+
+    // Check for audio output
+    if (result.data?.audio_file?.url) {
+      response.audioUrl = result.data.audio_file.url;
+    }
+
+    // Check for image output based on the provided response structure
+    if (result.data?.image?.url) {
+      response.imageUrl = result.data.image.url;
+    }
+
+    // Check for video output
+    if (result.data?.video?.url) {
+      response.videoUrl = result.data.video.url;
+    }
+    
+    return response;
+
   } catch (error) {
     console.error("FalAIClient Error:", error);
     throw new Error(

@@ -65,7 +65,7 @@ export default function MultiStepForm() {
   }, [isClient]);
 
   useEffect(() => {
-    if (isClient) {
+    if (isClient  && !id) {
       localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(formData));
       localStorage.setItem(STORAGE_KEY_STEP, step.toString());
     }

@@ -8,7 +8,8 @@ export const calculateOrderFins = async ( pricePackage: Price) => {
         // const totalBasePrice = ((pricePackage?.rate) ? (pricePackage?.rate) : 1) * (totalCoins? totalCoins: 1)
         const totalBasePrice = pricePackage.numberOfCoins;
         const totalTax = (((pricePackage?.tax) ? (pricePackage?.tax) : 0) / 100) * totalBasePrice; // configure tax
-        const total = totalBasePrice + totalTax;
+        const paymentGatewayCharge = totalBasePrice * 0.02; 
+        const total = Number(totalBasePrice) + Number(totalTax) + Number(paymentGatewayCharge);
 
         return { totalCoins, totalBasePrice, totalTax, total };
     } else {

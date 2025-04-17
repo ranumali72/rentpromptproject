@@ -18,8 +18,8 @@ export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {
         title: {
-          default: "RentPrompts - One Stop Marketplace for Generative AI",
-          template: "RentPrompts - %s",
+          default: "One Stop Generative AI Marketplace | Rentprompts",
+          template: "Rentprompts - %s",
         },
         metadataBase: new URL("https://rentprompts.com"),
         alternates: {
@@ -29,7 +29,7 @@ export const metadata: Metadata =
           "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
         twitter: {
           card: "summary_large_image",
-          title: "RentPrompts - One Stop Marketplace for Generative AI",
+          title: "One Stop Generative AI Marketplace | Rentprompts",
           description:
             "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
           creator: "https://rentprompts.com/",
