@@ -14,6 +14,7 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import { Metadata } from "next";
+import ApplicantList from "@/components/Bunty/applicantList";
 
 interface PageProps {
   params: {
@@ -21,9 +22,7 @@ interface PageProps {
   };
 }
 
-export async function generateMetadata(
-  { params }
-): Promise<Metadata> {
+export async function generateMetadata({ params }): Promise<Metadata> {
   const payload = await getPayloadClient();
   // const previousImage = (await parent).openGraph?.images || [];
 
@@ -35,38 +34,41 @@ export async function generateMetadata(
       },
     },
   });
-const bountieData= bountie?.docs[0] as any;
+  const bountieData = bountie?.docs[0] as any;
 
-const bountieTitle = bountieData?.title ?? "Default Blog Title"; // Fallback title
-  const bountieContent = bountieData?.content?.slice(0, 150) ?? "Default description";
+  const bountieTitle = bountieData?.title ?? "Default Blog Title"; // Fallback title
+  const bountieContent =
+    bountieData?.content?.slice(0, 150) ?? "Default description";
   // const img = bountie?.docs[0]?.images[0]?.image?.url;
   const bountieUrl = `${process.env.PAYLOAD_PUBLIC_SITE_URL}/bounties/${bountie.slug}`;
-  const bountieimg = "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
+  const bountieimg =
+    "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
 
-  const metadata:Metadata = process.env.SERVER_ENV === 'prod' 
-  ? {
-    title: bountieTitle,
-    description: bountieContent,
-    alternates: {
-      canonical: `/bounties/${bountieData?.slug}`,
-    },
-    openGraph: {
-      title: bountieTitle,
-      description: bountieContent,
-      url: bountieUrl,
-      siteName: "Rentprompt.com",
-      images: [bountieimg],
-    },
-    verification: {
-      google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
-    },
-  } : null;
+  const metadata: Metadata =
+    process.env.SERVER_ENV === "prod"
+      ? {
+          title: bountieTitle,
+          description: bountieContent,
+          alternates: {
+            canonical: `/bounties/${bountieData?.slug}`,
+          },
+          openGraph: {
+            title: bountieTitle,
+            description: bountieContent,
+            url: bountieUrl,
+            siteName: "Rentprompt.com",
+            images: [bountieimg],
+          },
+          verification: {
+            google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+          },
+        }
+      : null;
 
   return metadata;
 }
 
 const Page = async ({ params: { slug } }: PageProps) => {
-
   const nextCookies = cookies();
   const { user } = await getServerSideUser(nextCookies);
 
@@ -81,7 +83,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
     },
   });
   const bounty = bountyData.docs[0];
-
+  console.log("bounty", bounty);
   if (!bounty) {
     return <div>Bounty not found</div>;
   }
@@ -112,14 +114,16 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   const userImage = (bounty?.user as any)?.profileImage?.url;
 
+
+  const isCompleted = bounty.status === "completed";
+
   const applicant = bounty.applicants as any[]; 
   const applicantsCount = applicant.length;
 
   // Check if applicantsLimit is reached
   const isApplicantsLimitReached = applicantsCount >= (bounty.applicantsLimit as number);
 
-  const isCompleted=bounty.status==="completed"
-  
+
   return (
     <>
       <Loader />
@@ -146,7 +150,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   src={coinImage.src}
                   alt="Coin"
                   className="w-8 h-9 md:w-11 md:h-12"
-                   loading="lazy"
+                  loading="lazy"
                 />
               </>
             )}
@@ -179,7 +183,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 src={userImage}
                 alt={`${userName}'s Profile`}
                 className="w-8 h-8 md:w-10 md:h-10 rounded-full object-cover"
-                 loading="lazy"
+                loading="lazy"
               />
             ) : (
               <img
@@ -188,11 +192,13 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 }
                 alt={`${userName}'s Profile`}
                 className="w-8 h-8 md:w-10 md:h-10 rounded-full"
-                 loading="lazy"
+                loading="lazy"
               />
             )}
 
-            <Link href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}>
+            <Link
+              href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}
+            >
               {(bounty?.user as { user_name: string })?.user_name ? (
                 <p className="text-lg md:text-lg text-gray-300 font-bold">
                   {" "}
@@ -267,8 +273,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
               <div className="py-2">
                 <h3 className="text-lg font-bold pb-1 ">APPLICANTS</h3>
                 <p className="text-lg text-indigo-200 ">
-                  {(applicant as any []).length !== 0
-                    ? `${(applicant as any []).length as any} Applied`
+                  {(applicant as any[]).length !== 0
+                    ? `${(applicant as any[]).length as any} Applied`
                     : "No applicants"}
                 </p>
                 <div className="mt-2 text-lg text-indigo-200">
@@ -337,6 +343,10 @@ const Page = async ({ params: { slug } }: PageProps) => {
             </div>
           </div>
         </div>
+
+        {user &&( user.id === (bounty?.user as { id: string })?.id) && ( 
+          <>{applicant && <ApplicantList applicants={applicant as any[]} />}</>
+        )}
       </div>
     </>
   );

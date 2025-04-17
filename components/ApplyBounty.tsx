@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import axios from "axios";
 import Link from "next/link";
-import { Info } from "lucide-react"; 
+import { Info } from "lucide-react";
 
 interface PageProps {
   bounty: any;
@@ -23,14 +23,18 @@ interface PageProps {
   isApplicantsLimitReached: boolean;
 }
 
-const ApplyBounty: React.FC<PageProps> = ({ bounty, user ,isApplicantsLimitReached}) => {
+const ApplyBounty: React.FC<PageProps> = ({
+  bounty,
+  user,
+  isApplicantsLimitReached,
+}) => {
   //--------------------------------------------------deleting bounty---------------------------------------------------------
   const deleteBounty = async (bounty: Bounty) => {
     if (bounty.status === "approved") {
       toast.error("Cannot delete an approved bounty");
       return;
     }
-    setLoading(true)
+    setLoading(true);
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
@@ -46,15 +50,15 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user ,isApplicantsLimitReach
 
       if (res.ok) {
         toast.success("Bounty deleted Successfully");
-        setISDialogOpen(false)
+        setISDialogOpen(false);
         window.location.href = "/bounties"; //
       } else {
         toast.error(data.errors[0].message);
       }
     } catch (err) {
       console.log(err);
-    }finally{
-      setLoading(false)
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -71,7 +75,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, user ,isApplicantsLimitReach
       }, 500);
     });
   };
-console.log("bounty", bounty);
+  console.log("bounty", bounty);
   //--------------------------------------update code here ---------------------------------------------------
   const [isApplied, setIsApplied] = useState<boolean>(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -81,9 +85,7 @@ console.log("bounty", bounty);
   useEffect(() => {
     if (bounty && Array.isArray(bounty.applicants) && user) {
       if (
-        bounty.applicants.some(
-          (applicant: any) => applicant.userId === user.id
-        )
+        bounty.applicants.some((applicant: any) => applicant.userId === user.id)
       ) {
         setIsApplied(true);
       }
@@ -107,7 +109,7 @@ console.log("bounty", bounty);
       setDialogOpen(false);
       return;
     }
-    
+
     if (completionDateTime >= currentDateTime) {
       setDialogOpen(true);
       return;
@@ -171,18 +173,17 @@ console.log("bounty", bounty);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    
-  
+
     if (!validateForm()) return;
-  
+
     let uploadedFileId = null;
     setLoading(true);
-  
+
     // File upload logic
     if (file) {
       const fileFormData = new FormData();
       fileFormData.append("file", file);
-  
+
       try {
         const mediaRes = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files?depth=0`,
@@ -192,9 +193,9 @@ console.log("bounty", bounty);
             body: fileFormData,
           }
         );
-  
+
         const mediaData = await mediaRes.json();
-  
+
         if (mediaRes.ok) {
           uploadedFileId = mediaData.doc.id; // Store only the file ID
         } else {
@@ -205,7 +206,7 @@ console.log("bounty", bounty);
         return;
       }
     }
-  
+
     // Create new applicant with only the file ID
     const updatedApplicant = {
       userId: user?.id,
@@ -213,27 +214,30 @@ console.log("bounty", bounty);
       phone,
       linkedin,
       approach,
-      relatedFile: uploadedFileId ? uploadedFileId : null, 
+      relatedFile: uploadedFileId ? uploadedFileId : null,
     };
-    
+
     try {
       // Fetch existing bounty applicants
       const { data: existingBounty } = await axios.get(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`
       );
-      
-  
+
       // Map over existing applicants and extract the file IDs
-      const updatedExistingApplicants = existingBounty.applicants?.map(applicant => ({
-        ...applicant,
-        relatedFile: applicant.relatedFile
-                  ? applicant.relatedFile.map(file => file.id) // Convert to file IDs if relatedFile exists
-                  : "" // If relatedFile doesn't exist, set it to an empty array
-      }));
+      const updatedExistingApplicants = existingBounty.applicants?.map(
+        (applicant) => ({
+          ...applicant,
+          relatedFile: applicant.relatedFile
+            ? applicant.relatedFile.map((file) => file.id) // Convert to file IDs if relatedFile exists
+            : "", // If relatedFile doesn't exist, set it to an empty array
+        })
+      );
 
       // Add the new applicant with only the file ID
-      const newUpdatedApplicants = updatedExistingApplicants ? [...updatedExistingApplicants, updatedApplicant] : [updatedApplicant];
-  
+      const newUpdatedApplicants = updatedExistingApplicants
+        ? [...updatedExistingApplicants, updatedApplicant]
+        : [updatedApplicant];
+
       // Update the bounty with the new list of applicants
 
       try {
@@ -248,17 +252,14 @@ console.log("bounty", bounty);
       } catch (patchError) {
         console.error("Error updating bounty:", patchError);
         toast.error("Failed to Apply.");
-      }
-      finally {
+      } finally {
         setLoading(false); // Enable button when API call completes
       }
     } catch (error) {
       toast.error("Failed to apply.");
-    }
-    finally {
+    } finally {
       setLoading(false); // Enable button when API call completes
     }
-    
   };
 
   return (
@@ -266,7 +267,7 @@ console.log("bounty", bounty);
       <div className="flex flex-wrap gap-2">
         {user && user.id === bounty?.user.id ? (
           <div className="flex gap-1">
-            <Link  href={`/dashboard/create/bounty?Id=${bounty?.id}`}>
+            <Link href={`/dashboard/create/bounty?Id=${bounty?.id}`}>
               <Button
                 variant="outline"
                 className=" flex bg-indigo-700 px-2  hover:bg-white hover:text-indigo-900 "
@@ -285,12 +286,12 @@ console.log("bounty", bounty);
               </DialogTrigger>
               <DialogContent>
                 <div>
-                <button
-                onClick={() => setISDialogOpen(false)}
-                className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
-              >
-                <X size={15} />
-              </button>
+                  <button
+                    onClick={() => setISDialogOpen(false)}
+                    className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
+                  >
+                    <X size={15} />
+                  </button>
                   <h1 className="text-center text-bold py-2 text-lg md:text-2xl">
                     {" "}
                     Are you sure want to delete bounty ?{" "}
@@ -313,8 +314,6 @@ console.log("bounty", bounty);
                     >
                       {loading ? "Deleting..." : "Delete"}
                     </Button>
-
-                    
                   </div>
                 </div>
               </DialogContent>
@@ -323,72 +322,79 @@ console.log("bounty", bounty);
         ) : (
           <Dialog open={dialogOpen}>
             <DialogTrigger asChild>
-            <Button
-  onClick={message}
-  variant="outline"
-  className="bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm text-white w-full"
 
-  disabled={loading || isApplicantsLimitReached}
->
-  {isApplied ? (
-    <>
-      {bounty?.applicants?.map((applicant: any) => {
-        if (applicant.userId === user?.id) {
-          if (applicant.status === "accepted")
-            return <span key={applicant.id} className="text-green-500">Accepted</span>;
-          if (applicant.status === "rejected")
-            return <span key={applicant.id} className="text-red-500">Rejected</span>;
-          return <span key={applicant.id} className="text-yellow-500">Pending</span>;
-        }
-      })}
-    </>
-  ) : (
-    "Apply"
-  )}
-</Button>
-
+              <Button
+                onClick={message}
+                variant="outline"
+                className="bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm text-white w-full"
+  
+                disabled={loading || isApplicantsLimitReached}
+              >
+                {isApplied ? (
+                  <>
+                    {bounty?.applicants?.map((applicant: any) => {
+                      if (applicant.userId === user?.id) {
+                        if (applicant.applicantStatus === "approved")
+                          return (
+                            <span key={applicant.id} className="text-green-500">
+                              Accepted
+                            </span>
+                          );
+                        if (applicant.applicantStatus === "rejected")
+                          return (
+                            <span key={applicant.id} className="text-red-500">
+                              Rejected
+                            </span>
+                          );
+                        return (
+                          <span key={applicant.id} className="text-yellow-500">
+                            Pending
+                          </span>
+                        );
+                      }
+                    })}
+                  </>
+                ) : (
+                  "Apply"
+                )}
+              </Button>
             </DialogTrigger>
             {isApplied && (
-  <>
-    {bounty?.applicants?.map((applicant: any) => {
-      if (applicant.userId === user?.id) {
-        let color = "text-yellow-400";
-        let defaultMessage = "Your application is pending review.";
-        
-        if (applicant.status === "accepted") {
-          color = "text-green-500";
-          defaultMessage = "Your application has been accepted!";
-        } else if (applicant.status === "rejected") {
-          color = "text-red-500";
-          defaultMessage = "Your application has been rejected.";
-        } else if (applicant.status === "pending") {
-          color = "text-yellow-400";
-          defaultMessage = "Your application is pending review.";
-        }
+              <>
+                {bounty?.applicants?.map((applicant: any) => {
+                  if (applicant.userId === user?.id) {
+                    let color = "text-yellow-400";
+                    let defaultMessage = "Your application is pending review.";
 
-        return (
-          <span
-            key={applicant.id}
-            className="relative group ml-2"
-          >
-            <span
-              className={`w-3 h-3 inline-block rounded-full ${color}`}
-            >
-              <Info />
-            </span>
+                    if (applicant.applicantStatus === "approved") {
+                      color = "text-green-500";
+                      defaultMessage = "Your application has been accepted!";
+                    } else if (applicant.applicantStatus === "rejected") {
+                      color = "text-red-500";
+                      defaultMessage = "Your application has been rejected.";
+                    } else if (applicant.applicantStatus === "pending") {
+                      color = "text-yellow-400";
+                      defaultMessage = "Your application is pending review.";
+                    }
 
-            {/* Tooltip */}
-            <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10 hidden group-hover:block bg-white text-black text-xs p-2 rounded shadow-md max-w-xs whitespace-pre-line">
-              {applicant.message || defaultMessage}
-            </div>
-          </span>
-        );
-      }
-    })}
-  </>
-)}
+                    return (
+                      <span key={applicant.id} className="relative group ml-2">
+                        <span
+                          className={`w-3 h-3 inline-block rounded-full ${color}`}
+                        >
+                          <Info />
+                        </span>
 
-
+                        {/* Tooltip */}
+                        <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10 hidden group-hover:block bg-white text-black text-xs p-2 rounded shadow-md max-w-xs whitespace-pre-line">
+                          {applicant.message || defaultMessage}
+                        </div>
+                      </span>
+                    );
+                  }
+                })}
+              </>
+            )}
 
             {/* <Dialog open={dialogOpen}> */}
             <DialogContent className="sm:max-w-[425px] text-center justify-between font-bold shadow-md">
@@ -512,7 +518,9 @@ console.log("bounty", bounty);
                     </Link>
                   </label>
                   {termsError && (
-                    <p className="text-red-500 text-sm text-start">{termsError}</p>
+                    <p className="text-red-500 text-sm text-start">
+                      {termsError}
+                    </p>
                   )}
                 </div>
 
@@ -522,7 +530,7 @@ console.log("bounty", bounty);
                     className="bg-white text-indigo-900 rounded-l hover:bg-indigo-500 hover:text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition-all duration-200"
                     disabled={loading}
                   >
-                   {loading ? "Applying..." : "Apply"}
+                    {loading ? "Applying..." : "Apply"}
                   </button>
                 </div>
               </form>
@@ -535,4 +543,3 @@ console.log("bounty", bounty);
 };
 
 export default ApplyBounty;
-

@@ -9,7 +9,7 @@ export const createChatRoomOnAccept: CollectionAfterChangeHook = async ({ doc, p
     for (const applicant of applicants) {
       const prevApplicant = previousDoc.applicants?.find(a => a.userId === applicant.userId);
   
-      if (applicant.status === 'accepted' && prevApplicant?.status !== 'accepted') {
+      if (applicant.applicantStatus === 'approved' && prevApplicant?.applicantStatus !== 'approved') {
         const existing = await req.payload.find({
           collection: 'chatrooms',
           where: {

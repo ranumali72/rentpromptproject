@@ -44,6 +44,7 @@ import AccountDropdown4 from "./ui/header/profilenav";
 import ShinnyButton from "./ui/ShinnyButton";
 import { usePathname, useRouter } from "next/navigation";
 import StaticUserBalance from "./ui/header/staticpricing";
+import NotificationBell from "./notification/NotificationBell";
 
 const Navbar = ({ user }) => {
   const router = useRouter();
@@ -182,7 +183,10 @@ const Navbar = ({ user }) => {
           </div>
 
           <div className="w-fit justify-self-center">
-            <Link href="/" className="flex justify-self-center my-auto betalogo">
+            <Link
+              href="/"
+              className="flex justify-self-center my-auto betalogo"
+            >
               <Icons.betalogo
                 className={`${
                   showLayers ? "h-10" : "h-8"
@@ -209,8 +213,11 @@ const Navbar = ({ user }) => {
                 />
               )}
             </div>
-            <div className="checkprofile">  
-            <AccountDropdown4 user={user} />
+            <div className="pl-2">
+              <NotificationBell />
+            </div>
+            <div className="checkprofile">
+              <AccountDropdown4 user={user} />
             </div>
           </div>
         </div>
@@ -247,7 +254,12 @@ const Navbar = ({ user }) => {
               >
                 <button
                   className={`${
-                    ["/ai-apps", "/marketplace", "/products", "/generate"].includes(href)
+                    [
+                      "/ai-apps",
+                      "/marketplace",
+                      "/products",
+                      "/generate",
+                    ].includes(href)
                       ? "bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent"
                       : ""
                   } ${
@@ -303,61 +315,93 @@ const Navbar = ({ user }) => {
               {/* First Navbar Options */}
               <li>
                 <Link href="/dashboard" className="flex gap-2 items-center">
-                    <LayoutDashboard/>
-                    SELL
+                  <LayoutDashboard />
+                  SELL
                 </Link>
               </li>
               <li>
-                <Link href="/community/" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                <Icons.communtiy />
+                <Link
+                  href="/community/"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                >
+                  <Icons.communtiy />
                   COMMUNITY
                 </Link>
               </li>
               <li>
-                <Link href="/bounties" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                <Icons.bountyicon />
-                BOUNTY
+                <Link
+                  href="/bounties"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                >
+                  <Icons.bountyicon />
+                  BOUNTY
                 </Link>
               </li>
               <li>
-                <Link href="/ai-apps" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                <Icons.renticon />
-                <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
-                AI APPS
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/marketplace" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                <Icons.exploreicon />
-                <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
-                MARKETPLACE
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/generate" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                <Icons.generateicon />
+                <Link
+                  href="/ai-apps"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                >
+                  <Icons.renticon />
                   <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
-                GENERATE
+                    AI APPS
                   </span>
                 </Link>
               </li>
               <li>
-                <Link href="/academy" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                <Icons.academyicon />
-                ACADEMY
+                <Link
+                  href="/marketplace"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                >
+                  <Icons.exploreicon />
+                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
+                    MARKETPLACE
+                  </span>
                 </Link>
               </li>
               <li>
-                <Link href="/blog" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                <Icons.blogicon />
-                BLOGS
+                <Link
+                  href="/generate"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                >
+                  <Icons.generateicon />
+                  <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
+                    GENERATE
+                  </span>
                 </Link>
               </li>
               <li>
-                <Link href="/aboutus" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
-                <Globe />
+                <Link
+                  href="/academy"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                >
+                  <Icons.academyicon />
+                  ACADEMY
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/blog"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                >
+                  <Icons.blogicon />
+                  BLOGS
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/aboutus"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                >
+                  <Globe />
                   ABOUT US
                 </Link>
               </li>
