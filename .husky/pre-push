@@ -1,0 +1,3 @@
+echo "hello bhai"
+
+exit 1

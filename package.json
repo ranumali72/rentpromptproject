@@ -18,7 +18,8 @@
     "copyfiles-otherOne": "copyfiles -u 1 \"payload/**/*.{html,css,scss,ttf,woff,woff2,eot,svg,jpg,jpeg,webp,png}\"  dist/payload/",
     "copyfiles-otherTwo": "copyfiles -u 1  \"components/**/*.{html,css,scss,ttf,woff,woff2,eot,svg,jpg,jpeg,webp,png}\" dist/components/",
     "copyfiles": "yarn create-app && yarn copyfiles-app && yarn copyfiles-otherOne && yarn copyfiles-otherTwo",
-    "lint": "next lint"
+    "lint": "next lint",
+    "prepare": "husky"
   },
   "dependencies": {
     "-": "^0.0.1",
@@ -170,6 +171,7 @@
     "css-loader": "^7.1.2",
     "eslint": "^8",
     "eslint-config-next": "13.5.6",
+    "husky": "^9.1.7",
     "nodemon": "^3.0.1",
     "postcss": "^8",
     "postcss-loader": "^8.1.1",
