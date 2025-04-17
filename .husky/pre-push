@@ -1,3 +1,11 @@
-echo "hello bhai"
-echo "this is something new"
-exit 1
+echo "husky - pre-push\n"
+echo "Running pre-push hooks...\n"
+
+
+yarn generate:types
+
+yarn build
+
+
+echo "\npre-push hooks finished\n"
+echo "Done\n"
