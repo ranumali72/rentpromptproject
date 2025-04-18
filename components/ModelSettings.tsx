@@ -568,21 +568,6 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
     setLocalSettings(relevantSettings);
   }, [model]);
 
-  // const handleFieldChang = (name: string, value: any) => {
-  //   console.log("name and values", name, value);
-  //   const updatedSettings = { ...localSettings, [name]: value };
-  //   console.log("updatedSettings", updatedSettings);
-
-  //   setLocalSettings(updatedSettings);
-  //   onSettingsChange(updatedSettings);
-  // };
-
-  // const handleTagClick = (opt: string) => {
-  //   const updatedSelection = selectedOptions === opt ? null : opt; // toggle selection
-  //   setSelectedOptions(updatedSelection); // update local state
-  //   onSettingsChange({ voice: updatedSelection }); // pass as object to match expected type
-  // };
-
   const handleFieldChange = (name?: string, value?: any, type?: string) => {
     
     let updatedSettings = { ...localSettings };
@@ -628,8 +613,6 @@ const ModelSettings: React.FC<ModelSettingsProps> = ({
         };
     }
   };
-  // console.log("model.settings",model.settings)
-
 
   const renderSettingInput = (setting: any) => {
     const { name, description, type, options, allowMultiple } = setting;
