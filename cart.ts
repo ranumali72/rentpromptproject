@@ -16,4 +16,4 @@ cartRouter.get("/", (req, res) => {
   return nextApp.render(req, res, "/cart", query);
 });
 
-export default cartRouter;
+export default cartRouter
