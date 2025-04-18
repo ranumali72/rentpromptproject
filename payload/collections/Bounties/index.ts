@@ -22,6 +22,7 @@ import { sendApprovalEmail } from "./hooks/sendApprovalEmail";
 import { isOwnerOrAdminFieldAccess } from "./hooks/accessHook";
 
 import { createChatRoomOnAccept } from "./hooks/createChatRoomOnAccept";
+import CustomUseCaseSelect from "../../components/CustomUseCaseSelect";
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
@@ -209,6 +210,17 @@ export const Bounties: CollectionConfig = {
     //     description: "Mention the category or field the bounty is related to.",
     //   },
     // },
+    {
+      name: "bountyType",
+      label: "Bounty Related To",
+      type: "text",
+      admin: {
+        components: {
+          Field: CustomUseCaseSelect, // 👈 Use our custom field
+        },
+      },
+    },
+    
     {
       name: "applicantsLimit",
       label: "Applicants Limit",

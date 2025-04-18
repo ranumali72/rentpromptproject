@@ -37,6 +37,7 @@ export default function CreateBountyForm({ user }) {
     slug: "",
     status:"",
     useCases: [],
+    bountyType:""
   });
 
   const [clickedButton, setClickedButton] = useState(null);
@@ -169,6 +170,7 @@ export default function CreateBountyForm({ user }) {
               needsApproval: bounty?.needsApproval || "",
               tags: bounty?.tags || [],
               status:bounty?.status,
+              bountyType:bounty?.bountyType,
               useCases: bounty?.useCases?.map(useCase => useCase.id) || [],
             });
           } else {
@@ -212,6 +214,7 @@ console.log("we hit handle submit")
       formDataToSend.append("applyExpireDate", formData.applyExpireDate);
       formDataToSend.append("applicantsLimit", formData.applicantsLimit);
       formDataToSend.append("estimatedPrice", formData.estimatedPrice);
+      formDataToSend.append("bountyType", formData.bountyType);
       formData.useCases.forEach((useCaseId) => {
         formDataToSend.append("useCases", useCaseId);
       });

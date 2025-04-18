@@ -21,11 +21,6 @@ import { ChevronDown, ChevronUp, X } from "lucide-react";
 //   { value: "ui/ux", label: "UI/UX" },
 // ];
 
-
-
-
-
-
 const customStyles = {
   control: (base) => ({
     ...base,
@@ -77,11 +72,14 @@ const StepOne = ({
       try {
         const res = await fetch(`/api/useCases`);
         const data = await res.json();
+        // console.log("<==data==>", data);
         if (data?.docs) {
           const formatted = data.docs.map((item) => ({
             id: item.id,
-            value: item.slug || item.id,
-            label: item.title,
+            // value: item.slug || item.id,
+            // label: item.title,
+            value: item.value || item.id,
+            label: item.label,
             description: item.description || "No description provided",
             price: item.price || 0,
           }));
@@ -91,35 +89,36 @@ const StepOne = ({
         console.error("Error fetching use cases:", err);
       }
     };
-  
+
     fetchUseCases();
   }, []);
-console.log("formData==>",formData)
+  console.log("formData==>", formData);
 
-const handleUseCaseSelect = (useCase) => {
-  // If the selected use case is already the current one, deselect it
-  if (formData.useCases[0] === useCase.id) {
-    setFormData(prev => ({
+  const handleUseCaseSelect = (useCase) => {
+    console.log("useCase==>", useCase);
+    // If the selected use case is already the current one, deselect it
+    if (formData.useCases[0] === useCase.id) {
+      setFormData((prev) => ({
+        ...prev,
+        useCases: [],
+        estimatedPrice: "",
+      }));
+    } else {
+      // Otherwise, select the new use case (replacing any previous selection)
+      setFormData((prev) => ({
+        ...prev,
+        bountyType: useCase?.value,
+        useCases: [useCase.id], // Store as array with single item
+        estimatedPrice: useCase.price.toString(),
+      }));
+    }
+
+    // Clear error if a use case is selected
+    setErrors((prev) => ({
       ...prev,
-      useCases: [],
-      estimatedPrice: ""
+      useCases: "",
     }));
-  } else {
-    // Otherwise, select the new use case (replacing any previous selection)
-    setFormData(prev => ({
-      ...prev,
-      useCases: [useCase.id], // Store as array with single item
-      estimatedPrice: useCase.price.toString()
-    }));
-  }
-
-  // Clear error if a use case is selected
-  setErrors(prev => ({
-    ...prev,
-    useCases: ""
-  }));
-};
-
+  };
 
   const handleSelectChange = (selectedOptions) => {
     setFormData({
@@ -234,31 +233,34 @@ const handleUseCaseSelect = (useCase) => {
       </div>
 
       <div className="max-h-80 overflow-y-auto pr-2 space-y-2">
-  {tagOptions.map((useCase) => {
-    const isSelected = formData.useCases[0] === useCase.id; // Check first element only
-    return (
-      <div
-        key={useCase.id}
-        className={`rounded-lg p-4 shadow-md cursor-pointer transition-colors duration-200 flex flex-row items-start justify-between ${
-          isSelected
-            ? "bg-indigo-600 border-indigo-400"
-            : "bg-dash hover:bg-dash/30"
-        }`}
-        onClick={() => handleUseCaseSelect(useCase)}
-      >
-        <div>
-          <h4 className="text-white font-semibold">{useCase.label}</h4>
-          <p className="text-sm text-gray-200 mt-1">
-            {useCase.description}
-          </p>
-        </div>
-        <p className="text-sm text-white mt-2">
-          Price: <span className="font-medium">{useCase.price}</span>
-        </p>
+        {tagOptions.map((useCase) => {
+          console.log("useCase==>", useCase);
+          console.log("formData==>", formData.bountyType);
+
+          const isSelected = formData.bountyType === useCase.value; // Check first element only
+          return (
+            <div
+              key={useCase.id}
+              className={`rounded-lg p-4 shadow-md cursor-pointer transition-colors duration-200 flex flex-row items-start justify-between ${
+                isSelected
+                  ? "bg-indigo-600 border-indigo-400"
+                  : "bg-dash hover:bg-dash/30"
+              }`}
+              onClick={() => handleUseCaseSelect(useCase)}
+            >
+              <div>
+                <h4 className="text-white font-semibold">{useCase.label}</h4>
+                <p className="text-sm text-gray-200 mt-1">
+                  {useCase.description}
+                </p>
+              </div>
+              <p className="text-sm text-white mt-2">
+                Price: <span className="font-medium">{useCase.price}</span>
+              </p>
+            </div>
+          );
+        })}
       </div>
-    );
-  })}
-</div>
     </div>
   );
 };

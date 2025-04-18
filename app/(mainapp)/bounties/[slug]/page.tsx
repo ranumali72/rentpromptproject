@@ -82,7 +82,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
       },
     },
   });
-  const bounty = bountyData.docs[0];
+  const   bounty = bountyData.docs[0];
   console.log("bounty", bounty);
   if (!bounty) {
     return <div>Bounty not found</div>;
@@ -164,16 +164,20 @@ const Page = async ({ params: { slug } }: PageProps) => {
             {bounty.bountyType as string}
           </span>
           <span className="space-x-2">
-            {Array.isArray(bounty?.tags) &&
-              bounty.tags.map((item, index) => (
+          {Array.isArray((bounty as any)?.tags) && (bounty as any)?.tags.length > 0 && (
+              <>
+              
+              {(bounty as any).tags.map((item: string, index: number) => (
                 <span
                   key={item}
                   className="px-3 py-1 rounded-lg text-indigo-700 bg-white space-x-2 uppercase"
                 >
                   {item}
-                  {index < (bounty.tags as string[]).length - 1}
+                  {index < ((bounty as any).tags as string[]).length - 1}
                 </span>
               ))}
+              </>
+           ) }
           </span>
         </div>
         <div className="flex flex-col md:flex-row md:justify-between md:items-center py-4 gap-1 md:space-y-0 md:space-x-4">
