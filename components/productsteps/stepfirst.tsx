@@ -68,6 +68,7 @@ export const Step1 = ({ nextStep, setFormData, formData, setProductType }) => {
     setFormData((prevData) => ({
       ...prevData,
       listingCategory: boxDetails[index].values,
+      productType: boxDetails[index].values,
     }));
     setProductType(boxDetails[index].values);
   };

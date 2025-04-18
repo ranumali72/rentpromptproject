@@ -229,6 +229,21 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           disabled
         />
       </div>
+      <div className="mb-6">
+        <label className="block text-sm font-medium mb-1">
+        {formData.productType === "prompt" ? ' Generation Type' : ' Asset Type'}</label>
+
+        <input
+          type="text"
+          name="name"
+          value={formData.generationType}
+          onChange={handleChange}
+          readOnly
+          aria-disabled="true"
+          placeholder="Enter your name"
+          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
+        />
+      </div>
 
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1">Product Title</label>
@@ -258,6 +273,24 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         />
       </div>
 
+      {formData.productType === "prompt" && (
+        <div className="mb-6">
+          <label className="block text-sm font-medium mb-1">
+            Generation Model Type
+          </label>
+          <input
+            type="text"
+            name="name"
+            value={formData.generationModel}
+            onChange={handleChange}
+            readOnly
+            aria-disabled="true"
+            placeholder="Enter model type"
+            className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
+          />
+        </div>
+      )}
+
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1">Product Price</label>
         <input
@@ -269,8 +302,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
         />
       </div>
-
-      <div className="mb-6">
+      {/* <div className="mb-6">
         <label className="block text-sm font-medium mb-1">
           Affiliated With
         </label>
@@ -282,7 +314,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           readOnly
           className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
         />
-      </div>
+      </div>*/}
 
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1">

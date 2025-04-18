@@ -33,7 +33,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData, productType, 
   const router = useRouter();
   const textareaRef = useRef(null);
   const [height, setHeight] = useState("auto");
-  const [generationModel, setGenerationModel] = useState([]);
+  const [generationModel, setGenerationModel] = useState<any>(null);
   const [generationModels, setGenerationModels] = useState([]);
 
   // Adjust the height of the textarea based on its content
@@ -94,7 +94,15 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData, productType, 
         });
         if (response.ok) {
           const models = await response.json();
-          setGenerationModels(models.modelsArr);
+          const modelsArr = models.modelsArr;
+  
+          setGenerationModels(modelsArr);
+  
+         
+          const selected = modelsArr.find(model => model === formData.generationModel);
+          if (selected) {
+            setGenerationModel({ name: selected, id: modelsArr.indexOf(selected) });
+          }
         } else {
           console.error("Failed to fetch models.");
         }
