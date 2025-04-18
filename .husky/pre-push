@@ -1,11 +1,14 @@
-echo "husky - pre-push\n"
-echo "Running pre-push hooks...\n"
+echo "husky - pre-push"
+echo "Running pre-push hooks..."
 
-
+echo "🏃 Running generate:types..."
 yarn generate:types
+echo "✅ Done generate:types"
 
+echo "🏃 Running yarn build..."
 yarn build
+echo "✅ Done yarn build"
 
 
-echo "\npre-push hooks finished\n"
-echo "Done\n"
+echo "pre-push hooks finished"
+echo "✅ Done"
