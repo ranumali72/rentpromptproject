@@ -305,6 +305,7 @@ export interface Rapp {
   needsApproval: boolean;
   isFeatured: boolean;
   imageinput: boolean;
+  imageinputopt?: boolean | null;
   PDFinput: boolean;
   affiliated_with?: string | null;
   likes?:
@@ -416,18 +417,20 @@ export interface Model {
   isFeatured?: boolean | null;
   imageinput: boolean;
   imageinputopt: boolean;
-  provider: 'groq' | 'openai' | 'replicate' | 'falai';
-  settings: {
-    name: string;
-    type: 'integer' | 'float' | 'string' | 'boolean' | 'select';
-    minValue?: number | null;
-    maxValue?: number | null;
-    defaultValue?: number | null;
-    description: string;
-    options?: string[] | null;
-    allowMultiple: boolean;
-    id?: string | null;
-  }[];
+  provider: 'groq' | 'openai' | 'replicate' | 'falai' | 'runway';
+  settings?:
+    | {
+        name: string;
+        type: 'integer' | 'float' | 'string' | 'boolean' | 'select';
+        minValue?: number | null;
+        maxValue?: number | null;
+        defaultValue?: number | null;
+        description: string;
+        options?: string[] | null;
+        allowMultiple: boolean;
+        id?: string | null;
+      }[]
+    | null;
   enablePrompt: boolean;
   systemprompt: boolean;
   negativeprompt: boolean;
@@ -472,7 +475,7 @@ export interface Model {
   commision?: number | null;
   examples?:
     | {
-        example: string;
+        example?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -602,6 +605,7 @@ export interface PrivateRapp {
   status: 'pending' | 'approved' | 'denied';
   slug?: string | null;
   imageinput: boolean;
+  imageinputopt?: boolean | null;
   purchases?:
     | {
         user: string | User;
@@ -780,6 +784,7 @@ export interface ContactInfo {
   phoneNumber?: number | null;
   organizationName?: string | null;
   query: string;
+  courseName?: string | null;
   createdBy?: string | null;
   updatedBy?: string | null;
   updatedAt: string;
