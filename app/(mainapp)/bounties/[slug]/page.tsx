@@ -162,7 +162,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
         <div className="my-2 mb-2 space-x-2">
           <span className="px-3 py-1 rounded-lg text-indigo-700 bg-white uppercase">
             {bounty.bountyType as string}
-            {/* cons */}
+          
           </span>
           <span className="space-x-2">
           {Array.isArray((bounty as any)?.tags) && (bounty as any)?.tags.length > 0 && (
