@@ -31,6 +31,7 @@ export interface Config {
     notifications: Notification;
     chatrooms: Chatroom;
     messages: Message;
+    useCases: UseCase;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -458,6 +459,10 @@ export interface Model {
       modelname: string;
       apikey: string;
     };
+    runway?: {
+      modelname: string;
+      apikey: string;
+    };
   };
   testkeys?: {
     groq?: {
@@ -473,6 +478,10 @@ export interface Model {
       apikey: string;
     };
     falai?: {
+      modelname: string;
+      apikey: string;
+    };
+    runway?: {
       modelname: string;
       apikey: string;
     };
@@ -520,26 +529,13 @@ export interface Bounty {
   needsApproval?: boolean | null;
   isFeatured?: boolean | null;
   estimatedPrice: number;
-  bountyType?: ('ai' | 'blockchain' | 'mobile' | 'ml' | 'web') | null;
+
+  bountyType?: string | null;
+
+  
   applicantsLimit: number;
   product_files?: (string | null) | ProductFile;
-  tags?:
-    | (
-        | 'ai/ml'
-        | 'assets'
-        | 'blockchain'
-        | 'backend'
-        | 'bug'
-        | 'chatbot'
-        | 'design'
-        | 'finetuning'
-        | 'frontend'
-        | 'fullstack'
-        | 'prompt'
-        | 'testing'
-        | 'ui/ux'
-      )[]
-    | null;
+  useCases?: (string | UseCase)[] | null;
   user: string | User;
   applicants?:
     | {
@@ -559,6 +555,19 @@ export interface Bounty {
     | null;
   createdBy?: string | null;
   updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "useCases".
+ */
+export interface UseCase {
+  id: string;
+  value: string;
+  label: string;
+  description: string;
+  price: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -920,6 +929,12 @@ export interface PayloadMigration {
 }
 
 
+
+// declare module 'payload' {
+//   export interface GeneratedTypes extends Config {}
+// }
+
 declare module 'payload' {
   export interface GeneratedTypes extends Config {}
 }
+

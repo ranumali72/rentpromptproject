@@ -21,40 +21,6 @@ import { ChevronDown, ChevronUp, X } from "lucide-react";
 //   { value: "ui/ux", label: "UI/UX" },
 // ];
 
-const tagOptions = [
-  {
-    value: "ai",
-    label: "Artificial Intelligence (AI)",
-    description: "Extract structured insights from uploaded images using AI.",
-    price: 25,
-  },
-  {
-    value: "blockchain",
-    label: "Blockchain",
-    description: "Automate removal of duplicates and handle missing data.",
-    price: 15,
-  },
-  {
-    value: "ml",
-    label: "Machine Learning (ML)",
-    description: "Generate concise summaries from lengthy documents.",
-    price: 30,
-  },
-  {
-    value: "mobile",
-    label: "Mobile Application",
-    description: "Extract structured insights from uploaded images using AI.",
-    price: 25,
-  },
-  {
-    value: "web",
-    label: "Web Application",
-    description: "Automate removal of duplicates and handle missing data.",
-    price: 15,
-  },
- 
-];
-
 const customStyles = {
   control: (base) => ({
     ...base,
@@ -81,6 +47,7 @@ const StepOne = ({
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [tagOptions, setTagOptions] = useState([]);
   const dropdownRef = useRef(null);
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -99,7 +66,61 @@ const StepOne = ({
       }));
     }
   };
-// console.log("formData==>",formData)
+
+  useEffect(() => {
+    const fetchUseCases = async () => {
+      try {
+        const res = await fetch(`/api/useCases`);
+        const data = await res.json();
+        // console.log("<==data==>", data);
+        if (data?.docs) {
+          const formatted = data.docs.map((item) => ({
+            id: item.id,
+            // value: item.slug || item.id,
+            // label: item.title,
+            value: item.value || item.id,
+            label: item.label,
+            description: item.description || "No description provided",
+            price: item.price || 0,
+          }));
+          setTagOptions(formatted);
+        }
+      } catch (err) {
+        console.error("Error fetching use cases:", err);
+      }
+    };
+
+    fetchUseCases();
+  }, []);
+  console.log("formData==>", formData);
+
+  const handleUseCaseSelect = (useCase) => {
+    console.log("useCase==>", useCase);
+    // If the selected use case is already the current one, deselect it
+    if (formData.useCases[0] === useCase.id) {
+      setFormData((prev) => ({
+        ...prev,
+        useCases: [],
+        estimatedPrice: "",
+      }));
+    } else {
+      // Otherwise, select the new use case (replacing any previous selection)
+      setFormData((prev) => ({
+        ...prev,
+        bountyType: useCase?.value,
+        useCases: [useCase.id], // Store as array with single item
+        estimatedPrice: useCase.price.toString(),
+      }));
+    }
+
+    // Clear error if a use case is selected
+    setErrors((prev) => ({
+      ...prev,
+      useCases: "",
+    }));
+  };
+
+
   const handleSelectChange = (selectedOptions) => {
     setFormData({
       ...formData,
@@ -212,49 +233,34 @@ const StepOne = ({
         </div>
       </div>
 
-      {/* Tags */}
-      <div className="flex flex-col space-y-2">
-        <label className="text-sm font-medium mb-1">Select a Use Case:</label>
+      <div className="max-h-80 overflow-y-auto pr-2 space-y-2">
+        {tagOptions.map((useCase) => {
+          console.log("useCase==>", useCase);
+          console.log("formData==>", formData.bountyType);
 
-        {/* Scrollable selection list */}
-        <div className="max-h-80 overflow-y-auto pr-2 space-y-2">
-          {tagOptions.map((tag) => {
-            const isSelected = formData.bountyType === tag.value;
-            return (
-              <div
-                key={tag.value}
-                className={`rounded-lg p-4 shadow-md cursor-pointer transition-colors duration-200 flex flex-row items-start justify-between ${
-                  isSelected
-                    ? "bg-indigo-600 border-indigo-400"
-                    : "bg-dash hover:bg-dash/30"
-                }`}
-                onClick={() =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    bountyType: isSelected ? "" : tag.value, // toggle selection
-                    estimatedPrice: tag.price
-                  }))
-                }
-              >
-                <div>
-                  <h4 className="text-white font-semibold">{tag.label}</h4>
-                  <p className="text-sm text-gray-200 mt-1">
-                    {tag.description}
-                  </p>
-                </div>
-                <p className="text-sm text-white mt-2">
-                  Estimated Price:{" "}
-                  <span className="font-medium">{tag.price}</span>
+          const isSelected = formData.bountyType === useCase.value; // Check first element only
+          return (
+            <div
+              key={useCase.id}
+              className={`rounded-lg p-4 shadow-md cursor-pointer transition-colors duration-200 flex flex-row items-start justify-between ${
+                isSelected
+                  ? "bg-indigo-600 border-indigo-400"
+                  : "bg-dash hover:bg-dash/30"
+              }`}
+              onClick={() => handleUseCaseSelect(useCase)}
+            >
+              <div>
+                <h4 className="text-white font-semibold">{useCase.label}</h4>
+                <p className="text-sm text-gray-200 mt-1">
+                  {useCase.description}
                 </p>
               </div>
-            );
-          })}
-        </div>
-
-        {/* Info */}
-        <p className="text-sm text-gray-400 mt-1 ms-1">
-          Please select the most relevant use case for your bounty.
-        </p>
+              <p className="text-sm text-white mt-2">
+                Price: <span className="font-medium">{useCase.price}</span>
+              </p>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

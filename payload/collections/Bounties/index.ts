@@ -22,7 +22,11 @@ import { sendApprovalEmail } from "./hooks/sendApprovalEmail";
 import { isOwnerOrAdminFieldAccess } from "./hooks/accessHook";
 
 import { createChatRoomOnAccept } from "./hooks/createChatRoomOnAccept";
+
+import CustomUseCaseSelect from "../../components/CustomUseCaseSelect";
+
 import updateUserAppliedBounties from "../Users/hooks/updateUserAppliedBounties";
+
 
 export const Bounties: CollectionConfig = {
   slug: "bounties",
@@ -204,17 +208,31 @@ export const Bounties: CollectionConfig = {
         description: "Price in credit (1 rupee = 1 credit)",
       },
     },
+    // {
+    //   name: "bountyType",
+    //   label: "Bounty Related To",
+    //   type: "select",
+    //   // defaultValue: "AI",
+    //   options: Bounty_Type.map(({ label, value }) => ({ label, value })),
+    //   // required: true,  
+    //   admin: {
+    //     description: "Mention the category or field the bounty is related to.",
+    //   },
+    // },
     {
       name: "bountyType",
       label: "Bounty Related To",
+
       type: "select",
       // defaultValue: "AI",
-      options: Bounty_Type.map(({ label, value }) => ({ label, value })),
-      // required: true,
+
       admin: {
-        description: "Mention the category or field the bounty is related to.",
+        components: {
+          Field: CustomUseCaseSelect, // 👈 Use our custom field
+        },
       },
     },
+    
     {
       name: "applicantsLimit",
       label: "Applicants Limit",
@@ -233,17 +251,17 @@ export const Bounties: CollectionConfig = {
       hasMany: false,
     },
     {
-      name: "tags",
-      label: "Tags",
-      type: "select",
-      hasMany: true,
-      options: BOUNTY_TAGS.map(({ label, value }) => ({ label, value })),
+      name: "useCases",
+      label: "Related Use Cases",
+      type: "relationship",
+      relationTo: "useCases",
+      hasMany: true, // or false if you only want to relate a single use case
       required: false,
       admin: {
-        description:
-          "Add tag for the bounty based on its type. You can also select multiple tags.",
+        description: "Select one or more related use cases for this bounty.",
       },
     },
+    
     {
       name: "user",
       type: "relationship",

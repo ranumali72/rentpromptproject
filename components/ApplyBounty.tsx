@@ -322,6 +322,7 @@ const ApplyBounty: React.FC<PageProps> = ({
         ) : (
           <Dialog open={dialogOpen}>
             <DialogTrigger asChild>
+
               <Button
                 onClick={message}
                 variant="outline"

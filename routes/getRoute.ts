@@ -114,7 +114,7 @@ const products = async (req: Request, res: Response) => {
       },
         sort,
       depth: 1,
-        limit,
+      limit: 0,
       page,
       });
 
@@ -341,11 +341,13 @@ const bounties = async (req: Request, res: Response) => {
     applicantsLimit: bounty.applicantsLimit,
       isFeatured: bounty.isFeatured,
       type: bounty.bountyType,
+      tag: bounty.tag,
       status: bounty.status,
       profileImage: bounty?.user?.profileImage?.url,
       creator: bounty?.user?.user_name,
       applicants: bounty.applicants?.length,
       createdAt: bounty.createdAt,
+      UseCases:bounty.useCases,
     }));
 
     
