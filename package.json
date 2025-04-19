@@ -23,7 +23,7 @@
 
     "lint": "next lint",
     "prepare": "husky"
-
+  },
   "dependencies": {
     "-": "^0.0.1",
     "@ai-sdk/react": "^1.2.0",
