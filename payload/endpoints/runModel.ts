@@ -130,7 +130,7 @@ export const handler: PayloadHandler = async (req, res) => {
       settings: rapp.settings ?? {},
       image: url,
     });
-
+// console.log("output.settings ==>",output.settings)
     res.status(200).send({
       success: true,
       output: output,
