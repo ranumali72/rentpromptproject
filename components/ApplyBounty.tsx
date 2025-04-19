@@ -75,7 +75,7 @@ const ApplyBounty: React.FC<PageProps> = ({
       }, 500);
     });
   };
-  console.log("bounty", bounty);
+  // console.log("bounty", bounty);
   //--------------------------------------update code here ---------------------------------------------------
   const [isApplied, setIsApplied] = useState<boolean>(false);
   const [dialogOpen, setDialogOpen] = useState(false);

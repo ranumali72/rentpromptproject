@@ -5,6 +5,8 @@ import coinImage from "../../public/img/coin-png.png";
 import { Label } from "../ui/label";
 import FileUpload from "./ImageUpload";
 import Link from "next/link";
+import PDFUpload from "./PDFUpload";
+import PdfUpload from "./PDFUpload";
 
 const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
   const [imageError, setImageError] = useState("");
@@ -82,7 +84,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
       reader.readAsDataURL(file);
     }
   };
-
+  // console.log("formData step2", formData);
   const today = new Date().toISOString().split("T")[0];
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -223,13 +225,21 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
             Upload File
           </Label>
 
-          <FileUpload
+          {/* <FileUpload
             name="image"
             onChange={(file) => {
               if (file) handleImageUpload(file); // Call the base64 conversion function
             }}
             removeError={setImageError}
             className="w-full"
+          /> */}
+          <PdfUpload
+            name="product_files"
+            formdata={formData}
+            setFormdata={setFormData}
+            removeError={() => {
+              // Clear errors if needed
+            }}
           />
         </div>
 

@@ -26,7 +26,7 @@ export default function NotificationBell() {
           throw new Error("Network response was not ok");
         }
         const data = await response.json();
-        console.log("data==>", data);
+        // console.log("data==>", data);
         setUserId(data.data.id);
       } catch (error) {
         console.error("Error fetching user data:", error);
@@ -42,11 +42,12 @@ export default function NotificationBell() {
     const fetchNotifications = async () => {
       try {
         const res = await fetch(
-          `/api/notifications/my-notifications?ts=${Date.now()}`
+          `/api/notifications/my-notifications?ts=${Date.now()}?depth=0`,
+
         );
         const data = await res.json();
         setNotifications(data.docs);
-        console.log("data.notifications bell", data);
+        // console.log("data.notifications bell", data);
       } catch (err) {
         console.error("Failed to fetch notifications:", err);
       }

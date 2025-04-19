@@ -83,7 +83,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
     },
   });
   const bounty = bountyData.docs[0];
-  console.log("bounty", bounty);
+  // console.log("bounty", bounty);
   if (!bounty) {
     return <div>Bounty not found</div>;
   }

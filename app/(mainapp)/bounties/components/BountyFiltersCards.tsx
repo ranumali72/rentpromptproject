@@ -32,12 +32,7 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [noMoreData, setNoMoreData] = useState(false);
   const lastBountyRef = useRef<HTMLDivElement>(null);
-
-
-
-
-
-
+// console.log("user==>", user);
   useEffect(() => {
     const fetchBounties = async () => {
       if (!hasMore) return;
@@ -73,55 +68,96 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
 
   const updateFilteredBounties = () => {
     setNoMoreData(false);
-    const filtered =
-      bountyStatus === "myBounty"
-        ? myBounties
-        : data
-          .filter((bounty) => {
-            if (
-              selectedCategory !== "all" &&
-              !bounty?.title
-                .toLowerCase()
-                .includes(selectedCategory.toLowerCase())
-            ) {
-              return false;
-            }
-            if (
-              bountyStatus !== "all" &&
-              bountyStatus &&
-              bounty.status !== bountyStatus
-            ) {
-              return false;
-            }
-            if (
-              searchQuery &&
-              !bounty.title.toLowerCase().includes(searchQuery)
-            ) {
-              return false;
-            }
-            return true;
-          })
-          .sort((a, b) => {
-            if (sortBy === "reward") {
-              const priceA =
-                typeof a.estimatedPrice === "string"
-                  ? parseFloat(a.estimatedPrice.replace("$", ""))
-                  : a.estimatedPrice;
-              const priceB =
-                typeof b.estimatedPrice === "string"
-                  ? parseFloat(b.estimatedPrice.replace("$", ""))
-                  : b.estimatedPrice;
-              return priceB - priceA;
-            }
-            if (sortBy === "posting_date") {
-              const dateA = new Date(a.createdAt);
-              const dateB = new Date(b.createdAt);
-              return dateB.getTime() - dateA.getTime();
-            }
-            return 0;
+    // const filtered =
+    //   bountyStatus === "myBounty"
+    //     ? myBounties
+    //     : data
+    //       .filter((bounty) => {
+    //         if (
+    //           selectedCategory !== "all" &&
+    //           !bounty?.title
+    //             .toLowerCase()
+    //             .includes(selectedCategory.toLowerCase())
+    //         ) {
+    //           return false;
+    //         }
+    //         if (
+    //           bountyStatus !== "all" &&
+    //           bountyStatus &&
+    //           bounty.status !== bountyStatus
+    //         ) {
+    //           return false;
+    //         }
+    //         if (
+    //           searchQuery &&
+    //           !bounty.title.toLowerCase().includes(searchQuery)
+    //         ) {
+    //           return false;
+    //         }
+    //         return true;
+    //       })
+    //       .sort((a, b) => {
+    //         if (sortBy === "reward") {
+    //           const priceA =
+    //             typeof a.estimatedPrice === "string"
+    //               ? parseFloat(a.estimatedPrice.replace("$", ""))
+    //               : a.estimatedPrice;
+    //           const priceB =
+    //             typeof b.estimatedPrice === "string"
+    //               ? parseFloat(b.estimatedPrice.replace("$", ""))
+    //               : b.estimatedPrice;
+    //           return priceB - priceA;
+    //         }
+    //         if (sortBy === "posting_date") {
+    //           const dateA = new Date(a.createdAt);
+    //           const dateB = new Date(b.createdAt);
+    //           return dateB.getTime() - dateA.getTime();
+    //         }
+    //         return 0;
 
 
-          });
+    //       });
+    let filtered: Bounty[] = [];
+    if (bountyStatus === "myBounty") {
+      filtered = myBounties;
+    } else if (bountyStatus === "myApplidBounties") {
+      const appliedIds = new Set((user?.bountiesApplied as { bountyId: string }[])?.map((applied) => applied.bountyId));
+      filtered = data.filter((bounty) => appliedIds.has(bounty.id));
+    } else {
+      filtered = data
+        .filter((bounty) => {
+          if (
+            selectedCategory !== "all" &&
+            !bounty?.title?.toLowerCase().includes(selectedCategory.toLowerCase())
+          ) {
+            return false;
+          }
+          if (
+            bountyStatus !== "all" &&
+            bountyStatus &&
+            bounty.status !== bountyStatus
+          ) {
+            return false;
+          }
+          if (searchQuery && !bounty.title.toLowerCase().includes(searchQuery)) {
+            return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (sortBy === "reward") {
+            const priceA = typeof a.estimatedPrice === "string" ? parseFloat(a.estimatedPrice.replace("$", "")) : a.estimatedPrice;
+            const priceB = typeof b.estimatedPrice === "string" ? parseFloat(b.estimatedPrice.replace("$", "")) : b.estimatedPrice;
+            return priceB - priceA;
+          }
+          if (sortBy === "posting_date") {
+            const dateA = new Date(a.createdAt);
+            const dateB = new Date(b.createdAt);
+            return dateB.getTime() - dateA.getTime();
+          }
+          return 0;
+        });
+    }
     setFilteredBounties(filtered);
 
     if (filtered.length === 0 && data.length > 0) {
@@ -159,15 +195,17 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
     };
   }, [hasMore, isLoadingMore]);
 
+  // const handleValueChange = (value: string) => {
+  //   setBountyStatus(value);
+  //   if (value === "myBounty") {
+  //     setFilteredBounties(myBounties);
+  //   } else {
+  //     setFilteredBounties(data);
+  //   }
+  // };
   const handleValueChange = (value: string) => {
     setBountyStatus(value);
-    if (value === "myBounty") {
-      setFilteredBounties(myBounties);
-    } else {
-      setFilteredBounties(data);
-    }
   };
-
   const handleSearch = (query: string) => {
     setSearchQuery(query.toLowerCase());
   };
@@ -222,6 +260,8 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
                   <SelectContent>
                     <SelectItem value="all">All Bounties</SelectItem>
                     <SelectItem value="myBounty">My Bounties</SelectItem>
+                    <SelectItem value="myApplidBounties">Applied Bounties</SelectItem>
+
                   </SelectContent>
                 </Select>
               </div>

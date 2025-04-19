@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import Select from "react-select";
+// import Select from "react-select";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
@@ -99,7 +99,7 @@ const StepOne = ({
       }));
     }
   };
-console.log("formData==>",formData)
+// console.log("formData==>",formData)
   const handleSelectChange = (selectedOptions) => {
     setFormData({
       ...formData,

@@ -7,7 +7,7 @@ export const getChats: Endpoint = {
   handler: async (req, res) => {
     try {
       const { userId } = req.params;
-      console.log("userId getChats", userId);
+      // console.log("userId getChats", userId);
       
       const chatRooms = await req.payload.find({
         collection: 'chatrooms',
@@ -19,7 +19,7 @@ export const getChats: Endpoint = {
         },
         depth: 2,
       });
-      console.log("userId getChats", userId);
+      // console.log("userId getChats", userId);
 
       res.status(200).json(chatRooms);
     } catch (error) {
