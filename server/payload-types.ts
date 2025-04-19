@@ -52,6 +52,11 @@ export interface User {
   purchases?: (string | Purchase)[] | null;
   rappsPurchases?: (string | RappsPurchase)[] | null;
   bounties?: (string | Bounty)[] | null;
+  bountiesApplied?:
+    | {
+        id?: string | null;
+      }[]
+    | null;
   rapps?: (string | Rapp)[] | null;
   profileImage?: string | Media | null;
   coverImage?: string | Media | null;
@@ -524,7 +529,10 @@ export interface Bounty {
   needsApproval?: boolean | null;
   isFeatured?: boolean | null;
   estimatedPrice: number;
+
   bountyType?: string | null;
+
+  
   applicantsLimit: number;
   product_files?: (string | null) | ProductFile;
   useCases?: (string | UseCase)[] | null;
@@ -921,6 +929,12 @@ export interface PayloadMigration {
 }
 
 
+
 // declare module 'payload' {
 //   export interface GeneratedTypes extends Config {}
 // }
+
+declare module 'payload' {
+  export interface GeneratedTypes extends Config {}
+}
+
