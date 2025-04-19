@@ -112,6 +112,8 @@ export interface User {
   privateRapps?: (string | PrivateRapp)[] | null;
   createRappPermission?: boolean | null;
   tokens: number;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -154,7 +156,7 @@ export interface Product {
   product_files?: (string | null) | ProductFile;
   approvedForSale?: ('pending' | 'approved' | 'denied') | null;
   adminReview?: string | null;
-  productCategory?: (string | Category)[] | null;
+  productCategory?: (string | null) | Category;
   isFeatured?: boolean | null;
   priceId?: string | null;
   stripeId?: string | null;
@@ -174,6 +176,8 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -203,6 +207,8 @@ export interface Category {
   id: string;
   label: string;
   value: string;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -262,6 +268,8 @@ export interface Purchase {
   bounty?: (string | null) | Bounty;
   course?: (string | null) | Course;
   user: string | User;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -296,6 +304,7 @@ export interface Rapp {
   needsApproval: boolean;
   isFeatured: boolean;
   imageinput: boolean;
+  imageinputopt?: boolean | null;
   PDFinput: boolean;
   affiliated_with?: string | null;
   likes?:
@@ -312,6 +321,8 @@ export interface Rapp {
     | null;
   category?: (string | null) | Category;
   tags?: (string | Tag)[] | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   name: string;
   slug?: string | null;
   description: string;
@@ -338,7 +349,7 @@ export interface Rapp {
         name: string;
         identifier: string;
         displayName: string;
-        description: string;
+        description?: string | null;
         placeholder?: string | null;
         type: 'string' | 'number' | 'boolean' | 'select';
         allowMultiple: boolean;
@@ -364,7 +375,7 @@ export interface Rapp {
         name: string;
         identifier: string;
         displayName: string;
-        description: string;
+        description?: string | null;
         placeholder?: string | null;
         type: 'string' | 'number' | 'boolean' | 'select';
         allowMultiple: boolean;
@@ -405,18 +416,20 @@ export interface Model {
   isFeatured?: boolean | null;
   imageinput: boolean;
   imageinputopt: boolean;
-  provider: 'groq' | 'openai' | 'replicate' | 'falai';
-  settings: {
-    name: string;
-    type: 'integer' | 'float' | 'string' | 'boolean' | 'select';
-    minValue?: number | null;
-    maxValue?: number | null;
-    defaultValue?: number | null;
-    description: string;
-    options?: string[] | null;
-    allowMultiple: boolean;
-    id?: string | null;
-  }[];
+  provider: 'groq' | 'openai' | 'replicate' | 'falai' | 'runway';
+  settings?:
+    | {
+        name: string;
+        type: 'integer' | 'float' | 'string' | 'boolean' | 'select';
+        minValue?: number | null;
+        maxValue?: number | null;
+        defaultValue?: number | null;
+        description: string;
+        options?: string[] | null;
+        allowMultiple: boolean;
+        id?: string | null;
+      }[]
+    | null;
   enablePrompt: boolean;
   systemprompt: boolean;
   negativeprompt: boolean;
@@ -461,10 +474,12 @@ export interface Model {
   commision?: number | null;
   examples?:
     | {
-        example: string;
+        example?: string | null;
         id?: string | null;
       }[]
     | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -476,6 +491,8 @@ export interface Tag {
   id: string;
   label: string;
   value: string;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -587,6 +604,7 @@ export interface PrivateRapp {
   status: 'pending' | 'approved' | 'denied';
   slug?: string | null;
   imageinput: boolean;
+  imageinputopt?: boolean | null;
   purchases?:
     | {
         user: string | User;
@@ -605,7 +623,7 @@ export interface PrivateRapp {
         name: string;
         identifier: string;
         displayName: string;
-        description: string;
+        description?: string | null;
         placeholder?: string | null;
         type: 'string' | 'number' | 'boolean' | 'select';
         allowMultiple: boolean;
@@ -618,7 +636,7 @@ export interface PrivateRapp {
         name: string;
         identifier: string;
         displayName: string;
-        description: string;
+        description?: string | null;
         placeholder?: string | null;
         type: 'string' | 'number' | 'boolean' | 'select';
         allowMultiple: boolean;
@@ -631,7 +649,7 @@ export interface PrivateRapp {
         name: string;
         identifier: string;
         displayName: string;
-        description: string;
+        description?: string | null;
         placeholder?: string | null;
         type: 'string' | 'number' | 'boolean' | 'select';
         allowMultiple: boolean;
@@ -655,6 +673,8 @@ export interface PrivateRapp {
     | number
     | boolean
     | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -675,6 +695,7 @@ export interface Order {
   _isPaid: boolean;
   user: string | User;
   createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -699,6 +720,7 @@ export interface Paymentdetail {
     | boolean
     | null;
   createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -745,6 +767,8 @@ export interface Price {
   discount: number;
   active: boolean;
   benefits?: string | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -759,6 +783,9 @@ export interface ContactInfo {
   phoneNumber?: number | null;
   organizationName?: string | null;
   query: string;
+  courseName?: string | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -771,6 +798,8 @@ export interface Wallet {
   commisionFrom: 'rapps' | 'generate' | 'assets' | 'course' | 'bounty';
   totalComputeCostReceived: number;
   totalCommisionReceived: number;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -798,6 +827,8 @@ export interface Payout {
   };
   status?: ('submitted' | 'processed' | 'completed' | 'denied') | null;
   user: string | User;
+  createdBy?: string | null;
+  updatedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
