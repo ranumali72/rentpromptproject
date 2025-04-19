@@ -216,18 +216,26 @@ const Navbar = ({ user }) => {
               <>
                 <style>
                   {`
-      @keyframes shimmer {
-        0% { transform: translateX(-100%); }
-        100% { transform: translateX(100%); }
-      }
-      .animate-shimmer {
-        animation: shimmer 1.5s infinite linear;
-      }
-    `}
+                    @keyframes shimmer {
+                      0% { transform: translateX(-100%); }
+                      100% { transform: translateX(100%); }
+                    }
+                    .animate-shimmer {
+                      animation: shimmer 1.5s infinite linear;
+                    }
+                  `}
                 </style>
 
-                <button
-                  className="hidden sm:flex relative group items-center justify-center gap-2 bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] text-white font-semibold py-2 px-4  rounded-xl shadow-md hover:shadow-xl transition-all duration-300 ease-in-out transform hover:scale-[1.05] overflow-hidden"
+                
+              </>
+
+
+            </div>
+            <div className="checkprofile">
+              <AccountDropdown4 user={user} />
+            </div>
+            <button
+                  className="hidden sm:flex relative group items-center justify-center gap-2 bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] text-white font-semibold py-1.5 px-3  rounded-xl shadow-md hover:shadow-xl transition-all duration-300 ease-in-out transform hover:scale-[1.05] overflow-hidden"
                 >
                   <Link href={'https://rentprompts.ai'} target="_blank" rel="noopener noreferrer">
                    {/* Shine effect */}
@@ -241,13 +249,6 @@ const Navbar = ({ user }) => {
                   {/* <FaExternalLinkAlt className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300 z-10" /> */}
                   </Link>
                 </button>
-              </>
-
-
-            </div>
-            <div className="checkprofile">
-              <AccountDropdown4 user={user} />
-            </div>
           </div>
         </div>
       </div>
