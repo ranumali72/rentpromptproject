@@ -28,6 +28,10 @@ export interface Config {
     courses: Course;
     wallet: Wallet;
     payout: Payout;
+    notifications: Notification;
+    chatrooms: Chatroom;
+    messages: Message;
+    useCases: UseCase;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -48,6 +52,11 @@ export interface User {
   purchases?: (string | Purchase)[] | null;
   rappsPurchases?: (string | RappsPurchase)[] | null;
   bounties?: (string | Bounty)[] | null;
+  bountiesApplied?:
+    | {
+        id?: string | null;
+      }[]
+    | null;
   rapps?: (string | Rapp)[] | null;
   profileImage?: string | Media | null;
   coverImage?: string | Media | null;
@@ -450,6 +459,10 @@ export interface Model {
       modelname: string;
       apikey: string;
     };
+    runway?: {
+      modelname: string;
+      apikey: string;
+    };
   };
   testkeys?: {
     groq?: {
@@ -465,6 +478,10 @@ export interface Model {
       apikey: string;
     };
     falai?: {
+      modelname: string;
+      apikey: string;
+    };
+    runway?: {
       modelname: string;
       apikey: string;
     };
@@ -506,30 +523,19 @@ export interface Bounty {
   slug?: string | null;
   content: string;
   completionDate: string;
+  applyExpireDate: string;
   status?: ('pending' | 'approved' | 'denied' | 'completed') | null;
   adminReview?: string | null;
   needsApproval?: boolean | null;
   isFeatured?: boolean | null;
   estimatedPrice: number;
-  bountyType: 'ai' | 'blockchain' | 'mobile' | 'ml' | 'web';
+
+  bountyType?: string | null;
+
+  
+  applicantsLimit: number;
   product_files?: (string | null) | ProductFile;
-  tags?:
-    | (
-        | 'ai/ml'
-        | 'assets'
-        | 'blockchain'
-        | 'backend'
-        | 'bug'
-        | 'chatbot'
-        | 'design'
-        | 'finetuning'
-        | 'frontend'
-        | 'fullstack'
-        | 'prompt'
-        | 'testing'
-        | 'ui/ux'
-      )[]
-    | null;
+  useCases?: (string | UseCase)[] | null;
   user: string | User;
   applicants?:
     | {
@@ -539,11 +545,29 @@ export interface Bounty {
         phone: number;
         approach: string;
         relatedFile?: (string | ProductFile)[] | null;
+        canReapply?: boolean | null;
+        applicantStatus?: ('pending' | 'approved' | 'rejected') | null;
+        rejectionReason?: string | null;
+        winner?: boolean | null;
+        message?: string | null;
         id?: string | null;
       }[]
     | null;
   createdBy?: string | null;
   updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "useCases".
+ */
+export interface UseCase {
+  id: string;
+  value: string;
+  label: string;
+  description: string;
+  price: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -834,6 +858,43 @@ export interface Payout {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications".
+ */
+export interface Notification {
+  id: string;
+  user: string | User;
+  message: string;
+  link?: string | null;
+  read?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chatrooms".
+ */
+export interface Chatroom {
+  id: string;
+  bounty: string | Bounty;
+  owner: string | User;
+  applicant: string | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages".
+ */
+export interface Message {
+  id: string;
+  chatRoom: string | Chatroom;
+  sender: string | User;
+  text: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
@@ -868,6 +929,12 @@ export interface PayloadMigration {
 }
 
 
+
+// declare module 'payload' {
+//   export interface GeneratedTypes extends Config {}
+// }
+
 declare module 'payload' {
   export interface GeneratedTypes extends Config {}
 }
+
