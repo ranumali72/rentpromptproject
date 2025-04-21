@@ -54,6 +54,7 @@ export interface User {
   bounties?: (string | Bounty)[] | null;
   bountiesApplied?:
     | {
+        bountyId: string;
         id?: string | null;
       }[]
     | null;
@@ -529,10 +530,7 @@ export interface Bounty {
   needsApproval?: boolean | null;
   isFeatured?: boolean | null;
   estimatedPrice: number;
-
   bountyType?: string | null;
-
-  
   applicantsLimit: number;
   product_files?: (string | null) | ProductFile;
   useCases?: (string | UseCase)[] | null;
@@ -929,12 +927,6 @@ export interface PayloadMigration {
 }
 
 
-
-// declare module 'payload' {
-//   export interface GeneratedTypes extends Config {}
-// }
-
 declare module 'payload' {
   export interface GeneratedTypes extends Config {}
 }
-

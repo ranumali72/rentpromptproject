@@ -229,18 +229,7 @@ const Navbar = ({ user }) => {
                     }
                   `}
                 </style>
-
-                
-              </>
-
-
-            <div className="pl-2">
-              <NotificationBell />
-            </div>
-            <div className="checkprofile">
-              <AccountDropdown4 user={user} />
-            </div>
-            <button
+                <button
                   className="hidden sm:flex relative group items-center justify-center gap-2 bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] text-white font-semibold py-1.5 px-3  rounded-xl shadow-md hover:shadow-xl transition-all duration-300 ease-in-out transform hover:scale-[1.05] overflow-hidden"
                 >
                   <Link href={'https://rentprompts.ai'} target="_blank" rel="noopener noreferrer">
@@ -255,9 +244,19 @@ const Navbar = ({ user }) => {
                   {/* <FaExternalLinkAlt className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300 z-10" /> */}
                   </Link>
                 </button>
+              </>
+            </div>
+
+
+
+            <div className="px-2">
+              <NotificationBell />
+            </div>
+            <div className="checkprofile">
+              <AccountDropdown4 user={user} />
+            </div>
           </div>
         </div>
-      </div>
       </div>
 
       {/* Animated second layer */}
