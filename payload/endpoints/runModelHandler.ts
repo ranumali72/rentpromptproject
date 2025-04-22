@@ -15,7 +15,7 @@ export const runModelHandler: PayloadHandler = async (
   }: { obj: any; url: string | null; settings: any } = req.body;
   const { user }: { user: User } = req;
 
-  const { prompt, key, negativePrompt, systemPrompt , promptText, promptImage } = obj;
+  const { prompt,text, key, negativePrompt, systemPrompt , promptText, promptImage } = obj;
   const payload = req.payload;
   const id = req.params.id;
   const referer = req.headers.referer || "";
@@ -119,6 +119,7 @@ export const runModelHandler: PayloadHandler = async (
       apiKey,
       provider: model.provider, 
       prompt,
+      text,
       promptText,
       promptImage,
       negativePrompt,

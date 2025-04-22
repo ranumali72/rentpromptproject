@@ -143,7 +143,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       if (rapp.modelType === "text" || rapp.modelType === "vision") {
         if (rapp?.modelName.toLowerCase() === 'deepseek-r1') {
           let output = runResponse.output?.result || runResponse.output[0];
-
           output = output.replace(/<\/?think>/g, '');
           output = output.trim();
           setOutput(output);

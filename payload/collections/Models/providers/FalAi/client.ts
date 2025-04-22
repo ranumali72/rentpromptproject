@@ -4,6 +4,7 @@ interface FalAiInputProps {
   apiKey: string;
   model: string;
   prompt: string;
+  text: string;
   image?: any;
   image_url?: any;
   settings: {
@@ -16,7 +17,11 @@ interface FalAiInputProps {
     guidance_scale?: number;
     num_frames?: number;
     export_fps?: number;
-
+    stability?: number;
+    similarity_boost?: number;
+    voice?: string;
+    temperature?: number;
+    repetition_penalty?: number;
   };
 }
 
@@ -36,8 +41,9 @@ interface FalAIOutput {
   [key: string]: any; // Allow for other dynamic properties
 }
 
+
 const runFalAi = async (args: FalAiInputProps) => {
-  const { apiKey, model, prompt, image, image_url, settings } = args;
+  const { apiKey, model, prompt,text , image, image_url, settings } = args;
   const {
     export_fps,
     guidance_scale,
@@ -48,6 +54,11 @@ const runFalAi = async (args: FalAiInputProps) => {
     seed,
     strength,
     steps,
+    stability,
+    similarity_boost,
+    voice,
+    temperature,
+    repetition_penalty,
   } = settings;
 
   try {
@@ -59,6 +70,7 @@ const runFalAi = async (args: FalAiInputProps) => {
     const input: any = {
       ...(prompt && { prompt }),
       ...(image && { image_url: image }),
+      ...(prompt && { text:prompt }),
     };
 
     // Add settings if they exist
@@ -72,6 +84,11 @@ const runFalAi = async (args: FalAiInputProps) => {
       input.num_frames = num_frames || 16;
       input.export_fps = export_fps || 8;
       input.steps = steps || 10;
+      input.stability = stability || 0.5;
+      input.similarity_boost = similarity_boost || 0.75;
+      input.voice = voice || "en-US-Wavenet-D";
+      input.temperature = temperature || 0.7;
+      input.repetition_penalty = repetition_penalty || 1.2;
     }
 
     // Submit the request to the Fal AI API
@@ -93,7 +110,7 @@ const runFalAi = async (args: FalAiInputProps) => {
 
     // Check for audio output
     if (result.data?.audio_file?.url) {
-      response.audioUrl = result.data.audio_file?.url;
+      response.audioUrl = result.data.audio_file.url || result.data.audio.url;
     }
 
     // Check for image output based on the provided response structure

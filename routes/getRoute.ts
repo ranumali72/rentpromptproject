@@ -115,7 +115,7 @@ const products = async (req: Request, res: Response) => {
       },
       sort,
       depth: 1,
-      limit,
+      limit: 0,
       page,
     });
 
