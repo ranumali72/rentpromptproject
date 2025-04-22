@@ -70,12 +70,10 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
       const reader = new FileReader();
       reader.onloadend = () => {
         const base64Image = reader.result as string;
-        // console.log("base64Image",base64Image)
         setFormData((prevData) => ({
           ...prevData,
           image: base64Image,
         }));
-        // console.log('image upload')
         if (setImageError) {
           setImageError(null);
         }
@@ -84,30 +82,64 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
       reader.readAsDataURL(file);
     }
   };
-  // console.log("formData step2", formData);
   const today = new Date().toISOString().split("T")[0];
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div className=" space-y-6">
         <div className="flex flex-row gap-4 w-full">
           <div className="flex flex-col w-1/2">
-            <label className="block text-sm font-medium mb-1">
+            <label htmlFor="estimatedPrice" className="block text-sm font-medium mb-1">
               Bounty Price <span className="text-red-500">*</span> :
               <span className="inline-flex items-center gap-1"></span>
             </label>
             <Input
+              id="estimatedPrice"
               name="estimatedPrice"
               type="number"
               value={formData.estimatedPrice || ""}
-              onChange={handleInputChange}
+              onChange={(e) => {
+                const value = e.target.value;
+                const newPrice = parseFloat(value);
+                const oldPrice = parseFloat(formData.estimatedPrice || "0");
+
+                if (isNaN(newPrice)) return;
+
+                if (formData.status === "approved") {
+                  // Only allow increase
+                  if (newPrice >= oldPrice) {
+                    setFormData((prev) => ({
+                      ...prev,
+                      estimatedPrice: value,
+                    }));
+                    setErrors((prevErrors) => ({
+                      ...prevErrors,
+                      estimatedPrice: "",
+                    }));
+                  } else {
+                    setErrors((prevErrors) => ({
+                      ...prevErrors,
+                      estimatedPrice: "You cannot decrease the bounty price after approval.",
+                    }));
+                  }
+                } else {
+                  setFormData((prev) => ({
+                    ...prev,
+                    estimatedPrice: value,
+                  }));
+                  setErrors((prevErrors) => ({
+                    ...prevErrors,
+                    estimatedPrice: "",
+                  }));
+                }
+              }}
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
               placeholder="Enter bounty price"
               required
-              disabled={!!id}
+              disabled={formData.status === "pending"}
               autoComplete="off"
             />
             {errors.estimatedPrice && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-red-500 text-sm mt-1 break-words whitespace-normal">
                 {errors.estimatedPrice}
               </p>
             )}
@@ -133,18 +165,18 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               value={formData?.applicantsLimit || ""}
               onChange={handleInputChange}
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
-              placeholder="Enter bounty price"
+              placeholder="Enter applicants limit"
               required
-              disabled={!!id}
+              disabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")}
               autoComplete="off"
             />
-            {errors.estimatedPrice && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.estimatedPrice}
+            {errors.applicantsLimit && (
+              <p className="text-red-500 text-sm mt-1 break-words whitespace-normal">
+                {errors.applicantsLimit}
               </p>
             )}
             <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-normal truncate items-center">
-              Enter the bounty price in credits.
+              Enter the applicants limit, how much users can apply to your bounty.
             </p>
           </div>
         </div>
@@ -152,16 +184,47 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
         <div className="flex flex-row gap-4 w-full">
           <div className="flex flex-col w-1/2">
             <label className="block text-sm font-medium mb-1">
-              Bounty Expiry Date <span className="text-red-500">*</span> :
+              Bounty Completion Date <span className="text-red-500">*</span> :
             </label>
             <Input
               name="completionDate"
               type="date"
               value={formData?.completionDate || ""}
-              onChange={handleInputChange}
+              onChange={(e) => {
+                const newDate = e.target.value;
+                const currentDate = formData.completionDate;
+        
+                if (formData.status === "approved") {
+                  if (!currentDate || new Date(newDate) > new Date(currentDate)) {
+                    setFormData((prev) => ({
+                      ...prev,
+                      completionDate: newDate,
+                    }));
+                    setErrors((prevErrors) => ({
+                      ...prevErrors,
+                      completionDate: "",
+                    }));
+                  } else {
+                    setErrors((prevErrors) => ({
+                      ...prevErrors,
+                      completionDate: "You can only increase the completion timeline.",
+                    }));
+                  }
+                } else {
+                  setFormData((prev) => ({
+                    ...prev,
+                    completionDate: newDate,
+                  }));
+                  setErrors((prevErrors) => ({
+                    ...prevErrors,
+                    completionDate: "",
+                  }));
+                }
+              }}
               min={today}
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
               required
+              disabled={formData.status === "pending"}
               onClick={(e) => (e.target as HTMLInputElement).showPicker()} // This line ensures the date picker opens on click
             />
             {errors.completionDate && (
@@ -174,18 +237,50 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
             </p>
           </div>
 
-          <div className="flex flex-col jus w-1/2">
+          <div className="flex flex-col w-1/2">
             <label className="block text-sm font-medium mb-1">
-              Bounty Completion Date <span className="text-red-500">*</span> :
+              Bounty Expiry Date <span className="text-red-500">*</span> :
             </label>
             <Input
               name="applyExpireDate"
               type="date"
               value={formData?.applyExpireDate || ""}
-              onChange={handleInputChange}
+              onChange={(e) => {
+                const newDate = e.target.value;
+                const currentDate = formData.applyExpireDate;
+        
+                if (formData.status === "approved") {
+                  if (!currentDate || new Date(newDate) > new Date(currentDate)) {
+                    setFormData((prev) => ({
+                      ...prev,
+                      applyExpireDate: newDate,
+                    }));
+                    setErrors((prevErrors) => ({
+                      ...prevErrors,
+                      applyExpireDate: "",
+                    }));
+                  } else {
+                    // Show error if user tries to decrease the timeline
+                    setErrors((prevErrors) => ({
+                      ...prevErrors,
+                      applyExpireDate: "You can only increase the expiry timeline.",
+                    }));
+                  }
+                } else {
+                  setFormData((prev) => ({
+                    ...prev,
+                    applyExpireDate: newDate,
+                  }));
+                  setErrors((prevErrors) => ({
+                    ...prevErrors,
+                    applyExpireDate: "",
+                  }));
+                }
+              }}
               min={today}
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
               required
+              disabled={formData.status === "pending"}
               onClick={(e) => (e.target as HTMLInputElement).showPicker()} // This line ensures the date picker opens on click
             />
             {errors.applyExpireDate && (
@@ -240,19 +335,27 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
             removeError={() => {
               // Clear errors if needed
             }}
+            disabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")}
           />
         </div>
 
         {/* {imageError && <p className="text-red-400">{imageError}</p>} */}
         <div>
-          <label className="flex items-center cursor-pointer">
+          <label className={`flex items-center cursor-pointer ${
+      id && formData.status === "pending" ? "opacity-70 cursor-not-allowed" : ""
+    }`}>
             <input
               type="checkbox"
               name="termsAccepted"
-              checked={formData.termsAccepted || false}
+              checked={
+                (id && formData.status === "pending")
+                  ? true
+                  : formData.termsAccepted || false
+              }
               onChange={handleInputChange}
               className="mr-2"
               required
+              disabled={id && formData.status === "pending"}
             />
             <Link
               href={"/bountytandc"}

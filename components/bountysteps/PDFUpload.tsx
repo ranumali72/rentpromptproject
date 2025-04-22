@@ -13,6 +13,7 @@ interface PdfUploadProps {
   formdata: any;
   removeError?: (value: any) => void;
   className?: string;
+  disabled?: boolean;
 }
 
 const PdfUpload: React.FC<PdfUploadProps> = ({
@@ -21,6 +22,7 @@ const PdfUpload: React.FC<PdfUploadProps> = ({
   formdata,
   removeError,
   className,
+  disabled
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploadedFile, setUploadedFile] = useState<any>(null);
@@ -57,8 +59,12 @@ const PdfUpload: React.FC<PdfUploadProps> = ({
   return (
     <div>
       <div
-        className={`cursor-pointer p-6 flex justify-center bg-dash border border-dashed border-gray-300 rounded-xl dark:bg-neutral-800 dark:border-neutral-600 ${className}`}
-        onClick={() => inputRef.current?.click()}
+        className={`cursor-pointer p-6 flex justify-center bg-dash border border-dashed border-gray-300 rounded-xl dark:bg-neutral-800 dark:border-neutral-600 ${className} ${
+          disabled ? "opacity-50 cursor-not-allowed" : ""
+        }`}
+        onClick={() => {
+          if (!disabled) inputRef.current?.click();
+        }}
       >
         <div className="text-center">
           <span className="inline-flex justify-center items-center size-12 bg-gray-100 text-gray-800 rounded-full dark:bg-neutral-700 dark:text-neutral-200">
@@ -96,6 +102,7 @@ const PdfUpload: React.FC<PdfUploadProps> = ({
         accept="application/pdf"
         style={{ display: "none" }}
         onChange={onChange}
+        disabled={disabled}
       />
 
       {errors?.product_files && (
@@ -125,12 +132,14 @@ const PdfUpload: React.FC<PdfUploadProps> = ({
                 </a>
               </p>
             </div>
+            {!disabled && (
             <button
               onClick={onRemove}
               className="text-red-500 hover:text-gray-800 dark:text-neutral-500 dark:hover:text-neutral-200 text-xl"
             >
               ❌
             </button>
+            )}
           </div>
         </div>
       )}

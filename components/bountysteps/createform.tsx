@@ -22,6 +22,7 @@ export default function CreateBountyForm({ user }) {
   const [step, setStep] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [submitConfirmModal, setSubmitConfirmModal] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
     content: "",
@@ -35,9 +36,9 @@ export default function CreateBountyForm({ user }) {
     needsApproval: "",
     tags: [],
     slug: "",
-    status:"",
+    status: "",
     useCases: [],
-    bountyType:""
+    bountyType: "",
   });
 
   const [clickedButton, setClickedButton] = useState(null);
@@ -93,16 +94,6 @@ export default function CreateBountyForm({ user }) {
       valid = false;
     }
 
-  
-
-    setErrors(newErrors);
-    return valid;
-  };
-
-  const validateStepThree = () => {
-    let valid = true;
-
-    const newErrors = { ...errors };
     setErrors(newErrors);
     return valid;
   };
@@ -163,15 +154,15 @@ export default function CreateBountyForm({ user }) {
               completionDate: completionDate || "",
               applyExpireDate: applyExpireDate || "",
               applicantsLimit: bounty.applicantsLimit,
-              estimatedPrice:bounty?.estimatedPrice === 0 ? 0 : bounty?.estimatedPrice,
+              estimatedPrice: bounty?.estimatedPrice === 0 ? 0 : bounty?.estimatedPrice,
               product_files: bounty?.product_files || "",
               termsAccepted: "",
               slug: bounty?.slug || "",
               needsApproval: bounty?.needsApproval || "",
               tags: bounty?.tags || [],
-              status:bounty?.status,
-              bountyType:bounty?.bountyType,
-              useCases: bounty?.useCases?.map(useCase => useCase.id) || [],
+              status: bounty?.status,
+              bountyType: bounty?.bountyType,
+              useCases: bounty?.useCases?.map((useCase) => useCase.id) || [],
             });
           } else {
             console.error("Failed to fetch product data.");
@@ -187,12 +178,6 @@ export default function CreateBountyForm({ user }) {
 
   const handleFormSubmit = async (needsApprovalValue) => {
     setIsLoading(true);
-console.log("we hit handle submit")
-    // if (!validateStepTwo()) {
-    //   setIsLoading(false);
-
-    //   return;
-    // }
 
     try {
       const userCoinBalance = user?.coinBalance ?? 0;
@@ -226,7 +211,6 @@ console.log("we hit handle submit")
         "needsApproval",
         needsApprovalValue ? "true" : "false"
       );
-      // console.log("formData?.product_files", formData?.product_files);
       formDataToSend.append("product_files", formData?.product_files?.id || "");
       formData.tags.forEach((tag) => {
         formDataToSend.append("tags", tag);
@@ -306,7 +290,6 @@ console.log("we hit handle submit")
   }, [id]);
 
   useEffect(() => {
-    console.log("formdata==>",formData)
     if (formData.title) {
       localStorage.setItem(getStepKey(), currentStep.toString());
       localStorage.setItem(getStorageKey(), JSON.stringify(formData));
@@ -333,6 +316,7 @@ console.log("we hit handle submit")
             errors={errors}
             setErrors={setErrors}
             validateStepOne={validateStepOne}
+            id={id}
           />
         );
 
@@ -419,18 +403,24 @@ console.log("we hit handle submit")
                 )}
               </div>
 
-              {currentStep === 2? (
+              {currentStep === 2 ? (
                 <div className="flex gap-4">
                   {/* Publish Button (Without Approval) */}
 
                   <button
-                    onClick={() => handleSubmitWrapper(false)}
+                    onClick={() => setSubmitConfirmModal(true)}
                     className={`${
-                      formData.termsAccepted
-                        ? "bg-green-600 hover:bg-green-700"
-                        : "bg-gray-400 cursor-not-allowed"
+                      !formData.termsAccepted ||
+                      clickedButton !== null ||
+                      (id && formData.status === "pending")
+                        ? "bg-gray-400 cursor-not-allowed"
+                        : "bg-green-600 hover:bg-green-700"
                     } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
-                    disabled={!formData.termsAccepted || clickedButton !== null}
+                    disabled={
+                      !formData.termsAccepted ||
+                      clickedButton !== null ||
+                      (id && formData.status === "pending")
+                    }
                   >
                     {isLoading && clickedButton === "submit"
                       ? "Submitting..."
@@ -440,11 +430,17 @@ console.log("we hit handle submit")
                   <button
                     onClick={() => handleSubmitWrapper(true)}
                     className={`${
-                      formData.termsAccepted
-                        ? "bg-indigo-600 hover:bg-indigo-700"
-                        : "bg-gray-400 cursor-not-allowed"
+                      !formData.termsAccepted ||
+                      clickedButton !== null ||
+                      (id && formData.status === "pending")
+                        ? "bg-gray-400 cursor-not-allowed"
+                        : "bg-indigo-600 hover:bg-indigo-700"
                     } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
-                    disabled={!formData.termsAccepted || clickedButton !== null}
+                    disabled={
+                      !formData.termsAccepted ||
+                      clickedButton !== null ||
+                      (id && formData.status === "pending")
+                    }
                   >
                     {isLoading && clickedButton === "publish"
                       ? "Publishing..."
@@ -472,6 +468,57 @@ console.log("we hit handle submit")
         title="Confirm Cancel"
         message={`Are you sure you want to cancel?`}
       />
+      
+      <SpaceModal
+        isOpen={submitConfirmModal}
+        onClose={() => setSubmitConfirmModal(false)}
+        title=""
+        description=""
+      >
+        <div className="space-y-4 text-base text-gray-300">
+          <div>
+            <p className="font-semibold">
+              Things you <span className="text-red-600">cannot edit</span> after
+              approval:
+            </p>
+            <ul className="list-disc pl-6 mt-2">
+              <li>Bounty Title cannot be changed</li>
+              <li>Bounty Description cannot be changed</li>
+              <li>Bounty Usecases cannot be changed</li>
+              <li>Uploaded file cannot be changed</li>
+              <li>Number of applicants</li>
+            </ul>
+          </div>
+          <div>
+            <p className="font-semibold">
+              Things you <span className="text-green-600">can edit</span>{" "}
+              after approval:
+            </p>
+            <ul className="list-disc pl-6 mt-2">
+              <li>Bounty Joules (only increase)</li>
+              <li>Bounty Completion Date Timeline (only increase)</li>
+              <li>Bounty Expiry Date Timeline (only increase)</li>
+            </ul>
+          </div>
+          <div className="flex justify-end gap-4 pt-4">
+            <Button
+              variant="outline"
+              onClick={() => setSubmitConfirmModal(false)}
+            >
+              Cancel & Review
+            </Button>
+            <Button
+              onClick={() => {
+                setSubmitConfirmModal(false);
+                handleSubmitWrapper(false); // Actually submit after confirmation
+              }}
+              className="bg-green-600 hover:bg-green-700 text-white"
+            >
+              Submit
+            </Button>
+          </div>
+        </div>
+      </SpaceModal>
     </>
   );
 }

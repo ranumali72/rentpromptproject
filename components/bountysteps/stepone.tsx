@@ -43,6 +43,7 @@ const StepOne = ({
   setFormData,
   errors,
   setErrors,
+  id,
   validateStepOne,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -72,7 +73,6 @@ const StepOne = ({
       try {
         const res = await fetch(`/api/useCases`);
         const data = await res.json();
-        // console.log("<==data==>", data);
         if (data?.docs) {
           const formatted = data.docs.map((item) => ({
             id: item.id,
@@ -92,10 +92,8 @@ const StepOne = ({
 
     fetchUseCases();
   }, []);
-  console.log("formData==>", formData);
 
   const handleUseCaseSelect = (useCase) => {
-    console.log("useCase==>", useCase);
     // If the selected use case is already the current one, deselect it
     if (formData.useCases[0] === useCase.id) {
       setFormData((prev) => ({
@@ -194,8 +192,9 @@ const StepOne = ({
             value={formData.title}
             onChange={handleInputChange}
             placeholder="Enter Bounty title"
-            className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
+            className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:cursor-not-allowed"
             required
+            disabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")}
           />
           <p className="text-sm text-gray-400 mt-1 ms-1">
             Please enter the bounty title.
@@ -217,11 +216,12 @@ const StepOne = ({
             value={formData.content}
             onChange={handleInputChange}
             // className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
-            className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
+            className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:cursor-not-allowed disabled:opacity-100"
             style={{ overflow: "hidden", resize: "none" }}
             rows={5}
             // col={50}
             required
+            disabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")}
           />
           <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
             Please provide a detailed description of the requirements and
@@ -235,19 +235,16 @@ const StepOne = ({
 
       <div className="max-h-80 overflow-y-auto pr-2 space-y-2">
         {tagOptions.map((useCase) => {
-          console.log("useCase==>", useCase);
-          console.log("formData==>", formData.bountyType);
-
           const isSelected = formData.bountyType === useCase.value; // Check first element only
+          const isDisabled = id && (formData.status === "pending" || formData.status === "approved");
           return (
             <div
               key={useCase.id}
-              className={`rounded-lg p-4 shadow-md cursor-pointer transition-colors duration-200 flex flex-row items-start justify-between ${
-                isSelected
-                  ? "bg-indigo-600 border-indigo-400"
-                  : "bg-dash hover:bg-dash/30"
-              }`}
-              onClick={() => handleUseCaseSelect(useCase)}
+              className={`rounded-lg p-4 shadow-md cursor-pointer transition-colors duration-200 flex flex-row items-start justify-between 
+                ${isSelected ? "bg-indigo-600 border-indigo-400" : "bg-dash hover:bg-dash/30"}
+                ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
+              `}
+              onClick={() => {if (!isDisabled) {handleUseCaseSelect(useCase);}}}
             >
               <div>
                 <h4 className="text-white font-semibold">{useCase.label}</h4>
