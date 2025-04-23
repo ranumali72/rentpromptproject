@@ -27,7 +27,7 @@ interface FormDataType {
   generationType: string;
   generationModel: string;
 }
-export const Step2 = ({ nextStep, prevStep, formData, setFormData, productType, setProductType }) => {
+export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errors, setErrors] = useState<Partial<FormDataType>>({});
   const router = useRouter();
@@ -50,10 +50,6 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData, productType, 
   useEffect(() => {
     adjustTextareaHeight();
   }, [formData.description]);
-
-  useEffect(() => {
-    setProductType(formData.listingCategory)
-  }, [formData.listingCategory]);
 
   const handleTypeClick = (value) => {
     setFormData((prevData) => ({
@@ -178,7 +174,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData, productType, 
       <div className="p-8 rounded-lg mx-auto text-gray-100">
         <div className="mb-5">
           <label htmlFor="" className="block text-sm font-medium mb-1">
-            {productType === "prompt" ? 'Choose Generation Type' : 'Choose Asset Type'}
+            {formData.listingCategory === "prompt" ? 'Choose Generation Type' : 'Choose Asset Type'}
             <span className="text-red-500">*</span>
           </label>
           <div className="flex flex-wrap gap-3 mt-2">
@@ -200,7 +196,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData, productType, 
             <p className="text-sm text-red-500 mt-1">{errors.generationType}</p>
           )}
           <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-normal max-w-full">
-          {productType === "prompt" ? 'Please select a tag which type of response your product will generate.' : 'Please select a tag which type of Asset you want to sell.'}
+          {formData.listingCategory === "prompt" ? 'Please select a tag which type of response your product will generate.' : 'Please select a tag which type of Asset you want to sell.'}
           </p>
         </div>
         <div className="mb-5">
@@ -251,7 +247,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData, productType, 
           </p>
         </div>
 
-        {productType === "prompt" && 
+        {formData.listingCategory === "prompt" && 
         <div className="mb-5">
           <label htmlFor="" className="mt-4 block text-sm font-medium mb-1">
             Generation Model <span className="text-red-500">*</span>{" "}
@@ -347,7 +343,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData, productType, 
           </div>
 
           <button
-            onClick={() => handleNextStep(productType)}
+            onClick={() => handleNextStep(formData.listingCategory)}
             className="bg-indigo-600 w-fit text-white py-2 px-6 rounded-lg font-semibold shadow-md hover:bg-indigo-700 transition-all duration-300"
           >
             Save & Next

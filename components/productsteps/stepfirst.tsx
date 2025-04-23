@@ -9,7 +9,7 @@ import { TbPrompt, TbBoxModel, TbSettingsAutomation } from "react-icons/tb";
 import { LuCassetteTape } from "react-icons/lu";
 import { MdOutlineDatasetLinked } from "react-icons/md";
 
-export const Step1 = ({ nextStep, setFormData, formData, setProductType }) => {
+export const Step1 = ({ nextStep, setFormData, formData }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedBox, setSelectedBox] = useState(null);
   const [error, setError] = useState("");
@@ -68,9 +68,7 @@ export const Step1 = ({ nextStep, setFormData, formData, setProductType }) => {
     setFormData((prevData) => ({
       ...prevData,
       listingCategory: boxDetails[index].values,
-      productType: boxDetails[index].values,
     }));
-    setProductType(boxDetails[index].values);
   };
 
   const handleNextStep = () => {

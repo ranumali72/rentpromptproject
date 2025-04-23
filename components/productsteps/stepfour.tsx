@@ -231,7 +231,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       </div>
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1">
-        {formData.productType === "prompt" ? ' Generation Type' : ' Asset Type'}</label>
+        {formData.listingCategory === "prompt" ? 'Generation Type' : 'Asset Type'}</label>
 
         <input
           type="text"
@@ -273,7 +273,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         />
       </div>
 
-      {formData.productType === "prompt" && (
+      {formData.listingCategory === "prompt" && (
         <div className="mb-6">
           <label className="block text-sm font-medium mb-1">
             Generation Model Type
