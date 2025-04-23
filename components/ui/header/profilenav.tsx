@@ -67,10 +67,10 @@ const AccountDropdown4 = ({ user }) => {
           <button
             ref={trigger}
             onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="inline-flex  items-center justify-center gap-2 rounded-lg border border-stroke text-base pl-2 font-medium text-dark"
+            className="inline-flex  items-center justify-center gap-2 rounded-lg border border-stroke text-base font-medium text-dark"
           >
             {/* <span className="sr-only">Open user menu</span> */}
-            <div className="pl-2">
+            <div className="pr-2">
               <Avatar className="cursor-hand shadow-md shadow-[#1e1b4b] ">
                 <AvatarImage
                   className="rounded-full hover:ring-1 hover:ring-offset-2 hover:ring-offset-blue-300"
@@ -118,7 +118,7 @@ const AccountDropdown4 = ({ user }) => {
                 <div className="flex -rotate-45">
                   <div className=" motion-preset-stretch motion-duration-2000">
                     <Image
-                      src="./img/coin-png.png"
+                      src="/img/coin-png.png"
                       width={22}
                       height={22}
                       alt="Coin"
