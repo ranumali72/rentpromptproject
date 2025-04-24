@@ -23,10 +23,11 @@ export const productDetail: PayloadHandler = async (
       depth: 1,
     });
     const productDetails = {
-      product_type: product.product_type,
       slug: product.slug,
       name: product.name,
       description: product.description,
+      generationType: product.generationType,
+      generationModel: product.generationModel,
       price: product.price,
       images: product.images,
       affiliated_with: product.affiliated_with,
