@@ -222,10 +222,8 @@ export const Bounties: CollectionConfig = {
     {
       name: "bountyType",
       label: "Bounty Related To",
-
       type: "text",
       // defaultValue: "AI",
-
       admin: {
         components: {
           Field: CustomUseCaseSelect, // 👈 Use our custom field
