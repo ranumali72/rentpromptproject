@@ -105,8 +105,10 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         toast.success("Product Created Successfully!");
       }
       localStorage.removeItem("productFormData");
+      localStorage.removeItem("productFormStep");
 
       router.push("/dashboard/products");
+      
     } catch (error) {
       console.error("api error", error);
       toast.error("An error occurred while saving data.");
@@ -201,7 +203,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
   const handleDropdownChange = (value: string) => {
     setFormData((prev) => ({
       ...prev,
-      product_type: value,
+      listingCategory: value,
     }));
   };
 // console.log("formdata.productfile step 4",formData)
@@ -218,13 +220,28 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       <div className="mb-6">
         <CustomDropdown
           label="Product Type"
-          options={["3D", "GPT", "Image", "Music", "Video"]}
-          selectedValue={formData.product_type}
+          options={["Prompts", "Assets", "Datasets", "Models", "Automation"]}
+          selectedValue={formData.listingCategory}
           onSelect={handleDropdownChange}
           error={
-            !formData.product_type ? "Please select a product type." : undefined
+            !formData.listingCategory ? "Please select a product type." : undefined
           }
           disabled
+        />
+      </div>
+      <div className="mb-6">
+        <label className="block text-sm font-medium mb-1">
+        {formData.listingCategory === "prompt" ? 'Generation Type' : 'Asset Type'}</label>
+
+        <input
+          type="text"
+          name="name"
+          value={formData.generationType}
+          onChange={handleChange}
+          readOnly
+          aria-disabled="true"
+          placeholder="Enter your name"
+          className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
         />
       </div>
 
@@ -256,6 +273,24 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         />
       </div>
 
+      {formData.listingCategory === "prompt" && (
+        <div className="mb-6">
+          <label className="block text-sm font-medium mb-1">
+            Generation Model Type
+          </label>
+          <input
+            type="text"
+            name="name"
+            value={formData.generationModel}
+            onChange={handleChange}
+            readOnly
+            aria-disabled="true"
+            placeholder="Enter model type"
+            className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
+          />
+        </div>
+      )}
+
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1">Product Price</label>
         <input
@@ -267,8 +302,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
         />
       </div>
-
-      <div className="mb-6">
+      {/* <div className="mb-6">
         <label className="block text-sm font-medium mb-1">
           Affiliated With
         </label>
@@ -280,7 +314,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           readOnly
           className="w-full p-3 border border-gray-300 rounded-lg text-white focus:outline-none cursor-not-allowed opacity-50 bg-[#0b1434]"
         />
-      </div>
+      </div>*/}
 
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1">
@@ -317,7 +351,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
       </div>
 
       {/* New Fields: listingCategory and product_files */}
-      <div className="mb-6">
+      {/* <div className="mb-6">
         <CustomDropdown
           options={["Asset", "Prompt"]}
           selectedValue={formData.listingCategory}
@@ -325,7 +359,7 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
           label="Listing Category"
           disabled
         />
-      </div>
+      </div> */}
 
       <div className="mb-6">
         <label className="block text-sm font-medium mb-1">

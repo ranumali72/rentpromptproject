@@ -40,7 +40,7 @@ export const applicantStatusUpdateTemplate = ({
             }
   
             <div style="margin: 30px 0; text-align: center;">
-              <a href="https://yourdomain.com/bounties/${bountySlug}"
+              <a href="http://localhost:3000/bounties/${bountySlug}"
                 style="background-color: #007bff; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">
                 View Bounty
               </a>

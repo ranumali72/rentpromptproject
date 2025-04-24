@@ -9,17 +9,18 @@ export const handleNewApplicant = async ({
   req,
 }: any) => {
   if (!userEmail) return;
-
+// console.log("doc newapplicant", doc);
   try {
     await req.payload.create({
       collection: "notifications",
       data: {
         user: doc.user,
-        message: `Your bounty "${doc.title}" has been ${doc.status.toUpperCase()}. ${
-          doc.status === "denied"
-            ? doc.adminReview || ""
-            : `You can now view it live.`
-        }`,
+        message: `A new applicant "${userName}" has applied to your bounty "${doc.title}". Review their application now.`,
+        // message: `Your bounty "${doc.title}" has been ${doc.status.toUpperCase()}. ${
+        //   doc.status === "denied"
+        //     ? doc.adminReview || ""
+        //     : `You can now view it live.`
+        // }`,
         link: `/bounties/${doc.slug || ""}`,
       },
     });

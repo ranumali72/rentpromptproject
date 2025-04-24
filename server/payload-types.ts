@@ -54,6 +54,7 @@ export interface User {
   bounties?: (string | Bounty)[] | null;
   bountiesApplied?:
     | {
+        bountyId: string;
         id?: string | null;
       }[]
     | null;
@@ -144,6 +145,8 @@ export interface Product {
   id: string;
   name?: string | null;
   description?: string | null;
+  generationType: 'text' | 'image' | 'video' | 'music' | '3d';
+  generationModel?: string | null;
   price?: number | null;
   rating?: number | null;
   userRatings?:
@@ -160,8 +163,7 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
-  product_type?: ('3D' | 'gpt' | 'image' | 'music' | 'video') | null;
-  listingCategory?: ('asset' | 'prompt') | null;
+  listingCategory?: ('prompt' | 'asset' | 'datasets' | 'models' | 'automation') | null;
   product_files?: (string | null) | ProductFile;
   approvedForSale?: ('pending' | 'approved' | 'denied') | null;
   adminReview?: string | null;
@@ -529,10 +531,7 @@ export interface Bounty {
   needsApproval?: boolean | null;
   isFeatured?: boolean | null;
   estimatedPrice: number;
-
   bountyType?: string | null;
-
-  
   applicantsLimit: number;
   product_files?: (string | null) | ProductFile;
   useCases?: (string | UseCase)[] | null;
@@ -929,12 +928,6 @@ export interface PayloadMigration {
 }
 
 
-
-// declare module 'payload' {
-//   export interface GeneratedTypes extends Config {}
-// }
-
 declare module 'payload' {
   export interface GeneratedTypes extends Config {}
 }
-

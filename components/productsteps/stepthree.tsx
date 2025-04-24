@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { log } from "node:console";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+// import { toast } from "sonner";
 import { Input } from "../ui/input";
 import CustomDropdown from "../ui/dashboard/customdropdown";
 import { useRouter } from "next/navigation";
@@ -321,6 +321,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   };
   const confirmDelete = () => {
     localStorage.removeItem("productFormData");
+    localStorage.removeItem("productFormStep");
     router.push("/dashboard");
   };
 
@@ -347,6 +348,53 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   return (
     <>
       <div className="p-8 mx-auto text-white">
+      <div className="mb-5">
+          <label
+            htmlFor="productCategory"
+            className="block text-sm font-medium mb-1 text-white"
+          >
+            Product Categories
+          </label>
+
+          <Select
+            options={productCategories}
+            className="w-full"
+            getOptionLabel={(e) => e.label}
+            getOptionValue={(e) => String(e.id)}
+            value={productCategory}
+            onChange={handleProductChange}
+            isLoading={productCategories.length === 0}
+            styles={{
+              control: (base) => ({
+                ...base,
+                backgroundColor: "#0B1437", // Indigo-800
+                color: "#e2e8f0", // Gray-600
+              }),
+              singleValue: (base) => ({
+                ...base,
+                color: "#e2e8f0", // Gray-600
+              }),
+              multiValueLabel: (base) => ({
+                ...base,
+                color: "#e2e8f0", // Gray-600
+              }),
+              placeholder: (base) => ({
+                ...base,
+                color: "#757575", // Gray-400
+              }),
+              menu: (base) => ({
+                ...base,
+                backgroundColor: "#0B1437", // Indigo-800
+              }),
+              option: (base, state) => ({
+                ...base,
+                backgroundColor: state.isFocused ? "#4b5563" : "#0B1437",
+                color: "#ffffff", // White
+              }),
+            }}
+          />
+        </div>
+        
         <div className="mb-5">
           <label htmlFor="images" className="block text-sm font-medium mb-1">
             Product Thumbnail Images <span className="text-red-500">*</span>
@@ -412,11 +460,11 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             </div>
           )}
           <p className="text-sm text-gray-400 ">
-            You can upload up to 4 images max.
+            You can upload up to 4 images max. Your first image will be your thumbnail image and else your output image.
           </p>
         </div>
 
-        <div className="mb-5">
+        {/* <div className="mb-5">
           <label
             htmlFor="affiliated_with"
             className="block text-sm font-medium mb-1"
@@ -435,9 +483,9 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           <p className="text-sm text-gray-400 mt-1 ms-1">
             Please specify the affiliation, if any.
           </p>
-        </div>
+        </div> */}
 
-        <div className="mb-5">
+        {/* <div className="mb-5">
           <CustomDropdown
             label={<>Listing Category</>}
             options={["asset", "prompt"]}
@@ -449,54 +497,9 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             If you are selling digital media(images, audio, or video), please
             select Assest. If you are selling a prompt, please select Prompt.
           </p>
-        </div>
+        </div> */}
 
-        <div className="mb-5">
-          <label
-            htmlFor="productCategory"
-            className="block text-sm font-medium mb-1 text-white"
-          >
-            Product Categories
-          </label>
-
-          <Select
-            options={productCategories}
-            className="w-full"
-            getOptionLabel={(e) => e.label}
-            getOptionValue={(e) => String(e.id)}
-            value={productCategory}
-            onChange={handleProductChange}
-            isLoading={productCategories.length === 0}
-            styles={{
-              control: (base) => ({
-                ...base,
-                backgroundColor: "#0B1437", // Indigo-800
-                color: "#e2e8f0", // Gray-600
-              }),
-              singleValue: (base) => ({
-                ...base,
-                color: "#e2e8f0", // Gray-600
-              }),
-              multiValueLabel: (base) => ({
-                ...base,
-                color: "#e2e8f0", // Gray-600
-              }),
-              placeholder: (base) => ({
-                ...base,
-                color: "#e2e8f0", // Gray-400
-              }),
-              menu: (base) => ({
-                ...base,
-                backgroundColor: "#0B1437", // Indigo-800
-              }),
-              option: (base, state) => ({
-                ...base,
-                backgroundColor: state.isFocused ? "#4b5563" : "#0B1437",
-                color: "#ffffff", // White
-              }),
-            }}
-          />
-        </div>
+        
 
         <div className="mb-5">
           <label
@@ -550,7 +553,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
               </span>
             ) : (
               <p className="text-sm text-gray-400 mt-1 ms-1">
-                Please Upload Product File here
+                Please upload your Prompt here.
               </p>
             )}
           </div>

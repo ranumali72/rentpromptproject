@@ -10,6 +10,7 @@ import { Step3 } from "@/components/productsteps/stepthree";
 import { Step4 } from "@/components/productsteps/stepfour";
 import { toast } from "sonner";
 
+
 export default function MultiStepForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -17,6 +18,7 @@ export default function MultiStepForm() {
 
 
   const [isClient, setIsClient] = useState(false);
+  const [productType, setProductType] = useState("");
 
   useEffect(() => {
     setIsClient(true);
@@ -42,15 +44,16 @@ export default function MultiStepForm() {
   const [step, setStep] = useState(1);
   const [user, setUser] = useState(null);
   const [formData, setFormData] = useState({
-    product_type: "",
     name: "",
     description: "",
+    generationType: "",
+    generationModel: null,
     price: 0,
     category: "",
     images: [],
     affiliated_with: "",
     needsApproval: false,
-    listingCategory: "asset",
+    listingCategory: "",
     product_files: null,
     productCategory: null,
     slug: "",
@@ -66,7 +69,6 @@ export default function MultiStepForm() {
       if (savedStep && !id) setStep(savedStep);
     }
   }, [isClient]);
-
   
   useEffect(() => {
     if (isClient  && !id) {
@@ -117,9 +119,11 @@ export default function MultiStepForm() {
             
             setFormData((prev) => ({
               ...prev,
-              product_type: product.product_type || "",
+              listingCategory: product.listingCategory || "",
               slug: product.slug || "",
               name: product.name || "",
+              generationType: product.generationType,
+              generationModel: product.generationModel,
               description: product.description || "",
               price: product.price || 0,
               category: product.category || "",
@@ -127,9 +131,9 @@ export default function MultiStepForm() {
               affiliated_with: product.affiliated_with || "",
               productCategory:product.productCategory || "",
               needsApproval: product.needsApproval || false,
-              listingCategory: product.listingCategory || "asset",
               product_files: product.product_files || null,
             }));
+            setProductType(product.listingCategory)
           } else {
             toast.error("Failed to fetch product data.");
           }
@@ -169,7 +173,7 @@ export default function MultiStepForm() {
 
       <div className="flex-col flex items-center py-2 bg-dash-foreground rounded-lg md:m-6">
         <StepNavigation step={step} totalSteps={totalSteps} />
-        <div className="max-w-3xl w-full">
+        <div className="max-w-4xl w-full">
           {step === 1 && <Step1 nextStep={nextStep} formData={formData} setFormData={setFormData} />}
           {step === 2 && <Step2 nextStep={nextStep} prevStep={prevStep} formData={formData} setFormData={setFormData} />}
           {step === 3 && <Step3 nextStep={nextStep} prevStep={prevStep} formData={formData} setFormData={setFormData} />}

@@ -5,9 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "devturbo": "cross-env PAYLOAD_CONFIG_PATH=payload.config.ts nodemon --turbo",
-
     "sdev": "cross-env PAYLOAD_CONFIG_PATH=payload.config.ts nodemon server/socketServer.ts",
-
     "serve": "cross-env PAYLOAD_CONFIG_PATH=dist/payload.config.js NODE_ENV=production node dist/expressServer.js",
     "build:next": "cross-env PAYLOAD_CONFIG_PATH=dist/payload.config.js NEXT_BUILD=true node dist/expressServer.js",
     "build:server": "tsc --project tsconfig.server.json",
@@ -20,7 +18,6 @@
     "copyfiles-otherOne": "copyfiles -u 1 \"payload/**/*.{html,css,scss,ttf,woff,woff2,eot,svg,jpg,jpeg,webp,png}\"  dist/payload/",
     "copyfiles-otherTwo": "copyfiles -u 1  \"components/**/*.{html,css,scss,ttf,woff,woff2,eot,svg,jpg,jpeg,webp,png}\" dist/components/",
     "copyfiles": "yarn create-app && yarn copyfiles-app && yarn copyfiles-otherOne && yarn copyfiles-otherTwo",
-
     "lint": "next lint",
     "prepare": "husky"
   },
@@ -33,6 +30,7 @@
     "@emoji-mart/react": "^1.1.1",
     "@emotion/react": "^11.13.5",
     "@emotion/styled": "^11.13.5",
+    "@emotion/unitless": "^0.10.0",
     "@fal-ai/client": "^1.0.4",
     "@heroicons/react": "v1",
     "@hookform/resolvers": "^3.3.2",
@@ -71,9 +69,7 @@
     "@react-email/components": "^0.0.14",
     "@react-pdf-viewer/core": "^3.12.0",
     "@react-pdf-viewer/default-layout": "^3.12.0",
-
     "@runwayml/sdk": "^2.0.1",
-
     "@splinetool/react-spline": "^4.0.0",
     "@splinetool/runtime": "^1.9.82",
     "@tabler/icons-react": "^3.1.0",
@@ -95,13 +91,16 @@
     "dotenv-safe": "^8.2.0",
     "draft-js": "^0.11.7",
     "embla-carousel-react": "^8.0.2",
+    "eventemitter3": "^5.0.1",
     "express": "^4.18.2",
     "file-saver": "^2.0.5",
     "framer-motion": "^11.9.0",
     "gooey-react": "^1.1.0",
     "groq-sdk": "^0.9.1",
     "gsap": "^3.12.5",
+    "html-entities": "^2.6.0",
     "html-to-draftjs": "^1.5.0",
+    "html2pdf.js": "^0.10.3",
     "jspdf": "^2.5.2",
     "jszip": "^3.10.1",
     "jwt-decode": "3.1.2",
@@ -117,7 +116,10 @@
     "openai": "^4.19.0",
     "payload": "^2.0.0",
     "pdf-parse": "^1.1.1",
+    "prismjs": "^1.30.0",
     "process": "^0.11.10",
+    "pusher": "^5.2.0",
+    "pusher-js": "^8.4.0",
     "razorpay": "^2.9.4",
     "react": "^18",
     "react-code-blocks": "^0.1.6",
@@ -143,13 +145,12 @@
     "replicate": "^0.29.4",
     "resend": "^3.1.0",
     "sha256": "^0.2.0",
+    "showdown": "^2.1.0",
     "simplex-noise": "^4.0.1",
     "slugify": "^1.6.6",
-
     "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1",
-
-    "sonner": "^1.5.0",
+    "sonner": "^1.7.4",
     "stream-browserify": "^3.0.0",
     "stripe": "^14.13.0",
     "styled-components": "^6.1.13",
@@ -176,24 +177,19 @@
     "@types/react-dom": "^18",
     "@types/react-router-dom": "^5.3.3",
     "@types/sha256": "^0.2.2",
-
     "@types/socket.io": "^3.0.1",
-
     "autoprefixer": "^10.4.20",
     "copyfiles": "^2.4.1",
     "css-loader": "^7.1.2",
     "eslint": "^8",
     "eslint-config-next": "13.5.6",
-
     "husky": "^9.1.7",
-
     "nodemon": "^3.0.1",
     "postcss": "^8",
     "postcss-loader": "^8.1.1",
     "querystring-es3": "^0.2.1",
     "tailwindcss": "^3",
     "timers-browserify": "^2.0.12",
-
     "ts-node": "^10.9.2",
     "typescript": "5.4.5"
   }

@@ -70,7 +70,7 @@ export const purchaseCourse = async (req: PayloadRequest, res: any) => {
         }catch(error){
           console.log("getting  error while updating owner account")
         }
-        return res.status(200).json({ message: 'Purchase successful', purchase });
+        return res.status(200).json({ message: 'Purchase successful' });
       }
 
       try{
@@ -98,7 +98,7 @@ export const purchaseCourse = async (req: PayloadRequest, res: any) => {
         console.log("getting error while updating the course creator account")
       }
         
-      return res.status(200).json({ message: 'Purchase successful', purchase });
+      return res.status(200).json({ message: 'Purchase successful' });
     } catch (error) {
       console.error('Purchase error:', error);
       return res.status(500).json({ message: 'Internal server error' });
