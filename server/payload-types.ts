@@ -145,6 +145,8 @@ export interface Product {
   id: string;
   name?: string | null;
   description?: string | null;
+  generationType: 'text' | 'image' | 'video' | 'music' | '3d';
+  generationModel?: string | null;
   price?: number | null;
   rating?: number | null;
   userRatings?:
@@ -161,8 +163,7 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
-  product_type?: ('3D' | 'gpt' | 'image' | 'music' | 'video') | null;
-  listingCategory?: ('asset' | 'prompt') | null;
+  listingCategory?: ('prompt' | 'asset' | 'datasets' | 'models' | 'automation') | null;
   product_files?: (string | null) | ProductFile;
   approvedForSale?: ('pending' | 'approved' | 'denied') | null;
   adminReview?: string | null;

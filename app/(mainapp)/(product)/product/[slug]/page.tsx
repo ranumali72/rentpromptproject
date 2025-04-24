@@ -1,14 +1,12 @@
 import ImageSlider from "@/components/ImageSlider";
-import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import ProductReel from "@/components/ProductReel";
 import { PRODUCT_CATEGORIES } from "@/constants";
 import { getPayloadClient } from "@/server/get-payload";
-import { Check, Heart } from "lucide-react";
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import Image from "next/image";
-import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import coinImage from "../../../../../public/img/coin-png.png";
 import { Product, User } from "@/server/payload-types";
@@ -39,7 +37,6 @@ export async function generateMetadata(
   parent: ResolvingMetadata
 ): Promise<Metadata> {
   const payload = await getPayloadClient();
-  const previousImage = (await parent).openGraph?.images || [];
 
   const products: any = await payload.find({
     collection: "products",

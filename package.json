@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "devturbo": "cross-env PAYLOAD_CONFIG_PATH=payload.config.ts nodemon --turbo",
-    "sdev": "cross-env PAYLOAD_CONFIG_PATH=payload.config.ts nodemon server/socketServer.ts",
+    "sdev": "cross-env PAYLOAD_CONFIG_PATH=payload.config.ts nodemon",
     "serve": "cross-env PAYLOAD_CONFIG_PATH=dist/payload.config.js NODE_ENV=production node dist/expressServer.js",
     "build:next": "cross-env PAYLOAD_CONFIG_PATH=dist/payload.config.js NEXT_BUILD=true node dist/expressServer.js",
     "build:server": "tsc --project tsconfig.server.json",
@@ -20,10 +20,6 @@
     "copyfiles": "yarn create-app && yarn copyfiles-app && yarn copyfiles-otherOne && yarn copyfiles-otherTwo",
     "lint": "next lint",
     "prepare": "husky"
-  },
-  "resolutions": {
-    "@types/react": "18.3.20",
-    "@types/react-dom": "18.3.6"
   },
   "dependencies": {
     "-": "^0.0.1",
@@ -146,8 +142,6 @@
     "showdown": "^2.1.0",
     "simplex-noise": "^4.0.1",
     "slugify": "^1.6.6",
-    "socket.io": "^4.8.1",
-    "socket.io-client": "^4.8.1",
     "sonner": "^1.5.0",
     "stream-browserify": "^3.0.0",
     "stripe": "^14.13.0",
@@ -175,7 +169,6 @@
     "@types/react-dom": "^18",
     "@types/react-router-dom": "^5.3.3",
     "@types/sha256": "^0.2.2",
-    "@types/socket.io": "^3.0.1",
     "autoprefixer": "^10.4.20",
     "copyfiles": "^2.4.1",
     "css-loader": "^7.1.2",
@@ -185,9 +178,7 @@
     "nodemon": "^3.0.1",
     "postcss": "^8",
     "postcss-loader": "^8.1.1",
-    "querystring-es3": "^0.2.1",
     "tailwindcss": "^3",
-    "timers-browserify": "^2.0.12",
     "ts-node": "^10.9.2",
     "typescript": "5.4.5"
   }
