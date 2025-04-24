@@ -120,6 +120,7 @@
     "process": "^0.11.10",
     "pusher": "^5.2.0",
     "pusher-js": "^8.4.0",
+    "querystring-es3": "^0.2.1",
     "razorpay": "^2.9.4",
     "react": "^18",
     "react-code-blocks": "^0.1.6",
