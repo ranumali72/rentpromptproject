@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import Select from "react-select";
+// import Select from "react-select";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
@@ -20,46 +20,6 @@ import { ChevronDown, ChevronUp, X } from "lucide-react";
 //   { value: "testing", label: "Testing" },
 //   { value: "ui/ux", label: "UI/UX" },
 // ];
-
-const tagOptions = [
-  {
-    value: "image-analysis",
-    label: "Image Analysis",
-    description: "Extract structured insights from uploaded images using AI.",
-    price: 25,
-  },
-  {
-    value: "data-cleaning",
-    label: "Data Cleaning",
-    description: "Automate removal of duplicates and handle missing data.",
-    price: 15,
-  },
-  {
-    value: "text-summarization",
-    label: "Text Summarization",
-    description: "Generate concise summaries from lengthy documents.",
-    price: 30,
-  },
-  {
-    value: "image-a",
-    label: "Image Analysis",
-    description: "Extract structured insights from uploaded images using AI.",
-    price: 25,
-  },
-  {
-    value: "data-c",
-    label: "Data Cleaning",
-    description: "Automate removal of duplicates and handle missing data.",
-    price: 15,
-  },
-  {
-    value: "text-s",
-    label: "Text Summarization",
-    description: "Generate concise summaries from lengthy documents.",
-    price: 30,
-  },
-];
-
 
 const customStyles = {
   control: (base) => ({
@@ -87,6 +47,7 @@ const StepOne = ({
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [tagOptions, setTagOptions] = useState([]);
   const dropdownRef = useRef(null);
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -105,6 +66,60 @@ const StepOne = ({
       }));
     }
   };
+
+  useEffect(() => {
+    const fetchUseCases = async () => {
+      try {
+        const res = await fetch(`/api/useCases`);
+        const data = await res.json();
+        // console.log("<==data==>", data);
+        if (data?.docs) {
+          const formatted = data.docs.map((item) => ({
+            id: item.id,
+            // value: item.slug || item.id,
+            // label: item.title,
+            value: item.value || item.id,
+            label: item.label,
+            description: item.description || "No description provided",
+            price: item.price || 0,
+          }));
+          setTagOptions(formatted);
+        }
+      } catch (err) {
+        console.error("Error fetching use cases:", err);
+      }
+    };
+
+    fetchUseCases();
+  }, []);
+  console.log("formData==>", formData);
+
+  const handleUseCaseSelect = (useCase) => {
+    console.log("useCase==>", useCase);
+    // If the selected use case is already the current one, deselect it
+    if (formData.useCases[0] === useCase.id) {
+      setFormData((prev) => ({
+        ...prev,
+        useCases: [],
+        estimatedPrice: "",
+      }));
+    } else {
+      // Otherwise, select the new use case (replacing any previous selection)
+      setFormData((prev) => ({
+        ...prev,
+        bountyType: useCase?.value,
+        useCases: [useCase.id], // Store as array with single item
+        estimatedPrice: useCase.price.toString(),
+      }));
+    }
+
+    // Clear error if a use case is selected
+    setErrors((prev) => ({
+      ...prev,
+      useCases: "",
+    }));
+  };
+
 
   const handleSelectChange = (selectedOptions) => {
     setFormData({
@@ -168,98 +183,85 @@ const StepOne = ({
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div className="">
         {/* Bounty Title */}
-      <div className="flex flex-col">
-        <label htmlFor="title" className=" text-sm font-medium mb-1">
-          Bounty Title <span className="text-red-500">*</span> :
-        </label>
-        <Input
-          id="title"
-          name="title"
-          type="text"
-          value={formData.title}
-          onChange={handleInputChange}
-          placeholder="Enter Bounty title"
-          className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
-          required
-        />
-        <p className="text-sm text-gray-400 mt-1 ms-1">
-          Please enter the bounty title.
-        </p>
-        {errors.title && (
-          <p className="text-red-500 text-sm mt-1">{errors.title}</p>
-        )}
-      </div>
-
-      {/* Bounty Description */}
-      <div className="flex flex-col">
-        <label htmlFor="description" className=" text-sm font-medium mb-1">
-          Bounty Description <span className="text-red-500">*</span> :
-        </label>
-        <Textarea
-          id="content"
-          name="content"
-          placeholder="Enter Bounty Description"
-          value={formData.content}
-          onChange={handleInputChange}
-          // className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
-          className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
-          style={{ overflow: "hidden", resize: "none" }}
-          rows={5}
-          // col={50}
-          required
-        />
-        <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
-          Please provide a detailed description of the requirements and criteria
-          needed to complete the bounty.
-        </p>
-        {errors.content && (
-          <p className="text-red-500 text-sm mt-1">{errors.content}</p>
-        )}
-      </div>
-      </div>
-
-      {/* Tags */}
-      <div className="flex flex-col space-y-2">
-  <label className="text-sm font-medium mb-1">Select a Use Case:</label>
-
-  {/* Scrollable selection list */}
-  <div className="max-h-80 overflow-y-auto pr-2 space-y-2">
-    {tagOptions.map((tag) => {
-      const isSelected = formData.tag === tag.value;
-
-      return (
-        <div
-          key={tag.value}
-          className={`rounded-lg p-4 shadow-md cursor-pointer transition-colors duration-200 flex flex-row items-start justify-between ${
-            isSelected
-              ? "bg-indigo-600 border-indigo-400"
-              : "bg-dash hover:bg-dash/30"
-          }`}
-          onClick={() =>
-            setFormData((prev) => ({
-              ...prev,
-              tag: isSelected ? "" : tag.value, // toggle selection
-            }))
-          }
-        >
-          <div>
-          <h4 className="text-white font-semibold">{tag.label}</h4>
-          <p className="text-sm text-gray-200 mt-1">{tag.description}</p>
-          </div>
-          <p className="text-sm text-white mt-2">
-            Estimated Price: <span className="font-medium">{tag.price}</span>
+        <div className="flex flex-col">
+          <label htmlFor="title" className=" text-sm font-medium mb-1">
+            Bounty Title <span className="text-red-500">*</span> :
+          </label>
+          <Input
+            id="title"
+            name="title"
+            type="text"
+            value={formData.title}
+            onChange={handleInputChange}
+            placeholder="Enter Bounty title"
+            className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
+            required
+          />
+          <p className="text-sm text-gray-400 mt-1 ms-1">
+            Please enter the bounty title.
           </p>
+          {errors.title && (
+            <p className="text-red-500 text-sm mt-1">{errors.title}</p>
+          )}
         </div>
-      );
-    })}
-  </div>
 
-  {/* Info */}
-  <p className="text-sm text-gray-400 mt-1 ms-1">
-    Please select the most relevant use case for your bounty.
-  </p>
-</div>
+        {/* Bounty Description */}
+        <div className="flex flex-col">
+          <label htmlFor="description" className=" text-sm font-medium mb-1">
+            Bounty Description <span className="text-red-500">*</span> :
+          </label>
+          <Textarea
+            id="content"
+            name="content"
+            placeholder="Enter Bounty Description"
+            value={formData.content}
+            onChange={handleInputChange}
+            // className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
+            className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
+            style={{ overflow: "hidden", resize: "none" }}
+            rows={5}
+            // col={50}
+            required
+          />
+          <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
+            Please provide a detailed description of the requirements and
+            criteria needed to complete the bounty.
+          </p>
+          {errors.content && (
+            <p className="text-red-500 text-sm mt-1">{errors.content}</p>
+          )}
+        </div>
+      </div>
 
+      <div className="max-h-80 overflow-y-auto pr-2 space-y-2">
+        {tagOptions.map((useCase) => {
+          console.log("useCase==>", useCase);
+          console.log("formData==>", formData.bountyType);
+
+          const isSelected = formData.bountyType === useCase.value; // Check first element only
+          return (
+            <div
+              key={useCase.id}
+              className={`rounded-lg p-4 shadow-md cursor-pointer transition-colors duration-200 flex flex-row items-start justify-between ${
+                isSelected
+                  ? "bg-indigo-600 border-indigo-400"
+                  : "bg-dash hover:bg-dash/30"
+              }`}
+              onClick={() => handleUseCaseSelect(useCase)}
+            >
+              <div>
+                <h4 className="text-white font-semibold">{useCase.label}</h4>
+                <p className="text-sm text-gray-200 mt-1">
+                  {useCase.description}
+                </p>
+              </div>
+              <p className="text-sm text-white mt-2">
+                Price: <span className="font-medium">{useCase.price}</span>
+              </p>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 };

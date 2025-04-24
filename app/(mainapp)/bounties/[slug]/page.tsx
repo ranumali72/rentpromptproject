@@ -17,6 +17,7 @@ import { Metadata } from "next";
 import ApplicationTabs from "@/components/bountysteps/bountyChat";
 import Image from "next/image";
 import Container from "@/components/ui/container";
+import ApplicantList from "@/components/Bunty/applicantList";
 
 interface PageProps {
   params: {
@@ -84,12 +85,14 @@ const Page = async ({ params: { slug } }: PageProps) => {
       },
     },
   });
-  const bounty = bountyData.docs[0];
 
+  const   bounty = bountyData.docs[0];
+  console.log("bounty", bounty);
+
+  
   if (!bounty) {
     return <div>Bounty not found</div>;
   }
-
   //opn/close bounty code
   const createdAtDate = new Date(bounty.createdAt as string);
   const currentDate = new Date();
@@ -101,6 +104,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
     const daysLeft = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
     return daysLeft;
   };
+
+  const applyExpireDate=new Date(bounty.applyExpireDate as string)
+  const isApplyExpired=currentDate > applyExpireDate
 
   const { createdAt, completionDate } = bounty;
   const daysLeft = calculateDaysLeft();
@@ -114,9 +120,15 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   const userImage = (bounty?.user as any)?.profileImage?.url;
 
-  const applicant = bounty.applicants;
 
   const isCompleted = bounty.status === "completed";
+
+  const applicant = bounty.applicants as any[]; 
+  const applicantsCount = applicant.length;
+
+  // Check if applicantsLimit is reached
+  const isApplicantsLimitReached = applicantsCount >= (bounty.applicantsLimit as number);
+
 
   return (
     <>
@@ -167,8 +179,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 <span className="px-3 py-1 rounded-lg text-white bg-indigo-600 uppercase text-sm font-medium">
                   {bounty.bountyType as string}
                 </span>
-                {Array.isArray(bounty?.tags) &&
-                  bounty.tags.map((item, index) => (
+                {Array.isArray((bounty as any)?.tags) &&
+                  (bounty as any).tags.map((item: string, index:number) => (
                     <span
                       key={item}
                       className="px-3 py-1 rounded-lg text-white bg-indigo-600 uppercase text-sm font-medium"
@@ -311,6 +323,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                     index={0}
                     user={user}
                     bountyStatus={""}
+                    isApplicantsLimitReached={isApplicantsLimitReached}
                   />
                 ) : (
                   <div className="text-amber-400 font-medium">

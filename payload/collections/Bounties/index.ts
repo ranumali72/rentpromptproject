@@ -18,6 +18,16 @@ import slugify from "slugify";
 import autoGenerateSlug from "./hooks/generateSlug";
 import { bountyDetail } from "../../endpoints/bounty-detail";
 
+import { sendApprovalEmail } from "./hooks/sendApprovalEmail";
+import { isOwnerOrAdminFieldAccess } from "./hooks/accessHook";
+
+import { createChatRoomOnAccept } from "./hooks/createChatRoomOnAccept";
+
+import CustomUseCaseSelect from "../../components/CustomUseCaseSelect";
+
+import updateUserAppliedBounties from "../Users/hooks/updateUserAppliedBounties";
+
+
 export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
@@ -34,7 +44,16 @@ export const Bounties: CollectionConfig = {
   },
   hooks: {
     beforeChange: [beforeChange, addAuditLogs],
-    afterChange: [purchaseBounty],
+
+    afterChange: [
+      purchaseBounty,
+      sendApprovalEmail,
+      createChatRoomOnAccept,
+      updateUserAppliedBounties,
+    ],
+
+    //     afterChange: [purchaseBounty,createChatRoomOnAccept],
+
     beforeDelete: [beforeDeleteHook],
     afterDelete: [afterDeleteHook],
   },
@@ -43,7 +62,7 @@ export const Bounties: CollectionConfig = {
     {
       path: "/bounty-detail/:bountyId",
       method: "get",
-      handler: bountyDetail, 
+      handler: bountyDetail,
     },
   ],
 
@@ -95,6 +114,18 @@ export const Bounties: CollectionConfig = {
         },
       },
     },
+
+    {
+      name: "applyExpireDate", // required
+      type: "date", // required
+      label: "Apply Expire Date",
+      required: true,
+      admin: {
+        description:
+          "Specify the date after which the bounty will no longer be valid",
+      },
+    },
+
     {
       name: "status",
       label: "Bounty Status",
@@ -177,15 +208,38 @@ export const Bounties: CollectionConfig = {
         description: "Price in credit (1 rupee = 1 credit)",
       },
     },
+    // {
+    //   name: "bountyType",
+    //   label: "Bounty Related To",
+    //   type: "select",
+    //   // defaultValue: "AI",
+    //   options: Bounty_Type.map(({ label, value }) => ({ label, value })),
+    //   // required: true,  
+    //   admin: {
+    //     description: "Mention the category or field the bounty is related to.",
+    //   },
+    // },
     {
       name: "bountyType",
       label: "Bounty Related To",
-      type: "select",
+
+      type: "text",
       // defaultValue: "AI",
-      options: Bounty_Type.map(({ label, value }) => ({ label, value })),
+
+      admin: {
+        components: {
+          Field: CustomUseCaseSelect, // 👈 Use our custom field
+        },
+      },
+    },
+    
+    {
+      name: "applicantsLimit",
+      label: "Applicants Limit",
+      type: "number",
       required: true,
       admin: {
-        description: "Mention the category or field the bounty is related to.",
+        description: "Limit the number of applicants for this bounty.",
       },
     },
     {
@@ -197,17 +251,17 @@ export const Bounties: CollectionConfig = {
       hasMany: false,
     },
     {
-      name: "tags",
-      label: "Tags",
-      type: "select",
-      hasMany: true,
-      options: BOUNTY_TAGS.map(({ label, value }) => ({ label, value })),
+      name: "useCases",
+      label: "Related Use Cases",
+      type: "relationship",
+      relationTo: "useCases",
+      hasMany: true, // or false if you only want to relate a single use case
       required: false,
       admin: {
-        description:
-          "Add tag for the bounty based on its type. You can also select multiple tags.",
+        description: "Select one or more related use cases for this bounty.",
       },
     },
+    
     {
       name: "user",
       type: "relationship",
@@ -234,9 +288,9 @@ export const Bounties: CollectionConfig = {
       access: {
         update: () => true,
       },
-      admin: {
-        readOnly: true,
-      },
+      // admin: {
+      //   readOnly: true,
+      // },
       fields: [
         {
           name: "userId",
@@ -244,9 +298,9 @@ export const Bounties: CollectionConfig = {
           type: "text",
           // relationTo: "users",
           required: true,
-          access: {
-            read: ({ req: { user } }) => user?.role === "admin",
-          },
+          // access: {
+          //   read: ({ req: { user } }) => user?.role === "admin",
+          // },
         },
         {
           name: "userName",
@@ -260,18 +314,18 @@ export const Bounties: CollectionConfig = {
           label: "Linkedin ID",
           type: "text",
           required: true,
-          access: {
-            read: ({ req: { user } }) => user?.role === "admin",
-          },
+          // access: {
+          //   read: ({ req: { user } }) => user?.role === "admin",
+          // },
         },
         {
           name: "phone",
           label: "Phone Number",
           required: true,
           type: "number",
-          access: {
-            read: ({ req: { user } }) => user?.role === "admin",
-          },
+          // access: {
+          //   read: ({ req: { user } }) => user?.role === "admin",
+          // },
         },
         {
           required: true,
@@ -286,6 +340,107 @@ export const Bounties: CollectionConfig = {
           required: false,
           relationTo: "product_files",
           hasMany: true,
+        },
+
+        // add filed to accept/reject applicaitons
+        {
+          name: "canReapply",
+          label: "Can Reapply?",
+          type: "checkbox",
+          defaultValue: true,
+          admin: {
+            description: "Allow user to re-apply after rejection.",
+            condition: (data) => data.applicationStatus === "rejected",
+          },
+        },
+        {
+          name: "applicantStatus",
+          label: "Status",
+          type: "select",
+          options: [
+            { label: "Pending", value: "pending" },
+            { label: "Approved", value: "approved" },
+            { label: "Rejected", value: "rejected" },
+          ],
+          defaultValue: "pending",
+          access: {
+            update: isOwnerOrAdminFieldAccess,
+          },
+        },
+        {
+          name: "rejectionReason",
+          label: "Rejection Reason",
+          type: "textarea",
+          admin: {
+            condition: (_, siblingData) =>
+              siblingData?.applicantStatus === "rejected",
+          },
+          access: {
+            update: isOwnerOrAdminFieldAccess,
+          },
+        },
+        {
+          name: "winner",
+          label: "Winner",
+          type: "checkbox",
+          defaultValue: false,
+          access: {
+            update: isOwnerOrAdminFieldAccess,
+          },
+          admin: {
+            description:
+              "Mark if this applicant is a winner. Multiple winners are allowed.",
+          },
+        },
+
+        //         {
+        //           name: "status",
+        //           label: "Status",
+        //           type: "select",
+        //           required: true,
+        //           defaultValue: "applied",
+        //           options: [
+        //             {
+        //               label: "Applied",
+        //               value: "applied",
+        //             },
+        //             {
+        //               label: "Accepted",
+        //               value: "accepted",
+        //             },
+        //             {
+        //               label: "Rejected",
+        //               value: "rejected",
+        //             },
+        //           ],
+        //           access: {
+        //             // Allow only admins or the owner of the bounty to update the status
+        //             update: ({ req: { user }, doc }) => {
+        //               console.log("doc", doc);
+        //               // Check if the user is an admin or the user who created the bounty (bounty owner)
+        //               return user?.role === "admin" || doc.user?.toString() === user?.id;
+        //             },
+        //             // Allow everyone to read the status
+        //             read: () => true,
+        //           },
+        //           admin: {
+        //             description: "Track the status of the applicant.",
+        //             readOnly: false,
+        //           },
+        //         },
+
+        {
+          name: "message",
+          label: "Message",
+          type: "textarea",
+          required: false,
+          admin: {
+            readOnly: false,
+            description: "Write a message for this user (based on status).",
+            condition: (data, siblingData) =>
+              siblingData.status === "accepted" ||
+              siblingData.status === "rejected",
+          },
         },
       ],
     },
