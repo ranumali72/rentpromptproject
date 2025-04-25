@@ -10,6 +10,7 @@ import { getProductRating, productRating } from "../../endpoints/productRating";
 import autoGenerateSlug from "./hook/generateSlug";
 import { addAuditLogs } from "../globalHooks/auditlog";
 import { productDetail } from "../../endpoints/product-detail";
+import { clearAdminReviewOnStatusChange } from "./hook/beforeChange";
 
 export const Products: CollectionConfig = {
   slug: "products",
@@ -26,7 +27,7 @@ export const Products: CollectionConfig = {
     delete: adminsOrLoggedIn,
   },
   hooks: {
-    beforeChange:[addAuditLogs],
+    beforeChange:[addAuditLogs,clearAdminReviewOnStatusChange],
   },
   endpoints: [
     {

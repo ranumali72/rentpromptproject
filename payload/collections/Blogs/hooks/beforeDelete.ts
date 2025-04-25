@@ -23,3 +23,4 @@ const beforeDeleteHook: CollectionBeforeDeleteHook = async ({ req, id }) => {
 };
 
 export default beforeDeleteHook;
+

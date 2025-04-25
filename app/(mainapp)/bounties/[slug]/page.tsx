@@ -134,114 +134,116 @@ const Page = async ({ params: { slug } }: PageProps) => {
             </button>
           </Link>
 
-          <div className="w-full md:w-1/3 mx-auto">
-            <div className="bg-gradient-to-br from-indigo-800 to-indigo-700 rounded-xl shadow-xl p-4 mb-6">
-              <div className="gap-6">
-                <h1 className="text-2xl md:text-3xl font-bold capitalize break-words whitespace-normal">
-                  {bounty.title as string}
-                </h1>
-                <div className="text-3xl md:text-4xl font-extrabold flex items-center mt-4">
-                  {bounty.estimatedPrice === 0 ? (
-                    <div className="px-4 py-2 rounded-full bg-gradient-to-r from-green-500 to-green-600 text-white text-xl font-bold uppercase tracking-wider shadow-md transition-all duration-300 ease-in-out hover:scale-105">
-                      FREE
-                    </div>
-                  ) : (
-                    <>
-                      <h3 className="text-3xl">
-                        Earn {bounty.estimatedPrice as ReactNode}
-                      </h3>
-                      <Image
-                        src={coinImage.src}
-                        alt="Coin"
-                        width="100"
-                        height="100"
-                        className="w-7 h-8 md:w-9 md:h-10 ml-2"
-                        loading="lazy"
-                      />
-                    </>
-                  )}
+        <div className="pt-8 md:pt-12">
+          <div className="flex flex-wrap justify-between items-center gap-2">
+            <span className="text-4xl md:text-5xl font-extrabold flex items-center">
+              {bounty.estimatedPrice === 0 ? (
+                <div className="px-4 py-2 rounded-full bg-gradient-to-r from-indigo-600 to-indigo-700  text-white text-2xl font-bold uppercase tracking-wider shadow-xl  transition-all duration-300 ease-in-out hover:scale-105  hover:shadow-2xl">
+                  FREE
                 </div>
+              ) : (
+                <>
+                  {bounty.estimatedPrice as ReactNode}
+                  <img
+                    src={coinImage.src}
+                    alt="Coin"
+                    className="w-8 h-9 md:w-11 md:h-12"
+                    loading="lazy"
+                  />
+                </>
+              )}
+            </span>
+            {/* {bounty?.status === "denied" && (
+              <div className="bg-red-100 text-red-700 px-4 py-2 rounded-lg border border-red-400">
+                <strong>Notice:</strong> Your bounty has been denied by the
+                admin.  <strong>Reason:</strong> {bounty?.adminReview as string}
               </div>
-              
-              <div className="flex flex-wrap gap-2 my-4">
-                <span className="px-3 py-1 rounded-lg text-white bg-indigo-600 uppercase text-sm font-medium">
-                  {bounty.bountyType as string}
+            )} */}
+          </div>
+          <h1 className="text-3xl py-2 mt-2 md:text-4xl capitalize">
+            {bounty.title as string}
+          </h1>
+        </div>
+        <div className="my-2 mb-2 space-x-2">
+          <span className="px-3 py-1 rounded-lg text-indigo-700 bg-white uppercase">
+            {bounty.bountyType as string}
+          </span>
+          <span className="space-x-2">
+            {Array.isArray(bounty?.tags) &&
+              bounty.tags.map((item, index) => (
+                <span
+                  key={item}
+                  className="px-3 py-1 rounded-lg text-indigo-700 bg-white space-x-2 uppercase"
+                >
+                  {item}
+                  {index < (bounty.tags as string[]).length - 1}
                 </span>
-                {Array.isArray(bounty?.tags) &&
-                  bounty.tags.map((item, index) => (
-                    <span
-                      key={item}
-                      className="px-3 py-1 rounded-lg text-white bg-indigo-600 uppercase text-sm font-medium"
-                    >
-                      {item}
-                    </span>
-                  ))}
-              </div>
-              
-              <div className="my-2">
-                <p className="text-gray-300 text-sm flex items-center">
-                  <Clock size={14} className="mr-1" />
-                  {(() => {
-                    const createdAtDate = new Date(bounty.createdAt as any);
-                    const currentDate = new Date();
-                    const timeDifference =
-                      currentDate.getTime() - createdAtDate.getTime();
-                    const daysDifference = Math.floor(
-                      timeDifference / (1000 * 3600 * 24)
-                    );
-                    if (daysDifference >= 7) {
-                      const weeksDifference = Math.floor(daysDifference / 7);
-                      return `Posted ${weeksDifference} week${
-                        weeksDifference > 1 ? "s" : ""
-                      } ago`;
-                    } else {
-                      return `Posted ${daysDifference} day${
-                        daysDifference > 1 ? "s" : ""
-                      } ago`;
-                    }
-                  })()}
+              ))}
+          </span>
+        </div>
+        <div className="flex flex-col md:flex-row md:justify-between md:items-center py-4 gap-1 md:space-y-0 md:space-x-4">
+          <div className="flex gap-1 items-center">
+            {userImage ? (
+              <img
+                src={userImage}
+                alt={`${userName}'s Profile`}
+                className="w-8 h-8 md:w-10 md:h-10 rounded-full object-cover"
+                loading="lazy"
+              />
+            ) : (
+              <img
+                src={
+                  "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp"
+                }
+                alt={`${userName}'s Profile`}
+                className="w-8 h-8 md:w-10 md:h-10 rounded-full"
+                loading="lazy"
+              />
+            )}
+
+            <Link
+              href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}
+            >
+              {(bounty?.user as { user_name: string })?.user_name ? (
+                <p className="text-lg md:text-lg text-gray-300 font-bold">
+                  {" "}
+                  {(bounty?.user as { user_name: string })?.user_name}
+                </p>
+              ) : (
+                <p className="text-lg md:text-lg text-gray-300 font-bold">
+                  {" "}
+                  {userName}
                 </p>
               </div>
 
-              <div className="flex items-center gap-3 border-indigo-600">
-                {userImage ? (
-                  <Image
-                    src={userImage}
-                    width="100"
-                    height="100"
-                    alt={`${userName}'s Profile`}
-                    className="w-10 h-10 md:w-12 md:h-12 rounded-full object-cover border-2 border-indigo-500"
-                    loading="lazy"
-                  />
-                ) : (
-                  <Image
-                    src={
-                      "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp"
-                    }
-                    width="100"
-                    height="100"
-                    alt={`${userName}'s Profile`}
-                    className="w-10 h-10 md:w-12 md:h-12 rounded-full border-2 border-indigo-500"
-                    loading="lazy"
-                  />
-                )}
-
-                <Link
-                  href={`/users/${
-                    (bounty?.user as { user_name: string })?.user_name
-                  }`}
-                  className="hover:text-indigo-300 transition-colors"
-                >
-                  {(bounty?.user as { user_name: string })?.user_name ? (
-                    <p className="text-lg md:text-lg text-white font-bold">
-                      {(bounty?.user as { user_name: string })?.user_name}
-                    </p>
-                  ) : (
-                    <p className="text-lg md:text-lg text-white font-bold">
-                      {userName}
-                    </p>
-                  )}
-                </Link>
+            <BountyShareButton />
+            <div className="text-lg text-indigo-200">
+              {isExpired ? " " : ``}
+            </div>
+            {!isCompleted && !isExpired ? (
+              <ApplyBounty
+                bounty={bounty}
+                index={0}
+                user={user}
+                bountyStatus={""}
+              />
+            ) : (
+              ``
+            )}
+          </div>
+        </div>
+        <div className="py-4">
+          <h2 className="text-xl font-bold mb-1">Information :</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 justify-center gap-4">
+            {/* APPLICANTS */}
+            <div className="text-center bg-gradient-to-r from-indigo-900 to-indigo-600 border border-cyan-200 rounded-lg shadow shadow-indigo-900">
+              <div className="py-2">
+                <h3 className="text-lg font-bold pb-1 ">APPLICANTS</h3>
+                <p className="text-lg text-indigo-200 ">
+                  {(applicant as any[]).length !== 0
+                    ? `${(applicant as any[]).length as any} Applied`
+                    : "No applicants"}
+                </p>
               </div>
             </div>
             
