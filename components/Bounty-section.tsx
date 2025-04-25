@@ -34,9 +34,16 @@ export const BountySection = () => {
 
   return (
     <div className="pb-12 md:pb-24 w-11/12 mx-auto">
-      <h2 className="text-3xl md:text-4xl mx-auto text-white font-medium mb-10">
-        Bounties
-      </h2>
+      <div className="flex items-center justify-between mb-10">
+          <div className="text-white text-3xl md:text-4xl font-medium">
+          Bounties
+          </div>
+          <Link href={"/bounties"}>
+            <button className="bg-gradient-to-r from-amber-500 to-pink-500 text-white font-semibold py-2 px-4 rounded-full text-sm md:text-md">
+              READ MORE →
+            </button>
+          </Link>
+        </div>
 
       {loading ? (
         <div className="flex justify-center items-center">

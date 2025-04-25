@@ -102,24 +102,49 @@ export const spaces = [
 
 export const Product_Type = [
   {
-    label: "3D",
-    value: "3D" as const,
+    label: "Prompt",
+    value: "prompt" as const,
   },
   {
-    label: "GPT",
-    value: "gpt" as const,
+    label: "Asset",
+    value: "asset" as const,
+  },
+  {
+    label: "Datasets",
+    value: "datasets" as const,
+  },
+  {
+    label: "Models",
+    value: "models" as const,
+  },
+  {
+    label: "Automation",
+    value: "automation" as const,
+  },
+];
+
+export const Generation_Type = [
+  {
+    label: "Text",
+    value: "text" as const,
   },
   {
     label: "Image",
     value: "image" as const,
   },
+
+  {
+    label: "Video",
+    value: "video" as const,
+  },
+
   {
     label: "Music",
     value: "music" as const,
   },
   {
-    label: "Video",
-    value: "video" as const,
+    label: "3D",
+    value: "3d" as const,
   },
 ];
 

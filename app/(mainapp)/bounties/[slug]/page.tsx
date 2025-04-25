@@ -2,7 +2,7 @@ import React, { ReactNode } from "react";
 import Link from "next/link";
 import { getPayloadClient } from "@/server/get-payload";
 import { User } from "@/server/payload-types";
-import { ArrowLeft, Users, UserCircleIcon } from "lucide-react";
+import { ArrowLeft, Users, UserCircleIcon, Calendar, Clock, UsersIcon } from "lucide-react";
 import ApplyBounty from "@/components/ApplyBounty";
 import coinImage from "../../../../public/img/coin-png.png";
 import BountyShareButton from "@/components/BountyShareButton";
@@ -14,6 +14,9 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import { Metadata } from "next";
+import ApplicationTabs from "@/components/bountysteps/bountyChat";
+import Image from "next/image";
+import Container from "@/components/ui/container";
 
 interface PageProps {
   params: {
@@ -118,15 +121,18 @@ const Page = async ({ params: { slug } }: PageProps) => {
   return (
     <>
       <Loader />
-      <div className="w-11/12 md:w-9/12 md:mt-20  mx-auto justify-center">
-        <Link href="/bounties">
-          <button className="text-indigo-200 px-2 bg-indigo-700 py-2 my-4 rounded-lg shadow shadow-indigo-900">
-            <div className="flex items-center text-md font-bold">
-              <ArrowLeft />
-              Back to All Bounties
-            </div>
-          </button>
-        </Link>
+      <Container>
+        <div className="flex flex-col md:flex-row mx-auto justify-center gap-8 w-11/12 py-6 mt-20 md:mt-12">
+          <Link
+            href="/bounties"
+            className="fixed max-md:top-14 md:bottom-4 left-2 z-50"
+          >
+            <button className="text-white px-3 bg-indigo-700 py-2 my-4 rounded-lg shadow-md hover:bg-indigo-600 transition-all duration-200">
+              <div className="flex items-center text-md font-bold">
+                <ArrowLeft size={18} />
+              </div>
+            </button>
+          </Link>
 
         <div className="pt-8 md:pt-12">
           <div className="flex flex-wrap justify-between items-center gap-2">
@@ -208,43 +214,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   {" "}
                   {userName}
                 </p>
-              )}
-            </Link>
-          </div>
-          <ul>
-            <li className="text-gray-300 text-sm md:text-lg md:font-bold md:list-disc">
-              {(() => {
-                const createdAtDate = new Date(bounty.createdAt as any);
-                const currentDate = new Date();
-                const timeDifference =
-                  currentDate.getTime() - createdAtDate.getTime();
-                const daysDifference = Math.floor(
-                  timeDifference / (1000 * 3600 * 24)
-                );
-                if (daysDifference >= 7) {
-                  const weeksDifference = Math.floor(daysDifference / 7);
-                  return `Posted ${weeksDifference} week${
-                    weeksDifference > 1 ? "s" : ""
-                  } ago`;
-                } else {
-                  return `Posted ${daysDifference} day${
-                    daysDifference > 1 ? "s" : ""
-                  } ago`;
-                }
-              })()}
-            </li>
-          </ul>
-          <div className="flex gap-2 mt-3 md:0">
-            <button className=" bg-indigo-700 text-white px-2 py-2 hover:bg-white hover:text-indigo-900 rounded">
-              <Link
-                href={"https://discord.gg/kPkYbzMvN3"}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <span className="sr-only"> Discord </span>
-                <Users size={20} />
-              </Link>
-            </button>
+              </div>
 
             <BountyShareButton />
             <div className="text-lg text-indigo-200">
@@ -276,67 +246,88 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 </p>
               </div>
             </div>
-            {/* TIME */}
-            <div className="text-center bg-gradient-to-l from-indigo-900 to-indigo-600 border border-cyan-200 rounded-lg shadow shadow-indigo-900">
-              <div className="py-2">
-                <h3 className="text-lg font-bold pb-1">TIME</h3>
-                <div className="flex flex-wrap justify-center ">
-                  <div className="text-lg text-indigo-200">
-                    {isExpired ? "Expired" : ``}
-                  </div>
-                  {!isExpired && (
-                    <div className="text-lg text-indigo-200">
-                      {" "}
-                      {daysLeft} Days Left
-                    </div>
-                  )}
+            
+            <div className="bg-gradient-to-br from-indigo-800 to-indigo-700 rounded-xl shadow-xl p-4 mb-6">
+              
+              <div className="space-y-1">
+                <div className="flex justify-between items-center py-2 border-b border-indigo-600/50">
+                  <h3 className="text-base font-semibold flex items-center">
+                  <UsersIcon size={16} className="mr-2" />
+                  Total Applicants:</h3>
+                  <p className="text-base text-indigo-200 font-medium">
+                    {(applicant as any[]).length !== 0
+                      ? `${(applicant as any[]).length as any} Applicants`
+                      : "N/A"}
+                  </p>
                 </div>
+
+                <div className="flex justify-between items-center py-2 border-b border-indigo-600/50">
+                  <h3 className="text-base font-semibold flex items-center">
+                    <Calendar size={16} className="mr-2" />
+                    Expiry Date:
+                  </h3>
+                  <p className="text-base text-indigo-200 font-medium">
+                    {/* {bounty?.expiryDate
+                      ? new Date(
+                          bounty?.expiryDate as string
+                        ).toLocaleDateString()
+                      : "N/A"} */}
+                      N/A
+                  </p>
+                </div>
+
+                <div className="flex justify-between items-center py-2 border-b border-indigo-600/50">
+                  <h3 className="text-base font-semibold flex items-center">
+                    <Calendar size={16} className="mr-2" />
+                    Completion Date:
+                  </h3>
+                  <p className="text-base text-indigo-200 font-medium">
+                    {bounty?.completionDate
+                      ? new Date(
+                          bounty?.completionDate as string
+                        ).toLocaleDateString()
+                      : "N/A"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex justify-between items-center mt-6">
+                <div className="flex gap-2">
+                  <button className="bg-indigo-600 text-white p-2 hover:bg-indigo-500 rounded-lg transition-colors">
+                    <Link
+                      href={"https://discord.gg/kPkYbzMvN3"}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <span className="sr-only">Discord</span>
+                      <Users size={20} />
+                    </Link>
+                  </button>
+
+                  <BountyShareButton />
+                </div>
+
+                {!isCompleted && !isExpired ? (
+                  <ApplyBounty
+                    bounty={bounty}
+                    index={0}
+                    user={user}
+                    bountyStatus={""}
+                  />
+                ) : (
+                  <div className="text-amber-400 font-medium">
+                    {isCompleted ? "Completed" : "Expired"}
+                  </div>
+                )}
               </div>
             </div>
           </div>
-          {/* BOUNTY DESCRIPTION */}
-          <div className="border border-cyan-200 rounded-lg p-3 md:p-6 flex flex-col gap-2 md:gap-4  w-full my-4 bg-indigo-900 to-indigo-700">
-            <h2 className="text-xl font-bold ">BOUNTY DESCRIPTION</h2>
-            <h3 className=" font-bold">Requirements:</h3>
-            <div
-              className="text-indigo-200 md:-mt-2"
-              style={{
-                wordBreak: "break-word",
-                overflowWrap: "break-word",
-                whiteSpace: "pre-wrap",
-              }}
-            >
-              <ReactMarkdown
-                components={{
-                  a: ({
-                    href,
-                    children,
-                  }: {
-                    href?: string;
-                    children?: React.ReactNode;
-                  }) => (
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-500 hover:underline"
-                    >
-                      {children as ReactNode}
-                    </a>
-                  ),
-                }}
-                // rehypePlugins={[rehypeSanitize]}
-                remarkPlugins={[remarkGfm]}
-                rehypePlugins={[rehypeRaw]}
-              >
-                {typeof bounty?.content === "string"
-                  ? bounty.content
-                  : "No content available"}
-              </ReactMarkdown>
-            </div>
+          
+          <div className="w-full md:w-2/3">
+            <ApplicationTabs bounty={bounty} user={user} />
           </div>
         </div>
-      </div>
+      </Container>
     </>
   );
 };

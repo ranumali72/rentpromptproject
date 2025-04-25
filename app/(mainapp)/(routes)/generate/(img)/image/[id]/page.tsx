@@ -116,6 +116,19 @@ const ModelDetails = () => {
         return;
       }
 
+      const { output } = runResponse;
+      if(output.error || output === null) {
+        toast.error("Currently Model are not available, Please try after some time.");
+        const emailResponse  = await fetch("/api/model-error-email-sent", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ errorMessage: output.error }),
+        });
+        return;
+      }
+
       // Fetch the image from the URL provided in the response
       const imageUrl = runResponse.output.imageUrl || runResponse.output;
       const response = await fetch(imageUrl);

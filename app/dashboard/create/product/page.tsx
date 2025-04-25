@@ -16,6 +16,7 @@ export default function MultiStepForm() {
   const id = searchParams.get("Id");
 
   const [isClient, setIsClient] = useState(false);
+  const [productType, setProductType] = useState("");
 
   useEffect(() => {
     setIsClient(true);
@@ -40,15 +41,16 @@ export default function MultiStepForm() {
   const [step, setStep] = useState(1);
   const [user, setUser] = useState(null);
   const [formData, setFormData] = useState({
-    product_type: "",
     name: "",
     description: "",
+    generationType: "",
+    generationModel: null,
     price: 0,
     category: "",
     images: [],
     affiliated_with: "",
     needsApproval: false,
-    listingCategory: "asset",
+    listingCategory: "",
     product_files: null,
     productCategory: null,
     slug: "",
@@ -114,9 +116,11 @@ export default function MultiStepForm() {
 
             setFormData((prev) => ({
               ...prev,
-              product_type: product.product_type || "",
+              listingCategory: product.listingCategory || "",
               slug: product.slug || "",
               name: product.name || "",
+              generationType: product.generationType,
+              generationModel: product.generationModel,
               description: product.description || "",
               price: product.price || 0,
               category: product.category || "",
@@ -124,10 +128,10 @@ export default function MultiStepForm() {
               affiliated_with: product.affiliated_with || "",
               productCategory: product.productCategory || "",
               needsApproval: product.needsApproval || false,
-              listingCategory: product.listingCategory || "asset",
               product_files: product.product_files || null,
               approvedForSale: productStatus,
             }));
+            setProductType(product.listingCategory)
           } else {
             toast.error("Failed to fetch product data.");
           }
@@ -197,6 +201,7 @@ export default function MultiStepForm() {
               setFormData={setFormData}
             />
           )}
+
         </div>
       </div>
     </>
