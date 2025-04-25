@@ -1,15 +1,26 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Input } from "../ui/input";
-import CustomBountyDropdown from "../ui/dashboard/bountydropdown";
 import coinImage from "../../public/img/coin-png.png";
 import { Label } from "../ui/label";
-import FileUpload from "./ImageUpload";
 import Link from "next/link";
-import PDFUpload from "./PDFUpload";
 import PdfUpload from "./PDFUpload";
 
 const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
   const [imageError, setImageError] = useState("");
+  const [initialCompletionDate] = useState(formData.completionDate);
+  const [initialApplyExpireDate] = useState(formData.applyExpireDate);
+
+  const originalApprovedPriceRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (
+      formData.status === "approved" &&
+      originalApprovedPriceRef.current === null &&
+      formData.estimatedPrice
+    ) {
+      originalApprovedPriceRef.current = parseFloat(formData.estimatedPrice);
+    }
+  }, [formData.status, formData.estimatedPrice]);
 
   const handleInputChange = (
     e: React.ChangeEvent<
@@ -43,46 +54,9 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
       }));
     }
   };
-
-  const handleBountyTypeSelect = (value) => {
-    setFormData({
-      ...formData,
-      bountyType: value,
-    });
-    setErrors((prevErrors) => ({
-      ...prevErrors,
-      bountyType: "", // Clear error message for bountyType
-    }));
-  };
-
-  const bountyTypeOptions = [
-    { value: "ai", label: "Artificial Intelligence (AI)" },
-    { value: "blockchain", label: "Blockchain" },
-    { value: "ml", label: "Machine Learning (ML)" },
-    { value: "mobile", label: "Mobile Application" },
-    { value: "web", label: "Web Application" },
-  ];
-
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64Image = reader.result as string;
-        setFormData((prevData) => ({
-          ...prevData,
-          image: base64Image,
-        }));
-        if (setImageError) {
-          setImageError(null);
-        }
-        setErrors("");
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+  
   const today = new Date().toISOString().split("T")[0];
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div className=" space-y-6">
@@ -100,13 +74,13 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               onChange={(e) => {
                 const value = e.target.value;
                 const newPrice = parseFloat(value);
-                const oldPrice = parseFloat(formData.estimatedPrice || "0");
-
+              
                 if (isNaN(newPrice)) return;
-
+              
                 if (formData.status === "approved") {
-                  // Only allow increase
-                  if (newPrice >= oldPrice) {
+                  const originalPrice = originalApprovedPriceRef.current ?? 0;
+              
+                  if (newPrice >= originalPrice) {
                     setFormData((prev) => ({
                       ...prev,
                       estimatedPrice: value,
@@ -132,6 +106,42 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                   }));
                 }
               }}
+              
+              // onChange={(e) => {
+              //   const value = e.target.value;
+              //   const newPrice = parseFloat(value);
+              //   const oldPrice = parseFloat(formData.estimatedPrice || "0");
+
+              //   if (isNaN(newPrice)) return;
+
+              //   if (formData.status === "approved") {
+              //     // Only allow increase
+              //     if (newPrice >= oldPrice) {
+              //       setFormData((prev) => ({
+              //         ...prev,
+              //         estimatedPrice: value,
+              //       }));
+              //       setErrors((prevErrors) => ({
+              //         ...prevErrors,
+              //         estimatedPrice: "",
+              //       }));
+              //     } else {
+              //       setErrors((prevErrors) => ({
+              //         ...prevErrors,
+              //         estimatedPrice: "You cannot decrease the bounty price after approval.",
+              //       }));
+              //     }
+              //   } else {
+              //     setFormData((prev) => ({
+              //       ...prev,
+              //       estimatedPrice: value,
+              //     }));
+              //     setErrors((prevErrors) => ({
+              //       ...prevErrors,
+              //       estimatedPrice: "",
+              //     }));
+              //   }
+              // }}
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
               placeholder="Enter bounty price"
               required
@@ -192,10 +202,9 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               value={formData?.completionDate || ""}
               onChange={(e) => {
                 const newDate = e.target.value;
-                const currentDate = formData.completionDate;
-        
+              
                 if (formData.status === "approved") {
-                  if (!currentDate || new Date(newDate) > new Date(currentDate)) {
+                  if (!initialCompletionDate || new Date(newDate) >= new Date(initialCompletionDate)) {
                     setFormData((prev) => ({
                       ...prev,
                       completionDate: newDate,
@@ -207,7 +216,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                   } else {
                     setErrors((prevErrors) => ({
                       ...prevErrors,
-                      completionDate: "You can only increase the completion timeline.",
+                      completionDate: "You can only increase the completion timeline from the originally approved date.",
                     }));
                   }
                 } else {
@@ -220,7 +229,38 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                     completionDate: "",
                   }));
                 }
-              }}
+              }}              
+              // onChange={(e) => {
+              //   const newDate = e.target.value;
+              //   const currentDate = formData.completionDate;
+        
+              //   if (formData.status === "approved") {
+              //     if (!currentDate || new Date(newDate) > new Date(currentDate)) {
+              //       setFormData((prev) => ({
+              //         ...prev,
+              //         completionDate: newDate,
+              //       }));
+              //       setErrors((prevErrors) => ({
+              //         ...prevErrors,
+              //         completionDate: "",
+              //       }));
+              //     } else {
+              //       setErrors((prevErrors) => ({
+              //         ...prevErrors,
+              //         completionDate: "You can only increase the completion timeline.",
+              //       }));
+              //     }
+              //   } else {
+              //     setFormData((prev) => ({
+              //       ...prev,
+              //       completionDate: newDate,
+              //     }));
+              //     setErrors((prevErrors) => ({
+              //       ...prevErrors,
+              //       completionDate: "",
+              //     }));
+              //   }
+              // }}
               min={today}
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
               required
@@ -228,7 +268,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               onClick={(e) => (e.target as HTMLInputElement).showPicker()} // This line ensures the date picker opens on click
             />
             {errors.completionDate && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-red-500 text-sm mt-1 break-words whitespace-normal">
                 {errors.completionDate}
               </p>
             )}
@@ -247,10 +287,9 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               value={formData?.applyExpireDate || ""}
               onChange={(e) => {
                 const newDate = e.target.value;
-                const currentDate = formData.applyExpireDate;
-        
+              
                 if (formData.status === "approved") {
-                  if (!currentDate || new Date(newDate) > new Date(currentDate)) {
+                  if (!initialApplyExpireDate || new Date(newDate) >= new Date(initialApplyExpireDate)) {
                     setFormData((prev) => ({
                       ...prev,
                       applyExpireDate: newDate,
@@ -260,10 +299,9 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                       applyExpireDate: "",
                     }));
                   } else {
-                    // Show error if user tries to decrease the timeline
                     setErrors((prevErrors) => ({
                       ...prevErrors,
-                      applyExpireDate: "You can only increase the expiry timeline.",
+                      applyExpireDate: "You can only increase the expiry timeline from the originally approved date.",
                     }));
                   }
                 } else {
@@ -277,6 +315,39 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                   }));
                 }
               }}
+              
+              // onChange={(e) => {
+              //   const newDate = e.target.value;
+              //   const currentDate = formData.applyExpireDate;
+        
+              //   if (formData.status === "approved") {
+              //     if (!currentDate || new Date(newDate) > new Date(currentDate)) {
+              //       setFormData((prev) => ({
+              //         ...prev,
+              //         applyExpireDate: newDate,
+              //       }));
+              //       setErrors((prevErrors) => ({
+              //         ...prevErrors,
+              //         applyExpireDate: "",
+              //       }));
+              //     } else {
+              //       // Show error if user tries to decrease the timeline
+              //       setErrors((prevErrors) => ({
+              //         ...prevErrors,
+              //         applyExpireDate: "You can only increase the expiry timeline.",
+              //       }));
+              //     }
+              //   } else {
+              //     setFormData((prev) => ({
+              //       ...prev,
+              //       applyExpireDate: newDate,
+              //     }));
+              //     setErrors((prevErrors) => ({
+              //       ...prevErrors,
+              //       applyExpireDate: "",
+              //     }));
+              //   }
+              // }}
               min={today}
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
               required
@@ -284,7 +355,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               onClick={(e) => (e.target as HTMLInputElement).showPicker()} // This line ensures the date picker opens on click
             />
             {errors.applyExpireDate && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-red-500 text-sm mt-1 break-words whitespace-normal">
                 {errors.applyExpireDate}
               </p>
             )}

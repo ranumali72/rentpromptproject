@@ -1,9 +1,7 @@
 "use client";
 import StepOne from "@/components/bountysteps/stepone";
-import StepThree from "@/components/bountysteps/stepthree";
 import StepTwo from "@/components/bountysteps/steptwo";
 import TopHeader from "@/components/ui/topheader";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -12,14 +10,12 @@ import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
 import StepNavigation from "../ui/dashboard/StepNavigation";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
-// import { useDebounce } from "@/app/hooks/use-debounce";
 
 export default function CreateBountyForm({ user }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const id = searchParams.get("Id");
   const [currentStep, setCurrentStep] = useState(1);
-  const [step, setStep] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [submitConfirmModal, setSubmitConfirmModal] = useState(false);
@@ -154,7 +150,8 @@ export default function CreateBountyForm({ user }) {
               completionDate: completionDate || "",
               applyExpireDate: applyExpireDate || "",
               applicantsLimit: bounty.applicantsLimit,
-              estimatedPrice: bounty?.estimatedPrice === 0 ? 0 : bounty?.estimatedPrice,
+              estimatedPrice:
+                bounty?.estimatedPrice === 0 ? 0 : bounty?.estimatedPrice,
               product_files: bounty?.product_files || "",
               termsAccepted: "",
               slug: bounty?.slug || "",
@@ -216,8 +213,6 @@ export default function CreateBountyForm({ user }) {
         formDataToSend.append("tags", tag);
       });
 
-      // Submit bounty data
-
       let bountyResponse;
 
       if (id) {
@@ -250,7 +245,9 @@ export default function CreateBountyForm({ user }) {
       } else {
         const error = await bountyResponse.json();
         console.error("Failed to create bounty:", error);
-        toast.error(error.message || "Failed to create bounty. Please try again.");
+        toast.error(
+          error.message || "Failed to create bounty. Please try again."
+        );
       }
     } catch (error) {
       console.error("Error submitting form:", error);
@@ -331,16 +328,6 @@ export default function CreateBountyForm({ user }) {
           />
         );
 
-      // case 3:
-      //   return (
-      //     <StepThree
-      //       formData={formData}
-      //       setFormData={setFormData}
-      //       errors={errors}
-      //       setErrors={setErrors}
-      //     />
-      //   );
-
       default:
         return null;
     }
@@ -348,13 +335,7 @@ export default function CreateBountyForm({ user }) {
 
   return (
     <>
-      <TopHeader
-        user={user}
-        title="Create Bounty"
-        buttonName="Bounties"
-
-        // buttonLink="/dashboard/bounties"
-      />
+      <TopHeader user={user} title="Create Bounty" buttonName="Bounties" />
 
       <div className="flex-col flex items-center py-2 bg-dash-foreground rounded-lg md:m-6">
         <div className="max-w-7xl w-full">
@@ -385,15 +366,6 @@ export default function CreateBountyForm({ user }) {
                 )}
 
                 {currentStep === 2 && (
-                  <button
-                    onClick={() => setIsModalOpen(true)}
-                    className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
-                  >
-                    Cancel
-                  </button>
-                )}
-
-                {currentStep === 3 && (
                   <button
                     onClick={() => setIsModalOpen(true)}
                     className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
@@ -468,7 +440,7 @@ export default function CreateBountyForm({ user }) {
         title="Confirm Cancel"
         message={`Are you sure you want to cancel?`}
       />
-      
+
       <SpaceModal
         isOpen={submitConfirmModal}
         onClose={() => setSubmitConfirmModal(false)}
@@ -491,8 +463,8 @@ export default function CreateBountyForm({ user }) {
           </div>
           <div>
             <p className="font-semibold">
-              Things you <span className="text-green-600">can edit</span>{" "}
-              after approval:
+              Things you <span className="text-green-600">can edit</span> after
+              approval:
             </p>
             <ul className="list-disc pl-6 mt-2">
               <li>Bounty Joules (only increase)</li>

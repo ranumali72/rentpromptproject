@@ -1,42 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-// import Select from "react-select";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
-import { ChevronDown, ChevronUp, X } from "lucide-react";
-
-// const tagOptions = [
-//   { value: "ai/ml", label: "AI/ML" },
-//   { value: "assets", label: "Assets" },
-//   { value: "backend", label: "Backend" },
-//   { value: "bug", label: "Bug" },
-//   { value: "blockchain", label: "Blockchain" },
-//   { value: "chatbot", label: "Chatbot" },
-//   { value: "design", label: "Design" },
-//   { value: "finetuning", label: "Finetuning" },
-//   { value: "frontend", label: "Frontend" },
-//   { value: "fullstack", label: "Fullstack" },
-//   { value: "prompt", label: "Prompt" },
-//   { value: "testing", label: "Testing" },
-//   { value: "ui/ux", label: "UI/UX" },
-// ];
-
-const customStyles = {
-  control: (base) => ({
-    ...base,
-    backgroundColor: "#302d7e", // Dark background for the input field
-  }),
-  menu: (base) => ({
-    ...base,
-    backgroundColor: "#302d7e", // Dark background for the dropdown menu
-  }),
-  option: (base, state) => ({
-    ...base,
-    backgroundColor: state.isFocused ? "#131056" : "#302d7e", // Darker background on hover
-    color: state.isFocused ? "#ffffff" : "#e0e0e0", // White text on hover, light gray text otherwise
-    cursor: "pointer",
-  }),
-};
 
 const StepOne = ({
   formData,
@@ -47,7 +12,6 @@ const StepOne = ({
   validateStepOne,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
   const [tagOptions, setTagOptions] = useState([]);
   const dropdownRef = useRef(null);
   const handleInputChange = (
@@ -118,44 +82,6 @@ const StepOne = ({
     }));
   };
 
-
-  const handleSelectChange = (selectedOptions) => {
-    setFormData({
-      ...formData,
-      tags: selectedOptions.map((option) => option.value),
-    });
-
-    setErrors((prevErrors) => ({
-      ...prevErrors,
-      tags: "", // Clear the tags error
-    }));
-  };
-
-  const toggleDropdown = () => setIsDropdownOpen((prev) => !prev);
-
-  const handleTagSelect = (value: string) => {
-    setFormData((prevFormData) => {
-      // Create a new array to avoid state mutation
-      let updatedTags = [...prevFormData.tags];
-
-      if (updatedTags.includes(value)) {
-        // If already selected, remove it
-        updatedTags = updatedTags.filter((tag) => tag !== value);
-      } else {
-        // If not selected, add it
-        updatedTags.push(value);
-      }
-
-      return { ...prevFormData, tags: updatedTags };
-    });
-    if (!formData.tags.includes(value)) {
-      setErrors((prevErrors) => ({
-        ...prevErrors,
-        tags: "",
-      }));
-    }
-  };
-
   const handleClickOutside = (event) => {
     if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
       setIsDropdownOpen(false); // Close dropdown if clicked outside
@@ -169,13 +95,6 @@ const StepOne = ({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
-
-  const handleTagRemove = (value: string) => {
-    setFormData({
-      ...formData,
-      tags: formData.tags.filter((tag) => tag !== value),
-    });
-  };
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
