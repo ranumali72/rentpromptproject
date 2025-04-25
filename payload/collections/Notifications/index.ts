@@ -1,7 +1,8 @@
-
 import { CollectionConfig } from "payload/types";
 import { notifyUser } from "./hook/sendNotification";
-import {getUserNotifications} from "../../endpoints/notificatons-endpoints/getUserNotifications"
+import { getUserNotifications } from "../../endpoints/notificatons-endpoints/getUserNotifications";
+// import { markAsRead } from "../../payload/endpoints/notificatons-endpoints/markAsRead";
+import {markAsRead} from "../../../payload/endpoints/notificatons-endpoints/markAsRead"
 // import { getIO } from "@/server/socketServer";
 export const Notifications: CollectionConfig = {
   slug: "notifications",
@@ -9,38 +10,27 @@ export const Notifications: CollectionConfig = {
     useAsTitle: "message",
     defaultColumns: ["user", "message", "read", "createdAt"],
   },
+  hooks: {
+    afterChange: [notifyUser],
+  },
   access: {
     read: ({ req }) => {
       if (!req.user) return false;
 
-      // Allow admin users to read all notifications
       if (req.user.role === "admin") {
         return true;
       }
 
-      // Regular users can only read their own
       return {
         user: { equals: req.user.id },
       };
     },
-    // read: ({ req }) => ({ user: { equals: req.user.id } }), // user can only read their notifications
-    create: () => true,
-    // update: ({ req }) => ({ user: { equals: req.user.id } }), // user can only mark their own notifications as read
-    // delete: ({ req }) => ({ user: { equals: req.user.id } }),
+     create: () => true,
   },
-  hooks: {
-    // afterChange: [notifyUser],
-    // afterChange: [
-    //   async ({ doc, operation }) => {
-    //     if (operation === 'create') {
-    //       const io = getIO();
-    //       io.emit('notification', doc); // emit globally or to a room
-    //     }
-    //   },
-    // ],
-  },
+
   endpoints: [
-    getUserNotifications, // 👈 add here
+    getUserNotifications, 
+    markAsRead
   ],
   fields: [
     {

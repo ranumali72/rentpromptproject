@@ -45,7 +45,8 @@
     "node_modules/webhooks.ts",
 
     "",
-    "payload/ForceThemeProvider.jsx"
+    "payload/ForceThemeProvider.jsx",
+    "types", "src"
   ],
   "exclude": [
     "node_modules"

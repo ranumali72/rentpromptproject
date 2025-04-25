@@ -225,7 +225,6 @@ export const Bounties: CollectionConfig = {
 
       type: "text",
       // defaultValue: "AI",
-
       admin: {
         components: {
           Field: CustomUseCaseSelect, // 👈 Use our custom field

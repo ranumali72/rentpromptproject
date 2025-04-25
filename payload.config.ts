@@ -100,6 +100,11 @@ export default buildConfig({
       method: "post",
     },
     {
+      path: "/model-error-email-sent",
+      handler: modelErrorEmailSent,
+      method: "post",
+    },
+    {
       path: "/runModel/:id",
       handler: runModelHandler,
       method:"post",

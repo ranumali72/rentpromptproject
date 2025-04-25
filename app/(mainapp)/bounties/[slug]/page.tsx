@@ -2,7 +2,14 @@ import React, { ReactNode } from "react";
 import Link from "next/link";
 import { getPayloadClient } from "@/server/get-payload";
 import { User } from "@/server/payload-types";
-import { ArrowLeft, Users, UserCircleIcon, Calendar, Clock, UsersIcon } from "lucide-react";
+import {
+  ArrowLeft,
+  Users,
+  UserCircleIcon,
+  Calendar,
+  Clock,
+  UsersIcon,
+} from "lucide-react";
 import ApplyBounty from "@/components/ApplyBounty";
 import coinImage from "../../../../public/img/coin-png.png";
 import BountyShareButton from "@/components/BountyShareButton";
@@ -38,7 +45,6 @@ export async function generateMetadata({ params }): Promise<Metadata> {
     },
   });
   const bountieData = bountie?.docs[0] as any;
-
   const bountieTitle = bountieData?.title ?? "Default Blog Title"; // Fallback title
   const bountieContent =
     bountieData?.content?.slice(0, 150) ?? "Default description";
@@ -86,10 +92,9 @@ const Page = async ({ params: { slug } }: PageProps) => {
     },
   });
 
-  const   bounty = bountyData.docs[0];
+  const bounty = bountyData.docs[0];
   console.log("bounty", bounty);
 
-  
   if (!bounty) {
     return <div>Bounty not found</div>;
   }
@@ -105,8 +110,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
     return daysLeft;
   };
 
-  const applyExpireDate=new Date(bounty.applyExpireDate as string)
-  const isApplyExpired=currentDate > applyExpireDate
+  const applyExpireDate = new Date(bounty.applyExpireDate as string);
+  const isApplyExpired = currentDate > applyExpireDate;
 
   const { createdAt, completionDate } = bounty;
   const daysLeft = calculateDaysLeft();
@@ -120,19 +125,21 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   const userImage = (bounty?.user as any)?.profileImage?.url;
 
-
   const isCompleted = bounty.status === "completed";
 
-  const applicant = bounty.applicants as any[]; 
+
+  const applicant = bounty.applicants as any[];
   const applicantsCount = applicant.length;
 
   // Check if applicantsLimit is reached
-  const isApplicantsLimitReached = applicantsCount >= (bounty.applicantsLimit as number);
+  const isApplicantsLimitReached =
+    applicantsCount >= (bounty.applicantsLimit as number);
 
 
   return (
     <>
       <Loader />
+
       <Container>
         <div className="flex flex-col md:flex-row mx-auto justify-center gap-8 w-11/12 py-6 mt-20 md:mt-12">
           <Link
@@ -174,13 +181,13 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   )}
                 </div>
               </div>
-              
+
               <div className="flex flex-wrap gap-2 my-4">
                 <span className="px-3 py-1 rounded-lg text-white bg-indigo-600 uppercase text-sm font-medium">
                   {bounty.bountyType as string}
                 </span>
                 {Array.isArray((bounty as any)?.tags) &&
-                  (bounty as any).tags.map((item: string, index:number) => (
+                  (bounty as any).tags.map((item: string, index: number) => (
                     <span
                       key={item}
                       className="px-3 py-1 rounded-lg text-white bg-indigo-600 uppercase text-sm font-medium"
@@ -189,7 +196,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                     </span>
                   ))}
               </div>
-              
+
               <div className="my-2">
                 <p className="text-gray-300 text-sm flex items-center">
                   <Clock size={14} className="mr-1" />
@@ -256,14 +263,14 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 </Link>
               </div>
             </div>
-            
+
             <div className="bg-gradient-to-br from-indigo-800 to-indigo-700 rounded-xl shadow-xl p-4 mb-6">
-              
               <div className="space-y-1">
                 <div className="flex justify-between items-center py-2 border-b border-indigo-600/50">
                   <h3 className="text-base font-semibold flex items-center">
-                  <UsersIcon size={16} className="mr-2" />
-                  Total Applicants:</h3>
+                    <UsersIcon size={16} className="mr-2" />
+                    Total Applicants:
+                  </h3>
                   <p className="text-base text-indigo-200 font-medium">
                     {(applicant as any[]).length !== 0
                       ? `${(applicant as any[]).length as any} Applicants`
@@ -282,7 +289,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                           bounty?.expiryDate as string
                         ).toLocaleDateString()
                       : "N/A"} */}
-                      N/A
+                    N/A
                   </p>
                 </div>
 
@@ -313,8 +320,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
                       <Users size={20} />
                     </Link>
                   </button>
-
-                  <BountyShareButton />
                 </div>
 
                 {!isCompleted && !isExpired ? (
@@ -331,12 +336,60 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   </div>
                 )}
               </div>
+              <BountyShareButton />
+              <div className="text-lg text-indigo-200">
+                {isExpired ? " " : ``}
+              </div>
+              {!isCompleted && !isExpired && !isApplyExpired ? (
+                <ApplyBounty
+                  bounty={bounty}
+                  index={0}
+                  user={user}
+                  bountyStatus={""}
+                  isApplicantsLimitReached={isApplicantsLimitReached}
+                />
+              ) : (
+                ``
+              )}
             </div>
           </div>
-          
+
           <div className="w-full md:w-2/3">
             <ApplicationTabs bounty={bounty} user={user} />
           </div>
+        </div>
+        <div className="py-4">
+          {/* <h2 className="text-xl font-bold mb-1">Information :</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 justify-center gap-4">
+           
+            <div className="text-center bg-gradient-to-r from-indigo-900 to-indigo-600 border border-cyan-200 rounded-lg shadow shadow-indigo-900">
+              <div className="py-2">
+                <h3 className="text-lg font-bold pb-1 ">APPLICANTS</h3>
+                <p className="text-lg text-indigo-200 ">
+                  {(applicant as any[]).length !== 0
+                    ? `${(applicant as any[]).length as any} Applied`
+                    : "No applicants"}
+                </p>
+              </div>
+            </div>
+           
+            <div className="text-center bg-gradient-to-l from-indigo-900 to-indigo-600 border border-cyan-200 rounded-lg shadow shadow-indigo-900">
+              <div className="py-2">
+                <h3 className="text-lg font-bold pb-1">TIME</h3>
+                <div className="flex flex-wrap justify-center ">
+                  <div className="text-lg text-indigo-200">
+                    {isExpired ? "Expired" : ``}
+                  </div>
+                  {!isExpired && (
+                    <div className="text-lg text-indigo-200">
+                      {" "}
+                      {daysLeft} Days Left
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div> */}
         </div>
       </Container>
     </>

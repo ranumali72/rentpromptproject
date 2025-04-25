@@ -25,14 +25,14 @@ export const handleApplicantStatusUpdate = async ({
           ? `<p><strong>Reason:</strong> ${updatedApp.rejectionReason}</p>`
           : "";
 
-    //   const html = `
-    //     <p>Hello ${updatedApp.userName || "Applicant"},</p>
-    //     <p>Your application for the bounty <strong>${doc.title}</strong> has been <strong>${updatedApp.applicantStatus.toUpperCase()}</strong>.</p>
-    //     ${rejectionNote}
-    //     <p><a href="/bounties/${doc.slug}">View Bounty</a></p>
-    //   `;
-    const logoUrl = "https://yourdomain.com/logo.png";
-    const html = applicantStatusUpdateTemplate({
+      //   const html = `
+      //     <p>Hello ${updatedApp.userName || "Applicant"},</p>
+      //     <p>Your application for the bounty <strong>${doc.title}</strong> has been <strong>${updatedApp.applicantStatus.toUpperCase()}</strong>.</p>
+      //     ${rejectionNote}
+      //     <p><a href="/bounties/${doc.slug}">View Bounty</a></p>
+      //   `;
+      const logoUrl = "https://yourdomain.com/logo.png";
+      const html = applicantStatusUpdateTemplate({
         userName: updatedApp.userName || "Applicant",
         bountyTitle: doc.title,
         bountySlug: doc.slug,
@@ -41,16 +41,24 @@ export const handleApplicantStatusUpdate = async ({
         logoUrl,
       });
 
-
       try {
         await req.payload.create({
           collection: "notifications",
+          // data: {
+          //   user: updatedApp.userId,
+          //   message: `For your applied bounty "${doc.title}" has been ${doc.status.toUpperCase()}. ${
+          //     doc.status === "denied"
+          //       ? doc.rejectionReason || ""
+          //       : `Your propsal is accepted, you can chat with owner.`
+          //   }`,
+          //   link: `/bounties/${doc.slug || ""}`,
+          // },
           data: {
-            user: doc.user,
-            message: `Your bounty "${doc.title}" has been ${doc.status.toUpperCase()}. ${
+            user: updatedApp.userId,
+            message: `Your application for the bounty "${doc.title}" has been ${doc.status.toUpperCase()}. ${
               doc.status === "denied"
-                ? doc.rejectionReason || ""
-                : `Your propsal is accepted, you can chat with owner.`
+                ? `Reason: ${doc.rejectionReason || "No specific reason provided."}`
+                : `Congratulations! Your proposal has been accepted. You can now chat with the bounty owner.`
             }`,
             link: `/bounties/${doc.slug || ""}`,
           },
