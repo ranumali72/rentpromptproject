@@ -127,12 +127,14 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   const isCompleted = bounty.status === "completed";
 
+
   const applicant = bounty.applicants as any[];
   const applicantsCount = applicant.length;
 
   // Check if applicantsLimit is reached
   const isApplicantsLimitReached =
     applicantsCount >= (bounty.applicantsLimit as number);
+
 
   return (
     <>
@@ -319,6 +321,20 @@ const Page = async ({ params: { slug } }: PageProps) => {
                     </Link>
                   </button>
                 </div>
+
+                {!isCompleted && !isExpired ? (
+                  <ApplyBounty
+                    bounty={bounty}
+                    index={0}
+                    user={user}
+                    bountyStatus={""}
+                    isApplicantsLimitReached={isApplicantsLimitReached}
+                  />
+                ) : (
+                  <div className="text-amber-400 font-medium">
+                    {isCompleted ? "Completed" : "Expired"}
+                  </div>
+                )}
               </div>
               <BountyShareButton />
               <div className="text-lg text-indigo-200">

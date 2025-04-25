@@ -222,6 +222,7 @@ export const Bounties: CollectionConfig = {
     {
       name: "bountyType",
       label: "Bounty Related To",
+
       type: "text",
       // defaultValue: "AI",
       admin: {
