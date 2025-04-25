@@ -1,54 +1,57 @@
-import { CollectionConfig } from 'payload/types';
+// payload/collections/messages.ts
+import { CollectionConfig } from "payload/types";
 
 export const Messages: CollectionConfig = {
-  slug: 'messages',
-  admin: {
-    group: "Admin",
-  },
+  slug: "messages",
+  admin: { group: "Admin" },
   fields: [
     {
-      name: 'chatRoom',
-      type: 'relationship',
-      relationTo: 'chatrooms', 
+      name: "chatRoom",
+      type: "relationship",
+      relationTo: "chatrooms",
       required: true,
     },
     {
-      name: 'sender',
-      type: 'relationship',
-      relationTo: 'users',
+      name: "sender",
+      type: "relationship",
+      relationTo: "users",
       required: true,
     },
-    {
-      name: 'text',
-      type: 'textarea',
-      required: true,
-    },
+    { name: "text", type: "textarea", required: false },
+    { name: "media", type: "upload", relationTo: "media", required: false },
+    { name: "file", type: "upload", relationTo: "product_files", required: false },
   ],
   access: {
     read: async ({ req }) => {
       const user = req.user;
-
       if (!user) return false;
 
-      // ✅ Find messages only belonging to user's chatRooms
       return {
-        chatRoom: {
-          in: await getUserChatRoomIDs(req.payload, user.id),
-        },
+        chatRoom: { in: await getUserChatRoomIDs(req.payload, user.id) },
       };
-    }
-  }
+    },
+    create: ({ req }) => Boolean(req.user),
+  },
+  hooks: {
+    beforeChange: [
+      async ({ data, req, operation }) => {
+        // Custom validation to ensure either text or media is present
+        if (operation === "create") {
+          if (!data.text && !data.media && !data.file) {
+            throw new Error("Either text or media must be provided");
+          }
+        }
+        return data;
+      },
+    ],
+  },
 };
 
-// ✅ Helper function to get relevant chatRoom IDs
 const getUserChatRoomIDs = async (payload, userId) => {
   const chatRooms = await payload.find({
-    collection: 'chatrooms',
+    collection: "chatrooms",
     where: {
-      or: [
-        { owner: { equals: userId } },
-        { applicant: { equals: userId } },
-      ],
+      or: [{ owner: { equals: userId } }, { applicant: { equals: userId } }],
     },
     limit: 100,
   });
