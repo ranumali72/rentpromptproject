@@ -888,7 +888,9 @@ export interface Message {
   id: string;
   chatRoom: string | Chatroom;
   sender: string | User;
-  text: string;
+  text?: string | null;
+  media?: string | Media | null;
+  file?: string | ProductFile | null;
   updatedAt: string;
   createdAt: string;
 }
