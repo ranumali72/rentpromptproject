@@ -8,11 +8,7 @@ export const sendMessage: Endpoint = {
     try {
       const { chatId } = req.params;
       const { text, senderId, mediaId,fileId } = req.body;
-      console.log("sendMessage text", text);
-      console.log("sendMessage senderId", senderId);
-      console.log("sendMessage mediaId", mediaId);
-      console.log("sendMessage fileId", fileId);
-
+      
       // Validate input - either text or media must be present
       if (!text?.trim() && !mediaId && !fileId) {
         return res
