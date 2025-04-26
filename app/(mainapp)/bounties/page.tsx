@@ -7,7 +7,7 @@ import CreateBountyForm from "./components/CreateBountyForm";
 import BountyFiltersCards from "./components/BountyFiltersCards";
 import { Metadata } from "next";
 import { BackgroundBeams } from "@/components/ui/background-beams";
-import ChatTestPage from "@/components/ChatTestPage";
+// import ChatTestPage from "@/components/ChatTestPage";
 
 
 export const metadata: Metadata = process.env.SERVER_ENV === 'prod'
@@ -138,7 +138,7 @@ const Page = async () => {
           </p>
         </div>
       </div> */}
-      <ChatTestPage/>
+      {/* <ChatTestPage/> */}
 
     </Container>
     </>
