@@ -8,6 +8,7 @@ import {
   Paperclip,
   Send,
   User as UserIcon,
+  X,
 } from "lucide-react";
 import React, { ReactNode, useState, useEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown";
@@ -62,6 +63,12 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [filePreview, setFilePreview] = useState<{
+    type: "image" | "file";
+    url: string;
+    file: File;
+    filename: string;
+  } | null>(null);
 
   // Scroll to bottom of chat when messages change
   useEffect(() => {
@@ -139,24 +146,57 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   };
 
-  // Handle file upload
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Handle file selection
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (!files || files.length === 0 || !chatRoomId || !user) return;
+    if (!files || files.length === 0) return;
 
     const file = files[0];
     const isImage = file.type.startsWith("image/");
-    const isFile = !isImage;
+
+    if (isImage) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setFilePreview({
+          type: "image",
+          url: event.target?.result as string,
+          file,
+          filename: file.name,
+        });
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setFilePreview({
+        type: "file",
+        url: URL.createObjectURL(file),
+        file,
+        filename: file.name,
+      });
+    }
+  };
+
+  // Clear file preview
+  const clearFilePreview = () => {
+    setFilePreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  // Handle file upload
+  const handleFileUpload = async (textToSend?: string) => {
+    if (!filePreview || !chatRoomId || !user) return;
 
     try {
       setIsUploading(true);
       setError(null);
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", filePreview.file);
 
-      const uploadEndpoint = isImage
-        ? `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`
-        : `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`;
+      const uploadEndpoint =
+        filePreview.type === "image"
+          ? `${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`
+          : `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`;
 
       const uploadResponse = await fetch(uploadEndpoint, {
         method: "POST",
@@ -170,31 +210,38 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         throw new Error(uploadData.message || "File upload failed");
       }
 
-      // Send the message with the uploaded file
+      // Prepare message payload
+      const messagePayload: any = {
+        senderId: user.id,
+        ...(filePreview.type === "image" && { mediaId: uploadData.doc.id }),
+        ...(filePreview.type === "file" && { fileId: uploadData.doc.id }),
+      };
+
+      // Include text if available
+      if (textToSend && textToSend.trim()) {
+        messagePayload.text = textToSend;
+      }
+
+      // Send the message
       const messageResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms/${chatRoomId}/send`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            senderId: user.id,
-            ...(isImage && { mediaId: uploadData.doc.id }),
-            ...(isFile && { fileId: uploadData.doc.id }),
-          }),
+          body: JSON.stringify(messagePayload),
           credentials: "include",
         }
       );
 
       if (!messageResponse.ok) {
-        throw new Error("Failed to send file message");
+        throw new Error("Failed to send message");
       }
 
       // Refresh messages
       await fetchMessages(chatRoomId);
-
-      // Reset file input
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
+      clearFilePreview();
+      if (textToSend) {
+        setNewMessage("");
       }
     } catch (err) {
       console.error("Error uploading file:", err);
@@ -204,35 +251,46 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   };
 
-  // Handle sending text message
+  // Handle sending message
   const handleSendMessage = async () => {
-    if (!newMessage.trim() || !chatRoomId || !user) return;
+    if ((!newMessage.trim() && !filePreview) || !chatRoomId || !user) return;
 
     try {
       setLoading(true);
       setError(null);
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms/${chatRoomId}/send`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text: newMessage,
-            senderId: user.id,
-          }),
-          credentials: "include",
-        }
-      );
-      if (!response.ok) throw new Error("Failed to send message");
 
-      setNewMessage("");
-      await fetchMessages(chatRoomId);
+      if (filePreview) {
+        // If we have both file and text, send them together
+        await handleFileUpload(newMessage.trim());
+      } else {
+        // Send just text
+        await sendTextMessage(newMessage);
+        setNewMessage("");
+      }
     } catch (err) {
       console.error("Error sending message:", err);
       setError("Failed to send message");
     } finally {
       setLoading(false);
     }
+  };
+
+  // Helper function to send text message
+  const sendTextMessage = async (text: string) => {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms/${chatRoomId}/send`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text,
+          senderId: user.id,
+        }),
+        credentials: "include",
+      }
+    );
+    if (!response.ok) throw new Error("Failed to send message");
+    await fetchMessages(chatRoomId);
   };
 
   // Handle accepting an applicant
@@ -327,6 +385,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     setMessages([]);
     setChatRoomId(null);
     setError(null);
+    clearFilePreview();
   };
 
   // Check if user is an approved applicant
@@ -340,7 +399,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     if (!selectedApplicant) return "";
     return isOwner
       ? selectedApplicant.userName
-      : bounty.user?.name || "Bounty Owner";
+      : bounty.user?.user_name || "Bounty Owner";
   };
 
   // Render file content (images or other files)
@@ -588,11 +647,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           }}
                         >
                           <div className="w-8 h-8 flex items-center justify-center rounded-full bg-indigo-600 text-white font-medium">
-                            {bounty.user?.name?.charAt(0) || "O"}
+                            {bounty.user?.user_name?.charAt(0) || "O"}
                           </div>
                           <div className="flex-1">
                             <p className="font-medium">
-                              {bounty.user?.name || "Bounty Owner"}
+                              {bounty.user?.user_name || "Bounty Owner"}
                             </p>
                             <p className="text-sm text-indigo-200 truncate">
                               Your approved application
@@ -669,8 +728,36 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                       </div>
                     </div>
 
-                    {(isOwner || selectedApplicant.userId === user?.id) && (
-                      <div className="absolute bottom-0 w-full p-3 flex gap-2 bg-indigo-900/80">
+                    {/* Input area - always visible in chat mode */}
+                    <div className="absolute bottom-0 w-full p-3 bg-indigo-900/80">
+                      {/* File preview (if any) */}
+                      {filePreview && (
+                        <div className="flex items-center gap-2 bg-indigo-700/50 p-2 rounded-lg mb-2">
+                          <button
+                            onClick={clearFilePreview}
+                            className="text-white p-1 hover:bg-indigo-600 rounded-full transition-colors"
+                          >
+                            <X size={16} />
+                          </button>
+                          {filePreview.type === "image" ? (
+                            <img
+                              src={filePreview.url}
+                              alt="Preview"
+                              className="h-12 w-12 object-cover rounded"
+                            />
+                          ) : (
+                            <div className="flex items-center gap-2">
+                              <File size={16} className="text-indigo-300" />
+                              <span className="text-sm text-white truncate max-w-xs">
+                                {filePreview.filename}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      
+                      {/* Input field and buttons */}
+                      <div className="flex gap-2">
                         <button
                           onClick={() => fileInputRef.current?.click()}
                           className="cursor-pointer p-2 rounded-lg transition-colors flex items-center justify-center hover:bg-indigo-600"
@@ -681,7 +768,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             id="file-upload"
                             type="file"
                             className="hidden"
-                            onChange={handleFileUpload}
+                            onChange={handleFileSelect}
                             ref={fileInputRef}
                             accept="image/*,.pdf,.txt,.doc,.docx"
                           />
@@ -701,14 +788,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           onClick={handleSendMessage}
                           className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 transition-colors flex items-center gap-2 disabled:opacity-50"
                           disabled={
-                            loading || isUploading || !newMessage.trim()
+                            loading ||
+                            isUploading ||
+                            (!newMessage.trim() && !filePreview)
                           }
                         >
                           <Send size={16} />
                           <span className="hidden sm:inline">Send</span>
                         </button>
                       </div>
-                    )}
+                    </div>
                   </>
                 ) : (
                   <div className="px-6 py-4 flex flex-col h-full">
