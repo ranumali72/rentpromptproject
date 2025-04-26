@@ -383,14 +383,14 @@ export default function CreateBountyForm({ user }) {
                     onClick={() => setSubmitConfirmModal(true)}
                     className={`${
                       !formData.termsAccepted ||
-                      clickedButton !== null ||
+                      clickedButton === "publish" ||
                       (id && formData.status === "pending")
                         ? "bg-gray-400 cursor-not-allowed"
                         : "bg-green-600 hover:bg-green-700"
                     } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
                     disabled={
                       !formData.termsAccepted ||
-                      clickedButton !== null ||
+                      clickedButton === "publish" ||
                       (id && formData.status === "pending")
                     }
                   >
@@ -400,17 +400,17 @@ export default function CreateBountyForm({ user }) {
                   </button>
 
                   <button
-                    onClick={() => handleSubmitWrapper(true)}
+                    onClick={() => setSubmitConfirmModal(true)}
                     className={`${
                       !formData.termsAccepted ||
-                      clickedButton !== null ||
+                      clickedButton === "submit" ||
                       (id && formData.status === "pending")
                         ? "bg-gray-400 cursor-not-allowed"
                         : "bg-indigo-600 hover:bg-indigo-700"
                     } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
                     disabled={
                       !formData.termsAccepted ||
-                      clickedButton !== null ||
+                      clickedButton === "submit" ||
                       (id && formData.status === "pending")
                     }
                   >
@@ -481,12 +481,23 @@ export default function CreateBountyForm({ user }) {
             </Button>
             <Button
               onClick={() => {
+                setClickedButton("submit");
                 setSubmitConfirmModal(false);
                 handleSubmitWrapper(false); // Actually submit after confirmation
               }}
               className="bg-green-600 hover:bg-green-700 text-white"
             >
               Submit
+            </Button>
+            <Button
+              onClick={() => {
+                setClickedButton("publish");
+                setSubmitConfirmModal(false);
+                handleSubmitWrapper(true); // Actually submit after confirmation
+              }}
+              className="bg-indigo-600 hover:bg-indigo-700 text-white"
+            >
+              Publish
             </Button>
           </div>
         </div>

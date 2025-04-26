@@ -528,9 +528,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   remarkPlugins={[remarkGfm]}
                   rehypePlugins={[rehypeRaw]}
                 >
-                  {typeof bounty?.content === "string"
-                    ? bounty.content
-                    : "No content available"}
+                  {typeof bounty?.content === "string" ? bounty.content : "No content available"}
                 </ReactMarkdown>
               </div>
             </div>
