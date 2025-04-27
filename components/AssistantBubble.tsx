@@ -134,7 +134,7 @@ function Chatbot() {
           className="h-8 w-8 object-contain rounded-full"
         />
       )}
-      <div className={`rounded-xl px-4 py-2 max-w-xs text-sm shadow-md ${msg.type === 'bot' ? 'bg-white text-gray-800' : 'bg-indigo-600 text-white'}`}>
+      <div className={`rounded-xl px-2 py-2 max-w-xs text-sm shadow-md ${msg.type === 'bot' ? 'bg-white text-gray-800' : 'bg-indigo-600 text-white'}`}>
         <div>
           <ReactMarkdown>{msg.text}</ReactMarkdown>
           {msg.type === 'bot' && msg.link && msg.linkText && (
@@ -156,7 +156,7 @@ function Chatbot() {
   return (
     <div className="fixed bottom-5 right-5 z-50 text-white">
       {!isOpen && (
-        <div className="relative group w-16 h-16">
+        <div className="relative group w-12 h-12">
           <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-purple-500 via-indigo-500 to-blue-500 shadow-[inset_0_3px_6px_rgba(255,255,255,0.2),_0_8px_20px_rgba(80,0,200,0.5)] group-hover:scale-110 transition-transform duration-300 ease-out"></div>
           <button
             onClick={handleToggle}
@@ -174,7 +174,7 @@ function Chatbot() {
 
       {isOpen && (
         <div className="rounded-2xl mt-4 bg-gradient-to-br from-indigo-800 to-purple-800 shadow-[0_0_25px_rgba(139,92,246,0.6)] w-[360px] h-[490px] overflow-hidden flex flex-col">
-          <div className="px-2 py-1 border-b border-indigo-600 flex items-center justify-between h-10">
+          <div className="px-2 pr-3 py-1 border-b border-indigo-600 flex items-center justify-between h-10">
             <div className="flex items-center gap-0">
               <img src="/logo1.png" alt="RentPrompts Assistant" className="h-10 object-contain" />
               <span className="text-white font-bold text-sm">RentPrompts Assistant</span>
@@ -191,12 +191,13 @@ function Chatbot() {
           <div
             ref={chatRef}
             aria-live="polite"
-            className="flex-1 px-3 py-2 overflow-y-auto no-scrollbar text-sm space-y-1"
+            className="flex-1 px-2 py-2 overflow-y-auto no-scrollbar text-sm space-y-2"
           >
             {messages.length === 0 && !typing && (
-              <div className="text-center text-l text-indigo-100 Georgia mt-10">
-                <span className="inline-block animate-wave text-2xl">👋</span>{' '}
-                Welcome to RentPrompts. I’m here to help you with any questions or information you need. Feel free to ask anything!
+              <div className="text-center text-l text-indigo-100 Georgia mt-10 px-5">
+                <p className="animate-wave text-4xl">👋</p>{' '}
+                <span className='text-lg font-semibold'><p className='text-xl'>Welcome to RentPrompts.</p> 
+                 <span className='text-sm font-normal'>I’m here to help you with any questions or information you need. Feel free to ask anything!</span> </span>
               </div>
             )}
 
@@ -209,7 +210,7 @@ function Chatbot() {
                   alt="Bot Logo"
                   className="h-8 w-8 object-contain rounded-full"
                 />
-                <div className="rounded-xl px-4 py-2 max-w-xs text-sm shadow-md bg-white text-gray-800">
+                <div className="rounded-xl px-3 py-1 max-w-xs text-sm shadow-md bg-white text-gray-800">
                   {t('Typing')}…
                 </div>
               </div>
@@ -246,7 +247,7 @@ function Chatbot() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between px-2 py-1 border-t border-indigo-600 text-xs">
+          <div className="flex items-center justify-between px-3 py-1 border-t border-indigo-600 text-xs">
             <button onClick={exportChat} className="text-xs text-white hover:underline">
               📤 {t('Export Chat')}
             </button>
