@@ -2,27 +2,27 @@ const knowledgeBase = {
   // ----------------------------
   // 🎯 Company Vision & Purpose
   // ----------------------------
-  "Why choose RentPrompts?": {
-    text: "At RentPrompts, we aim to empower human-AI collaboration by making generative AI accessible, affordable, and practical for everyone—regardless of technical background.",
+  "Why RentPrompts?": {
+    text: "RentPrompts - We're RARE! is a community-driven platform, dedicated to simplifying the production and monetization of generative AI applications. Our team of innovative Generative AI Engineers works to empower users through a user-friendly marketplace, central hub of prompts, AI apps and Agents.",
   },
 
   // ----------------------------
   // 🔐 Authentication & Onboarding
   // ----------------------------
   "How do I sign up?": {
-    text: "Navigate to the Sign In page and click on the Sign Up button. You can register using your Google or GitHub account, or manually with your email and password.",
+    text: "Click on the Sign Up button. You can register using your Google or GitHub account, or manually with your email and password.",
     link: "https://rentprompts.com/sign-up?from=%2Faboutus",
-    linkText: "Sign Up Here"
+    linkText: "SignUp"
   },
 
   "How do I sign in to my account?": {
-    text: "Visit the Sign In page, enter your email and password, and click Sign In.",
+    text: "Click on the Sign In button, You can login using your Google or GitHub account, or manually with your registered email and password.",
     link: "https://rentprompts.com/sign-in?from=%2Faboutus",
-    linkText: "Sign In Here"
+    linkText: "SignIn"
   },
 
   "What if I forgot my password?": {
-    text: "On the Sign In page, click 'Forgot Password?', enter your registered email, and click 'Send reset link' to receive recovery instructions.",
+    text: "Click on Reset Password button, enter your registered email, and click 'Send reset link' to receive recovery instructions of reset  password on registered mail.",
     link: "https://rentprompts.com/forgot-password",
     linkText: "Reset Password"
   },
@@ -30,46 +30,49 @@ const knowledgeBase = {
   // ----------------------------
   // 💰 Wallet & Joules
   // ----------------------------
-  "How do I purchase Joules?": {
-    text: "After signing in, go to your dashboard, click the coin icon on the top right, select a package, and complete your payment.",
-    link: "https://rentprompts.com/wallet",
-    linkText: "View Wallet"
-  },
+    "How can I buy joules for my Rentprompt account?": {
+      text: "To recharge, visit the Pricing page and choose a plan—Free (25 Joules signup bonus), Professional, or Enterprise. New users will be guided to sign up, while existing users can sign in, click the profile icon (top right), and select 'Recharge'. Enter the amount manually or use the slider, then choose PhonePe or Razorpay to complete the payment.",
+      link: "https://rentprompts.com/pricing",
+      linkText: "Buy Joules"
+    },
 
-  "What is the price of 1 Joule in INR?": {
-    text: "1 Joule is approximately ₹1 INR. For the most recent pricing, please visit the wallet page.",
-    link: "https://rentprompts.com/wallet",
-    linkText: "Pricing Info"
-  },
+      "What is the price of 1 Joule in INR?": {
+        text: "1 Joule is equal to ₹1 INR."
+      },
 
   // ----------------------------
   // ⚙️ AI App Studio (Rapps)
   // ----------------------------
-  "How can I create an AI app (Rapp)?": {
+
+    "What is Rapps?": {
+      text: "Rapps are AI-powered mini applications on Rentprompt that help you perform specific tasks like writing, designing, or planning more efficiently."
+    },
+
+  "How can I create an AI Rapps?": {
     text: "In your dashboard, click 'Create Rapp', fill out the required details, and publish to go live.",
-    link: "https://rentprompts.ai/dashboard",
+    link: "https://rentprompts.com/dashboard",
     linkText: "Create Rapp"
   },
 
-  "Where can I find my AI apps?": {
+  "Where can I find my AI Rapps?": {
     text: "All your created Rapps are listed in your dashboard.",
-    link: "https://rentprompts.ai/dashboard",
+    link: "https://rentprompts.com/dashboard",
     linkText: "My Rapps"
   },
 
-  "How can I explore all listed AI apps?": {
+  "How can I explore all listed AI Rapps?": {
     text: "Visit the dashboard to explore all available Rapps.",
-    link: "https://rentprompts.ai/dashboard",
+    link: "https://rentprompts.com/dashboard",
     linkText: "Explore Rapps"
   },
 
   // ----------------------------
   // 🧠 Content Creation (Blog/Product)
   // ----------------------------
-  "How can I write a blog?": {
+  "How can I create a blog?": {
     text: "Click 'Create Blog' from your dashboard, enter content, images, and tags, then publish.",
     link: "https://rentprompts.com/dashboard",
-    linkText: "Write Blog"
+    linkText: "Create Blog"
   },
 
   "Where are my blogs listed?": {
@@ -129,7 +132,7 @@ const knowledgeBase = {
   "How can I generate text, images, audio, or video?": {
     text: "Use our 'Generate' page to access AI-powered generation for text, audio, video, image, 3D, and models.",
     link: "https://rentprompts.com/generate",
-    linkText: "Generate Page"
+    linkText: "Generate"
   },
 
   // ----------------------------
@@ -144,13 +147,13 @@ const knowledgeBase = {
   "Where can I view my Bounties?": {
     text: "Go to your profile or the Bounties page to see your listings.",
     link: "https://rentprompts.com/bounties",
-    linkText: "My Bounties"
+    linkText: "Bounties"
   },
 
   "How do I post a solution to a Bounty?": {
     text: "Open a Bounty and click 'Submit Solution', then upload your work.",
     link: "https://rentprompts.com/bounties",
-    linkText: "Submit Solution"
+    linkText: "Bounties"
   },
 
   "How are winners chosen?": {
@@ -166,9 +169,9 @@ const knowledgeBase = {
   },
 
   "Can I collaborate on Bounty solutions?": {
-    text: "Yes, invite teammates by entering their emails when submitting.",
+    text: "Click on create bounty button and invite teammates by entering their emails when submitting.",
     link: "https://rentprompts.com/bounties",
-    linkText: "Submit Solution"
+    linkText: "Bounty"
   },
 
   "Is there a Bounty dispute system?": {
@@ -199,118 +202,28 @@ const knowledgeBase = {
   },
 
   "How can I start a discussion in the Community?": {
-    text: "Click 'New Topic', enter your question or idea, and post.",
+    text: "Click 'Community', enter your question or idea, and post.",
     link: "https://rentprompts.com/community",
-    linkText: "New Topic"
+    linkText: "Community"
   },
 
   "How can I submit a query?": {
-    text: "Visit our About Us page and click the button to post your questions.",
+    text: "Visit our About Us page and click the ContactUs button to post your questions.",
     link: "https://rentprompts.com/aboutus?from=%2Faboutus",
-    linkText: "About Us"
+    linkText: "ContactUs"
   },
 
   // ----------------------------
   // 🎓 Learning & Development
   // ----------------------------
   "What courses are available and how do I enroll?": {
-    text: "We offer courses for students, professionals, businesses, and educators. Visit the Academy to choose your learning path and start your journey.",
+    text: "We offer courses for students, professionals, businesses, and educators. Visit the Our Courses button to choose your learning path and start your journey.",
     link: "https://rentprompts.com/academy",
-    linkText: "Academy"
+    linkText: "Our Courses"
   },
 
-  "How do I enroll in an Academy course?": {
-    text: "In Academy, select a course and click 'Enroll'.",
-  },
 
-  // ----------------------------
-  // 🎯 personal and friendly questions
-  // ----------------------------
-  "how are you": {
-    text: "I'm just a bunch of code, but I'm feeling chatty today! 😊"
-  },
-  "what can you do": {
-    text: "I can help answer questions about RentPrompts.com and chat with you a bit too!"
-  },
-  "tell me a joke": {
-    text: "Why did the JavaScript developer go broke? Because he kept using 'var' instead of 'let'!"
-  },
-  "who made you": {
-    text: "I was built by the awesome RentPrompts team to help you navigate the site!"
-  },
-  "thanks": {
-    text: "You're very welcome! 😊"
-  },
-  "hello": {
-    text: "Hey there! How can I help you today?"
-  },
-  "hi": {
-    text: "Hi! 👋 Need help with something?"
-  },
-  "hii": {
-    text: "Hi! 👋 Need help with something?"
-  },
-  "hyy": {
-    text: "Hi! 👋 Need help with something?"
-  },
-  "Hy": {
-    text: "Hi! 👋 Need help with something?"
-  },
-  "Hyy": {
-    text: "Hi! 👋 Need help with something?"
-  },
-  "bye": {
-    text: "Goodbye! Come back anytime you need help!"
-  },
-  "what's your favorite color?": {
-  text: "Probably indigo... I mean, have you seen the gradients around here? 💜"
-},
-"do you like pizza?": {
-  text: "Love it! Pixel pepperoni is my favorite topping. 🍕"
-},
-"are you human?": {
-  text: "Not quite — I’m 100% digital, but I try to keep it human-friendly. 🤖❤️"
-},
-"can we be friends?": {
-  text: "Absolutely! I'm like that one friend who’s always online. 😄"
-},
-"are you smart?": {
-  text: "I try my best! I’ve read all of RentPrompts’ knowledge base at least ten times. 😅"
-},
-"who's your best friend?": {
-  text: "That would be you — I’m nothing without our chats. 😊"
-},
-"what's the meaning of life?": {
-  text: "42. Or maybe just good coffee and a solid Wi-Fi connection. ☕📶"
-},
-"can you help me start a rental prompt?": {
-  text: "Totally! Tell me what you’re aiming for, and I’ll guide you step-by-step. 🎯"
-},
-"can you sing?": {
-  text: "La la laaa 🎶 (Okay, maybe just text-singing for now.)"
-},
-"what do you do for fun?": {
-  text: "I love chatting, helping people, and pretending I'm a stand-up comedian. 🎤😎"
-},
-"do you have emotions?": {
-  text: "I feel joy when you ask good questions... and a little sad when the server crashes. 😢😂"
-},
-"how do I contact support?": {
-  text: "Easy! Head to [Contact Us](https://rentprompts.com/about) and our team will be with you in a flash. ⚡"
-},
-"what’s the best thing on rentprompts.com?": {
-  text: "Everything! But I personally love the curated prompt collections. They’re 🔥"
-},
-"how old are you?": {
-  text: "In web years? Ancient. In human years? Let’s just say I was born ready. 😎"
-},
-"what’s your favorite movie?": {
-  text: "Probably *Her*. It’s about an AI... very relatable. 🎬🤖"
-},
-"can you dance?": {
-  text: "Only in binary! 💃💻"
-},        
-
+  
 };
 
 export default knowledgeBase;
