@@ -109,11 +109,11 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
 
   //copy prompt settings
   const copyToClipboard = (text) => {
-    const settingsText = JSON.stringify(text, null, 2); // Format settings as JSON
+    const plainText = text?.replace(/[#*_`>-]/g, "")?.replace(/\n{2,}/g, "\n"); 
     navigator.clipboard
-      .writeText(settingsText)
-      .then(() => alert("Settings copied to clipboard!"))
-      .catch((error) => console.error("Failed to copy settings:", error));
+      .writeText(plainText)
+      .then(() => toast.success("Text copied to clipboard!"))
+      .catch((error) => console.error("Failed to copy text:", error));
   };
 
   //const purchase_userIds = rapps?.promptpurchase?.map(purchase => purchase.user?.id).filter(id => id !== undefined);
@@ -126,15 +126,14 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
       {purchaseuserIds?.includes(user?.id) ? (
         <button
           onClick={handleViewPrompt}
-          // className="bg-white w-full text-indigo-600 rounded-md h-10 font-semibold"
+          className="font-semibold text-base"
         >
           View Prompt
         </button>
       ) : (
         <button
           onClick={handleBuyNow}
-          // className="bg-white w-full text-indigo-600 rounded-md h-10 font-semibold"
-          className=""
+          className="font-semibold text-base"
         >
           Get Prompt
         </button>
@@ -202,7 +201,31 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
             setErrorMessage(null); // Reset error message on close
           }}
         >
-          <div className="space-y-1 h-[400px] overflow-auto mb-2">
+          <div className="space-y-1 h-[400px] overflow-auto mb-2 no-scrollbar">
+
+            {/* system prompt */}
+            <div style={{ display: "flex", alignItems: "center" }}>
+                  <p className="text-xl font-bold text-neo-foreground mt-4">
+                    System Prompt
+                  </p>
+                  <button
+                    onClick={() => copyToClipboard(rapps.systemprompt)}
+                    title="Copy Prompt"
+                    style={{ marginLeft: "10px", cursor: "pointer" }}
+                  >
+                    <Copy size={18} />
+                  </button>
+                </div>
+                {rapps.systemprompt ? (
+                  <p className="text-sm font-semibold">
+                    {" "}
+                    {rapps.systemprompt}{" "}
+                  </p>
+                ) : (
+                  <p className="text-sm text-slate-300">there have no system prompt available</p>
+                )}
+
+
             <div style={{ display: "flex", alignItems: "center" }}>
               <p className="text-xl font-bold text-neo-foreground">
                 User Prompt
@@ -218,7 +241,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
             {rapps.prompt ? (
               <p className="text-sm font-semibold"> {rapps.prompt} </p>
             ) : (
-              "there have no user prompt available"
+              <p className="text-sm text-slate-300">there have no user prompt available</p>
             )}
 
             {rapps.modelType === "text" ? (
@@ -242,30 +265,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                     {rapps.negativeprompt}{" "}
                   </p>
                 ) : (
-                  "there have no negative prompt available"
-                )}
-
-
-                {/* system prompt */}
-                <div style={{ display: "flex", alignItems: "center" }}>
-                  <p className="text-xl font-bold text-neo-foreground mt-4">
-                    System Prompt
-                  </p>
-                  <button
-                    onClick={() => copyToClipboard(rapps.systemprompt)}
-                    title="Copy Prompt"
-                    style={{ marginLeft: "10px", cursor: "pointer" }}
-                  >
-                    <Copy size={18} />
-                  </button>
-                </div>
-                {rapps.systemprompt ? (
-                  <p className="text-sm font-semibold">
-                    {" "}
-                    {rapps.systemprompt}{" "}
-                  </p>
-                ) : (
-                  "there have no system prompt available"
+                  <p className="text-sm text-slate-300">there have no negative prompt available</p>
                 )}
 
 
@@ -344,7 +344,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                     {rapps.negativeprompt}{" "}
                   </p>
                 ) : (
-                  "there have no negative prompt available"
+                  <p className="text-sm text-slate-300">there have no negative prompt available</p>
                 )}
 
                 {/* system prompt */}
@@ -366,7 +366,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                     {rapps.systemprompt}{" "}
                   </p>
                 ) : (
-                  "there have no system prompt available"
+                  <p className="text-sm text-slate-300">there have no system prompt available</p>
                 )}
 
                 {/* settings  */}
@@ -444,7 +444,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                     {rapps.negativeprompt}{" "}
                   </p>
                 ) : (
-                  "there have no negative prompt available"
+                  <p className="text-sm text-slate-300">there have no negative prompt available</p>
                 )}
 
                 {/* system prompt */}
@@ -466,7 +466,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                     {rapps.systemprompt}{" "}
                   </p>
                 ) : (
-                  "there have no system prompt available"
+                  <p className="text-sm text-slate-300">there have no system prompt available</p>
                 )}
 
                 {/* settings  */}

@@ -242,7 +242,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
           </div>
         </div>
         <div className="w-full md:w-1/2 mx-auto">
-          <div className="bg-dash-foreground border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg w-full ">
+          <div className="bg-dash-foreground border-4 border-muted-foreground text-white pt-4 rounded-lg shadow-lg w-full ">
             <RentForm rapp={rapp} user={user} />
             <div className="flex justify-center items-center"></div>
           </div>
