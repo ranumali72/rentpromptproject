@@ -15,7 +15,7 @@ export const handleNewApplicant = async ({
       collection: "notifications",
       data: {
         user: doc.user,
-        message: `A new applicant "${userName}" has applied to your bounty "${doc.title}". Review their application now.`,
+        message: `A new applicant "${newlyAdded?.userName || "Unknown"}" has applied to your bounty "${doc.title}". Review their application now.`,
         // message: `Your bounty "${doc.title}" has been ${doc.status.toUpperCase()}. ${
         //   doc.status === "denied"
         //     ? doc.adminReview || ""

@@ -9,25 +9,25 @@ export const handleStatusChange = async ({
   req,
   previousStatus,
 }: any) => {
-  const isNewSubmission = previousStatus === undefined || previousStatus === null;
-  const isResubmission = previousStatus && previousStatus !== "pending" && doc.status === "pending";
+  // const isNewSubmission = previousStatus === undefined || previousStatus === null;
+  // const isResubmission = previousStatus && previousStatus !== "pending" && doc.status === "pending";
 
-  let message = "";
-  let subject = "";
-  if (doc.status === "pending") {
-    if (isNewSubmission) {
-      message = `Your bounty "${doc.title}" has been submitted successfully. Please wait for admin review.`;
-      subject = "Your Bounty Has Been Submitted!";
-    } else if (isResubmission) {
-      message = `Your bounty "${doc.title}" has been updated and is pending admin review.`;
-      subject = "Your Bounty Has Been Updated!";
-    }
-  } else {
-    message = `Your bounty "${doc.title}" has been ${doc.status.toUpperCase()}. ${
-      doc.status === "denied" ? doc.adminReview || "" : `You can now view it live.`
-    }`;
-    subject = `Your Bounty Has Been ${doc.status === "denied" ? "Rejected" : "Approved"}!`;
-  }
+  // let message = "";
+  // let subject = "";
+  // if (doc.status === "pending") {
+  //   if (isNewSubmission) {
+  //     message = `Your bounty "${doc.title}" has been submitted successfully. Please wait for admin review.`;
+  //     subject = "Your Bounty Has Been Submitted!";
+  //   } else if (isResubmission) {
+  //     message = `Your bounty "${doc.title}" has been updated and is pending admin review.`;
+  //     subject = "Your Bounty Has Been Updated!";
+  //   }
+  // } else {
+  //   message = `Your bounty "${doc.title}" has been ${doc.status.toUpperCase()}. ${
+  //     doc.status === "denied" ? doc.adminReview || "" : `You can now view it live.`
+  //   }`;
+  //   subject = `Your Bounty Has Been ${doc.status === "denied" ? "Rejected" : "Approved"}!`;
+  // }
 
   const htmlContent = getBountyStatusEmailHTML({
     userName: userName || "User",
@@ -42,12 +42,11 @@ export const handleStatusChange = async ({
       collection: "notifications",
       data: {
         user: doc.user,
-        // message: `Your bounty "${doc.title}" has been ${doc.status.toUpperCase()}. ${
-        //   doc.status === "denied"
-        //     ? doc.adminReview || ""
-        //     : `You can now view it live.`
-        // }`,
-        message,
+        message: `Your bounty "${doc.title}" has been ${doc.status.toUpperCase()}. ${
+          doc.status === "denied"
+            ? `Reason: ${doc.adminReview} || ""`
+            : `You can now view it live.`
+        }`,
         link: `/bounties/${doc.slug || ""}`,
       },
     });
