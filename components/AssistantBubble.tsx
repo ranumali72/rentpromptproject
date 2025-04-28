@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
-import knowledgeBase from './KnowledgeBase';
+import { knowledgeBase, friendlyResponses } from './KnowledgeBase';
 import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
 
@@ -15,7 +15,12 @@ function Chatbot() {
 
   const [questionIndex, setQuestionIndex] = useState(0);
   const QUESTIONS_PER_PAGE = 4;
-  const questions = Object.keys(knowledgeBase);
+
+  // Separate friendly questions and filter them out of the main questions list
+  const friendlyQuestions = Object.keys(friendlyResponses);
+  const questions = Object.keys(knowledgeBase).filter(
+    (q) => !friendlyQuestions.includes(q)
+  );
 
   useEffect(() => {
     const saved = localStorage.getItem('chat-history');
@@ -29,13 +34,12 @@ function Chatbot() {
     if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
   }, [messages]);
 
-  // Cycle questions every 10 seconds when chat is open
   useEffect(() => {
     if (!isOpen) return;
 
     const interval = setInterval(() => {
       setQuestionIndex((prevIndex) => (prevIndex + QUESTIONS_PER_PAGE) % questions.length);
-    }, 4000); // 4 seconds
+    }, 8000); // 8 seconds
 
     return () => clearInterval(interval);
   }, [isOpen, questions.length]);
@@ -53,27 +57,38 @@ function Chatbot() {
     setMessages(prev => [...prev, { type: 'user', text: question }]);
 
     setTimeout(() => {
-      const response = knowledgeBase[question];
-      if (response) {
+      // First check friendlyResponses
+      if (friendlyResponses[question]) {
         setMessages(prev => [
           ...prev,
           {
             type: 'bot',
-            text: response.text,
-            link: response.link,
-            linkText: response.linkText,
+            text: friendlyResponses[question]
           }
         ]);
       } else {
-        setMessages(prev => [
-          ...prev,
-          {
-            type: 'bot',
-            text: "Thank you for your question! While I don’t have a precise answer at the moment, please submit this inquiry via our Contact page and our team will get back to you promptly.",
-            link: 'https://rentprompts.com/about',
-            linkText: 'Contact Us'
-          }
-        ]);
+        const response = knowledgeBase[question];
+        if (response) {
+          setMessages(prev => [
+            ...prev,
+            {
+              type: 'bot',
+              text: response.text,
+              link: response.link,
+              linkText: response.linkText,
+            }
+          ]);
+        } else {
+          setMessages(prev => [
+            ...prev,
+            {
+              type: 'bot',
+              text: "Thank you for your question! While I don’t have a precise answer at the moment, please submit this inquiry via our Contact page and our team will get back to you promptly.",
+              link: 'https://rentprompts.com/about',
+              linkText: 'Contact Us'
+            }
+          ]);
+        }
       }
       setTyping(false);
     }, 800);
@@ -82,9 +97,12 @@ function Chatbot() {
   const handleSearchSubmit = () => {
     if (!searchTerm.trim()) return;
     const userInput = searchTerm.trim().toLowerCase();
-    const matchedKey = Object.keys(knowledgeBase).find(
-      key => key.toLowerCase() === userInput
-    );
+
+    // Try to match in friendlyQuestions or normal questions
+    const matchedKey =
+      friendlyQuestions.find(k => k.toLowerCase() === userInput) ||
+      questions.find(k => k.toLowerCase() === userInput);
+
     const finalQuestion = matchedKey || searchTerm.charAt(0).toUpperCase() + searchTerm.slice(1);
     handleQuestionClick(finalQuestion);
     setSearchTerm('');
@@ -119,10 +137,17 @@ function Chatbot() {
     document.body.removeChild(link);
   };
 
-  // Calculate displayed questions based on cycling index, wrap if needed
-  let displayedQuestions = questions.slice(questionIndex, questionIndex + QUESTIONS_PER_PAGE);
-  if (displayedQuestions.length < QUESTIONS_PER_PAGE) {
-    displayedQuestions = displayedQuestions.concat(questions.slice(0, QUESTIONS_PER_PAGE - displayedQuestions.length));
+  // Display matching questions if user types, otherwise rotate questions (excluding friendly)
+  let displayedQuestions = [];
+
+  if (searchTerm.trim()) {
+    const lowerSearch = searchTerm.toLowerCase();
+    displayedQuestions = questions.filter(q => q.toLowerCase().includes(lowerSearch)).slice(0, QUESTIONS_PER_PAGE);
+  } else {
+    displayedQuestions = questions.slice(questionIndex, questionIndex + QUESTIONS_PER_PAGE);
+    if (displayedQuestions.length < QUESTIONS_PER_PAGE) {
+      displayedQuestions = displayedQuestions.concat(questions.slice(0, QUESTIONS_PER_PAGE - displayedQuestions.length));
+    }
   }
 
   const renderMessage = (msg, index) => (
