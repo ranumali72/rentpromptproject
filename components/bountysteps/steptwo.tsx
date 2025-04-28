@@ -4,6 +4,7 @@ import coinImage from "../../public/img/coin-png.png";
 import { Label } from "../ui/label";
 import Link from "next/link";
 import PdfUpload from "./PDFUpload";
+import TooltipWrapper from "../bountysteps/tooltipWrapper";
 
 const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
   const [imageError, setImageError] = useState("");
@@ -66,6 +67,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               Bounty Price <span className="text-red-500">*</span> :
               <span className="inline-flex items-center gap-1"></span>
             </label>
+            <TooltipWrapper isDisabled={formData.status === "pending"}>
             <Input
               id="estimatedPrice"
               name="estimatedPrice"
@@ -106,48 +108,13 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                   }));
                 }
               }}
-              
-              // onChange={(e) => {
-              //   const value = e.target.value;
-              //   const newPrice = parseFloat(value);
-              //   const oldPrice = parseFloat(formData.estimatedPrice || "0");
-
-              //   if (isNaN(newPrice)) return;
-
-              //   if (formData.status === "approved") {
-              //     // Only allow increase
-              //     if (newPrice >= oldPrice) {
-              //       setFormData((prev) => ({
-              //         ...prev,
-              //         estimatedPrice: value,
-              //       }));
-              //       setErrors((prevErrors) => ({
-              //         ...prevErrors,
-              //         estimatedPrice: "",
-              //       }));
-              //     } else {
-              //       setErrors((prevErrors) => ({
-              //         ...prevErrors,
-              //         estimatedPrice: "You cannot decrease the bounty price after approval.",
-              //       }));
-              //     }
-              //   } else {
-              //     setFormData((prev) => ({
-              //       ...prev,
-              //       estimatedPrice: value,
-              //     }));
-              //     setErrors((prevErrors) => ({
-              //       ...prevErrors,
-              //       estimatedPrice: "",
-              //     }));
-              //   }
-              // }}
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
               placeholder="Enter bounty price"
               required
               disabled={formData.status === "pending"}
               autoComplete="off"
             />
+            </TooltipWrapper>
             {errors.estimatedPrice && (
               <p className="text-red-500 text-sm mt-1 break-words whitespace-normal">
                 {errors.estimatedPrice}
@@ -169,6 +136,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               No. of Applicants allowed <span className="text-red-500">*</span>{" "}
               :
             </label>
+            <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")} status={formData.status}>
             <Input
               name="applicantsLimit"
               type="number"
@@ -180,6 +148,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               disabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")}
               autoComplete="off"
             />
+            </TooltipWrapper>
             {errors.applicantsLimit && (
               <p className="text-red-500 text-sm mt-1 break-words whitespace-normal">
                 {errors.applicantsLimit}
@@ -197,6 +166,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
             <label className="block text-sm font-medium mb-1">
               Bounty Completion Date <span className="text-red-500">*</span> :
             </label>
+            <TooltipWrapper isDisabled={formData.status === "pending"}>
             <Input
               name="completionDate"
               type="date"
@@ -268,6 +238,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               disabled={formData.status === "pending"}
               onClick={(e) => (e.target as HTMLInputElement).showPicker()} // This line ensures the date picker opens on click
             />
+            </TooltipWrapper>
             {errors.completionDate && (
               <p className="text-red-500 text-sm mt-1 break-words whitespace-normal">
                 {errors.completionDate}
@@ -282,6 +253,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
             <label className="block text-sm font-medium mb-1">
               Bounty Expiry Date <span className="text-red-500">*</span> :
             </label>
+            <TooltipWrapper isDisabled={formData.status === "pending"}>
             <Input
               name="applyExpireDate"
               type="date"
@@ -355,6 +327,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               disabled={formData.status === "pending"}
               onClick={(e) => (e.target as HTMLInputElement).showPicker()} // This line ensures the date picker opens on click
             />
+            </TooltipWrapper>
             {errors.applyExpireDate && (
               <p className="text-red-500 text-sm mt-1 break-words whitespace-normal">
                 {errors.applyExpireDate}
@@ -365,25 +338,6 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
             </p>
           </div>
         </div>
-
-        {/* <div className="flex flex-col">
-          <CustomBountyDropdown
-            label={
-              <>
-                Bounty Related To <span className="text-red-500">*</span> :
-              </>
-            }
-            options={bountyTypeOptions}
-            selectedValue={formData.bountyType}
-            onSelect={handleBountyTypeSelect}
-          />
-          {errors.bountyType && (
-            <p className="text-red-500 text-sm mt-1">{errors.bountyType}</p>
-          )}
-          <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center">
-            Please choose the bounty category that best fits your needs.{" "}
-          </p>
-        </div> */}
       </div>
 
       <div>
@@ -391,15 +345,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
           <Label className="block text-sm font-semibold mb-2">
             Upload File
           </Label>
-
-          {/* <FileUpload
-            name="image"
-            onChange={(file) => {
-              if (file) handleImageUpload(file); // Call the base64 conversion function
-            }}
-            removeError={setImageError}
-            className="w-full"
-          /> */}
+          <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")} status={formData.status}>
           <PdfUpload
             name="product_files"
             formdata={formData}
@@ -409,13 +355,12 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
             }}
             disabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")}
           />
+          </TooltipWrapper>
         </div>
 
         {/* {imageError && <p className="text-red-400">{imageError}</p>} */}
-        <div>
-          <label className={`flex items-center cursor-pointer ${
-      id && formData.status === "pending" ? "opacity-70 cursor-not-allowed" : ""
-    }`}>
+        <div className={`${id && formData.status === "approved" ? 'mt-10' : ''}`}>
+          <label className={`flex items-center cursor-pointer ${id && formData.status === "pending" ? "opacity-70 cursor-not-allowed" : ""}`}>
             <input
               type="checkbox"
               name="termsAccepted"
