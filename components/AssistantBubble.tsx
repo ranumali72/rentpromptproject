@@ -34,15 +34,7 @@ function Chatbot() {
     if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
   }, [messages]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const interval = setInterval(() => {
-      setQuestionIndex((prevIndex) => (prevIndex + QUESTIONS_PER_PAGE) % questions.length);
-    }, 8000); // 8 seconds
-
-    return () => clearInterval(interval);
-  }, [isOpen, questions.length]);
+ 
 
   const handleToggle = () => {
     setIsOpen(!isOpen);
