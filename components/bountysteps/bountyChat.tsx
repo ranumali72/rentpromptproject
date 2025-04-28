@@ -4,6 +4,9 @@ import {
   ArrowLeft,
   File,
   Maximize,
+  MessageCircle,
+  MessageCircleDashed,
+  MessageCircleIcon,
   Minimize,
   Paperclip,
   Send,
@@ -483,9 +486,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           }`}
         >
           {isOwner ? "Applicants" : "Discussion"}
+          {isOwner && (
           <span className="flex items-center justify-center text-sm bg-indigo-500 rounded-full h-6 w-6 font-medium">
-            {bounty.applicants?.length || 0}
+            { bounty.applicants?.length || 0 }
           </span>
+          )}
         </button>
       </div>
 
@@ -660,9 +665,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                               Your approved application
                             </p>
                           </div>
-                          <span className="text-xs px-2 py-1 rounded bg-green-600">
+                          {/* <span className="text-xs px-2 py-1 rounded bg-green-600">
                             Approved
-                          </span>
+                          </span> */}
+                          <MessageCircleIcon/>
                         </li>
                       ))}
                   </ul>

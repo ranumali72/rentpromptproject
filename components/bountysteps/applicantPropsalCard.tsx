@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
+import Link from "next/link";
 
 interface ProposalCardProps {
   userName: string;
@@ -22,13 +23,15 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
   const [rejectionReason, setRejectionReason] = useState("");
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [loadingType, setLoadingType] = useState<null | "approved" | "reject">(null);
+
 
   const handleStatusChange = async (
     status: "approved" | "rejected",
     reason?: string
   ) => {
     try {
-      setLoading(true);
+      setLoadingType(status === "approved" ? "approved" : "reject");
 
       const { data: existingBounty } = await axios.get(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bountyId}?depth=0`
@@ -43,7 +46,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
             : applicant.applicantStatus,
           rejectionReason:
             isTargetApplicant && status === "rejected" ? reason : "",
-          relatedFile: applicant.relatedFile?.map((file) => file.id) || [],
+          // relatedFile: applicant.relatedFile?.map((file) => file.id) || [],
         };
       });
 
@@ -53,6 +56,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
       );
 
       toast.success(`Applicant ${status} successfully!`);
+      setLoadingType(null);
       window.location.reload();
     } catch (err) {
       console.error(err);
@@ -68,20 +72,49 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
     setRejectionReason("");
   };
 
-  const confirmRejection = () => {
-    handleStatusChange("rejected", rejectionReason);
-    closeModal();
+  const confirmRejection = async () => {
+    try {
+      setLoading(true);
+      await handleStatusChange("rejected", rejectionReason);
+      closeModal();
+    } finally {
+      setLoading(false);
+    }
   };
 
+  const acceptApplicant = async () => {
+    try {
+      setLoading(true);
+      await handleStatusChange("approved");
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <div className="px-6 py-4 flex flex-col h-full relative">
       <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6">
         <h3 className="font-semibold text-lg mb-2">
           {userName}&apos;s Proposal
         </h3>
-        <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
-          &apos;{approach}&apos;
-        </p>
+        {applicants?.phone && (
+          <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
+            <Link href={`tel:${applicants?.phone}`}>
+              {applicants?.phone}
+            </Link>
+          </p>
+        )}
+        {applicants?.linkedin && (
+          <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
+            <Link href={`/${applicants?.linkedin}`} target="_blank">
+              {applicants?.linkedin}
+            </Link>
+          </p>
+        )}
+        {approach && (
+          <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
+            &apos;{approach}&apos;
+          </p>
+        )}
       </div>
       {applicants?.applicantStatus === "rejected" && (
         <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6">
@@ -99,7 +132,8 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
             onClick={() => handleStatusChange("approved")}
             disabled={loading}
           >
-            {loading ? "Processing..." : "Accept"}
+             {loadingType === "approved" ? "Processing..." : "Accept"}
+            {/* {loading ? "Processing..." : "Accept"} */}
           </button>
           {applicants?.applicantStatus !== "rejected" && (
             <button
@@ -107,7 +141,8 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
               onClick={openModal}
               disabled={loading}
             >
-              Reject
+              
+              {loadingType === "reject" ? "Submitting..." : "Reject"}
             </button>
           )}
         </div>
@@ -137,7 +172,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
               onClick={confirmRejection}
               disabled={loading || !rejectionReason.trim()}
             >
-              {loading ? "Submitting..." : "Confirm Rejection"}
+             {loadingType === "reject" ? "Submitting..." : "Confirm Rejection"}
             </button>
           </div>
         </div>

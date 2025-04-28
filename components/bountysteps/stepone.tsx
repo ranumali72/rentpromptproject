@@ -124,7 +124,7 @@ const StepOne = ({
         </div>
 
         {/* Bounty Description */}
-        <div className="flex flex-col">
+        <div className="flex flex-col mt-2">
           <label htmlFor="description" className=" text-sm font-medium mb-1">
             Bounty Description <span className="text-red-500">*</span> :
           </label>
@@ -153,6 +153,9 @@ const StepOne = ({
       </div>
 
       <div className="max-h-80 overflow-y-auto pr-2 space-y-2">
+      <label htmlFor="description" className=" text-sm font-medium mb-1">
+            Bounty Type <span className="text-red-500">*</span> :
+          </label>
         {tagOptions.map((useCase) => {
           const isSelected = formData.bountyType === useCase.value; // Check first element only
           const isDisabled = id && (formData.status === "pending" || formData.status === "approved");

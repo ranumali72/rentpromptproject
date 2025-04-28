@@ -1,6 +1,6 @@
 import sendEmail from "../../utilities/sendEmail";
 import { newApplicantTemplate } from "../emailTemplates/newApplicantTemplate";
-
+import {Logo} from "../../components/graphics/Logo"
 export const handleNewApplicant = async ({
   newlyAdded,
   userEmail,
@@ -27,7 +27,7 @@ export const handleNewApplicant = async ({
   } catch (error) {
     console.log("notification is not created :", error);
   }
-  const logoUrl = "https://yourdomain.com/logo.png"; // Replace with your actual logo URL
+  const logoUrl = {Logo} // Replace with your actual logo URL
 
   const html = newApplicantTemplate({
     userName,
