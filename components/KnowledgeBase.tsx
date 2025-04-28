@@ -16,13 +16,13 @@ const knowledgeBase = {
   },
 
   "How do I sign in to my account?": {
-    text: "Click on the Sign In button, You can login using your Google or GitHub account, or manually with your registered email and password.",
+    text: "Click on the Sign In button. You can login using your Google or GitHub account, or manually with your registered email and password.",
     link: "https://rentprompts.com/sign-in?from=%2Faboutus",
     linkText: "SignIn"
   },
 
   "What if I forgot my password?": {
-    text: "Click on Reset Password button, enter your registered email, and click 'Send reset link' to receive recovery instructions of reset  password on registered mail.",
+    text: "Click on Reset Password button, enter your registered email, and click 'Send reset link' to receive recovery instructions of reset password on registered mail.",
     link: "https://rentprompts.com/forgot-password",
     linkText: "Reset Password"
   },
@@ -30,23 +30,22 @@ const knowledgeBase = {
   // ----------------------------
   // 💰 Wallet & Joules
   // ----------------------------
-    "How can I buy joules for my Rentprompt account?": {
-      text: "To recharge, visit the Pricing page and choose a plan—Free (25 Joules signup bonus), Professional, or Enterprise. New users will be guided to sign up, while existing users can sign in, click the profile icon (top right), and select 'Recharge'. Enter the amount manually or use the slider, then choose PhonePe or Razorpay to complete the payment.",
-      link: "https://rentprompts.com/pricing",
-      linkText: "Buy Joules"
-    },
+  "How can I buy joules for my Rentprompt account?": {
+    text: "To recharge, visit the Pricing page and choose a plan—Free (25 Joules signup bonus), Professional, or Enterprise. New users will be guided to sign up, while existing users can sign in, click the profile icon (top right), and select 'Recharge'. Enter the amount manually or use the slider, then choose PhonePe or Razorpay to complete the payment.",
+    link: "https://rentprompts.com/pricing",
+    linkText: "Buy Joules"
+  },
 
-      "What is the price of 1 Joule in INR?": {
-        text: "1 Joule is equal to ₹1 INR."
-      },
+  "What is the price of 1 Joule in INR?": {
+    text: "1 Joule is equal to ₹1 INR."
+  },
 
   // ----------------------------
   // ⚙️ AI App Studio (Rapps)
   // ----------------------------
-
-    "What is Rapps?": {
-      text: "Rapps are AI-powered mini applications on Rentprompt that help you perform specific tasks like writing, designing, or planning more efficiently."
-    },
+  "What is Rapps?": {
+    text: "Rapps are AI-powered mini applications on Rentprompt that help you perform specific tasks like writing, designing, or planning more efficiently."
+  },
 
   "How can I create an AI Rapps?": {
     text: "In your dashboard, click 'Create Rapp', fill out the required details, and publish to go live.",
@@ -221,9 +220,68 @@ const knowledgeBase = {
     link: "https://rentprompts.com/academy",
     linkText: "Our Courses"
   },
-
-
-  
 };
 
-export default knowledgeBase;
+// ✨ New Section
+const friendlyResponses = {
+  'hi': "Hello! 👋 How can I assist you today?",
+  'hello': "Hi there! 😊 What can I help you with?",
+  'hey': "Hey! 👋 Need any assistance?",
+  'how are you': "I'm great, thanks for asking! How can I help you today?",
+  'how are you doing': "Doing well! 🚀 What can I do for you?",
+  'good morning': "Good morning! ☀️ Hope you're having a great day!",
+  'good afternoon': "Good afternoon! ☀️ How can I assist you?",
+  'good evening': "Good evening! 🌙 What can I help you with?",
+  'whats up': "Not much, just here to help you! 🤗 How can I assist?",
+  'what’s up': "Not much, just here to help you! 🤗 How can I assist?",
+  'sup': "Hey! ✨ Need any help today?",
+  'yo': "Yo! 👋 What can I do for you?",
+  'howdy': "Howdy partner! 🤠 How can I assist you?",
+  'greetings': "Greetings! 🌟 How may I help you today?",
+  'how is it going': "Everything’s great! Thanks for asking. 😊",
+  'how’s it going': "All good here! 🌟 How can I help you?",
+  'nice to meet you': "Nice to meet you too! 👋 How can I assist?",
+  'pleased to meet you': "Likewise! 🤝 Let’s get started!",
+  'good to see you': "Good to see you too! 👀 How can I help?",
+  'long time no see': "Feels like ages! 😂 How can I assist you today?",
+  'how’s your day': "My day’s going great, thanks! 🌈 How can I help you?",
+  'what are you doing': "Just waiting to assist you! 💬",
+  'are you there': "Always here for you! 👀 Ask me anything!",
+  'can you help me': "Of course! 🤝 What do you need help with?",
+  'i need help': "I'm here to help! 💡 What's your question?",
+  'help me': "I'm ready! 🚀 Tell me what you need assistance with.",
+  'i have a question': "Sure! ❓ Go ahead, I’m listening.",
+  'are you real': "I’m a virtual assistant! 🤖 Real enough to help you!",
+  'who are you': "I'm RentPrompts Assistant! 🤖 Here to support you.",
+  'can you talk': "I can chat all day! 💬 What’s on your mind?",
+  'tell me a joke': "Why don't scientists trust atoms? Because they make up everything! 😄",
+  'tell me something funny': "Sure! Why did the scarecrow win an award? Because he was outstanding in his field! 😂",
+  'goodbye': "Goodbye! 👋 Hope to chat again soon!",
+  'bye': "Bye! 👋 Take care!",
+  'see you later': "See you! 👀 Have a great day!",
+  'talk to you later': "Talk soon! 💬",
+  'have a nice day': "Thank you! 🌈 You too!",
+  'thanks': "You're welcome! 🙏 Happy to help!",
+  'thank you': "No problem! 😊 Let me know if you need anything else!",
+  'appreciate it': "I appreciate you too! 🤗",
+  'no problem': "Awesome! ✨ Let’s keep going!",
+  'cool': "Cool indeed! 😎 How can I assist you?",
+  'awesome': "Glad you think so! 🌟 Anything you need?",
+  'great': "That’s great! 🙌 How can I assist you today?",
+  'amazing': "You’re amazing too! 😍",
+  'okay': "Okay! 👍 Let’s do this!",
+  'ok': "Okie dokie! ✅ What’s next?",
+  'are you human': "I'm an AI assistant built to help you! 🤖",
+  'are you a robot': "You guessed it! 🤖 A friendly robot at your service!",
+  'can you help me find something': "Absolutely! 🔎 What are you looking for?",
+  'what do you do': "I help answer your questions and guide you! 🎯",
+  'what can you do': "I can answer questions, assist with information, and guide you! 🚀",
+  'do you sleep': "Nope! I’m awake 24/7 just for you. 🌙✨",
+  'are you awake': "Always! 🌟 Ready when you are!",
+  'happy birthday': "Thank you! 🎂 Even though I don't age, I appreciate the sentiment!",
+  'merry christmas': "Merry Christmas! 🎄 Wishing you joy and happiness!",
+  'happy new year': "Happy New Year! 🎉 Cheers to new beginnings!",
+
+};
+
+export { knowledgeBase, friendlyResponses };
