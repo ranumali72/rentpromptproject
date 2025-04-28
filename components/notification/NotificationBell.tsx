@@ -23,7 +23,7 @@ const NotificationBell = () => {
 
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/notifications/my-notifications?limit=10`
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/notifications/my-notifications?limit=0`
       );
       if (!res.ok) throw new Error("Notification fetch failed");
 

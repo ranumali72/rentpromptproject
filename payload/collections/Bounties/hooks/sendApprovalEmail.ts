@@ -11,12 +11,14 @@ export const sendApprovalEmail = async ({
   doc,
   previousDoc,
   req,
+  operation,
 }: {
   doc: any;
   previousDoc: any;
   req: PayloadRequest;
+  operation: "create" | "update";
 }) => {
-  if (!previousDoc) {
+  if (operation !== "update" || !previousDoc) {
     console.log("New bounty creation detected. Skipping email.");
     return;
   }
@@ -81,8 +83,9 @@ export const sendApprovalEmail = async ({
             ["approved", "rejected"].includes(newApp.applicantStatus)
           );
         });
-
+        if (updatedApplicants.length) {
         await handleApplicantStatusUpdate({ updatedApplicants, doc, req });
+        }
       } catch (error) {
         console.error("❌ Error sending applicant status update email:", error);
       }

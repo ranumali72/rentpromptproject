@@ -14,13 +14,14 @@ export const newApplicantTemplate = ({
       phone?: string;
       approach?: string;
     };
-    logoUrl: string;
+    logoUrl: any;
   }) => `
     <div style="font-family: Arial, sans-serif; background-color: #f9f9f9; padding: 30px;">
       <div style="max-width: 600px; margin: auto; background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 0 10px rgba(0,0,0,0.05);">
         
         <div style="text-align: center; padding: 20px; background-color: #222831;">
           <img src="${logoUrl}" alt="Company Logo" style="height: 60px;" />
+          ${logoUrl}
         </div>
   
         <div style="padding: 30px;">
@@ -52,7 +53,7 @@ export const newApplicantTemplate = ({
         </div>
   
         <div style="text-align: center; padding: 15px; background-color: #eeeeee; font-size: 13px; color: #666;">
-          &copy; ${new Date().getFullYear()} Your Company Name. All rights reserved.
+          &copy; ${new Date().getFullYear()}  <a href="https://rentprompts.com/" style="color: #666;">Rentprompts.com</a>. All rights reserved.
         </div>
   
       </div>

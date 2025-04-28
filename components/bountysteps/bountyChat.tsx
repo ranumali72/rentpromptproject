@@ -4,6 +4,9 @@ import {
   ArrowLeft,
   File,
   Maximize,
+  MessageCircle,
+  MessageCircleDashed,
+  MessageCircleIcon,
   Minimize,
   Paperclip,
   Send,
@@ -12,8 +15,10 @@ import {
 } from "lucide-react";
 import React, { ReactNode, useState, useEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown";
+import { Checkbox } from "../ui/checkbox";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
+import ApplicantProposalCard from "./applicantPropsalCard";
 
 interface BountyProps {
   bounty: any;
@@ -38,6 +43,7 @@ interface Message {
 }
 
 interface Applicant {
+  id:string;
   userId: string;
   userName: string;
   approach: string;
@@ -478,9 +484,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           }`}
         >
           {isOwner ? "Applicants" : "Discussion"}
+          {isOwner && (
           <span className="flex items-center justify-center text-sm bg-indigo-500 rounded-full h-6 w-6 font-medium">
-            {bounty.applicants?.length || 0}
+            { bounty.applicants?.length || 0 }
           </span>
+          )}
         </button>
       </div>
 
@@ -639,7 +647,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           onClick={() => {
                             setSelectedApplicant(applicant);
                             setViewChat(true);
-                            setChatOpen(true);
+                            setChatOpen(
+                              applicant.applicantStatus === "approved"
+                            );
                           }}
                         >
                           <div className="w-8 h-8 flex items-center justify-center rounded-full bg-indigo-600 text-white font-medium">
@@ -653,9 +663,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                               Your approved application
                             </p>
                           </div>
-                          <span className="text-xs px-2 py-1 rounded bg-green-600">
+                          {/* <span className="text-xs px-2 py-1 rounded bg-green-600">
                             Approved
-                          </span>
+                          </span> */}
+                          <MessageCircleIcon/>
                         </li>
                       ))}
                   </ul>
@@ -812,39 +823,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     </div>
                   </>
                 ) : (
-                  <div className="px-6 py-4 flex flex-col h-full">
-                    <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6">
-                      <h3 className="font-semibold text-lg mb-2">
-                        {selectedApplicant.userName}'s Proposal
-                      </h3>
-                      <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
-                        "{selectedApplicant.approach}"
-                      </p>
-                    </div>
-
-                    {isOwner && (
-                      <div className="mt-auto flex gap-3 justify-end">
-                        {selectedApplicant.applicantStatus !== "approved" && (
-                          <button
-                            className="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-500 transition-colors font-medium disabled:opacity-50"
-                            onClick={handleAcceptApplicant}
-                            disabled={loading}
-                          >
-                            Accept
-                          </button>
-                        )}
-                        {selectedApplicant.applicantStatus !== "rejected" && (
-                          <button
-                            className="px-5 py-2 bg-red-600 text-white rounded-lg hover:bg-red-500 transition-colors font-medium disabled:opacity-50"
-                            onClick={handleRejectApplicant}
-                            disabled={loading}
-                          >
-                            Reject
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                  <ApplicantProposalCard
+                  userName={selectedApplicant?.userName || ""}
+                  approach={selectedApplicant?.approach || ""}
+                  isOwner={isOwner}
+                  applicants={selectedApplicant}
+                  bountyId={bounty?.id}
+                  applicantId={selectedApplicant?.id}
+                  // onAccept={() => setChatOpen(true)}
+                  // onReject={goBack}
+                />
                 )}
               </div>
             )}

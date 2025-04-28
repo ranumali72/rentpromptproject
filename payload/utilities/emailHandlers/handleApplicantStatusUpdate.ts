@@ -55,8 +55,8 @@ export const handleApplicantStatusUpdate = async ({
           // },
           data: {
             user: updatedApp.userId,
-            message: `Your application for the bounty "${doc.title}" has been ${doc.status.toUpperCase()}. ${
-              doc.status === "denied"
+            message: `Your application for the bounty "${doc.title}" has been ${updatedApp.applicantStatus.toUpperCase()}. ${
+              updatedApp.applicantStatus === "rejected"
                 ? `Reason: ${doc.rejectionReason || "No specific reason provided."}`
                 : `Congratulations! Your proposal has been accepted. You can now chat with the bounty owner.`
             }`,

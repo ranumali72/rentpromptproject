@@ -1,6 +1,6 @@
 import sendEmail from "../../utilities/sendEmail";
 import { newApplicantTemplate } from "../emailTemplates/newApplicantTemplate";
-
+import {Logo} from "../../components/graphics/Logo"
 export const handleNewApplicant = async ({
   newlyAdded,
   userEmail,
@@ -15,7 +15,7 @@ export const handleNewApplicant = async ({
       collection: "notifications",
       data: {
         user: doc.user,
-        message: `A new applicant "${userName}" has applied to your bounty "${doc.title}". Review their application now.`,
+        message: `A new applicant "${newlyAdded?.userName || "Unknown"}" has applied to your bounty "${doc.title}". Review their application now.`,
         // message: `Your bounty "${doc.title}" has been ${doc.status.toUpperCase()}. ${
         //   doc.status === "denied"
         //     ? doc.adminReview || ""
@@ -27,7 +27,7 @@ export const handleNewApplicant = async ({
   } catch (error) {
     console.log("notification is not created :", error);
   }
-  const logoUrl = "https://yourdomain.com/logo.png"; // Replace with your actual logo URL
+  const logoUrl = {Logo} // Replace with your actual logo URL
 
   const html = newApplicantTemplate({
     userName,
