@@ -215,9 +215,6 @@ export default function CreateBountyForm({ user }) {
       });
 
       let bountyResponse;
-    console.log("needsApprovalValue>>>>>>>>>>>", needsApprovalValue);
-    console.log("formDataToSend>>>>>>>>>>>", formDataToSend);
-
 
       if (id) {
         bountyResponse = await fetch(
@@ -262,13 +259,10 @@ export default function CreateBountyForm({ user }) {
   };
 
   const handleSubmitWrapper = (buttonType) => {
-    console.log("buttonType>>>>>>>>>>>", buttonType);
-    
-    // if (clickedButton === null) return;
     setClickedButton(buttonType);
-    if (!buttonType) return;  // Prevent multiple clicks
+
+    if (!buttonType) return;
     const needsApprovalValue = buttonType === "publish";
-    console.log("needsApprovalValue>>>>>>>>>>>", needsApprovalValue);
 
     setIsLoading(true);
 
