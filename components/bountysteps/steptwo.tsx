@@ -186,7 +186,8 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               </p>
             )}
             <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-normal truncate items-center">
-              Enter the applicants limit, how much users can apply to your bounty.
+              {/* Enter the applicants limit, how many users can apply to your bounty. */}
+              Number of applicants accepted, how many proposals you will accept for this bounty.
             </p>
           </div>
         </div>
@@ -273,7 +274,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               </p>
             )}
             <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
-              Please specify the deadline by which the bounty must be expired.{" "}
+              Please specify the deadline by which the bounty must be completed.{" "}
             </p>
           </div>
 
@@ -360,7 +361,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               </p>
             )}
             <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
-              Please specify the deadline by which the bounty must be completed.{" "}
+              Please specify the deadline by which the bounty must be expired.{" "}
             </p>
           </div>
         </div>
