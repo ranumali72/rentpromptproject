@@ -16,15 +16,10 @@ import BountyShareButton from "@/components/BountyShareButton";
 import Loader from "@/components/Loader";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import rehypeRaw from "rehype-raw";
-import rehypeSanitize from "rehype-sanitize";
 import { Metadata } from "next";
 import ApplicationTabs from "@/components/bountysteps/bountyChat";
 import Image from "next/image";
 import Container from "@/components/ui/container";
-import ApplicantList from "@/components/Bunty/applicantList";
 
 interface PageProps {
   params: {
@@ -93,7 +88,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
   });
 
   const bounty = bountyData.docs[0];
-  console.log("bounty", bounty);
+  console.log("bounty ==>", bounty);
 
   if (!bounty) {
     return <div>Bounty not found</div>;
@@ -244,23 +239,37 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 )}
 
                 <Link
-                  href={`/users/${
-                    (bounty?.user as { user_name: string })?.user_name
-                  }`}
-                  className="hover:text-indigo-300 transition-colors"
+                  href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}
                 >
                   {(bounty?.user as { user_name: string })?.user_name ? (
-                    <p className="text-lg md:text-lg text-white font-bold">
+                    <p className="text-lg md:text-lg text-gray-300 font-bold">
+                      {" "}
                       {(bounty?.user as { user_name: string })?.user_name}
                     </p>
                   ) : (
-                    <p className="text-lg md:text-lg text-white font-bold">
+                    <p className="text-lg md:text-lg text-gray-300 font-bold">
+                      {" "}
                       {userName}
                     </p>
                   )}
                 </Link>
               </div>
             </div>
+            {/* <BountyShareButton />
+            <div className="text-lg text-indigo-200">
+              {isExpired ? " " : ``}
+            </div>
+            {!isCompleted && !isExpired ? (
+              <ApplyBounty
+                bounty={bounty}
+                index={0}
+                user={user}
+                bountyStatus={""}
+                
+              />
+            ) : (
+              ``
+            )} */}
 
             <div className="bg-gradient-to-br from-indigo-800 to-indigo-700 rounded-xl shadow-xl p-4 mb-6">
               <div className="space-y-1">
@@ -282,11 +291,11 @@ const Page = async ({ params: { slug } }: PageProps) => {
                     Expiry Date:
                   </h3>
                   <p className="text-base text-indigo-200 font-medium">
-                    {/* {bounty?.expiryDate
+                    {bounty?.applyExpireDate
                       ? new Date(
-                          bounty?.expiryDate as string
+                          bounty?.applyExpireDate as string
                         ).toLocaleDateString()
-                      : "N/A"} */}
+                      : "N/A"}
                     N/A
                   </p>
                 </div>
@@ -338,56 +347,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
               <div className="text-lg text-indigo-200">
                 {isExpired ? " " : ``}
               </div>
-              {/* {!isCompleted && !isExpired && !isApplyExpired ? (
-                <ApplyBounty
-                  bounty={bounty}
-                  index={0}
-                  user={user}
-                  bountyStatus={""}
-                  isApplicantsLimitReached={isApplicantsLimitReached}
-                />
-              ) : (
-                ``
-              )} */}
             </div>
           </div>
 
           <div className="w-full md:w-2/3">
             <ApplicationTabs bounty={bounty} user={user} />
           </div>
-        </div>
-        <div className="py-4">
-          {/* <h2 className="text-xl font-bold mb-1">Information :</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 justify-center gap-4">
-           
-            <div className="text-center bg-gradient-to-r from-indigo-900 to-indigo-600 border border-cyan-200 rounded-lg shadow shadow-indigo-900">
-              <div className="py-2">
-                <h3 className="text-lg font-bold pb-1 ">APPLICANTS</h3>
-                <p className="text-lg text-indigo-200 ">
-                  {(applicant as any[]).length !== 0
-                    ? `${(applicant as any[]).length as any} Applied`
-                    : "No applicants"}
-                </p>
-              </div>
-            </div>
-           
-            <div className="text-center bg-gradient-to-l from-indigo-900 to-indigo-600 border border-cyan-200 rounded-lg shadow shadow-indigo-900">
-              <div className="py-2">
-                <h3 className="text-lg font-bold pb-1">TIME</h3>
-                <div className="flex flex-wrap justify-center ">
-                  <div className="text-lg text-indigo-200">
-                    {isExpired ? "Expired" : ``}
-                  </div>
-                  {!isExpired && (
-                    <div className="text-lg text-indigo-200">
-                      {" "}
-                      {daysLeft} Days Left
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div> */}
         </div>
       </Container>
     </>
