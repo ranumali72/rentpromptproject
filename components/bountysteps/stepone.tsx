@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
+import TooltipWrapper from "../bountysteps/tooltipWrapper";
 
 const StepOne = ({
   formData,
@@ -104,6 +105,7 @@ const StepOne = ({
           <label htmlFor="title" className=" text-sm font-medium mb-1">
             Bounty Title <span className="text-red-500">*</span> :
           </label>
+          <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")} status={formData.status} >
           <Input
             id="title"
             name="title"
@@ -115,6 +117,7 @@ const StepOne = ({
             required
             disabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")}
           />
+          </TooltipWrapper>
           <p className="text-sm text-gray-400 mt-1 ms-1">
             Please enter the bounty title.
           </p>
@@ -128,6 +131,7 @@ const StepOne = ({
           <label htmlFor="description" className=" text-sm font-medium mb-1">
             Bounty Description <span className="text-red-500">*</span> :
           </label>
+          <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")} status={formData.status} >
           <Textarea
             id="content"
             name="content"
@@ -142,6 +146,7 @@ const StepOne = ({
             required
             disabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")}
           />
+          </TooltipWrapper>
           <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
             Please provide a detailed description of the requirements and
             criteria needed to complete the bounty.
@@ -160,8 +165,8 @@ const StepOne = ({
           const isSelected = formData.bountyType === useCase.value; // Check first element only
           const isDisabled = id && (formData.status === "pending" || formData.status === "approved");
           return (
+            <TooltipWrapper key={useCase.id} isDisabled={isDisabled} status={formData.status} >
             <div
-              key={useCase.id}
               className={`rounded-lg p-4 shadow-md cursor-pointer transition-colors duration-200 flex flex-row items-start justify-between 
                 ${isSelected ? "bg-indigo-600 border-indigo-400" : "bg-dash hover:bg-dash/30"}
                 ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
@@ -178,6 +183,7 @@ const StepOne = ({
                 Price: <span className="font-medium">{useCase.price}</span>
               </p>
             </div>
+            </TooltipWrapper>
           );
         })}
       </div>

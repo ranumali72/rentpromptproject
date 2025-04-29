@@ -4,7 +4,7 @@ import StepTwo from "@/components/bountysteps/steptwo";
 import TopHeader from "@/components/ui/topheader";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ export default function CreateBountyForm({ user }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const id = searchParams.get("Id");
+  const formRef = useRef<HTMLFormElement>(null);
   const [currentStep, setCurrentStep] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -257,9 +258,12 @@ export default function CreateBountyForm({ user }) {
     }
   };
 
-  const handleSubmitWrapper = (needsApprovalValue) => {
-    if (clickedButton !== null) return; // Prevent multiple clicks
-    setClickedButton(needsApprovalValue ? "publish" : "submit"); // Track which button was clicked
+  const handleSubmitWrapper = (buttonType) => {
+    setClickedButton(buttonType);
+
+    if (!buttonType) return;
+    const needsApprovalValue = buttonType === "publish";
+
     setIsLoading(true);
 
     handleFormSubmit(needsApprovalValue).finally(() => {
@@ -389,7 +393,14 @@ export default function CreateBountyForm({ user }) {
                   {/* Publish Button (Without Approval) */}
 
                   <button
-                    onClick={() => setSubmitConfirmModal(true)}
+                    onClick={() => {
+                      if (!id || formData.status === "denied") {
+                        setClickedButton("submit");
+                        setSubmitConfirmModal(true);
+                      } else {
+                        handleSubmitWrapper("submit"); // Directly submit without opening modal
+                      }
+                    }}
                     className={`${
                       !formData.termsAccepted ||
                       clickedButton === "publish" ||
@@ -409,7 +420,14 @@ export default function CreateBountyForm({ user }) {
                   </button>
 
                   <button
-                    onClick={() => setSubmitConfirmModal(true)}
+                    onClick={() => {
+                      if (!id || formData.status === "denied") {
+                        setClickedButton("publish");
+                        setSubmitConfirmModal(true);
+                      } else {
+                        handleSubmitWrapper("publish");
+                      }
+                    }}
                     className={`${
                       !formData.termsAccepted ||
                       clickedButton === "submit" ||
@@ -452,7 +470,10 @@ export default function CreateBountyForm({ user }) {
 
       <SpaceModal
         isOpen={submitConfirmModal}
-        onClose={() => setSubmitConfirmModal(false)}
+        onClose={() => {
+          setSubmitConfirmModal(false);
+          setClickedButton("");
+        }}
         title=""
         description=""
       >
@@ -484,29 +505,21 @@ export default function CreateBountyForm({ user }) {
           <div className="flex justify-end gap-4 pt-4">
             <Button
               variant="outline"
-              onClick={() => setSubmitConfirmModal(false)}
+              onClick={() => {
+                setSubmitConfirmModal(false)
+                setClickedButton("");
+              }}
             >
               Cancel & Review
             </Button>
             <Button
               onClick={() => {
-                setClickedButton("submit");
                 setSubmitConfirmModal(false);
-                handleSubmitWrapper(false); // Actually submit after confirmation
-              }}
-              className="bg-green-600 hover:bg-green-700 text-white"
-            >
-              Submit
-            </Button>
-            <Button
-              onClick={() => {
-                setClickedButton("publish");
-                setSubmitConfirmModal(false);
-                handleSubmitWrapper(true); // Actually submit after confirmation
+                handleSubmitWrapper(clickedButton);
               }}
               className="bg-indigo-600 hover:bg-indigo-700 text-white"
             >
-              Publish
+              Confirm
             </Button>
           </div>
         </div>
