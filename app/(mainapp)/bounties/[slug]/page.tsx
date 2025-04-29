@@ -214,6 +214,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
                   {" "}
                   {userName}
                 </p>
+              )}
+            </Link>
               </div>
 
             <BountyShareButton />
