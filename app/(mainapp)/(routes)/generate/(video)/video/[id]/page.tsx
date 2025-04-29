@@ -99,7 +99,7 @@ const ModelDetails = () => {
 
       const formData = new FormData(e.currentTarget);
       const formObject = Object.fromEntries(formData.entries());
-      
+      // console.log("modelSettings",modelSettings)
       const { data: runResponse } = await axios.post(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/runModel/${id}`,
         { obj: formObject, settings: modelSettings, url: base64Image }
@@ -110,6 +110,17 @@ const ModelDetails = () => {
         return;
       }
       const { output } = runResponse;
+      if(output.error) {
+        toast.error("Currently Model are not available, Please try after some time.");
+        const emailResponse  = await fetch("/api/model-error-email-sent", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ errorMessage: output.error }),
+        });
+        return;
+      }
 
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
@@ -159,6 +170,7 @@ const ModelDetails = () => {
   const handleSettingsChange = (
     updatedSettings: Record<string, number | string>
   ) => {
+    // console.log("updatedSettings")
     setModelSettings(updatedSettings);
   };
 

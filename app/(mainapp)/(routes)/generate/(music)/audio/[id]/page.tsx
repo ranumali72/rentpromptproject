@@ -108,11 +108,22 @@ const ModelDetails = () => {
 
       if (runResponse.success === false || runResponse.audio_file === null) {
         toast.error(runResponse.message);
-        // console.log("runResponse",runResponse)
         return;
       }
       const { output } = runResponse;
-      const newAudioFile = output.audioUrl;
+      if(output.error) {
+        toast.error("Currently Model are not available, Please try after some time.");
+        const emailResponse  = await fetch("/api/model-error-email-sent", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ errorMessage: output.error }),
+        });
+        return;
+      }
+      
+      const newAudioFile = output.audioUrlm || output;
       setAudioFile(null);
       setAudioFile(newAudioFile);
       setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
@@ -197,8 +208,6 @@ const ModelDetails = () => {
   const handleSettingsChange = (
     updatedSettings: Record<string, number | string>
   ) => {
-    // console.log("handleSettingsChange",updatedSettings)
-
     setModelSettings(updatedSettings);
   };
 

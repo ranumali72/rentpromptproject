@@ -19,7 +19,7 @@ const NavLoginButton = () => {
   return (
     <ShinnyButton
       onClick={handleLoginClick}
-      className="ml-3 px-3"
+      className=" px-3 mr-2"
     >
       <p className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">Login</p>
     </ShinnyButton>

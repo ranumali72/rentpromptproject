@@ -18,7 +18,8 @@
     "copyfiles-otherOne": "copyfiles -u 1 \"payload/**/*.{html,css,scss,ttf,woff,woff2,eot,svg,jpg,jpeg,webp,png}\"  dist/payload/",
     "copyfiles-otherTwo": "copyfiles -u 1  \"components/**/*.{html,css,scss,ttf,woff,woff2,eot,svg,jpg,jpeg,webp,png}\" dist/components/",
     "copyfiles": "yarn create-app && yarn copyfiles-app && yarn copyfiles-otherOne && yarn copyfiles-otherTwo",
-    "lint": "next lint"
+    "lint": "next lint",
+    "prepare": "husky"
   },
   "dependencies": {
     "-": "^0.0.1",
@@ -67,6 +68,7 @@
     "@react-email/components": "^0.0.14",
     "@react-pdf-viewer/core": "^3.12.0",
     "@react-pdf-viewer/default-layout": "^3.12.0",
+    "@runwayml/sdk": "^2.0.1",
     "@splinetool/react-spline": "^4.0.0",
     "@splinetool/runtime": "^1.9.82",
     "@tabler/icons-react": "^3.1.0",
@@ -95,6 +97,7 @@
     "groq-sdk": "^0.9.1",
     "gsap": "^3.12.5",
     "html-to-draftjs": "^1.5.0",
+    "html2pdf.js": "^0.10.3",
     "jspdf": "^2.5.2",
     "jszip": "^3.10.1",
     "jwt-decode": "3.1.2",
@@ -136,6 +139,7 @@
     "replicate": "^0.29.4",
     "resend": "^3.1.0",
     "sha256": "^0.2.0",
+    "showdown": "^2.1.0",
     "simplex-noise": "^4.0.1",
     "slugify": "^1.6.6",
     "sonner": "^1.5.0",
@@ -170,6 +174,7 @@
     "css-loader": "^7.1.2",
     "eslint": "^8",
     "eslint-config-next": "13.5.6",
+    "husky": "^9.1.7",
     "nodemon": "^3.0.1",
     "postcss": "^8",
     "postcss-loader": "^8.1.1",

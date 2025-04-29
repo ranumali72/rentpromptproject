@@ -4,7 +4,7 @@ import runOpenAi from "../collections/Models/providers/Openai/client";
 import runReplicate from "../collections/Models/providers/Replicate/client";
 
 interface GetOutputPropts {
-  provider: "groq" | "openai" | "replicate" | "falai";
+  provider: "groq" | "openai" | "replicate" | "falai" | "runway";
   apiKey: string;
   modelName: string;
   prompt: string;

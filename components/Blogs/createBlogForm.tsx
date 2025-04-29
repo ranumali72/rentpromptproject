@@ -144,6 +144,7 @@ const BlogMultiStepForm = ({ user }) => {
     }
   }, [user]);
 
+
   useEffect(() => {
     if (id) {
       const fetchBlogs = async () => {
@@ -163,6 +164,8 @@ const BlogMultiStepForm = ({ user }) => {
             const richTextHTML = payloadRichTextToHTML(
               blogsData?.richText || []
             );
+            const blogStatus =
+              blogsData.status === "denied" ? "pending" : blogsData.status;
 
             setFormData({
               title: blogsData?.title || "",
@@ -171,7 +174,7 @@ const BlogMultiStepForm = ({ user }) => {
               images: blogsData?.images || "",
               tags: blogsData?.tags || "",
               time: blogsData?.time || "",
-              status: blogsData?.status || "",
+              status: blogStatus,
               needsApproval: blogsData?.needsApproval || false, // Ensure needsApproval is set
               user: user?.id,
               slug: blogsData?.slug || "",
@@ -291,7 +294,6 @@ const BlogMultiStepForm = ({ user }) => {
       setError("Please select valid image files (max 2MB each).");
     }
   };
-
   useEffect(() => {
     if (user) {
       setFormData((prev) => ({
@@ -478,9 +480,8 @@ const BlogMultiStepForm = ({ user }) => {
       images: blogImg,
       time: parseInt(data.time, 10) || 0,
       user: user.id,
-      status: formData.status,
+      status: formData.status ,
     };
-
     try {
       let response;
       if (id) {

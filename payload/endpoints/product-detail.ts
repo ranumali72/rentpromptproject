@@ -23,10 +23,11 @@ export const productDetail: PayloadHandler = async (
       depth: 1,
     });
     const productDetails = {
-      product_type: product.product_type,
       slug: product.slug,
       name: product.name,
       description: product.description,
+      generationType: product.generationType,
+      generationModel: product.generationModel,
       price: product.price,
       images: product.images,
       affiliated_with: product.affiliated_with,
@@ -34,6 +35,7 @@ export const productDetail: PayloadHandler = async (
       productCategory:product.productCategory,
       listingCategory: product.listingCategory,
       product_files: product.product_files,
+      approvedForSale:product.approvedForSale || " ",
      };
   
     return res.status(200).json( {success: true, data: productDetails });

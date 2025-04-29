@@ -1,4 +1,4 @@
-import { PRODUCT_CATEGORIES, Product_Type } from "../../../constants";
+import { Generation_Type, PRODUCT_CATEGORIES, Product_Type } from "../../../constants";
 import { Access, CollectionConfig } from "payload/types";
 import { User } from "../../../server/payload-types";
 import { likes } from "../../endpoints/likes";
@@ -10,6 +10,7 @@ import { getProductRating, productRating } from "../../endpoints/productRating";
 import autoGenerateSlug from "./hook/generateSlug";
 import { addAuditLogs } from "../globalHooks/auditlog";
 import { productDetail } from "../../endpoints/product-detail";
+import { clearAdminReviewOnStatusChange } from "./hook/beforeChange";
 
 export const Products: CollectionConfig = {
   slug: "products",
@@ -26,7 +27,7 @@ export const Products: CollectionConfig = {
     delete: adminsOrLoggedIn,
   },
   hooks: {
-    beforeChange:[addAuditLogs],
+    beforeChange:[addAuditLogs,clearAdminReviewOnStatusChange],
   },
   endpoints: [
     {
@@ -171,6 +172,32 @@ export const Products: CollectionConfig = {
       },
     },
     {
+      name: "generationType",
+      label: "Generation Type",
+      type: "select",
+      options: Generation_Type.map(({ label, value }) => ({ label, value })),
+      required: true,
+      admin: {
+        description: "Mention the generation type, which type of response product generates",
+      },
+    },
+    {
+      name: "generationModel",
+      label: "Generation Model",
+      type: "text",
+    },
+    // {
+    //   name: "generationModel",
+    //   type: "relationship",
+    //   relationTo: "models",
+    //   hasMany: false,
+    //   label: "Generation Model",
+    //   // required: true,
+    //   // admin: {
+    //   //   description: "Select categories for this Rapp",
+    //   // },
+    // },
+    {
       name: "price",
       label: "Product Price",
       min: 0,
@@ -244,7 +271,7 @@ export const Products: CollectionConfig = {
     },
 
     {
-      name: "product_type",
+      name: "listingCategory",
       label: "Product Type",
       type: "select",
       options: Product_Type.map(({ label, value }) => ({ label, value })),
@@ -254,32 +281,21 @@ export const Products: CollectionConfig = {
       },
     },
     // {
-    //   name: "category",
-    //   label: "Model Category",
+    //   name: "listingCategory",
+    //   label: "Listing Category",
     //   type: "select",
-    //   options: PRODUCT_CATEGORIES.map(({ label, value }) => ({ label, value })),
-    //   // required: false,
-    //   admin: {
-    //     description:
-    //       "Choose the model category that best fits for the application.",
+    //   options: [
+    //     { label: "Asset", value: "asset" },
+    //     { label: "Prompt", value: "prompt" },
+    //   ],
+    //   defaultValue: ({ data }) => (data?.category ? "asset" : "prompt"),
+    //   access: {
+    //     create: admins,
+    //     read: admins,
+    //     update: admins,
+    //     // create: ({ req }) => req.user.role === 'admin',
     //   },
     // },
-    {
-      name: "listingCategory",
-      label: "Listing Category",
-      type: "select",
-      options: [
-        { label: "Asset", value: "asset" },
-        { label: "Prompt", value: "prompt" },
-      ],
-      defaultValue: ({ data }) => (data?.category ? "asset" : "prompt"),
-      access: {
-        create: admins,
-        read: admins,
-        update: admins,
-        // create: ({ req }) => req.user.role === 'admin',
-      },
-    },
     {
       name: "product_files",
       label: "Product File(s)",
