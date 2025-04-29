@@ -1,6 +1,19 @@
 import { LucideProps } from 'lucide-react'
 
 export const Icons = {
+  denied: (props: LucideProps) => (
+    <svg {...props} width="16" height="16" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8 8L14 14" stroke="#D21E1E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+<path d="M8 14L14 8" stroke="#D21E1E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+<path d="M11 21C16.5228 21 21 16.5228 21 11C21 5.47715 16.5228 1 11 1C5.47715 1 1 5.47715 1 11C1 16.5228 5.47715 21 11 21Z" stroke="#D21E1E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+</svg>
+  ),
+  pending: (props: LucideProps) => (
+    <svg {...props} width="16" height="16" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M11 16H11.01" stroke="#FFB200" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+<path d="M11 8V13" stroke="#FFB200" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+<path d="M11 21C16.5228 21 21 16.5228 21 11C21 5.47715 16.5228 1 11 1C5.47715 1 1 5.47715 1 11C1 16.5228 5.47715 21 11 21Z" stroke="#FFB200" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+</svg> ),
   logo: (props: LucideProps) => (
     <svg {...props} viewBox="0 0 227 260" xmlns="http://www.w3.org/2000/svg">
         <path d="M154.9 1.59C194.83 6.36 227.25 28.95 226.21 73.03C226.203 73.3433 226.043 73.5 225.73 73.5H53.5299C53.2566 73.5 53.0399 73.39 52.8799 73.17L0.179936 1.34C0.140728 1.28605 0.116803 1.22225 0.110844 1.15575C0.104885 1.08925 0.117128 1.02269 0.146199 0.963506C0.17527 0.904326 0.220026 0.854875 0.275441 0.820699C0.330855 0.786523 0.394751 0.768969 0.45995 0.770009C45.2599 0.723343 90.0866 0.729998 134.94 0.789998C143.92 0.803332 150.573 1.07 154.9 1.59Z" />

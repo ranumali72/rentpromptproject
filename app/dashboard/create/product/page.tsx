@@ -16,14 +16,12 @@ export default function MultiStepForm() {
   const searchParams = useSearchParams();
   const id = searchParams.get("Id");
 
-
   const [isClient, setIsClient] = useState(false);
   const [productType, setProductType] = useState("");
 
   useEffect(() => {
     setIsClient(true);
   }, []);
-
 
   const STORAGE_KEY_FORM = "productFormData";
   const STORAGE_KEY_STEP = "productFormStep";
@@ -59,7 +57,6 @@ export default function MultiStepForm() {
     slug: "",
   });
 
- 
   useEffect(() => {
     if (isClient) {
       const savedFormData = getStoredFormData();
@@ -69,7 +66,7 @@ export default function MultiStepForm() {
       if (savedStep && !id) setStep(savedStep);
     }
   }, [isClient]);
-  
+
   useEffect(() => {
     if (isClient  && !id) {
       localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(formData));
@@ -100,23 +97,24 @@ export default function MultiStepForm() {
     if (id) {
       const fetchProduct = async () => {
         try {
-          const response = await fetch(
-            `/api/products/product-detail/${id}`,
-            {
-              method: "GET",
-              headers: {
-                "Content-Type": "application/json",
-                "Access-Control-Allow-Origin": "*",
-              },
-              credentials: "include",
-            }
-          );
-          
+          const response = await fetch(`/api/products/product-detail/${id}`, {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": "*",
+            },
+            credentials: "include",
+          });
+
           if (response.ok) {
             const productData = await response.json();
-            
+
             const product = productData.data;
-            
+            const productStatus =
+              product.approvedForSale === "denied"
+                ? "pending"
+                : product.approvedForSale;
+
             setFormData((prev) => ({
               ...prev,
               listingCategory: product.listingCategory || "",
@@ -129,9 +127,10 @@ export default function MultiStepForm() {
               category: product.category || "",
               images: product.images || [],
               affiliated_with: product.affiliated_with || "",
-              productCategory:product.productCategory || "",
+              productCategory: product.productCategory || "",
               needsApproval: product.needsApproval || false,
               product_files: product.product_files || null,
+              approvedForSale: productStatus,
             }));
             setProductType(product.listingCategory)
           } else {
@@ -164,7 +163,6 @@ export default function MultiStepForm() {
     if (step > 1) setStep((prev) => prev - 1);
   };
 
- 
   if (!isClient) return null;
 
   return (
@@ -173,11 +171,38 @@ export default function MultiStepForm() {
 
       <div className="flex-col flex items-center py-2 bg-dash-foreground rounded-lg md:m-6">
         <StepNavigation step={step} totalSteps={totalSteps} />
-        <div className="max-w-4xl w-full">
-          {step === 1 && <Step1 nextStep={nextStep} formData={formData} setFormData={setFormData} />}
-          {step === 2 && <Step2 nextStep={nextStep} prevStep={prevStep} formData={formData} setFormData={setFormData} />}
-          {step === 3 && <Step3 nextStep={nextStep} prevStep={prevStep} formData={formData} setFormData={setFormData} />}
-          {step === 4 && <Step4 prevStep={prevStep} formData={formData} setFormData={setFormData} />}
+        <div className="max-w-3xl w-full">
+          {step === 1 && (
+            <Step1
+              nextStep={nextStep}
+              formData={formData}
+              setFormData={setFormData}
+            />
+          )}
+          {step === 2 && (
+            <Step2
+              nextStep={nextStep}
+              prevStep={prevStep}
+              formData={formData}
+              setFormData={setFormData}
+            />
+          )}
+          {step === 3 && (
+            <Step3
+              nextStep={nextStep}
+              prevStep={prevStep}
+              formData={formData}
+              setFormData={setFormData}
+            />
+          )}
+          {step === 4 && (
+            <Step4
+              prevStep={prevStep}
+              formData={formData}
+              setFormData={setFormData}
+            />
+          )}
+
         </div>
       </div>
     </>

@@ -79,6 +79,8 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
       },
     },
   });
+
+ 
   if (!blog) {
     return <p>Blog not found</p>;
   }
