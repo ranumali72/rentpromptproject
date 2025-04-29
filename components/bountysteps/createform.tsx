@@ -33,9 +33,10 @@ export default function CreateBountyForm({ user }) {
     needsApproval: "",
     tags: [],
     slug: "",
-    status: "",
+    // status: "",
     useCases: [],
     bountyType: "",
+    status: "",
   });
 
   const [clickedButton, setClickedButton] = useState(null);
@@ -136,7 +137,6 @@ export default function CreateBountyForm({ user }) {
           if (response.ok) {
             const bountyData = await response.json();
             const bounty = bountyData.data;
-
             const completionDate =
               bounty?.completionDate &&
               new Date(bounty.completionDate).toISOString().split("T")[0];
@@ -186,11 +186,10 @@ export default function CreateBountyForm({ user }) {
         setIsLoading(false);
         return;
       }
-
+      const BountyStatus = formData?.status === "denied" ? "pending" : (formData?.status || "pending");
+      console.log("Final BountyStatus:", BountyStatus);
       // Prepare FormData for bounty creation
-
       const formDataToSend = new FormData();
-
       formDataToSend.append("title", formData.title);
       formDataToSend.append("content", formData.content);
       formDataToSend.append("completionDate", formData.completionDate);
@@ -202,6 +201,7 @@ export default function CreateBountyForm({ user }) {
         formDataToSend.append("useCases", useCaseId);
       });
       formDataToSend.append("user", user?.id);
+      formDataToSend.append("status", BountyStatus);
       formDataToSend.append("termsAccepted", formData.termsAccepted.toString());
 
       // Use the passed `needsApprovalValue` instead of formData.needsApproval
@@ -370,6 +370,15 @@ export default function CreateBountyForm({ user }) {
                 )}
 
                 {currentStep === 2 && (
+                  <button
+                    onClick={() => setIsModalOpen(true)}
+                    className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
+                  >
+                    Cancel
+                  </button>
+                )}
+
+                {currentStep === 3 && (
                   <button
                     onClick={() => setIsModalOpen(true)}
                     className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"

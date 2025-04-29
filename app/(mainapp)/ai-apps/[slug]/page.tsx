@@ -67,7 +67,7 @@ export async function generateMetadata({
             card: "summary_large_image",
             title: rapp.name,
             description: rapp?.description,
-            images: [rappsimg]
+            images: [rappsimg],
           },
           verification: {
             google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
@@ -121,8 +121,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
       return ` ${diffInMin} Minute${diffInMin > 1 ? "s" : ""} ago`;
     return "Created just now";
   };
-
-
   return (
     <Container>
       <Loader />
@@ -138,25 +136,29 @@ const Page = async ({ params: { slug } }: PageProps) => {
             /> */}
             <ImageGallery images={validUrls} />
             <div>
-              <div className="flex justify-between items-start md:items-center mb-3 flex-col-reverse md:flex-row gap-2">
-                <h1 className="text-3xl font-bold capitalize">{rapp.name}</h1>
-                <LikeButton
-                  productId={rapp.id}
-                  userId={user?.id ?? null}
-                  initialLikes={likes}
-                  isInitiallyLiked={isInitiallyLiked}
-                />
-              </div>
+              {rapp?.status === "approved" && (
+                <div className="flex justify-between items-start md:items-center mb-3 flex-col-reverse md:flex-row gap-2">
+                  <h1 className="text-3xl font-bold capitalize">{rapp.name}</h1>
+                  <LikeButton
+                    productId={rapp.id}
+                    userId={user?.id ?? null}
+                    initialLikes={likes}
+                    isInitiallyLiked={isInitiallyLiked}
+                  />
+                </div>
+              )}
 
               <div className="text-zinc-400 mb-4 flex items-start">
                 <DescriptionToggle description={rapp.description} />
               </div>
-              <div className="flex gap-3">
-                <div>
-                  {/* Add Star Rating here */}
-                  <StarRating rappId={rapp.id} user={user} />
+              {rapp?.status === "approved" && (
+                <div className="flex gap-3">
+                  <div>
+                    {/* Add Star Rating here */}
+                    <StarRating rappId={rapp.id} user={user} />
+                  </div>
                 </div>
-              </div>
+              )}
               <div className="mt-4">
                 <div>
                   {rapp.affiliated_with && (
@@ -176,49 +178,54 @@ const Page = async ({ params: { slug } }: PageProps) => {
               </div>
             </div>
           </div>
-          <div className={`flex items-center mb-4 ${(rapp.totalCost + rapp.price) === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} max-w-fit rounded pl-[10px] text-lg font-bold pr-[-3px]`}>
-          <p className="text-xl font-bold">
-                      {" "}
-                      {(rapp.totalCost + rapp.price ) === 0 ? "FREE" : (rapp.totalCost + rapp.price)}
-                    </p>
-                    {(rapp.totalCost + rapp.price ) === 0 ? (
-                      ""
-                    ) : (
-                      <img
-                        src={coinImage.src}
-                        alt="Coin"
-                        style={{ width: "23px", height: "23px" }}
-                        loading="lazy"
-                      />
-                    )}
-            
+          <div
+            className={`flex items-center mb-4 ${rapp.totalCost + rapp.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} max-w-fit rounded pl-[10px] text-lg font-bold pr-[-3px]`}
+          >
+            <p className="text-xl font-bold">
+              {" "}
+              {rapp.totalCost + rapp.price === 0
+                ? "FREE"
+                : rapp.totalCost + rapp.price}
+            </p>
+            {rapp.totalCost + rapp.price === 0 ? (
+              ""
+            ) : (
+              <img
+                src={coinImage.src}
+                alt="Coin"
+                style={{ width: "23px", height: "23px" }}
+                loading="lazy"
+              />
+            )}
             &nbsp;
           </div>
 
-        
-          { (rapp.getprompt && user?.id !== rapp.creatorId) &&
-          (
-            <div className="flex items-center mb-4 bg-indigo-900 border border-violet-400
-             hover:bg-indigo-700 text-white max-w-fit rounded p-1 px-1 text-lg font-bold ">
+          {rapp.getprompt && user?.id !== rapp.creatorId && (
+            <div
+              className="flex items-center mb-4 bg-indigo-900 border border-violet-400
+             hover:bg-indigo-700 text-white max-w-fit rounded p-1 px-1 text-lg font-bold "
+            >
               <GetPrompt user={user} rapp={rapp} id={rapp.id} />
               &nbsp;
             </div>
           )}
-        
-        <div className="flex justify-between">
-        <div className="flex flex-row gap-2">
-            <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase ">
-              {rapp.modelType}
-            </h2>
-            <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase">
-              {rapp.modelName} 
-            </h2>
-          </div>
-          <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">  {getRelativeTime(rapp.createdAt)}</div>
-        </div>
 
-        
-        <div className="flex items-center mt-4 mb-4">
+          <div className="flex justify-between">
+            <div className="flex flex-row gap-2">
+              <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase ">
+                {rapp.modelType}
+              </h2>
+              <h2 className="bg-white w-fit text-indigo-600 px-2 py-1 rounded uppercase">
+                {rapp.modelName}
+              </h2>
+            </div>
+            <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">
+              {" "}
+              {getRelativeTime(rapp.createdAt)}
+            </div>
+          </div>
+
+          <div className="flex items-center mt-4 mb-4">
             <Image
               width="500"
               height="500"
@@ -232,14 +239,17 @@ const Page = async ({ params: { slug } }: PageProps) => {
               // target="_blank"
               className="bg-white text-indigo-600 px-2 py-1 rounded first-letter:uppercase"
             >
-              @ {capitalizeFirstLetter(rapp.creatorName == undefined ? "Anonymous" : rapp.creatorName)}
+              @{" "}
+              {capitalizeFirstLetter(
+                rapp.creatorName == undefined ? "Anonymous" : rapp.creatorName
+              )}
             </Link>
           </div>
-
-       
-          <div className="-mt-14 md:block hidden ">
-            <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
-          </div>
+          {rapp?.status === "approved" && (
+            <div className="-mt-14 md:block hidden ">
+              <AnimatedModalDemo user={user} rappId={rapp.id} rapp={rapp} />
+            </div>
+          )}
         </div>
         <div className="w-full md:w-1/2 mx-auto">
           <div className="bg-dash-foreground border-4 border-muted-foreground text-white py-4 rounded-lg shadow-lg w-full ">

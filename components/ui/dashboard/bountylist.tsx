@@ -34,9 +34,20 @@ const BountyList = ({
   limit: number;
 }) => {
   const [bountyData, setBountyData] = React.useState(initialBounty);
-  const [adminReview, setAdminReview] = useState(false);
-    const router = useRouter();
+  const [adminReview, setAdminReview] = useState(null);
+  const router = useRouter();
 
+  const handleBellClick = (e, review) => {
+    e.stopPropagation();
+
+    if (review) {
+      setAdminReview(review); // Set selected review when clicked
+    }
+  };
+
+  const closeModal = () => {
+    setAdminReview(null); // Always set to null when modal closed
+  };
   const fetchBounties = async (page: number) => {
     const res = await fetch(`/api/bounties?userId=${userId}&page=${page}`);
     const data = await res.json();
@@ -71,7 +82,10 @@ const BountyList = ({
           <div className="flex gap-2 items-center">
             <div className="relative group">
               <button className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none">
-                <DotsHorizontalIcon className="h-5 w-5 text-gray-400" onClick={(e) => e.stopPropagation()} />
+                <DotsHorizontalIcon
+                  className="h-5 w-5 text-gray-400"
+                  onClick={(e) => e.stopPropagation()}
+                />
               </button>
               <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg z-10">
                 <Link
@@ -95,22 +109,15 @@ const BountyList = ({
             </div>
             {data.adminReview && (
               <div
-                className="cursor-pointer"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setAdminReview(!adminReview);
-                }}
+                className="cursor-pointer hover:bg-indigo-800  rounded-full p-2"
+                // onClick={(e) => {
+                //   e.stopPropagation();
+                //   setAdminReview(data.adminReview|| null);
+                // }}
+                onClick={(e) => handleBellClick(e, data.adminReview)}
                 // onClick={() => setAdminReview(!adminReview)}
               >
                 <BellRing size={18} />
-                <SpaceModal
-                  title="Admin Review "
-                  description="this blog is not approved by admin..."
-                  isOpen={adminReview}
-                  onClose={() => setAdminReview(false)}
-                >
-                  {data.adminReview}
-                </SpaceModal>
               </div>
             )}
           </div>
@@ -123,14 +130,12 @@ const BountyList = ({
           </div>
           <p>{data.estimatedPrice}</p>
         </div>
-        <h2 className="text-lg font-semibold mb-2 break-all  whitespace-normal">
-         
-            <Link href={`/bounties/${data.slug}`}>
-              {data.title
-                ? `${data.title.substring(0, 100)}...`
-                : "No Title Available"}
-            </Link>
-         
+        <h2 className="text-lg font-semibold mb-2 break-all  whitespace-normal capitalize">
+          <Link href={`/bounties/${data.slug}`}>
+            {data.title
+              ? `${data.title.substring(0, 100)}...`
+              : "No Title Available"}
+          </Link>
         </h2>
 
         {/* Content Section */}
@@ -169,6 +174,16 @@ const BountyList = ({
           totalItems={totalDocs}
         />
       )}
+
+      <SpaceModal
+        title="Admin Review "
+        description="this blog is not approved by admin..."
+        isOpen={Boolean(adminReview)}
+        // onClose={() => setAdminReview(null)}
+        onClose={closeModal}
+      >
+        {adminReview}
+      </SpaceModal>
     </div>
   );
 };

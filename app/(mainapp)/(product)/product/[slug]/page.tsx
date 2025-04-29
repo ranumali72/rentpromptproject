@@ -20,6 +20,7 @@ import DescriptionToggle from "../../../../../components/DescriptionToggle";
 import StarRating from "@/components/RatingStar";
 import { log } from "node:console";
 import { AnimatedModelProduct } from "../../../../../components/AnimatedModelProduct";
+import { Icons } from "@/components/Icons";
 
 interface PageProps {
   params: {
@@ -171,6 +172,13 @@ const Page = async ({ params: { slug } }: PageProps) => {
             <div className="lg:p-14 p-4 md:flex  gap-3 lg:gap-7 lg:mx-20 shadow-input rounded-xl mt-8 md:mt-16 shadow-2xl bg-gradient-to-r from-indigo-900 to-indigo-600">
               <div className="w-full md:w-[60%] mx-auto">
                 {/* Product images */}
+                {/* {products[0]?.approvedForSale === "denied" && (
+                  <div className="bg-red-100 text-red-700 px-4 py-2 rounded-lg border border-red-400">
+                    <strong>Notice:</strong> Your Product has been denied by the
+                    admin. <strong>Reason:</strong>{" "}
+                    {products[0]?.adminReview as string}
+                  </div>
+                )} */}
                 <div className="rounded-lg overflow-hidden">
                   <ImageSlider urls={validUrls} label={label} />
                 </div>
@@ -182,12 +190,14 @@ const Page = async ({ params: { slug } }: PageProps) => {
                       <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-50 capitalize">
                         {product?.name}
                       </h1>
-                      <ProductLikeButton
-                        productId={productId}
-                        initialLikes={likes}
-                        isInitiallyLiked={isInitiallyLiked}
-                        userId={user?.id ?? null}
-                      />
+                      {products[0]?.approvedForSale === "approved" && (
+                        <ProductLikeButton
+                          productId={productId}
+                          initialLikes={likes}
+                          isInitiallyLiked={isInitiallyLiked}
+                          userId={user?.id ?? null}
+                        />
+                      )}
                     </div>
                     {/* {JSON.stringify(product?.user?.id)} */}
 
@@ -205,7 +215,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
                         <Link
                           className="text-white ml-2 text-base md:text-xl first-letter:uppercase"
                           href={`/users/${userName}`}
-
                         >
                           {/* {(userName ?? userEmailName == undefined)
                             ? "Anonymous"
@@ -214,15 +223,32 @@ const Page = async ({ params: { slug } }: PageProps) => {
                         </Link>
                       </div>
                       <div className="flex items-center flex-col">
-                        <div className="flex gap-[2px]">
-                          <Check
-                            aria-hidden="true"
-                            className="h-5 w-5 md:h-7 md:w-5 flex-shrink-0 text-green-500 font-semibold"
-                            style={{ strokeWidth: "5" }}
-                          />
-                          <p className=" text-sm md:text-lg text-white">
-                            Verified
-                          </p>
+                        <div className="flex gap-[2px] items-center">
+                          {products[0]?.approvedForSale === "approved" ? (
+                            <>
+                              <Check
+                                aria-hidden="true"
+                                className="h-5 w-5 md:h-7 md:w-5 flex-shrink-0 text-green-500 font-semibold"
+                                style={{ strokeWidth: "5" }}
+                              />
+                              <p className="text-sm md:text-lg text-white">
+                                Verified
+                              </p>
+                            </>
+                          ) : (
+                            <>
+                              {products[0]?.approvedForSale === "pending" && (
+                                <Icons.pending className="h-5 w-5 md:h-7 md:w-5" />
+                              )}
+                              {products[0]?.approvedForSale === "denied" && (
+                                <Icons.denied />
+                              )}
+
+                              <p className="text-sm md:text-lg text-white first-letter:uppercase">
+                                {products[0]?.approvedForSale as string}
+                              </p>
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -230,11 +256,13 @@ const Page = async ({ params: { slug } }: PageProps) => {
                     <section className="mt-4">
                       <DescriptionToggle description={product.description} />
                     </section>
-                    <div className="mt-2 flex gap-3">
-                      <div>
-                        <StarRating user={user} productId={product.id} />
+                    {products[0]?.approvedForSale === "approved" && (
+                      <div className="mt-2 flex gap-3">
+                        <div>
+                          <StarRating user={user} productId={product.id} />
+                        </div>
                       </div>
-                    </div>
+                    )}
                     <div className="flex justify-between mt-4">
                       <div>
                         {product.affiliated_with && (
@@ -289,13 +317,15 @@ const Page = async ({ params: { slug } }: PageProps) => {
                       <BuyNowProductWrapper product={product} user={user} />
                     )}
                   </div>
-                  <div className="">
-                    <AnimatedModelProduct
-                      user={user}
-                      productId={product.id}
-                      product={product}
-                    />
-                  </div>
+                  {products[0]?.approvedForSale === "approved" && (
+                    <div className="">
+                      <AnimatedModelProduct
+                        user={user}
+                        productId={product.id}
+                        product={product}
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
               <ScrollArea className="hidden md:block md:w-[40%] h-[528px] md:h-[828px]">

@@ -12,7 +12,7 @@ import afterDeleteHook from "./hooks/afterDelete";
 import readAccess from "./hooks/readAccess";
 import { purchaseBounty } from "../../endpoints/purchaseBounty";
 import { addAuditLogs } from "./hooks/auditlog";
-import beforeChange from "./hooks/beforeChange";
+import beforeChange, { clearAdminReviewOnStatusChange } from "./hooks/beforeChange";
 import fieldReadAccess from "../../access/fieldReadAccess";
 import slugify from "slugify";
 import autoGenerateSlug from "./hooks/generateSlug";
@@ -43,7 +43,7 @@ export const Bounties: CollectionConfig = {
     delete: adminsOrLoggedIn,
   },
   hooks: {
-    beforeChange: [beforeChange, addAuditLogs],
+    beforeChange: [clearAdminReviewOnStatusChange,beforeChange, addAuditLogs],
 
     afterChange: [
       purchaseBounty,

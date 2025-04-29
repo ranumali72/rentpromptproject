@@ -35,6 +35,7 @@ export const productDetail: PayloadHandler = async (
       productCategory:product.productCategory,
       listingCategory: product.listingCategory,
       product_files: product.product_files,
+      approvedForSale:product.approvedForSale || " ",
      };
   
     return res.status(200).json( {success: true, data: productDetails });
