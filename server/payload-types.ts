@@ -312,6 +312,7 @@ export interface Rapp {
       }[]
     | null;
   status: 'approved' | 'denied' | 'pending';
+  adminReview?: string | null;
   needsApproval: boolean;
   isFeatured: boolean;
   imageinput: boolean;
