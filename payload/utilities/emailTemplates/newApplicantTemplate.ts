@@ -1,3 +1,4 @@
+
 export const newApplicantTemplate = ({
     userName,
     bountyTitle,
@@ -20,8 +21,8 @@ export const newApplicantTemplate = ({
       <div style="max-width: 600px; margin: auto; background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 0 10px rgba(0,0,0,0.05);">
         
         <div style="text-align: center; padding: 20px; background-color: #222831;">
-          <img src="${logoUrl}" alt="Company Logo" style="height: 60px;" />
-          ${logoUrl}
+          <img src=" ${logoUrl}" alt="Company Logo" style="height: 60px;" />
+         
         </div>
   
         <div style="padding: 30px;">

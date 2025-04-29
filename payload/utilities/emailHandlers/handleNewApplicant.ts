@@ -27,7 +27,7 @@ export const handleNewApplicant = async ({
   } catch (error) {
     console.log("notification is not created :", error);
   }
-  const logoUrl = {Logo} // Replace with your actual logo URL
+  const logoUrl = `https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/RentpromptsIcon.png`;
 
   const html = newApplicantTemplate({
     userName,

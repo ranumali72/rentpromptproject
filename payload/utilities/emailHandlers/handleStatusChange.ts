@@ -1,7 +1,6 @@
 import sendEmail from "../../utilities/sendEmail";
 // import { getIO } from "../../../server/socketServer";
 import { getBountyStatusEmailHTML } from "../emailTemplates/bountyStatusUpdate";
-import {Logo} from "../../components/graphics/Logo"
 
 export const handleStatusChange = async ({
   doc,
@@ -29,7 +28,8 @@ export const handleStatusChange = async ({
   //   }`;
   //   subject = `Your Bounty Has Been ${doc.status === "denied" ? "Rejected" : "Approved"}!`;
   // }
-  const logoUrl = {Logo} 
+  const logoUrl = `https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/RentpromptsIcon.png`;
+
   const htmlContent = getBountyStatusEmailHTML({
     userName: userName || "User",
     title: doc.title || "Untitled Bounty",

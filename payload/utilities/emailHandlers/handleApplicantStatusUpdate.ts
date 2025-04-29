@@ -1,6 +1,5 @@
 import sendEmail from "../../utilities/sendEmail";
 import { applicantStatusUpdateTemplate } from "../emailTemplates/applicantStatusUpdateTemplate";
-
 export const handleApplicantStatusUpdate = async ({
   updatedApplicants,
   doc,
@@ -31,7 +30,7 @@ export const handleApplicantStatusUpdate = async ({
       //     ${rejectionNote}
       //     <p><a href="/bounties/${doc.slug}">View Bounty</a></p>
       //   `;
-      const logoUrl = "https://yourdomain.com/logo.png";
+      const logoUrl = `https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/RentpromptsIcon.png`;
       const html = applicantStatusUpdateTemplate({
         userName: updatedApp.userName || "Applicant",
         bountyTitle: doc.title,

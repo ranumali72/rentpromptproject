@@ -17,8 +17,8 @@ export const getBountyStatusEmailHTML = ({
       <div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 30px;">
         <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 30px; border-radius: 10px; box-shadow: 0px 0px 10px rgba(0,0,0,0.1);">
           <div style="text-align: center;">
-            <img src="https://yourdomain.com/logo.png" alt="Logo" style="max-width: 150px; margin-bottom: 20px;" />
-        //  ${logoUrl}
+            <img src="${logoUrl}" alt="Logo" style="max-width: 150px; margin-bottom: 20px;" />
+      
            <svg width="320" height="48" viewBox="0 0 367 56" fill="var(--theme-text)" xmlns="http://www.w3.org/2000/svg">
             <path d="M32.8577 0.180563C41.3337 1.1931 48.2156 5.98833 47.9948 15.3453C47.9934 15.4118 47.9595 15.445 47.8929 15.445H11.3397C11.2817 15.445 11.2357 15.4217 11.2017 15.375L0.0149781 0.127495C0.00665529 0.116043 0.0015768 0.1025 0.000311881 0.0883841C-0.000953039 0.0742678 0.0016457 0.0601381 0.00781668 0.0475757C0.0139877 0.0350134 0.0234882 0.0245164 0.0352511 0.0172618C0.0470141 0.0100071 0.0605773 0.00628097 0.0744173 0.00650178C9.58421 -0.00340425 19.0997 -0.00199143 28.6208 0.0107449C30.527 0.0135752 31.9393 0.0701817 32.8577 0.180563Z" />
             <path d="M11.1528 17.4701L47.844 17.4807C47.9091 17.4807 47.9346 17.5203 47.9204 17.5996C46.4897 25.7975 41.0386 31.3867 32.7982 32.6688C31.8302 32.8202 30.42 32.8966 28.5676 32.898C19.8177 32.9079 11.1351 32.9093 2.51969 32.9023C2.27063 32.9009 2.20836 32.7919 2.3329 32.5754L10.8917 17.6208C10.9182 17.575 10.9562 17.5369 11.0021 17.5105C11.0479 17.484 11.0999 17.4701 11.1528 17.4701Z" />
@@ -38,7 +38,7 @@ export const getBountyStatusEmailHTML = ({
             </div>
           <h2 style="color: #333;">Hello ${userName},</h2>
           <p style="font-size: 16px; color: #555;">
-            Your bounty titled  <a href="${process.env.NEXT_PUBLIC_SERVER_URL}/bounties/${slug}">
+            Your bounty titled  <a href="${process.env.NEXT_PUBLIC_SERVER_URL}/bounties/${slug}" style="color: #555;">
     <strong>"${title}"</strong>
   </a>  has been <strong>${status.toUpperCase()}</strong>.
           </p>

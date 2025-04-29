@@ -1,3 +1,4 @@
+
 export const applicantStatusUpdateTemplate = ({
     userName,
     bountyTitle,
