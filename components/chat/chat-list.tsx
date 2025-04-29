@@ -38,12 +38,18 @@ export default function ChatList({
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   };
 
+
   const handleCopy = (content, id) => {
+
+    const plainText = content
+        .replace(/[#*_`>-]/g, "") 
+        .replace(/\n{2,}/g, "\n"); 
+
     navigator.clipboard
-      .writeText(content)
+      .writeText(plainText)
       .then(() => {
         setCopiedMessageId(id);
-        setTimeout(() => setCopiedMessageId(null), 2000); // Reset the copied state after 2 seconds
+        setTimeout(() => setCopiedMessageId(null), 2000); 
       })
       .catch((err) => console.error("Failed to copy: ", err));
   };
