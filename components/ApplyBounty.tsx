@@ -228,7 +228,7 @@ const ApplyBounty: React.FC<PageProps> = ({
         (applicant) => ({
           ...applicant,
           relatedFile: applicant.relatedFile
-            ? applicant.relatedFile.map((file) => file.id) // Convert to file IDs if relatedFile exists
+            ? applicant.relatedFile.map((file) => file) // Convert to file IDs if relatedFile exists
             : "", // If relatedFile doesn't exist, set it to an empty array
         })
       );

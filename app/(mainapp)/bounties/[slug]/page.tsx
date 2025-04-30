@@ -296,7 +296,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                           bounty?.applyExpireDate as string
                         ).toLocaleDateString()
                       : "N/A"}
-                    N/A
+                    
                   </p>
                 </div>
 
