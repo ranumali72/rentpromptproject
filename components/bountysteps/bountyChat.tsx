@@ -266,10 +266,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       setError(null);
 
       if (filePreview) {
-        // If we have both file and text, send them together
         await handleFileUpload(newMessage.trim());
       } else {
-        // Send just text
         await sendTextMessage(newMessage);
         setNewMessage("");
       }
@@ -579,7 +577,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 {error}
               </div>
             )}
-            {(loading || isUploading) && (
+            {/* {(loading || isUploading) && (
               <div className="p-4 text-indigo-200 flex items-center justify-center">
                 <svg className="animate-spin h-5 w-5 mr-2" viewBox="0 0 24 24">
                   <circle
@@ -598,7 +596,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 </svg>
                 {isUploading ? "Uploading..." : "Loading..."}
               </div>
-            )}
+            )} */}
 
             {!selectedApplicant ? (
               // Applicant List
@@ -764,7 +762,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           )}
                         </div>
                       )}
-                      
+
                       {/* Input field and buttons */}
                       <div className="flex gap-2">
                         <button
@@ -802,8 +800,24 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             (!newMessage.trim() && !filePreview)
                           }
                         >
-                          <Send size={16} />
-                          <span className="hidden sm:inline">Send</span>
+                          {loading || isUploading ? (
+                            <div className="flex space-x-1">
+                              <div
+                                className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                style={{ animationDelay: "0ms" }}
+                              ></div>
+                              <div
+                                className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                style={{ animationDelay: "150ms" }}
+                              ></div>
+                              <div
+                                className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                style={{ animationDelay: "300ms" }}
+                              ></div>
+                            </div>
+                          ) : (
+                            <Send size={16} />
+                          )}
                         </button>
                       </div>
                     </div>
