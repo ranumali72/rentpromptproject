@@ -8,7 +8,7 @@ export const getMessages: Endpoint = {
     try {
       const { chatId } = req.params;
       const { user } = req;
-      const { page = 1, limit = 100 } = req.query;
+      const { page = 1, limit = 20 } = req.query;
 
       // Verify user has access to this chat
       const chatRoom = await req.payload.findByID({
@@ -24,14 +24,14 @@ export const getMessages: Endpoint = {
       const messages = await req.payload.find({
         collection: "messages",
         where: { chatRoom: { equals: chatId } },
-        sort: "-createdAt",
+        sort: "-createdAt", // Newest first
         depth: 1,
         limit: Number(limit),
         page: Number(page),
       });
 
       res.status(200).json({
-        docs: messages.docs,
+        docs: messages.docs.reverse(), // Reverse to get oldest first for the current page
         totalDocs: messages.totalDocs,
         limit: messages.limit,
         page: messages.page,

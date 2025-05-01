@@ -13,8 +13,15 @@ import {
   User as UserIcon,
   X,
   RefreshCw,
+  Loader2,
 } from "lucide-react";
-import React, { ReactNode, useState, useEffect, useRef } from "react";
+import React, {
+  ReactNode,
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+} from "react";
 import ReactMarkdown from "react-markdown";
 import { Checkbox } from "../ui/checkbox";
 import remarkGfm from "remark-gfm";
@@ -44,7 +51,7 @@ interface Message {
 }
 
 interface Applicant {
-  id:string;
+  id: string;
   userId: string;
   userName: string;
   approach: string;
@@ -76,16 +83,50 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     file: File;
     filename: string;
   } | null>(null);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 20,
+    totalPages: 1,
+    hasMore: true,
+  });
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [initialLoadComplete, setInitialLoadComplete] = useState(false);
 
-  // Scroll to bottom of chat when messages change
+  // Scroll handling
   useEffect(() => {
-    if (chatContainerRef.current) {
+    if (!chatContainerRef.current) return;
+
+    if (!initialLoadComplete && messages.length > 0) {
       chatContainerRef.current.scrollTop =
         chatContainerRef.current.scrollHeight;
+      setInitialLoadComplete(true);
+    } else if (messages.length > 0 && !isLoadingMore) {
+      const container = chatContainerRef.current;
+      const isNearBottom =
+        container.scrollHeight - container.scrollTop <=
+        container.clientHeight + 100;
+      if (isNearBottom) {
+        container.scrollTop = container.scrollHeight;
+      }
     }
-  }, [messages]);
+  }, [messages, initialLoadComplete, isLoadingMore]);
 
-  // Fetch chat room when applicant is selected
+  // Scroll event for pagination
+  useEffect(() => {
+    const container = chatContainerRef.current;
+    if (!container || !chatRoomId || !pagination.hasMore) return;
+
+    const handleScroll = () => {
+      if (container.scrollTop < 100 && !isLoadingMore && pagination.hasMore) {
+        loadMoreMessages();
+      }
+    };
+
+    container.addEventListener("scroll", handleScroll);
+    return () => container.removeEventListener("scroll", handleScroll);
+  }, [chatRoomId, isLoadingMore, pagination.hasMore]);
+
+  // Fetch chat room
   useEffect(() => {
     if (!selectedApplicant || !user) return;
 
@@ -93,6 +134,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       try {
         setLoading(true);
         setError(null);
+        setInitialLoadComplete(false);
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms?where[bounty][equals]=${bounty.id}&where[applicant][equals]=${selectedApplicant.userId}&depth=1`,
           { credentials: "include" }
@@ -103,10 +145,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         const data = await response.json();
         if (data.docs && data.docs.length > 0) {
           setChatRoomId(data.docs[0].id);
-          fetchMessages(data.docs[0].id);
+          fetchMessages(data.docs[0].id, 1, true);
         } else {
           setChatRoomId(null);
           setMessages([]);
+          setPagination({
+            page: 1,
+            limit: 20,
+            totalPages: 1,
+            hasMore: false,
+          });
         }
       } catch (err) {
         console.error("Error fetching chat room:", err);
@@ -119,15 +167,25 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     fetchChatRoom();
   }, [selectedApplicant, bounty.id, user]);
 
-  // Fetch messages for a chat room
-  const fetchMessages = async (chatId: string) => {
+  // Fetch messages with pagination
+  const fetchMessages = async (
+    chatId: string,
+    page: number,
+    initialLoad = false
+  ) => {
     try {
-      setLoading(true);
+      if (initialLoad) {
+        setLoading(true);
+      } else {
+        setIsLoadingMore(true);
+      }
+
       setError(null);
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms/${chatId}/messages?depth=2`,
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms/${chatId}/messages?page=${page}&limit=${pagination.limit}&depth=2`,
         { method: "GET", credentials: "include" }
       );
+
       if (!response.ok) throw new Error("Failed to fetch messages");
       const data = await response.json();
 
@@ -140,20 +198,61 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         file: msg.file,
       }));
 
-      setMessages(
-        formattedMessages.sort(
-          (a, b) => a.timestamp.getTime() - b.timestamp.getTime()
-        )
-      );
+      setPagination({
+        page: data.page,
+        limit: data.limit,
+        totalPages: data.totalPages,
+        hasMore: data.hasNextPage,
+      });
+
+      if (initialLoad) {
+        setMessages(
+          formattedMessages.sort(
+            (a, b) => a.timestamp.getTime() - b.timestamp.getTime()
+          )
+        );
+      } else {
+        const previousScrollHeight =
+          chatContainerRef.current?.scrollHeight || 0;
+
+        setMessages((prev) => {
+          // Filter out any messages that already exist in the current state
+          const newMessages = formattedMessages.filter(
+            (newMsg) =>
+              !prev.some((existingMsg) => existingMsg.id === newMsg.id)
+          );
+
+          // Merge and sort
+          const merged = [...newMessages, ...prev];
+          return merged.sort(
+            (a, b) => a.timestamp.getTime() - b.timestamp.getTime()
+          );
+        });
+
+        requestAnimationFrame(() => {
+          if (chatContainerRef.current) {
+            const newScrollHeight = chatContainerRef.current.scrollHeight;
+            chatContainerRef.current.scrollTop =
+              newScrollHeight - previousScrollHeight;
+          }
+        });
+      }
     } catch (err) {
       console.error("Error fetching messages:", err);
       setError("Failed to load messages");
     } finally {
       setLoading(false);
+      setIsLoadingMore(false);
     }
   };
 
-  // Handle file selection
+  const loadMoreMessages = useCallback(() => {
+    if (!chatRoomId || isLoadingMore || !pagination.hasMore) return;
+
+    const nextPage = pagination.page + 1;
+    fetchMessages(chatRoomId, nextPage);
+  }, [chatRoomId, isLoadingMore, pagination]);
+
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
@@ -182,7 +281,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   };
 
-  // Clear file preview
   const clearFilePreview = () => {
     setFilePreview(null);
     if (fileInputRef.current) {
@@ -190,7 +288,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   };
 
-  // Handle file upload
   const handleFileUpload = async (textToSend?: string) => {
     if (!filePreview || !chatRoomId || !user) return;
 
@@ -217,19 +314,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         throw new Error(uploadData.message || "File upload failed");
       }
 
-      // Prepare message payload
       const messagePayload: any = {
         senderId: user.id,
         ...(filePreview.type === "image" && { mediaId: uploadData.doc.id }),
         ...(filePreview.type === "file" && { fileId: uploadData.doc.id }),
       };
 
-      // Include text if available
       if (textToSend && textToSend.trim()) {
         messagePayload.text = textToSend;
       }
 
-      // Send the message
       const messageResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms/${chatRoomId}/send`,
         {
@@ -244,8 +338,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         throw new Error("Failed to send message");
       }
 
-      // Refresh messages
-      await fetchMessages(chatRoomId);
+      await fetchMessages(chatRoomId, 1, true);
       clearFilePreview();
       if (textToSend) {
         setNewMessage("");
@@ -258,7 +351,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   };
 
-  // Handle sending message
   const handleSendMessage = async () => {
     if ((!newMessage.trim() && !filePreview) || !chatRoomId || !user) return;
 
@@ -277,7 +369,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   };
 
-  // Helper function to send text message
   const sendTextMessage = async (text: string) => {
     setIsUploading(true);
     try {
@@ -294,13 +385,12 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         }
       );
       if (!response.ok) throw new Error("Failed to send message");
-      await fetchMessages(chatRoomId);
+      await fetchMessages(chatRoomId, 1, true);
     } finally {
       setIsUploading(false);
     }
   };
 
-  // Handle accepting an applicant
   const handleAcceptApplicant = async () => {
     if (!selectedApplicant || !isOwner) return;
 
@@ -327,7 +417,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       if (!response.ok) throw new Error("Failed to update applicant status");
 
       setChatOpen(true);
-      // Refresh chat room
       const chatResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms?where[bounty][equals]=${bounty.id}&where[applicant][equals]=${selectedApplicant.userId}&depth=1`,
         { credentials: "include" }
@@ -335,7 +424,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       const chatData = await chatResponse.json();
       if (chatData.docs && chatData.docs.length > 0) {
         setChatRoomId(chatData.docs[0].id);
-        fetchMessages(chatData.docs[0].id);
+        fetchMessages(chatData.docs[0].id, 1, true);
       }
     } catch (err) {
       console.error("Error accepting applicant:", err);
@@ -345,7 +434,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   };
 
-  // Handle rejecting an applicant
   const handleRejectApplicant = async () => {
     if (!selectedApplicant || !isOwner) return;
 
@@ -384,12 +472,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   };
 
-  // Refresh chat messages
   const refreshChat = async () => {
     if (!chatRoomId) return;
     try {
       setLoading(true);
-      await fetchMessages(chatRoomId);
+      await fetchMessages(chatRoomId, 1, true);
     } catch (err) {
       console.error("Error refreshing chat:", err);
       setError("Failed to refresh chat");
@@ -398,7 +485,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   };
 
-  // Reset state when going back
   const goBack = () => {
     setSelectedApplicant(null);
     setChatOpen(false);
@@ -407,15 +493,14 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     setChatRoomId(null);
     setError(null);
     clearFilePreview();
+    setInitialLoadComplete(false);
   };
 
-  // Check if user is an approved applicant
   const isApprovedApplicant = bounty.applicants?.some(
     (app: Applicant) =>
       app.userId === user?.id && app.applicantStatus === "approved"
   );
 
-  // Get chat header name
   const getChatHeaderName = () => {
     if (!selectedApplicant) return "";
     return isOwner
@@ -423,7 +508,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       : bounty.user?.user_name || "Bounty Owner";
   };
 
-  // Render file content (images or other files)
   const renderFileContent = (message: Message) => {
     if (message.media) {
       return (
@@ -502,9 +586,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         >
           {isOwner ? "Applicants" : "Discussion"}
           {isOwner && (
-          <span className="flex items-center justify-center text-sm bg-indigo-500 rounded-full h-6 w-6 font-medium">
-            { bounty.applicants?.length || 0 }
-          </span>
+            <span className="flex items-center justify-center text-sm bg-indigo-500 rounded-full h-6 w-6 font-medium">
+              {bounty.applicants?.length || 0}
+            </span>
           )}
         </button>
       </div>
@@ -551,7 +635,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   remarkPlugins={[remarkGfm]}
                   rehypePlugins={[rehypeRaw]}
                 >
-                  {typeof bounty?.content === "string" ? bounty.content : "No content available"}
+                  {typeof bounty?.content === "string"
+                    ? bounty.content
+                    : "No content available"}
                 </ReactMarkdown>
               </div>
             </div>
@@ -588,7 +674,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     className="text-white p-1 hover:bg-indigo-700 rounded-md transition-colors"
                     disabled={loading}
                   >
-                    <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
+                    <RefreshCw
+                      size={18}
+                      className={loading ? "animate-spin" : ""}
+                    />
                   </button>
                 )}
                 <button
@@ -671,7 +760,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                               Your approved application
                             </p>
                           </div>
-                          <MessageCircleIcon/>
+                          <MessageCircleIcon />
                         </li>
                       ))}
                   </ul>
@@ -709,6 +798,12 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                         ref={chatContainerRef}
                         className={`chat-container space-y-3 py-3 ${maximized ? "h-[calc(100vh-160px)] pb-16" : "h-[405px]"} overflow-auto no-scrollbar`}
                       >
+                        {isLoadingMore && (
+                          <div className="flex justify-center py-2">
+                            <Loader2 className="animate-spin h-5 w-5 text-indigo-300" />
+                          </div>
+                        )}
+
                         <div className="mb-4 text-sm bg-indigo-600 w-fit px-4 py-3 rounded-lg shadow-md">
                           <p className="font-medium mb-1">
                             {isOwner
@@ -746,9 +841,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                       </div>
                     </div>
 
-                    {/* Input area - always visible in chat mode */}
+                    {/* Input area */}
                     <div className="absolute bottom-0 w-full p-3 bg-indigo-900/80">
-                      {/* File preview (if any) */}
                       {filePreview && (
                         <div className="flex items-center gap-2 bg-indigo-700/50 p-2 rounded-lg mb-2">
                           <button
@@ -774,7 +868,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                         </div>
                       )}
 
-                      {/* Input field and buttons */}
                       <div className="flex gap-2">
                         <button
                           onClick={() => fileInputRef.current?.click()}
@@ -835,13 +928,13 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   </>
                 ) : (
                   <ApplicantProposalCard
-                  userName={selectedApplicant?.userName || ""}
-                  approach={selectedApplicant?.approach || ""}
-                  isOwner={isOwner}
-                  applicants={selectedApplicant}
-                  bountyId={bounty?.id}
-                  applicantId={selectedApplicant?.id}
-                />
+                    userName={selectedApplicant?.userName || ""}
+                    approach={selectedApplicant?.approach || ""}
+                    isOwner={isOwner}
+                    applicants={selectedApplicant}
+                    bountyId={bounty?.id}
+                    applicantId={selectedApplicant?.id}
+                  />
                 )}
               </div>
             )}
