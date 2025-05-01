@@ -8,12 +8,12 @@ export const modelErrorEmailSent: PayloadHandler = async (
 ) => {
 
   const { errorMessage } = req.body;
-  
   let modelName = "Unknown Model";
-  const match = errorMessage.match(/model (.+?)/);
+  const match = errorMessage.match(/model [`'"]?([\w\-]+)[`'"]?/i);
   if (match && match[1]) {
     modelName = match[1];
   }
+
   try {
     const transporter = nodemailer.createTransport({
       service: "gmail",
@@ -25,7 +25,7 @@ export const modelErrorEmailSent: PayloadHandler = async (
 
     const mailOptions = {
       from: process.env.EMAIL_USER,
-      to: "harshipatidar32@gmail.com",
+      to: "balramkrishan2002@gmail.com",
       subject: "❌ Model Execution Error",
       text: `An error occurred while running a ${modelName} Model:\n\n${errorMessage}`,
     };
