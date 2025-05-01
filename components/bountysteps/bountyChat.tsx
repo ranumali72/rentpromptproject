@@ -12,6 +12,7 @@ import {
   Send,
   User as UserIcon,
   X,
+  RefreshCw,
 } from "lucide-react";
 import React, { ReactNode, useState, useEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown";
@@ -262,7 +263,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     if ((!newMessage.trim() && !filePreview) || !chatRoomId || !user) return;
 
     try {
-      setLoading(true);
       setError(null);
 
       if (filePreview) {
@@ -274,27 +274,30 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     } catch (err) {
       console.error("Error sending message:", err);
       setError("Failed to send message");
-    } finally {
-      setLoading(false);
     }
   };
 
   // Helper function to send text message
   const sendTextMessage = async (text: string) => {
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms/${chatRoomId}/send`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text,
-          senderId: user.id,
-        }),
-        credentials: "include",
-      }
-    );
-    if (!response.ok) throw new Error("Failed to send message");
-    await fetchMessages(chatRoomId);
+    setIsUploading(true);
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms/${chatRoomId}/send`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text,
+            senderId: user.id,
+          }),
+          credentials: "include",
+        }
+      );
+      if (!response.ok) throw new Error("Failed to send message");
+      await fetchMessages(chatRoomId);
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   // Handle accepting an applicant
@@ -376,6 +379,20 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     } catch (err) {
       console.error("Error rejecting applicant:", err);
       setError("Failed to reject applicant");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Refresh chat messages
+  const refreshChat = async () => {
+    if (!chatRoomId) return;
+    try {
+      setLoading(true);
+      await fetchMessages(chatRoomId);
+    } catch (err) {
+      console.error("Error refreshing chat:", err);
+      setError("Failed to refresh chat");
     } finally {
       setLoading(false);
     }
@@ -564,12 +581,23 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   </h3>
                 )}
               </div>
-              <button
-                className="text-white p-1 hover:bg-indigo-700 rounded-md transition-colors"
-                onClick={() => setMaximized(!maximized)}
-              >
-                {maximized ? <Minimize size={18} /> : <Maximize size={18} />}
-              </button>
+              <div className="flex items-center gap-2">
+                {viewChat && chatRoomId && (
+                  <button
+                    onClick={refreshChat}
+                    className="text-white p-1 hover:bg-indigo-700 rounded-md transition-colors"
+                    disabled={loading}
+                  >
+                    <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
+                  </button>
+                )}
+                <button
+                  className="text-white p-1 hover:bg-indigo-700 rounded-md transition-colors"
+                  onClick={() => setMaximized(!maximized)}
+                >
+                  {maximized ? <Minimize size={18} /> : <Maximize size={18} />}
+                </button>
+              </div>
             </div>
 
             {error && (
@@ -577,26 +605,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 {error}
               </div>
             )}
-            {/* {(loading || isUploading) && (
-              <div className="p-4 text-indigo-200 flex items-center justify-center">
-                <svg className="animate-spin h-5 w-5 mr-2" viewBox="0 0 24 24">
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                  />
-                </svg>
-                {isUploading ? "Uploading..." : "Loading..."}
-              </div>
-            )} */}
 
             {!selectedApplicant ? (
               // Applicant List
@@ -663,9 +671,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                               Your approved application
                             </p>
                           </div>
-                          {/* <span className="text-xs px-2 py-1 rounded bg-green-600">
-                            Approved
-                          </span> */}
                           <MessageCircleIcon/>
                         </li>
                       ))}
@@ -689,6 +694,12 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             ) : (
               // Chat View
               <div className={`relative ${maximized ? "h-full" : "h-[460px]"}`}>
+                {loading && !isUploading && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-indigo-800/50 z-10">
+                    <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-white"></div>
+                  </div>
+                )}
+
                 {chatOpen ||
                 (selectedApplicant.applicantStatus === "approved" &&
                   selectedApplicant.userId === user?.id) ? (
@@ -800,7 +811,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             (!newMessage.trim() && !filePreview)
                           }
                         >
-                          {loading || isUploading ? (
+                          {isUploading ? (
                             <div className="flex space-x-1">
                               <div
                                 className="w-2 h-2 bg-white rounded-full animate-pulse"
@@ -830,8 +841,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   applicants={selectedApplicant}
                   bountyId={bounty?.id}
                   applicantId={selectedApplicant?.id}
-                  // onAccept={() => setChatOpen(true)}
-                  // onReject={goBack}
                 />
                 )}
               </div>
