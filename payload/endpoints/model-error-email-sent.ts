@@ -25,7 +25,7 @@ export const modelErrorEmailSent: PayloadHandler = async (
 
     const mailOptions = {
       from: process.env.EMAIL_USER,
-      to: "balramkrishan2002@gmail.com",
+      to: "rentprompts@gmail.com",
       subject: "❌ Model Execution Error",
       text: `An error occurred while running a ${modelName} Model:\n\n${errorMessage}`,
     };
