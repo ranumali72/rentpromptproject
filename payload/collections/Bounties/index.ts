@@ -391,6 +391,59 @@ export const Bounties: CollectionConfig = {
               "Mark if this applicant is a winner. Multiple winners are allowed.",
           },
         },
+        // Add this new field for final submissions
+        {
+          name: "finalSubmissions",
+          label: "Final Submissions",
+          type: "array",
+          admin: {
+            description: "Final work submissions from the applicant (max 3 allowed)",
+            condition: (data, siblingData) => siblingData.applicantStatus === "approved",
+          },
+          fields: [
+            {
+              name: "file",
+              type: "upload",
+              relationTo: "product_files",
+              required: true,
+              admin: {
+                description: "Upload the final submission file",
+              },
+            },
+            {
+              name: "submittedAt",
+              type: "date",
+              required: true,
+              admin: {
+                readOnly: true,
+                date: {
+                  pickerAppearance: "dayAndTime",
+                  displayFormat: "MMM dd yyyy HH:mm",
+                },
+              },
+              defaultValue: () => new Date(),
+            },
+            {
+              name: "notes",
+              type: "textarea",
+              required: false,
+              admin: {
+                description: "Any additional notes about this submission",
+              },
+            },
+          ],
+          maxRows: 3,
+          hooks: {
+            beforeValidate: [
+              async ({ value }) => {
+                if (value && value.length > 3) {
+                  throw new Error("Maximum of 3 final submissions allowed per applicant");
+                }
+                return value;
+              },
+            ],
+          },
+        },
 
         //         {
         //           name: "status",

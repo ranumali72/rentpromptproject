@@ -5,7 +5,6 @@ import {
   File,
   Maximize,
   MessageCircle,
-  MessageCircleDashed,
   MessageCircleIcon,
   Minimize,
   Paperclip,
@@ -14,6 +13,7 @@ import {
   X,
   RefreshCw,
   Loader2,
+  AlertCircle,
 } from "lucide-react";
 import React, {
   ReactNode,
@@ -23,7 +23,6 @@ import React, {
   useCallback,
 } from "react";
 import ReactMarkdown from "react-markdown";
-import { Checkbox } from "../ui/checkbox";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ApplicantProposalCard from "./applicantPropsalCard";
@@ -56,10 +55,32 @@ interface Applicant {
   userName: string;
   approach: string;
   applicantStatus: "pending" | "approved" | "rejected";
+  finalSubmissions?: Array<{
+    file: string; // ID of product_files document
+    submittedAt: string;
+    notes?: string;
+    filename?: string; // For UI display
+    url?: string; // For UI display
+  }>;
+  relatedFile?: string[]; // Array of product_files IDs
 }
 
 const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
-  const isOwner = user && user.id === bounty?.user?.id;
+  // Validate user and bounty IDs
+  const isValidId = (id: any): boolean =>
+    typeof id === "string" && /^[0-9a-fA-F]{24}$/.test(id);
+
+  // Debugging: Log user and bounty props
+  useEffect(() => {
+    console.log("User prop:", JSON.stringify(user, null, 2));
+    console.log("Bounty prop:", JSON.stringify(bounty, null, 2));
+  }, [user, bounty]);
+
+  const isOwner =
+    user &&
+    isValidId(user.id) &&
+    bounty?.user?.id &&
+    user.id === bounty.user.id;
   const [activeTab, setActiveTab] = useState<"description" | "applicants">(
     "description"
   );
@@ -75,6 +96,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const finalSubmissionInputRef = useRef<HTMLInputElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [filePreview, setFilePreview] = useState<{
@@ -83,6 +105,13 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     file: File;
     filename: string;
   } | null>(null);
+  const [finalSubmissionPreview, setFinalSubmissionPreview] = useState<{
+    url: string;
+    file: File;
+    filename: string;
+    notes?: string;
+  } | null>(null);
+  const [submissionNotes, setSubmissionNotes] = useState("");
   const [pagination, setPagination] = useState({
     page: 1,
     limit: 20,
@@ -91,6 +120,13 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   });
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
+  const [showFinalSubmission, setShowFinalSubmission] = useState(false);
+
+  // Utility to sanitize relatedFile
+  const sanitizeRelatedFile = (relatedFile: any): string[] => {
+    if (!relatedFile || !Array.isArray(relatedFile)) return [];
+    return relatedFile.filter((id) => isValidId(id));
+  };
 
   // Scroll handling
   useEffect(() => {
@@ -128,7 +164,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
   // Fetch chat room
   useEffect(() => {
-    if (!selectedApplicant || !user) return;
+    if (!selectedApplicant || !user || !isValidId(selectedApplicant.userId)) {
+      setError("Invalid user or applicant ID");
+      return;
+    }
 
     const fetchChatRoom = async () => {
       try {
@@ -143,6 +182,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         if (!response.ok) throw new Error("Failed to fetch chat room");
 
         const data = await response.json();
+        console.log("Chat room response:", data);
         if (data.docs && data.docs.length > 0) {
           setChatRoomId(data.docs[0].id);
           fetchMessages(data.docs[0].id, 1, true);
@@ -188,6 +228,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
       if (!response.ok) throw new Error("Failed to fetch messages");
       const data = await response.json();
+      console.log("Messages response:", data);
 
       const formattedMessages: Message[] = data.docs.map((msg: any) => ({
         id: msg.id,
@@ -216,13 +257,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           chatContainerRef.current?.scrollHeight || 0;
 
         setMessages((prev) => {
-          // Filter out any messages that already exist in the current state
           const newMessages = formattedMessages.filter(
             (newMsg) =>
               !prev.some((existingMsg) => existingMsg.id === newMsg.id)
           );
 
-          // Merge and sort
           const merged = [...newMessages, ...prev];
           return merged.sort(
             (a, b) => a.timestamp.getTime() - b.timestamp.getTime()
@@ -281,6 +320,21 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   };
 
+  const handleFinalSubmissionSelect = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    const file = files[0];
+    setFinalSubmissionPreview({
+      url: URL.createObjectURL(file),
+      file,
+      filename: file.name,
+      notes: submissionNotes,
+    });
+  };
+
   const clearFilePreview = () => {
     setFilePreview(null);
     if (fileInputRef.current) {
@@ -288,8 +342,19 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   };
 
+  const clearFinalSubmissionPreview = () => {
+    setFinalSubmissionPreview(null);
+    setSubmissionNotes("");
+    if (finalSubmissionInputRef.current) {
+      finalSubmissionInputRef.current.value = "";
+    }
+  };
+
   const handleFileUpload = async (textToSend?: string) => {
-    if (!filePreview || !chatRoomId || !user) return;
+    if (!filePreview || !chatRoomId || !user || !isValidId(user.id)) {
+      setError("Invalid user ID or chat room");
+      return;
+    }
 
     try {
       setIsUploading(true);
@@ -351,8 +416,138 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   };
 
+  const handleSendFinalSubmission = async () => {
+    if (
+      !finalSubmissionPreview ||
+      !selectedApplicant ||
+      !user ||
+      !isValidId(user.id)
+    ) {
+      setError("Invalid user or applicant");
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      setError(null);
+
+      // Check if user has reached submission limit
+      const currentSubmissions =
+        selectedApplicant.finalSubmissions?.length || 0;
+      if (currentSubmissions >= 3) {
+        throw new Error(
+          "You have reached the maximum number of submissions (3)"
+        );
+      }
+
+      // Upload the file
+      const formData = new FormData();
+      formData.append("file", finalSubmissionPreview.file);
+
+      const uploadResponse = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`,
+        {
+          method: "POST",
+          credentials: "include",
+          body: formData,
+        }
+      );
+
+      const uploadData = await uploadResponse.json();
+
+      if (!uploadResponse.ok) {
+        throw new Error(uploadData.message || "File upload failed");
+      }
+
+      // Prepare the new submission
+      const newSubmission = {
+        file: uploadData.doc.id,
+        submittedAt: new Date().toISOString(),
+        notes: finalSubmissionPreview.notes || "",
+      };
+
+      // Update the bounty with the new submission
+      const updatedApplicants = (bounty.applicants || []).map(
+        (app: Applicant) => {
+          const updatedApp = {
+            ...app,
+            relatedFile: sanitizeRelatedFile(app.relatedFile),
+          };
+          if (app.userId === selectedApplicant.userId) {
+            updatedApp.finalSubmissions = [
+              ...(app.finalSubmissions || []),
+              newSubmission,
+            ];
+          }
+          return updatedApp;
+        }
+      );
+
+      console.log(
+        "Updating applicants with:",
+        JSON.stringify(updatedApplicants, null, 2)
+      );
+
+      const updateResponse = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            applicants: updatedApplicants,
+          }),
+          credentials: "include",
+        }
+      );
+
+      const updateData = await updateResponse.json();
+      console.log("Update response:", updateData);
+
+      if (!updateResponse.ok) {
+        throw new Error(
+          updateData.message || "Failed to update final submission"
+        );
+      }
+
+      // Update local state for UI
+      setSelectedApplicant((prev) => {
+        if (!prev) return null;
+        return {
+          ...prev,
+          finalSubmissions: [
+            ...(prev.finalSubmissions || []),
+            {
+              file: uploadData.doc.id,
+              submittedAt: newSubmission.submittedAt,
+              notes: newSubmission.notes,
+              filename: finalSubmissionPreview.filename,
+              url: uploadData.doc.url,
+            },
+          ],
+        };
+      });
+
+      clearFinalSubmissionPreview();
+    } catch (err) {
+      console.error("Error submitting final work:", err);
+      setError(
+        err instanceof Error ? err.message : "Failed to submit final work"
+      );
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   const handleSendMessage = async () => {
-    if ((!newMessage.trim() && !filePreview) || !chatRoomId || !user) return;
+    if (
+      (!newMessage.trim() && !filePreview) ||
+      !chatRoomId ||
+      !user ||
+      !isValidId(user.id)
+    ) {
+      setError("Invalid message or user ID");
+      return;
+    }
 
     try {
       setError(null);
@@ -370,6 +565,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   };
 
   const sendTextMessage = async (text: string) => {
+    if (!chatRoomId || !user || !isValidId(user.id)) {
+      setError("Invalid user ID or chat room");
+      return;
+    }
+
     setIsUploading(true);
     try {
       const response = await fetch(
@@ -392,15 +592,34 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   };
 
   const handleAcceptApplicant = async () => {
-    if (!selectedApplicant || !isOwner) return;
+    if (
+      !selectedApplicant ||
+      !isOwner ||
+      !isValidId(selectedApplicant.userId)
+    ) {
+      setError("Invalid applicant or owner");
+      return;
+    }
 
     try {
       setLoading(true);
       setError(null);
-      const updatedApplicants = bounty.applicants.map((app: Applicant) =>
-        app.userId === selectedApplicant.userId
-          ? { ...app, applicantStatus: "approved" }
-          : app
+      const updatedApplicants = (bounty.applicants || []).map(
+        (app: Applicant) => {
+          const updatedApp = {
+            ...app,
+            relatedFile: sanitizeRelatedFile(app.relatedFile),
+          };
+          if (app.userId === selectedApplicant.userId) {
+            updatedApp.applicantStatus = "approved";
+          }
+          return updatedApp;
+        }
+      );
+
+      console.log(
+        "Accepting applicant with:",
+        JSON.stringify(updatedApplicants, null, 2)
       );
 
       const response = await fetch(
@@ -414,6 +633,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           credentials: "include",
         }
       );
+
+      const responseData = await response.json();
+      console.log("Accept applicant response:", responseData);
+
       if (!response.ok) throw new Error("Failed to update applicant status");
 
       setChatOpen(true);
@@ -422,6 +645,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         { credentials: "include" }
       );
       const chatData = await chatResponse.json();
+      console.log("Chat room after accept:", chatData);
       if (chatData.docs && chatData.docs.length > 0) {
         setChatRoomId(chatData.docs[0].id);
         fetchMessages(chatData.docs[0].id, 1, true);
@@ -435,15 +659,34 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   };
 
   const handleRejectApplicant = async () => {
-    if (!selectedApplicant || !isOwner) return;
+    if (
+      !selectedApplicant ||
+      !isOwner ||
+      !isValidId(selectedApplicant.userId)
+    ) {
+      setError("Invalid applicant or owner");
+      return;
+    }
 
     try {
       setLoading(true);
       setError(null);
-      const updatedApplicants = bounty.applicants.map((app: Applicant) =>
-        app.userId === selectedApplicant.userId
-          ? { ...app, applicantStatus: "rejected" }
-          : app
+      const updatedApplicants = (bounty.applicants || []).map(
+        (app: Applicant) => {
+          const updatedApp = {
+            ...app,
+            relatedFile: sanitizeRelatedFile(app.relatedFile),
+          };
+          if (app.userId === selectedApplicant.userId) {
+            updatedApp.applicantStatus = "rejected";
+          }
+          return updatedApp;
+        }
+      );
+
+      console.log(
+        "Rejecting applicant with:",
+        JSON.stringify(updatedApplicants, null, 2)
       );
 
       const response = await fetch(
@@ -457,6 +700,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           credentials: "include",
         }
       );
+
+      const responseData = await response.json();
+      console.log("Reject applicant response:", responseData);
+
       if (!response.ok) throw new Error("Failed to update applicant status");
 
       setSelectedApplicant(null);
@@ -493,12 +740,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     setChatRoomId(null);
     setError(null);
     clearFilePreview();
+    clearFinalSubmissionPreview();
     setInitialLoadComplete(false);
+    setShowFinalSubmission(false);
   };
 
-  const isApprovedApplicant = bounty.applicants?.some(
+  const isApprovedApplicant = (bounty.applicants || []).some(
     (app: Applicant) =>
-      app.userId === user?.id && app.applicantStatus === "approved"
+      isValidId(app.userId) &&
+      app.userId === user?.id &&
+      app.applicantStatus === "approved"
   );
 
   const getChatHeaderName = () => {
@@ -552,6 +803,51 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     return null;
   };
 
+  const renderFinalSubmissions = () => {
+    if (!selectedApplicant?.finalSubmissions?.length) {
+      return (
+        <div className="p-4 text-center text-indigo-200">
+          No final submissions yet
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-3 p-4">
+        {selectedApplicant.finalSubmissions.map((submission, index) => (
+          <div
+            key={`${submission.file}-${index}`}
+            className="flex items-center gap-3 p-3 bg-indigo-700/30 rounded-lg"
+          >
+            <File size={16} className="flex-shrink-0 text-indigo-300" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-white truncate">
+                {submission.filename || `Submission ${index + 1}`}
+              </p>
+              <p className="text-xs text-indigo-300">
+                Submitted on {new Date(submission.submittedAt).toLocaleString()}
+              </p>
+              {submission.notes && (
+                <p className="text-xs text-indigo-200 mt-1">
+                  Notes: {submission.notes}
+                </p>
+              )}
+            </div>
+            <a
+              href={submission.url || "#"}
+              download={submission.filename || `submission-${index + 1}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-1 bg-indigo-600 text-white text-xs rounded hover:bg-indigo-500 transition-colors"
+            >
+              Download
+            </a>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
   return (
     <div
       className={`border border-indigo-500 rounded-xl shadow-lg w-full bg-gradient-to-br from-indigo-800 to-indigo-700 ${
@@ -587,7 +883,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           {isOwner ? "Applicants" : "Discussion"}
           {isOwner && (
             <span className="flex items-center justify-center text-sm bg-indigo-500 rounded-full h-6 w-6 font-medium">
-              {bounty.applicants?.length || 0}
+              {(bounty.applicants || []).length}
             </span>
           )}
         </button>
@@ -700,11 +996,15 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               <div className="h-full">
                 {isOwner ? (
                   <ul className="divide-y divide-indigo-700">
-                    {bounty.applicants?.map((applicant: Applicant) => (
+                    {(bounty.applicants || []).map((applicant: Applicant) => (
                       <li
                         key={applicant.userId}
                         className="p-3 hover:bg-indigo-700 cursor-pointer flex items-center gap-3 transition-colors"
                         onClick={() => {
+                          if (!isValidId(applicant.userId)) {
+                            setError("Invalid applicant user ID");
+                            return;
+                          }
                           setSelectedApplicant(applicant);
                           setViewChat(true);
                           setChatOpen(applicant.applicantStatus === "approved");
@@ -735,13 +1035,17 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   </ul>
                 ) : isApprovedApplicant ? (
                   <ul className="divide-y divide-indigo-700">
-                    {bounty.applicants
-                      ?.filter((app: Applicant) => app.userId === user?.id)
+                    {(bounty.applicants || [])
+                      .filter((app: Applicant) => app.userId === user?.id)
                       .map((applicant: Applicant) => (
                         <li
                           key={applicant.userId}
                           className="p-3 hover:bg-indigo-700 cursor-pointer flex items-center gap-3 transition-colors"
                           onClick={() => {
+                            if (!isValidId(applicant.userId)) {
+                              setError("Invalid applicant user ID");
+                              return;
+                            }
                             setSelectedApplicant(applicant);
                             setViewChat(true);
                             setChatOpen(
@@ -768,12 +1072,12 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   <div className="p-6 text-center flex flex-col items-center justify-center h-full">
                     <UserIcon size={40} className="text-indigo-400 mb-4" />
                     <p className="text-indigo-200 text-lg mb-2">
-                      {bounty.applicants?.length > 0
+                      {(bounty.applicants || []).length > 0
                         ? "Only approved applicants can discuss"
                         : "No applicants yet"}
                     </p>
                     <p className="text-indigo-300 text-sm">
-                      {bounty.applicants?.length > 0
+                      {(bounty.applicants || []).length > 0
                         ? "Your application is pending approval"
                         : ""}
                     </p>
@@ -789,153 +1093,315 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   </div>
                 )}
 
-                {chatOpen ||
-                (selectedApplicant.applicantStatus === "approved" &&
-                  selectedApplicant.userId === user?.id) ? (
+                {(chatOpen ||
+                  (selectedApplicant.applicantStatus === "approved" &&
+                    selectedApplicant.userId === user?.id)) && (
                   <>
-                    <div className="flex-1 bg-indigo-800/30 px-6 rounded h-full">
-                      <div
-                        ref={chatContainerRef}
-                        className={`chat-container space-y-3 py-3 ${maximized ? "h-[calc(100vh-160px)] pb-16" : "h-[405px]"} overflow-auto no-scrollbar`}
+                    {/* Final Submission Toggle */}
+                    <div className="flex border-b border-indigo-700">
+                      <button
+                        onClick={() => setShowFinalSubmission(false)}
+                        className={`flex-1 py-2 text-center ${
+                          !showFinalSubmission
+                            ? "bg-indigo-700 text-white"
+                            : "text-indigo-300 hover:bg-indigo-800"
+                        }`}
                       >
-                        {isLoadingMore && (
-                          <div className="flex justify-center py-2">
-                            <Loader2 className="animate-spin h-5 w-5 text-indigo-300" />
-                          </div>
-                        )}
+                        Chat
+                      </button>
+                      <button
+                        onClick={() => setShowFinalSubmission(true)}
+                        className={`flex-1 py-2 text-center ${
+                          showFinalSubmission
+                            ? "bg-indigo-700 text-white"
+                            : "text-indigo-300 hover:bg-indigo-800"
+                        }`}
+                      >
+                        Final Submission
+                        {selectedApplicant.finalSubmissions?.length ? (
+                          <span className="ml-2 inline-flex items-center justify-center w-5 h-5 text-xs font-bold bg-indigo-500 rounded-full">
+                            {selectedApplicant.finalSubmissions.length}
+                          </span>
+                        ) : null}
+                      </button>
+                    </div>
 
-                        <div className="mb-4 text-sm bg-indigo-600 w-fit px-4 py-3 rounded-lg shadow-md">
-                          <p className="font-medium mb-1">
-                            {isOwner
-                              ? `${selectedApplicant.userName}'s proposal:`
-                              : "Your proposal:"}
-                          </p>
-                          <p className="text-indigo-100">
-                            "{selectedApplicant.approach}"
-                          </p>
+                    {showFinalSubmission ? (
+                      <div className="h-full flex flex-col">
+                        <div className="flex-1 overflow-y-auto">
+                          {renderFinalSubmissions()}
                         </div>
 
-                        {messages.map((message) => (
-                          <div
-                            key={message.id}
-                            className={`flex ${message.sender === user?.id ? "justify-end" : "justify-start"}`}
-                          >
-                            <div
-                              className={`max-w-xs px-4 py-3 rounded-lg shadow-md ${
-                                message.sender === user?.id
-                                  ? "bg-indigo-600 text-white"
-                                  : "bg-indigo-500 text-white"
-                              }`}
-                            >
-                              {renderFileContent(message)}
-                              {message.content && <div>{message.content}</div>}
-                              <div className="text-xs opacity-70 mt-1 text-right">
-                                {message.timestamp.toLocaleTimeString([], {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })}
+                        {/* Final Submission Input */}
+                        {!isOwner && (
+                          <div className="p-3 pb-16 bg-indigo-900/80 border-t border-indigo-700">
+                            {finalSubmissionPreview && (
+                              <div className="flex items-center gap-2 bg-indigo-700/50 p-2 rounded-lg mb-2">
+                                <button
+                                  onClick={clearFinalSubmissionPreview}
+                                  className="text-white p-1 hover:bg-indigo-600 rounded-full transition-colors"
+                                >
+                                  <X size={16} />
+                                </button>
+                                <div className="flex items-center gap-2">
+                                  <File size={16} className="text-indigo-300" />
+                                  <span className="text-sm text-white truncate max-w-xs">
+                                    {finalSubmissionPreview.filename}
+                                  </span>
+                                </div>
+                              </div>
+                            )}
+
+                            {/* <textarea
+                              value={submissionNotes}
+                              onChange={(e) => {
+                                setSubmissionNotes(e.target.value);
+                                if (finalSubmissionPreview) {
+                                  setFinalSubmissionPreview({
+                                    ...finalSubmissionPreview,
+                                    notes: e.target.value,
+                                  });
+                                }
+                              }}
+                              placeholder="Add notes about your submission (optional)"
+                              className="w-full p-2 mb-2 border rounded-lg bg-indigo-700/50 border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-white placeholder-indigo-300"
+                              rows={3}
+                              disabled={loading || isUploading}
+                            /> */}
+
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() =>
+                                  finalSubmissionInputRef.current?.click()
+                                }
+                                className="cursor-pointer p-2 rounded-lg transition-colors flex items-center justify-center hover:bg-indigo-600"
+                                disabled={loading || isUploading}
+                              >
+                                <Paperclip size={18} className="text-white" />
+                                <input
+                                  id="final-submission-upload"
+                                  type="file"
+                                  className="hidden"
+                                  onChange={handleFinalSubmissionSelect}
+                                  ref={finalSubmissionInputRef}
+                                  accept=".pdf,.txt,.doc,.docx,.zip"
+                                  disabled={selectedApplicant.finalSubmissions?.length >= 1}
+                                />
+                              </button>
+                              <div className="flex-1 flex items-center justify-between">
+                                <div className="text-xs text-indigo-300">
+                                  {selectedApplicant.finalSubmissions?.length ||
+                                    0}
+                                  /1 submissions
+                                </div>
+                                <button
+                                  onClick={handleSendFinalSubmission}
+                                  className="px-8 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 transition-colors flex items-center gap-2 disabled:opacity-50"
+                                  disabled={
+                                    loading ||
+                                    isUploading ||
+                                    !finalSubmissionPreview ||
+                                    (selectedApplicant.finalSubmissions
+                                      ?.length || 0) >= 1
+                                  }
+                                >
+                                  {isUploading ? (
+                                    <div className="flex space-x-1">
+                                      <div
+                                        className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                        style={{ animationDelay: "0ms" }}
+                                      ></div>
+                                      <div
+                                        className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                        style={{ animationDelay: "150ms" }}
+                                      ></div>
+                                      <div
+                                        className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                        style={{ animationDelay: "300ms" }}
+                                      ></div>
+                                    </div>
+                                  ) : (
+                                    <div className="relative group">
+                                      <button className="flex justify-center align-center gap-2">
+                                        Submit
+                                        <span className="mt-1">
+                                          {(selectedApplicant.finalSubmissions
+                                            ?.length || 0) >= 1 && (
+                                            <AlertCircle
+                                              size={16}
+                                              className="text-yellow-300"
+                                            />
+                                          )}
+                                        </span>
+                                      </button>
+
+                                      {/* Tooltip */}
+                                      <div className="absolute hidden group-hover:block bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs bg-gray-800 text-white rounded whitespace-nowrap">
+                                        1 submissions allowed
+                                      </div>
+                                    </div>
+                                  )}
+                                </button>
                               </div>
                             </div>
                           </div>
-                        ))}
+                        )}
                       </div>
-                    </div>
-
-                    {/* Input area */}
-                    <div className="absolute bottom-0 w-full p-3 bg-indigo-900/80">
-                      {filePreview && (
-                        <div className="flex items-center gap-2 bg-indigo-700/50 p-2 rounded-lg mb-2">
-                          <button
-                            onClick={clearFilePreview}
-                            className="text-white p-1 hover:bg-indigo-600 rounded-full transition-colors"
+                    ) : (
+                      <>
+                        <div className="flex-1 bg-indigo-800/30 px-6 rounded h-full">
+                          <div
+                            ref={chatContainerRef}
+                            className={`chat-container space-y-3 py-3 ${maximized ? "h-[calc(100vh-160px)] pb-16" : "h-[405px]"} overflow-auto no-scrollbar`}
                           >
-                            <X size={16} />
-                          </button>
-                          {filePreview.type === "image" ? (
-                            <img
-                              src={filePreview.url}
-                              alt="Preview"
-                              className="h-12 w-12 object-cover rounded"
-                            />
-                          ) : (
-                            <div className="flex items-center gap-2">
-                              <File size={16} className="text-indigo-300" />
-                              <span className="text-sm text-white truncate max-w-xs">
-                                {filePreview.filename}
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      )}
+                            {isLoadingMore && (
+                              <div className="flex justify-center py-2">
+                                <Loader2 className="animate-spin h-5 w-5 text-indigo-300" />
+                              </div>
+                            )}
 
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => fileInputRef.current?.click()}
-                          className="cursor-pointer p-2 rounded-lg transition-colors flex items-center justify-center hover:bg-indigo-600"
-                          disabled={loading || isUploading}
-                        >
-                          <Paperclip size={18} className="text-white" />
-                          <input
-                            id="file-upload"
-                            type="file"
-                            className="hidden"
-                            onChange={handleFileSelect}
-                            ref={fileInputRef}
-                            accept="image/*,.pdf,.txt,.doc,.docx"
-                          />
-                        </button>
-                        <input
-                          type="text"
-                          value={newMessage}
-                          onChange={(e) => setNewMessage(e.target.value)}
-                          placeholder="Type your message..."
-                          className="flex-1 p-2 border rounded-lg bg-indigo-700/50 border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-white placeholder-indigo-300"
-                          onKeyPress={(e) =>
-                            e.key === "Enter" && handleSendMessage()
-                          }
-                          disabled={loading || isUploading}
-                        />
-                        <button
-                          onClick={handleSendMessage}
-                          className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 transition-colors flex items-center gap-2 disabled:opacity-50"
-                          disabled={
-                            loading ||
-                            isUploading ||
-                            (!newMessage.trim() && !filePreview)
-                          }
-                        >
-                          {isUploading ? (
-                            <div className="flex space-x-1">
-                              <div
-                                className="w-2 h-2 bg-white rounded-full animate-pulse"
-                                style={{ animationDelay: "0ms" }}
-                              ></div>
-                              <div
-                                className="w-2 h-2 bg-white rounded-full animate-pulse"
-                                style={{ animationDelay: "150ms" }}
-                              ></div>
-                              <div
-                                className="w-2 h-2 bg-white rounded-full animate-pulse"
-                                style={{ animationDelay: "300ms" }}
-                              ></div>
+                            <div className="mb-4 text-sm bg-indigo-600 w-fit px-4 py-3 rounded-lg shadow-md">
+                              <p className="font-medium mb-1">
+                                {isOwner
+                                  ? `${selectedApplicant.userName}'s proposal:`
+                                  : "Your proposal:"}
+                              </p>
+                              <p className="text-indigo-100">
+                                "{selectedApplicant.approach}"
+                              </p>
                             </div>
-                          ) : (
-                            <Send size={16} />
+
+                            {messages.map((message) => (
+                              <div
+                                key={message.id}
+                                className={`flex ${message.sender === user?.id ? "justify-end" : "justify-start"}`}
+                              >
+                                <div
+                                  className={`max-w-xs px-4 py-3 rounded-lg shadow-md ${
+                                    message.sender === user?.id
+                                      ? "bg-indigo-600 text-white"
+                                      : "bg-indigo-500 text-white"
+                                  }`}
+                                >
+                                  {renderFileContent(message)}
+                                  {message.content && (
+                                    <div>{message.content}</div>
+                                  )}
+                                  <div className="text-xs opacity-70 mt-1 text-right">
+                                    {message.timestamp.toLocaleTimeString([], {
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    })}
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Input area */}
+                        <div className="absolute bottom-0 w-full p-3 bg-indigo-900/80">
+                          {filePreview && (
+                            <div className="flex items-center gap-2 bg-indigo-700/50 p-2 rounded-lg mb-2">
+                              <button
+                                onClick={clearFilePreview}
+                                className="text-white p-1 hover:bg-indigo-600 rounded-full transition-colors"
+                              >
+                                <X size={16} />
+                              </button>
+                              {filePreview.type === "image" ? (
+                                <img
+                                  src={filePreview.url}
+                                  alt="Preview"
+                                  className="h-12 w-12 object-cover rounded"
+                                />
+                              ) : (
+                                <div className="flex items-center gap-2">
+                                  <File size={16} className="text-indigo-300" />
+                                  <span className="text-sm text-white truncate max-w-xs">
+                                    {filePreview.filename}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
                           )}
-                        </button>
-                      </div>
-                    </div>
+
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => fileInputRef.current?.click()}
+                              className="cursor-pointer p-2 rounded-lg transition-colors flex items-center justify-center hover:bg-indigo-600"
+                              disabled={loading || isUploading}
+                            >
+                              <Paperclip size={18} className="text-white" />
+                              <input
+                                id="file-upload"
+                                type="file"
+                                className="hidden"
+                                onChange={handleFileSelect}
+                                ref={fileInputRef}
+                                accept="image/*,.pdf,.txt,.doc,.docx"
+                              />
+                            </button>
+                            <input
+                              type="text"
+                              value={newMessage}
+                              onChange={(e) => setNewMessage(e.target.value)}
+                              placeholder="Type your message..."
+                              className="flex-1 p-2 border rounded-lg bg-indigo-700/50 border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-white placeholder-indigo-300"
+                              onKeyPress={(e) =>
+                                e.key === "Enter" && handleSendMessage()
+                              }
+                              disabled={loading || isUploading}
+                            />
+                            <button
+                              onClick={handleSendMessage}
+                              className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 transition-colors flex items-center gap-2 disabled:opacity-50"
+                              disabled={
+                                loading ||
+                                isUploading ||
+                                (!newMessage.trim() && !filePreview)
+                              }
+                            >
+                              {isUploading ? (
+                                <div className="flex space-x-1">
+                                  <div
+                                    className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                    style={{ animationDelay: "0ms" }}
+                                  ></div>
+                                  <div
+                                    className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                    style={{ animationDelay: "150ms" }}
+                                  ></div>
+                                  <div
+                                    className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                    style={{ animationDelay: "300ms" }}
+                                  ></div>
+                                </div>
+                              ) : (
+                                <Send size={16} />
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </>
-                ) : (
-                  <ApplicantProposalCard
-                    userName={selectedApplicant?.userName || ""}
-                    approach={selectedApplicant?.approach || ""}
-                    isOwner={isOwner}
-                    applicants={selectedApplicant}
-                    bountyId={bounty?.id}
-                    applicantId={selectedApplicant?.id}
-                  />
                 )}
+
+                {!chatOpen &&
+                  !(
+                    selectedApplicant.applicantStatus === "approved" &&
+                    selectedApplicant.userId === user?.id
+                  ) && (
+                    <ApplicantProposalCard
+                      userName={selectedApplicant?.userName || ""}
+                      approach={selectedApplicant?.approach || ""}
+                      isOwner={isOwner}
+                      applicants={selectedApplicant}
+                      bountyId={bounty?.id}
+                      applicantId={selectedApplicant?.id}
+                    />
+                  )}
               </div>
             )}
           </div>
