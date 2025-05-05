@@ -2,7 +2,7 @@
 import type { Metadata } from 'next'
 import React from 'react'
 import '../globals.css'
-import { Toaster } from 'sonner'
+// import { Toaster } from 'sonner'
 import { SidebarComponent } from '@/components/ui/sidebar'
 import {Providers} from '@/components/Providers'
 import DashFooter from '@/components/ui/dashboard/dashFooter'
