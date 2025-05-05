@@ -144,7 +144,7 @@ const Navbar = ({ user }) => {
   }, [menuOpen, searchOpen]);
 
   const handleCategoryClick = (category) => {
-    router.push(`/marketplace?value=${category.value}&label=${category.label}`);
+    router.push(`/marketplace?category=${category.value}`);
   };
 
   return (

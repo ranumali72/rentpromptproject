@@ -18,17 +18,21 @@ interface ProductReelProps {
   query: TQueryValidator;
   user: User
   component?: string;
+  handleClearFilters?:any
 }
 
 const FALLBACK_LIMIT = 4;
 
 const ProductReel = (props: ProductReelProps) => {
-  const { title, subtitle, href, query, filters, user, component } = props;
+  const { title, subtitle, href, query, filters, user, component,handleClearFilters } = props;
+  // console.log("<==! filters !==>",filters)
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef(null);
 
   useEffect(() => {
+    // handleClearFilters()
+    console.log("🚀 filters changed =>", filters);
     setIsLoading(true);
     const fetchProducts = async () => {
       try {
@@ -42,6 +46,7 @@ const ProductReel = (props: ProductReelProps) => {
           limit: query.limit ?? FALLBACK_LIMIT,
         });
         setData(result?.data);
+        console.log("result?.products",result?.data)
       } catch (error) {
         console.error("Error fetching products:", error);
       } finally {

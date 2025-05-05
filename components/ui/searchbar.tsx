@@ -2,18 +2,41 @@
 
 "use client"
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface MenuItemProps {
   mainheader: boolean;
   onSearch?: (query: string) => void;
+  query?: string;
 }
 
-const SearchBar = ({ mainheader, onSearch }: MenuItemProps) => {
+const SearchBar = ({ mainheader, onSearch, query=""}: MenuItemProps) => {
+  const [inputValue, setInputValue] = useState(query);
+  const [debounceTimer, setDebounceTimer] = useState<NodeJS.Timeout | null>(null);
   const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
     onSearch(event.target.value);
   };
 
+  
+  useEffect(() => {
+    setInputValue(query); // Sync if parent resets query
+  }, [query]);
+
+ 
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setInputValue(value); // update input box instantly
+
+    // Clear previous timer
+    if (debounceTimer) clearTimeout(debounceTimer);
+
+    // Set new debounce timer
+    const newTimer = setTimeout(() => {
+      onSearch(value);
+    }, 10); // wait 500ms after typing stops
+
+    setDebounceTimer(newTimer);
+  };
   return (
     <>
       <div
@@ -29,7 +52,9 @@ const SearchBar = ({ mainheader, onSearch }: MenuItemProps) => {
             id="default-search"
             className="block w-full py-2 pl-9 pr-2 text-sm text-white bg-transparent focus:outline-none"
             placeholder="Search..."
-            onChange={handleSearch}
+            value={inputValue}
+            // onChange={handleSearch}
+            onChange={handleChange}
           />
 
           <div className="absolute inset-y-0 start-0 flex items-center pointer-events-none">
