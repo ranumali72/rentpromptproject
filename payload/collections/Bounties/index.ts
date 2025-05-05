@@ -431,6 +431,21 @@ export const Bounties: CollectionConfig = {
                 description: "Any additional notes about this submission",
               },
             },
+            {
+              name: "status",
+              label: "Submission Status",
+              type: "select",
+              options: [
+                { label: "Pending", value: "pending" },
+                { label: "Approved", value: "approved" },
+                { label: "Rejected", value: "rejected" },
+              ],
+              defaultValue: "pending",
+              access: {
+                update: isOwnerOrAdminFieldAccess,
+              },
+              required: true,
+            },
           ],
           maxRows: 3,
           hooks: {
@@ -444,43 +459,6 @@ export const Bounties: CollectionConfig = {
             ],
           },
         },
-
-        //         {
-        //           name: "status",
-        //           label: "Status",
-        //           type: "select",
-        //           required: true,
-        //           defaultValue: "applied",
-        //           options: [
-        //             {
-        //               label: "Applied",
-        //               value: "applied",
-        //             },
-        //             {
-        //               label: "Accepted",
-        //               value: "accepted",
-        //             },
-        //             {
-        //               label: "Rejected",
-        //               value: "rejected",
-        //             },
-        //           ],
-        //           access: {
-        //             // Allow only admins or the owner of the bounty to update the status
-        //             update: ({ req: { user }, doc }) => {
-        //               console.log("doc", doc);
-        //               // Check if the user is an admin or the user who created the bounty (bounty owner)
-        //               return user?.role === "admin" || doc.user?.toString() === user?.id;
-        //             },
-        //             // Allow everyone to read the status
-        //             read: () => true,
-        //           },
-        //           admin: {
-        //             description: "Track the status of the applicant.",
-        //             readOnly: false,
-        //           },
-        //         },
-
         {
           name: "message",
           label: "Message",
