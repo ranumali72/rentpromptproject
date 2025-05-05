@@ -164,8 +164,17 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
   // Fetch chat room
   useEffect(() => {
-    if (!selectedApplicant || !user || !isValidId(selectedApplicant.userId)) {
-      setError("Invalid user or applicant ID");
+    if (!selectedApplicant) {
+      return;
+    }
+
+    if (!user) {
+      setError("User not authenticated");
+      return;
+    }
+
+    if (!isValidId(selectedApplicant.userId)) {
+      setError("Invalid applicant ID format");
       return;
     }
 
@@ -1019,16 +1028,19 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             {applicant.approach}
                           </p>
                         </div>
-                        <span
-                          className={`text-xs px-2 py-1 rounded ${
-                            applicant.applicantStatus === "approved"
-                              ? "bg-green-600"
-                              : applicant.applicantStatus === "rejected"
-                                ? "bg-red-600"
-                                : "bg-yellow-600"
-                          }`}
-                        >
-                          {applicant.applicantStatus}
+                        <span className="flex items-center gap-1">
+                          <span
+                            className={`text-xs px-2 py-1 rounded ${
+                              applicant.applicantStatus === "approved"
+                                ? "bg-green-600"
+                                : applicant.applicantStatus === "rejected"
+                                  ? "bg-red-600"
+                                  : "bg-yellow-600"
+                            }`}
+                          >
+                            {applicant.applicantStatus}
+                          </span>
+                          <MessageCircleIcon />
                         </span>
                       </li>
                     ))}
@@ -1185,7 +1197,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                   onChange={handleFinalSubmissionSelect}
                                   ref={finalSubmissionInputRef}
                                   accept=".pdf,.txt,.doc,.docx,.zip"
-                                  disabled={selectedApplicant.finalSubmissions?.length >= 1}
+                                  disabled={
+                                    selectedApplicant.finalSubmissions
+                                      ?.length >= 1
+                                  }
                                 />
                               </button>
                               <div className="flex-1 flex items-center justify-between">

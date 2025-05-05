@@ -217,9 +217,7 @@ const Navbar = ({ user }) => {
               )}
             </div>
             <div className="flex flex-row ml-2">
-              <div className="px-2">
-                <NotificationBell />
-              </div>
+              <div className="px-2">{user && <NotificationBell />}</div>
               <div className="checkprofile">
                 <AccountDropdown4 user={user} />
               </div>

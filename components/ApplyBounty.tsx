@@ -328,7 +328,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                 variant="outline"
                 className="bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm text-white w-full"
   
-                disabled={loading || isApplicantsLimitReached}
+                disabled={loading }
               >
                 {isApplied ? (
                   <>
