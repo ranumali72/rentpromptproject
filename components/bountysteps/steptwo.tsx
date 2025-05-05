@@ -29,7 +29,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
     >
   ) => {
     const { name, value } = e.target;
-
+   
     if (name === "estimatedPrice") {
       // Ensure the input doesn't allow negative values or more than one decimal point
       if (!/^\d*\.?\d{0,1}$/.test(value)) {

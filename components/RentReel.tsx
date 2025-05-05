@@ -96,7 +96,12 @@ const RentReel: React.FC<RentReelProps> = ({
             category,
             tags,
             ...rentReelFilterCriteria,
+            generationType: rentReelFilterCriteria.generationType?.length > 0
+            ? rentReelFilterCriteria.generationType.join(",") // Convert array to string
+            : undefined, // Exclude if empty
         };
+
+
         fetchRapps(queryParams, page, itemsPerPage);
     }, [query, sort, model, category, tags, page, rentReelFilterCriteria, itemsPerPage]);
 
