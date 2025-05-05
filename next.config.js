@@ -21,6 +21,7 @@ const nextConfig = {
 	eslint: {
 		ignoreDuringBuilds: true,
 	  },
+    staticPageGenerationTimeout:300,
 };
 
 module.exports = nextConfig
