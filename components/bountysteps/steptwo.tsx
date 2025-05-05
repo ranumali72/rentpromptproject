@@ -29,7 +29,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
     >
   ) => {
     const { name, value } = e.target;
-
+   
     if (name === "estimatedPrice") {
       // Ensure the input doesn't allow negative values or more than one decimal point
       if (!/^\d*\.?\d{0,1}$/.test(value)) {
@@ -108,6 +108,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                   }));
                 }
               }}
+              min={0}
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
               placeholder="Enter bounty price"
               required
@@ -145,6 +146,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
               placeholder="Enter applicants limit"
               required
+              min={0}
               disabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")}
               autoComplete="off"
             />

@@ -1,6 +1,12 @@
 /** @type {import('next').NextConfig} */
 
 const nextConfig = {
+  transpilePackages: ['@radix-ui/react-slider'],
+  experimental: {
+    esmExternals: false, // disables externalizing ESM packages during build
+  },
+  staticPageGenerationTimeout: 120,
+
   images: {
     remotePatterns: [
       {
