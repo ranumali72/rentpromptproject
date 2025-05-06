@@ -269,8 +269,7 @@ const ApplyBounty: React.FC<PageProps> = ({
           <div className="flex gap-1">
             <Link href={`/dashboard/create/bounty?Id=${bounty?.id}`}>
               <Button
-                variant="outline"
-                className=" flex bg-indigo-700 px-2  hover:bg-white hover:text-indigo-900 "
+                className=" flex bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-indigo-600 "
               >
                 Edit
               </Button>
@@ -278,8 +277,7 @@ const ApplyBounty: React.FC<PageProps> = ({
             <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
               <DialogTrigger asChild>
                 <Button
-                  variant="outline"
-                  className="bg-indigo-900 px-2 hover:bg-white hover:text-indigo-900 "
+                  className="bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-indigo-600 "
                 >
                   Delete
                 </Button>
@@ -320,12 +318,13 @@ const ApplyBounty: React.FC<PageProps> = ({
             </Dialog>
           </div>
         ) : (
-          <Dialog open={dialogOpen}>
+          <div className="flex flex-row items-start">
+            <Dialog open={dialogOpen}>
             <DialogTrigger asChild>
 
               <Button
                 onClick={message}
-                variant="outline"
+                variant="gradient"
                 className="bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm text-white w-full"
   
                 disabled={loading || isApplicantsLimitReached}
@@ -336,18 +335,18 @@ const ApplyBounty: React.FC<PageProps> = ({
                       if (applicant.userId === user?.id) {
                         if (applicant.applicantStatus === "approved")
                           return (
-                            <span key={applicant.id} className="text-green-500">
+                            <span key={applicant.id} className="text-white">
                               Accepted
                             </span>
                           );
                         if (applicant.applicantStatus === "rejected")
                           return (
-                            <span key={applicant.id} className="text-red-500">
+                            <span key={applicant.id} className="text-white">
                               Rejected
                             </span>
                           );
                         return (
-                          <span key={applicant.id} className="text-yellow-500">
+                          <span key={applicant.id} className="text-white">
                             Pending
                           </span>
                         );
@@ -367,26 +366,26 @@ const ApplyBounty: React.FC<PageProps> = ({
                     let defaultMessage = "Your application is pending review.";
 
                     if (applicant.applicantStatus === "approved") {
-                      color = "text-green-500";
+                      color = "text-white";
                       defaultMessage = "Your application has been accepted!";
                     } else if (applicant.applicantStatus === "rejected") {
-                      color = "text-red-500";
+                      color = "text-white";
                       defaultMessage = "Your application has been rejected.";
                     } else if (applicant.applicantStatus === "pending") {
-                      color = "text-yellow-400";
+                      color = "text-white";
                       defaultMessage = "Your application is pending review.";
                     }
 
                     return (
                       <span key={applicant.id} className="relative group ml-2">
                         <span
-                          className={`w-3 h-3 inline-block rounded-full ${color}`}
+                          className={`w-1 h-1 rounded-full ${color}`}
                         >
-                          <Info />
+                          <Info size={16}/>
                         </span>
 
                         {/* Tooltip */}
-                        <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10 hidden group-hover:block bg-white text-black text-xs p-2 rounded shadow-md max-w-xs whitespace-pre-line">
+                        <div className="absolute ml-1 top-6 left-full -translate-y-1/2 z-10 hidden group-hover:block bg-white text-black text-xs p-2 rounded shadow-md max-w-xs whitespace-pre-line">
                           {applicant.message || defaultMessage}
                         </div>
                       </span>
@@ -536,6 +535,7 @@ const ApplyBounty: React.FC<PageProps> = ({
               </form>
             </DialogContent>
           </Dialog>
+          </div>
         )}
       </div>
     </>

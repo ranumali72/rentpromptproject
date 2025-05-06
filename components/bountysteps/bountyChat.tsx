@@ -431,7 +431,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           <img
             src={message.media.url}
             alt={message.media.filename}
-            className="max-w-full h-auto rounded-md max-h-64 object-contain"
+            className="max-w-full h-auto rounded-md max-h-64 object-contain bg-indigo-800/30 p-1"
             onError={(e) => {
               e.currentTarget.src = "/fallback-image.png";
             }}
@@ -442,7 +442,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               download={message.media.filename}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center px-3 py-1.5 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 transition-colors"
+              className="inline-flex items-center px-3 py-1.5 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 transition-colors shadow-sm"
             >
               Download Image
             </a>
@@ -451,14 +451,14 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       );
     } else if (message.file) {
       return (
-        <div className="flex items-center gap-2 p-2 bg-indigo-700/50 rounded">
-          <File size={16} className="flex-shrink-0" />
+        <div className="flex items-center gap-2 p-2 bg-indigo-700/50 rounded-md shadow-sm">
+          <File size={16} className="flex-shrink-0 text-indigo-300" />
           <a
             href={message.file.url}
             download={message.file.filename}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center px-3 py-1.5 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 transition-colors"
+            className="inline-flex items-center px-3 py-1.5 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 transition-colors truncate max-w-[180px]"
           >
             {message.file.filename}
           </a>
@@ -475,16 +475,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       } flex flex-col overflow-hidden`}
     >
       {/* Tabs */}
-      <div className="flex p-2 gap-2">
+      <div className="flex bg-indigo-900">
         <button
           onClick={() => {
             setActiveTab("description");
             goBack();
           }}
-          className={`flex-1 py-2 px-4 rounded-lg transition-colors duration-200 ${
+          className={`flex-1 py-2 px-4 transition-colors duration-200 ${
             activeTab === "description"
-              ? "bg-indigo-900 font-semibold shadow-inner"
-              : "bg-transparent hover:bg-indigo-500"
+              ? "bg-indigo-600 font-semibold shadow-inner"
+              : "bg-indigo-800 hover:bg-indigo-500"
           }`}
         >
           Description
@@ -494,10 +494,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             setActiveTab("applicants");
             goBack();
           }}
-          className={`flex-1 py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors duration-200 ${
+          className={`flex-1 py-2 px-4 flex items-center justify-center gap-2 transition-colors duration-200 ${
             activeTab === "applicants"
-              ? "bg-indigo-900 font-semibold shadow-inner"
-              : "bg-transparent hover:bg-indigo-500"
+              ? "bg-indigo-600 font-semibold shadow-inner"
+              : "bg-indigo-800 hover:bg-indigo-500"
           }`}
         >
           {isOwner ? "Applicants" : "Discussion"}
@@ -515,9 +515,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       >
         {activeTab === "description" && (
           <div
-            className={`relative mx-1 overflow-y-auto whitespace-nowrap no-scrollbar ${maximized ? "h-[calc(100vh-100px)]" : "h-[490px]"}`}
+            className={`relative overflow-y-auto whitespace-nowrap no-scrollbar ${maximized ? "h-[calc(100vh-100px)]" : "h-[490px]"}`}
           >
-            <div className="sticky top-0 bg-indigo-900 py-2 px-4 text-white w-full flex justify-between items-center z-10 rounded-lg">
+            <div className="sticky top-0 bg-indigo-600 py-2 px-4 text-white w-full flex justify-between items-center z-10">
               <h3 className="font-medium">Requirements</h3>
               <button
                 className="text-white p-1 hover:bg-indigo-700 rounded-md transition-colors"
@@ -559,8 +559,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         )}
 
         {activeTab === "applicants" && (
-          <div className="relative mx-1 h-full">
-            <div className="sticky top-0 bg-indigo-900 py-2 px-4 text-white w-full flex justify-between items-center z-10 rounded-lg">
+          <div className="relative h-full">
+            <div className="sticky top-0 bg-indigo-600 py-2 px-4 text-white w-full flex justify-between items-center z-10 ">
               <div>
                 {viewChat || chatOpen ? (
                   <div className="flex items-center gap-2">
@@ -693,7 +693,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               </div>
             ) : (
               // Chat View
-              <div className={`relative ${maximized ? "h-full" : "h-[460px]"}`}>
+              <div className={`relative ${maximized ? "h-full" : "h-[460px]"}`} >
                 {loading && !isUploading && (
                   <div className="absolute inset-0 flex items-center justify-center bg-indigo-800/50 z-10">
                     <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-white"></div>
@@ -704,23 +704,29 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 (selectedApplicant.applicantStatus === "approved" &&
                   selectedApplicant.userId === user?.id) ? (
                   <>
-                    <div className="flex-1 bg-indigo-800/30 px-6 rounded h-full">
+                    <div className="flex-1 bg-indigo-800/30 rounded h-full">
                       <div
                         ref={chatContainerRef}
-                        className={`chat-container space-y-3 py-3 ${maximized ? "h-[calc(100vh-160px)] pb-16" : "h-[405px]"} overflow-auto no-scrollbar`}
+                        className={`chat-container space-y-4 py-4 px-4 ${maximized ? "h-[calc(100vh-160px)] pb-16" : "h-[405px]"} overflow-auto no-scrollbar`}
                       >
-                        <div className="mb-4 text-sm bg-indigo-600 w-fit px-4 py-3 rounded-lg shadow-md">
+                        <div className="mb-4 text-sm bg-indigo-600/80 w-fit px-4 py-3 rounded-lg shadow-md backdrop-blur-sm border border-indigo-500/30">
                           <p className="font-medium mb-1">
                             {isOwner
                               ? `${selectedApplicant.userName}'s proposal:`
                               : "Your proposal:"}
                           </p>
                           <p className="text-indigo-100">
-                            "{selectedApplicant.approach}"
+                            &quot;{selectedApplicant.approach}&quot;
                           </p>
                         </div>
 
-                        {messages.map((message) => (
+                        {messages.length === 0 && (
+                          <div className="flex items-center justify-center h-32">
+                            <p className="text-indigo-300 text-sm italic">Start a conversation...</p>
+                          </div>
+                        )}
+
+                        {messages.map((message, index) => (
                           <div
                             key={message.id}
                             className={`flex ${message.sender === user?.id ? "justify-end" : "justify-start"}`}
@@ -728,12 +734,14 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             <div
                               className={`max-w-xs px-4 py-3 rounded-lg shadow-md ${
                                 message.sender === user?.id
-                                  ? "bg-indigo-600 text-white"
-                                  : "bg-indigo-500 text-white"
-                              }`}
+                                  ? "bg-indigo-600 text-white rounded-tr-none"
+                                  : "bg-indigo-500/80 text-white rounded-tl-none"
+                              } ${index > 0 && messages[index-1].sender === message.sender ? "mt-1" : "mt-3"}`}
                             >
                               {renderFileContent(message)}
-                              {message.content && <div>{message.content}</div>}
+                              {message.content && (
+                                <div className="break-words">{message.content}</div>
+                              )}
                               <div className="text-xs opacity-70 mt-1 text-right">
                                 {message.timestamp.toLocaleTimeString([], {
                                   hour: "2-digit",
@@ -747,10 +755,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     </div>
 
                     {/* Input area - always visible in chat mode */}
-                    <div className="absolute bottom-0 w-full p-3 bg-indigo-900/80">
+                    <div className="absolute bottom-0 w-full p-3 bg-indigo-600 backdrop-blur-sm border-t border-indigo-700/50 shadow-lg">
                       {/* File preview (if any) */}
                       {filePreview && (
-                        <div className="flex items-center gap-2 bg-indigo-700/50 p-2 rounded-lg mb-2">
+                        <div className="flex items-center gap-2 bg-indigo-700/70 p-2 rounded-lg mb-2 border border-indigo-600/50 shadow-sm">
                           <button
                             onClick={clearFilePreview}
                             className="text-white p-1 hover:bg-indigo-600 rounded-full transition-colors"
@@ -758,11 +766,14 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             <X size={16} />
                           </button>
                           {filePreview.type === "image" ? (
-                            <img
-                              src={filePreview.url}
-                              alt="Preview"
-                              className="h-12 w-12 object-cover rounded"
-                            />
+                            <div className="relative">
+                              <img
+                                src={filePreview.url}
+                                alt="Preview"
+                                className="h-12 w-12 object-cover rounded"
+                              />
+                              <div className="absolute inset-0 bg-indigo-900/20 rounded"></div>
+                            </div>
                           ) : (
                             <div className="flex items-center gap-2">
                               <File size={16} className="text-indigo-300" />
@@ -775,13 +786,14 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                       )}
 
                       {/* Input field and buttons */}
-                      <div className="flex gap-2">
+                      <div className="flex gap-2 items-center">
                         <button
                           onClick={() => fileInputRef.current?.click()}
-                          className="cursor-pointer p-2 rounded-lg transition-colors flex items-center justify-center hover:bg-indigo-600"
+                          className="cursor-pointer px-1 rounded-lg transition-colors flex items-center justify-center"
                           disabled={loading || isUploading}
+                          title="Attach file"
                         >
-                          <Paperclip size={18} className="text-white" />
+                          <Paperclip size={24} className="text-white" />
                           <input
                             id="file-upload"
                             type="file"
@@ -791,25 +803,33 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             accept="image/*,.pdf,.txt,.doc,.docx"
                           />
                         </button>
-                        <input
-                          type="text"
-                          value={newMessage}
-                          onChange={(e) => setNewMessage(e.target.value)}
-                          placeholder="Type your message..."
-                          className="flex-1 p-2 border rounded-lg bg-indigo-700/50 border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-white placeholder-indigo-300"
-                          onKeyPress={(e) =>
-                            e.key === "Enter" && handleSendMessage()
-                          }
-                          disabled={loading || isUploading}
-                        />
+                        <div className="relative flex-1">
+                          <input
+                            type="text"
+                            value={newMessage}
+                            onChange={(e) => setNewMessage(e.target.value)}
+                            placeholder="Type your message..."
+                            className="w-full p-3 rounded-lg bg-indigo-800 border border-indigo-500/50 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-white placeholder-indigo-300 pr-10 shadow-inner"
+                            onKeyPress={(e) =>
+                              e.key === "Enter" && handleSendMessage()
+                            }
+                            disabled={loading || isUploading}
+                          />
+                          {newMessage.trim() && (
+                            <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-xs text-indigo-300">
+                              {newMessage.length} / 1000
+                            </div>
+                          )}
+                        </div>
                         <button
                           onClick={handleSendMessage}
-                          className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 transition-colors flex items-center gap-2 disabled:opacity-50"
+                          className="px-3 py-3 bg-gradient-to-r from-amber-500 to-pink-500 font-bold text-white rounded-lg transition-colors flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed shadow-md border border-indigo-500/50 min-w-[48px]"
                           disabled={
                             loading ||
                             isUploading ||
                             (!newMessage.trim() && !filePreview)
                           }
+                          title="Send message"
                         >
                           {isUploading ? (
                             <div className="flex space-x-1">
@@ -827,7 +847,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                               ></div>
                             </div>
                           ) : (
-                            <Send size={16} />
+                            <Send size={24} />
                           )}
                         </button>
                       </div>

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Pusher from "pusher-js";
 import NotificationList from "./notificationList";
+import { BellRing } from "lucide-react"; // Import Lucide Bell icon
 
 interface Notification {
   id: string;
@@ -11,6 +12,71 @@ interface Notification {
   read: boolean;
   createdAt: string;
 }
+
+const mockNotifications: Notification[] = [
+  {
+    id: "1",
+    message: "Your order has been shipped!",
+    link: "/orders/123",
+    read: false,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "2",
+    message: "New comment on your post.",
+    link: "/posts/456",
+    read: false,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "1",
+    message: "Your order has been shipped!",
+    link: "/orders/123",
+    read: false,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "2",
+    message: "New comment on your post.",
+    link: "/posts/456",
+    read: false,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "1",
+    message: "Your order has been shipped!",
+    link: "/orders/123",
+    read: false,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "2",
+    message: "New comment on your post.",
+    link: "/posts/456",
+    read: false,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "1",
+    message: "Your order has been shipped!",
+    link: "/orders/123",
+    read: false,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "2",
+    message: "New comment on your post.",
+    link: "/posts/456",
+    read: false,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: "3",
+    message: "Welcome to our platform!",
+    read: true,
+    createdAt: new Date().toISOString(),
+  },
+];
 
 const NotificationBell = () => {
   const [count, setCount] = useState(0);
@@ -130,58 +196,39 @@ const NotificationBell = () => {
       onMouseEnter={() => setDropdownOpen(true)}
       onMouseLeave={() => setDropdownOpen(false)}
     >
-      <Link href="/notifications" className="relative text-xl">
-        🔔
-        {count > 0 && (
-          <span className="absolute -top-1 -right-1 bg-red-500 text-white px-2 rounded-full text-xs">
-            {count}
-          </span>
-        )}
+      <Link href="/notifications" className="relative flex items-center justify-center">
+        <div className="p-2 rounded-full text-white hover:bg-gray-100  hover:text-gray-900 transition-colors duration-200">
+          <BellRing 
+            className="h-5 w-5 " 
+            strokeWidth={1.5} 
+          />
+          {count > 0 && (
+            <span className="absolute -top-1 -right-1 bg-red-500 text-white px-1.5 py-0.5 rounded-full text-xs font-medium min-w-[18px] flex items-center justify-center">
+              {count}
+            </span>
+          )}
+        </div>
       </Link>
 
       {dropdownOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-white shadow-xl rounded-lg z-50 max-h-96 overflow-y-auto">
-          {notifications.length === 0 ? (
-            <div className="p-4 text-center text-gray-500">
-              No notifications
+        <div className="absolute right-0 w-80 bg-white shadow-xl rounded-lg z-50 max-h-96 overflow-y-auto border border-gray-100">
+          <div className="sticky top-0 bg-indigo-600 px-4 py-2 border-b border-gray-100 font-medium text-white z-10">
+            Notifications
+          </div>
+          {/* {notifications.length === 0 ? (
+            <div className="p-6 text-center text-gray-500 flex flex-col items-center">
+              <BellRing className="h-8 w-8 text-gray-300 mb-2" strokeWidth={1.5} />
+              <p>No notifications</p>
             </div>
-          ) : (
-            // notifications.map((notif) =>
-            //   notif?.id && notif?.message ? (
-            //     <div
-            //       key={notif.id}
-            //       onClick={() => markAsRead(notif.id)}
-            //       className={`border-b px-4 py-2 hover:bg-gray-100 cursor-pointer ${
-            //         notif.read ? "bg-white" : "bg-blue-50"
-            //       }`}
-            //     >
-            //       <Link
-            //         href={notif.link || "#"}
-            //         className="flex items-start gap-2"
-            //       >
-            //         {!notif.read && (
-            //           <span className="h-2 w-2 mt-2 bg-green-500 rounded-full" />
-            //         )}
-            //         <div>
-            //           <div className="text-sm text-gray-800">
-            //             {notif.message}
-            //           </div>
-            //           <div className="text-xs text-gray-400">
-            //             {new Date(notif.createdAt).toLocaleString()}
-            //           </div>
-            //         </div>
-            //       </Link>
-            //     </div>
-            //   ) : null
-            // )
-            notifications.map((notif) => (
+          ) : ( */}
+            {notifications.map((notif) => (
               <NotificationList
                 key={notif.id}
                 notif={notif}
                 onClick={() => markAsRead(notif.id)}
               />
-            ))
-          )}
+            ))}
+          {/* )} */}
         </div>
       )}
     </div>
