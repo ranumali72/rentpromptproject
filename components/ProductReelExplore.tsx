@@ -32,7 +32,6 @@ const ProductReel = (props: ProductReelProps) => {
 
   useEffect(() => {
     // handleClearFilters()
-    console.log("🚀 filters changed =>", filters);
     setIsLoading(true);
     const fetchProducts = async () => {
       try {
@@ -46,7 +45,6 @@ const ProductReel = (props: ProductReelProps) => {
           limit: query.limit ?? FALLBACK_LIMIT,
         });
         setData(result?.data);
-        console.log("result?.products",result?.data)
       } catch (error) {
         console.error("Error fetching products:", error);
       } finally {
@@ -57,7 +55,6 @@ const ProductReel = (props: ProductReelProps) => {
   }, [query, filters]);
 
   const products = data ? data?.items : [];
-
   let map: (Product | null)[] = [];
   if (products && products.length) {
     map = products;

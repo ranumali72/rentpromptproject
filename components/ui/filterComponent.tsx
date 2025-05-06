@@ -33,7 +33,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
   onToggleDisplay,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-console.log("sections==>",sections)
+// console.log("sections==>",sections)
   const handleCheckboxChange = (
     sectionTitle: string,
     optionValue: string,

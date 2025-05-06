@@ -167,7 +167,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         value: model,
         checked: false,
       }));
-
+// console.log("categories",categories)
       setCategoryOptions(categories);
       setTagOptions(tags);
       setModelOptions(models);
@@ -194,7 +194,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
 
   useEffect(() => {
     const categoryFromURL = searchParams?.get("category") || "";
-    console.log("category ==>", categoryFromURL);
     const tagFromURL = searchParams?.get("tag") || "";
     const modelFromURL = searchParams?.get("model") || "";
     const productTypeFromURL = searchParams?.get("productType") || "";
@@ -257,7 +256,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       }
       return section;
     });
-    console.log("updatedFilters ==>", updatedFilters);
+    // console.log("updatedFilters ==>", updatedFilters);
     setFilters(updatedFilters);
 
     if (categoryFromURL || valueFromURL) {
@@ -363,7 +362,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   };
 
   const handleClearFilters = () => {
-    console.log("lkajfkladsjfkld");
+    // console.log("lkajfkladsjfkld");
     // Reset all filters to their initial state
     // Update URL to remove query parameters
     const newSearchParams = new URLSearchParams(searchParams.toString());
@@ -384,7 +383,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       })),
     }));
 
-    console.log("resetFilters", resetFilters);
+    // console.log("resetFilters", resetFilters);
     setFilters(resetFilters);
     setSortingString("");
     setModelString("");
@@ -707,7 +706,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
                   className={`w-full p-2 text-center rounded-lg 
                     ${
                     selectedView === "rapps"
-                      ? "bg-white text-indigo-600"
+                      ? "bg-white"
                       : "bg-gray-200"
                   }`
                 }
@@ -722,7 +721,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
                   }`}
                   className={`w-full p-2 text-center rounded-lg ${
                     selectedView === "products"
-                      ? "bg-white text-indigo-600"
+                      ? "bg-white "
                       : "bg-gray-200"
                   }`}
                   // onClick={() => setSelectedView("products")}
