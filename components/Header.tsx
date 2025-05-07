@@ -327,7 +327,7 @@ const Navbar = ({ user }) => {
                 onClick={() => handleCategoryClick(category)}
                 className="flex flex-row items-center justify-between text-sm font-bold hover:text-muted-foreground transition-colors rounded-lg py-1 px-2 bg-white/[0.1]"
               >
-                {category.label.toUpperCase()}
+                {category.label?.toUpperCase()}
               </button>
             ))}
           </div>
