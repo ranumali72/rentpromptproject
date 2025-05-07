@@ -26,6 +26,7 @@ import { createChatRoomOnAccept } from "./hooks/createChatRoomOnAccept";
 import CustomUseCaseSelect from "../../components/CustomUseCaseSelect";
 
 import updateUserAppliedBounties from "../Users/hooks/updateUserAppliedBounties";
+import { bountyReward } from "../../endpoints/bounty-reward";
 
 
 export const Bounties: CollectionConfig = {
@@ -63,6 +64,11 @@ export const Bounties: CollectionConfig = {
       path: "/bounty-detail/:bountyId",
       method: "get",
       handler: bountyDetail,
+    },
+    {
+      path: "/bounty-reward/:bountyId",
+      method: "post",
+      handler: bountyReward,
     },
   ],
 
@@ -437,7 +443,7 @@ export const Bounties: CollectionConfig = {
               type: "select",
               options: [
                 { label: "Pending", value: "pending" },
-                { label: "Approved", value: "approved" },
+                { label: "Accepted", value: "accepted" },
                 { label: "Rejected", value: "rejected" },
               ],
               defaultValue: "pending",
@@ -458,6 +464,12 @@ export const Bounties: CollectionConfig = {
               },
             ],
           },
+        },
+        {
+          name: "rewardJoules",
+          label: "Rewarded Joules",
+          required: false,
+          type: "number",
         },
         {
           name: "message",

@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Loader2,
   AlertCircle,
+  Link,
 } from "lucide-react";
 import React, {
   ReactNode,
@@ -26,6 +27,9 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ApplicantProposalCard from "./applicantPropsalCard";
+import { SpaceModal } from "../SpaceModal";
+import { Button } from "../ui/button";
+import { toast } from "sonner";
 
 interface BountyProps {
   bounty: any;
@@ -59,9 +63,11 @@ interface Applicant {
     file: string; // ID of product_files document
     submittedAt: string;
     notes?: string;
+    status?: string;
     filename?: string; // For UI display
     url?: string; // For UI display
   }>;
+  rewardJoules: number;
   relatedFile?: string[]; // Array of product_files IDs
 }
 
@@ -69,12 +75,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   // Validate user and bounty IDs
   const isValidId = (id: any): boolean =>
     typeof id === "string" && /^[0-9a-fA-F]{24}$/.test(id);
-
-  // Debugging: Log user and bounty props
-  useEffect(() => {
-    console.log("User prop:", JSON.stringify(user, null, 2));
-    console.log("Bounty prop:", JSON.stringify(bounty, null, 2));
-  }, [user, bounty]);
 
   const isOwner =
     user &&
@@ -118,9 +118,20 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     totalPages: 1,
     hasMore: true,
   });
+  const [isLoading, setIsLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
   const [showFinalSubmission, setShowFinalSubmission] = useState(false);
+  const [acceptedSubmissionUsers, setAcceptedSubmissionUsers] = useState<Applicant[]>([]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [selectedAmounts, setSelectedAmounts] = useState<{ id: string; amount: number }[]>([]);
+  const [totalAmount, setTotalAmount] = useState(0);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    const total = selectedAmounts.reduce((sum, entry) => sum + (entry.amount || 0), 0);
+    setTotalAmount(total);
+  }, [selectedAmounts]);
 
   // Utility to sanitize relatedFile
   const sanitizeRelatedFile = (relatedFile: any): string[] => {
@@ -182,7 +193,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         if (!response.ok) throw new Error("Failed to fetch chat room");
 
         const data = await response.json();
-        console.log("Chat room response:", data);
         if (data.docs && data.docs.length > 0) {
           setChatRoomId(data.docs[0].id);
           fetchMessages(data.docs[0].id, 1, true);
@@ -228,7 +238,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
       if (!response.ok) throw new Error("Failed to fetch messages");
       const data = await response.json();
-      console.log("Messages response:", data);
 
       const formattedMessages: Message[] = data.docs.map((msg: any) => ({
         id: msg.id,
@@ -483,11 +492,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         }
       );
 
-      console.log(
-        "Updating applicants with:",
-        JSON.stringify(updatedApplicants, null, 2)
-      );
-
       const updateResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`,
         {
@@ -501,7 +505,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       );
 
       const updateData = await updateResponse.json();
-      console.log("Update response:", updateData);
 
       if (!updateResponse.ok) {
         throw new Error(
@@ -520,6 +523,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               file: uploadData.doc.id,
               submittedAt: newSubmission.submittedAt,
               notes: newSubmission.notes,
+              // status: newSubmission.status,
               filename: finalSubmissionPreview.filename,
               url: uploadData.doc.url,
             },
@@ -617,11 +621,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         }
       );
 
-      console.log(
-        "Accepting applicant with:",
-        JSON.stringify(updatedApplicants, null, 2)
-      );
-
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`,
         {
@@ -635,7 +634,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       );
 
       const responseData = await response.json();
-      console.log("Accept applicant response:", responseData);
 
       if (!response.ok) throw new Error("Failed to update applicant status");
 
@@ -645,7 +643,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         { credentials: "include" }
       );
       const chatData = await chatResponse.json();
-      console.log("Chat room after accept:", chatData);
       if (chatData.docs && chatData.docs.length > 0) {
         setChatRoomId(chatData.docs[0].id);
         fetchMessages(chatData.docs[0].id, 1, true);
@@ -684,11 +681,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         }
       );
 
-      console.log(
-        "Rejecting applicant with:",
-        JSON.stringify(updatedApplicants, null, 2)
-      );
-
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`,
         {
@@ -702,7 +694,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       );
 
       const responseData = await response.json();
-      console.log("Reject applicant response:", responseData);
 
       if (!response.ok) throw new Error("Failed to update applicant status");
 
@@ -758,6 +749,73 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       ? selectedApplicant.userName
       : bounty.user?.user_name || "Bounty Owner";
   };
+
+  const getSubmissionUsers = () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const acceptSubmissionUsers = (bounty.applicants || []).filter(
+        (applicant: Applicant) =>
+          applicant.finalSubmissions?.some((submission) => submission.status === "accepted")
+      );
+      setAcceptedSubmissionUsers(acceptSubmissionUsers);
+      
+    } catch (err) {
+      console.error("Error accepting applicant:", err);
+      setError("Failed to accept applicant");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const handleAmountChange = (id: string, amount: number) => {
+    if (amount < 0) return;
+    setSelectedAmounts((prev) => {
+      const existing = prev.find((entry) => entry.id === id);
+      if (existing) {
+        return prev.map((entry) =>
+          entry.id === id ? { ...entry, amount } : entry
+        );
+      } else {
+        return [...prev, { id, amount }];
+      }
+    });
+  };
+
+  const isValidTotal = totalAmount === bounty.estimatedPrice;
+
+  const handleReleaseJoules = () => {
+    if (!isValidTotal) return;
+    setIsLoading(true);
+
+    const releaseJoules = async () => {
+      try {
+        const response = await fetch(`/api/bounties/bounty-reward/${bounty.id}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+          },
+          credentials: "include",
+          body: JSON.stringify({
+            winners: selectedAmounts,
+          }),
+        });
+
+        if (response.ok) {
+          const result = await response.json();
+          setIsLoading(false);
+          setIsModalOpen(false);
+        } else {
+          toast.error("Failed to release joules.");
+        }
+      } catch (error) {
+        toast.error("Error releasing joules:", error);
+      }
+    };
+
+    releaseJoules();
+  }
 
   const renderFileContent = (message: Message) => {
     if (message.media) {
@@ -995,7 +1053,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               // Applicant List
               <div className="h-full">
                 {isOwner ? (
-                  <ul className="divide-y divide-indigo-700">
+                  <div className="flex flex-col justify-between">
+                    <ul className="divide-y divide-indigo-700">
                     {(bounty.applicants || []).map((applicant: Applicant) => (
                       <li
                         key={applicant.userId}
@@ -1032,7 +1091,13 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                         </span>
                       </li>
                     ))}
-                  </ul>
+                    </ul>
+                    <button onClick={() => {
+                      getSubmissionUsers();
+                      setIsModalOpen(true);
+                    }} 
+                      className="bg-indigo-900 w-max rounded-lg p-2 mt-4">Release joules</button>
+                  </div>
                 ) : isApprovedApplicant ? (
                   <ul className="divide-y divide-indigo-700">
                     {(bounty.applicants || [])
@@ -1320,6 +1385,52 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           </div>
         )}
       </div>
+
+      <SpaceModal
+        title=""
+        description=""
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      >
+        <div className="space-y-4 py-2 pb-4">
+        {acceptedSubmissionUsers.map((user) => (
+        <div key={user.userId} className="border p-4 rounded shadow">
+          <div
+            className="cursor-pointer text-lg font-semibold"
+            onClick={() => setSelected(selected === user.userId ? null : user.userId)}
+          >
+            {user.userName}
+          </div>
+
+          {selected === user.userId && (
+            <div className="mt-2">
+              <label className="block text-sm font-medium mb-1">Enter Release Amount</label>
+              <input
+                type="number"
+                className="border px-3 py-1 rounded w-full text-black"
+                placeholder="Enter amount"
+                value={selectedAmounts.find((entry) => entry.id === user.userId)?.amount?.toString() || ""}
+                onChange={(e) => handleAmountChange(user.userId, parseFloat(e.target.value))}
+              />
+            </div>
+          )}
+          <div>{JSON.stringify(selectedAmounts)}</div>
+          <div>{JSON.stringify(totalAmount)}</div>
+          <div>{JSON.stringify(bounty.estimatedPrice)}</div>
+        </div>
+      ))}
+      <div className="mt-4 text-sm text-gray-700">
+        Total Release Amount: <strong>{totalAmount}</strong> /{" "}
+        {bounty.estimatedPrice}
+        {!isValidTotal && (
+          <p className="text-red-500 mt-1">
+            Total must equal {bounty.estimatedPrice}
+          </p>
+        )}
+      </div>
+      <Button onClick={handleReleaseJoules}>{isLoading ? 'Releasing Joules..' : 'Release joules'}</Button>
+      </div>
+      </SpaceModal>
     </div>
   );
 };
