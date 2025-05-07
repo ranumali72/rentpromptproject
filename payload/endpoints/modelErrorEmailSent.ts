@@ -13,7 +13,7 @@ export const modelErrorEmailSent: PayloadHandler = async (
   if (match && match[1]) {
     modelName = match[1];
   }
-
+  try{
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
       console.warn("EMAIL_USER or EMAIL_PASS missing.");
       return res.status(500).json({ message: "Email credentials missing" });
