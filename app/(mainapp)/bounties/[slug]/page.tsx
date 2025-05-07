@@ -297,6 +297,15 @@ const Page = async ({ params: { slug } }: PageProps) => {
                       : "N/A"}
                   </p>
                 </div>
+                <div className="flex justify-between items-center py-2 border-b border-indigo-600/50">
+                  <h3 className="text-base font-semibold flex items-center">
+                    <UsersIcon size={16} className="mr-2" />
+                    Accept Approval:
+                  </h3>
+                  <p className="text-base text-indigo-200 font-medium">
+                    {bounty.applicantsLimit as number}
+                  </p>
+                </div>
 
                 <div className="flex justify-between items-center py-2 border-b border-indigo-600/50">
                   <h3 className="text-base font-semibold flex items-center">
