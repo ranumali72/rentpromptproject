@@ -20,6 +20,7 @@ import { Metadata } from "next";
 import ApplicationTabs from "@/components/bountysteps/bountyChat";
 import Image from "next/image";
 import Container from "@/components/ui/container";
+import ApplicationStatusMessage from "@/components/bountysteps/ApplicantStatus";
 
 interface PageProps {
   params: {
@@ -134,6 +135,18 @@ const Page = async ({ params: { slug } }: PageProps) => {
       <Loader />
 
       <Container>
+        {(bounty?.applicants as any)?.map((applicant: any) => {
+          if (applicant?.userId === user?.id && applicant.applicantStatus) {
+            return ( 
+              <ApplicationStatusMessage
+                key={applicant.id}
+                status={applicant.applicantStatus}
+                rejectionReason={applicant.rejectionReason}
+              />
+            );
+          }
+          return null;
+        })}
         <div className="flex flex-col md:flex-row mx-auto justify-center gap-8 w-11/12 py-6 mt-20 md:mt-12">
           <Link
             href="/bounties"
@@ -296,7 +309,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
                           bounty?.applyExpireDate as string
                         ).toLocaleDateString()
                       : "N/A"}
-                    
                   </p>
                 </div>
 
@@ -317,7 +329,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
               <div className="flex justify-between items-center mt-6">
                 <div className="flex gap-2">
-                  <button className="bg-indigo-600 text-white p-2 hover:bg-indigo-500 rounded-lg transition-colors">
+                  <button className="bg-white text-indigo-600 p-2 hover:bg-indigo-500 hover:text-white rounded-lg">
                     <Link
                       href={"https://discord.gg/kPkYbzMvN3"}
                       target="_blank"

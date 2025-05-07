@@ -125,7 +125,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
         </div>
       )}
 
-      {isOwner && (applicants as any)?.applicantStatus !== "approved" && (
+      {isOwner && (applicants as any)?.applicantStatus === "pending" && (
         <div className="mt-auto flex flex-row justify-end gap-3">
           <button
             className="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-500 transition-colors font-medium"
