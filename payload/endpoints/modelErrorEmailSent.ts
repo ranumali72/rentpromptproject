@@ -2,9 +2,17 @@ import { PayloadRequest } from "payload/types";
 import { PayloadHandler } from "payload/config";
 import nodemailer from "nodemailer";
 
-const modelErrorEmailSent: PayloadHandler = async (req: PayloadRequest, res) => {
-  try {
-    const { errorMessage } = req.body;
+export const modelErrorEmailSent: PayloadHandler = async (
+  req: PayloadRequest,
+  res
+) => {
+
+  const { errorMessage } = req.body;
+  let modelName = "Unknown Model";
+  const match = errorMessage.match(/model [`'"]?([\w\-]+)[`'"]?/i);
+  if (match && match[1]) {
+    modelName = match[1];
+  }
 
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
       console.warn("EMAIL_USER or EMAIL_PASS missing.");
@@ -21,9 +29,9 @@ const modelErrorEmailSent: PayloadHandler = async (req: PayloadRequest, res) => 
 
     const mailOptions = {
       from: process.env.EMAIL_USER,
-      to: "harshipatidar32@gmail.com",
+      to: "rentprompts@gmail.com",
       subject: "❌ Model Execution Error",
-      text: `An error occurred while running a Model:\n\n${errorMessage}`,
+      text: `An error occurred while running a ${modelName} Model:\n\n${errorMessage}`,
     };
 
     // Send mail but don't block on it
@@ -34,6 +42,4 @@ const modelErrorEmailSent: PayloadHandler = async (req: PayloadRequest, res) => 
     console.error("Email send failed:", error);
     return res.status(500).json({ message: "Failed to send error email." });
   }
-};
-
-export default modelErrorEmailSent
+}

@@ -37,7 +37,7 @@ import { Category } from "./payload/collections/Category/Category";
 import { Tags } from "./payload/collections/Tags/Tags";
 import { PrivateRapps } from "./payload/collections/PrivateRapps";
 // import modelErrorEmailSent from "./payload/endpoints/modelErrorEmailSent;
-import modelErrorEmailSent from "./payload/endpoints/modelErrorEmailSent";
+// import modelErrorEmailSent from "./payload/endpoints/modelErrorEmailSent";
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
@@ -82,11 +82,19 @@ export default buildConfig({
       handler: handler,
       method: "post",
     },
-    // {
-    //   path: "/model-error-email-sent",
-    //   handler: modelErrorEmailSent,
-    //   method: "post",
-    // },
+    {
+      path: "/model-error-email-sent",
+      method: "post",
+      handler: async (req, res, next) => {
+        try {
+          const { modelErrorEmailSent } = await import("./payload/endpoints/modelErrorEmailSent");
+          return modelErrorEmailSent(req, res, next);
+        } catch (err) {
+          console.error("❌ Failed to load modelErrorEmailSent endpoint:", err);
+          return res.status(500).json({ error: "Internal Server Error" });
+        }
+      },
+    },
     {
       path: "/runModel/:id",
       handler: runModelHandler,
