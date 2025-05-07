@@ -29,6 +29,8 @@ import ApplicantProposalCard from "./applicantPropsalCard";
 
 
 import BountyReward from "./bountyReward";
+import axios from "axios";
+import { toast } from "sonner";
 
 interface BountyProps {
   bounty: any;
@@ -62,6 +64,7 @@ interface Applicant {
     file: string; // ID of product_files document
     submittedAt: string;
     notes?: string;
+    status?: string;
     filename?: string; // For UI display
     url?: string; // For UI display
   }>;
@@ -117,6 +120,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     hasMore: true,
   });
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [loadingType, setLoadingType] = useState<null | "accepted" | "rejected">(null);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
   const [showFinalSubmission, setShowFinalSubmission] = useState(false);
 
@@ -706,6 +710,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   Notes: {submission.notes}
                 </p>
               )}
+              <p className="text-xs text-white p-1 rounded-lg bg-indigo-600 mt-1 w-max">
+                {submission.status}
+              </p>
             </div>
             <a
               href={submission.url || "#"}
@@ -718,8 +725,52 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             </a>
           </div>
         ))}
+        {selectedApplicant.finalSubmissions?.find(sub => sub.status === 'pending')?.status && (
+        <div className="flex gap-2 justify-end">
+          <button onClick={() => handleStatusChange("accepted")} className="bg-green-600 px-2 py-1 rounded-lg"> {loadingType === "accepted" ? "Accepting..." : "Accept"}</button>
+          <button onClick={() => handleStatusChange("rejected")} className="bg-red-600 px-2 py-1 rounded-lg">{loadingType === "rejected" ? "Rejecting..." : "Reject"}</button>
+        </div>
+        )}
       </div>
     );
+  };
+
+  const handleStatusChange = async (
+    status: "accepted" | "rejected",
+  ) => {
+    try {
+      setLoadingType(status === "accepted" ? "accepted" : "rejected");
+      const { data: existingBounty } = await axios.get(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`
+      );
+
+      const updatedSubmissionStatus = existingBounty.applicants.map((applicant) => {
+        const isTargetApplicant = applicant.userId === selectedApplicant.userId;
+        return {
+          ...applicant,
+          finalSubmissions: isTargetApplicant && Array.isArray(applicant.finalSubmissions)
+          ? applicant.finalSubmissions.map((submission) => ({
+              ...submission,
+              status: status, // Update each submission's status
+            }))
+          : applicant.finalSubmissions,
+        };
+      });
+
+      await axios.patch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
+        { applicants: updatedSubmissionStatus }
+      );
+
+      toast.success(`Final Submission ${status} successfully!`);
+      setLoadingType(null);
+      window.location.reload();
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to update status.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
