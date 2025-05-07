@@ -217,9 +217,7 @@ const Navbar = ({ user }) => {
               )}
             </div>
             <div className="flex flex-row ml-2">
-              <div className="px-2">
-                <NotificationBell />
-              </div>
+              <div className="px-2">{user && <NotificationBell />}</div>
               <div className="checkprofile">
                 <AccountDropdown4 user={user} />
               </div>
@@ -329,7 +327,9 @@ const Navbar = ({ user }) => {
                 onClick={() => handleCategoryClick(category)}
                 className="flex flex-row items-center justify-between text-sm font-bold hover:text-muted-foreground transition-colors rounded-lg py-1 px-2 bg-white/[0.1]"
               >
+
                 {category?.label?.toUpperCase()}
+
               </button>
             ))}
           </div>

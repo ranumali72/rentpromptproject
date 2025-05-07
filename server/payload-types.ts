@@ -549,6 +549,16 @@ export interface Bounty {
         applicantStatus?: ('pending' | 'approved' | 'rejected') | null;
         rejectionReason?: string | null;
         winner?: boolean | null;
+        finalSubmissions?:
+          | {
+              file: string | ProductFile;
+              submittedAt: string;
+              notes?: string | null;
+              status: 'pending' | 'accepted' | 'rejected';
+              id?: string | null;
+            }[]
+          | null;
+        rewardJoules?: number | null;
         message?: string | null;
         id?: string | null;
       }[]

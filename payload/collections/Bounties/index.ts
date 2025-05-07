@@ -26,6 +26,7 @@ import { createChatRoomOnAccept } from "./hooks/createChatRoomOnAccept";
 import CustomUseCaseSelect from "../../components/CustomUseCaseSelect";
 
 import updateUserAppliedBounties from "../Users/hooks/updateUserAppliedBounties";
+import { bountyReward } from "../../endpoints/bounty-reward";
 
 
 export const Bounties: CollectionConfig = {
@@ -63,6 +64,11 @@ export const Bounties: CollectionConfig = {
       path: "/bounty-detail/:bountyId",
       method: "get",
       handler: bountyDetail,
+    },
+    {
+      path: "/bounty-reward/:bountyId",
+      method: "post",
+      handler: bountyReward,
     },
   ],
 
@@ -391,43 +397,80 @@ export const Bounties: CollectionConfig = {
               "Mark if this applicant is a winner. Multiple winners are allowed.",
           },
         },
-
-        //         {
-        //           name: "status",
-        //           label: "Status",
-        //           type: "select",
-        //           required: true,
-        //           defaultValue: "applied",
-        //           options: [
-        //             {
-        //               label: "Applied",
-        //               value: "applied",
-        //             },
-        //             {
-        //               label: "Accepted",
-        //               value: "accepted",
-        //             },
-        //             {
-        //               label: "Rejected",
-        //               value: "rejected",
-        //             },
-        //           ],
-        //           access: {
-        //             // Allow only admins or the owner of the bounty to update the status
-        //             update: ({ req: { user }, doc }) => {
-        //               console.log("doc", doc);
-        //               // Check if the user is an admin or the user who created the bounty (bounty owner)
-        //               return user?.role === "admin" || doc.user?.toString() === user?.id;
-        //             },
-        //             // Allow everyone to read the status
-        //             read: () => true,
-        //           },
-        //           admin: {
-        //             description: "Track the status of the applicant.",
-        //             readOnly: false,
-        //           },
-        //         },
-
+        // Add this new field for final submissions
+        {
+          name: "finalSubmissions",
+          label: "Final Submissions",
+          type: "array",
+          admin: {
+            description: "Final work submissions from the applicant (max 3 allowed)",
+            condition: (data, siblingData) => siblingData.applicantStatus === "approved",
+          },
+          fields: [
+            {
+              name: "file",
+              type: "upload",
+              relationTo: "product_files",
+              required: true,
+              admin: {
+                description: "Upload the final submission file",
+              },
+            },
+            {
+              name: "submittedAt",
+              type: "date",
+              required: true,
+              admin: {
+                readOnly: true,
+                date: {
+                  pickerAppearance: "dayAndTime",
+                  displayFormat: "MMM dd yyyy HH:mm",
+                },
+              },
+              defaultValue: () => new Date(),
+            },
+            {
+              name: "notes",
+              type: "textarea",
+              required: false,
+              admin: {
+                description: "Any additional notes about this submission",
+              },
+            },
+            {
+              name: "status",
+              label: "Submission Status",
+              type: "select",
+              options: [
+                { label: "Pending", value: "pending" },
+                { label: "Accepted", value: "accepted" },
+                { label: "Rejected", value: "rejected" },
+              ],
+              defaultValue: "pending",
+              access: {
+                update: isOwnerOrAdminFieldAccess,
+              },
+              required: true,
+            },
+          ],
+          maxRows: 3,
+          hooks: {
+            beforeValidate: [
+              async ({ value }) => {
+                if (value && value.length > 3) {
+                  throw new Error("Maximum of 3 final submissions allowed per applicant");
+                }
+                return value;
+              },
+            ],
+          },
+        },
+        {
+          name: "rewardJoules",
+          label: "Rewarded Joules",
+          required: false,
+          type: "number",
+        },
         {
           name: "message",
           label: "Message",
