@@ -20,7 +20,7 @@ import { Checkbox } from "../ui/checkbox";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ApplicantProposalCard from "./applicantPropsalCard";
-
+import { Loader2 } from "lucide-react";
 interface BountyProps {
   bounty: any;
   user: any | null;
@@ -696,8 +696,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               <div className={`relative ${maximized ? "h-full" : "h-[460px]"}`} >
                 {loading && !isUploading && (
                   <div className="absolute inset-0 flex items-center justify-center bg-indigo-800/50 z-10">
-                    <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-white"></div>
+                    <div className="flex justify-center items-center py-4">
+                    <Loader2 className="h-8 w-8 spin-animation font-normal" />
                   </div>
+                  </div>
+                  
                 )}
 
                 {chatOpen ||
@@ -707,7 +710,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     <div className="flex-1 bg-indigo-800/30 rounded h-full">
                       <div
                         ref={chatContainerRef}
-                        className={`chat-container space-y-4 py-4 px-4 ${maximized ? "h-[calc(100vh-160px)] pb-16" : "h-[405px]"} overflow-auto no-scrollbar`}
+                        className={`chat-container space-y-3 py-3 overflow-auto no-scrollbar ${maximized ? "h-[calc(100vh-160px)]" : "h-[405px]"
+                          } pb-7`}
                       >
                         <div className="mb-4 text-sm bg-indigo-600/80 w-fit px-4 py-3 rounded-lg shadow-md backdrop-blur-sm border border-indigo-500/30">
                           <p className="font-medium mb-1">
