@@ -138,9 +138,6 @@ const BountyReward = ({bounty, user}:BountyRewardProps) => {
               />
             </div>
           )}
-          <div>{JSON.stringify(selectedAmounts)}</div>
-          <div>{JSON.stringify(totalAmount)}</div>
-          <div>{JSON.stringify(bounty.estimatedPrice)}</div>
         </div>
       ))}
       <div className="mt-4 text-sm white">
