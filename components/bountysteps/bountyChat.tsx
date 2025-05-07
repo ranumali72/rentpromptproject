@@ -71,11 +71,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const isValidId = (id: any): boolean =>
     typeof id === "string" && /^[0-9a-fA-F]{24}$/.test(id);
 
-  // Debugging: Log user and bounty props
-  useEffect(() => {
-    console.log("User prop:", JSON.stringify(user, null, 2));
-    console.log("Bounty prop:", JSON.stringify(bounty, null, 2));
-  }, [user, bounty]);
 
   const isOwner =
     user &&
@@ -192,7 +187,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         if (!response.ok) throw new Error("Failed to fetch chat room");
 
         const data = await response.json();
-        console.log("Chat room response:", data);
         if (data.docs && data.docs.length > 0) {
           setChatRoomId(data.docs[0].id);
           fetchMessages(data.docs[0].id, 1, true);
@@ -238,7 +232,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
       if (!response.ok) throw new Error("Failed to fetch messages");
       const data = await response.json();
-      console.log("Messages response:", data);
 
       const formattedMessages: Message[] = data.docs.map((msg: any) => ({
         id: msg.id,
@@ -426,34 +419,48 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     }
   };
 
+
+  function getFileId(fileReference: any): string {
+    if (!fileReference) return '';
+    
+    if (typeof fileReference === 'string') {
+      return fileReference;
+    }
+    
+    if (fileReference.id) {
+      return fileReference.id;
+    }
+    
+    if (fileReference._id) {
+      return fileReference._id;
+    }
+    
+    console.warn('Unrecognized file reference format:', fileReference);
+    return '';
+  }
+  
+  
+
   const handleSendFinalSubmission = async () => {
-    if (
-      !finalSubmissionPreview ||
-      !selectedApplicant ||
-      !user ||
-      !isValidId(user.id)
-    ) {
+    if (!finalSubmissionPreview || !selectedApplicant || !user || !isValidId(user.id)) {
       setError("Invalid user or applicant");
       return;
     }
-
+  
     try {
       setIsUploading(true);
       setError(null);
-
-      // Check if user has reached submission limit
-      const currentSubmissions =
-        selectedApplicant.finalSubmissions?.length || 0;
+  
+      // Check submission limit
+      const currentSubmissions = selectedApplicant.finalSubmissions?.length || 0;
       if (currentSubmissions >= 3) {
-        throw new Error(
-          "You have reached the maximum number of submissions (3)"
-        );
+        throw new Error("You have reached the maximum number of submissions (3)");
       }
-
-      // Upload the file
+  
+      // Upload file
       const formData = new FormData();
       formData.append("file", finalSubmissionPreview.file);
-
+  
       const uploadResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/product_files`,
         {
@@ -462,87 +469,70 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           body: formData,
         }
       );
-
+  
       const uploadData = await uploadResponse.json();
 
-      if (!uploadResponse.ok) {
-        throw new Error(uploadData.message || "File upload failed");
-      }
-
-      // Prepare the new submission
+      if (!uploadResponse.ok) throw new Error(uploadData.message || "File upload failed");
+  
+      // Prepare new submission
       const newSubmission = {
         file: uploadData.doc.id,
         submittedAt: new Date().toISOString(),
         notes: finalSubmissionPreview.notes || "",
       };
-
-      // Update the bounty with the new submission
-      const updatedApplicants = (bounty.applicants || []).map(
-        (app: Applicant) => {
-          const updatedApp = {
+  
+      // Update bounty with sanitized submissions
+      const updatedApplicants = (bounty.applicants || []).map((app: Applicant) => {
+        const sanitizedSubmissions = (app.finalSubmissions || []).map(sub => ({
+          ...sub,
+          file: getFileId(sub.file) // Using our helper function
+        }));
+  
+        if (app.userId === selectedApplicant.userId) {
+          return {
             ...app,
-            relatedFile: sanitizeRelatedFile(app.relatedFile),
+            finalSubmissions: [...sanitizedSubmissions, newSubmission],
           };
-          if (app.userId === selectedApplicant.userId) {
-            updatedApp.finalSubmissions = [
-              ...(app.finalSubmissions || []),
-              newSubmission,
-            ];
-          }
-          return updatedApp;
         }
-      );
-
-      console.log(
-        "Updating applicants with:",
-        JSON.stringify(updatedApplicants, null, 2)
-      );
-
+        return {
+          ...app,
+          finalSubmissions: sanitizedSubmissions,
+        };
+      });
+  
       const updateResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            applicants: updatedApplicants,
-          }),
+          body: JSON.stringify({ applicants: updatedApplicants }),
           credentials: "include",
         }
       );
-
+  
       const updateData = await updateResponse.json();
-      console.log("Update response:", updateData);
 
-      if (!updateResponse.ok) {
-        throw new Error(
-          updateData.message || "Failed to update final submission"
-        );
-      }
-
-      // Update local state for UI
-      setSelectedApplicant((prev) => {
-        if (!prev) return null;
-        return {
-          ...prev,
-          finalSubmissions: [
-            ...(prev.finalSubmissions || []),
-            {
-              file: uploadData.doc.id,
-              submittedAt: newSubmission.submittedAt,
-              notes: newSubmission.notes,
-              filename: finalSubmissionPreview.filename,
-              url: uploadData.doc.url,
-            },
-          ],
-        };
-      });
-
+      if (!updateResponse.ok) throw new Error(updateData.message || "Update failed");
+  
+      // Update local state
+      setSelectedApplicant(prev => prev ? {
+        ...prev,
+        finalSubmissions: [
+          ...(prev.finalSubmissions || []),
+          {
+            file: uploadData.doc.id,
+            submittedAt: newSubmission.submittedAt,
+            notes: newSubmission.notes,
+            filename: finalSubmissionPreview.filename,
+            url: uploadData.doc.url,
+          },
+        ],
+      } : null);
+  
       clearFinalSubmissionPreview();
     } catch (err) {
       console.error("Error submitting final work:", err);
-      setError(
-        err instanceof Error ? err.message : "Failed to submit final work"
-      );
+      setError(err instanceof Error ? err.message : "Failed to submit final work");
     } finally {
       setIsUploading(false);
     }
@@ -598,134 +588,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       await fetchMessages(chatRoomId, 1, true);
     } finally {
       setIsUploading(false);
-    }
-  };
-
-  const handleAcceptApplicant = async () => {
-    if (
-      !selectedApplicant ||
-      !isOwner ||
-      !isValidId(selectedApplicant.userId)
-    ) {
-      setError("Invalid applicant or owner");
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setError(null);
-      const updatedApplicants = (bounty.applicants || []).map(
-        (app: Applicant) => {
-          const updatedApp = {
-            ...app,
-            relatedFile: sanitizeRelatedFile(app.relatedFile),
-          };
-          if (app.userId === selectedApplicant.userId) {
-            updatedApp.applicantStatus = "approved";
-          }
-          return updatedApp;
-        }
-      );
-
-      console.log(
-        "Accepting applicant with:",
-        JSON.stringify(updatedApplicants, null, 2)
-      );
-
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            applicants: updatedApplicants,
-          }),
-          credentials: "include",
-        }
-      );
-
-      const responseData = await response.json();
-      console.log("Accept applicant response:", responseData);
-
-      if (!response.ok) throw new Error("Failed to update applicant status");
-
-      setChatOpen(true);
-      const chatResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatrooms?where[bounty][equals]=${bounty.id}&where[applicant][equals]=${selectedApplicant.userId}&depth=1`,
-        { credentials: "include" }
-      );
-      const chatData = await chatResponse.json();
-      console.log("Chat room after accept:", chatData);
-      if (chatData.docs && chatData.docs.length > 0) {
-        setChatRoomId(chatData.docs[0].id);
-        fetchMessages(chatData.docs[0].id, 1, true);
-      }
-    } catch (err) {
-      console.error("Error accepting applicant:", err);
-      setError("Failed to accept applicant");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleRejectApplicant = async () => {
-    if (
-      !selectedApplicant ||
-      !isOwner ||
-      !isValidId(selectedApplicant.userId)
-    ) {
-      setError("Invalid applicant or owner");
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setError(null);
-      const updatedApplicants = (bounty.applicants || []).map(
-        (app: Applicant) => {
-          const updatedApp = {
-            ...app,
-            relatedFile: sanitizeRelatedFile(app.relatedFile),
-          };
-          if (app.userId === selectedApplicant.userId) {
-            updatedApp.applicantStatus = "rejected";
-          }
-          return updatedApp;
-        }
-      );
-
-      console.log(
-        "Rejecting applicant with:",
-        JSON.stringify(updatedApplicants, null, 2)
-      );
-
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            applicants: updatedApplicants,
-          }),
-          credentials: "include",
-        }
-      );
-
-      const responseData = await response.json();
-      console.log("Reject applicant response:", responseData);
-
-      if (!response.ok) throw new Error("Failed to update applicant status");
-
-      setSelectedApplicant(null);
-      setViewChat(false);
-      setChatOpen(false);
-      setMessages([]);
-      setChatRoomId(null);
-    } catch (err) {
-      console.error("Error rejecting applicant:", err);
-      setError("Failed to reject applicant");
-    } finally {
-      setLoading(false);
     }
   };
 
