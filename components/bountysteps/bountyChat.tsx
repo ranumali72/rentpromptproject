@@ -26,6 +26,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ApplicantProposalCard from "./applicantPropsalCard";
+import BountyReward from "./bountyReward";
 
 interface BountyProps {
   bounty: any;
@@ -759,7 +760,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           )}
         </button>
       </div>
-
       {/* Tab Content */}
       <div
         className={`bg-indigo-800/50 rounded-lg ${maximized ? "h-[calc(100vh-100px)]" : "h-[500px]"}`}
@@ -866,7 +866,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               // Applicant List
               <div className="h-full">
                 {isOwner ? (
-                  <ul className="divide-y divide-indigo-700">
+                  <div><ul className="divide-y divide-indigo-700">
                     {(bounty.applicants || []).map((applicant: Applicant) => (
                       <li
                         key={applicant.userId}
@@ -907,6 +907,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                       </li>
                     ))}
                   </ul>
+                  <BountyReward bounty={bounty} user={user} /></div>
                 ) : isApprovedApplicant ? (
                   <ul className="divide-y divide-indigo-700">
                     {(bounty.applicants || [])
