@@ -27,7 +27,6 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ApplicantProposalCard from "./applicantPropsalCard";
 
-import { Loader2 } from "lucide-react";
 
 import BountyReward from "./bountyReward";
 
@@ -982,7 +981,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                       <div
                         ref={chatContainerRef}
                         className={`chat-container space-y-3 py-3 overflow-auto no-scrollbar ${maximized ? "h-[calc(100vh-160px)]" : "h-[405px]"
-                          } pb-7`}
+                          } pb-7`}>
 
                     {/* Final Submission Toggle */}
                     <div className="flex border-b border-indigo-700">
@@ -1275,6 +1274,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                         </div>
                       </>
                     )}
+                  </div>
+                  </div>
                   </>
                 )}
 

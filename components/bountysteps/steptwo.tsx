@@ -203,37 +203,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                   }));
                 }
               }}              
-              // onChange={(e) => {
-              //   const newDate = e.target.value;
-              //   const currentDate = formData.completionDate;
-        
-              //   if (formData.status === "approved") {
-              //     if (!currentDate || new Date(newDate) > new Date(currentDate)) {
-              //       setFormData((prev) => ({
-              //         ...prev,
-              //         completionDate: newDate,
-              //       }));
-              //       setErrors((prevErrors) => ({
-              //         ...prevErrors,
-              //         completionDate: "",
-              //       }));
-              //     } else {
-              //       setErrors((prevErrors) => ({
-              //         ...prevErrors,
-              //         completionDate: "You can only increase the completion timeline.",
-              //       }));
-              //     }
-              //   } else {
-              //     setFormData((prev) => ({
-              //       ...prev,
-              //       completionDate: newDate,
-              //     }));
-              //     setErrors((prevErrors) => ({
-              //       ...prevErrors,
-              //       completionDate: "",
-              //     }));
-              //   }
-              // }}
+      
               min={today}
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
               required
@@ -291,41 +261,11 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                 }
               }}
               
-              // onChange={(e) => {
-              //   const newDate = e.target.value;
-              //   const currentDate = formData.applyExpireDate;
         
-              //   if (formData.status === "approved") {
-              //     if (!currentDate || new Date(newDate) > new Date(currentDate)) {
-              //       setFormData((prev) => ({
-              //         ...prev,
-              //         applyExpireDate: newDate,
-              //       }));
-              //       setErrors((prevErrors) => ({
-              //         ...prevErrors,
-              //         applyExpireDate: "",
-              //       }));
-              //     } else {
-              //       // Show error if user tries to decrease the timeline
-              //       setErrors((prevErrors) => ({
-              //         ...prevErrors,
-              //         applyExpireDate: "You can only increase the expiry timeline.",
-              //       }));
-              //     }
-              //   } else {
-              //     setFormData((prev) => ({
-              //       ...prev,
-              //       applyExpireDate: newDate,
-              //     }));
-              //     setErrors((prevErrors) => ({
-              //       ...prevErrors,
-              //       applyExpireDate: "",
-              //     }));
-              //   }
-              // }}
               min={today}
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
               required
+              max={formData.completionDate || undefined}
               disabled={formData.status === "pending"}
               onClick={(e) => (e.target as HTMLInputElement).showPicker()} // This line ensures the date picker opens on click
             />
