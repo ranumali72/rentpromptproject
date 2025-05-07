@@ -13,24 +13,25 @@ const NotificationList = ({
   onClick?: () => void;
   key?: string;
 }) => {
-  // if (!notif) return null;
   return (
     <div
-    key={key}
+      key={key}
       onClick={onClick}
-      className={`border-b px-4 py-3 hover:bg-indigo-600 cursor-pointer transition ${
-        notif?.read === true  ? "bg-indigo-300" : "bg-indigo-900"
+      className={`border-b px-4 py-3 hover:bg-indigo-600 hover:shadow-md cursor-pointer transition-all duration-200 ${
+        notif?.read === true ? "bg-indigo-600 text-white" : "bg-indigo-700 text-white"
       }`}
     >
-      <Link href={notif.link || "#"} className="flex gap-2">
-        {!notif.read && (
-          <span className="h-2 w-2 mt-2 bg-green-500 rounded-full" />
-        )}
-        <div>
-          <div className="text-sm font-medium text-white">
+      <Link href={notif.link || "#"} className="flex items-start gap-3">
+        <div className="flex-shrink-0 pt-1">
+          {!notif.read && (
+            <span className="h-3 w-3 block bg-green-400 rounded-full animate-pulse" />
+          )}
+        </div>
+        <div className="flex-grow">
+          <div className={`text-sm font-medium line-clamp-3 ${notif?.read ? "text-white" : "text-white"}`}>
             {notif.message}
           </div>
-          <div className="text-xs text-white">
+          <div className={`text-xs mt-1 ${notif?.read ? "text-indigo-600" : "text-indigo-200"}`}>
             {new Date(notif.createdAt).toLocaleString()}
           </div>
         </div>
@@ -38,4 +39,5 @@ const NotificationList = ({
     </div>
   );
 };
-export default NotificationList
+
+export default NotificationList;

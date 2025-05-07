@@ -775,7 +775,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           <img
             src={message.media.url}
             alt={message.media.filename}
-            className="max-w-full h-auto rounded-md max-h-64 object-contain"
+            className="max-w-full h-auto rounded-md max-h-64 object-contain bg-indigo-800/30 p-1"
             onError={(e) => {
               e.currentTarget.src = "/fallback-image.png";
             }}
@@ -786,7 +786,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               download={message.media.filename}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center px-3 py-1.5 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 transition-colors"
+              className="inline-flex items-center px-3 py-1.5 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 transition-colors shadow-sm"
             >
               Download Image
             </a>
@@ -795,14 +795,14 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       );
     } else if (message.file) {
       return (
-        <div className="flex items-center gap-2 p-2 bg-indigo-700/50 rounded">
-          <File size={16} className="flex-shrink-0" />
+        <div className="flex items-center gap-2 p-2 bg-indigo-700/50 rounded-md shadow-sm">
+          <File size={16} className="flex-shrink-0 text-indigo-300" />
           <a
             href={message.file.url}
             download={message.file.filename}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center px-3 py-1.5 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 transition-colors"
+            className="inline-flex items-center px-3 py-1.5 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 transition-colors truncate max-w-[180px]"
           >
             {message.file.filename}
           </a>
@@ -864,16 +864,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       } flex flex-col overflow-hidden`}
     >
       {/* Tabs */}
-      <div className="flex p-2 gap-2">
+      <div className="flex bg-indigo-900">
         <button
           onClick={() => {
             setActiveTab("description");
             goBack();
           }}
-          className={`flex-1 py-2 px-4 rounded-lg transition-colors duration-200 ${
+          className={`flex-1 py-2 px-4 transition-colors duration-200 ${
             activeTab === "description"
-              ? "bg-indigo-900 font-semibold shadow-inner"
-              : "bg-transparent hover:bg-indigo-500"
+              ? "bg-indigo-600 font-semibold shadow-inner"
+              : "bg-indigo-800 hover:bg-indigo-500"
           }`}
         >
           Description
@@ -883,10 +883,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             setActiveTab("applicants");
             goBack();
           }}
-          className={`flex-1 py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors duration-200 ${
+          className={`flex-1 py-2 px-4 flex items-center justify-center gap-2 transition-colors duration-200 ${
             activeTab === "applicants"
-              ? "bg-indigo-900 font-semibold shadow-inner"
-              : "bg-transparent hover:bg-indigo-500"
+              ? "bg-indigo-600 font-semibold shadow-inner"
+              : "bg-indigo-800 hover:bg-indigo-500"
           }`}
         >
           {isOwner ? "Applicants" : "Discussion"}
@@ -904,9 +904,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       >
         {activeTab === "description" && (
           <div
-            className={`relative mx-1 overflow-y-auto whitespace-nowrap no-scrollbar ${maximized ? "h-[calc(100vh-100px)]" : "h-[490px]"}`}
+            className={`relative overflow-y-auto whitespace-nowrap no-scrollbar ${maximized ? "h-[calc(100vh-100px)]" : "h-[490px]"}`}
           >
-            <div className="sticky top-0 bg-indigo-900 py-2 px-4 text-white w-full flex justify-between items-center z-10 rounded-lg">
+            <div className="sticky top-0 bg-indigo-600 py-2 px-4 text-white w-full flex justify-between items-center z-10">
               <h3 className="font-medium">Requirements</h3>
               <button
                 className="text-white p-1 hover:bg-indigo-700 rounded-md transition-colors"
@@ -950,8 +950,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         )}
 
         {activeTab === "applicants" && (
-          <div className="relative mx-1 h-full">
-            <div className="sticky top-0 bg-indigo-900 py-2 px-4 text-white w-full flex justify-between items-center z-10 rounded-lg">
+          <div className="relative h-full">
+            <div className="sticky top-0 bg-indigo-600 py-2 px-4 text-white w-full flex justify-between items-center z-10 ">
               <div>
                 {viewChat || chatOpen ? (
                   <div className="flex items-center gap-2">
@@ -1098,7 +1098,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               </div>
             ) : (
               // Chat View
-              <div className={`relative ${maximized ? "h-full" : "h-[460px]"}`}>
+              <div className={`relative ${maximized ? "h-full" : "h-[460px]"}`} >
                 {loading && !isUploading && (
                   <div className="absolute inset-0 flex items-center justify-center bg-indigo-800/50 z-10">
                     <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-white"></div>
