@@ -49,6 +49,16 @@ const initialFilters = {
       options: [],
     },
     {
+      title: "Generation Type",
+      options: [
+        { label: "All", value: "all", checked: true },
+        { label: "Text", value: "text", checked: false },
+        { label: "Image", value: "image", checked: false },
+        { label: "Audio", value: "audio", checked: false },
+        { label: "Video", value: "video", checked: false },
+      ],
+    },
+    {
       title: "Model",
       options: [
         // { label: "All", value: "all", checked: true },
@@ -527,6 +537,29 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         .map((option) => option.value);
 
       if (section.title === "Generation Type") {
+        const isAllSelected = activeOptions.includes("all") || activeOptions.length === 0;
+        newGenerationTypeString = isAllSelected ? "" : activeOptions.join(",");
+        if (!isAllSelected) {
+          newRentReelFilterCriteria["generationType"] = activeOptions;
+
+          // Update URL with generationType parameter
+          if (typeof window !== "undefined") {
+            const url = new URL(window.location.href);
+            url.searchParams.set("generationType", activeOptions.join(","));
+            window.history.replaceState({}, "", url.toString());
+          }
+        } else {
+          delete newRentReelFilterCriteria["generationType"];
+
+          // Remove generationType from URL
+          if (typeof window !== "undefined") {
+            const url = new URL(window.location.href);
+            url.searchParams.delete("generationType");
+            window.history.replaceState({}, "", url.toString());
+          }
+        }
+      }
+      if (section.title === "Sort By") {
         const isAllSelected = activeOptions.includes("all") || activeOptions.length === 0;
         newGenerationTypeString = isAllSelected ? "" : activeOptions.join(",");
         if (!isAllSelected) {
