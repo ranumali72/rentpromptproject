@@ -450,7 +450,7 @@ export const Bounties: CollectionConfig = {
               access: {
                 update: isOwnerOrAdminFieldAccess,
               },
-              required: true,
+              required: false,
             },
           ],
           maxRows: 3,

@@ -44,8 +44,11 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
           applicantStatus: isTargetApplicant
             ? status
             : applicant.applicantStatus,
-          rejectionReason:
-            isTargetApplicant && status === "rejected" ? reason : "",
+            rejectionReason: isTargetApplicant
+            ? status === "rejected"
+              ? reason
+              : applicant.rejectionReason // keep existing reason if not rejecting
+            : applicant.rejectionReason,
           // relatedFile: applicant.relatedFile?.map((file) => file.id) || [],
         };
       });

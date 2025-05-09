@@ -554,7 +554,7 @@ export interface Bounty {
               file: string | ProductFile;
               submittedAt: string;
               notes?: string | null;
-              status: 'pending' | 'accepted' | 'rejected';
+              status?: ('pending' | 'accepted' | 'rejected') | null;
               id?: string | null;
             }[]
           | null;
