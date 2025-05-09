@@ -5,7 +5,6 @@ import { toast } from "sonner";
 
 interface BountyRewardProps {
     bounty: any;
-    user: any | null;
 }
 
 interface Applicant {
@@ -26,7 +25,7 @@ interface Applicant {
     relatedFile?: string[]; // Array of product_files IDs
   }
 
-const BountyReward = ({bounty, user}:BountyRewardProps) => {
+const BountyReward = ({bounty}:BountyRewardProps) => {
     const [isLoading, setIsLoading] = useState(false);
     const [acceptedSubmissionUsers, setAcceptedSubmissionUsers] = useState<Applicant[]>([]);
     const [selected, setSelected] = useState<string | null>(null);
@@ -92,7 +91,9 @@ const BountyReward = ({bounty, user}:BountyRewardProps) => {
             if (response.ok) {
               const result = await response.json();
               setIsLoading(false);
+              toast.success("Released rewards successfully.");
               setIsModalOpen(false);
+              window.location.reload();
             } else {
               toast.error("Failed to release joules.");
             }
@@ -104,12 +105,15 @@ const BountyReward = ({bounty, user}:BountyRewardProps) => {
         releaseJoules();
       }
     return(
-        <>
+        <div className="ml-3">
         <button onClick={() => {
             getSubmissionUsers();
             setIsModalOpen(true);
-          }} 
-            className="bg-indigo-900 w-max rounded-lg p-2 mt-4">Release joules</button>
+          }}
+          disabled={bounty.rewardReleased}
+          className={`bg-indigo-900 w-max rounded-lg p-2 mt-4 ${
+            bounty.rewardReleased ? "opacity-50 cursor-not-allowed" : ""
+          }`}>Release joules</button>
         <SpaceModal
         title=""
         description=""
@@ -151,8 +155,8 @@ const BountyReward = ({bounty, user}:BountyRewardProps) => {
       </div>
       <Button onClick={handleReleaseJoules}>{isLoading ? 'Releasing Joules..' : 'Release joules'}</Button>
       </div>
-      </SpaceModal>
-        </>
+        </SpaceModal>
+        </div>
         
     );
 }

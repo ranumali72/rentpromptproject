@@ -2,7 +2,6 @@ import { PayloadRequest } from "payload/types";
 import { getPayloadClient } from "../../server/get-payload";
 import { Bounty, Purchase } from "@/server/payload-types";
 import CustomError from "../access/customError";
-import { toast } from "sonner";
 
 export const purchaseBounty: any = async ({
   req,
@@ -15,21 +14,17 @@ export const purchaseBounty: any = async ({
   res: any;
   operation: string;
 }): Promise<Bounty> => {
+
   const { user } = req;
   const userId = user?.id;
 
   const bounty: any = doc as Bounty;
   let payload: any;
-  if (req.method === "POST" && operation === "create") {
+  if (req.method === "POST" && operation === "create" || "update") {
     try {
       payload = await getPayloadClient();
 
-      const user: any = await payload.findByID({
-        collection: "users",
-        id: userId,
-      });
-
-      if (!user) {
+      if (!req.user) {
         throw new CustomError("You must be logged in to create a bounty.", 403);
       }
 
@@ -74,6 +69,7 @@ export const purchaseBounty: any = async ({
             bounties: user.bounties ? [...OldBounties, bounty.id] : [bounty.id],
             purchases: user.purchases ? [...purchaseIds, purchase.id] : [purchase.id],
           },
+          overrideAccess: true,
         });
 
         return res;
@@ -117,6 +113,7 @@ export const purchaseBounty: any = async ({
               data: {
                 coinBalance: updatedCoinBalance,
               },
+              overrideAccess: true,
             });
           } catch (error) {
             throw new CustomError("Error updating user document.");

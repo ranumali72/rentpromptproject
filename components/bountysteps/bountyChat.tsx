@@ -745,24 +745,15 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             </a>
           </div>
         ))}
-        {selectedApplicant.finalSubmissions?.find(
-          (sub) => sub.status === "pending"
-        )?.status && (
-          <div className="flex gap-2 justify-end">
-            <button
-              onClick={() => handleStatusChange("accepted")}
-              className="bg-green-600 px-2 py-1 rounded-lg"
-            >
-              {" "}
-              {loadingType === "accepted" ? "Accepting..." : "Accept"}
-            </button>
-            <button
-              onClick={() => handleStatusChange("rejected")}
-              className="bg-red-600 px-2 py-1 rounded-lg"
-            >
-              {loadingType === "rejected" ? "Rejecting..." : "Reject"}
-            </button>
-          </div>
+
+        {isOwner &&
+        selectedApplicant.finalSubmissions?.find(sub => sub.status === 'pending')?.status && (
+        <div className="flex gap-2 justify-end">
+          <button onClick={() => handleStatusChange("accepted")} className="bg-green-600 px-2 py-1 rounded-lg"> {loadingType === "accepted" ? "Accepting..." : "Accept"}</button>
+          <button onClick={() => handleStatusChange("rejected")} className="bg-red-600 px-2 py-1 rounded-lg">{loadingType === "rejected" ? "Rejecting..." : "Reject"}</button>
+        </div>
+
+
         )}
       </div>
     );
@@ -995,11 +986,12 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             </span>
                             <MessageCircleIcon />
                           </span>
-                        </li>
-                      ))}
-                    </ul>
-                    <BountyReward bounty={bounty} user={user} />
-                  </div>
+
+                      </li>
+                    ))}
+                  </ul>
+                  <BountyReward bounty={bounty} /></div>
+
                 ) : isApprovedApplicant ? (
                   <ul className="divide-y divide-indigo-700">
                     {(bounty.applicants || [])
