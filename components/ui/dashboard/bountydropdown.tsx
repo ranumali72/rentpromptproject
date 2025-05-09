@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 
 const CustomBountyDropdown = ({ options, selectedValue, onSelect, label }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const dropdownRef = useRef(null);
+  const dropdownRef = useRef(null);  
 
   const toggleDropdown = () => setIsDropdownOpen((prev) => !prev);
 

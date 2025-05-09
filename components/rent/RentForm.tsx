@@ -106,6 +106,18 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       //audio generation model    
       const { output } = runResponse;
+      if (output.error) {
+        toast.error("Currently Model are not available, Please try after some time.");
+        const emailResponse = await fetch("/api/model-error-email-sent", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ errorMessage: output.error }),
+        });
+        return;
+      }
+
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rappsPurchases/purchaseRapps`,
         {
@@ -136,13 +148,13 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
           output = output.trim();
           setOutput(output);
         }
-        else if (rapp?.modelName.toLowerCase() === 'meta/llama-4-maverick-instruct')  {
+        else if (rapp?.modelName.toLowerCase() === 'meta/llama-4-maverick-instruct') {
           const textOutput = runResponse.output
             ? runResponse.output.filter(Boolean).join(' ')
             : 'No response from model';
           setOutput(textOutput);
-      }
-        else{
+        }
+        else {
           setOutput(runResponse.output?.result || runResponse.output[0])
         }
         // setOutput(runResponse.output.result || runResponse.output[0]);
@@ -152,30 +164,30 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         setAudioFile(newAudioFile);
         setAudioKey((prevKey) => prevKey + 1);
         setOutput(runResponse.output)
-      }else if(rapp.modelType === "video"){
+      } else if (rapp.modelType === "video") {
         // setVideoOutput(runResponse?.output?.video?.url);
         setVideoOutput(runResponse?.output?.videoUrl);
         setOutput(runResponse.output)
 
       }
-      
-      else{
+
+      else {
         // const imageUrl = runResponse.output?.imageUrl || runResponse.output.result || runResponse.output[0] || runResponse.output;
-        const imageUrl = runResponse.output?.imageUrl || runResponse.output.result  || runResponse.output;
+        const imageUrl = runResponse.output?.imageUrl || runResponse.output.result || runResponse.output;
         const responseimage = await fetch(imageUrl);
-          const contentType = responseimage.headers.get("content-type");
-          
-          const blob = await responseimage.blob();
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const base64Image = reader.result as string;
-            setOutput(base64Image);
-          };
-          reader.readAsDataURL(blob);
-          setOutput(runResponse.output || runResponse.output.result || runResponse.output[0]);
-          setData(runResponse.output);
+        const contentType = responseimage.headers.get("content-type");
+
+        const blob = await responseimage.blob();
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const base64Image = reader.result as string;
+          setOutput(base64Image);
+        };
+        reader.readAsDataURL(blob);
+        setOutput(runResponse.output || runResponse.output.result || runResponse.output[0]);
+        setData(runResponse.output);
       }
-      
+
 
     } catch (error) {
       toast.dismiss();
@@ -192,7 +204,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     }
   };
 
- 
+
 
   const handleCopy = () => {
     setSpinLoading(true);
@@ -204,7 +216,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   
       navigator.clipboard.writeText(plainText).then(
         () => {
-          toast.success("Output copied as plain text");
+          toast.success("Output copied to clipboard");
           setSpinLoading(false);
         },
         (err) => {
@@ -220,39 +232,94 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const [showOptions, setShowOptions] = useState(false);
 
 
+
   const handleDownloadPdf = () => {
-    const element = document.getElementById("content-to-print");
+    if (!output) return;
 
-    html2pdf()
-      .set({
-        margin: [15, 10, 15, 10],
-        filename: 'output.pdf',
-        image: { type: 'jpeg', quality: 1 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: "#ffffff" 
-        },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      })
-      .from(element)
-      .save();
+    const converter = new showdown.Converter();
+    const html = converter.makeHtml(output);
 
-    setShowOptions(false);
+    const container = document.createElement("div");
+
+    // Create <style> tag for list numbering and append to HEAD of the temporary HTML
+    const style = document.createElement("style");
+    style.textContent = `
+      ol {
+        list-style-type: decimal;
+        margin-left: 20px;
+      }
+      ul {
+        list-style-type: disc;
+        margin-left: 20px;
+      }
+      li {
+        margin-bottom: 5px;
+      }
+    `;
+
+    const styledHtml = `
+      <div style="
+        color: black;
+        background-color: white;
+         padding: 10px 20px;
+        max-width: 800px;
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+      ">
+        ${html}
+      </div>
+    `;
+
+    container.innerHTML = styledHtml;
+    container.style.position =  "absolute";
+    container.style.top = "-9999px";
+    document.body.appendChild(container);
+    container.appendChild(style); // append style after content is there
+
+    setTimeout(() => {
+      const contentToPrint = container.firstElementChild;
+
+      if (!contentToPrint) {
+        toast.error("Failed to render content for PDF");
+        document.body.removeChild(container);
+        return;
+      }
+
+      html2pdf()
+        .set({
+          margin: [15, 10, 15, 10],
+          filename: 'output.pdf',
+          image: { type: 'jpeg', quality: 1 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: "#ffffff"
+          },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        })
+        .from(contentToPrint)
+        .save()
+        .then(() => {
+          document.body.removeChild(container);
+          setShowOptions(false);
+        });
+    }, 300);
   };
+
+ 
 
   const handleDownloadWord = () => {
 
     const converter = new showdown.Converter();
     const html = converter.makeHtml(output); // output is your Markdown string
-  
+
     const header = `
       <html xmlns:o='urn:schemas-microsoft-com:office:office' 
             xmlns:w='urn:schemas-microsoft-com:office:word' 
             xmlns='http://www.w3.org/TR/REC-html40'>
       <head><meta charset='utf-8'></head><body>`;
     const footer = `</body></html>`;
-  
+
     const sourceHTML = header + html + footer;
 
     const blob = new Blob([sourceHTML], {
@@ -375,20 +442,20 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       </div>
 
                       {variable.type === "string" && (
-                       <>
-                        <UpdatedTextArea
-                          name={variable.name}
-                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
-                          placeholder={
-                            variable.placeholder ||
-                            `Enter ${variable.displayName}`
-                          }
-                          required={true}
-                          rows={1}
-                        />
-                        <p className="text-sm text-slate-300">{variable.description}</p>
+                        <>
+                          <UpdatedTextArea
+                            name={variable.name}
+                            className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
+                            placeholder={
+                              variable.placeholder ||
+                              `Enter ${variable.displayName}`
+                            }
+                            required={true}
+                            rows={1}
+                          />
+                          <p className="text-sm text-slate-300">{variable.description}</p>
 
-                       </>
+                        </>
                       )}
 
                       {variable.type === "number" && (
@@ -422,14 +489,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                                 }
                                 // onClick={() => handleSelectOption("system", variable, option)}
                                 className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${Array.isArray(selectedOptions[variable.name])
-                                    ? selectedOptions[variable.name].includes(
-                                      option
-                                    ) // Check for multiple selections
-                                      ? "bg-indigo-900 border-muted-foreground text-white"
-                                      : "bg-indigo-700"
-                                    : selectedOptions[variable.name] === option // Single selection case
-                                      ? "bg-indigo-900 border-muted-foreground text-white"
-                                      : "bg-indigo-700"
+                                  ? selectedOptions[variable.name].includes(
+                                    option
+                                  ) // Check for multiple selections
+                                    ? "bg-indigo-900 border-muted-foreground text-white"
+                                    : "bg-indigo-700"
+                                  : selectedOptions[variable.name] === option // Single selection case
+                                    ? "bg-indigo-900 border-muted-foreground text-white"
+                                    : "bg-indigo-700"
                                   }`}
                               >
                                 {option}
@@ -456,17 +523,17 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       </div>
 
                       {variable.type === "string" && (
-                       <>
-                        <UpdatedTextArea
-                          name={variable.name}
-                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
-                          placeholder={
-                            variable.placeholder ||
-                            `Enter ${variable.displayName}`
-                          }
-                          required={true}
-                          rows={1}
-                        />
+                        <>
+                          <UpdatedTextArea
+                            name={variable.name}
+                            className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
+                            placeholder={
+                              variable.placeholder ||
+                              `Enter ${variable.displayName}`
+                            }
+                            required={true}
+                            rows={1}
+                          />
                           <p className="text-sm text-slate-300">{variable.description}</p>
                         </>
                       )}
@@ -502,14 +569,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                                 }
                                 // onClick={() => handleSelectOption("system", variable, option)}
                                 className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${Array.isArray(selectedOptions[variable.name])
-                                    ? selectedOptions[variable.name].includes(
-                                      option
-                                    ) // Check for multiple selections
-                                      ? "bg-indigo-900 border-muted-foreground text-white"
-                                      : "bg-indigo-700"
-                                    : selectedOptions[variable.name] === option // Single selection case
-                                      ? "bg-indigo-900 border-muted-foreground text-white"
-                                      : "bg-indigo-700"
+                                  ? selectedOptions[variable.name].includes(
+                                    option
+                                  ) // Check for multiple selections
+                                    ? "bg-indigo-900 border-muted-foreground text-white"
+                                    : "bg-indigo-700"
+                                  : selectedOptions[variable.name] === option // Single selection case
+                                    ? "bg-indigo-900 border-muted-foreground text-white"
+                                    : "bg-indigo-700"
                                   }`}
                               >
                                 {option}
@@ -537,17 +604,17 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
                       {variable.type === "string" && (
                         <>
-                        <UpdatedTextArea
-                          name={variable.name}
-                          className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
-                          placeholder={
-                            variable.placeholder ||
-                            `Enter ${variable.displayName}`
-                          }
-                          required={true}
-                          rows={1}
-                        />
-                        <p className="text-sm text-slate-300">{variable.description}</p>
+                          <UpdatedTextArea
+                            name={variable.name}
+                            className="w-full p-2 bg-dash border border-slate-300 rounded-lg text-lg placeholder:text-base placeholder:opacity-70"
+                            placeholder={
+                              variable.placeholder ||
+                              `Enter ${variable.displayName}`
+                            }
+                            required={true}
+                            rows={1}
+                          />
+                          <p className="text-sm text-slate-300">{variable.description}</p>
                         </>
                       )}
 
@@ -582,14 +649,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                                 }
                                 // onClick={() => handleSelectOption("system", variable, option)}
                                 className={`cursor-pointer border rounded-lg px-3 py-2 bg-gradient-to-br from-black/[0.3] via-black/[0.1] to-black/[0.4] ${Array.isArray(selectedOptions[variable.name])
-                                    ? selectedOptions[variable.name].includes(
-                                      option
-                                    ) // Check for multiple selections
-                                      ? "bg-indigo-900 border-muted-foreground text-white"
-                                      : "bg-indigo-700"
-                                    : selectedOptions[variable.name] === option // Single selection case
-                                      ? "bg-indigo-900 border-muted-foreground text-white"
-                                      : "bg-indigo-700"
+                                  ? selectedOptions[variable.name].includes(
+                                    option
+                                  ) // Check for multiple selections
+                                    ? "bg-indigo-900 border-muted-foreground text-white"
+                                    : "bg-indigo-700"
+                                  : selectedOptions[variable.name] === option // Single selection case
+                                    ? "bg-indigo-900 border-muted-foreground text-white"
+                                    : "bg-indigo-700"
                                   }`}
                               >
                                 {option}
@@ -691,15 +758,54 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     </div>
                     <div className="pt-12">
                       <div id="content-to-print"
-                     
-                           className="overflow-x-auto thin-scrollbar text-black bg-white px-10 py-12 max-w-3xl mx-auto rounded-lg shadow-md"
+
+                        className="overflow-x-auto thin-scrollbar "
                       >
-                        <ReactMarkdown
+                        {/* <ReactMarkdown
                           rehypePlugins={[rehypeSanitize]}
                           remarkPlugins={[remarkGfm]}
                           className="prose lg:prose-xl text-lg font-medium leading-relaxed break-words"
                         >
                           {output}
+                        </ReactMarkdown> */}
+                        <ReactMarkdown
+                          className="prose prose-invert max-w-none 
+                prose-p:text-white prose-p:my-2
+                prose-headings:text-white prose-headings:font-semibold prose-headings:my-4
+                prose-strong:text-white prose-strong:font-semibold
+                prose-em:text-white prose-em:italic
+                prose-code:text-slate-300 prose-code:bg-slate-800 prose-code:px-1 prose-code:rounded
+                prose-ul:my-2 prose-li:my-1 prose-li:marker:text-slate-400
+                prose-blockquote:border-l-4 prose-blockquote:border-slate-400 prose-blockquote:pl-4
+                prose-table:border-collapse prose-td:border prose-td:border-slate-600 prose-td:px-3 prose-td:py-2
+                leading-relaxed text-sm md:text-base"
+                          remarkPlugins={[remarkGfm]}
+                          components={{
+                            // Custom component overrides
+                            a: ({ node, ...props }) => (
+                              <a className="text-blue-400 hover:text-blue-300 underline" {...props} />
+                            ),
+                            ul: ({ node, ...props }) => (
+                              <ul className="list-disc pl-5" {...props} />
+                            ),
+                            ol: ({ node, ...props }) => (
+                              <ol className="list-decimal pl-5" {...props} />
+                            ),
+                            // Handle custom bullet points (•)
+                            li: ({ node, children, ...props }) => {
+                              if (typeof children === 'string' && children.startsWith('•')) {
+                                return (
+                                  <li className="flex items-start">
+                                    <span className="mr-2">•</span>
+                                    <span>{children.replace('•', '').trim()}</span>
+                                  </li>
+                                );
+                              }
+                              return <li {...props}>{children}</li>;
+                            }
+                          }}
+                        >
+                          {output || ''}
                         </ReactMarkdown>
                       </div>
                     </div>

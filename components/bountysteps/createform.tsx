@@ -65,6 +65,7 @@ export default function CreateBountyForm({ user }) {
     slug: "",
 
     bountyType: "",
+    status: "pending",
   });
 
   const [clickedButton, setClickedButton] = useState(null);
@@ -179,40 +180,36 @@ export default function CreateBountyForm({ user }) {
     if (id) {
       const fetchProduct = async () => {
         try {
-
-          const response = await fetch(
-            `/api/bounties/bounty-detail/${id}`,
-            {
+          const response = await fetch(`/api/bounties/bounty-detail/${id}`, {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
               "Access-Control-Allow-Origin": "*",
             },
             credentials: "include",
-            }
-          );
+          });
           if (response.ok) {
-
             const bountyData = await response.json();
             const bounty = bountyData.data;
 
             const completionDate =
-
               bounty?.completionDate &&
               new Date(bounty.completionDate).toISOString().split("T")[0];
+            
             setFormData({
               title: bounty?.title || "",
               content: bounty?.content || "",
               user: bounty?.product_files?.user || "",
               completionDate: completionDate || "",
-              estimatedPrice: bounty?.estimatedPrice === 0 ? 0 : bounty?.estimatedPrice,
+              estimatedPrice:
+                bounty?.estimatedPrice === 0 ? 0 : bounty?.estimatedPrice,
               product_files: bounty?.product_files || "",
               termsAccepted: "",
               slug: bounty?.slug || "",
               needsApproval: bounty?.needsApproval || "",
               tags: bounty?.tags || [],
               bountyType: bounty.bountyType,
-
+              status: bounty?.status || "",
             });
           } else {
             console.error("Failed to fetch product data.");
@@ -247,7 +244,8 @@ export default function CreateBountyForm({ user }) {
 
         return;
       }
-
+      const blogStatus =
+      formData?.status === "denied" ? "pending" : formData?.status;
       // Prepare FormData for bounty creation
 
       const formDataToSend = new FormData();
@@ -263,7 +261,7 @@ export default function CreateBountyForm({ user }) {
       formDataToSend.append("bountyType", formData.bountyType);
 
       formDataToSend.append("user", user?.id);
-
+      formDataToSend.append("status", blogStatus);
       formDataToSend.append("termsAccepted", formData.termsAccepted.toString());
 
       // Use the passed `needsApprovalValue` instead of formData.needsApproval
@@ -284,17 +282,16 @@ export default function CreateBountyForm({ user }) {
 
       let bountyResponse;
 
-
       if (id) {
         bountyResponse = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${id}?depth=0`,
 
           {
-          method: "PATCH",
+            method: "PATCH",
 
-          credentials: "include",
+            credentials: "include",
 
-          body: formDataToSend,
+            body: formDataToSend,
           }
         );
       } else {
@@ -302,17 +299,19 @@ export default function CreateBountyForm({ user }) {
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties?depth=0`,
 
           {
-          method: "POST",
+            method: "POST",
 
-          credentials: "include",
+            credentials: "include",
 
-          body: formDataToSend,
+            body: formDataToSend,
           }
         );
       }
 
       if (bountyResponse.ok) {
-        toast.success(id ? "Bounty Updated Successfully!" : "Bounty Created Successfully!");
+        toast.success(
+          id ? "Bounty Updated Successfully!" : "Bounty Created Successfully!"
+        );
         localStorage.removeItem(getStepKey());
         localStorage.removeItem(getStorageKey());
         router.push("/dashboard/bounties");
@@ -350,10 +349,12 @@ export default function CreateBountyForm({ user }) {
   useEffect(() => {
     const savedStep = localStorage.getItem(getStepKey());
     const savedData = localStorage.getItem(getStorageKey());
-    if (savedStep && !id) { // Only load step if not editing
+    if (savedStep && !id) {
+      // Only load step if not editing
       setCurrentStep(parseInt(savedStep, 10));
     }
-    if (savedData && !id) { // Only load data if not editing (unless no saved data for edit)
+    if (savedData && !id) {
+      // Only load data if not editing (unless no saved data for edit)
       try {
         const parsedData = JSON.parse(savedData);
 
@@ -431,7 +432,7 @@ export default function CreateBountyForm({ user }) {
       />
 
       <div className="flex-col flex items-center py-2 bg-dash-foreground rounded-lg md:m-6">
-        <div className="max-w-7xl w-full">
+        <div className="max-w-3xl w-full">
           <div className="space-y-4 py-4 mx-4">
             <StepNavigation step={currentStep} totalSteps={totalSteps} />
 
@@ -460,7 +461,6 @@ export default function CreateBountyForm({ user }) {
 
                 {currentStep === 2 && (
                   <button
-
                     onClick={() => setIsModalOpen(true)}
                     className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
                   >
@@ -488,7 +488,7 @@ export default function CreateBountyForm({ user }) {
                       formData.termsAccepted
                         ? "bg-green-600 hover:bg-green-700"
                         : "bg-gray-400 cursor-not-allowed"
-                      } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
+                    } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
                     disabled={!formData.termsAccepted || clickedButton !== null}
                   >
                     {isLoading && clickedButton === "submit"
@@ -502,7 +502,7 @@ export default function CreateBountyForm({ user }) {
                       formData.termsAccepted
                         ? "bg-indigo-600 hover:bg-indigo-700"
                         : "bg-gray-400 cursor-not-allowed"
-                      } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
+                    } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
                     disabled={!formData.termsAccepted || clickedButton !== null}
                   >
                     {isLoading && clickedButton === "publish"
@@ -530,7 +530,6 @@ export default function CreateBountyForm({ user }) {
         onCancel={closeModal}
         title="Confirm Cancel"
         message={`Are you sure you want to cancel?`}
-
       />
 
       {/* {isModalOpen && (

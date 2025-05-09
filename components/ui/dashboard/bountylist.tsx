@@ -95,7 +95,7 @@ const BountyList = ({
             </div>
             {data.adminReview && (
               <div
-                className="cursor-pointer"
+                 className="cursor-pointer hover:bg-indigo-800  rounded-full p-2"
                 onClick={(e) => {
                   e.stopPropagation();
                   setAdminReview(!adminReview);
@@ -123,7 +123,7 @@ const BountyList = ({
           </div>
           <p>{data.estimatedPrice}</p>
         </div>
-        <h2 className="text-lg font-semibold mb-2 break-all  whitespace-normal">
+        <h2 className="text-lg font-semibold mb-2 break-all  whitespace-normal capitalize">
          
             <Link href={`/bounties/${data.slug}`}>
               {data.title
