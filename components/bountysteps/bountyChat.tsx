@@ -725,7 +725,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             </a>
           </div>
         ))}
-        {selectedApplicant.finalSubmissions?.find(sub => sub.status === 'pending')?.status && (
+        {isOwner &&
+        selectedApplicant.finalSubmissions?.find(sub => sub.status === 'pending')?.status && (
         <div className="flex gap-2 justify-end">
           <button onClick={() => handleStatusChange("accepted")} className="bg-green-600 px-2 py-1 rounded-lg"> {loadingType === "accepted" ? "Accepting..." : "Accept"}</button>
           <button onClick={() => handleStatusChange("rejected")} className="bg-red-600 px-2 py-1 rounded-lg">{loadingType === "rejected" ? "Rejecting..." : "Reject"}</button>
