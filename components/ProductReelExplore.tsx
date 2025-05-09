@@ -6,6 +6,7 @@ import Link from "next/link";
 import ProductListing from "./ProductListing";
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
+import payload from 'payload';
 
 import { z } from 'zod';
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -32,17 +33,19 @@ const ProductReel = (props: ProductReelProps) => {
     setIsLoading(true);
     const fetchProducts = async () => {
       try {
-        const result = await axios.post(`/api2/products`, {
+        const result = await axios.post(`/api2/products?limit=20`, {
           query: {
             ...query,
             filters: {
               ...filters,
             }
           }, 
-          limit: query.limit ?? FALLBACK_LIMIT,
+        //  limit: query.limit ?? FALLBACK_LIMIT,
+        limit: 0,
         });
         setData(result?.data);
-      } catch (error) {
+      } 
+      catch (error) {
         console.error("Error fetching products:", error);
       } finally {
         setIsLoading(false);

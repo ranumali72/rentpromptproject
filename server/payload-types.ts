@@ -419,17 +419,19 @@ export interface Model {
   imageinput: boolean;
   imageinputopt: boolean;
   provider: 'groq' | 'openai' | 'replicate' | 'falai' | 'runway';
-  settings: {
-    name: string;
-    type: 'integer' | 'float' | 'string' | 'boolean' | 'select';
-    minValue?: number | null;
-    maxValue?: number | null;
-    defaultValue?: number | null;
-    description: string;
-    options?: string[] | null;
-    allowMultiple: boolean;
-    id?: string | null;
-  }[];
+  settings?:
+    | {
+        name: string;
+        type: 'integer' | 'float' | 'string' | 'boolean' | 'select';
+        minValue?: number | null;
+        maxValue?: number | null;
+        defaultValue?: number | null;
+        description: string;
+        options?: string[] | null;
+        allowMultiple: boolean;
+        id?: string | null;
+      }[]
+    | null;
   enablePrompt: boolean;
   systemprompt: boolean;
   negativeprompt: boolean;
