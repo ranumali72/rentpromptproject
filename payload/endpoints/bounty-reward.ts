@@ -10,7 +10,7 @@ export const bountyReward: PayloadHandler = async (
     const { payload, user } = req;
     const loginUserId = user?.id;
     const { winners } = req.body;
-
+    
     if (!loginUserId) {
       return res
         .status(404)
@@ -36,8 +36,7 @@ export const bountyReward: PayloadHandler = async (
   
         const currentBalance = existingUser.coinBalance || 0;
   
-        // Update user coin balance
-        await payload.update({
+        const updateduser = await payload.update({
           collection: "users",
           id,
           data: {
@@ -45,13 +44,20 @@ export const bountyReward: PayloadHandler = async (
           },
         });
       }
-  
+
+      const updatedBountywithrewardReleased = await req.payload.update({
+        collection: "bounties",
+        id: bountyId,
+        data: {
+          rewardReleased: true,
+        },
+        req,
+      });
+
       return res.status(200).json({
         success: true,
         message: "Bounty rewards distributed successfully.",
       });
-  
-    // return res.status(200).json( {success: true });
 
   } catch (error) {
     console.error("[InvalidAction]", error);

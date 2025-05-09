@@ -738,6 +738,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const handleStatusChange = async (
     status: "accepted" | "rejected",
   ) => {
+    console.log("status final submission>>>>>>>>>>>>>", status);
+    
     try {
       setLoadingType(status === "accepted" ? "accepted" : "rejected");
       const { data: existingBounty } = await axios.get(
@@ -757,10 +759,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         };
       });
 
+    console.log("status seted submission in bounty>>>>>>>>>>>>>");
+
+
       await axios.patch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
         { applicants: updatedSubmissionStatus }
       );
+
+    console.log("patch method>>>>>>>>>>>>>");
+
 
       toast.success(`Final Submission ${status} successfully!`);
       setLoadingType(null);
@@ -960,7 +968,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                       </li>
                     ))}
                   </ul>
-                  <BountyReward bounty={bounty} user={user} /></div>
+                  <BountyReward bounty={bounty} /></div>
                 ) : isApprovedApplicant ? (
                   <ul className="divide-y divide-indigo-700">
                     {(bounty.applicants || [])

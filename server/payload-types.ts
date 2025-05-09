@@ -563,6 +563,7 @@ export interface Bounty {
         id?: string | null;
       }[]
     | null;
+  rewardReleased?: boolean | null;
   createdBy?: string | null;
   updatedBy?: string | null;
   updatedAt: string;

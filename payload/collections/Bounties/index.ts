@@ -487,6 +487,15 @@ export const Bounties: CollectionConfig = {
       ],
     },
     {
+      name: "rewardReleased",
+      label: "Reward Released",
+      type: "checkbox", // Use checkbox for boolean flags
+      defaultValue: false,
+      admin: {
+        position: "sidebar", // Optional: makes it show in the sidebar in the admin UI
+      },
+    },
+    {
       name: "createdBy",
       label: "Created By",
       type: "text",
