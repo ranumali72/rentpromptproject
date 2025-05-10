@@ -5,39 +5,32 @@ import Image from 'next/image';
 interface Client {
   name: string;
   logoUrl: string;
-  description: string;
 }
 
 const clients: Client[] = [
   {
-    name: 'Quantic',
-    logoUrl: '/img/testimonials/Quantic.jpeg',
-    description: 'A leading AI-driven platform focusing on enhancing business productivity with innovative solutions.',
+    name: 'AlphaNexis LLC',
+    logoUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/alphanexis_logo.jpg',
   },
   {
-    name: 'LCT',
-    logoUrl: '/img/testimonials/LCT.jpeg',
-    description: 'A partner in cutting-edge technological solutions for finance and analytics.',
+    name: 'POPM CONSULTING',
+    logoUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Popm%20new%20Logo-04.png',
   },
   {
-    name: 'AlphaNexis',
-    logoUrl: '/img/testimonials/AlphaNexis.jpeg',
-    description: 'Helping industries optimize their business operations with scalable AI applications.',
+    name: 'Truly Digitally LLP',
+    logoUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/d7080b7a-b80d-4fd4-9223-a44a11033abd.png',
   },
   {
-    name: 'Adwalz',
-    logoUrl: '/img/testimonials/Adwalz.jpeg',
-    description: 'A digital marketing agency transforming businesses with data-driven strategies.',
+    name: 'Quantic Cloud Technologies Pvt Ltd',
+    logoUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/1630604292031.jpg',
   },
   {
-    name: 'Popm',
-    logoUrl: '/img/testimonials/Popm.jpeg',
-    description: 'An innovative social platform shaping new experiences in online communication.',
+    name: 'ADWALLZ OUTDOOR ADVERTISING Pvt Ltd',
+    logoUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/cropped-adwallz-logo-99x66.png',
   },
   {
-    name: 'DDZone',
-    logoUrl: '/img/testimonials/DDZone.jpeg',
-    description: 'A technology consulting firm specializing in AI and blockchain solutions.',
+    name: 'Learning Curve Technologies Bangalore Pvt Ltd',
+    logoUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/learning_curve_technologies_cover.jpeg.jpg',
   },
 ];
 
@@ -60,45 +53,30 @@ const AboutUsClients = () => {
           </div>
 
           <div className="-mx-3 md:flex flex-wrap">
-            {clients.map((client, i) => {
-              const useObjectCover = client.name === 'DDZone' || client.name === 'AlphaNexis';
-              return (
-                <div key={i} className="px-3 md:w-1/3">
-                  <div className="w-full mx-auto rounded-lg bg-indigo-700 border border-indigo-600 p-5 text-gray-800 font-light mb-6 transition-all hover:shadow-lg hover:scale-105 transform">
-                    <div className="w-full flex mb-4 items-center">
-                      <div
-                        className={`overflow-hidden w-16 h-16 bg-white border border-gray-200 ${
-                          useObjectCover ? '' : 'p-1'
-                        } flex items-center justify-center rounded-full`}
-                      >
-                        <Image
-                          src={client.logoUrl}
-                          alt={client.name}
-                          width={64}
-                          height={64}
-                          className={`w-full h-full ${useObjectCover ? 'object-cover' : 'object-contain'}`}
-                        />
-                      </div>
-                      <div className="flex-grow pl-3">
-                        <h6 className="font-bold text-sm uppercase text-gray-100">{client.name}</h6>
-                      </div>
+            {clients.map((client, i) => (
+              <div key={i} className="px-3 md:w-1/3">
+                <div className="w-full mx-auto rounded-lg bg-indigo-700 border border-indigo-600 p-5 text-gray-800 font-light mb-6 transition-all hover:shadow-lg hover:scale-105 transform">
+                  <div className="w-full flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-full overflow-hidden bg-white border border-gray-200 flex items-center justify-center">
+                      <Image
+                        src={client.logoUrl}
+                        alt={client.name}
+                        width={64} 
+                        height={64} 
+                        className="object-cover object-fit aspect-square h-full w-full" 
+                      />
                     </div>
-                    <div className="w-full">
-                      <p className="text-sm leading-tight">
-                        <span className="text-lg leading-none italic font-bold text-gray-300 mr-1">
-                          &quot;{' '}
-                        </span>
-                        <span className="text-gray-300">{client.description}</span>
-                        <span className="text-lg leading-none italic font-bold text-gray-300 ml-1">
-                          &quot;
-                        </span>
-                      </p>
+                    <div className="flex-grow pl-3">
+                      <h6 className="font-bold text-sm uppercase text-gray-100">
+                        {client.name}
+                      </h6>
                     </div>
                   </div>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
+
         </div>
       </div>
     </div>
