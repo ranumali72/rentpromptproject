@@ -61,28 +61,71 @@ const Autocomplete = () => {
       </button>
 
       {/* Dropdown Results */}
-      {query && (
-        <div className="absolute top-full left-0 right-0 bg-[#211D61] border border-indigo-600 rounded-b-md z-50 max-h-80 overflow-y-auto no-scrollbar">
-          {isLoading ? (
-            <div className="p-3 text-center">Searching...</div>
-          ) : results.length > 0 ? (
-            results.map((item) => (
-              <div
-                key={`${item.type}-${item.id}`}
-                className="p-3 hover:bg-indigo-700 cursor-pointer flex justify-between"
-                onClick={() => (window.location.href = item.url)}
-              >
-                <span>{item.title}</span>
-                <span className="text-xs bg-indigo-900 px-2 py-1 rounded capitalize">
+    {query && (
+  <div className="absolute top-full left-0 right-0 bg-gray-900 dark:bg-gray-900 border border-indigo-600 dark:border-gray-700 rounded-lg shadow-xl z-50 mt-1">
+    <div className="max-h-[70vh] overflow-y-auto no-scrollbar"> {/* Scrollable container */}
+      {isLoading ? (
+        <div className="p-4 text-center text-gray-600 dark:text-gray-300 text-lg">Searching...</div>
+      ) : results.length > 0 ? (
+        results.map((item) => (
+          <div
+            key={`${item.type}-${item.id}`}
+            className="group relative p-4 hover:bg-slate-300 dark:hover:bg-gray-800 cursor-pointer border-b-[0.5px] border-indigo-600 dark:border-gray-800 last:border-b-0 transition-colors duration-200"
+             onClick={(e) => {
+      e.preventDefault();
+      window.open(item.url, '_blank', 'noopener,noreferrer');
+    }}
+    onKeyDown={(e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        window.open(item.url, '_blank', 'noopener,noreferrer');
+      }
+    }}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex-1 min-w-0">
+                <h3 className="text-base font-semibold text-white dark:text-gray-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
+                  {item.description || `View ${item.type}`}
+                </p>
+              </div>
+              
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 capitalize">
                   {item.type}
                 </span>
+                <svg 
+                  className="w-5 h-5 text-gray-400 group-hover:text-indigo-500 dark:group-hover:text-indigo-400" 
+                  fill="none" 
+                  viewBox="0 0 24 24" 
+                  stroke="currentColor"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
               </div>
-            ))
-          ) : (
-            <div className="p-3 text-center">No results found</div>
-          )}
+            </div>
+            
+            {item.image && (
+              <div className="mt-3 w-full h-40 bg-gray-100 dark:bg-gray-700 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
+                <img 
+                  src={item.image} 
+                  alt={item.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
+          </div>
+        ))
+      ) : (
+        <div className="p-4 text-center text-gray-600 dark:text-gray-300 text-lg">
+          No results found for "{query}"
         </div>
       )}
+    </div>
+  </div>
+)}
     </form>
   );
 };

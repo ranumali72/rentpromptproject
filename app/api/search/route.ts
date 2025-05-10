@@ -1,19 +1,58 @@
 import { getPayloadClient } from '@/server/get-payload';
 import { NextResponse } from 'next/server';
 
-const COLLECTION_SEARCH_FIELDS = {
-  rapps: ['name', 'description'], // Search name, description, tags
-  products: ['name', 'description',], // Different field names
-  blogs: ['title', 'content',], // Different field names
-  bounties: ['title', 'content',], // Different field names
-  courses: ['title', 'description',], // Different field names
-  // Add other collections...
+// Define search fields and approval conditions for each collection
+const COLLECTION_CONFIG = {
+  rapps: {
+    searchFields: ['name', 'description', 'modelType'],
+    approvalField: 'status',
+    approvalValue: 'approved',
+    titleField: 'name',
+    requiresApproval: true,
+    type: 'ai-apps'
+  },
+  models: {
+    searchFields: ['name', 'description'],
+    titleField: 'name',
+    requiresApproval: false,
+    type: 'generate'
+  },
+  blogs: {
+    searchFields: ['title', 'content'],
+    approvalField: 'status',
+    approvalValue: 'approved',
+    titleField: 'title',
+    requiresApproval: true,
+    type: 'blogs'
+  },
+  products: {
+    searchFields: ['name', 'description'],
+    approvalField: 'approvedForSale',
+    approvalValue: 'approved',
+    titleField: 'name',
+    requiresApproval: true,
+    type: 'product'
+  },
+  bounties: {
+    searchFields: ['title', 'content'],
+    approvalField: 'status',
+    approvalValue: 'approved',
+    titleField: 'title',
+    requiresApproval: true,
+    type: 'bounties'
+  },
+  courses: {
+    searchFields: ['title', 'description'],
+    approvalField: 'status',
+    approvalValue: 'approved',
+    titleField: 'title',
+    requiresApproval: true,
+    type: 'courses'
+  },
 };
-
 
 export async function GET(req: Request) {
   try {
-
     const { searchParams } = new URL(req.url);
     const query = searchParams.get('q');
 
@@ -25,30 +64,47 @@ export async function GET(req: Request) {
     }
 
     const payload = await getPayloadClient();
-    const collections = ['rapps', 'models', 'blogs', 'products', 'bounties', 'courses'];
+    const collections = Object.keys(COLLECTION_CONFIG);
     const results = [];
 
     // Search across all collections
     for (const collection of collections) {
+      const config = COLLECTION_CONFIG[collection];
+      
+      // Start building the where clause
+      const whereConditions: any[] = [];
+      
+      // Add search conditions
+      whereConditions.push({
+        or: config.searchFields.map(field => ({
+          [field]: { contains: query }
+        }))
+      });
+
+      // Add approval condition only if required
+      if (config.requiresApproval) {
+        whereConditions.push({
+          [config.approvalField]: { equals: config.approvalValue }
+        });
+      }
+
+      const whereClause = {
+        and: whereConditions
+      };
+
       const { docs } = await payload.find({
         collection,
-        where: {
-          or: [
-            { name: { contains: query } }, // Searches title
-            { description: { contains: query } }, // Searches description
-            // Add other fields if needed
-          ],
-        },
-        limit: 0, // Limits results per collection
+        where: whereClause,
+        limit: 10,
       });
 
       results.push(
         ...docs.map((doc) => ({
           id: doc.id,
-          title: doc.name,
+          title: doc[config.titleField],
           slug: doc.slug,
-          type: collection, // 'blogs', 'bounties', etc.
-          url: `/${collection}/${doc.slug}`, // Direct URL
+          type: collection,
+          url: `/${config.type}/${doc.slug}`,
         }))
       );
     }
