@@ -1,160 +1,99 @@
-
-
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import { globalSearch } from "@/app/utils/search";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { toast } from "sonner";
-// Define the interfaces here
-interface SuggestionItem {
-  name: string;
-  path: string;
-}
 
-interface AutocompleteProps {
-  suggestions: SuggestionItem[];
-}
-
-const Autocomplete: React.FC<AutocompleteProps> = ({ suggestions }) => {
-  const [inputValue, setInputValue] = useState("");
-  const [filteredSuggestions, setFilteredSuggestions] = useState<
-    SuggestionItem[]
-  >([]);
-  const [currentFocus, setCurrentFocus] = useState<number>(-1);
+const Autocomplete = () => {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // Debounce search to avoid spamming API
+  const debouncedSearch = useCallback(
+    debounce(async (q: string) => {
+      if (!q.trim()) {
+        setResults([]);
+        return;
+      }
+      setIsLoading(true);
+      try {
+        const data = await globalSearch(q);
+        setResults(data);
+      } catch (err) {
+        toast.error("Search failed");
+      } finally {
+        setIsLoading(false);
+      }
+    }, 300),
+    []
+  );
+
   useEffect(() => {
-    const handleDocumentClick = (e: MouseEvent) => {
-      if (inputRef.current && !inputRef.current.contains(e.target as Node)) {
-        closeAllLists();
-      }
-    };
+    debouncedSearch(query);
+  }, [query]);
 
-    document.addEventListener("click", handleDocumentClick);
-    return () => {
-      document.removeEventListener("click", handleDocumentClick);
-    };
-  }, []);
-
-  const closeAllLists = () => {
-    setFilteredSuggestions([]);
-    setCurrentFocus(-1);
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    setInputValue(val);
-    if (!val) {
-      setFilteredSuggestions([]);
-      return;
-    }
-
-    const filtered = suggestions.filter(
-      (suggestion) =>
-        suggestion.name.substr(0, val.length).toUpperCase() ===
-        val.toUpperCase()
-    );
-    setFilteredSuggestions(filtered);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "ArrowDown") {
-      setCurrentFocus((prev) => (prev + 1) % filteredSuggestions.length);
-    } else if (e.key === "ArrowUp") {
-      setCurrentFocus(
-        (prev) =>
-          (prev - 1 + filteredSuggestions.length) % filteredSuggestions.length
-      );
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      if (currentFocus > -1) {
-        setInputValue(filteredSuggestions[currentFocus].name);
-        closeAllLists();
-        window.location.href = filteredSuggestions[currentFocus].path;
-      }
-    }
-  };
-
-  const handleClick = (suggestion: SuggestionItem) => {
-    setInputValue(suggestion.name);
-    closeAllLists();
-    // Navigate to the suggestion's path
-    window.location.href = suggestion.path;
-  };
-
- // Prevent programmatic focus by overriding the focus method
- useEffect(() => {
-  if (inputRef.current) {
-    // Override the default focus method to prevent programmatic focus
-    const originalFocus = inputRef.current.focus;
-    inputRef.current.focus = () => {
-      console.warn("Programmatic focus is disabled for this input.");
-    };
-
-    // Optionally, prevent the input from being focusable by tabbing
-    inputRef.current.tabIndex = -1;
-  }
-}, []);
-
-const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-  e.preventDefault();
-  if (inputValue.trim()) {
-    const matchedSuggestion = suggestions.find(
-      (suggestion) => suggestion.name.toLowerCase() === inputValue.toLowerCase()
-    );
-    if (matchedSuggestion) {
-      window.location.href = matchedSuggestion.path; // Navigate to the matched suggestion's path
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!query.trim()) return;
+    if (results.length > 0) {
+      window.location.href = results[0].url; // Redirect to first result
     } else {
-      toast.error(`No results found for "${inputValue}"`);
+      toast.error("No results found");
     }
-  }
-};
-
-  const renderSuggestions = () => {
-    if (!filteredSuggestions.length) return null;
-
-    return (
-      <div className="absolute z-10 w-full bg-[#211D61] border rounded-b-md  right-0 mt-3">
-        {filteredSuggestions.map((suggestion, index) => (
-          <div
-            key={index}
-            className={`p-3 cursor-pointer bg-[#211D61] hover:bg-indigo-700 ${
-              index === currentFocus ? "bg-blue-500 text-white" : "bg-[#211D61] rounded-md"
-            }`}
-            onClick={() => handleClick(suggestion)}
-          >
-            <strong>{suggestion.name.substr(0, inputValue.length)}</strong>
-            {suggestion.name.substr(inputValue.length)}
-            <input type="hidden" value={suggestion.name} />
-          </div>
-        ))}
-      </div>
-    );
   };
 
   return (
-    <form onSubmit={handleSubmit}  autoComplete="off" action="/action_page.php" className="relative w-full flex ">
-      <div className="autocomplete w-full relative focus:ring-blue-500 focus:border-blue-500 px-3 py-3 border-2 border-r-0 border-indigo-600 rounded-l mt-0 focus:outline-none items-center">
-        
-        <input
-          ref={inputRef}
-          id="myInput"
-          type="text"
-          name="myCountry"
-          placeholder="Search here..."
-          value={inputValue}
-          onChange={handleInputChange}
-          onKeyDown={handleKeyDown}
-         // onFocus={handleFocus} // Prevent focus event
-          className=" text-white bg-transparent w-full focus:outline-none text-lg"
-        />
-         {renderSuggestions()} 
-      </div>
-      <button type="submit" className="autocomplete relative focus:ring-blue-500 focus:border-blue-500 px-3 py-3 border-2 border-indigo-600 rounded-r focus:outline-none items-center w-fit text-center">
-        
-        SEARCH
-
+    <form onSubmit={handleSubmit} className="relative w-full flex">
+      <input
+        ref={inputRef}
+        type="text"
+        placeholder="Search blogs, bounties, products..."
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        className="text-white bg-transparent w-full focus:outline-none border-2 border-indigo-600 px-4 py-2 rounded-l"
+      />
+      <button
+        type="submit"
+        className="bg-indigo-600 text-white px-4 py-2 rounded-r"
+      >
+        Search
       </button>
+
+      {/* Dropdown Results */}
+      {query && (
+        <div className="absolute top-full left-0 right-0 bg-[#211D61] border border-indigo-600 rounded-b-md z-50 max-h-80 overflow-y-auto no-scrollbar">
+          {isLoading ? (
+            <div className="p-3 text-center">Searching...</div>
+          ) : results.length > 0 ? (
+            results.map((item) => (
+              <div
+                key={`${item.type}-${item.id}`}
+                className="p-3 hover:bg-indigo-700 cursor-pointer flex justify-between"
+                onClick={() => (window.location.href = item.url)}
+              >
+                <span>{item.title}</span>
+                <span className="text-xs bg-indigo-900 px-2 py-1 rounded capitalize">
+                  {item.type}
+                </span>
+              </div>
+            ))
+          ) : (
+            <div className="p-3 text-center">No results found</div>
+          )}
+        </div>
+      )}
     </form>
   );
 };
+
+// Simple debounce function
+function debounce<T extends (...args: any[]) => any>(fn: T, delay: number) {
+  let timeout: NodeJS.Timeout;
+  return (...args: Parameters<T>) => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => fn(...args), delay);
+  };
+}
 
 export default Autocomplete;

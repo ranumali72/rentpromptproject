@@ -95,6 +95,7 @@ export const Blogs: CollectionConfig = {
       label: "Title of the Blog",
       type: "text",
       required: true,
+      index:true,
     },
     {
       name: "slug",
@@ -116,6 +117,7 @@ export const Blogs: CollectionConfig = {
       type: "textarea", 
       label: "Give a brief of (30–40 words) synopsis of the blog.",
       required: true,
+      index:true,
     },
     {
       name: "richText",
