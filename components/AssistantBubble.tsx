@@ -1,5 +1,6 @@
 'use client';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react'; // Added useMemo
+import Fuse from 'fuse.js'; // Fuse.js ko import karein
 import { knowledgeBase, friendlyResponses } from './KnowledgeBase';
 import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
@@ -13,14 +14,72 @@ function Chatbot() {
   const chatRef = useRef(null);
   const { t } = useTranslation();
 
-  const [questionIndex, setQuestionIndex] = useState(0);
   const QUESTIONS_PER_PAGE = 4;
 
-  // Separate friendly questions and filter them out of the main questions list
-  const friendlyQuestions = Object.keys(friendlyResponses);
-  const questions = Object.keys(knowledgeBase).filter(
-    (q) => !friendlyQuestions.includes(q)
+  const friendlyQuestionsKeys = Object.keys(friendlyResponses);
+  const mainKnowledgeBaseKeys = Object.keys(knowledgeBase).filter(
+    (q) => !friendlyQuestionsKeys.includes(q)
   );
+
+  // Helper function to normalize strings (pehle jaisa hi)
+  const normalizeString = (str) => {
+    if (typeof str !== 'string') return '';
+    let normalized = str.toLowerCase();
+    normalized = normalized.replace(/[$@#&*]/g, '');
+    normalized = normalized.replace(/[?.!,]+$/, '').trim();
+    normalized = normalized.trim().replace(/\s+/g, ' ');
+    return normalized;
+  };
+
+  // Fuse.js ke liye searchable list prepare karna
+  const searchableList = useMemo(() => {
+    const list = [];
+
+    // Friendly responses ko list mein add karein
+    for (const key in friendlyResponses) {
+      list.push({
+        canonicalKey: key, // Original key, jawab retrieve karne ke liye
+        normalizedText: normalizeString(key), // Search iske basis par hoga
+        type: 'friendly', // Type of response
+        answerText: friendlyResponses[key] // Direct answer text
+      });
+    }
+
+    // Knowledge base questions ko list mein add karein
+    for (const key in knowledgeBase) {
+      const entry = knowledgeBase[key];
+      // Primary question
+      list.push({
+        canonicalKey: key,
+        normalizedText: normalizeString(key),
+        type: 'kb',
+        answerData: entry // Poora answer object (text, link, linkText)
+      });
+      // Alternate questions
+      if (entry.alternateQuestions && Array.isArray(entry.alternateQuestions)) {
+        entry.alternateQuestions.forEach(altQ => {
+          list.push({
+            canonicalKey: key, // Alternate question bhi original key ko point karega
+            normalizedText: normalizeString(altQ),
+            type: 'kb',
+            answerData: entry
+          });
+        });
+      }
+    }
+    return list;
+  }, []); // Empty dependency array, yeh list ek baar banegi
+
+  // Fuse instance ko initialize karein
+  const fuse = useMemo(() => new Fuse(searchableList, {
+    keys: ['normalizedText'], // 'normalizedText' field mein search karega
+    includeScore: true,       // Score include karega (0 accha match, 1 bura)
+    threshold: 0.4,           // Matching ki strictness (0.0 = exact match, 1.0 = koi bhi match)
+                               // 0.3 se 0.4 accha starting point hai. Aap ise adjust kar sakte hain.
+    // minMatchCharLength: 2, // Chhote search terms ko ignore karne ke liye (optional)
+    // distance: 100, // Match kitni door tak ho sakta hai (advanced option)
+  }), [searchableList]);
+
 
   useEffect(() => {
     const saved = localStorage.getItem('chat-history');
@@ -34,69 +93,91 @@ function Chatbot() {
     if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
   }, [messages]);
 
- 
-
   const handleToggle = () => {
     setIsOpen(!isOpen);
-    setActiveQuestion(null);
     setSearchTerm('');
   };
 
-  const handleQuestionClick = (question) => {
-    if (!question.trim()) return;
+  // handleQuestionClick ab seedha canonicalKey lega (agar Fuse se mila hai)
+  const handleQuestionClick = (questionText, lookupKey = null) => {
+    if (!questionText.trim()) return;
     setTyping(true);
-    setActiveQuestion(question);
-    setMessages(prev => [...prev, { type: 'user', text: question }]);
+
+    const keyToUse = lookupKey || normalizeString(questionText); // Agar Fuse se key nahi aayi, toh input ko normalize karo
+    setActiveQuestion(keyToUse);
+
+    setMessages(prev => [...prev, { type: 'user', text: questionText }]);
 
     setTimeout(() => {
-      // First check friendlyResponses
-      if (friendlyResponses[question]) {
-        setMessages(prev => [
-          ...prev,
-          {
-            type: 'bot',
-            text: friendlyResponses[question]
-          }
-        ]);
-      } else {
-        const response = knowledgeBase[question];
-        if (response) {
-          setMessages(prev => [
-            ...prev,
-            {
-              type: 'bot',
-              text: response.text,
-              link: response.link,
-              linkText: response.linkText,
-            }
-          ]);
-        } else {
-          setMessages(prev => [
-            ...prev,
-            {
-              type: 'bot',
-              text: "Thank you for your question! While I don’t have a precise answer at the moment, please submit this inquiry via our Contact page and our team will get back to you promptly.",
-              link: 'https://rentprompts.com/about',
-              linkText: 'Contact Us'
-            }
-          ]);
-        }
+      let responseFound = false;
+      let botResponse = {
+        text: "Thank you for your question! While I don’t have a precise answer at the moment, please submit this inquiry via our Contact page and our team will get back to you promptly.",
+        link: 'https://rentprompts.com/aboutus',
+        linkText: 'Contact Us'
+      };
+
+      // Pehle friendlyResponses mein check karo (original key se)
+      if (friendlyResponses.hasOwnProperty(keyToUse)) {
+        botResponse = { 
+          text: friendlyResponses[keyToUse], 
+          link: '', 
+          linkText: '' 
+        };
+        responseFound = true;
+      } 
+      // Fir knowledgeBase mein check karo (original key se)
+      else if (knowledgeBase.hasOwnProperty(keyToUse)) {
+        const kbEntry = knowledgeBase[keyToUse];
+        botResponse = { 
+            text: kbEntry.text, 
+            link: kbEntry.link, 
+            linkText: kbEntry.linkText 
+        };
+        responseFound = true;
       }
+
+      setMessages(prev => [
+        ...prev,
+        {
+          type: 'bot',
+          text: botResponse.text,
+          link: botResponse.link,
+          linkText: botResponse.linkText,
+        }
+      ]);
       setTyping(false);
     }, 800);
   };
 
+  // handleSearchSubmit ab Fuse.js ka istemal karega
   const handleSearchSubmit = () => {
     if (!searchTerm.trim()) return;
-    const userInput = searchTerm.trim().toLowerCase();
+    const originalUserInput = searchTerm.trim();
+    const normalizedUserInput = normalizeString(originalUserInput);
 
-    // Try to match in friendlyQuestions or normal questions
-    const matchedKey =
-      friendlyQuestions.find(k => k.toLowerCase() === userInput) ||
-      questions.find(k => k.toLowerCase() === userInput);
+    if (!normalizedUserInput) {
+        setSearchTerm('');
+        return;
+    }
 
-    const finalQuestion = matchedKey || searchTerm.charAt(0).toUpperCase() + searchTerm.slice(1);
-    handleQuestionClick(finalQuestion);
+    const results = fuse.search(normalizedUserInput);
+    let resolvedCanonicalKey = null;
+
+    if (results.length > 0) {
+      const topResult = results[0];
+      // Fuse.js ka threshold option pehle hi filter kar dega,
+      // lekin aap score ke basis par aur filter kar sakte hain.
+      // Score 0 ke kareeb matlab accha match.
+      // if (topResult.score < 0.45) { // Example: threshold se thoda zyada flexible
+        resolvedCanonicalKey = topResult.item.canonicalKey;
+      // }
+    }
+    
+    // handleQuestionClick ko original user input (display ke liye) aur
+    // Fuse se mila hua canonicalKey (jawab dhoondne ke liye) pass karein.
+    // Agar Fuse ko koi accha match nahi mila (resolvedCanonicalKey is null),
+    // toh handleQuestionClick normalizedUserInput se exact match try karega.
+    handleQuestionClick(originalUserInput, resolvedCanonicalKey);
     setSearchTerm('');
   };
 
@@ -106,6 +187,7 @@ function Chatbot() {
     }
   };
 
+  // Baki functions (handleFeedback, exportChat) waise hi rahenge
   const handleFeedback = async (feedback, message) => {
     try {
       await fetch('/api/feedback', {
@@ -129,17 +211,16 @@ function Chatbot() {
     document.body.removeChild(link);
   };
 
-  // Display matching questions if user types, otherwise rotate questions (excluding friendly)
   let displayedQuestions = [];
+  const questionsForSuggestions = mainKnowledgeBaseKeys;
 
   if (searchTerm.trim()) {
-    const lowerSearch = searchTerm.toLowerCase();
-    displayedQuestions = questions.filter(q => q.toLowerCase().includes(lowerSearch)).slice(0, QUESTIONS_PER_PAGE);
+    const normalizedSearch = normalizeString(searchTerm);
+    displayedQuestions = questionsForSuggestions
+      .filter(q => normalizeString(q).includes(normalizedSearch))
+      .slice(0, QUESTIONS_PER_PAGE);
   } else {
-    displayedQuestions = questions.slice(questionIndex, questionIndex + QUESTIONS_PER_PAGE);
-    if (displayedQuestions.length < QUESTIONS_PER_PAGE) {
-      displayedQuestions = displayedQuestions.concat(questions.slice(0, QUESTIONS_PER_PAGE - displayedQuestions.length));
-    }
+    displayedQuestions = questionsForSuggestions.slice(0, QUESTIONS_PER_PAGE);
   }
 
   const renderMessage = (msg, index) => (
@@ -148,29 +229,34 @@ function Chatbot() {
         <img
           src="/logo1.png"
           alt="Bot Logo"
-          className="h-8 w-8 object-contain rounded-full"
+          className="h-8 w-8 object-contain rounded-full flex-shrink-0"
         />
       )}
-      <div className={`rounded-xl px-2 py-2 max-w-xs text-sm shadow-md ${msg.type === 'bot' ? 'bg-white text-gray-800' : 'bg-indigo-600 text-white'}`}>
-        <div>
-          <ReactMarkdown>{msg.text}</ReactMarkdown>
-          {msg.type === 'bot' && msg.link && msg.linkText && (
-            <a
-              href={msg.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block mt-2 text-xs text-white bg-indigo-500 hover:bg-indigo-600 px-2 py-1 rounded transition"
-            >
-              🔗 {msg.linkText}
-            </a>
-          )}
-        </div>
+      <div className={`rounded-xl px-3 py-2 max-w-[80%] text-sm shadow-md ${msg.type === 'bot' ? 'bg-white text-gray-800' : 'bg-indigo-600 text-white'}`}>
+        <ReactMarkdown
+            components={{
+              a: ({node, ...props}) => <a {...props} target="_blank" rel="noopener noreferrer" />
+            }}
+          >
+            {msg.text}
+        </ReactMarkdown>
+        {msg.type === 'bot' && msg.link && msg.linkText && (
+          <a
+            href={msg.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block mt-2 text-xs text-white bg-indigo-500 hover:bg-indigo-600 px-2 py-1 rounded transition"
+          >
+            🔗 {msg.linkText}
+          </a>
+        )}
       </div>
-      {msg.type === 'user' && <div className="text-xl">🙋‍♂️</div>}
+      {msg.type === 'user' && <div className="text-xl self-end flex-shrink-0">🙋‍♂️</div>}
     </div>
   );
 
   return (
+    // JSX structure (UI part) waise hi rahega
     <div className="fixed bottom-5 right-5 z-50 text-white">
       {!isOpen && (
         <div className="relative group w-12 h-12">
@@ -190,8 +276,8 @@ function Chatbot() {
       )}
 
       {isOpen && (
-        <div className="rounded-2xl mt-4 bg-gradient-to-br from-indigo-800 to-purple-800 shadow-[0_0_25px_rgba(139,92,246,0.6)] w-[360px] h-[490px] overflow-hidden flex flex-col">
-          <div className="px-2 pr-3 py-1 border-b border-indigo-600 flex items-center justify-between h-10">
+       <div className="rounded-2xl mt-4 bg-gradient-to-br from-indigo-800 to-purple-800 shadow-[0_0_25px_rgba(139,92,246,0.6)] w-[90vw] max-w-[340px] h-[80vh] max-h-[490px] overflow-hidden flex flex-col">
+          <div className="px-2 pr-3 py-1 border-b border-indigo-600 flex items-center justify-between h-10 flex-shrink-0">
             <div className="flex items-center gap-0">
               <img src="/logo1.png" alt="RentPrompts Assistant" className="h-10 object-contain" />
               <span className="text-white font-bold text-sm">RentPrompts Assistant</span>
@@ -211,9 +297,9 @@ function Chatbot() {
             className="flex-1 px-2 py-2 overflow-y-auto no-scrollbar text-sm space-y-2"
           >
             {messages.length === 0 && !typing && (
-              <div className="text-center text-l text-indigo-100 Georgia mt-10 px-5">
-                <p className="animate-wave text-4xl">👋</p>{' '}
-                <span className='text-lg font-semibold'><p className='text-xl'>Welcome to RentPrompts.</p> 
+              <div className="text-center text-indigo-100 Georgia mt-10 px-5">
+                <p className="animate-wave text-4xl">👋</p>
+                <span className='text-lg font-semibold'><p className='text-xl'>Welcome to RentPrompts.</p>
                  <span className='text-sm font-normal'>I’m here to help you with any questions or information you need. Feel free to ask anything!</span> </span>
               </div>
             )}
@@ -225,7 +311,7 @@ function Chatbot() {
                 <img
                   src="/logo1.png"
                   alt="Bot Logo"
-                  className="h-8 w-8 object-contain rounded-full"
+                  className="h-8 w-8 object-contain rounded-full flex-shrink-0"
                 />
                 <div className="rounded-xl px-3 py-1 max-w-xs text-sm shadow-md bg-white text-gray-800">
                   {t('Typing')}…
@@ -234,38 +320,41 @@ function Chatbot() {
             )}
           </div>
 
-          <div className="p-2 border-t border-indigo-600">
-            <div className="flex flex-wrap gap-2">
+          <div className="p-2 border-t border-indigo-600 flex-shrink-0">
+            <div className="flex flex-wrap gap-1 mb-2">
               {displayedQuestions.map((q, i) => (
                 <button
                   key={i}
-                  onClick={() => handleQuestionClick(q)}
-                  className="bg-white text-indigo-900 rounded px-2 py-1 text-xs hover:bg-indigo-100"
+                  onClick={() => {
+                    handleQuestionClick(q, q); // Yahan 'q' original primary key hai
+                  }}
+                  className="bg-white/90 text-indigo-900 rounded-md px-2 py-0.5 text-[11px] hover:bg-indigo-100 transition-colors shadow-sm"
                 >
                   {q}
                 </button>
               ))}
             </div>
-            <div className="flex gap-2 mt-2">
+            <div className="flex gap-2">
               <input
                 type="text"
                 placeholder={t('Ask a question…')}
-                className="flex-1 p-2 rounded bg-indigo-500 text-white placeholder-indigo-200 text-sm focus:outline-none"
+                className="flex-1 p-2 rounded bg-indigo-600 text-white placeholder-indigo-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#e2e1e1]"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={handleKeyDown}
               />
               <button
                 onClick={handleSearchSubmit}
-                className="px-4 py-2 bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-xs font-semibold rounded-lg shadow-md hover:from-purple-600 hover:to-indigo-700 transition duration-300"
+                className="px-4 py-2 bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] text-white text-xs font-semibold rounded-lg shadow-md hover:from-[#AE48FF] hover:to-[#5C27FE] transition duration-300 focus:outline-none focus:ring-2 focus:ring-purple-400"
               >
+                
                 {t('Send')}
               </button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between px-3 py-1 border-t border-indigo-600 text-xs">
-            <button onClick={exportChat} className="text-xs text-white hover:underline">
+          <div className="flex items-center justify-between px-3 py-1 border-t border-indigo-600 text-xs flex-shrink-0">
+            <button onClick={exportChat} className="text-white hover:underline">
               📤 {t('Export Chat')}
             </button>
             <button
