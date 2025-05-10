@@ -5,59 +5,20 @@ import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 
-// const tagOptions = [
-//   { value: "ai/ml", label: "AI/ML" },
-//   { value: "assets", label: "Assets" },
-//   { value: "backend", label: "Backend" },
-//   { value: "bug", label: "Bug" },
-//   { value: "blockchain", label: "Blockchain" },
-//   { value: "chatbot", label: "Chatbot" },
-//   { value: "design", label: "Design" },
-//   { value: "finetuning", label: "Finetuning" },
-//   { value: "frontend", label: "Frontend" },
-//   { value: "fullstack", label: "Fullstack" },
-//   { value: "prompt", label: "Prompt" },
-//   { value: "testing", label: "Testing" },
-//   { value: "ui/ux", label: "UI/UX" },
-// ];
-
 const tagOptions = [
-  {
-    value: "image-analysis",
-    label: "Image Analysis",
-    description: "Extract structured insights from uploaded images using AI.",
-    price: 25,
-  },
-  {
-    value: "data-cleaning",
-    label: "Data Cleaning",
-    description: "Automate removal of duplicates and handle missing data.",
-    price: 15,
-  },
-  {
-    value: "text-summarization",
-    label: "Text Summarization",
-    description: "Generate concise summaries from lengthy documents.",
-    price: 30,
-  },
-  {
-    value: "image-a",
-    label: "Image Analysis",
-    description: "Extract structured insights from uploaded images using AI.",
-    price: 25,
-  },
-  {
-    value: "data-c",
-    label: "Data Cleaning",
-    description: "Automate removal of duplicates and handle missing data.",
-    price: 15,
-  },
-  {
-    value: "text-s",
-    label: "Text Summarization",
-    description: "Generate concise summaries from lengthy documents.",
-    price: 30,
-  },
+  { value: "ai/ml", label: "AI/ML" },
+  { value: "assets", label: "Assets" },
+  { value: "backend", label: "Backend" },
+  { value: "bug", label: "Bug" },
+  { value: "blockchain", label: "Blockchain" },
+  { value: "chatbot", label: "Chatbot" },
+  { value: "design", label: "Design" },
+  { value: "finetuning", label: "Finetuning" },
+  { value: "frontend", label: "Frontend" },
+  { value: "fullstack", label: "Fullstack" },
+  { value: "prompt", label: "Prompt" },
+  { value: "testing", label: "Testing" },
+  { value: "ui/ux", label: "UI/UX" },
 ];
 
 const customStyles = {
@@ -164,101 +125,122 @@ const StepOne = ({
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div className="">
-        {/* Bounty Title */}
-        <div className="flex flex-col">
-          <label htmlFor="title" className=" text-sm font-medium mb-1">
-            Bounty Title <span className="text-red-500">*</span> :
-          </label>
-          <Input
-            id="title"
-            name="title"
-            type="text"
-            value={formData.title}
-            onChange={handleInputChange}
-            placeholder="Enter Bounty title"
-            className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
-            required
-          />
-          <p className="text-sm text-gray-400 mt-1 ms-1">
-            Please enter the bounty title.
-          </p>
-          {errors.title && (
-            <p className="text-red-500 text-sm mt-1">{errors.title}</p>
-          )}
-        </div>
+    <div className="grid grid-cols-1 gap-6">
+      {/* Bounty Title */}
+      <div className="flex flex-col">
+        <label htmlFor="title" className=" text-sm font-medium mb-1">
+          Bounty Title <span className="text-red-500">*</span> :
+        </label>
+        <Input
+          id="title"
+          name="title"
+          type="text"
+          value={formData.title}
+          onChange={handleInputChange}
+          placeholder="Enter Bounty title"
+          className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
+          required
+        />
+        <p className="text-sm text-gray-400 mt-1 ms-1">
+          Please enter the bounty title.
+        </p>
+        {errors.title && (
+          <p className="text-red-500 text-sm mt-1">{errors.title}</p>
+        )}
+      </div>
 
-        {/* Bounty Description */}
-        <div className="flex flex-col">
-          <label htmlFor="description" className=" text-sm font-medium mb-1">
-            Bounty Description <span className="text-red-500">*</span> :
-          </label>
-          <Textarea
-            id="content"
-            name="content"
-            placeholder="Enter Bounty Description"
-            value={formData.content}
-            onChange={handleInputChange}
-            // className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
-            className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
-            style={{ overflow: "hidden", resize: "none" }}
-            rows={5}
-            // col={50}
-            required
-          />
-          <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
-            Please provide a detailed description of the requirements and
-            criteria needed to complete the bounty.
-          </p>
-          {errors.content && (
-            <p className="text-red-500 text-sm mt-1">{errors.content}</p>
-          )}
-        </div>
+      {/* Bounty Description */}
+      <div className="flex flex-col">
+        <label htmlFor="description" className=" text-sm font-medium mb-1">
+          Bounty Description <span className="text-red-500">*</span> :
+        </label>
+        <Textarea
+          id="content"
+          name="content"
+          placeholder="Enter Bounty Description"
+          value={formData.content}
+          onChange={handleInputChange}
+          // className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
+          style={{ overflow: "hidden", resize: "none" }}
+          rows={5}
+          // col={50}
+          required
+        />
+        <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
+          Please provide a detailed description of the requirements and criteria
+          needed to complete the bounty.
+        </p>
+        {errors.content && (
+          <p className="text-red-500 text-sm mt-1">{errors.content}</p>
+        )}
       </div>
 
       {/* Tags */}
-      <div className="flex flex-col space-y-2">
-        <label className="text-sm font-medium mb-1">Select a Use Case:</label>
-
-        {/* Scrollable selection list */}
-        <div className="max-h-80 overflow-y-auto pr-2 space-y-2">
-          {tagOptions.map((tag) => {
-            const isSelected = formData.tag === tag.value;
-
-            return (
-              <div
-                key={tag.value}
-                className={`rounded-lg p-4 shadow-md cursor-pointer transition-colors duration-200 flex flex-row items-start justify-between ${
-                  isSelected
-                    ? "bg-indigo-600 border-indigo-400"
-                    : "bg-dash hover:bg-dash/30"
-                }`}
-                onClick={() =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    tag: isSelected ? "" : tag.value, // toggle selection
-                  }))
-                }
-              >
-                <div>
-                  <h4 className="text-white font-semibold">{tag.label}</h4>
-                  <p className="text-sm text-gray-200 mt-1">
-                    {tag.description}
-                  </p>
+      <div className="flex flex-col">
+        <label className="text-sm font-medium mb-1">Bounty Tags:</label>
+        <div className="max-w-sm md:max-w-none">
+          {formData.tags.length > 0 && (
+            <div className="flex flex-wrap mt-2 overflow-x-auto whitespace-nowrap max-w-sm md:max-w-none">
+              {formData.tags.map((tag) => (
+                <div
+                  key={tag}
+                  className="bg-indigo-600 text-white px-3 py-1 rounded-lg text-sm mr-2 mb-2 flex items-center"
+                >
+                  <span>
+                    {tagOptions.find((o) => o.value === tag)?.label || tag}
+                  </span>
+                  <button
+                    className="ml-2 text-white hover:text-gray-300"
+                    onClick={() => handleTagRemove(tag)}
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
-                <p className="text-sm text-white mt-2">
-                  Estimated Price:{" "}
-                  <span className="font-medium">{tag.price}</span>
-                </p>
-              </div>
-            );
-          })}
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="relative" ref={dropdownRef}>
+          <div
+            className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white cursor-pointer flex justify-between"
+            onClick={toggleDropdown}
+          >
+            <div className="w-full overflow-x-auto whitespace-nowrap no-scrollbar">
+              {formData.tags.length > 0
+                ? formData.tags.join(", ")
+                : "Select tags"}
+            </div>
+            <span className="ml-2 transform transition-transform duration-300">
+              {isOpen ? (
+                <ChevronUp className="inline" />
+              ) : (
+                <ChevronDown className="inline" />
+              )}
+            </span>
+          </div>
+          {isDropdownOpen && (
+            <div
+              className="absolute z-10 w-full mt-2 bg-dash border border-gray-300 rounded-lg shadow-lg"
+              style={{ maxHeight: "200px", overflowY: "auto" }} // Applied max-height and scrolling
+            >
+              {tagOptions.map((option) => (
+                <div
+                  key={option.value}
+                  className={`p-3 hover:bg-gray-700 cursor-pointer ${
+                    formData.tags.includes(option.value) ? "bg-gray-700" : ""
+                  }`}
+                  onClick={() => handleTagSelect(option.value)}
+                >
+                  {option.label}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Info */}
         <p className="text-sm text-gray-400 mt-1 ms-1">
-          Please select the most relevant use case for your bounty.
+          Please select all tags that are applicable to your bounty.
         </p>
       </div>
     </div>
