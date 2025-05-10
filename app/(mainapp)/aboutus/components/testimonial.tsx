@@ -53,29 +53,35 @@ const AboutUsClients = () => {
           </div>
 
           <div className="-mx-3 md:flex flex-wrap">
-            {clients.map((client, i) => (
-              <div key={i} className="px-3 md:w-1/3">
-                <div className="w-full mx-auto rounded-lg bg-indigo-700 border border-indigo-600 p-5 text-gray-800 font-light mb-6 transition-all hover:shadow-lg hover:scale-105 transform">
-                  <div className="w-full flex items-center justify-center">
-                    <div className="w-12 h-12 rounded-full overflow-hidden bg-white border border-gray-200 flex items-center justify-center">
-                      <Image
-                        src={client.logoUrl}
-                        alt={client.name}
-                        width={64} 
-                        height={64} 
-                        className="object-cover object-fit aspect-square h-full w-full" 
-                      />
-                    </div>
-                    <div className="flex-grow pl-3">
-                      <h6 className="font-bold text-sm uppercase text-gray-100">
-                        {client.name}
-                      </h6>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
+  {clients.map((client, i) => (
+    <div key={i} className="px-3 md:w-1/3">
+      <div className="w-full mx-auto rounded-lg bg-indigo-700 border border-indigo-600 p-5 text-gray-800 font-light mb-6 transition-all hover:shadow-lg hover:scale-105 transform">
+        <div className="w-full flex items-center">
+          <div className="flex-shrink-0 w-12 h-12 rounded-full overflow-hidden bg-white flex items-center justify-center">
+            <Image
+              src={client.logoUrl}
+              alt={client.name}
+              width={48}
+              height={48}
+              className="object-contain rounded-full"
+              style={{
+                maxWidth: '100%',
+                maxHeight: '100%',
+                width: 'auto',
+                height: 'auto'
+              }}
+            />
           </div>
+          <div className="flex-grow pl-3">
+            <h6 className="font-bold text-sm uppercase text-gray-100">
+              {client.name}
+            </h6>
+          </div>
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
 
         </div>
       </div>
