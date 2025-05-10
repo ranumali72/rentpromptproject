@@ -30,6 +30,7 @@ import ApplicantProposalCard from "./applicantPropsalCard";
 import BountyReward from "./bountyReward";
 import axios from "axios";
 import { toast } from "sonner";
+import Link from "next/link";
 
 interface BountyProps {
   bounty: any;
@@ -532,7 +533,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         }
       );
       const updateData = await updateResponse.json();
-      if (!updateResponse.ok) throw new Error(updateData.message || "Update failed");
+      if (!updateResponse.ok)
+        throw new Error(updateData.message || "Update failed");
 
       // Update local state
       setSelectedApplicant((prev) =>
@@ -747,14 +749,25 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         ))}
 
         {isOwner &&
-        selectedApplicant.finalSubmissions?.find(sub => sub.status === 'pending')?.status && (
-        <div className="flex gap-2 justify-end">
-          <button onClick={() => handleStatusChange("accepted")} className="bg-green-600 px-2 py-1 rounded-lg"> {loadingType === "accepted" ? "Accepting..." : "Accept"}</button>
-          <button onClick={() => handleStatusChange("rejected")} className="bg-red-600 px-2 py-1 rounded-lg">{loadingType === "rejected" ? "Rejecting..." : "Reject"}</button>
-        </div>
-
-
-        )}
+          selectedApplicant.finalSubmissions?.find(
+            (sub) => sub.status === "pending"
+          )?.status && (
+            <div className="flex gap-2 justify-end">
+              <button
+                onClick={() => handleStatusChange("accepted")}
+                className="bg-green-600 px-2 py-1 rounded-lg"
+              >
+                {" "}
+                {loadingType === "accepted" ? "Accepting..." : "Accept"}
+              </button>
+              <button
+                onClick={() => handleStatusChange("rejected")}
+                className="bg-red-600 px-2 py-1 rounded-lg"
+              >
+                {loadingType === "rejected" ? "Rejecting..." : "Reject"}
+              </button>
+            </div>
+          )}
       </div>
     );
   };
@@ -903,9 +916,13 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                       <ArrowLeft size={18} />
                     </button>
                     <div className="w-7 h-7 flex items-center justify-center rounded-full bg-indigo-500 text-white font-semibold">
-                      {getChatHeaderName()?.charAt(0) || "U"}
+                      <Link href={`/users/${getChatHeaderName()}`}>
+                        {getChatHeaderName()?.charAt(0) || "U"}
+                      </Link>
                     </div>
-                    <span className="font-medium">{getChatHeaderName()}</span>
+                    <Link href={`/users/${getChatHeaderName()}`}>
+                      <span className="font-medium">{getChatHeaderName()}</span>
+                    </Link>
                   </div>
                 ) : (
                   <h3 className="font-medium">
@@ -964,10 +981,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           }}
                         >
                           <div className="w-8 h-8 flex items-center justify-center rounded-full bg-indigo-600 text-white font-medium">
-                            {applicant.userName?.charAt(0)}
+                            <Link href={`/users/${applicant.userName}`}>
+                              {applicant.userName?.charAt(0)}
+                            </Link>
                           </div>
                           <div className="flex-1">
-                            <p className="font-medium">{applicant.userName}</p>
+                            <p className="font-medium">
+                              <Link href={`/users/${applicant.userName}`}>
+                                {applicant.userName}
+                              </Link>
+                            </p>
                             <p className="text-sm text-indigo-200 truncate">
                               {applicant.approach}
                             </p>
@@ -986,12 +1009,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             </span>
                             <MessageCircleIcon />
                           </span>
-
-                      </li>
-                    ))}
-                  </ul>
-                  <BountyReward bounty={bounty} /></div>
-
+                        </li>
+                      ))}
+                    </ul>
+                    <BountyReward bounty={bounty} />
+                  </div>
                 ) : isApprovedApplicant ? (
                   <ul className="divide-y divide-indigo-700">
                     {(bounty.applicants || [])
@@ -1013,11 +1035,15 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           }}
                         >
                           <div className="w-8 h-8 flex items-center justify-center rounded-full bg-indigo-600 text-white font-medium">
-                            {bounty.user?.user_name?.charAt(0) || "O"}
+                            <Link href={`/users/${bounty.user?.user_name}`}>
+                              {bounty.user?.user_name?.charAt(0) || "O"}
+                            </Link>
                           </div>
                           <div className="flex-1">
                             <p className="font-medium">
-                              {bounty.user?.user_name || "Bounty Owner"}
+                              <Link href={`/users/${bounty.user?.user_name}`}>
+                                {bounty.user?.user_name || "Bounty Owner"}
+                              </Link>
                             </p>
                             <p className="text-sm text-indigo-200 truncate">
                               Your approved application

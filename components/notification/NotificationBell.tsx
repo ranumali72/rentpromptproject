@@ -123,7 +123,7 @@ const NotificationBell = () => {
   const markAsRead = async (id: string) => {
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/notifications/markRead/${id}`,
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/notifications/markRead/${id}?limit=0`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },

@@ -52,9 +52,6 @@ export const Bounties: CollectionConfig = {
       createChatRoomOnAccept,
       updateUserAppliedBounties,
     ],
-
-    //     afterChange: [purchaseBounty,createChatRoomOnAccept],
-
     beforeDelete: [beforeDeleteHook],
     afterDelete: [afterDeleteHook],
   },

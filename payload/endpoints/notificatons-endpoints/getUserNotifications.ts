@@ -31,8 +31,8 @@ export const getUserNotifications: Endpoint = {
           },
         },
         sort: "-createdAt",
-        limit,
-        page,
+        // limit,
+        // page,
       });
 
       // 👉 prevent browser caching

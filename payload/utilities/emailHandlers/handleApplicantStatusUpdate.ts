@@ -24,12 +24,7 @@ export const handleApplicantStatusUpdate = async ({
           ? `<p><strong>Reason:</strong> ${updatedApp.rejectionReason}</p>`
           : "";
 
-      //   const html = `
-      //     <p>Hello ${updatedApp.userName || "Applicant"},</p>
-      //     <p>Your application for the bounty <strong>${doc.title}</strong> has been <strong>${updatedApp.applicantStatus.toUpperCase()}</strong>.</p>
-      //     ${rejectionNote}
-      //     <p><a href="/bounties/${doc.slug}">View Bounty</a></p>
-      //   `;
+      
       const logoUrl = `https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/RentpromptsIcon.png`;
       const html = applicantStatusUpdateTemplate({
         userName: updatedApp.userName || "Applicant",
@@ -43,21 +38,13 @@ export const handleApplicantStatusUpdate = async ({
       try {
         await req.payload.create({
           collection: "notifications",
-          // data: {
-          //   user: updatedApp.userId,
-          //   message: `For your applied bounty "${doc.title}" has been ${doc.status.toUpperCase()}. ${
-          //     doc.status === "denied"
-          //       ? doc.rejectionReason || ""
-          //       : `Your propsal is accepted, you can chat with owner.`
-          //   }`,
-          //   link: `/bounties/${doc.slug || ""}`,
-          // },
+         
           data: {
             user: updatedApp.userId,
             message: `Your application for the bounty "${doc.title}" has been ${updatedApp.applicantStatus.toUpperCase()}. ${
               updatedApp.applicantStatus === "rejected"
                 ? `Reason: ${updatedApp.rejectionReason || "No specific reason provided."}`
-                : `Congratulations! Your proposal has been accepted. You can now chat with the bounty owner.`
+                : `Congratulations! You can now chat with the bounty owner.`
             }`,
             link: `/bounties/${doc.slug || ""}`,
           },
@@ -70,6 +57,8 @@ export const handleApplicantStatusUpdate = async ({
         subject,
         html,
       });
+
+      
 
       console.log(
         `✅ Email sent to applicant (${updatedApp.applicantStatus}): ${applicant.email}`

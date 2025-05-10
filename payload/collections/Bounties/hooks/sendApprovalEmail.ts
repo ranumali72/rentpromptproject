@@ -1,11 +1,9 @@
-// import { handleApplicantStatusUpdate } from "@/payload/utilities/emailHandlers/handleApplicantStatusUpdate";
-// import { handleNewApplicant } from "@/payload/utilities/emailHandlers/handleNewApplicant";
-// import { handleStatusChange } from "@/payload/utilities/emailHandlers/handleStatusChange";
-import {handleStatusChange} from "../../../utilities/emailHandlers/handleStatusChange"
-import {handleNewApplicant} from "../../../utilities/emailHandlers/handleNewApplicant"
-import {handleApplicantStatusUpdate} from "../../../utilities/emailHandlers/handleApplicantStatusUpdate"
+import { handleStatusChange } from "../../../utilities/emailHandlers/handleStatusChange";
+import { handleNewApplicant } from "../../../utilities/emailHandlers/handleNewApplicant";
+import { handleApplicantStatusUpdate } from "../../../utilities/emailHandlers/handleApplicantStatusUpdate";
 
 import { PayloadRequest } from "payload/types";
+import { handleApplicantNotifications } from "../../../utilities/emailHandlers/handleApplicantNotifications";
 
 export const sendApprovalEmail = async ({
   doc,
@@ -48,7 +46,7 @@ export const sendApprovalEmail = async ({
     } else {
       const oldApplicants = previousDoc?.applicants || [];
       const newApplicants = doc?.applicants || [];
-      
+
       // WHEN NEW APPLICANT APPLY FOR BOUNTIE THEN OWNER GET EMAIL ABOUT ITS
       try {
         const newEntries = newApplicants.filter((newApp) => {
@@ -84,10 +82,17 @@ export const sendApprovalEmail = async ({
           );
         });
         if (updatedApplicants.length) {
-        await handleApplicantStatusUpdate({ updatedApplicants, doc, req });
+          await handleApplicantStatusUpdate({ updatedApplicants, doc, req });
         }
       } catch (error) {
         console.error("❌ Error sending applicant status update email:", error);
+      }
+
+      
+      try {
+        await handleApplicantNotifications({ doc, previousDoc });
+      } catch (error) {
+        console.error("❌ Error handling applicant notifications:", error);
       }
     }
 

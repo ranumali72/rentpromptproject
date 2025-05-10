@@ -44,12 +44,12 @@ export const handleStatusChange = async ({
       collection: "notifications",
       data: {
         user: doc.user,
-        message: `Your bounty "${doc.title}" has been ${doc.status.toUpperCase()}. ${
+        message: `Your bounty "${doc?.title}" has been ${doc?.status.toUpperCase()}. ${
           doc.status === "denied"
-            ? `Reason: ${doc.adminReview} || ""`
+            ? `Reason: ${doc?.adminReview}`
             : `You can now view it live.`
         }`,
-        link: `/bounties/${doc.slug || ""}`,
+        link: `/bounties/${doc?.slug || ""}`,
       },
     });
   } catch (error) {
@@ -58,7 +58,7 @@ export const handleStatusChange = async ({
 
   await sendEmail({
     to: userEmail,
-    subject: `Your Bounty Has Been ${doc.status === "denied" ? "Rejected" : "Approved"}!`,
+    subject: `Your Bounty Has Been ${doc?.status === "denied" ? "Rejected" : "Approved"}!`,
     html: htmlContent,
   });
 
