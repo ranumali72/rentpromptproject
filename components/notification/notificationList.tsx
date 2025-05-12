@@ -12,7 +12,7 @@ const NotificationList = ({
   notif: Notification;
   onClick?: () => void;
   key?: string;
-}) => {
+}) => { 
   return (
     <div
       key={key}

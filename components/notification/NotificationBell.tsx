@@ -113,7 +113,6 @@ const NotificationBell = () => {
         throw new Error("Network response was not ok");
       }
       const data = await response.json();
-      // console.log("data==>", data);
       setUserId(data.data.id);
     } catch (error) {
       console.error("Error fetching user data:", error);
@@ -215,12 +214,6 @@ const NotificationBell = () => {
           <div className="sticky top-0 bg-indigo-600 px-4 py-2 border-b border-gray-100 font-medium text-white z-10">
             Notifications
           </div>
-          {/* {notifications.length === 0 ? (
-            <div className="p-6 text-center text-gray-500 flex flex-col items-center">
-              <BellRing className="h-8 w-8 text-gray-300 mb-2" strokeWidth={1.5} />
-              <p>No notifications</p>
-            </div>
-          ) : ( */}
             {notifications.map((notif) => (
               <NotificationList
                 key={notif.id}

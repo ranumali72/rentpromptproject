@@ -187,7 +187,7 @@ export default function CreateBountyForm({ user }) {
         return;
       }
       const BountyStatus = formData?.status === "denied" ? "pending" : (formData?.status || "pending");
-      console.log("Final BountyStatus:", BountyStatus);
+      // console.log("Final BountyStatus:", BountyStatus);
       // Prepare FormData for bounty creation
       const formDataToSend = new FormData();
       formDataToSend.append("title", formData.title);
