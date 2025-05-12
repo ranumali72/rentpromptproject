@@ -1280,39 +1280,57 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                               </p>
                             </div>
 
-                                {messages.map((message) => (
-                                  <div
-                                    key={message.id}
-                                    className={`flex ${message.sender === user?.id ? "justify-end" : "justify-start"}`}
-                                  >
-                                    <div
-                                      className={`max-w-xs px-4 py-3 rounded-lg shadow-md ${
-                                        message.sender === user?.id
-                                          ? "bg-indigo-600 text-white"
-                                          : "bg-indigo-500 text-white"
-                                      }`}
-                                    >
-                                      {renderFileContent(message)}
-                                      {message.content && (
-                                        <div>{message.content}</div>
-                                      )}
-                                      <div className="text-xs opacity-70 mt-1 text-right">
-                                        {message.timestamp.toLocaleTimeString(
-                                          [],
-                                          {
-                                            hour: "2-digit",
-                                            minute: "2-digit",
-                                          }
-                                        )}
-                                      </div>
-                                    </div>
-                                  </div>
-                                ))}
+                            {messages.map((message) => {
+  const isOwnMessage = message.sender === user?.id;
+  return (
+    <div
+      key={message.id}
+      className={`flex ${isOwnMessage ? "justify-end" : "justify-start"} mb-3`}
+    >
+      <div className="flex items-end gap-1 group">
+        {/* Timestamp */}
+        {isOwnMessage && (
+          <div className="text-xs text-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200 mr-2">
+            {message.timestamp.toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
+          </div>
+        )}
+
+        {/* Message bubble */}
+        <div
+          className={`relative max-w-xs px-4 py-3 rounded-lg shadow-md transition-all duration-200 hover:shadow-lg ${
+            isOwnMessage
+              ? "bg-gradient-to-r from-indigo-600 to-indigo-500 text-white border-r-4 border-indigo-400 hover:translate-x-[-2px]"
+              : "bg-gradient-to-r from-indigo-500 to-indigo-400 text-white border-l-4 border-indigo-300 hover:translate-x-[2px]"
+          }`}
+        >
+          {renderFileContent(message)}
+          {message.content && (
+            <div className="text-white/95 leading-relaxed">{message.content}</div>
+          )}
+        </div>
+
+        {/* Timestamp for others */}
+        {!isOwnMessage && (
+          <div className="text-xs text-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ml-2">
+            {message.timestamp.toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+})}
+
                               </div>
                             </div>
 
                         {/* Input area */}
-                        <div className="absolute bottom-0 w-full p-3 bg-indigo-600">
+                        <div className="absolute bottom-0 w-full p-3 bg-gradient-to-r from-indigo-700 to-indigo-600 backdrop-blur-sm border-t border-indigo-500/30">
                           {filePreview && (
                             <div className="flex items-center gap-2 bg-indigo-700/50 p-2 rounded-lg mb-2">
                               <button
@@ -1341,10 +1359,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           <div className="flex gap-2">
                             <button
                               onClick={() => fileInputRef.current?.click()}
-                              className="cursor-pointer p-2 rounded-lg transition-colors flex items-center justify-center bg-indigo-800 hover:bg-indigo-900"
+                              className="cursor-pointer p-2 rounded-lg transition-all duration-200 flex items-center justify-center bg-indigo-800/80 hover:bg-indigo-900 hover:shadow-md"
                               disabled={loading || isUploading}
                             >
-                              <Paperclip size={24} className="text-white" />
+                              <Paperclip size={24} className="text-white hover:scale-110 transition-transform" />
                               <input
                                 id="file-upload"
                                 type="file"
@@ -1359,7 +1377,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                               value={newMessage}
                               onChange={(e) => setNewMessage(e.target.value)}
                               placeholder="Type your message..."
-                              className="flex-1 p-2 border rounded-lg bg-indigo-800 border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-white placeholder-indigo-300"
+                              className="flex-1 p-2 border rounded-lg bg-indigo-800/80 border-indigo-500/50 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-white placeholder-indigo-300/80 shadow-inner"
                               onKeyPress={(e) =>
                                 e.key === "Enter" && handleSendMessage()
                               }
@@ -1367,7 +1385,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             />
                             <button
                               onClick={handleSendMessage}
-                              className="px-2 py-2 bg-gradient-to-r from-amber-500 to-pink-500 font-bold text-white rounded-lg hover:bg-indigo-500 transition-colors flex items-center gap-2 disabled:opacity-50"
+                              className="px-3 py-2 bg-gradient-to-r from-amber-500 to-pink-500 font-bold text-white rounded-lg hover:from-amber-400 hover:to-pink-400 transition-all duration-200 flex items-center gap-2 disabled:opacity-50 shadow-md hover:shadow-lg hover:scale-105 active:scale-95"
                               disabled={
                                 loading ||
                                 isUploading ||
