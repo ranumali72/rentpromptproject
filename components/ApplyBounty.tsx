@@ -269,7 +269,7 @@ const ApplyBounty: React.FC<PageProps> = ({
           <div className="flex gap-1">
             <Link href={`/dashboard/create/bounty?Id=${bounty?.id}`}>
               <Button
-                className=" flex bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-indigo-600 "
+                className=" flex bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-white "
               >
                 Edit
               </Button>
@@ -277,7 +277,7 @@ const ApplyBounty: React.FC<PageProps> = ({
             <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
               <DialogTrigger asChild>
                 <Button
-                  className="bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-indigo-600 "
+                  className="bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-white"
                 >
                   Delete
                 </Button>
