@@ -7,8 +7,8 @@ import ReactMarkdown from 'react-markdown';
 
 // --- Stopwords List ---
 const stopwords = [
-  'how', 'to', 'where', 'is', 'i', 'on', 'a', 'an', 'the', 'can', 'do', 'what', 'when', 'why',
-  'am', 'are', 'has', 'had', 'have', 'in', 'it', 'of', 'for', 'me', 'my', 'you', 'your',
+  'how', 'to', 'where', 'is','my', 'i', 'on', 'a', 'an', 'the', 'can', 'do', 'what', 'when', 'why',
+  'am', 'are', 'has', 'had', 'have', 'it', 'of', 'for', 'me', 'you', 'your',
   'he', 'she', 'they', 'we', 'us', 'them', 'or', 'and', 'if', 'else', 'then', 'be', 'been',
   'from', 'at', 'by', 'with', 'about', 'into', 'up', 'down', 'out', 'not', 'no', 'so', 'just',
   'myself', 'our', 'ours', 'ourselves', 'yours', 'yourself', 'yourselves', 'him', 'his', 'himself',
