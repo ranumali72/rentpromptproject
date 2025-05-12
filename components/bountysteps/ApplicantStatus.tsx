@@ -1,4 +1,7 @@
-import React from "react";
+"use client"
+import React, { useEffect } from "react";
+import { toast } from "sonner";
+import { X } from "lucide-react";
 
 type ApplicantStatus = "approved" | "rejected" | string;
 
@@ -11,36 +14,48 @@ const ApplicationStatusMessage: React.FC<ApplicationStatusMessageProps> = ({
   status,
   rejectionReason,
 }) => {
-  if (status === "rejected") {
-    const reason = rejectionReason?.trim() || "No reason provided.";
-
-    return (
-      <div className="flex justify-center md:mt-12">
-        <div className="w-11/12 bg-red-50 border border-red-300 text-red-800 text-sm rounded-lg p-4">
-          <p className="font-medium text-red-700">Application Rejected</p>
+  useEffect(() => {
+    // Show toast notification only once when component mounts
+    if (status === "rejected") {
+      const reason = rejectionReason?.trim() || "No reason provided.";
+      
+      toast(
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <p className="font-medium text-red-700">Application Rejected</p>
+          </div>
           <p className="mt-1 whitespace-pre-line">
             <span className="font-semibold">Reason:</span> {reason}
           </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (status === "approved") {
-    return (
-      <div className="flex justify-center md:mt-20">
-        <div className="w-11/12 bg-green-50 border border-green-300 text-green-800 text-sm rounded-lg p-4">
-          <p className="font-medium text-green-700">🎉 Congratulations!</p>
+        </div>,
+        {
+          duration: 10000, // 10 seconds
+          id: `rejection-${Date.now()}`, // Unique ID to prevent duplicates
+          className: "bg-red-50 border border-red-300 text-red-800 rounded-lg",
+        }
+      );
+    } else if (status === "approved") {
+      toast(
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <p className="font-medium text-green-700">🎉 Congratulations!</p>
+          </div>
           <p className="mt-1">
             Your application has been approved. Click on the{" "}
             <span className="font-semibold underline">Discussion</span> tab to communicate with the bounty owner.
           </p>
-        </div>
-      </div>
-    );
-  }
+        </div>,
+        {
+          duration: 10000, // 10 seconds
+          id: `approval-${Date.now()}`, // Unique ID to prevent duplicates
+          className: "bg-green-50 border border-green-300 text-green-800 rounded-lg",
+        }
+      );
+    }
+  }, [status, rejectionReason]); // Only run when status or rejectionReason changes
 
-  return null; // for pending or other statuses
+  // Return null since we're showing a toast instead of rendering in the DOM
+  return null;
 };
 
 export default ApplicationStatusMessage;
