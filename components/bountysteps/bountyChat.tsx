@@ -135,6 +135,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   useEffect(() => {
     if (!chatContainerRef.current) return;
 
+    if(chatContainerRef.current){
+      chatContainerRef.current.scrollTop=chatContainerRef.current.scrollHeight
+    }
+
     if (!initialLoadComplete && messages.length > 0) {
       chatContainerRef.current.scrollTop =
         chatContainerRef.current.scrollHeight;
@@ -1084,15 +1088,15 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   (selectedApplicant.applicantStatus === "approved" &&
                     selectedApplicant.userId === user?.id)) && (
                   <>
-                    <div className="flex-1 bg-indigo-800/30 rounded h-full">
-                      <div
+                    {/* <div className="flex-1 bg-indigo-800/30 rounded h-full"> */}
+                      {/* <div
                         ref={chatContainerRef}
                         className={`chat-container space-y-3 py-3 overflow-auto no-scrollbar ${
                           maximized ? "h-[calc(100vh-160px)]" : "h-[405px]"
                         } pb-7`}
-                      >
+                      > */}
                         {/* Final Submission Toggle */}
-                        <div className="flex border-b border-indigo-700">
+                        <div className="flex border-b sticky top-0 z-10 border-indigo-700">
                           <button
                             onClick={() => setShowFinalSubmission(false)}
                             className={`flex-1 py-2 text-center ${
@@ -1256,7 +1260,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             <div className="flex-1 bg-indigo-800/30 px-6 rounded h-full">
                               <div
                                 ref={chatContainerRef}
-                                className={`chat-container space-y-3 py-3 ${maximized ? "h-[calc(100vh-160px)] pb-16" : "h-[405px]"} overflow-auto no-scrollbar`}
+                                className={`chat-container space-y-3 py-3 pb-16 ${maximized ? "h-[calc(100vh-160px)] pb-16" : "h-[405px]"} overflow-auto no-scrollbar`}
                               >
                                 {isLoadingMore && (
                                   <div className="flex justify-center py-2">
@@ -1397,8 +1401,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             </div>
                           </>
                         )}
-                      </div>
-                    </div>
+                      {/* </div>
+                    </div> */}
                   </>
                 )}
 
