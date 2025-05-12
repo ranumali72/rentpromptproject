@@ -106,6 +106,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     filename: string;
   } | null>(null);
   const [finalSubmissionPreview, setFinalSubmissionPreview] = useState<{
+    status: any;
     url: string;
     file: File;
     filename: string;
@@ -338,17 +339,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const files = e.target.files;
-    console.log("files", files);
     if (!files || files.length === 0) return;
 
     const file = files[0];
-    console.log("filefilefile", file);
 
     setFinalSubmissionPreview({
       url: URL.createObjectURL(file),
       file,
       filename: file.name,
       notes: submissionNotes,
+      status: 'pending',
     });
   };
 
@@ -390,7 +390,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         credentials: "include",
         body: formData,
       });
-      console.log("uploadResponse", uploadResponse);
       uploadData = await uploadResponse.json();
 
       if (!uploadResponse.ok) {
@@ -501,6 +500,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         file: uploadData.doc.id,
         submittedAt: new Date().toISOString(),
         notes: finalSubmissionPreview.notes || "",
+        status: finalSubmissionPreview.status,
       };
 
       // Update bounty with sanitized submissions
@@ -551,6 +551,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   file: uploadData.doc.id,
                   submittedAt: newSubmission.submittedAt,
                   notes: newSubmission.notes,
+                  status: newSubmission.status,
                   filename: finalSubmissionPreview.filename,
                   url: uploadData.doc.url,
                 },

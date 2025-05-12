@@ -45,11 +45,49 @@ export const bountyReward: PayloadHandler = async (
         });
       }
 
-      const updatedBountywithrewardReleased = await req.payload.update({
+      const winnerIds = winners.map(w => w.id);
+
+      const bounty = await req.payload.findByID({
+        collection: "bounties",
+        id: bountyId,
+      });
+      
+      // Mark winners in applicants array
+      const updatedApplicants = bounty.applicants.map((applicant) => {
+        return {
+          userId: applicant.userId,
+          userName: applicant.userName,
+          linkedin: applicant.linkedin,
+          phone: applicant.phone,
+          approach: applicant.approach,
+          canReapply: applicant.canReapply,
+          applicantStatus: applicant.applicantStatus,
+          rejectionReason: applicant.rejectionReason,
+          winner: winnerIds.includes(applicant.userId),
+          rewardJoules: applicant.rewardJoules,
+          message: applicant.message,
+          relatedFile: (applicant.relatedFile || []).map(file =>
+            typeof file === "string" ? file : file.id
+          ),
+          finalSubmissions: (applicant.finalSubmissions || []).map((submission) => ({
+            file:
+              typeof submission.file === "string"
+                ? submission.file
+                : submission.file?.id,
+            submittedAt: submission.submittedAt,
+            notes: submission.notes,
+            status: submission.status,
+          })),
+        };
+      });
+      
+      // Update bounty
+      const updatedWinner = await req.payload.update({
         collection: "bounties",
         id: bountyId,
         data: {
           rewardReleased: true,
+          applicants: updatedApplicants,
         },
         req,
       });
