@@ -117,7 +117,8 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
   };
   return (
     <div className="ml-3">
-      <button
+      {bounty.applicants.length > 0 &&
+       <button
         onClick={() => {
           getSubmissionUsers();
           setIsModalOpen(true);
@@ -129,6 +130,7 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
       >
         Release joules
       </button>
+      }
     
       <SpaceModal
         title=""
@@ -137,7 +139,10 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
         onClose={() => setIsModalOpen(false)}
       >
         <div className="space-y-4 py-2 pb-4">
-          {acceptedSubmissionUsers.map((user) => (
+          {acceptedSubmissionUsers.length === 0 ? 
+          <div className="text-lg">No accepted final submissions yet</div> :
+          
+          <div>{acceptedSubmissionUsers.map((user) => (
             <div key={user.userId} className="border p-4 rounded shadow">
               <div
                 className="cursor-pointer text-lg font-semibold"
@@ -172,7 +177,7 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
                 </div>
               )}
             </div>
-          ))}
+          ))}</div>}
           <div className="mt-4 text-sm white">
             Total Release Amount: <strong>{totalAmount}</strong> /{" "}
             {bounty.estimatedPrice}
@@ -182,7 +187,7 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
               </p>
             )}
           </div>
-          <Button onClick={handleReleaseJoules}>
+          <Button className={`${acceptedSubmissionUsers.length === 0 ? 'opacity-50 cursor-not-allowed' : ''}`} onClick={handleReleaseJoules}>
             {isLoading ? "Releasing Joules.." : "Release joules"}
           </Button>
         </div>
