@@ -1,19 +1,18 @@
 'use client';
 
-import Image from 'next/image';
+import { useEffect, useRef } from 'react';
 
 interface Client {
   name: string;
   logoUrl: string;
 }
-
 const clients: Client[] = [
   {
-    name: 'AlphaNexis LLC',
+    name: 'Alphanexis LLC',
     logoUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/alphanexis_logo.jpg',
   },
   {
-    name: 'POPM CONSULTING',
+    name: 'Popm Consulting',
     logoUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Popm%20new%20Logo-04.png',
   },
   {
@@ -25,7 +24,7 @@ const clients: Client[] = [
     logoUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/1630604292031.jpg',
   },
   {
-    name: 'ADWALLZ OUTDOOR ADVERTISING Pvt Ltd',
+    name: 'Adwallz Outdoor Advertising Pvt Ltd',
     logoUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/cropped-adwallz-logo-99x66.png',
   },
   {
@@ -35,9 +34,93 @@ const clients: Client[] = [
 ];
 
 const AboutUsClients = () => {
+  const marqueeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!marqueeRef.current) return;
+
+    const marquee = marqueeRef.current;
+    const marqueeContent = marquee.firstElementChild as HTMLDivElement;
+
+    if (!marqueeContent) return;
+
+    marqueeContent.innerHTML = '';
+    const clientsDuplicated = [...clients, ...clients, ...clients];
+    
+    clientsDuplicated.forEach((client, i) => {
+      const item = document.createElement('div');
+      item.className = 'flex-shrink-0 px-8 flex items-center justify-center';
+      
+      const isLearningCurve = client.name === 'Learning Curve Technologies Bangalore Pvt Ltd';
+      
+      item.innerHTML = `
+        <div class="flex flex-col items-center justify-center w-[200px]">
+          <div class="w-32 h-32 rounded-full bg-white flex items-center justify-center p-1 mb-4 relative overflow-hidden border-2 border-indigo-400/20 hover:border-indigo-400/40 transition-all">
+            <div class="absolute inset-0 flex items-center justify-center p-0 bg-white">
+              <img 
+                src="${client.logoUrl}" 
+                alt="${client.name}" 
+                class="w-full h-full ${isLearningCurve ? 'object-contain scale-110' : 'object-contain'}" 
+                style="
+                  filter: drop-shadow(0 0 4px rgba(0,0,0,0.1));
+                  ${isLearningCurve ? 'transform: scale(1.1);' : ''}
+                "
+                onload="
+                  if(${isLearningCurve ? 'true' : 'false'}) {
+                    this.style.padding = '0';
+                    this.style.objectFit = 'contain';
+                    this.style.transform = 'scale(1.1)';
+                  } else {
+                    this.parentElement.style.padding = this.naturalWidth > this.naturalHeight ? '0 15%' : this.naturalHeight > this.naturalWidth ? '15% 0' : '0';
+                  }
+                "
+              />
+            </div>
+          </div>
+          <span class="text-white text-center font-medium">${client.name}</span>
+        </div>
+      `;
+      marqueeContent.appendChild(item);
+    });
+
+    let animationFrameId: number;
+    let speed = 1;
+    let isScrolling = true;
+
+    const animate = () => {
+      if (isScrolling) {
+        marquee.scrollLeft += speed;
+        
+        if (marquee.scrollLeft >= marqueeContent.scrollWidth / 3 * 2) {
+          marquee.scrollLeft = marqueeContent.scrollWidth / 3 - marquee.offsetWidth;
+        } else if (marquee.scrollLeft <= 0) {
+          marquee.scrollLeft = marqueeContent.scrollWidth / 3;
+        }
+      }
+      animationFrameId = requestAnimationFrame(animate);
+    };
+
+    animate();
+
+    const handleMouseEnter = () => (isScrolling = false);
+    const handleMouseLeave = () => (isScrolling = true);
+
+    marquee.addEventListener('mouseenter', handleMouseEnter);
+    marquee.addEventListener('mouseleave', handleMouseLeave);
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      marquee.removeEventListener('mouseenter', handleMouseEnter);
+      marquee.removeEventListener('mouseleave', handleMouseLeave);
+    };
+  }, []);
+
   return (
-    <div className="min-w-screen min-h-screen flex items-center justify-center py-5">
-      <div className="w-full px-5 py-16 md:py-24 text-gray-800">
+    <div className="min-w-screen min-h-screen flex items-center justify-center py-5 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950 via-indigo-900 to-gray-950">
+      
+      <div className="absolute inset-0 bg-[size:70px] opacity-10" />
+      
+      <div className="w-full px-5 py-16 md:py-24 text-gray-800 relative z-10">
         <div className="w-full max-w-6xl mx-auto">
           <div className="text-center mx-auto">
             <h2 className="text-3xl sm:text-4xl font-bold text-transparent bg-gradient-to-b from-white to-gray-400 bg-clip-text mb-4">
@@ -52,38 +135,22 @@ const AboutUsClients = () => {
             </div>
           </div>
 
-          <div className="-mx-3 md:flex flex-wrap">
-  {clients.map((client, i) => (
-    <div key={i} className="px-3 md:w-1/3">
-      <div className="w-full mx-auto rounded-lg bg-indigo-700 border border-indigo-600 p-5 text-gray-800 font-light mb-6 transition-all hover:shadow-lg hover:scale-105 transform">
-        <div className="w-full flex items-center">
-          <div className="flex-shrink-0 w-12 h-12 rounded-full overflow-hidden bg-white flex items-center justify-center">
-            <Image
-              src={client.logoUrl}
-              alt={client.name}
-              width={48}
-              height={48}
-              className="object-contain rounded-full"
-              style={{
-                maxWidth: '100%',
-                maxHeight: '100%',
-                width: 'auto',
-                height: 'auto'
-              }}
-            />
-          </div>
-          <div className="flex-grow pl-3">
-            <h6 className="font-bold text-sm uppercase text-gray-100">
-              {client.name}
-            </h6>
+          <div
+            ref={marqueeRef}
+            className="w-full overflow-hidden relative py-6"
+            style={{
+              maskImage: 'linear-gradient(90deg, transparent 0%, black 10%, black 90%, transparent 100%)',
+            }}
+          >
+            <div className="flex w-max items-center">
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  ))}
-</div>
 
-        </div>
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -bottom-20 -left-20 w-64 h-64 rounded-full bg-indigo-800/10 blur-3xl" />
+        <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-purple-800/10 blur-3xl" />
       </div>
     </div>
   );
