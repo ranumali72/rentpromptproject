@@ -1,8 +1,49 @@
 'use client';
-import React, { useState, useEffect, useRef } from 'react';
-import { knowledgeBase, friendlyResponses } from './KnowledgeBase';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import Fuse from 'fuse.js';
+import { knowledgeBase, friendlyResponses } from './KnowledgeBase'; // Ensure this path is correct
 import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
+
+// --- Stopwords List ---
+const stopwords = [
+  'how', 'to', 'where', 'is','my', 'i', 'on', 'a', 'an', 'the', 'can', 'do', 'what', 'when', 'why',
+  'am', 'are', 'has', 'had', 'have', 'it', 'of', 'for', 'me', 'you', 'your',
+  'he', 'she', 'they', 'we', 'us', 'them', 'or', 'and', 'if', 'else', 'then', 'be', 'been',
+  'from', 'at', 'by', 'with', 'about', 'into', 'up', 'down', 'out', 'not', 'no', 'so', 'just',
+  'myself', 'our', 'ours', 'ourselves', 'yours', 'yourself', 'yourselves', 'him', 'his', 'himself',
+  'her', 'hers', 'herself', 'its', 'itself', 'their', 'theirs', 'themselves', 'was', 'were',
+  'being', 'through', 'during', 'before', 'after', 'above', 'below', 'again', 'further',
+  'once', 'here', 'there', 'all', 'any', 'both', 'each', 'few', 'more', 'most', 'other', 'some',
+  'such', 'only', 'own', 'same', 'too', 'very', 's', 't', 'will', 'would', 'should', 'could',
+  // Add more stopwords as per your specific needs
+];
+
+// --- Normalization function WITHOUT stopword removal (for exact key matching) ---
+const normalizeString = (str) => {
+  if (typeof str !== 'string') return '';
+  let normalized = str.toLowerCase();
+  normalized = normalized.replace(/[$@#&*]/g, '');
+  normalized = normalized.replace(/[?.!,]+$/, '').trim();
+  normalized = normalized.trim().replace(/\s+/g, ' ');
+  return normalized;
+};
+
+// --- Normalization function WITH stopword removal (for Fuse.js indexing & search) ---
+const normalizeAndRemoveStopwords = (str) => {
+  if (typeof str !== 'string') return '';
+  // Basic normalization first
+  let normalized = str.toLowerCase();
+  normalized = normalized.replace(/[$@#&*]/g, '');
+  normalized = normalized.replace(/[?.!,]+$/, '').trim();
+  normalized = normalized.trim().replace(/\s+/g, ' ');
+
+  // Remove stopwords
+  const words = normalized.split(' ');
+  const filteredWords = words.filter(word => !stopwords.includes(word));
+  return filteredWords.join(' ').trim();
+};
+
 
 function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
@@ -13,14 +54,65 @@ function Chatbot() {
   const chatRef = useRef(null);
   const { t } = useTranslation();
 
-  const [questionIndex, setQuestionIndex] = useState(0);
   const QUESTIONS_PER_PAGE = 4;
 
-  // Separate friendly questions and filter them out of the main questions list
-  const friendlyQuestions = Object.keys(friendlyResponses);
-  const questions = Object.keys(knowledgeBase).filter(
-    (q) => !friendlyQuestions.includes(q)
+  const friendlyQuestionsKeys = Object.keys(friendlyResponses);
+  const mainKnowledgeBaseKeys = Object.keys(knowledgeBase).filter(
+    (q) => !friendlyQuestionsKeys.includes(q)
   );
+
+  const searchableList = useMemo(() => {
+    const list = [];
+    for (const key in friendlyResponses) {
+      list.push({
+        canonicalKey: key,
+        normalizedText: normalizeAndRemoveStopwords(key),
+        type: 'friendly',
+        answerText: friendlyResponses[key]
+      });
+    }
+    for (const key in knowledgeBase) {
+      const entry = knowledgeBase[key];
+      list.push({
+        canonicalKey: key,
+        normalizedText: normalizeAndRemoveStopwords(key),
+        type: 'kb',
+        answerData: entry
+      });
+      if (entry.alternateQuestions && Array.isArray(entry.alternateQuestions)) {
+        entry.alternateQuestions.forEach(altQ => {
+          if (typeof altQ === 'string' && altQ.trim() !== '') { // Ensure altQ is a non-empty string
+            list.push({
+              canonicalKey: key,
+              normalizedText: normalizeAndRemoveStopwords(altQ),
+              type: 'kb',
+              answerData: entry
+            });
+          } else if (typeof altQ !== 'string') {
+            console.warn(`Alternate question for key "${key}" is not a string:`, altQ);
+          }
+        });
+      }
+    }
+    console.log("Searchable list for Fuse.js (first 3 items with stopword-removed normalizedText):", list.slice(0,3).map(item => ({key: item.canonicalKey, normText: item.normalizedText})));
+    return list;
+  }, []); // Assuming knowledgeBase and friendlyResponses are static imports
+
+  // Initialize Fuse options - Memoized
+  const fuseOptions = useMemo(() => ({
+    keys: ['normalizedText'],
+    includeScore: true,
+    threshold: 0.35, // Adjusted threshold: Start with 0.35 or 0.4. If too strict, increase. If too loose, decrease.
+    ignoreLocation: true, // Added: May improve matching for terms not at the start of the string.
+    // minMatchCharLength: 2, // Consider if very short queries (after stopword removal) are an issue
+  }), []);
+
+  // Initialize Fuse instance - Memoized with fuseOptions as dependency
+  const fuse = useMemo(() => {
+    console.log("Fuse is being re-initialized with options:", fuseOptions);
+    return new Fuse(searchableList, fuseOptions);
+  }, [searchableList, fuseOptions]);
+
 
   useEffect(() => {
     const saved = localStorage.getItem('chat-history');
@@ -34,69 +126,110 @@ function Chatbot() {
     if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
   }, [messages]);
 
- 
+  // For debugging: Log the actual threshold Fuse is using
+  useEffect(() => {
+    if (fuse && fuseOptions) {
+      console.log("Current Fuse instance is using threshold from fuse.options:", fuseOptions.threshold);
+    }
+  }, [fuse]);
 
   const handleToggle = () => {
     setIsOpen(!isOpen);
-    setActiveQuestion(null);
     setSearchTerm('');
   };
 
-  const handleQuestionClick = (question) => {
-    if (!question.trim()) return;
+  const handleQuestionClick = (questionText, lookupKey = null) => {
+    if (!questionText.trim()) return;
     setTyping(true);
-    setActiveQuestion(question);
-    setMessages(prev => [...prev, { type: 'user', text: question }]);
+
+    const keyToUse = lookupKey || normalizeString(questionText);
+    
+    setActiveQuestion(keyToUse);
+
+    setMessages(prev => [...prev, { type: 'user', text: questionText }]);
 
     setTimeout(() => {
-      // First check friendlyResponses
-      if (friendlyResponses[question]) {
-        setMessages(prev => [
-          ...prev,
-          {
-            type: 'bot',
-            text: friendlyResponses[question]
-          }
-        ]);
-      } else {
-        const response = knowledgeBase[question];
-        if (response) {
-          setMessages(prev => [
-            ...prev,
-            {
-              type: 'bot',
-              text: response.text,
-              link: response.link,
-              linkText: response.linkText,
-            }
-          ]);
-        } else {
-          setMessages(prev => [
-            ...prev,
-            {
-              type: 'bot',
-              text: "Thank you for your question! While I don’t have a precise answer at the moment, please submit this inquiry via our Contact page and our team will get back to you promptly.",
-              link: 'https://rentprompts.com/about',
-              linkText: 'Contact Us'
-            }
-          ]);
-        }
+      let botResponse = {
+        text: t("Sorry, I couldn't find an answer to that. Please try rephrasing or contact support through our About Us page."),
+        link: 'https://rentprompts.com/aboutus',
+        linkText: t('Contact Us')
+      };
+
+      if (friendlyResponses.hasOwnProperty(keyToUse)) {
+        botResponse = { 
+          text: friendlyResponses[keyToUse], 
+          link: '', 
+          linkText: '' 
+        };
+      } 
+      else if (knowledgeBase.hasOwnProperty(keyToUse)) {
+        const kbEntry = knowledgeBase[keyToUse];
+        botResponse = { 
+            text: kbEntry.text, 
+            link: kbEntry.link, 
+            linkText: kbEntry.linkText 
+        };
       }
+
+      setMessages(prev => [
+        ...prev,
+        {
+          type: 'bot',
+          text: botResponse.text,
+          link: botResponse.link,
+          linkText: botResponse.linkText,
+        }
+      ]);
       setTyping(false);
     }, 800);
   };
-
+  
   const handleSearchSubmit = () => {
     if (!searchTerm.trim()) return;
-    const userInput = searchTerm.trim().toLowerCase();
+    const originalUserInput = searchTerm.trim();
+    const normalizedUserInputForFuse = normalizeAndRemoveStopwords(originalUserInput);
 
-    // Try to match in friendlyQuestions or normal questions
-    const matchedKey =
-      friendlyQuestions.find(k => k.toLowerCase() === userInput) ||
-      questions.find(k => k.toLowerCase() === userInput);
+    console.log("--- NEW SEARCH ATTEMPT (with stopword removal) ---");
+    console.log("Timestamp:", new Date().toLocaleTimeString());
+    console.log("Original User Input:", originalUserInput);
+    console.log("Normalized for Fuse Search:", normalizedUserInputForFuse);
+    if (fuse && fuseOptions) { // Log actual threshold being used by the fuse instance
+        console.log("Current Fuse instance threshold from fuse.options:", fuseOptions.threshold);
+    }
 
-    const finalQuestion = matchedKey || searchTerm.charAt(0).toUpperCase() + searchTerm.slice(1);
-    handleQuestionClick(finalQuestion);
+    if (!normalizedUserInputForFuse) {
+      console.log("Input became empty after stopword removal. Attempting exact match with original input via handleQuestionClick.");
+      handleQuestionClick(originalUserInput, null);
+      setSearchTerm('');
+      return;
+    }
+
+    const results = fuse.search(normalizedUserInputForFuse);
+    let resolvedCanonicalKey = null;
+
+    if (results.length > 0) {
+      console.log(`Fuse found ${results.length} results (displaying all that met threshold ${fuseOptions?.threshold}):`, JSON.parse(JSON.stringify(results.map(r => ({
+        matchedText: r.item.normalizedText,
+        score: r.score,
+        canonicalKey: r.item.canonicalKey
+      })))));
+
+      const topResult = results[0]; // Fuse already sorts by best score
+      console.log("Fuse Top Result (from results[0]):", {
+        matchedText: topResult.item.normalizedText,
+        score: topResult.score,
+        canonicalKey: topResult.item.canonicalKey
+      });
+      
+      resolvedCanonicalKey = topResult.item.canonicalKey;
+      console.log("Action: Using canonicalKey from Fuse Top Result:", resolvedCanonicalKey);
+
+    } else {
+      console.log("Fuse found NO results for (stopword-removed):", normalizedUserInputForFuse, `(This means no item scored <= current Fuse threshold: ${fuseOptions?.threshold})`);
+      console.log("Action: No Fuse result. handleQuestionClick will attempt exact match using original input (normalized without stopword removal).");
+    }
+    
+    handleQuestionClick(originalUserInput, resolvedCanonicalKey);
     setSearchTerm('');
   };
 
@@ -108,7 +241,7 @@ function Chatbot() {
 
   const handleFeedback = async (feedback, message) => {
     try {
-      await fetch('/api/feedback', {
+      await fetch('/api/feedback', { 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ feedback, message })
@@ -129,56 +262,62 @@ function Chatbot() {
     document.body.removeChild(link);
   };
 
-  // Display matching questions if user types, otherwise rotate questions (excluding friendly)
   let displayedQuestions = [];
+  const questionsForSuggestions = mainKnowledgeBaseKeys;
 
   if (searchTerm.trim()) {
-    const lowerSearch = searchTerm.toLowerCase();
-    displayedQuestions = questions.filter(q => q.toLowerCase().includes(lowerSearch)).slice(0, QUESTIONS_PER_PAGE);
+    const normalizedSearchTermForSuggestions = normalizeString(searchTerm);
+    displayedQuestions = questionsForSuggestions
+      .filter(q => normalizeString(q).includes(normalizedSearchTermForSuggestions))
+      .slice(0, QUESTIONS_PER_PAGE);
   } else {
-    displayedQuestions = questions.slice(questionIndex, questionIndex + QUESTIONS_PER_PAGE);
-    if (displayedQuestions.length < QUESTIONS_PER_PAGE) {
-      displayedQuestions = displayedQuestions.concat(questions.slice(0, QUESTIONS_PER_PAGE - displayedQuestions.length));
-    }
+    displayedQuestions = questionsForSuggestions.slice(0, QUESTIONS_PER_PAGE);
   }
 
   const renderMessage = (msg, index) => (
     <div key={index} className={`flex items-start gap-2 my-2 ${msg.type === 'bot' ? 'justify-start' : 'justify-end'}`}>
       {msg.type === 'bot' && (
         <img
-          src="/logo1.png"
+          src="/logo1.png" 
           alt="Bot Logo"
-          className="h-8 w-8 object-contain rounded-full"
+          className="h-8 w-8 object-contain rounded-full flex-shrink-0"
         />
       )}
-      <div className={`rounded-xl px-4 py-2 max-w-xs text-sm shadow-md ${msg.type === 'bot' ? 'bg-white text-gray-800' : 'bg-indigo-600 text-white'}`}>
-        <div>
-          <ReactMarkdown>{msg.text}</ReactMarkdown>
-          {msg.type === 'bot' && msg.link && msg.linkText && (
-            <a
-              href={msg.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block mt-2 text-xs text-white bg-indigo-500 hover:bg-indigo-600 px-2 py-1 rounded transition"
-            >
-              🔗 {msg.linkText}
-            </a>
-          )}
-        </div>
+      <div className={`rounded-xl px-3 py-2 max-w-[80%] text-sm shadow-md ${msg.type === 'bot' ? 'bg-white text-gray-800' : 'bg-indigo-600 text-white'}`}>
+        <ReactMarkdown
+            components={{
+              // eslint-disable-next-line @typescript-eslint/no-unused-vars
+              a: ({node, ...props}) => <a {...props} target="_blank" rel="noopener noreferrer" />
+            }}
+          >
+            {msg.text}
+        </ReactMarkdown>
+        {msg.type === 'bot' && msg.link && msg.linkText && (
+          <a
+            href={msg.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block mt-2 text-xs text-white bg-indigo-500 hover:bg-indigo-600 px-2 py-1 rounded transition"
+          >
+            🔗 {msg.linkText}
+          </a>
+        )}
       </div>
-      {msg.type === 'user' && <div className="text-xl">🙋‍♂️</div>}
+      {msg.type === 'user' && <div className="text-xl self-end flex-shrink-0">🙋‍♂️</div>}
     </div>
   );
 
   return (
+    // --- Your JSX structure remains the same ---
+    // (Make sure image paths like /logo1.png, /logo12.png are correct)
     <div className="fixed bottom-5 right-5 z-50 text-white">
       {!isOpen && (
-        <div className="relative group w-16 h-16">
+        <div className="relative group w-12 h-12">
           <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-purple-500 via-indigo-500 to-blue-500 shadow-[inset_0_3px_6px_rgba(255,255,255,0.2),_0_8px_20px_rgba(80,0,200,0.5)] group-hover:scale-110 transition-transform duration-300 ease-out"></div>
           <button
             onClick={handleToggle}
             className="relative z-10 w-full h-full rounded-full bg-gradient-to-tr from-white via-white to-white shadow-[0_4px_10px_rgba(0,0,0,0.3),_inset_0_-4px_8px_rgba(255,255,255,0.5)] transform active:scale-95 focus:outline-none transition-all duration-300 hover:shadow-[0_6px_20px_rgba(0,0,0,2)]"
-            aria-label="Open Chat"
+            aria-label={t('Open Chat')}
           >
             <img
               src="/logo12.png"
@@ -190,8 +329,8 @@ function Chatbot() {
       )}
 
       {isOpen && (
-        <div className="rounded-2xl mt-4 bg-gradient-to-br from-indigo-800 to-purple-800 shadow-[0_0_25px_rgba(139,92,246,0.6)] w-[360px] h-[490px] overflow-hidden flex flex-col">
-          <div className="px-2 py-1 border-b border-indigo-600 flex items-center justify-between h-10">
+       <div className="rounded-2xl mt-4 bg-gradient-to-br from-indigo-800 to-purple-800 shadow-[0_0_25px_rgba(139,92,246,0.6)] w-[90vw] max-w-[340px] h-[80vh] max-h-[490px] overflow-hidden flex flex-col">
+          <div className="px-2 pr-3 py-1 border-b border-indigo-600 flex items-center justify-between h-10 flex-shrink-0">
             <div className="flex items-center gap-0">
               <img src="/logo1.png" alt="RentPrompts Assistant" className="h-10 object-contain" />
               <span className="text-white font-bold text-sm">RentPrompts Assistant</span>
@@ -199,7 +338,7 @@ function Chatbot() {
             <button
               onClick={() => setMessages([])}
               className="text-xs text-white hover:text-red-500 transition"
-              title="Clear chat"
+              title={t('Clear chat')}
             >
               🧹 {t('Clear')}
             </button>
@@ -208,12 +347,13 @@ function Chatbot() {
           <div
             ref={chatRef}
             aria-live="polite"
-            className="flex-1 px-3 py-2 overflow-y-auto no-scrollbar text-sm space-y-1"
+            className="flex-1 px-2 py-2 overflow-y-auto no-scrollbar text-sm space-y-2"
           >
             {messages.length === 0 && !typing && (
-              <div className="text-center text-l text-indigo-100 Georgia mt-10">
-                <span className="inline-block animate-wave text-2xl">👋</span>{' '}
-                Welcome to RentPrompts. I’m here to help you with any questions or information you need. Feel free to ask anything!
+              <div className="text-center text-indigo-100 mt-10 px-5">
+                <p className="animate-wave text-4xl">👋</p>
+                <span className='text-lg font-semibold'><p className='text-xl'>{t('Welcome to RentPrompts.')}</p>
+                 <span className='text-sm font-normal'>{t('I’m here to help you with any questions or information you need. Feel free to ask anything!')}</span> </span>
               </div>
             )}
 
@@ -224,53 +364,55 @@ function Chatbot() {
                 <img
                   src="/logo1.png"
                   alt="Bot Logo"
-                  className="h-8 w-8 object-contain rounded-full"
+                  className="h-8 w-8 object-contain rounded-full flex-shrink-0"
                 />
-                <div className="rounded-xl px-4 py-2 max-w-xs text-sm shadow-md bg-white text-gray-800">
+                <div className="rounded-xl px-3 py-1 max-w-xs text-sm shadow-md bg-white text-gray-800">
                   {t('Typing')}…
                 </div>
               </div>
             )}
           </div>
 
-          <div className="p-2 border-t border-indigo-600">
-            <div className="flex flex-wrap gap-2">
+          <div className="p-2 border-t border-indigo-600 flex-shrink-0">
+            <div className="flex flex-wrap gap-1 mb-2">
               {displayedQuestions.map((q, i) => (
                 <button
                   key={i}
-                  onClick={() => handleQuestionClick(q)}
-                  className="bg-white text-indigo-900 rounded px-2 py-1 text-xs hover:bg-indigo-100"
+                  onClick={() => {
+                    handleQuestionClick(q, q); 
+                  }}
+                  className="bg-white/90 text-indigo-900 rounded-md px-2 py-0.5 text-[11px] hover:bg-indigo-100 transition-colors shadow-sm"
                 >
                   {q}
                 </button>
               ))}
             </div>
-            <div className="flex gap-2 mt-2">
+            <div className="flex gap-2">
               <input
                 type="text"
                 placeholder={t('Ask a question…')}
-                className="flex-1 p-2 rounded bg-indigo-500 text-white placeholder-indigo-200 text-sm focus:outline-none"
+                className="flex-1 p-2 rounded bg-indigo-600 text-white placeholder-indigo-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#e2e1e1]"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={handleKeyDown}
               />
               <button
                 onClick={handleSearchSubmit}
-                className="px-4 py-2 bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-xs font-semibold rounded-lg shadow-md hover:from-purple-600 hover:to-indigo-700 transition duration-300"
+                className="px-4 py-2 bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] text-white text-xs font-semibold rounded-lg shadow-md hover:from-[#AE48FF] hover:to-[#5C27FE] transition duration-300 focus:outline-none focus:ring-2 focus:ring-purple-400"
               >
                 {t('Send')}
               </button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between px-2 py-1 border-t border-indigo-600 text-xs">
-            <button onClick={exportChat} className="text-xs text-white hover:underline">
+          <div className="flex items-center justify-between px-3 py-1 border-t border-indigo-600 text-xs flex-shrink-0">
+            <button onClick={exportChat} className="text-white hover:underline">
               📤 {t('Export Chat')}
             </button>
             <button
               onClick={handleToggle}
               className="text-red-400 text-lg hover:text-red-600 focus:outline-none"
-              aria-label="Close Chat"
+              aria-label={t('Close Chat')}
             >
               ❌
             </button>
