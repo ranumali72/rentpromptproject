@@ -1,12 +1,12 @@
 const knowledgeBase = {
-   //  Company Vision & Purpose, my profile section
-   "Why RentPrompts?": {
-     text: "RentPrompts - We're RARE! is a community-driven platform, dedicated to simplifying the production and monetization of generative AI applications. Our team of innovative Generative AI Engineers works to empower users through a user-friendly marketplace, central hub of prompts, AI apps and Agents.",
-     alternateQuestions: [], // Emptied
-   },
+//  Company Vision & Purpose, my profile section
+"Why RentPrompts?": {
+text: "RentPrompts - We're RARE! is a community-driven platform, dedicated to simplifying the production and monetization of generative AI applications. Our team of innovative Generative AI Engineers works to empower users through a user-friendly marketplace, central hub of prompts, AI apps and Agents.",
+alternateQuestions: [], // Emptied
+},
  
-   "How can I view my profile?": {
-     text: "To view your profile, first sign in to your account. Click on your profile icon at the top-right corner of the page. This will take you to your profile page where you can see your account settings.",
+"How can I view my profile?": {
+text: "To view your profile, first sign in to your account. Click on your profile icon at the top-right corner of the page. This will take you to your profile page where you can see your account settings.",
      link: "https://rentprompts.com/profile",
      linkText: "My Profile",
      alternateQuestions: [], // Emptied
@@ -19,7 +19,7 @@ const knowledgeBase = {
      alternateQuestions: [], // Emptied
    },
  
-   "How can I payout my account money?": {
+   "How can I payout my  money?": {
      text: "To payout your account money, sign in to your account and click on your profile icon at the top-right corner. From the dropdown menu, select 'Payout'. Enter your preferred payment method details and confirm the transaction. Please note that withdrawals are only allowed when your account balance is 500 Joules or above. Your payout will be processed as per the selected method’s timeline.",
      link: "https://rentprompts.com/payout",
      linkText: "Payout",
@@ -36,47 +36,74 @@ const knowledgeBase = {
      text: "Click on the Sign Up button. You can register using your Google or GitHub account, or manually with your email and password.",
      link: "https://rentprompts.com/sign-up?from=%2Faboutus",
      linkText: "SignUp",
-     alternateQuestions: [], // Emptied
+     alternateQuestions: [
+    "how to sign up",
+    "how to create an account",
+    "how to register",
+    
+], // Emptied
    },
  
    "How can I login/sign in to my account?": {
      text: "Click on the Sign In button, You can login using your Google or GitHub account, or manually with your registered email and password.",
      link: "https://rentprompts.com/sign-in?from=%2Faboutus",
      linkText: "SignIn",
-     alternateQuestions: [], // Emptied
+     alternateQuestions: [
+    "sign in",
+    "SignIN",
+    "Sign In",
+    "login",
+    "log in",
+    "signin",
+], // Emptied
    },
  
    "What if I forgot my password?": {
      text: "Click on Reset Password button, enter your registered email, and click 'Send reset link' to receive recovery instructions of reset password on registered mail.",
      link: "https://rentprompts.com/sign-in?from=%2Faboutus",
      linkText: "Reset Password",
-     alternateQuestions: [], // Emptied
+     alternateQuestions: [
+    "how to create reset password",
+], // Emptied
    },
  
-   "How can I log out of my account?": {
+   "How can I logout of my account?": {
      text: "To log out of your account, click on your profile icon located at the top-right corner of the page. From the dropdown menu, select 'Logout'. This will securely sign you out of your account.",
      alternateQuestions: [
     
-    'how to sign out',
-    'how to sign out of my account',
-    'how to logout',
-    'how to log out'
+    
 ], // Emptied
    },
  
    // Wallet & Joules
-   "How can I recharge/": {
+   "How can I recharge": {
      text: "To recharge, visit the Pricing page and choose a plan—Free (25 Joules signup bonus), Professional, or Enterprise. New users will be guided to sign up, while existing users can sign in, click the profile icon (top right), and select 'Recharge'. Enter the amount manually or use the slider, then choose PhonePe or Razorpay to complete the payment.",
      link: "https://rentprompts.com/pricing",
      linkText: "Buy Joules",
      alternateQuestions: [
-    'buy joules for my rentprompts account',
+    
+    "joules section"
+], // Emptied
+   },
+  "How can I buy joules": {
+     text: "To recharge, visit the Pricing page and choose a plan—Free (25 Joules signup bonus), Professional, or Enterprise. New users will be guided to sign up, while existing users can sign in, click the profile icon (top right), and select 'Recharge'. Enter the amount manually or use the slider, then choose PhonePe or Razorpay to complete the payment.",
+     link: "https://rentprompts.com/pricing",
+     linkText: "Buy Joules",
+     alternateQuestions: [
+    
+    "joules section"
 ], // Emptied
    },
  
    "What is the price of 1 Joule in INR?": {
      text: "The price of 1 Joule is equal to ₹1 INR.",
-     alternateQuestions: [], // Emptied
+     alternateQuestions: [
+    'one joule equal to how much',
+    'price of 1 joule',
+    'price of 1 joule in inr',
+    'price of 1 joule in rupees',
+    'price of 1 joule in indian rupees',
+], // Emptied
    },
  
    // AI Rapps
@@ -90,25 +117,27 @@ const knowledgeBase = {
 ], // Emptied
    },
  
-   "How to create an AI Rapps?": {
-     text: "To create a Rapp, first sign in to your Rentprompt account. If you're new, sign up to get started. Once logged in, go to your dashboard, click 'Create Rapp', fill in the required details, and publish to go live.",
+   "How to create an AI Apps?": {
+     text: "To create a AI-App, Click on AI Studio button at navbar, Login on rentprompts.ai with rentprompts credentials and create public or private ai apps ",
      link: "https://rentprompts.com/dashboard",
      linkText: "Create Rapp",
-     alternateQuestions: [], // Emptied
+     alternateQuestions: [
+    "how to apply for rapps",
+], // Emptied
    },
  
    "Where can I find my AI Rapps?": {
-     text: "To view your created Rapps, first sign in to your Rentprompt account. If you're new, sign up to get started. Once logged in, all your created Rapps will be listed in your dashboard.",
-     link: "https://rentprompts.com/dashboard",
+     text: "To view your created AI-Apps, click to sell button at navbar then Select AI-Apps on left sidebar of dashboard.",
+     link: "https://rentprompts.com/dashboard/AI-Apps",
      linkText: "My Rapps",
      alternateQuestions: [
     'how to create a app',
 ], // Emptied
    },
  
-   "How can I explore all listed AI Rapps/app?": {
-     text: "To explore all available Rapps, sign in to your Rentprompt account. If you're new, sign up first. Once logged in, visit your dashboard to browse and use Rapps.",
-     link: "https://rentprompts.com/dashboard", 
+   "How can I explore all listed AI Apps?": {
+     text: "To explore all listed AI-Apps, click ‘Marketplace’ of navbar, on marketplace page you all can see the listed ai apps.",
+     link: "https://rentprompts.com/marketplace",
      linkText: "Explore Rapps",
      alternateQuestions: [], // Emptied
    },
@@ -120,46 +149,48 @@ const knowledgeBase = {
    },
  
    "How can i create a blog?": {
-     text: "To create a blog, first sign in to your Rentprompt account. If you're new, sign up to get started. Once logged in, go to your dashboard, click 'Create Blog', add your content, images, and tags, then publish.",
-     link: "https://rentprompts.com/dashboard",
+     text: "To create a blog, go to your dashboard, click 'Create Blog', add your content, images, and tags, then publish.",
+     link: "https://rentprompts.com/dashboard/create/blog",
      linkText: "Create Blog",
      alternateQuestions: [], // Emptied
    },
  
    "Where are my blogs listed?": {
-     text: "You can view your published blogs from your profile or dashboard.",
-     link: "https://rentprompts.com/dashboard",
+     text: "You can view your blogs on dashboard.",
+     link: "https://rentprompts.com/dashboard/blogs",
      linkText: "My Blogs",
      alternateQuestions: [], // Emptied
    },
  
    "Where can I see all the products of Rentprompt?": {
-     text: "To view all available products on Rentprompt, click the 'Explore Products' button. You’ll be able to browse all listings in the marketplace.",
+     text: "To view all available products on Rentprompt, click the 'Explore Products' button. You’ll be able to browse all listings in the marketplace.. You’ll be able to browse all listings in the marketplace.",
      link: "https://rentprompts.com/products",
      linkText: "Explore Products",
      alternateQuestions: [], // Emptied
    },
  
    "How to create a product?": {
-     text: "To create a product, sign in to your Rentprompt account. If you're new, sign up first. Once logged in, navigate to the marketplace, click 'Create Product', fill in the product details, and submit.",
+     text: "To create a product, go to dashboard, click 'Create Product', fill in the product details, and submit..",
      link: "https://rentprompts.com/dashboard",
      linkText: "Create Product",
      alternateQuestions: [], // Emptied
    },
  
    "Where can I find my products?": {
-     text: "To manage your product listings, sign in to your Rentprompt account. If you're new, sign up first. Once logged in, go to your products dashboard to view and manage your listings.",
-     link: "https://rentprompts.com/dashboard",
+     text: "To manage your product listings, go to your dashboard, click on products on sidebar to view and manage your listings",
+     link: "https://rentprompts.com/dashboard/products",
      linkText: "My Products",
      alternateQuestions: [], // Emptied
    },
  
    //  Prompt Marketplace
    "How do I browse the prompt marketplace?": {
-     text: "Click on Marketplace button. Go to Marketplace page and filter by category, tags, or model.",
+     text: "Go to marketplace, open a ai-apps which prompt you want, then click get prompt button (button will visible if creator want to sell the prompt.",
      link: "https://rentprompts.com/marketplace",
      linkText: "Marketplace",
-     alternateQuestions: [], // Emptied
+     alternateQuestions: [
+    "How can I get a prompt",
+], // Emptied
    },
  
    "How can I purchase a prompt?": {
@@ -183,6 +214,12 @@ const knowledgeBase = {
      linkText: "Generate",
      alternateQuestions: [], // Emptied
    },
+ "how can i use AI models ": {
+     text: "go to generate page, click on generate link.",
+     link: "https://rentprompts.com/generate",
+     linkText: "Generate",
+     alternateQuestions: [], // Emptied
+   },
  
    // Events
    "How can I explore Events on RentPrompts?": {
@@ -200,14 +237,17 @@ const knowledgeBase = {
  
    "How do I create a Bounty?": {
      text: "Click on create bounty button, To create a bounty, sign in to your Rentprompt account. If you're new, sign up first. Once logged in, go to your dashboard, click 'Create Bounty', fill in the challenge details, set a reward, and publish.",
-     link: "https://rentprompts.com/bounties",
+     link: "https://rentprompts.com/dashboard/create/bounty",
      linkText: "Create Bounty",
      alternateQuestions: [], // Emptied
    },
- 
+   "How can i apply in a  Bounty?": {
+     text: "Go to bounty page via click on bounty at navbar, open that bounty where want to apply then click to apply button and fill necessary information for applying.",
+     alternateQuestions: [], // Emptied
+   },
    "Where can I view my Bounties?": {
      text: "Click on bounties, To view your bounty listings, sign in to your Rentprompt account. If you're new, sign up first. Once logged in, go to your profile or the Bounties page.",
-     link: "https://rentprompts.com/bounties",
+     link: "https://rentprompts.com/dashboard/bounties",
      linkText: "Bounties",
      alternateQuestions: [], // Emptied
    },
@@ -220,9 +260,7 @@ const knowledgeBase = {
    },
  
    "How are winners chosen?": {
-     text: "Click on bounties to view the bounty creator reviews submissions and selects a winner.",
-     link: "https://rentprompts.com/bounties",
-     linkText: "Bounties",
+     text: "Winners are chosen based on mentioned conditions. which you can read at the apply time on a bounty.",
      alternateQuestions: [], // Emptied
    },
  
@@ -234,9 +272,7 @@ const knowledgeBase = {
    },
  
    "How do I view past Bounty results?": {
-     text: "Click on bounties,to view completed bounties, sign in to your Rentprompt account. If you're new, sign up first. Once logged in, to see all the historical submissions.",
-     link: "https://rentprompts.com/bounties",
-     linkText: "Bounties",
+     text: "Go to applied bounties section, click that bounty to see all the historical submissions.",
      alternateQuestions: [], // Emptied
    },
  
@@ -257,7 +293,7 @@ const knowledgeBase = {
  
    "How can I post/submit a query?": {
      text: "Click on ContactUs button and Visit our About Us page and post your questions our team will back to you soon.",
-     link: "https://rentprompts.com/aboutus?from=%2Faboutus",
+     link: "https://rentprompts.com/aboutus#write-to-us",
      linkText: "ContactUs",
      alternateQuestions: [], // Emptied
    },
@@ -265,7 +301,7 @@ const knowledgeBase = {
    // ai-apps
    "How can I explore RentPrompts AI Apps?": {
      text: "To explore RentPrompts AI Apps, click on the 'Explore AI Apps'. Browse various AI-powered applications designed for different purposes, select the one that fits your needs, and start using it instantly.",
-     link: "https://rentprompts.com/ai-apps",
+     link: "https://rentprompts.com/marketplace",
      linkText: "Explore AI Apps",
      alternateQuestions: [], // Emptied
    },
@@ -279,38 +315,39 @@ const knowledgeBase = {
  
    // Learning & Development
    "What courses are available in the RentPrompts Academy/ ": {
-     text: "We offer courses for students, professionals, businesses, and educators. Visit the Our Courses button to choose your learning path and start your journey.",
+     text: "We offer courses for students, professionals, businesses, and educators. Visit our academy page to view the detailed information.",
      link: "https://rentprompts.com/academy",
      linkText: "Our Courses",
      alternateQuestions: [
-    'how can I enroll? in academy',
+    
 ], // Emptied
    },
+   
  
    // RentPrompts Accounts (Social Media)
    "How can I join RentPrompts LinkedIn account?": {
-     text: "To join and follow RentPrompts on LinkedIn, visit our LinkedIn page and click on the 'Follow' button. Stay updated with our latest news, updates, and professional opportunities.",
+     text: "Click on below button to join rentprompts on linkedIn.",
      link: "https://www.linkedin.com/company/crex-rentprompts/",
      linkText: "Visit LinkedIn",
      alternateQuestions: [], // Emptied
    },
  
    "How can I join RentPrompts Twitter account?": {
-     text: "To join and follow RentPrompts on Twitter, go to our Twitter profile and click on the 'Follow' button. Get the latest updates, news, and creative prompts instantly.",
+     text: "Click on below button to join rentprompts on twitter.",
      link: "https://x.com/i/flow/login?redirect_after_login=%2FRentPrompts",
      linkText: "Visit Twitter",
      alternateQuestions: [], // Emptied
    },
  
    "How can I join RentPrompts Instagram account?": {
-     text: "To join and follow RentPrompts on Instagram, open our Instagram page and tap the 'Follow' button. Discover creative inspiration, behind-the-scenes content, and trending prompts.",
+     text: "Click on below button to join rentprompts on Instagram",
      link: "https://www.instagram.com/rentprompts/",
      linkText: "Visit Instagram",
      alternateQuestions: [], // Emptied
    },
  
-   "How can I join RentPrompts Facebook account?": {
-     text: "To join and follow RentPrompts on Facebook, head over to our Facebook page and click the 'Follow' or 'Like' button. Stay connected with our community, events, and latest updates.",
+   "How can I join RentPrompts on Facebook ?": {
+     text: "Click on below button to join rentprompts on Facebook",
      link: "https://www.facebook.com/people/Crex-Rentprompts/pfbid0kcy6HsosYYRtQGkGe1uaCP6eZRwQKguvmaF1GwCDW1Tj1WAghHQYmHL1yMhDMLbxl/?mibextid=qi2Omg&rdid=Nve0cW1kPhWB22o9&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2FTxVFGpBgLVKkNLgS%2F%3Fmibextid%3Dqi2Omg",
      linkText: "Visit Facebook",
      alternateQuestions: [], // Emptied
@@ -318,7 +355,7 @@ const knowledgeBase = {
  
    // privacy & policy
    "Where can I see the Privacy & Policy of RentPrompts?": {
-     text: "To view the Privacy & Policy of RentPrompts, visit our Privacy Policy page. It provides complete details about how we collect, use, and protect your information while using our platform.",
+     text: "Click on below button to see privacy policy of rentprompts",
      link: "https://rentprompts.com/privacypolicy",
      linkText: "View Privacy & Policy",
      alternateQuestions: [], // Emptied
@@ -326,7 +363,7 @@ const knowledgeBase = {
  
    // terms & conditions
    "Where can I see the Terms & Conditions of RentPrompts?": {
-     text: "To view the Terms & Conditions of RentPrompts, visit our Terms & Conditions page. It explains the rules, user responsibilities, and legal agreements for using our platform.",
+     text: "Click on below button to see terms & conditions of rentprompts. It explains the rules, user responsibilities, and legal agreements for using our platform.",
      link: "https://rentprompts.com/termsandconditions",
      linkText: "View Terms & Conditions",
      alternateQuestions: [], // Emptied
@@ -334,7 +371,7 @@ const knowledgeBase = {
  
    // refund policy
    "Where can I see the Refund Policy of RentPrompts?": {
-     text: "To view the Refund Policy of RentPrompts, visit our Refund Policy page. It provides complete information about eligibility, refund processing times, and important conditions related to refunds on our platform.",
+     text: "Click on below button to see refund policy of rentprompts",
      link: "https://rentprompts.com/refundpolicy",
      linkText: "View Refund Policy",
      alternateQuestions: [], // Emptied
