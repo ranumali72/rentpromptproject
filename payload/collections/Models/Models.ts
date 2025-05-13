@@ -129,6 +129,7 @@ export const Models: CollectionConfig = {
       label: "Add model image here ( can you also add model generated images).",
       // minRows: 1,
       // maxRows: 4,
+      index: true,
       required: true,
       labels: {
         singular: "Image",

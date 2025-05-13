@@ -201,6 +201,7 @@ export const Blogs: CollectionConfig = {
       minRows: 1,
       maxRows: 4,
       required: true,
+      index:true,
       labels: {
         singular: "Image",
         plural: "Images",
@@ -211,6 +212,7 @@ export const Blogs: CollectionConfig = {
           type: "upload",
           relationTo: "media",
           required: true,
+          index:true,
         },
       ],
     },
