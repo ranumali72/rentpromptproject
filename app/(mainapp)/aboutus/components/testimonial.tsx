@@ -20,15 +20,15 @@ const clients: Client[] = [
     logoUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/d7080b7a-b80d-4fd4-9223-a44a11033abd.png',
   },
   {
-    name: 'Quantic Cloud Technologies Pvt Ltd',
+    name: 'Quantic Cloud Technologies',
     logoUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/1630604292031.jpg',
   },
   {
-    name: 'Adwallz Outdoor Advertising Pvt Ltd',
+    name: 'Adwallz Outdoor Advertising',
     logoUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/cropped-adwallz-logo-99x66.png',
   },
   {
-    name: 'Learning Curve Technologies Bangalore Pvt Ltd',
+    name: 'Learning Curve Technologies',
     logoUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/learning_curve_technologies_cover.jpeg.jpg',
   },
 ];
@@ -49,13 +49,13 @@ const AboutUsClients = () => {
     
     clientsDuplicated.forEach((client, i) => {
       const item = document.createElement('div');
-      item.className = 'flex-shrink-0 px-8 flex items-center justify-center';
+      item.className = 'flex-shrink-0 px-6 flex items-center justify-center';
       
       const isLearningCurve = client.name === 'Learning Curve Technologies Bangalore Pvt Ltd';
       
       item.innerHTML = `
         <div class="flex flex-col items-center justify-center w-[200px]">
-          <div class="w-32 h-32 rounded-full bg-white flex items-center justify-center p-1 mb-4 relative overflow-hidden border-2 border-indigo-400/20 hover:border-indigo-400/40 transition-all">
+          <div class="w-24 h-24 rounded-full bg-white flex items-center justify-center p-1 mb-4 relative overflow-hidden border-2 border-indigo-400/20 hover:border-indigo-400/40 transition-all">
             <div class="absolute inset-0 flex items-center justify-center p-0 bg-white">
               <img 
                 src="${client.logoUrl}" 
@@ -87,19 +87,24 @@ const AboutUsClients = () => {
     let speed = 1;
     let isScrolling = true;
 
+    const calculateOffset = () => {
+      const firstItem = marqueeContent.firstElementChild as HTMLElement;
+      if (!firstItem) return 0;
+      return firstItem.offsetWidth;
+    };
+
     const animate = () => {
       if (isScrolling) {
         marquee.scrollLeft += speed;
         
-        if (marquee.scrollLeft >= marqueeContent.scrollWidth / 3 * 2) {
-          marquee.scrollLeft = marqueeContent.scrollWidth / 3 - marquee.offsetWidth;
-        } else if (marquee.scrollLeft <= 0) {
-          marquee.scrollLeft = marqueeContent.scrollWidth / 3;
+        if (marquee.scrollLeft >= marqueeContent.scrollWidth / 2) {
+          marquee.scrollLeft = calculateOffset();
         }
       }
       animationFrameId = requestAnimationFrame(animate);
     };
 
+    marquee.scrollLeft = calculateOffset();
     animate();
 
     const handleMouseEnter = () => (isScrolling = false);
@@ -120,11 +125,11 @@ const AboutUsClients = () => {
       
       <div className="absolute inset-0 bg-[size:70px] opacity-10" />
       
-      <div className="w-full px-5 py-16 md:py-24 text-gray-800 relative z-10">
-        <div className="w-full max-w-6xl mx-auto">
+      <div className="w-full px-2 py-16 md:py-24 text-gray-800 relative z-10">
+        <div className="w-full max-w-full mx-auto">
           <div className="text-center mx-auto">
             <h2 className="text-3xl sm:text-4xl font-bold text-transparent bg-gradient-to-b from-white to-gray-400 bg-clip-text mb-4">
-              Our Happy Clients, Partners, and Engineers
+              Our Happy Clients, Partners, and Communities
             </h2>
             <div className="text-center mb-10">
               <span className="inline-block w-1 h-1 rounded-full bg-indigo-500 ml-1"></span>
@@ -139,7 +144,7 @@ const AboutUsClients = () => {
             ref={marqueeRef}
             className="w-full overflow-hidden relative py-6"
             style={{
-              maskImage: 'linear-gradient(90deg, transparent 0%, black 10%, black 90%, transparent 100%)',
+              maskImage: 'linear-gradient(90deg, transparent 0%, black 20px, black calc(100% - 20px), transparent 100%)',
             }}
           >
             <div className="flex w-max items-center">
