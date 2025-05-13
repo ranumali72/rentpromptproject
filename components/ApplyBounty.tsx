@@ -327,7 +327,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                 variant="gradient"
                 className="bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm text-white w-full"
   
-                disabled={loading }
+                disabled={loading ||isApplied }
               >
                 {isApplied ? (
                   <>
@@ -381,7 +381,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                         <span
                           className={`w-1 h-1 rounded-full ${color}`}
                         >
-                          <Info size={16}/>
+                          {/* <Info className="flex justify-center " size={16}/> */}
                         </span>
 
                         {/* Tooltip */}
