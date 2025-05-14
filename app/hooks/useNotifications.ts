@@ -65,6 +65,8 @@ export const useNotifications = () => {
       console.error("❌ Error fetching notifications:", err);
     }
   };
+
+  
   const markAsRead = async (id: string) => {
     try {
       await fetch(

@@ -31,6 +31,7 @@ import BountyReward from "./bountyReward";
 import axios from "axios";
 import { toast } from "sonner";
 import Link from "next/link";
+import Image from "next/image";
 
 interface BountyProps {
   bounty: any;
@@ -58,6 +59,7 @@ interface Applicant {
   id: string;
   userId: string;
   userName: string;
+  userImage?: string;
   approach: string;
   applicantStatus: "pending" | "approved" | "rejected";
   finalSubmissions?: Array<{
@@ -131,13 +133,13 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     if (!relatedFile || !Array.isArray(relatedFile)) return [];
     return relatedFile.filter((id) => isValidId(id));
   };
-
   // Scroll handling
   useEffect(() => {
     if (!chatContainerRef.current) return;
 
-    if(chatContainerRef.current){
-      chatContainerRef.current.scrollTop=chatContainerRef.current.scrollHeight
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTop =
+        chatContainerRef.current.scrollHeight;
     }
 
     if (!initialLoadComplete && messages.length > 0) {
@@ -348,7 +350,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       file,
       filename: file.name,
       notes: submissionNotes,
-      status: 'pending',
+      status: "pending",
     });
   };
 
@@ -744,7 +746,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               </p>
             </div>
             <a
-              href={submission.url || "#"}
+              href={submission?.url}
               download={submission.filename || `submission-${index + 1}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -924,7 +926,31 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     </button>
                     <div className="w-7 h-7 flex items-center justify-center rounded-full bg-indigo-500 text-white font-semibold">
                       <Link href={`/users/${getChatHeaderName()}`}>
-                        {getChatHeaderName()?.charAt(0) || "U"}
+                        {isOwner ? (
+                          selectedApplicant?.userImage ? (
+                            <Image
+                              alt="User Avatar"
+                              width={28} // 7 * 4 = 28px
+                              height={28}
+                              src={selectedApplicant?.userImage}
+                              className="rounded-full w-7 h-7 object-cover"
+                            />
+                          ) : (
+                            selectedApplicant?.userName?.charAt(0)
+                          )
+                        ) : bounty.user?.profileImage?.url ? (
+                          <Image
+                            alt="User Avatar"
+                            width={40} // 10 * 4 = 40px
+                            height={40}
+                            src={bounty.user?.profileImage?.url}
+                            className="rounded-full w-7 h-7 object-cover"
+                          />
+                        ) : (
+                          bounty.user?.user_name?.charAt(0)
+                        )}
+
+                        {/* {getChatHeaderName()?.charAt(0) || "U"} */}
                       </Link>
                     </div>
                     <Link href={`/users/${getChatHeaderName()}`}>
@@ -987,9 +1013,19 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             );
                           }}
                         >
-                          <div className="w-8 h-8 flex items-center justify-center rounded-full bg-indigo-600 text-white font-medium">
-                            <Link href={`/users/${applicant.userName}`}>
-                              {applicant.userName?.charAt(0)}
+                          <div className="w-10 h-10 flex items-center justify-center rounded-full bg-indigo-600 text-white font-medium">
+                            <Link href={`/users/${applicant?.userName}`}>
+                              {applicant?.userImage ? (
+                                <Image
+                                  alt="User Avatar"
+                                  width={10}
+                                  height={10}
+                                  src={applicant?.userImage}
+                                  className="rounded-full w-10 h-10 object-cover"
+                                />
+                              ) : (
+                                applicant?.userName?.charAt(0)
+                              )}
                             </Link>
                           </div>
                           <div className="flex-1">
@@ -1041,9 +1077,20 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             );
                           }}
                         >
-                          <div className="w-8 h-8 flex items-center justify-center rounded-full bg-indigo-600 text-white font-medium">
+                          <div className="w-10 h-10 flex items-center justify-center rounded-full bg-indigo-600 text-white font-medium">
                             <Link href={`/users/${bounty.user?.user_name}`}>
-                              {bounty.user?.user_name?.charAt(0) || "O"}
+                              {/* {bounty.user?.user_name?.charAt(0) || "O"} */}
+                              {bounty.user?.profileImage?.url ? (
+                                <Image
+                                  alt="User Avatar"
+                                  width={10}
+                                  height={10}
+                                  src={bounty.user?.profileImage?.url}
+                                  className="rounded-full w-10 h-10 object-cover"
+                                />
+                              ) : (
+                                bounty.user?.user_name?.charAt(0)
+                              )}
                             </Link>
                           </div>
                           <div className="flex-1">
@@ -1092,67 +1139,68 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     selectedApplicant.userId === user?.id)) && (
                   <>
                     <div className="flex-1 bg-indigo-800/30 rounded h-full">
-                    {/* Final Submission Toggle */}
-                    <div className="flex border-b sticky top-0 z-10 border-indigo-700">
-                          <button
-                            onClick={() => setShowFinalSubmission(false)}
-                            className={`flex-1 py-2 text-center ${
-                              !showFinalSubmission
-                                ? "bg-indigo-700 text-white"
-                                : "text-indigo-300 hover:bg-indigo-800"
-                            }`}
-                          >
-                            Chat
-                          </button>
-                          <button
-                            onClick={() => setShowFinalSubmission(true)}
-                            className={`flex-1 py-2 text-center ${
-                              showFinalSubmission
-                                ? "bg-indigo-700 text-white"
-                                : "text-indigo-300 hover:bg-indigo-800"
-                            }`}
-                          >
-                            Final Submission
-                            {selectedApplicant.finalSubmissions?.length ? (
-                              <span className="ml-2 inline-flex items-center justify-center w-5 h-5 text-xs font-bold bg-indigo-500 rounded-full">
-                                {selectedApplicant.finalSubmissions.length}
-                              </span>
-                            ) : null}
-                          </button>
-                        </div>
+                      {/* Final Submission Toggle */}
+                      <div className="flex border-b sticky top-0 z-10 border-indigo-700">
+                        <button
+                          onClick={() => setShowFinalSubmission(false)}
+                          className={`flex-1 py-2 text-center ${
+                            !showFinalSubmission
+                              ? "bg-indigo-700 text-white"
+                              : "text-indigo-300 hover:bg-indigo-800"
+                          }`}
+                        >
+                          Chat
+                        </button>
+                        <button
+                          onClick={() => setShowFinalSubmission(true)}
+                          className={`flex-1 py-2 text-center ${
+                            showFinalSubmission
+                              ? "bg-indigo-700 text-white"
+                              : "text-indigo-300 hover:bg-indigo-800"
+                          }`}
+                        >
+                          Final Submission
+                          {selectedApplicant.finalSubmissions?.length ? (
+                            <span className="ml-2 inline-flex items-center justify-center w-5 h-5 text-xs font-bold bg-indigo-500 rounded-full">
+                              {selectedApplicant.finalSubmissions.length}
+                            </span>
+                          ) : null}
+                        </button>
+                      </div>
                       <div
                         ref={chatContainerRef}
                         className={`chat-container space-y-3 py-3 overflow-auto no-scrollbar ${
                           maximized ? "h-[calc(100vh-160px)]" : "h-[405px]"
                         } pb-7`}
                       >
-                        
-
                         {showFinalSubmission ? (
                           <div className="h-full flex flex-col">
                             <div className="flex-1 overflow-y-auto">
                               {renderFinalSubmissions()}
                             </div>
 
-                        {/* Final Submission Input */}
-                        {!isOwner && (
-                          <div className="p-3 absolute bottom-0 w-full bg-indigo-900/80 border-t border-indigo-700">
-                            {finalSubmissionPreview && (
-                              <div className="flex items-center gap-2 bg-indigo-700/50 p-2 rounded-lg mb-2">
-                                <button
-                                  onClick={clearFinalSubmissionPreview}
-                                  className="text-white p-1 hover:bg-indigo-600 rounded-full transition-colors"
-                                >
-                                  <X size={16} />
-                                </button>
-                                <div className="flex items-center gap-2">
-                                  <File size={16} className="text-indigo-300" />
-                                  <span className="text-sm text-white truncate max-w-xs">
-                                    {finalSubmissionPreview.filename}
-                                  </span>
-                                </div>
-                              </div>
-                            )}
+                            {/* Final Submission Input */}
+                            {!isOwner && (
+                              <div className="p-3 absolute bottom-0 w-full bg-indigo-900/80 border-t border-indigo-700">
+                                {finalSubmissionPreview && (
+                                  <div className="flex items-center gap-2 bg-indigo-700/50 p-2 rounded-lg mb-2">
+                                    <button
+                                      onClick={clearFinalSubmissionPreview}
+                                      className="text-white p-1 hover:bg-indigo-600 rounded-full transition-colors"
+                                    >
+                                      <X size={16} />
+                                    </button>
+                                    <div className="flex items-center gap-2">
+                                      <File
+                                        size={16}
+                                        className="text-indigo-300"
+                                      />
+                                      <span className="text-sm text-white truncate max-w-xs">
+                                        {finalSubmissionPreview.filename}
+                                      </span>
+                                    </div>
+                                  </div>
+                                )}
 
                                 {/* <textarea
                               value={submissionNotes}
@@ -1269,154 +1317,170 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                   </div>
                                 )}
 
-                            <div className="mb-4 text-sm bg-indigo-600 w-fit px-4 py-3 rounded-lg shadow-md">
-                              <p className="font-medium mb-1">
-                                {isOwner
-                                  ? `${selectedApplicant.userName}'s proposal:`
-                                  : "Your proposal:"}
-                              </p>
-                              <p className="text-indigo-100">
-                                &quot;{selectedApplicant.approach}&quot;
-                              </p>
-                            </div>
+                                <div className="mb-4 text-sm bg-indigo-600 w-fit px-4 py-3 rounded-lg shadow-md">
+                                  <p className="font-medium mb-1">
+                                    {isOwner
+                                      ? `${selectedApplicant.userName}'s proposal:`
+                                      : "Your proposal:"}
+                                  </p>
+                                  <p className="text-indigo-100">
+                                    &quot;{selectedApplicant.approach}&quot;
+                                  </p>
+                                </div>
 
-                            {messages.map((message) => {
-  const isOwnMessage = message.sender === user?.id;
-  return (
-    <div
-      key={message.id}
-      className={`flex ${isOwnMessage ? "justify-end" : "justify-start"} mb-3`}
-    >
-      <div className="flex items-end gap-1 group">
-        {/* Timestamp */}
-        {isOwnMessage && (
-          <div className="text-xs text-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200 mr-2">
-            {message.timestamp.toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </div>
-        )}
+                                {messages.map((message) => {
+                                  const isOwnMessage =
+                                    message.sender === user?.id;
+                                  return (
+                                    <div
+                                      key={message.id}
+                                      className={`flex ${isOwnMessage ? "justify-end" : "justify-start"} mb-3`}
+                                    >
+                                      <div className="flex items-end gap-1 group">
+                                        {/* Timestamp */}
+                                        {isOwnMessage && (
+                                          <div className="text-xs text-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200 mr-2">
+                                            {message.timestamp.toLocaleTimeString(
+                                              [],
+                                              {
+                                                hour: "2-digit",
+                                                minute: "2-digit",
+                                              }
+                                            )}
+                                          </div>
+                                        )}
 
-        {/* Message bubble */}
-        <div
-          className={`relative max-w-xs px-4 py-3 rounded-lg shadow-md transition-all duration-200 hover:shadow-lg ${
-            isOwnMessage
-              ? "bg-gradient-to-r from-indigo-600 to-indigo-500 text-white border-r-4 border-indigo-400 hover:translate-x-[-2px]"
-              : "bg-gradient-to-r from-indigo-500 to-indigo-400 text-white border-l-4 border-indigo-300 hover:translate-x-[2px]"
-          }`}
-        >
-          {renderFileContent(message)}
-          {message.content && (
-            <div className="text-white/95 leading-relaxed">{message.content}</div>
-          )}
-        </div>
+                                        {/* Message bubble */}
+                                        <div
+                                          className={`relative max-w-xs px-4 py-3 rounded-lg shadow-md transition-all duration-200 hover:shadow-lg ${
+                                            isOwnMessage
+                                              ? "bg-gradient-to-r from-indigo-600 to-indigo-500 text-white border-r-4 border-indigo-400 hover:translate-x-[-2px]"
+                                              : "bg-gradient-to-r from-indigo-500 to-indigo-400 text-white border-l-4 border-indigo-300 hover:translate-x-[2px]"
+                                          }`}
+                                        >
+                                          {renderFileContent(message)}
+                                          {message.content && (
+                                            <div className="text-white/95 leading-relaxed">
+                                              {message.content}
+                                            </div>
+                                          )}
+                                        </div>
 
-        {/* Timestamp for others */}
-        {!isOwnMessage && (
-          <div className="text-xs text-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ml-2">
-            {message.timestamp.toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-})}
-
+                                        {/* Timestamp for others */}
+                                        {!isOwnMessage && (
+                                          <div className="text-xs text-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ml-2">
+                                            {message.timestamp.toLocaleTimeString(
+                                              [],
+                                              {
+                                                hour: "2-digit",
+                                                minute: "2-digit",
+                                              }
+                                            )}
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
                               </div>
                             </div>
 
-                        {/* Input area */}
-                        <div className="absolute bottom-0 w-full p-3 bg-gradient-to-r from-indigo-700 to-indigo-600 backdrop-blur-sm border-t border-indigo-500/30">
-                          {filePreview && (
-                            <div className="flex items-center gap-2 bg-indigo-700/50 p-2 rounded-lg mb-2">
-                              <button
-                                onClick={clearFilePreview}
-                                className="text-white p-1 hover:bg-indigo-600 rounded-full transition-colors"
-                              >
-                                <X size={16} />
-                              </button>
-                              {filePreview.type === "image" ? (
-                                <img
-                                  src={filePreview.url}
-                                  alt="Preview"
-                                  className="h-12 w-12 object-cover rounded"
-                                />
-                              ) : (
-                                <div className="flex items-center gap-2">
-                                  <File size={16} className="text-indigo-300" />
-                                  <span className="text-sm text-white truncate max-w-xs">
-                                    {filePreview.filename}
-                                  </span>
+                            {/* Input area */}
+                            <div className="absolute bottom-0 w-full p-3 bg-gradient-to-r from-indigo-700 to-indigo-600 backdrop-blur-sm border-t border-indigo-500/30">
+                              {filePreview && (
+                                <div className="flex items-center gap-2 bg-indigo-700/50 p-2 rounded-lg mb-2">
+                                  <button
+                                    onClick={clearFilePreview}
+                                    className="text-white p-1 hover:bg-indigo-600 rounded-full transition-colors"
+                                  >
+                                    <X size={16} />
+                                  </button>
+                                  {filePreview.type === "image" ? (
+                                    <img
+                                      src={filePreview.url}
+                                      alt="Preview"
+                                      className="h-12 w-12 object-cover rounded"
+                                    />
+                                  ) : (
+                                    <div className="flex items-center gap-2">
+                                      <File
+                                        size={16}
+                                        className="text-indigo-300"
+                                      />
+                                      <span className="text-sm text-white truncate max-w-xs">
+                                        {filePreview.filename}
+                                      </span>
+                                    </div>
+                                  )}
                                 </div>
                               )}
-                            </div>
-                          )}
 
-                          <div className="flex gap-2">
-                            <button
-                              onClick={() => fileInputRef.current?.click()}
-                              className="cursor-pointer p-2 rounded-lg transition-all duration-200 flex items-center justify-center bg-indigo-800/80 hover:bg-indigo-900 hover:shadow-md"
-                              disabled={loading || isUploading}
-                            >
-                              <Paperclip size={24} className="text-white hover:scale-110 transition-transform" />
-                              <input
-                                id="file-upload"
-                                type="file"
-                                className="hidden"
-                                onChange={handleFileSelect}
-                                ref={fileInputRef}
-                                accept="image/*,.pdf,.txt,.doc,.docx"
-                              />
-                            </button>
-                            <input
-                              type="text"
-                              value={newMessage}
-                              onChange={(e) => setNewMessage(e.target.value)}
-                              placeholder="Type your message..."
-                              className="flex-1 p-2 border rounded-lg bg-indigo-800/80 border-indigo-500/50 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-white placeholder-indigo-300/80 shadow-inner"
-                              onKeyPress={(e) =>
-                                e.key === "Enter" && handleSendMessage()
-                              }
-                              disabled={loading || isUploading}
-                            />
-                            <button
-                              onClick={handleSendMessage}
-                              className="px-3 py-2 bg-gradient-to-r from-amber-500 to-pink-500 font-bold text-white rounded-lg hover:from-amber-400 hover:to-pink-400 transition-all duration-200 flex items-center gap-2 disabled:opacity-50 shadow-md hover:shadow-lg hover:scale-105 active:scale-95"
-                              disabled={
-                                loading ||
-                                isUploading ||
-                                (!newMessage.trim() && !filePreview)
-                              }
-                            >
-                              {isUploading ? (
-                                <div className="flex space-x-1">
-                                  <div
-                                    className="w-2 h-2 bg-white rounded-full animate-pulse"
-                                    style={{ animationDelay: "0ms" }}
-                                  ></div>
-                                  <div
-                                    className="w-2 h-2 bg-white rounded-full animate-pulse"
-                                    style={{ animationDelay: "150ms" }}
-                                  ></div>
-                                  <div
-                                    className="w-2 h-2 bg-white rounded-full animate-pulse"
-                                    style={{ animationDelay: "300ms" }}
-                                  ></div>
-                                </div>
-                              ) : (
-                                <Send size={24} />
-                              )}
-                            </button>
-                          </div>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                  </div>
+                              <div className="flex gap-2">
+                                <button
+                                  onClick={() => fileInputRef.current?.click()}
+                                  className="cursor-pointer p-2 rounded-lg transition-all duration-200 flex items-center justify-center bg-indigo-800/80 hover:bg-indigo-900 hover:shadow-md"
+                                  disabled={loading || isUploading}
+                                >
+                                  <Paperclip
+                                    size={24}
+                                    className="text-white hover:scale-110 transition-transform"
+                                  />
+                                  <input
+                                    id="file-upload"
+                                    type="file"
+                                    className="hidden"
+                                    onChange={handleFileSelect}
+                                    ref={fileInputRef}
+                                    accept="image/*,.pdf,.txt,.doc,.docx"
+                                  />
+                                </button>
+                                <input
+                                  type="text"
+                                  value={newMessage}
+                                  onChange={(e) =>
+                                    setNewMessage(e.target.value)
+                                  }
+                                  placeholder="Type your message..."
+                                  className="flex-1 p-2 border rounded-lg bg-indigo-800/80 border-indigo-500/50 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-white placeholder-indigo-300/80 shadow-inner"
+                                  onKeyPress={(e) =>
+                                    e.key === "Enter" && handleSendMessage()
+                                  }
+                                  disabled={loading || isUploading}
+                                />
+                                <button
+                                  onClick={handleSendMessage}
+                                  className="px-3 py-2 bg-gradient-to-r from-amber-500 to-pink-500 font-bold text-white rounded-lg hover:from-amber-400 hover:to-pink-400 transition-all duration-200 flex items-center gap-2 disabled:opacity-50 shadow-md hover:shadow-lg hover:scale-105 active:scale-95"
+                                  disabled={
+                                    loading ||
+                                    isUploading ||
+                                    (!newMessage.trim() && !filePreview)
+                                  }
+                                >
+                                  {isUploading ? (
+                                    <div className="flex space-x-1">
+                                      <div
+                                        className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                        style={{ animationDelay: "0ms" }}
+                                      ></div>
+                                      <div
+                                        className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                        style={{ animationDelay: "150ms" }}
+                                      ></div>
+                                      <div
+                                        className="w-2 h-2 bg-white rounded-full animate-pulse"
+                                        style={{ animationDelay: "300ms" }}
+                                      ></div>
+                                    </div>
+                                  ) : (
+                                    <Send size={24} />
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </div>
                   </>
                 )}
 

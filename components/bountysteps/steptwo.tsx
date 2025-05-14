@@ -134,7 +134,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
           </div>
           <div className="flex flex-col w-1/2">
             <label className="block text-sm font-medium mb-1">
-              No. of Applicants allowed <span className="text-red-500">*</span>{" "}
+              No. of Applicants accepted <span className="text-red-500">*</span>{" "}
               :
             </label>
             <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")} status={formData.status}>

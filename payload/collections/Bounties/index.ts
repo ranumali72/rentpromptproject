@@ -12,7 +12,9 @@ import afterDeleteHook from "./hooks/afterDelete";
 import readAccess from "./hooks/readAccess";
 import { purchaseBounty } from "../../endpoints/purchaseBounty";
 import { addAuditLogs } from "./hooks/auditlog";
-import beforeChange, { clearAdminReviewOnStatusChange } from "./hooks/beforeChange";
+import beforeChange, {
+  clearAdminReviewOnStatusChange,
+} from "./hooks/beforeChange";
 import fieldReadAccess from "../../access/fieldReadAccess";
 import slugify from "slugify";
 import autoGenerateSlug from "./hooks/generateSlug";
@@ -27,8 +29,6 @@ import CustomUseCaseSelect from "../../components/CustomUseCaseSelect";
 
 import updateUserAppliedBounties from "../Users/hooks/updateUserAppliedBounties";
 import { bountyReward } from "../../endpoints/bounty-reward";
-
-
 export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
@@ -44,8 +44,7 @@ export const Bounties: CollectionConfig = {
     delete: adminsOrLoggedIn,
   },
   hooks: {
-    beforeChange: [clearAdminReviewOnStatusChange,beforeChange, addAuditLogs],
-
+    beforeChange: [clearAdminReviewOnStatusChange, beforeChange, addAuditLogs],
     afterChange: [
       purchaseBounty,
       sendApprovalEmail,
@@ -217,7 +216,7 @@ export const Bounties: CollectionConfig = {
     //   type: "select",
     //   // defaultValue: "AI",
     //   options: Bounty_Type.map(({ label, value }) => ({ label, value })),
-    //   // required: true,  
+    //   // required: true,
     //   admin: {
     //     description: "Mention the category or field the bounty is related to.",
     //   },
@@ -234,7 +233,7 @@ export const Bounties: CollectionConfig = {
         },
       },
     },
-    
+
     {
       name: "applicantsLimit",
       label: "Applicants Limit",
@@ -263,7 +262,7 @@ export const Bounties: CollectionConfig = {
         description: "Select one or more related use cases for this bounty.",
       },
     },
-    
+
     {
       name: "user",
       type: "relationship",
@@ -290,9 +289,7 @@ export const Bounties: CollectionConfig = {
       access: {
         update: () => true,
       },
-      // admin: {
-      //   readOnly: true,
-      // },
+
       fields: [
         {
           name: "userId",
@@ -304,6 +301,17 @@ export const Bounties: CollectionConfig = {
           //   read: ({ req: { user } }) => user?.role === "admin",
           // },
         },
+        {
+          name: "userImage",
+          label: "User Image",
+          type: "text", // 👈 just stores string now
+          required: false,
+          admin: {
+            readOnly: true,
+            description: "Fetched from the user's profile",
+          },
+        },
+
         {
           name: "userName",
           label: "User Name",
@@ -400,8 +408,10 @@ export const Bounties: CollectionConfig = {
           label: "Final Submissions",
           type: "array",
           admin: {
-            description: "Final work submissions from the applicant (max 3 allowed)",
-            condition: (data, siblingData) => siblingData.applicantStatus === "approved",
+            description:
+              "Final work submissions from the applicant (max 3 allowed)",
+            condition: (data, siblingData) =>
+              siblingData.applicantStatus === "approved",
           },
           fields: [
             {
@@ -455,7 +465,9 @@ export const Bounties: CollectionConfig = {
             beforeValidate: [
               async ({ value }) => {
                 if (value && value.length > 3) {
-                  throw new Error("Maximum of 3 final submissions allowed per applicant");
+                  throw new Error(
+                    "Maximum of 3 final submissions allowed per applicant"
+                  );
                 }
                 return value;
               },

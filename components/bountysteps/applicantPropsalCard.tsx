@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import Link from "next/link";
+import pdfimg from "../../public/PDF-icon.svg.webp";
+import Image from "next/image";
 
 interface ProposalCardProps {
   userName: string;
@@ -23,8 +25,9 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
   const [rejectionReason, setRejectionReason] = useState("");
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [loadingType, setLoadingType] = useState<null | "approved" | "reject">(null);
-
+  const [loadingType, setLoadingType] = useState<null | "approved" | "reject">(
+    null
+  );
 
   const handleStatusChange = async (
     status: "approved" | "rejected",
@@ -44,7 +47,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
           applicantStatus: isTargetApplicant
             ? status
             : applicant.applicantStatus,
-            rejectionReason: isTargetApplicant
+          rejectionReason: isTargetApplicant
             ? status === "rejected"
               ? reason
               : applicant.rejectionReason // keep existing reason if not rejecting
@@ -101,9 +104,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
         </h3>
         {applicants?.phone && (
           <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
-            <Link href={`tel:${applicants?.phone}`}>
-              {applicants?.phone}
-            </Link>
+            <Link href={`tel:${applicants?.phone}`}>{applicants?.phone}</Link>
           </p>
         )}
         {applicants?.linkedin && (
@@ -127,6 +128,31 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
           </p>
         </div>
       )}
+      {applicants?.relatedFile[0].url && (
+        <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6">
+          <h3 className="font-semibold text-lg mb-2">Related file</h3>
+          <div className="flex gap-2 items-center mt-2 border-l-2 border-indigo-500 pl-3">
+            <Link
+              href={applicants?.relatedFile[0].url}
+              target="_blank"
+              download
+            >
+              <Image alt="pdf" src={pdfimg} width={30} height={40} />
+            </Link>
+            <Link
+              href={applicants?.relatedFile[0].url}
+              target="_blank"
+              download
+            >
+              <p>{applicants?.relatedFile[0].filename}</p>
+              <span className="text-sm text-gray-500">
+                {" "}
+                Click here to view the PDF file.
+              </span>
+            </Link>
+          </div>
+        </div>
+      )}
 
       {isOwner && (applicants as any)?.applicantStatus === "pending" && (
         <div className="mt-auto flex flex-row justify-end gap-3">
@@ -135,7 +161,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
             onClick={() => handleStatusChange("approved")}
             disabled={loading}
           >
-             {loadingType === "approved" ? "Processing..." : "Accept"}
+            {loadingType === "approved" ? "Processing..." : "Accept"}
             {/* {loading ? "Processing..." : "Accept"} */}
           </button>
           {applicants?.applicantStatus !== "rejected" && (
@@ -144,7 +170,6 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
               onClick={openModal}
               disabled={loading}
             >
-              
               {loadingType === "reject" ? "Submitting..." : "Reject"}
             </button>
           )}
@@ -175,7 +200,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
               onClick={confirmRejection}
               disabled={loading || !rejectionReason.trim()}
             >
-             {loadingType === "reject" ? "Submitting..." : "Confirm Rejection"}
+              {loadingType === "reject" ? "Submitting..." : "Confirm Rejection"}
             </button>
           </div>
         </div>
