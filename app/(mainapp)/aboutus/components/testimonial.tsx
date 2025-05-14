@@ -45,13 +45,13 @@ const AboutUsClients = () => {
     if (!marqueeContent) return;
 
     marqueeContent.innerHTML = '';
-    const clientsDuplicated = [...clients, ...clients, ...clients];
+    const clientsDuplicated = [...clients, ...clients];
     
     clientsDuplicated.forEach((client, i) => {
       const item = document.createElement('div');
       item.className = 'flex-shrink-0 px-6 flex items-center justify-center';
       
-      const isLearningCurve = client.name === 'Learning Curve Technologies Bangalore Pvt Ltd';
+      const isLearningCurve = client.name === 'Learning Curve Technologies';
       
       item.innerHTML = `
         <div class="flex flex-col items-center justify-center w-[200px]">
@@ -84,31 +84,32 @@ const AboutUsClients = () => {
     });
 
     let animationFrameId: number;
-    let speed = 1;
-    let isScrolling = true;
+    let lastTimestamp = 0;
+    const scrollSpeed = 1;
 
-    const calculateOffset = () => {
-      const firstItem = marqueeContent.firstElementChild as HTMLElement;
-      if (!firstItem) return 0;
-      return firstItem.offsetWidth;
-    };
+    const animate = (timestamp: number) => {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const delta = timestamp - lastTimestamp;
+      lastTimestamp = timestamp;
 
-    const animate = () => {
-      if (isScrolling) {
-        marquee.scrollLeft += speed;
-        
-        if (marquee.scrollLeft >= marqueeContent.scrollWidth / 2) {
-          marquee.scrollLeft = calculateOffset();
-        }
+      marquee.scrollLeft += scrollSpeed * (delta / 16);
+
+      if (marquee.scrollLeft >= marqueeContent.scrollWidth / 2) {
+        marquee.scrollLeft = 0;
       }
+
       animationFrameId = requestAnimationFrame(animate);
     };
 
-    marquee.scrollLeft = calculateOffset();
-    animate();
+    animationFrameId = requestAnimationFrame(animate);
 
-    const handleMouseEnter = () => (isScrolling = false);
-    const handleMouseLeave = () => (isScrolling = true);
+    const handleMouseEnter = () => {
+      cancelAnimationFrame(animationFrameId);
+    };
+    const handleMouseLeave = () => {
+      lastTimestamp = 0;
+      animationFrameId = requestAnimationFrame(animate);
+    };
 
     marquee.addEventListener('mouseenter', handleMouseEnter);
     marquee.addEventListener('mouseleave', handleMouseLeave);
@@ -122,21 +123,20 @@ const AboutUsClients = () => {
 
   return (
     <div className="min-w-screen min-h-screen flex items-center justify-center py-5 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950 via-indigo-900 to-gray-950">
-      
       <div className="absolute inset-0 bg-[size:70px] opacity-10" />
       
       <div className="w-full px-2 py-16 md:py-24 text-gray-800 relative z-10">
         <div className="w-full max-w-full mx-auto">
           <div className="text-center mx-auto">
-            <h2 className="text-3xl sm:text-4xl font-bold text-transparent bg-gradient-to-b from-white to-gray-400 bg-clip-text mb-4">
+            <h2 className="text-3xl sm:text-4xl font-bold text-transparent bg-gradient-to-b from-white to-gray-400 bg-clip-text pb-2">
               Our Happy Clients, Partners, and Communities
             </h2>
-            <div className="text-center mb-10">
-              <span className="inline-block w-1 h-1 rounded-full bg-indigo-500 ml-1"></span>
-              <span className="inline-block w-3 h-1 rounded-full bg-indigo-500 ml-1"></span>
-              <span className="inline-block w-40 h-1 rounded-full bg-indigo-500"></span>
-              <span className="inline-block w-3 h-1 rounded-full bg-indigo-500 ml-1"></span>
-              <span className="inline-block w-1 h-1 rounded-full bg-indigo-500 ml-1"></span>
+            <div className="text-center mt-6 mb-10">
+              <span className="inline-block w-1 h-1 rounded-full bg-indigo-400 ml-1"></span>
+              <span className="inline-block w-3 h-1 rounded-full bg-indigo-400 ml-1"></span>
+              <span className="inline-block w-40 h-1 rounded-full bg-indigo-400"></span>
+              <span className="inline-block w-3 h-1 rounded-full bg-indigo-400 ml-1"></span>
+              <span className="inline-block w-1 h-1 rounded-full bg-indigo-400 ml-1"></span>
             </div>
           </div>
 
