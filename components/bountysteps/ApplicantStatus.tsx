@@ -1,23 +1,35 @@
 "use client"
 import React, { useEffect } from "react";
 import { toast } from "sonner";
-import { X } from "lucide-react";
-
-type ApplicantStatus = "approved" | "rejected" | string;
 
 interface ApplicationStatusMessageProps {
-  status: ApplicantStatus;
-  rejectionReason?: string;
+  applicant?: any;
 }
 
 const ApplicationStatusMessage: React.FC<ApplicationStatusMessageProps> = ({
-  status,
-  rejectionReason,
+  applicant,
 }) => {
+  
   useEffect(() => {
-    // Show toast notification only once when component mounts
-    if (status === "rejected") {
-      const reason = rejectionReason?.trim() || "No reason provided.";
+    if (applicant.winner) {
+      toast(
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <p className="font-medium text-green-700">🎉 Congratulations!</p>
+          </div>
+          <p className="mt-1">
+            Your final submission has been approved. Your account is credited with{" "}
+            <span className="font-semibold underline">{applicant.rewardJoules} joules</span> for winning this bounty.
+          </p>
+        </div>,
+        {
+          duration: 10000, // 10 seconds
+          id: `approval-${Date.now()}`, // Unique ID to prevent duplicates
+          className: "bg-green-50 border border-green-300 text-green-800 rounded-lg",
+        }
+      );
+    } else if (applicant.applicantStatus === "rejected") {
+      const reason = applicant.rejectionReason?.trim() || "No reason provided.";
       
       toast(
         <div className="flex flex-col gap-1">
@@ -34,7 +46,7 @@ const ApplicationStatusMessage: React.FC<ApplicationStatusMessageProps> = ({
           className: "bg-red-50 border border-red-300 text-red-800 rounded-lg",
         }
       );
-    } else if (status === "approved") {
+    } else if (applicant.applicantStatus === "approved") {
       toast(
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
@@ -52,7 +64,7 @@ const ApplicationStatusMessage: React.FC<ApplicationStatusMessageProps> = ({
         }
       );
     }
-  }, [status, rejectionReason]); // Only run when status or rejectionReason changes
+  }, [applicant.applicantStatus, applicant.rejectionReason]); // Only run when status or rejectionReason changes
 
   // Return null since we're showing a toast instead of rendering in the DOM
   return null;

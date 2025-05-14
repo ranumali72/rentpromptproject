@@ -158,6 +158,16 @@ export const Users: CollectionConfig = {
       },
     },
     {
+      name: "bountyHuntBalance",
+      type: "number",
+      label: "Bounty Hunting Balance",
+      required: false,
+      defaultValue: 0,
+      access: {
+        update: admins,
+      },
+    },
+    {
       name: "role",
       defaultValue: "user",
       required: true,

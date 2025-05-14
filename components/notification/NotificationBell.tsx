@@ -141,6 +141,7 @@ const NotificationBell = () => {
       console.error("❌ Error marking notification as read:", err);
     }
   };
+  
   useEffect(() => {
     fetchUserData();
   }, []);

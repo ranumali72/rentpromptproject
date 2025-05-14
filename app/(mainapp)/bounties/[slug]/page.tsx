@@ -89,7 +89,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
   });
 
   const bounty = bountyData.docs[0];
-  // console.log("bounty ==>", bounty);
 
   if (!bounty) {
     return <div>Bounty not found</div>;
@@ -126,7 +125,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const applicant = bounty.applicants as any[];
   const applicantsCount = applicant.length;
 
-  // Check if applicantsLimit is reached
   const isApplicantsLimitReached =
     applicantsCount >= (bounty.applicantsLimit as number);
 
@@ -136,12 +134,10 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
       <Container>
         {(bounty?.applicants as any)?.map((applicant: any) => {
-          if (applicant?.userId === user?.id && applicant.applicantStatus) {
+          if (applicant?.userId === user?.id) {
             return ( 
               <ApplicationStatusMessage
-                key={applicant.id}
-                status={applicant.applicantStatus}
-                rejectionReason={applicant.rejectionReason}
+                applicant={applicant}
               />
             );
           }
