@@ -14,6 +14,8 @@ import {
   RefreshCw,
   Loader2,
   AlertCircle,
+  DownloadCloudIcon,
+  Lock,
 } from "lucide-react";
 import React, {
   ReactNode,
@@ -685,9 +687,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 download={message.media.filename}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center px-2 py-1 bg-indigo-600 text-white text-xs rounded-md hover:bg-indigo-700 transition-colors shadow-sm"
+                className="inline-flex items-center text-white text-xs rounded-md transition-colors shadow-sm"
               >
-                Download
+                <DownloadCloudIcon />
               </a>
             </div>
           </div>
@@ -844,6 +846,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         </button>
         <button
           onClick={() => {
+            if (!user) return;
+
             setActiveTab("applicants");
             goBack();
           }}
@@ -851,9 +855,20 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             activeTab === "applicants"
               ? "bg-indigo-600 font-semibold shadow-inner"
               : "bg-indigo-800 hover:bg-indigo-500"
-          }`}
+          }${!user ? "cursor-not-allowed opacity-70" : ""}`}
         >
-          {isOwner ? "Applicants" : "Discussion"}
+          {isOwner ? (
+            <>
+              Applicants
+              {!user && <Lock size={16} className="ml-1" />}
+            </>
+          ) : (
+            <>
+              Discussion
+              {!user && <Lock size={16} className="ml-1" />}
+            </>
+          )}
+
           {isOwner && (
             <span className="flex items-center justify-center text-sm bg-indigo-500 rounded-full h-6 w-6 font-medium">
               {(bounty.applicants || []).length}
@@ -1117,7 +1132,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     </p>
                     <p className="text-indigo-300 text-sm">
                       {(bounty.applicants || []).length > 0
-                        ? "Your application is pending approval"
+                        ? "Apply to join the discussion"
                         : ""}
                     </p>
                   </div>
@@ -1202,22 +1217,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                   </div>
                                 )}
 
-                                {/* <textarea
-                              value={submissionNotes}
-                              onChange={(e) => {
-                                setSubmissionNotes(e.target.value);
-                                if (finalSubmissionPreview) {
-                                  setFinalSubmissionPreview({
-                                    ...finalSubmissionPreview,
-                                    notes: e.target.value,
-                                  });
-                                }
-                              }}
-                              placeholder="Add notes about your submission (optional)"
-                              className="w-full p-2 mb-2 border rounded-lg bg-indigo-700/50 border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-white placeholder-indigo-300"
-                              rows={3}
-                              disabled={loading || isUploading}
-                            /> */}
 
                                 <div className="flex gap-2">
                                   <button
@@ -1240,7 +1239,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                       accept=".pdf,.txt,.doc,.docx,.zip"
                                       disabled={
                                         selectedApplicant.finalSubmissions
-                                          ?.length >= 1
+                                          ?.length >= 1 ||
+                                        bounty.status === "completed"
                                       }
                                     />
                                   </button>
