@@ -473,6 +473,15 @@ export const Rapps: CollectionConfig = {
       ],
     },
     {
+      name: 'approvedDate',
+      label: "Approval Date",
+      type: 'date',
+      required: false,
+      admin: {
+        readOnly: true, 
+      },
+    },
+    {
       name: "adminReview",
       label: "Admin Review",
       type: "textarea",

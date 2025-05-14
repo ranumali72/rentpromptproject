@@ -267,6 +267,7 @@ const rapps = async (req: Request, res: Response) => {
         ...queryOpts,
       },
       depth: 1,
+       sort: '-approvedDate',
       limit: 1000 // Use the provided limit (default to 10)
       // page:currentPage
     });
