@@ -35,17 +35,19 @@ export const bountyReward: PayloadHandler = async (
         }
   
         const currentBalance = existingUser.coinBalance || 0;
+        const currentBountyHuntBalance = existingUser.bountyHuntBalance || 0;
   
         const updateduser = await payload.update({
           collection: "users",
           id,
           data: {
             coinBalance: currentBalance + amount,
+            bountyHuntBalance: currentBountyHuntBalance + amount,
           },
         });
       }
 
-      const winnerIds = winners.map(w => w.id);
+      const winnerMap = new Map(winners.map(({ id, amount }) => [id, amount]));
 
       const bounty = await req.payload.findByID({
         collection: "bounties",
@@ -54,6 +56,9 @@ export const bountyReward: PayloadHandler = async (
       
       // Mark winners in applicants array
       const updatedApplicants = bounty.applicants.map((applicant) => {
+        const isWinner = winnerMap.has(applicant.userId);
+        const rewardAmount = winnerMap.get(applicant.userId) || applicant.rewardJoules;
+
         return {
           userId: applicant.userId,
           userName: applicant.userName,
@@ -63,8 +68,8 @@ export const bountyReward: PayloadHandler = async (
           canReapply: applicant.canReapply,
           applicantStatus: applicant.applicantStatus,
           rejectionReason: applicant.rejectionReason,
-          winner: winnerIds.includes(applicant.userId),
-          rewardJoules: applicant.rewardJoules,
+          winner: isWinner,
+          rewardJoules: isWinner ? rewardAmount : applicant.rewardJoules,
           message: applicant.message,
           relatedFile: (applicant.relatedFile || []).map(file =>
             typeof file === "string" ? file : file.id
@@ -88,6 +93,7 @@ export const bountyReward: PayloadHandler = async (
         data: {
           rewardReleased: true,
           applicants: updatedApplicants,
+          status: 'completed',
         },
         req,
       });

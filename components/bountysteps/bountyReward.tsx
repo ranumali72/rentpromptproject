@@ -118,8 +118,9 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
     releaseJoules();
   };
   return (
-    <div className="">
-        <Button
+    <div>
+        {bounty.applicants.length > 0 &&
+         <Button
           variant="gradient"
           onClick={() => {
             getSubmissionUsers();
@@ -130,7 +131,7 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
         >
           <Award className="h-5 w-5" />
           {bounty.rewardReleased ? "Rewards Released" : "Release Joules"}
-        </Button>
+        </Button>}
     
       <SpaceModal
         title="Release Bounty Rewards"
