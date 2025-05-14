@@ -46,6 +46,7 @@ export interface User {
   user_name?: string | null;
   AuthProvider?: string | null;
   coinBalance: number;
+  bountyHuntBalance?: number | null;
   role: 'admin' | 'entAdmin' | 'entUser' | 'user';
   products?: (string | Product)[] | null;
   product_files?: (string | ProductFile)[] | null;
