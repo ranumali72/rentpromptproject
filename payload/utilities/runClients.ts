@@ -2,16 +2,12 @@ import runFalAi from "../collections/Models/providers/FalAi/client";
 import runGroq from "../collections/Models/providers/Groq/client";
 import runOpenAi from "../collections/Models/providers/Openai/client";
 import runReplicate from "../collections/Models/providers/Replicate/client";
-import runRunway from "../collections/Models/providers/Runway/client";
 
 interface GetOutputPropts {
   provider: "groq" | "openai" | "replicate" | "falai" | "runway";
   apiKey: string;
   modelName: string;
   prompt: string;
-  text?: string;
-  promptImage?: string;
-  promptText?: string;
   negativePrompt?: string;
   systemPrompt?: string;
   settings?: any;
@@ -27,12 +23,9 @@ const getOutput = async (props: GetOutputPropts) => {
     audio,
     negativePrompt,
     prompt,
-    promptImage,
-    promptText,
     systemPrompt,
     settings,
     provider,
-    text,
   } = props;
 
   let output;
@@ -79,22 +72,11 @@ const getOutput = async (props: GetOutputPropts) => {
         apiKey: apiKey,
         model: modelName,
         prompt: prompt,
-        text: text,
         settings: settings,
         image: image,
       });
       break;
-    case "runway":
-      output = await runRunway({
-          apiKey: apiKey,
-          model: modelName,
-          promptImage: image,
-          promptText: promptText,
-          settings: settings,
-      });
-      break;
   }
-
   return output;
 };
 export default getOutput;

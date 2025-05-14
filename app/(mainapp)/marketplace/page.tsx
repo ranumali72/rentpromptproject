@@ -8,7 +8,7 @@ import DynamicSquareBackground from "@/components/landingWiget";
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {
-        title: {absolute:"Gen AI Marketplace - Discover AI Apps and Assets | Rentprompts" },
+        title: "Gen AI Marketplace - Discover AI Apps and Assets | Rentprompts",
         description:
           "The ultimate platform for AI engineers, and creative minds to buy, sell, and monetize AI prompts and applications effortlessly.",
         keywords: [
@@ -82,7 +82,7 @@ export const metadata: Metadata =
           canonical: `${process.env.PAYLOAD_PUBLIC_SITE_URL}/marketplace`,
         },
         openGraph: {
-          title: {absolute: "Gen AI Marketplace - Discover AI Apps and Assets | Rentprompts"},
+          title: "Gen AI Marketplace - Discover AI Apps and Assets | Rentprompts",
           description:
             "The ultimate platform for AI engineers, and creative minds to buy, sell, and monetize AI prompts and applications effortlessly.",
           url: `${process.env.PAYLOAD_PUBLIC_SITE_URL}/marketplace`,
