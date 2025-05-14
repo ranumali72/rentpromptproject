@@ -10,6 +10,7 @@ import { getRappRating, rappRating } from "../../endpoints/rappRating";
 import { purchasePrompt } from "../../endpoints/purchasePrompt";
 import { rappPurchased } from "../../endpoints/rappPurchased";
 import { addAuditLogs } from "../globalHooks/auditlog";
+import { clearAdminReviewOnStatusChange } from "./component/beforeChange";
 //import { pdfimport } from "../../endpoints/pdf-import";
 
 const mongoose = require("mongoose");
@@ -39,7 +40,7 @@ export const Rapps: CollectionConfig = {
     delete: adminsOrLoggedIn,
   },
   hooks:{
-    beforeChange:[addAuditLogs]
+    beforeChange:[addAuditLogs,clearAdminReviewOnStatusChange]
   },
   endpoints: [
     {
@@ -281,6 +282,7 @@ export const Rapps: CollectionConfig = {
             promptpurchase: rappData.promptpurchase,
             promptcost: rappData.promptcost,
             createdAt: rappData.createdAt,
+            status:rappData.status
           });
         } catch (error) {
           res
@@ -469,6 +471,15 @@ export const Rapps: CollectionConfig = {
           value: "pending",
         },
       ],
+    },
+    {
+      name: "adminReview",
+      label: "Admin Review",
+      type: "textarea",
+      admin: {
+        condition: (data) => data.status === "denied", // Show only if status is "denied"
+        description: "Provide a reason for denying this Raap.",
+      },
     },
     // needsApproval only public rapp
     {

@@ -15,6 +15,7 @@ import { Button } from "react-day-picker";
 import { SpaceModal } from "@/components/SpaceModal";
 import ImageSlider from "@/components/ImageSlider";
 import { useRouter } from "next/navigation";
+import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 
 const headers = ["Image", "Name", "Category", "Status", "Price", "Actions"];
 
@@ -37,7 +38,7 @@ const ProductsList = ({
   const fetchProducts = async (page: number) => {
     const res = await fetch(`/api/products?userId=${userId}&page=${page}`);
     const data = await res.json();
-    
+
     return { items: data.docs, total: data.totalDocs };
   };
 
@@ -105,10 +106,7 @@ const ProductsList = ({
                   Edit
                 </Link>
 
-                <div
-                  className="flex items-center text-white space-x-2 hover:bg-indigo-700 rounded-b-lg"
-                
-                >
+                <div className="flex items-center text-white space-x-2 hover:bg-indigo-700 rounded-b-lg">
                   {/* <Trash className="text-gray-400 h-4" />  */}
                   <ActionBtn
                     slug={data.id}
@@ -121,7 +119,7 @@ const ProductsList = ({
             </div>
             {data.adminReview && (
               <div
-                className="cursor-pointer"
+               className="cursor-pointer hover:bg-indigo-800  rounded-full p-2"
                 onClick={(e) => {
                   e.stopPropagation();
                   setAdminReview(!adminReview);
@@ -130,7 +128,7 @@ const ProductsList = ({
                 <BellRing size={18} />
                 <SpaceModal
                   title="Admin Review "
-                  description="this product is not approved by admin..."
+                  description="This product is not approved by admin..."
                   isOpen={adminReview}
                   onClose={() => setAdminReview(false)}
                 >
@@ -140,11 +138,11 @@ const ProductsList = ({
             )}
           </div>
         </div>
-        <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal">
+        <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal capitalize">
           {/* <Link href={`/product/${data.slug}`}> */}
           {data.name ? `${data.name.substring(0, 45)}...` : "No name Available"}
         </h2>
-        <p className="text-sm text-gray-300 mb-4 break-all whitespace-normal">
+        <p className="text-sm text-gray-300 mb-4 break-all whitespace-normal first-letter:uppercase">
           {data.description
             ? `${data.description.substring(0, 250)}...`
             : "No description Available"}
@@ -161,13 +159,13 @@ const ProductsList = ({
             {/* Category and Product Type Badges */}
             <div className="flex items-center gap-2">
               {data.category && (
-                <Badge className="bg-indigo-300 text-gray-800 text-sm font-medium py-1 px-2 rounded-lg cursor-default">
-                  {data.category || "Unknown category"}
+                <Badge className="bg-indigo-300 text-gray-800 text-sm font-medium py-1 px-2 rounded-lg cursor-default first-letter:uppercase">
+                  {capitalizeFirstLetter(data.category || "Unknown category")}
                 </Badge>
               )}
               {data.product_type && (
-                <Badge className="bg-indigo-300 text-gray-800 text-sm font-medium py-1 px-2 rounded-lg cursor-default">
-                  {data.product_type || "Unknown product_type"}
+                <Badge className="bg-indigo-300 text-gray-800 text-sm font-medium py-1 px-2 rounded-lg cursor-default ">
+                  {capitalizeFirstLetter(data.product_type || "Unknown product_type")}
                 </Badge>
               )}
             </div>
@@ -175,9 +173,9 @@ const ProductsList = ({
 
           {/* Right Section */}
           <div>
-            <Badge className="bg-indigo-300 py-1 px-2">
+            <Badge className="bg-indigo-300 py-1 px-2 first-letter:uppercase">
               {" "}
-              {data.approvedForSale}
+              {capitalizeFirstLetter(data.approvedForSale)}
             </Badge>
           </div>
         </div>

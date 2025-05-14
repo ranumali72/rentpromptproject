@@ -10,6 +10,7 @@ import CreateNew from "./createnew";
 import InfiniteScrollList from "./InfiniteScrollList";
 import { SpaceModal } from "@/components/SpaceModal";
 import { useRouter } from "next/navigation";
+import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 
 const BlogList = ({
   initialBlogs,
@@ -60,7 +61,6 @@ const BlogList = ({
         />
       </div>
 
-
       {/* Right Content Section */}
       <div className="md:w-3/4 p-5 text-white">
         <div className="flex justify-between text-xs text-gray-400 mb-1">
@@ -72,7 +72,8 @@ const BlogList = ({
             }) || "Unknown Date"}
           </div>
           <div className="flex gap-2 items-center">
-            <div className="relative group"
+            <div
+              className="relative group"
               onClick={(e) => e.stopPropagation()}
             >
               <button
@@ -123,14 +124,14 @@ const BlogList = ({
             )}
           </div>
         </div>
-        <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal">
+        <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal capitalize">
           <Link href={`/blog/${data.slug}`}>
             {data.title
               ? `${data.title.substring(0, 45)}...`
               : "No title Available"}
           </Link>
         </h2>
-        <p className="text-sm text-gray-300 mb-2 break-all whitespace-normal">
+        <p className="text-sm text-gray-300 mb-2 break-all whitespace-normal first-letter:uppercase">
           {data.content
             ? `${data.content.substring(0, 250)}...`
             : "No Content Available"}
@@ -141,19 +142,18 @@ const BlogList = ({
         </div>
         <div className="flex items-center justify-between gap-2 text-gray-400">
           <div className="text-sm font-medium mt-2">
-            <Badge className=" bg-indigo-300 rounded-lg cursor-default">
-              {data.tags || "Unknown Tags"}
+            <Badge className=" bg-indigo-300 rounded-lg cursor-default ">
+              {capitalizeFirstLetter(data.tags || "Unknown Tags")}
             </Badge>
           </div>
-          <Badge className=" bg-indigo-300 rounded-lg cursor-default">
-            {data.status || "Unknown Status"}
+          <Badge className=" bg-indigo-300 rounded-lg cursor-default ">
+            {capitalizeFirstLetter(data.status || "Unknown Status")}
           </Badge>
         </div>
       </div>
-
     </article>
   );
- 
+
   return (
     <div className="relative ">
       <div className="relative overflow-x-hidden">

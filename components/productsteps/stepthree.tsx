@@ -553,7 +553,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
               </span>
             ) : (
               <p className="text-sm text-gray-400 mt-1 ms-1">
-                Please upload your Prompt here.
+                Please upload your {formData.listingCategory === "prompt" ? "Prompt" : "Asset or any Related File"} here.
               </p>
             )}
           </div>
