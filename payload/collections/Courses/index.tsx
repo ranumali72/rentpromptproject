@@ -47,6 +47,7 @@ const Courses: CollectionConfig = {
       admin: {
         description: "Title of the Course",
       },
+      index: true,
     },
    
     {
@@ -58,6 +59,7 @@ const Courses: CollectionConfig = {
         description:
           "Short description about the course by which user will get clear understanding about the course, also can use markup for increase readability.",
       },
+      index: true,
     },
     {
       name: "cost",

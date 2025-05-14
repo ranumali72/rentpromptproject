@@ -95,6 +95,7 @@ export const Blogs: CollectionConfig = {
       label: "Title of the Blog",
       type: "text",
       required: true,
+      index:true,
     },
     {
       name: "slug",
@@ -116,6 +117,7 @@ export const Blogs: CollectionConfig = {
       type: "textarea", 
       label: "Give a brief of (30–40 words) synopsis of the blog.",
       required: true,
+      index:true,
     },
     {
       name: "richText",
@@ -199,6 +201,7 @@ export const Blogs: CollectionConfig = {
       minRows: 1,
       maxRows: 4,
       required: true,
+      index:true,
       labels: {
         singular: "Image",
         plural: "Images",
@@ -209,6 +212,7 @@ export const Blogs: CollectionConfig = {
           type: "upload",
           relationTo: "media",
           required: true,
+          index:true,
         },
       ],
     },
