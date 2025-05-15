@@ -197,7 +197,7 @@ export async function GET(req: Request) {
           // --- Slug Logic for URL ---
          let slugForUrl: string;
           if (collectionName === 'users') {
-              // Users ke liye, user_name ko prathmikta dein, bina case change ya special char removal (slugify ke bina)
+             
               if (typeof doc.user_name === 'string' && doc.user_name.trim() !== '') {
                   slugForUrl = doc.user_name.trim(); // Direct use, case aur characters preserve honge
               } else if (typeof doc.slug === 'string' && doc.slug.trim() !== '') {
@@ -208,7 +208,7 @@ export async function GET(req: Request) {
                   console.warn(`User (ID: ${doc.id}) missing user_name and slug for URL. Using ID.`);
               }
           } else {
-              // Baaki collections ke liye, pehle jaisa logic (slug ya ID)
+              
               slugForUrl = (typeof doc.slug === 'string' && doc.slug.trim() !== '') ? doc.slug.trim() : doc.id;
           }
 
@@ -220,20 +220,26 @@ export async function GET(req: Request) {
 
           // ***** MODIFIED URL LOGIC FOR MODELS *****
           if (collectionName === 'models' && docModelSpecificTypeRaw) {
-              const modelTypeLower = docModelSpecificTypeRaw.toLowerCase();
-              // Agar model type 'text' ya 'vision' hai, URL mein slug/ID nahi aayega
-              if (modelTypeLower === 'text' || modelTypeLower === 'vision') {
-                  url = `/${pathTypeForUrl}/${modelTypeLower}`; // Example: /generate/text
+              let modelTypePathSegment = docModelSpecificTypeRaw.toLowerCase();
+
+              // Agar actual model type 'vision' hai, toh URL path ke liye use 'text' maanein
+              if (modelTypePathSegment === 'vision') {
+                  modelTypePathSegment = 'text';
+              }
+
+              // Ab URL banayein (potentially overridden) modelTypePathSegment ke saath
+              if (modelTypePathSegment === 'text') { // Yeh ab original 'text' aur 'vision' (jo 'text' ban gaya) dono ko cover karega
+                  // 'text' (aur 'vision') models ke liye URL hoga /config.type/text (bina slug ke)
+                  url = `/${pathTypeForUrl}/${modelTypePathSegment}`; // Example: /generate/text
               } else {
-                  // Baaki model types (audio, image, video etc.) ke liye URL mein specific type aur slug/ID aayega
-                  url = `/${pathTypeForUrl}/${modelTypeLower}/${slugForUrl}`; // Example: /generate/audio/some-slug
+                  // Baaki models (audio, image, video etc.) ke liye URL /config.type/:actualModelType/:slug hoga
+                  url = `/${pathTypeForUrl}/${modelTypePathSegment}/${slugForUrl}`; // Example: /generate/audio/some-slug
               }
           } else {
               // Baaki sabhi collections ke liye URL pehle jaisa (/config.type/:slug)
               url = `/${pathTypeForUrl}/${slugForUrl}`;
           }
           // ***** END OF MODIFIED URL LOGIC *****
-
           // --- UI Display Type Logic ---
           let uiDisplayTypeForSuggestion: string;
           if (collectionName === 'models' && docModelSpecificTypeRaw) {

@@ -89,12 +89,12 @@ function Chatbot() {
               answerData: entry
             });
           } else if (typeof altQ !== 'string') {
-            console.warn(`Alternate question for key "${key}" is not a string:`, altQ);
+            // console.warn(`Alternate question for key "${key}" is not a string:`, altQ); // Removed
           }
         });
       }
     }
-    console.log("Searchable list for Fuse.js (first 3 items with stopword-removed normalizedText):", list.slice(0,3).map(item => ({key: item.canonicalKey, normText: item.normalizedText})));
+    // console.log("Searchable list for Fuse.js (first 3 items with stopword-removed normalizedText):", list.slice(0,3).map(item => ({key: item.canonicalKey, normText: item.normalizedText}))); // Removed
     return list;
   }, []); // Assuming knowledgeBase and friendlyResponses are static imports
 
@@ -102,14 +102,14 @@ function Chatbot() {
   const fuseOptions = useMemo(() => ({
     keys: ['normalizedText'],
     includeScore: true,
-    threshold: 0.35, // Adjusted threshold: Start with 0.35 or 0.4. If too strict, increase. If too loose, decrease.
-    ignoreLocation: true, // Added: May improve matching for terms not at the start of the string.
-    // minMatchCharLength: 2, // Consider if very short queries (after stopword removal) are an issue
+    threshold: 0.35,
+    ignoreLocation: true,
+    // minMatchCharLength: 2,
   }), []);
 
   // Initialize Fuse instance - Memoized with fuseOptions as dependency
   const fuse = useMemo(() => {
-    console.log("Fuse is being re-initialized with options:", fuseOptions);
+    // console.log("Fuse is being re-initialized with options:", fuseOptions); // Removed
     return new Fuse(searchableList, fuseOptions);
   }, [searchableList, fuseOptions]);
 
@@ -129,9 +129,9 @@ function Chatbot() {
   // For debugging: Log the actual threshold Fuse is using
   useEffect(() => {
     if (fuse && fuseOptions) {
-      console.log("Current Fuse instance is using threshold from fuse.options:", fuseOptions.threshold);
+      // console.log("Current Fuse instance is using threshold from fuse.options:", fuseOptions.threshold); // Removed
     }
-  }, [fuse]);
+  }, [fuse, fuseOptions]); // Added fuseOptions as dependency if it was intended for the log
 
   const handleToggle = () => {
     setIsOpen(!isOpen);
@@ -189,16 +189,16 @@ function Chatbot() {
     const originalUserInput = searchTerm.trim();
     const normalizedUserInputForFuse = normalizeAndRemoveStopwords(originalUserInput);
 
-    console.log("--- NEW SEARCH ATTEMPT (with stopword removal) ---");
-    console.log("Timestamp:", new Date().toLocaleTimeString());
-    console.log("Original User Input:", originalUserInput);
-    console.log("Normalized for Fuse Search:", normalizedUserInputForFuse);
-    if (fuse && fuseOptions) { // Log actual threshold being used by the fuse instance
-        console.log("Current Fuse instance threshold from fuse.options:", fuseOptions.threshold);
-    }
+    // console.log("--- NEW SEARCH ATTEMPT (with stopword removal) ---"); // Removed
+    // console.log("Timestamp:", new Date().toLocaleTimeString()); // Removed
+    // console.log("Original User Input:", originalUserInput); // Removed
+    // console.log("Normalized for Fuse Search:", normalizedUserInputForFuse); // Removed
+    // if (fuse && fuseOptions) { // Removed
+        // console.log("Current Fuse instance threshold from fuse.options:", fuseOptions.threshold); // Removed
+    // }
 
     if (!normalizedUserInputForFuse) {
-      console.log("Input became empty after stopword removal. Attempting exact match with original input via handleQuestionClick.");
+      // console.log("Input became empty after stopword removal. Attempting exact match with original input via handleQuestionClick."); // Removed
       handleQuestionClick(originalUserInput, null);
       setSearchTerm('');
       return;
@@ -208,25 +208,25 @@ function Chatbot() {
     let resolvedCanonicalKey = null;
 
     if (results.length > 0) {
-      console.log(`Fuse found ${results.length} results (displaying all that met threshold ${fuseOptions?.threshold}):`, JSON.parse(JSON.stringify(results.map(r => ({
-        matchedText: r.item.normalizedText,
-        score: r.score,
-        canonicalKey: r.item.canonicalKey
-      })))));
+      // console.log(`Fuse found ${results.length} results (displaying all that met threshold ${fuseOptions?.threshold}):`, JSON.parse(JSON.stringify(results.map(r => ({ // Removed
+      //   matchedText: r.item.normalizedText, // Removed
+      //   score: r.score, // Removed
+      //   canonicalKey: r.item.canonicalKey // Removed
+      // }))))); // Removed
 
-      const topResult = results[0]; // Fuse already sorts by best score
-      console.log("Fuse Top Result (from results[0]):", {
-        matchedText: topResult.item.normalizedText,
-        score: topResult.score,
-        canonicalKey: topResult.item.canonicalKey
-      });
+      const topResult = results[0]; 
+      // console.log("Fuse Top Result (from results[0]):", { // Removed
+      //   matchedText: topResult.item.normalizedText, // Removed
+      //   score: topResult.score, // Removed
+      //   canonicalKey: topResult.item.canonicalKey // Removed
+      // }); // Removed
       
       resolvedCanonicalKey = topResult.item.canonicalKey;
-      console.log("Action: Using canonicalKey from Fuse Top Result:", resolvedCanonicalKey);
+      // console.log("Action: Using canonicalKey from Fuse Top Result:", resolvedCanonicalKey); // Removed
 
     } else {
-      console.log("Fuse found NO results for (stopword-removed):", normalizedUserInputForFuse, `(This means no item scored <= current Fuse threshold: ${fuseOptions?.threshold})`);
-      console.log("Action: No Fuse result. handleQuestionClick will attempt exact match using original input (normalized without stopword removal).");
+      // console.log("Fuse found NO results for (stopword-removed):", normalizedUserInputForFuse, `(This means no item scored <= current Fuse threshold: ${fuseOptions?.threshold})`); // Removed
+      // console.log("Action: No Fuse result. handleQuestionClick will attempt exact match using original input (normalized without stopword removal)."); // Removed
     }
     
     handleQuestionClick(originalUserInput, resolvedCanonicalKey);
@@ -247,7 +247,7 @@ function Chatbot() {
         body: JSON.stringify({ feedback, message })
       });
     } catch (error) {
-      console.error('Feedback error:', error);
+      // console.error('Feedback error:', error); // Removed
     }
   };
 
