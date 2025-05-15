@@ -16,6 +16,9 @@ import {
   AlertCircle,
   DownloadCloudIcon,
   Lock,
+  EditIcon,
+  XIcon,
+  EyeIcon,
 } from "lucide-react";
 import React, {
   ReactNode,
@@ -34,7 +37,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import Link from "next/link";
 import Image from "next/image";
-
+import ImageEditor from "@toast-ui/react-image-editor";
 interface BountyProps {
   bounty: any;
   user: any | null;
@@ -129,7 +132,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   >(null);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
   const [showFinalSubmission, setShowFinalSubmission] = useState(false);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
+    
   // Utility to sanitize relatedFile
   const sanitizeRelatedFile = (relatedFile: any): string[] => {
     if (!relatedFile || !Array.isArray(relatedFile)) return [];
@@ -158,7 +163,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       }
     }
   }, [messages, initialLoadComplete, isLoadingMore]);
-
   // Scroll event for pagination
   useEffect(() => {
     const container = chatContainerRef.current;
@@ -667,33 +671,79 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       ? selectedApplicant.userName
       : bounty.user?.user_name || "Bounty Owner";
   };
-
   const renderFileContent = (message: Message) => {
+  
+    const openPreview = (e: React.MouseEvent, url: string) => {
+      e.stopPropagation(); 
+      console.log("openPreview : ",url)
+      setPreviewImage(url);
+    };
+  
+    const closePreview = (e: React.MouseEvent) => {
+      e.stopPropagation(); 
+      console.log("closePreview")
+
+      setPreviewImage(null);
+    };
+  
     if (message.media) {
       return (
-        <div className="max-w-xs mb-2">
-          <div className="relative group overflow-hidden rounded-md">
-            <img
-              src={message.media.url}
-              alt={message.media.filename}
-              className="max-w-full h-auto rounded-md max-h-64 object-contain bg-indigo-900/40 p-1 transition-transform group-hover:scale-[1.02]"
-              onError={(e) => {
-                e.currentTarget.src = "/fallback-image.png";
-              }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-indigo-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center p-2">
-              <a
-                href={message.media.url}
-                download={message.media.filename}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center text-white text-xs rounded-md transition-colors shadow-sm"
-              >
-                <DownloadCloudIcon />
-              </a>
+        <>
+          <div className="max-w-xs mb-2">
+            <div className="relative group overflow-hidden rounded-md">
+              <img
+                src={message.media.url}
+                alt={message.media.filename}
+                className="max-w-full h-auto rounded-md max-h-64 object-contain bg-indigo-900/40 p-1 transition-transform group-hover:scale-[1.02]"
+                onError={(e) => {
+                  e.currentTarget.src = "/fallback-image.png";
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-indigo-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between p-2">
+                <button
+                  onClick={(e) => openPreview(e, message.media.url)}
+                  className="inline-flex items-center text-black text-xs rounded-md transition-colors shadow-sm p-1 bg-black/30 hover:bg-black/50"
+                >
+                  <EyeIcon size={16} />
+                </button>
+                <a
+                  href={message.media.url}
+                  download={message.media.filename}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center text-black text-xs rounded-md transition-colors shadow-sm p-1 bg-black/30 hover:bg-black/50"
+                >
+                  <DownloadCloudIcon size={16} />
+                </a>
+              </div>
             </div>
           </div>
-        </div>
+  
+          {/* Image Preview Popup */}
+          {previewImage && (
+            <div 
+              className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+              onClick={closePreview} 
+            >
+              <div 
+                className="relative max-w-full max-h-full"
+                onClick={(e) => e.stopPropagation()} 
+              >
+                <img
+                  src={previewImage}
+                  alt="Preview"
+                  className="max-w-[90vw] max-h-[90vh] object-contain"
+                />
+                <button
+                  onClick={closePreview}
+                  className="absolute top-4 right-4 bg-white/90 rounded-full p-2 z-10 shadow-sm hover:bg-white transition-colors"
+                >
+                  <XIcon size={20} />
+                </button>
+              </div>
+            </div>
+          )}
+        </>
       );
     } else if (message.file) {
       return (
