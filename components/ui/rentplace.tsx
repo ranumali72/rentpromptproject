@@ -43,11 +43,6 @@ const initialFilters = {
         { label: "Trending", value: "likes", checked: false },
       ],
     },
-
-    {
-      title: "Category",
-      options: [],
-    },
     {
       title: "Generation Type",
       options: [
@@ -58,6 +53,11 @@ const initialFilters = {
         { label: "Video", value: "video", checked: false },
       ],
     },
+    {
+      title: "Category",
+      options: [],
+    },
+
     {
       title: "Model",
       options: [
@@ -177,7 +177,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         value: model,
         checked: false,
       }));
-// console.log("categories",categories)
+      // console.log("categories",categories)
       setCategoryOptions(categories);
       setTagOptions(tags);
       setModelOptions(models);
@@ -206,7 +206,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     const categoryFromURL = searchParams?.get("category") || "";
     const tagFromURL = searchParams?.get("tag") || "";
     const modelFromURL = searchParams?.get("model") || "";
-    const productTypeFromURL = searchParams?.get("productType") || "";
+    const productTypeFromURL = searchParams?.get("product_type") || "";
     const valueFromURL = searchParams?.get("value") || "";
     const labelFromURL = searchParams?.get("label") || "";
 
@@ -301,7 +301,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       setProductTypeString(productTypeFromURL);
       setProductReelFilterCriteria((prev) => ({
         ...prev,
-        productType: [productTypeFromURL],
+        product_type: [productTypeFromURL],
       }));
     }
   }, [
@@ -353,7 +353,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     const updatedFilters = {}; // Logic to derive filters from searchParams
     setProductReelFilterCriteria(updatedFilters);
   }, [searchParams]);
-  
+
   const handleViewChange = async (view: "products" | "rapps") => {
     await handleClearFilters();
     // Pass flag if neede
@@ -528,8 +528,12 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     let newTagsString = "";
     let newProductTypeString = "";
     let newGenerationTypeString = "";
-    let newRentReelFilterCriteria: { [key: string]: any } = { ...rentReelFilterCriteria };
-    let newProductReelFilterCriteria: { [key: string]: any } = { ...productReelFilterCriteria };
+    let newRentReelFilterCriteria: { [key: string]: any } = {
+      ...rentReelFilterCriteria,
+    };
+    let newProductReelFilterCriteria: { [key: string]: any } = {
+      ...productReelFilterCriteria,
+    };
 
     updatedFilters.forEach((section) => {
       const activeOptions = section.options
@@ -537,7 +541,8 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         .map((option) => option.value);
 
       if (section.title === "Generation Type") {
-        const isAllSelected = activeOptions.includes("all") || activeOptions.length === 0;
+        const isAllSelected =
+          activeOptions.includes("all") || activeOptions.length === 0;
         newGenerationTypeString = isAllSelected ? "" : activeOptions.join(",");
         if (!isAllSelected) {
           newRentReelFilterCriteria["generationType"] = activeOptions;
@@ -560,7 +565,8 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         }
       }
       if (section.title === "Sort By") {
-        const isAllSelected = activeOptions.includes("all") || activeOptions.length === 0;
+        const isAllSelected =
+          activeOptions.includes("all") || activeOptions.length === 0;
         newGenerationTypeString = isAllSelected ? "" : activeOptions.join(",");
         if (!isAllSelected) {
           newRentReelFilterCriteria["generationType"] = activeOptions;
@@ -627,7 +633,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         newTagsString = isAllSelected ? "" : activeOptions.join(",");
         setTagsString(newTagsString);
 
-
         if (!isAllSelected) {
           newRentReelFilterCriteria["tags"] = activeOptions;
 
@@ -655,12 +660,12 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         setProductTypeString(newProductTypeString);
 
         if (!isAllSelected) {
-          newProductReelFilterCriteria["productType"] = activeOptions;
+          newProductReelFilterCriteria["product_type"] = activeOptions;
 
           // Update URL with productType parameter
           if (typeof window !== "undefined") {
             const url = new URL(window.location.href);
-            url.searchParams.set("productType", activeOptions.join(","));
+            url.searchParams.set("product_type", activeOptions.join(","));
             window.history.replaceState({}, "", url.toString());
           }
         } else {
@@ -669,7 +674,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           // Remove productType from URL
           if (typeof window !== "undefined") {
             const url = new URL(window.location.href);
-            url.searchParams.delete("productType");
+            url.searchParams.delete("product_type");
             window.history.replaceState({}, "", url.toString());
           }
         }
@@ -770,12 +775,15 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
 
       <div className="w-full mx-auto flex min-h-screen px-4">
-        <aside className="sticky top-16 hidden lg:flex flex-col px-8 w-60 mt-4 max-h-[calc(100vh-4rem)] overflow-y-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
-
-
-
-
-          <div style={{ direction: 'ltr' }}>
+        <aside
+          className="sticky top-16 hidden lg:flex flex-col px-8 w-60 mt-4 max-h-[calc(100vh-4rem)] overflow-y-auto"
+          style={{
+            scrollbarWidth: "none",
+            msOverflowStyle: "none",
+            WebkitOverflowScrolling: "touch",
+          }}
+        >
+          <div style={{ direction: "ltr" }}>
             <FilterComponent
               sections={filters}
               onClearFilters={handleClearFilters}
@@ -785,8 +793,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             />
           </div>
         </aside>
-
-
 
         <main className="flex-1">
           <div className="flex flex-row gap-2 lg:items-center">
@@ -802,12 +808,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
                 <Button
                   variant={`${selectedView === "rapps" ? "gradient" : "white"}`}
                   className={`w-full p-2 text-center rounded-lg 
-                    ${
-                    selectedView === "rapps"
-                      ? "bg-white"
-                      : "bg-gray-200"
-                  }`
-                }
+                    ${selectedView === "rapps" ? "bg-white" : "bg-gray-200"}`}
                   // onClick={() => setSelectedView("rapps")}
                   onClick={() => handleViewChange("rapps")}
                 >
@@ -818,9 +819,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
                     selectedView === "products" ? "gradient" : "white"
                   }`}
                   className={`w-full p-2 text-center rounded-lg ${
-                    selectedView === "products"
-                      ? "bg-white "
-                      : "bg-gray-200"
+                    selectedView === "products" ? "bg-white " : "bg-gray-200"
                   }`}
                   // onClick={() => setSelectedView("products")}
                   onClick={() => handleViewChange("products")}
@@ -843,11 +842,13 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           {displayProducts ? (
             <ProductReelExplore
               query={{}}
-              filters={productReelFilterCriteria}
+              filters={{
+                ...productReelFilterCriteria,
+                product_type: productReelFilterCriteria?.productType || [],
+              }}
               title=""
               user={user}
               component="marketplace"
-
             />
           ) : (
             <div className="flex flex-col">
@@ -857,9 +858,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
                   query={{
                     filters: {
                       ...rentReelFilterCriteria,
-                      generationType: rentReelFilterCriteria.generationType?.length > 0
-                        ? rentReelFilterCriteria.generationType
-                        : undefined, // Exclude if empty
+                      generationType:
+                        rentReelFilterCriteria.generationType?.length > 0
+                          ? rentReelFilterCriteria.generationType
+                          : undefined, // Exclude if empty
                     },
                   }}
                   sort={sortingString}
@@ -870,14 +872,13 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
                   user={user}
                   rentReelFilterCriteria={rentReelFilterCriteria}
                   paginate={true}
-
                 />
               </div>
             </div>
           )}
         </main>
       </div>
-    </Container >
+    </Container>
   );
 };
 

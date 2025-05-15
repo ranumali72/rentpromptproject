@@ -45,6 +45,7 @@ const ProductReel = (props: ProductReelProps) => {
           limit: query.limit ?? FALLBACK_LIMIT,
         });
         setData(result?.data);
+        console.log("result products==>",result?.data)
       } catch (error) {
         console.error("Error fetching products:", error);
       } finally {
