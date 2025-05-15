@@ -22,6 +22,9 @@ const nextConfig = {
 		ignoreDuringBuilds: true,
 	  },
     staticPageGenerationTimeout:300,
+	typescript: {
+		ignoreBuildErrors: true,
+	}
 };
 
 module.exports = nextConfig

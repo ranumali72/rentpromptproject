@@ -161,6 +161,7 @@ export const Products: CollectionConfig = {
       admin: {
         description: "This will be the title of the product.",
       },
+      index: true,
     },
     {
       name: "description",
@@ -170,6 +171,7 @@ export const Products: CollectionConfig = {
         description:
           "Highlight what makes your product unique and valuable to potential buyers. A thorough and engaging description can help boost your sales, also can use markup for increase readability.",
       },
+      index: true,
     },
     {
       name: "generationType",
