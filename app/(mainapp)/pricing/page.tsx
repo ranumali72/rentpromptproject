@@ -256,6 +256,14 @@ const Pricing: React.FC = () => {
   };
   const handlePay = () => {
     const amountInINR = parseInt(customAmount, 10) || 0; // Default to 0 if blank
+    if (amountInINR < 10) {
+      toast.error("Please enter an amount of ₹10 or more", {
+        position: "top-center",
+        //autoClose: 2000,
+      });
+      return;
+    }
+    
     const amountInDollars = amountInINR * conversionRate; // Convert INR to USD
     const id = generateId(); // Generate a unique ID
 
