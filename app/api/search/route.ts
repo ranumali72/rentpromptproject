@@ -3,65 +3,94 @@ import { getPayloadClient } from '@/server/get-payload';
 import { NextResponse } from 'next/server';
 import slugify from 'slugify'; // Slugify library import
 
-// COLLECTION_CONFIG (Pehle jaisa hi, koi badlav nahi)
-const COLLECTION_CONFIG = {
+// Type definition for collection config
+type CollectionConfig = {
+  searchFields: string[];
+  approvalField?: string;
+  approvalValue?: string;
+  titleField: string;
+  imageField: string | null;
+  descriptionField: string;
+  requiresApproval: boolean;
+  type: string;
+  uiTypeLabel: string;
+};
+
+// COLLECTION_CONFIG with uiTypeLabel for display purposes
+const COLLECTION_CONFIG: Record<string, CollectionConfig> = {
   rapps: {
     searchFields: ['name', 'description', 'modelType'],
     approvalField: 'status',
     approvalValue: 'approved',
     titleField: 'name',
-    imageField: 'images',
-    descriptionField: 'description',
+    imageField: 'images',            // Corrected
+    descriptionField: 'description', // Corrected
     requiresApproval: true,
-    type: 'ai-apps'
+    type: 'ai-apps',                 // For URL path: /ai-apps/:slug
+    uiTypeLabel: 'AI-App'            // For UI display in suggestions
   },
   models: {
     searchFields: ['name', 'description', 'type', 'provider'],
     titleField: 'name',
-    imageField: 'modelImage',
-    descriptionField: 'description',
-    requiresApproval: false,
-    type: 'generate'
+    imageField: 'modelImage',        // Corrected
+    descriptionField: 'description', // Corrected
+    requiresApproval: false,         // Corrected (Models.ts mein status field nahi hai)
+    type: 'generate',                // For URL path & part of combined display for models
+    uiTypeLabel: 'Model'             // Base label, actual display for models will be like "generate-text"
   },
   blogs: {
     searchFields: ['title', 'content'],
     approvalField: 'status',
     approvalValue: 'approved',
     titleField: 'title',
-    imageField: 'images',
-    descriptionField: 'content',
+    imageField: 'images',            // Corrected
+    descriptionField: 'content',     // Corrected
     requiresApproval: true,
-    type: 'blog'
+    type: 'blog',                    // For URL path: /blog/:slug
+    uiTypeLabel: 'Blog'           // For UI display
   },
   products: {
     searchFields: ['name', 'description'],
     approvalField: 'approvedForSale',
     approvalValue: 'approved',
     titleField: 'name',
-    imageField: 'images',
-    descriptionField: 'description',
+    imageField: 'images',            // Corrected
+    descriptionField: 'description', // Corrected
     requiresApproval: true,
-    type: 'product'
+    type: 'product',                 // For URL path: /product/:slug
+    uiTypeLabel: 'Product'           // For UI display
   },
   bounties: {
     searchFields: ['title', 'content'],
     approvalField: 'status',
     approvalValue: 'approved',
     titleField: 'title',
-    imageField: null,
+    imageField: null,                // Bounties.ts mein image field nahi mila
     descriptionField: 'content',
     requiresApproval: true,
-    type: 'bounties'
+    type: 'bounties',                // For URL path: /bounties/:slug
+    uiTypeLabel: 'Bounty'            // For UI display
   },
-  users: {
+  users: { // Key 'users' (lowercase)
     searchFields: ['user_name', 'email', 'genInfo.profession'],
     titleField: 'user_name',
     imageField: 'profileImage',
     descriptionField: 'genInfo.profession',
     requiresApproval: false,
-    type: 'users'
+    type: 'users',                   // For URL path: /users/:slug
+    uiTypeLabel: 'User'              // For UI display
   },
-  // courses: { /* ... */ },
+  // courses: {
+  //   searchFields: ['title', 'description'],
+  //   approvalField: 'status',
+  //   approvalValue: 'approved',
+  //   titleField: 'title',
+  //   imageField: 'courseThumbnail',
+  //   descriptionField: 'shortSummary',
+  //   requiresApproval: true,
+  //   type: 'courses',
+  //   uiTypeLabel: 'Course'
+  // },
 };
 
 export async function GET(req: Request) {
@@ -79,19 +108,18 @@ export async function GET(req: Request) {
     const searchPromises = collectionsToSearch.map(async ([collectionName, config]) => {
 
       const whereConditions: any[] = [];
-      // ... (where conditions logic unchanged)
       whereConditions.push({
         or: config.searchFields.map(field => ({
           [field]: { contains: query }
         }))
       });
       if (config.requiresApproval) {
-         if ('approvalField' in config && 'approvalValue' in config && config.approvalField && config.approvalValue) {
+         if (config.approvalField && config.approvalValue) {
              whereConditions.push({
                [config.approvalField]: { equals: config.approvalValue }
              });
          } else {
-              console.warn(`Approval required but configuration missing for collection: ${collectionName}`);
+              console.warn(`Approval required but configuration missing/incomplete for collection: ${collectionName}`);
          }
       }
       const whereClause = { and: whereConditions };
@@ -101,13 +129,14 @@ export async function GET(req: Request) {
           collection: collectionName as any,
           where: whereClause,
           limit: 5,
-          depth: 1,
+          depth: 1, // Depth 1 for populating direct relations like images
         });
 
         return docs.map((doc: any) => {
           let imageUrl: string | undefined = undefined;
           const imageFieldName = config.imageField;
-          // --- Image URL Extraction Logic (unchanged) ---
+
+          // --- Image URL Extraction Logic ---
           if (imageFieldName && doc[imageFieldName]) {
             const imageFieldData = doc[imageFieldName];
             if ((collectionName === 'rapps' && imageFieldName === 'images' ||
@@ -129,8 +158,8 @@ export async function GET(req: Request) {
             }
           }
 
+          // --- Description Extraction Logic ---
           let description: string | undefined = undefined;
-          // --- Description Extraction Logic (unchanged) ---
           if (config.descriptionField) {
               const descriptionParts = config.descriptionField.split('.');
               let currentDesc: any = doc;
@@ -147,8 +176,8 @@ export async function GET(req: Request) {
               }
           }
 
+          // --- Title Extraction Logic ---
           let title: string = 'Untitled';
-          // --- Title Extraction Logic (unchanged) ---
           if (config.titleField) {
               const titleParts = config.titleField.split('.');
               let currentTitle: any = doc;
@@ -165,53 +194,66 @@ export async function GET(req: Request) {
               }
           }
 
-          // --- SLUG LOGIC FOR URL ---
-          let slugForUrl: string;
+          // --- Slug Logic for URL ---
+         let slugForUrl: string;
           if (collectionName === 'users') {
+              // Users ke liye, user_name ko prathmikta dein, bina case change ya special char removal (slugify ke bina)
               if (typeof doc.user_name === 'string' && doc.user_name.trim() !== '') {
-                  // ***** MODIFIED SLUGIFY CALL *****
-                  slugForUrl = slugify(doc.user_name.trim(), {
-                    lower: true,    // sabko lowercase karega
-                    strict: true,   // special characters hatayega
-                    replacement: '' // spaces (aur anya replaceable characters) ko empty string se badlega (dash nahi)
-                  });
-                  // ***** END OF MODIFIED SLUGIFY CALL *****
+                  slugForUrl = doc.user_name.trim(); // Direct use, case aur characters preserve honge
               } else if (typeof doc.slug === 'string' && doc.slug.trim() !== '') {
+                  // Agar user_name nahi hai, toh slug use karein (agar hai)
                   slugForUrl = doc.slug.trim();
               } else {
-                  slugForUrl = doc.id;
+                  slugForUrl = doc.id; // Fallback to ID
                   console.warn(`User (ID: ${doc.id}) missing user_name and slug for URL. Using ID.`);
               }
           } else {
+              // Baaki collections ke liye, pehle jaisa logic (slug ya ID)
               slugForUrl = (typeof doc.slug === 'string' && doc.slug.trim() !== '') ? doc.slug.trim() : doc.id;
           }
-          // --- END OF SLUG LOGIC ---
 
-          const pathTypeSegment = config.type || collectionName;
+          // --- URL and Path Type Logic ---
+         // --- URL and Path Type Logic ---
+          const pathTypeForUrl = config.type || collectionName; // e.g., 'generate' for models
           let url: string;
+          const docModelSpecificTypeRaw = (collectionName === 'models' && typeof doc.type === 'string' && doc.type.trim() !== '') ? doc.type.trim() : undefined;
 
-          if (collectionName === 'models' && typeof doc.type === 'string' && doc.type.trim() !== '') {
-              url = `/${pathTypeSegment}/${doc.type.toLowerCase().trim()}/${slugForUrl}`;
+          // ***** MODIFIED URL LOGIC FOR MODELS *****
+          if (collectionName === 'models' && docModelSpecificTypeRaw) {
+              const modelTypeLower = docModelSpecificTypeRaw.toLowerCase();
+              // Agar model type 'text' ya 'vision' hai, URL mein slug/ID nahi aayega
+              if (modelTypeLower === 'text' || modelTypeLower === 'vision') {
+                  url = `/${pathTypeForUrl}/${modelTypeLower}`; // Example: /generate/text
+              } else {
+                  // Baaki model types (audio, image, video etc.) ke liye URL mein specific type aur slug/ID aayega
+                  url = `/${pathTypeForUrl}/${modelTypeLower}/${slugForUrl}`; // Example: /generate/audio/some-slug
+              }
           } else {
-              url = `/${pathTypeSegment}/${slugForUrl}`;
+              // Baaki sabhi collections ke liye URL pehle jaisa (/config.type/:slug)
+              url = `/${pathTypeForUrl}/${slugForUrl}`;
           }
+          // ***** END OF MODIFIED URL LOGIC *****
 
-          const resultType = config.type || collectionName;
-
-          let specificType: string | undefined = undefined;
-          if (collectionName === 'models' && typeof doc.type === 'string') {
-              specificType = doc.type;
+          // --- UI Display Type Logic ---
+          let uiDisplayTypeForSuggestion: string;
+          if (collectionName === 'models' && docModelSpecificTypeRaw) {
+              // For models, combine pathTypeForUrl (e.g., 'generate') and docModelSpecificType (e.g., 'text')
+              uiDisplayTypeForSuggestion = `${pathTypeForUrl}-${docModelSpecificTypeRaw.toLowerCase()}`; // e.g., "generate-text"
+          } else {
+              // For other collections, use the uiTypeLabel from config, or fallback to pathTypeForUrl
+              uiDisplayTypeForSuggestion = config.uiTypeLabel || pathTypeForUrl;
           }
 
           return {
             id: doc.id,
             title: title,
             slug: slugForUrl,
-            type: resultType,
+            type: pathTypeForUrl, // Type used for URL path & general backend categorization
             url: url,
             image: imageUrl,
             description: description,
-            specificType: specificType,
+            specificType: docModelSpecificTypeRaw, // Raw specific type from 'models' documents (e.g., "Text", "Image")
+            uiDisplayType: uiDisplayTypeForSuggestion, // For UI display in suggestions (e.g., "AI App", "generate-text")
           };
         });
       } catch (e) {
