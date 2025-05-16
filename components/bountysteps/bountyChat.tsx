@@ -14,6 +14,11 @@ import {
   RefreshCw,
   Loader2,
   AlertCircle,
+  DownloadCloudIcon,
+  Lock,
+  EditIcon,
+  XIcon,
+  EyeIcon,
 } from "lucide-react";
 import React, {
   ReactNode,
@@ -32,7 +37,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import Link from "next/link";
 import Image from "next/image";
-
+import ImageEditor from "@toast-ui/react-image-editor";
 interface BountyProps {
   bounty: any;
   user: any | null;
@@ -127,7 +132,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   >(null);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
   const [showFinalSubmission, setShowFinalSubmission] = useState(false);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
+    
   // Utility to sanitize relatedFile
   const sanitizeRelatedFile = (relatedFile: any): string[] => {
     if (!relatedFile || !Array.isArray(relatedFile)) return [];
@@ -156,7 +163,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       }
     }
   }, [messages, initialLoadComplete, isLoadingMore]);
-
   // Scroll event for pagination
   useEffect(() => {
     const container = chatContainerRef.current;
@@ -665,33 +671,79 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       ? selectedApplicant.userName
       : bounty.user?.user_name || "Bounty Owner";
   };
-
   const renderFileContent = (message: Message) => {
+  
+    const openPreview = (e: React.MouseEvent, url: string) => {
+      e.stopPropagation(); 
+      console.log("openPreview : ",url)
+      setPreviewImage(url);
+    };
+  
+    const closePreview = (e: React.MouseEvent) => {
+      e.stopPropagation(); 
+      console.log("closePreview")
+
+      setPreviewImage(null);
+    };
+  
     if (message.media) {
       return (
-        <div className="max-w-xs mb-2">
-          <div className="relative group overflow-hidden rounded-md">
-            <img
-              src={message.media.url}
-              alt={message.media.filename}
-              className="max-w-full h-auto rounded-md max-h-64 object-contain bg-indigo-900/40 p-1 transition-transform group-hover:scale-[1.02]"
-              onError={(e) => {
-                e.currentTarget.src = "/fallback-image.png";
-              }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-indigo-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center p-2">
-              <a
-                href={message.media.url}
-                download={message.media.filename}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center px-2 py-1 bg-indigo-600 text-white text-xs rounded-md hover:bg-indigo-700 transition-colors shadow-sm"
-              >
-                Download
-              </a>
+        <>
+          <div className="max-w-xs mb-2">
+            <div className="relative group overflow-hidden rounded-md">
+              <img
+                src={message.media.url}
+                alt={message.media.filename}
+                className="max-w-full h-auto rounded-md max-h-64 object-contain bg-indigo-900/40 p-1 transition-transform group-hover:scale-[1.02]"
+                onError={(e) => {
+                  e.currentTarget.src = "/fallback-image.png";
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-indigo-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between p-2">
+                <button
+                  onClick={(e) => openPreview(e, message.media.url)}
+                  className="inline-flex items-center text-black text-xs rounded-md transition-colors shadow-sm p-1 bg-black/30 hover:bg-black/50"
+                >
+                  <EyeIcon size={16} />
+                </button>
+                <a
+                  href={message.media.url}
+                  download={message.media.filename}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center text-black text-xs rounded-md transition-colors shadow-sm p-1 bg-black/30 hover:bg-black/50"
+                >
+                  <DownloadCloudIcon size={16} />
+                </a>
+              </div>
             </div>
           </div>
-        </div>
+  
+          {/* Image Preview Popup */}
+          {previewImage && (
+            <div 
+              className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+              onClick={closePreview} 
+            >
+              <div 
+                className="relative max-w-full max-h-full"
+                onClick={(e) => e.stopPropagation()} 
+              >
+                <img
+                  src={previewImage}
+                  alt="Preview"
+                  className="max-w-[90vw] max-h-[90vh] object-contain"
+                />
+                <button
+                  onClick={closePreview}
+                  className="absolute top-4 right-4 bg-white/90 rounded-full p-2 z-10 shadow-sm hover:bg-white transition-colors"
+                >
+                  <XIcon size={20} />
+                </button>
+              </div>
+            </div>
+          )}
+        </>
       );
     } else if (message.file) {
       return (
@@ -844,6 +896,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         </button>
         <button
           onClick={() => {
+            if (!user) return;
+
             setActiveTab("applicants");
             goBack();
           }}
@@ -851,9 +905,20 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             activeTab === "applicants"
               ? "bg-indigo-600 font-semibold shadow-inner"
               : "bg-indigo-800 hover:bg-indigo-500"
-          }`}
+          }${!user ? "cursor-not-allowed opacity-70" : ""}`}
         >
-          {isOwner ? "Applicants" : "Discussion"}
+          {isOwner ? (
+            <>
+              Applicants
+              {!user && <Lock size={16} className="ml-1" />}
+            </>
+          ) : (
+            <>
+              Discussion
+              {!user && <Lock size={16} className="ml-1" />}
+            </>
+          )}
+
           {isOwner && (
             <span className="flex items-center justify-center text-sm bg-indigo-500 rounded-full h-6 w-6 font-medium">
               {(bounty.applicants || []).length}
@@ -1117,7 +1182,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     </p>
                     <p className="text-indigo-300 text-sm">
                       {(bounty.applicants || []).length > 0
-                        ? "Your application is pending approval"
+                        ? "Apply to join the discussion"
                         : ""}
                     </p>
                   </div>
@@ -1202,22 +1267,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                   </div>
                                 )}
 
-                                {/* <textarea
-                              value={submissionNotes}
-                              onChange={(e) => {
-                                setSubmissionNotes(e.target.value);
-                                if (finalSubmissionPreview) {
-                                  setFinalSubmissionPreview({
-                                    ...finalSubmissionPreview,
-                                    notes: e.target.value,
-                                  });
-                                }
-                              }}
-                              placeholder="Add notes about your submission (optional)"
-                              className="w-full p-2 mb-2 border rounded-lg bg-indigo-700/50 border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-white placeholder-indigo-300"
-                              rows={3}
-                              disabled={loading || isUploading}
-                            /> */}
 
                                 <div className="flex gap-2">
                                   <button
@@ -1240,7 +1289,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                       accept=".pdf,.txt,.doc,.docx,.zip"
                                       disabled={
                                         selectedApplicant.finalSubmissions
-                                          ?.length >= 1
+                                          ?.length >= 1 ||
+                                        bounty.status === "completed"
                                       }
                                     />
                                   </button>
