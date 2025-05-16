@@ -119,7 +119,7 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
   };
   return (
     <div>
-        {bounty.applicants.length > 0 &&
+        {bounty.applicants.length > 0 &&  bounty.status === 'approved' &&
          <Button
           variant="gradient"
           onClick={() => {

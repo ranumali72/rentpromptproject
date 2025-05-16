@@ -541,6 +541,7 @@ export interface Bounty {
   applicants?:
     | {
         userId: string;
+        userImage?: string | null;
         userName?: string | null;
         linkedin: string;
         phone: number;

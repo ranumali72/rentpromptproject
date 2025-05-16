@@ -43,6 +43,7 @@ export default function CreateBountyForm({ user }) {
   const [errors, setErrors] = useState({
     title: "",
     content: "",
+    bountyType: "",
     tags: "",
     estimatedPrice: "",
     completionDate: "",
@@ -58,17 +59,28 @@ export default function CreateBountyForm({ user }) {
 
   const validateStepOne = () => {
     let valid = true;
-    const newErrors = { ...errors };
+    const newErrors:any = { ...errors };
 
-    if (!formData.title) {
+    if (!formData.title?.trim()) {
       newErrors.title = "Bounty Title is required";
       valid = false;
     }
 
-    if (!formData.content) {
+    if (!formData.content?.trim()) {
       newErrors.content = "Bounty Description is required";
       valid = false;
     }
+
+    if (!formData.useCases || formData.useCases.length === 0) {
+      newErrors.useCases = "Bounty Type is required";
+      valid = false;
+    }
+
+    if (!formData.bountyType || formData.bountyType === "") {
+      newErrors.bountyType = "Bounty Type is required";
+      valid = false;
+    }
+
     setErrors(newErrors);
     return valid;
   };
@@ -88,7 +100,7 @@ export default function CreateBountyForm({ user }) {
     }
 
     if (!formData.applyExpireDate) {
-      newErrors.applyExpireDate = "Please select a applyExpire date.";
+      newErrors.applyExpireDate = "Please select an Expiry date.";
       valid = false;
     }
 
@@ -137,6 +149,7 @@ export default function CreateBountyForm({ user }) {
           if (response.ok) {
             const bountyData = await response.json();
             const bounty = bountyData.data;
+
             const completionDate =
               bounty?.completionDate &&
               new Date(bounty.completionDate).toISOString().split("T")[0];
@@ -144,6 +157,7 @@ export default function CreateBountyForm({ user }) {
             const applyExpireDate =
               bounty?.applyExpireDate &&
               new Date(bounty.applyExpireDate).toISOString().split("T")[0];
+
             setFormData({
               title: bounty?.title || "",
               content: bounty?.content || "",
@@ -187,8 +201,6 @@ export default function CreateBountyForm({ user }) {
         return;
       }
       const BountyStatus = formData?.status === "denied" ? "pending" : (formData?.status || "pending");
-      // console.log("Final BountyStatus:", BountyStatus);
-      // Prepare FormData for bounty creation
       const formDataToSend = new FormData();
       formDataToSend.append("title", formData.title);
       formDataToSend.append("content", formData.content);
@@ -403,6 +415,10 @@ export default function CreateBountyForm({ user }) {
                     }}
                     className={`${
                       !formData.termsAccepted ||
+                      !formData.estimatedPrice ||
+                      !formData.applicantsLimit ||
+                      !formData.completionDate ||
+                      !formData.applyExpireDate ||
                       clickedButton === "publish" ||
                       (id && formData.status === "pending")
                         ? "bg-gray-400 cursor-not-allowed"
@@ -410,6 +426,10 @@ export default function CreateBountyForm({ user }) {
                     } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
                     disabled={
                       !formData.termsAccepted ||
+                      !formData.estimatedPrice ||
+                      !formData.applicantsLimit ||
+                      !formData.completionDate ||
+                      !formData.applyExpireDate ||
                       clickedButton === "publish" ||
                       (id && formData.status === "pending")
                     }
@@ -430,6 +450,10 @@ export default function CreateBountyForm({ user }) {
                     }}
                     className={`${
                       !formData.termsAccepted ||
+                      !formData.estimatedPrice ||
+                      !formData.applicantsLimit ||
+                      !formData.completionDate ||
+                      !formData.applyExpireDate ||
                       clickedButton === "submit" ||
                       (id && formData.status === "pending")
                         ? "bg-gray-400 cursor-not-allowed"
@@ -437,6 +461,10 @@ export default function CreateBountyForm({ user }) {
                     } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
                     disabled={
                       !formData.termsAccepted ||
+                      !formData.estimatedPrice ||
+                      !formData.applicantsLimit ||
+                      !formData.completionDate ||
+                      !formData.applyExpireDate ||
                       clickedButton === "submit" ||
                       (id && formData.status === "pending")
                     }
