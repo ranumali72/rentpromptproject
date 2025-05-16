@@ -28,25 +28,27 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
     >
   ) => {
-    const { name, value } = e.target;
-   
-    if (name === "estimatedPrice") {
-      // Ensure the input doesn't allow negative values or more than one decimal point
-      if (!/^\d*\.?\d{0,1}$/.test(value)) {
-        return; // Prevent invalid input
-      }
+    const { name, value, } = e.target;
 
-      // Prevent negative values programmatically
-      if (parseFloat(value) < 0) {
-        return;
+    if (name === "applicantsLimit") {
+      if (value.trim() === "") {
+        setErrors((prev) => ({
+          ...prev,
+          applicantsLimit: "Please enter number of accepted applicants.",
+        }));
+      } else {
+        setErrors((prevErrors) => ({
+          ...prevErrors,
+          applicantsLimit: "",
+        }));
       }
     }
-    // Merge the existing formData with the new field value
+
     setFormData((prevFormData) => ({
       ...prevFormData,
       [name]: value,
     }));
-
+    
     // Clear the specific error message if the field is valid
     if (value) {
       setErrors((prevErrors) => ({
@@ -75,6 +77,19 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               value={formData.estimatedPrice || ""}
               onChange={(e) => {
                 const value = e.target.value;
+
+                if (value === "") {
+                  setFormData((prev) => ({
+                    ...prev,
+                    estimatedPrice: "",
+                  }));
+                  setErrors((prevErrors) => ({
+                    ...prevErrors,
+                    estimatedPrice: "Please enter bounty price.",
+                  }));
+                  return;
+                }
+              
                 const newPrice = parseFloat(value);
               
                 if (isNaN(newPrice)) return;
@@ -122,7 +137,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               </p>
             )}
             <p className="text-sm text-gray-400 mt-1 break-words whitespace-normal truncate items-center gap-1">
-              Enter the bounty price in credits. <br />
+              Enter the bounty price in joules. <br />
               (1
               <img
                 src={coinImage.src}
@@ -134,7 +149,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
           </div>
           <div className="flex flex-col w-1/2">
             <label className="block text-sm font-medium mb-1">
-              No. of Applicants accepted <span className="text-red-500">*</span>{" "}
+            Number of Accepted Applicants <span className="text-red-500">*</span>{" "}
               :
             </label>
             <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")} status={formData.status}>
@@ -157,8 +172,8 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               </p>
             )}
             <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-normal truncate items-center">
-              {/* Enter the applicants limit, how many users can apply to your bounty. */}
-              Number of applicants accepted, how many proposals you will accept for this bounty.
+            Set how many applicants you will accept to complete this bounty.
+              {/* Number of applicants accepted, how many proposals you will accept for this bounty. */}
             </p>
           </div>
         </div>
@@ -217,7 +232,8 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               </p>
             )}
             <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
-              Please specify the deadline by which the bounty must be completed.{" "}
+              {/* Please specify the deadline by which the bounty must be completed.{" "} */}
+              Please specify the final deadline for completing this bounty. Applicants must submit their proposals by this date.
             </p>
           </div>
 
@@ -276,7 +292,8 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               </p>
             )}
             <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
-              Please specify the deadline by which the bounty must be expired.{" "}
+              {/* Please specify the deadline by which the bounty must be expired.{" "} */}
+              Please specify the last date for applicants to submit their proposals. After this date, new applications will no longer be accepted.
             </p>
           </div>
         </div>
