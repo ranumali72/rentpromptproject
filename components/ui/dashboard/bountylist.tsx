@@ -80,6 +80,19 @@ const BountyList = ({
             }) || "Unknown Date"}
           </div>
           <div className="flex gap-2 items-center">
+          {data.adminReview && (
+              <div
+                className="cursor-pointer hover:bg-indigo-800  rounded-full p-2"
+                // onClick={(e) => {
+                //   e.stopPropagation();
+                //   setAdminReview(data.adminReview|| null);
+                // }}
+                onClick={(e) => handleBellClick(e, data.adminReview)}
+                // onClick={() => setAdminReview(!adminReview)}
+              >
+                <BellRing size={18} />
+              </div>
+            )}
             <div className="relative group">
               <button className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none">
                 <DotsHorizontalIcon
@@ -107,19 +120,6 @@ const BountyList = ({
                 </div>
               </div>
             </div>
-            {data.adminReview && (
-              <div
-                className="cursor-pointer hover:bg-indigo-800  rounded-full p-2"
-                // onClick={(e) => {
-                //   e.stopPropagation();
-                //   setAdminReview(data.adminReview|| null);
-                // }}
-                onClick={(e) => handleBellClick(e, data.adminReview)}
-                // onClick={() => setAdminReview(!adminReview)}
-              >
-                <BellRing size={18} />
-              </div>
-            )}
           </div>
         </div>
 
@@ -133,7 +133,7 @@ const BountyList = ({
         <h2 className="text-lg font-semibold mb-2 break-all  whitespace-normal capitalize">
           <Link href={`/bounties/${data.slug}`}>
             {data.title
-              ? `${data.title.substring(0, 100)}...`
+              ? (data.title.length > 100 ? `${data.title.substring(0, 100) + "..."}` : data.title)
               : "No Title Available"}
           </Link>
         </h2>
@@ -141,7 +141,7 @@ const BountyList = ({
         {/* Content Section */}
         <p className="text-sm text-gray-300 mb-3 break-all  whitespace-normal">
           {data.content
-            ? `${data.content.substring(0, 500)}...`
+            ? (data.content.length > 500 ? `${data.content.substring(0, 500) + "..."}` : data.content)
             : "No Content Available"}
         </p>
 

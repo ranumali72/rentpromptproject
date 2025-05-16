@@ -69,7 +69,6 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               Bounty Price <span className="text-red-500">*</span> :
               <span className="inline-flex items-center gap-1"></span>
             </label>
-            <TooltipWrapper isDisabled={formData.status === "pending"}>
             <Input
               id="estimatedPrice"
               name="estimatedPrice"
@@ -127,10 +126,8 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
               placeholder="Enter bounty price"
               required
-              disabled={formData.status === "pending"}
               autoComplete="off"
             />
-            </TooltipWrapper>
             {errors.estimatedPrice && (
               <p className="text-red-500 text-sm mt-1 break-words whitespace-normal">
                 {errors.estimatedPrice}
@@ -152,7 +149,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
             Number of Accepted Applicants <span className="text-red-500">*</span>{" "}
               :
             </label>
-            <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")} status={formData.status}>
+            <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "approved")} status={formData.status}>
             <Input
               name="applicantsLimit"
               type="number"
@@ -162,7 +159,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               placeholder="Enter applicants limit"
               required
               min={0}
-              disabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")}
+              disabled={Boolean(id) && (formData.status === "approved")}
               autoComplete="off"
             />
             </TooltipWrapper>
@@ -183,7 +180,6 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
             <label className="block text-sm font-medium mb-1">
               Bounty Completion Date <span className="text-red-500">*</span> :
             </label>
-            <TooltipWrapper isDisabled={formData.status === "pending"}>
             <Input
               name="completionDate"
               type="date"
@@ -222,10 +218,8 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               min={today}
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
               required
-              disabled={formData.status === "pending"}
               onClick={(e) => (e.target as HTMLInputElement).showPicker()} // This line ensures the date picker opens on click
             />
-            </TooltipWrapper>
             {errors.completionDate && (
               <p className="text-red-500 text-sm mt-1 break-words whitespace-normal">
                 {errors.completionDate}
@@ -241,7 +235,6 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
             <label className="block text-sm font-medium mb-1">
               Bounty Expiry Date <span className="text-red-500">*</span> :
             </label>
-            <TooltipWrapper isDisabled={formData.status === "pending"}>
             <Input
               name="applyExpireDate"
               type="date"
@@ -276,16 +269,12 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                   }));
                 }
               }}
-              
-        
               min={today}
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
               required
               max={formData.completionDate || undefined}
-              disabled={formData.status === "pending"}
               onClick={(e) => (e.target as HTMLInputElement).showPicker()} // This line ensures the date picker opens on click
             />
-            </TooltipWrapper>
             {errors.applyExpireDate && (
               <p className="text-red-500 text-sm mt-1 break-words whitespace-normal">
                 {errors.applyExpireDate}
@@ -304,7 +293,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
           <Label className="block text-sm font-semibold mb-2">
             Upload File
           </Label>
-          <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")} status={formData.status}>
+          <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "approved")} status={formData.status}>
           <PdfUpload
             name="product_files"
             formdata={formData}
@@ -312,26 +301,21 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
             removeError={() => {
               // Clear errors if needed
             }}
-            disabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")}
+            disabled={Boolean(id) && (formData.status === "approved")}
           />
           </TooltipWrapper>
         </div>
 
         {/* {imageError && <p className="text-red-400">{imageError}</p>} */}
         <div className={`${id && formData.status === "approved" ? 'mt-10' : ''}`}>
-          <label className={`flex items-center cursor-pointer ${id && formData.status === "pending" ? "opacity-70 cursor-not-allowed" : ""}`}>
+          <label className={`flex items-center cursor-pointer`}>
             <input
               type="checkbox"
               name="termsAccepted"
-              checked={
-                (id && formData.status === "pending")
-                  ? true
-                  : formData.termsAccepted || false
-              }
+              checked={formData.termsAccepted || false}
               onChange={handleInputChange}
               className="mr-2"
               required
-              disabled={id && formData.status === "pending"}
             />
             <Link
               href={"/bountytandc"}

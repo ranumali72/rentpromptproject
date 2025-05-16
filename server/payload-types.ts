@@ -528,7 +528,7 @@ export interface Bounty {
   content: string;
   completionDate: string;
   applyExpireDate: string;
-  status?: ('pending' | 'approved' | 'denied' | 'completed') | null;
+  status?: ('pending' | 'approved' | 'denied' | 'expired' | 'completed') | null;
   adminReview?: string | null;
   needsApproval?: boolean | null;
   isFeatured?: boolean | null;
