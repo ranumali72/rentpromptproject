@@ -93,6 +93,7 @@ const BountyList = ({
                 <BellRing size={18} />
               </div>
             )}
+            {data.status !== 'completed' &&
             <div className="relative group">
               <button className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none">
                 <DotsHorizontalIcon
@@ -119,7 +120,7 @@ const BountyList = ({
                   />
                 </div>
               </div>
-            </div>
+            </div>}
           </div>
         </div>
 

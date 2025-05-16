@@ -117,9 +117,10 @@ const BountyReward = ({ bounty }: BountyRewardProps) => {
 
     releaseJoules();
   };
+  
   return (
     <div>
-        {bounty.applicants.length > 0 &&  bounty.status === 'approved' &&
+        {!bounty.rewardReleased && bounty.status === 'completed' &&
          <Button
           variant="gradient"
           onClick={() => {
