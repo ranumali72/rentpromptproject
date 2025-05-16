@@ -19,6 +19,8 @@ import {
   EditIcon,
   XIcon,
   EyeIcon,
+  Download,
+  Eye,
 } from "lucide-react";
 import React, {
   ReactNode,
@@ -68,7 +70,7 @@ interface Applicant {
   approach: string;
   applicantStatus: "pending" | "approved" | "rejected";
   finalSubmissions?: Array<{
-    file: string; // ID of product_files document
+    file: any; // ID of product_files document
     submittedAt: string;
     notes?: string;
     status?: string;
@@ -134,7 +136,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const [showFinalSubmission, setShowFinalSubmission] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
 
-    
   // Utility to sanitize relatedFile
   const sanitizeRelatedFile = (relatedFile: any): string[] => {
     if (!relatedFile || !Array.isArray(relatedFile)) return [];
@@ -672,33 +673,55 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       : bounty.user?.user_name || "Bounty Owner";
   };
 
-  
+  const closePreview = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    console.log("closePreview");
+
+    setPreviewImage(null);
+  };
   const renderFileContent = (message: Message) => {
+    const openPreview = (e: React.MouseEvent, url: string) => {
+      e.stopPropagation();
+      console.log("openPreview : ", url);
+      setPreviewImage(url);
+    };
+
     if (message.media) {
       return (
-        <div className="max-w-xs mb-2">
-          <div className="relative group overflow-hidden rounded-md">
-            <img
-              src={message.media.url}
-              alt={message.media.filename}
-              className="max-w-full h-auto rounded-md max-h-64 object-contain bg-indigo-900/40 p-1 transition-transform group-hover:scale-[1.02]"
-              onError={(e) => {
-                e.currentTarget.src = "/fallback-image.png";
-              }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-indigo-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center p-2">
-              <a
-                href={message.media.url}
-                download={message.media.filename}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center text-white text-xs rounded-md transition-colors shadow-sm"
-              >
-                <DownloadCloudIcon />
-              </a>
+        <>
+          <div className="max-w-xs mb-2">
+            <div className="relative group overflow-hidden rounded-md">
+              <img
+                src={message.media.url}
+                alt={message.media.filename}
+                className="max-w-full h-auto rounded-md max-h-64 object-contain bg-indigo-900/40 p-1 transition-transform group-hover:scale-[1.02]"
+                onError={(e) => {
+                  e.currentTarget.src = "/fallback-image.png";
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-indigo-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end gap-2 p-2">
+                <button
+                  onClick={(e) => openPreview(e, message.media.url)}
+                  className="inline-flex items-center text-black text-xs rounded-md transition-colors shadow-sm p-1 bg-black/30 hover:bg-black/50"
+                >
+                  <Eye size={16} className="text-white" />
+                </button>
+                <Link
+                  href={message.media.url}
+                  download={message.media.filename}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center text-black text-xs rounded-md transition-colors shadow-sm p-1 bg-black/30 hover:bg-black/50"
+                >
+                  <Download size={16} className="text-white" />
+                  {/* <DownloadCloudIcon size={16} /> */}
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
+
+          {/* Image Preview Popup */}
+        </>
       );
     } else if (message.file) {
       return (
@@ -738,7 +761,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             <File size={16} className="flex-shrink-0 text-indigo-300" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-white truncate">
-                {submission.filename || `Submission ${index + 1}`}
+                {submission.filename
+                  ? submission.filename
+                  : submission.file?.filename || `Submission ${index + 1}`}
               </p>
               <p className="text-xs text-indigo-300">
                 Submitted on {new Date(submission.submittedAt).toLocaleString()}
@@ -1055,7 +1080,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                               </Link>
                             </p>
                             <p className="text-sm text-indigo-200 truncate">
-                              {applicant.approach}
+                              {applicant.approach?.length > 100
+                                ? `${applicant.approach.slice(0, 100)}...`
+                                : applicant.approach}
                             </p>
                           </div>
                           <span className="flex items-center gap-1">
@@ -1221,7 +1248,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                     </div>
                                   </div>
                                 )}
-
 
                                 <div className="flex gap-2">
                                   <button
@@ -1508,6 +1534,29 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           </div>
         )}
       </div>
+      {previewImage && (
+        <div
+          className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+          onClick={closePreview}
+        >
+          <div
+            className="relative max-w-full max-h-full"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={previewImage}
+              alt="Preview"
+              className="max-w-[90vw] max-h-[90vh] object-contain"
+            />
+            <button
+              onClick={closePreview}
+              className="absolute top-2 right-2 bg-red-400 text-white rounded-full p-2 z-10 shadow-sm hover:bg-white hover:text-red-400 transition-colors"
+            >
+              <XIcon size={20} />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

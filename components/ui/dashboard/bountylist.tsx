@@ -79,8 +79,8 @@ const BountyList = ({
               day: "numeric",
             }) || "Unknown Date"}
           </div>
-          <div className="flex gap-2 items-center">
-          {data.adminReview && (
+          <div className="flex gap-1 items-center">
+               {data.adminReview && (
               <div
                 className="cursor-pointer hover:bg-indigo-800  rounded-full p-2"
                 // onClick={(e) => {
@@ -115,6 +115,7 @@ const BountyList = ({
                   <ActionBtn
                     slug={data.id}
                     collectionName="bounties"
+                    pageName="bountie"
                     className="flex items-center w-full gap-2 p-2"
                     onClick={(e) => e.stopPropagation()}
                   />

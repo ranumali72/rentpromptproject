@@ -97,28 +97,30 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
     }
   };
   return (
-    <div className="px-6 py-4 flex flex-col h-full relative">
-      <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6">
-        <h3 className="font-semibold text-lg mb-2">
-          {userName}&apos;s Proposal
-        </h3>
-        {applicants?.phone && (
-          <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
-            <Link href={`tel:${applicants?.phone}`}>{applicants?.phone}</Link>
-          </p>
-        )}
-        {applicants?.linkedin && (
-          <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
-            <Link href={`/${applicants?.linkedin}`} target="_blank">
-              {applicants?.linkedin}
-            </Link>
-          </p>
-        )}
-        {approach && (
-          <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
-            &apos;{approach}&apos;
-          </p>
-        )}
+    <div className="px-6 py-4 flex flex-col relative max-h-full overflow-y-auto scrollbar-hide">
+      <div className="overflow-y-auto flex-grow mb-4">
+        <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6">
+          <h3 className="font-semibold text-lg mb-2">
+            {userName}&apos;s Proposal
+          </h3>
+          {/* {applicants?.phone && (
+            <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
+              <Link href={`tel:${applicants?.phone}`}>{applicants?.phone}</Link>
+            </p>
+          )} */}
+          {applicants?.linkedin && (
+            <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
+              <Link href={`/${applicants?.linkedin}`} target="_blank">
+                {applicants?.linkedin}
+              </Link>
+            </p>
+          )}
+          {approach && (
+            <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic  ">
+              &apos;{approach}&apos;
+            </p>
+          )}
+        </div>
       </div>
       {applicants?.applicantStatus === "rejected" && (
         <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6">

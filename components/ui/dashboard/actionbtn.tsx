@@ -30,25 +30,26 @@ function ActionBtn({
   collectionName,
   className,
   onClick,
+  pageName,
 }: {
   slug: string;
   collectionName: string;
   className?: string;
   onClick?: any;
+  pageName?: any;
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const openModal = (e) => {
     setIsModalOpen(true);
-    onClick(e)
-
-  }
+    onClick(e);
+  };
   const closeModal = () => setIsModalOpen(false);
 
   const confirmDelete = (e) => {
     handleDelete(slug, collectionName);
     closeModal();
-    onClick(e)
+    onClick(e);
   };
 
   return (
@@ -57,8 +58,8 @@ function ActionBtn({
         onClick={(e) => {
           openModal(e); // Open the modal
         }}
-        className={className}        
-        >
+        className={className}
+      >
         <Trash className="text-gray-400 h-4 w-4" />
         Delete
       </button>
@@ -68,7 +69,7 @@ function ActionBtn({
         onConfirm={confirmDelete}
         onCancel={closeModal}
         title="Confirm Deletion"
-        message={`Are you sure you want to delete this ${collectionName}?`}
+        message={`Are you sure you want to delete this ${collectionName ? collectionName : pageName}?`}
       />
     </>
   );

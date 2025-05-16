@@ -58,19 +58,29 @@ export const handleApplicantNotifications = async ({
     }
 
     // 3. Reward released
-    const currentJoules = currentApplicant.rewardJoules;
-    const previousJoules = previousApplicant?.rewardJoules;
+    for (const currentApplicant of applicants) {
+      const applicantId = currentApplicant.userId;
+      const applicantName = currentApplicant.userName || "Applicant";
 
-    if (
-      typeof currentJoules === "number" &&
-      currentJoules > 0 &&
-      currentJoules !== previousJoules
-    ) {
-      await sendNotificationToUser({
-        userId: applicantId,
-        message: `You’ve received a reward of ${currentJoules} Joules for your work on the bounty: "${doc.title}"`,
-        link: `/bounties/${doc.slug}`,
-      });
+      const previousApplicant = previousApplicants.find(
+        (a) => a.userId === applicantId
+      );
+
+      // Now compare rewardJoules safely
+      const currentJoules = currentApplicant.rewardJoules;
+      const previousJoules = previousApplicant?.rewardJoules;
+
+      if (
+        typeof currentJoules === "number" &&
+        currentJoules > 0 &&
+        currentJoules !== previousJoules
+      ) {
+        await sendNotificationToUser({
+          userId: applicantId,
+          message: `You’ve received a reward of ${currentJoules} Joules for your work on the bounty: "${doc.title}"`,
+          link: `/bounties/${doc.slug}`,
+        });
+      }
     }
   }
 };
