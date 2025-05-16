@@ -128,7 +128,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
           </p>
         </div>
       )}
-      {applicants?.relatedFile[0].url && (
+      {applicants?.relatedFile[0]?.url && (
         <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6">
           <h3 className="font-semibold text-lg mb-2">Related file</h3>
           <div className="flex gap-2 items-center mt-2 border-l-2 border-indigo-500 pl-3">
