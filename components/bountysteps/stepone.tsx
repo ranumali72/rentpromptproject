@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import TooltipWrapper from "../bountysteps/tooltipWrapper";
+import { Loader2 } from "lucide-react";
 
 const StepOne = ({
   formData,
@@ -14,6 +15,7 @@ const StepOne = ({
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [tagOptions, setTagOptions] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
   const dropdownRef = useRef(null);
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -36,6 +38,7 @@ const StepOne = ({
   useEffect(() => {
     const fetchUseCases = async () => {
       try {
+        setIsLoading(true);
         const res = await fetch(`/api/useCases`);
         const data = await res.json();
         if (data?.docs) {
@@ -47,6 +50,7 @@ const StepOne = ({
             price: item.price || 0,
           }));
           setTagOptions(formatted);
+          setIsLoading(false);
         }
       } catch (err) {
         console.error("Error fetching use cases:", err);
@@ -62,6 +66,7 @@ const StepOne = ({
       setFormData((prev) => ({
         ...prev,
         useCases: [],
+        bountyType: "",
         estimatedPrice: "",
       }));
     } else {
@@ -71,7 +76,7 @@ const StepOne = ({
         bountyType: useCase?.value,
         useCases: [useCase.id], // Store as array with single item
         estimatedPrice: useCase.price.toString(),
-      }));
+      })); 
     }
 
     // Clear error if a use case is selected
@@ -104,7 +109,7 @@ const StepOne = ({
           <label htmlFor="title" className=" text-sm font-medium mb-1">
             Bounty Title <span className="text-red-500">*</span> :
           </label>
-          <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")} status={formData.status} >
+          <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "approved")} status={formData.status} >
           <Input
             id="title"
             name="title"
@@ -114,7 +119,7 @@ const StepOne = ({
             placeholder="Enter Bounty title"
             className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:cursor-not-allowed"
             required
-            disabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")}
+            disabled={Boolean(id) && (formData.status === "approved")}
           />
           </TooltipWrapper>
           <p className="text-sm text-gray-400 mt-1 ms-1">
@@ -130,7 +135,7 @@ const StepOne = ({
           <label htmlFor="description" className=" text-sm font-medium mb-1">
             Bounty Description <span className="text-red-500">*</span> :
           </label>
-          <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")} status={formData.status} >
+          <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "approved")} status={formData.status} >
           <Textarea
             id="content"
             name="content"
@@ -143,7 +148,7 @@ const StepOne = ({
             rows={5}
             // col={50}
             required
-            disabled={Boolean(id) && (formData.status === "pending" || formData.status === "approved")}
+            disabled={Boolean(id) && (formData.status === "approved")}
           />
           </TooltipWrapper>
           <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
@@ -162,9 +167,13 @@ const StepOne = ({
             Bounty Type <span className="text-red-500">*</span> :
       </label>
 
+      {isLoading ? (
+        <div className="w-full flex justify-center items-center"><Loader2 className="h-6 w-6 lg:h-10 lg:w-10 animate-spin md:mt-20" /></div>
+        ) : (
+        <>
         {tagOptions.map((useCase) => {
           const isSelected = formData.bountyType === useCase.value; // Check first element only
-          const isDisabled = id && (formData.status === "pending" || formData.status === "approved");
+          const isDisabled = id && (formData.status === "approved");
           return (
             <TooltipWrapper key={useCase.id} isDisabled={isDisabled} status={formData.status} >
             <div
@@ -186,7 +195,8 @@ const StepOne = ({
             </div>
             </TooltipWrapper>
           );
-        })} 
+        })}
+        </>)}
       </div>
       {(errors.useCases || errors.bountyType) && (
     <p className="text-red-500 text-sm mt-1">{errors.useCases || errors.bountyType}</p>

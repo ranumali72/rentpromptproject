@@ -155,6 +155,10 @@ export const Bounties: CollectionConfig = {
           value: "denied",
         },
         {
+          label: "Expired",
+          value: "expired",
+        },
+        {
           label: "Completed",
           value: "completed",
         },

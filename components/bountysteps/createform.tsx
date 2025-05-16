@@ -406,11 +406,11 @@ export default function CreateBountyForm({ user }) {
 
                   <button
                     onClick={() => {
-                      if (!id || formData.status === "denied") {
+                      if (formData.status === "approved") {
+                        handleSubmitWrapper("submit");
+                      } else {
                         setClickedButton("submit");
                         setSubmitConfirmModal(true);
-                      } else {
-                        handleSubmitWrapper("submit"); // Directly submit without opening modal
                       }
                     }}
                     className={`${
@@ -419,8 +419,7 @@ export default function CreateBountyForm({ user }) {
                       !formData.applicantsLimit ||
                       !formData.completionDate ||
                       !formData.applyExpireDate ||
-                      clickedButton === "publish" ||
-                      (id && formData.status === "pending")
+                      clickedButton === "publish"
                         ? "bg-gray-400 cursor-not-allowed"
                         : "bg-green-600 hover:bg-green-700"
                     } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
@@ -430,8 +429,7 @@ export default function CreateBountyForm({ user }) {
                       !formData.applicantsLimit ||
                       !formData.completionDate ||
                       !formData.applyExpireDate ||
-                      clickedButton === "publish" ||
-                      (id && formData.status === "pending")
+                      clickedButton === "publish"
                     }
                   >
                     {isLoading && clickedButton === "submit"
@@ -441,11 +439,11 @@ export default function CreateBountyForm({ user }) {
 
                   <button
                     onClick={() => {
-                      if (!id || formData.status === "denied") {
+                      if (formData.status === "approved") {
+                        handleSubmitWrapper("publish");
+                      } else {
                         setClickedButton("publish");
                         setSubmitConfirmModal(true);
-                      } else {
-                        handleSubmitWrapper("publish");
                       }
                     }}
                     className={`${
@@ -454,8 +452,7 @@ export default function CreateBountyForm({ user }) {
                       !formData.applicantsLimit ||
                       !formData.completionDate ||
                       !formData.applyExpireDate ||
-                      clickedButton === "submit" ||
-                      (id && formData.status === "pending")
+                      clickedButton === "submit"
                         ? "bg-gray-400 cursor-not-allowed"
                         : "bg-indigo-600 hover:bg-indigo-700"
                     } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
@@ -465,8 +462,7 @@ export default function CreateBountyForm({ user }) {
                       !formData.applicantsLimit ||
                       !formData.completionDate ||
                       !formData.applyExpireDate ||
-                      clickedButton === "submit" ||
-                      (id && formData.status === "pending")
+                      clickedButton === "submit"
                     }
                   >
                     {isLoading && clickedButton === "publish"
@@ -508,26 +504,26 @@ export default function CreateBountyForm({ user }) {
         <div className="space-y-4 text-base text-gray-300">
           <div>
             <p className="font-semibold">
-              Things you <span className="text-red-600">cannot edit</span> after
-              approval:
+              Not Editable After Approval:
+              {/* Things you <span className="text-red-600">cannot edit</span> after approval: */}
             </p>
             <ul className="list-disc pl-6 mt-2">
-              <li>Bounty Title cannot be changed</li>
-              <li>Bounty Description cannot be changed</li>
-              <li>Bounty Usecases cannot be changed</li>
-              <li>Uploaded file cannot be changed</li>
-              <li>Number of applicants</li>
+              <li><p className="font-bold">Bounty Title:</p>The title cannot be changed once the bounty is approved.</li>
+              <li><p className="font-bold">Bounty Description:</p>Content and requirements are locked after approval.</li>
+              <li><p className="font-bold">Bounty Type (Use Cases):</p>You can't change the selected bounty category.</li>
+              <li><p className="font-bold">Uploaded Files:</p>Submitted files or assets cannot be updated or replaced.</li>
+              <li><p className="font-bold">Applicant Limit:</p>You can't adjust the number of allowed applicants.</li>
             </ul>
           </div>
           <div>
             <p className="font-semibold">
-              Things you <span className="text-green-600">can edit</span> after
-              approval:
+            Editable After Approval:
+              {/* Things you <span className="text-green-600">can edit</span> after approval: */}
             </p>
             <ul className="list-disc pl-6 mt-2">
-              <li>Bounty Joules (only increase)</li>
-              <li>Bounty Completion Date Timeline (only increase)</li>
-              <li>Bounty Expiry Date Timeline (only increase)</li>
+              <li><p className="font-bold">Bounty Joules:</p>You can increase the reward amount after approval.</li>
+              <li><p className="font-bold">Completion Date:</p>You can extend the deadline for bounty completion.</li>
+              <li><p className="font-bold">Application Deadline:</p>You can extend the date for applicants to apply.</li>
             </ul>
           </div>
           <div className="flex justify-end gap-4 pt-4">
