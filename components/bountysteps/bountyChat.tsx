@@ -76,6 +76,7 @@ interface Applicant {
     status?: string;
     filename?: string; // For UI display
     url?: string; // For UI display
+    rejectionReason?: string; // Reason for rejection
   }>;
   relatedFile?: string[]; // Array of product_files IDs
 }
@@ -135,7 +136,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
   const [showFinalSubmission, setShowFinalSubmission] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
-
+  const [showRejectionPopup, setShowRejectionPopup] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState("");
+    
   // Utility to sanitize relatedFile
   const sanitizeRelatedFile = (relatedFile: any): string[] => {
     if (!relatedFile || !Array.isArray(relatedFile)) return [];
@@ -776,7 +779,14 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               <p className="text-xs text-white p-1 rounded-lg bg-indigo-600 mt-1 w-max">
                 {submission.status}
               </p>
+              {submission.status === 'rejected' && submission.rejectionReason && (
+              <div className="mt-2 p-2  rounded text-xs text-red-200">
+                <p className="font-medium">Rejection Reason:</p>
+                <p>{submission.rejectionReason}</p>
+              </div>
+            )}
             </div>
+            {submission.status !== 'rejected' && (
             <a
               href={submission?.url}
               download={submission.filename || `submission-${index + 1}`}
@@ -786,73 +796,127 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             >
               Download
             </a>
+          )}
           </div>
         ))}
 
-        {isOwner &&
-          selectedApplicant.finalSubmissions?.find(
-            (sub) => sub.status === "pending"
-          )?.status && (
-            <div className="flex gap-2 justify-end">
-              <button
-                onClick={() => handleStatusChange("accepted")}
-                className="bg-green-600 px-2 py-1 rounded-lg"
-              >
-                {" "}
-                {loadingType === "accepted" ? "Accepting..." : "Accept"}
-              </button>
-              <button
-                onClick={() => handleStatusChange("rejected")}
-                className="bg-red-600 px-2 py-1 rounded-lg"
-              >
-                {loadingType === "rejected" ? "Rejecting..." : "Reject"}
-              </button>
-            </div>
-          )}
+{isOwner &&
+  selectedApplicant.finalSubmissions?.find(
+    (sub) => sub.status === "pending"
+  )?.status && (
+    <div className="flex gap-2 justify-end">
+      <button
+        onClick={() => handleStatusChange("accepted")}
+        className="bg-green-600 px-2 py-1 rounded-lg"
+        disabled={loadingType === "accepted" || loadingType === "rejected"}
+      >
+        {loadingType === "accepted" ? "Accepting..." : "Accept"}
+      </button>
+      <button
+        onClick={() => setShowRejectionPopup(true)}
+        className="bg-red-600 px-2 py-1 rounded-lg"
+        disabled={loadingType === "accepted" || loadingType === "rejected"}
+      >
+        {loadingType === "rejected" ? "Rejecting..." : "Reject"}
+      </button>
+    </div>
+  )}
+{showRejectionPopup && (
+  <>
+    <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-40"></div>
+    
+    <div className="fixed inset-0 flex items-center justify-center z-50 p-4 sm:p-6">
+      <div className="w-full max-w-md bg-gradient-to-br from-[#3a0ca3] to-[#7209b7] text-white rounded-2xl shadow-xl border border-purple-700 px-6 py-5 sm:px-8 sm:py-6 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-16 h-16 bg-purple-900 opacity-20 rounded-bl-full transform translate-x-8 -translate-y-8"></div>
+
+        <h3 className="text-lg sm:text-xl font-semibold mb-4 text-white">
+          Enter Rejection Reason
+        </h3>
+
+        <textarea
+          className="w-full bg-[#3f1f82]/80 text-white border border-purple-400 focus:ring-2 focus:ring-purple-300 rounded-lg p-3 mb-4 placeholder-purple-300 resize-none transition duration-200"
+          rows={4}
+          placeholder="Please enter the rejection reason..."
+          value={rejectionReason}
+          onChange={(e) => setRejectionReason(e.target.value)}
+          aria-label="Rejection reason input"
+        />
+
+        <div className="flex justify-end gap-3">
+          <button
+            onClick={() => {
+              setShowRejectionPopup(false);
+              setRejectionReason("");
+            }}
+            className="px-4 py-2 border border-purple-300 text-purple-200 rounded-xl hover:bg-purple-600/30 transition-all duration-200 text-sm sm:text-base focus:outline-none focus:ring-1 focus:ring-purple-500"
+          >
+            Cancel
+          </button>
+
+          <button
+            onClick={() => {
+              if (rejectionReason.trim()) {
+                handleStatusChange("rejected", rejectionReason);
+                setShowRejectionPopup(false);
+                setRejectionReason("");
+              }
+            }}
+            className="px-4 py-2 bg-red-600 hover:bg-red-700 transition-all duration-200 text-white rounded-xl text-sm sm:text-base disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-red-400"
+            disabled={!rejectionReason.trim()}
+          >
+            Submit
+          </button>
+        </div>
       </div>
+    </div>
+  </>
+)}
+    </div>
+  );
+};
+
+const handleStatusChange = async (status: "accepted" | "rejected", rejectionReason?: string) => {
+  try {
+    setLoadingType(status === "accepted" ? "accepted" : "rejected");
+    const { data: existingBounty } = await axios.get(
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`
     );
-  };
 
-  const handleStatusChange = async (status: "accepted" | "rejected") => {
-    try {
-      setLoadingType(status === "accepted" ? "accepted" : "rejected");
-      const { data: existingBounty } = await axios.get(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`
-      );
+    const updatedSubmissionStatus = existingBounty.applicants.map(
+      (applicant) => {
+        const isTargetApplicant =
+          applicant.userId === selectedApplicant.userId;
+        return {
+          ...applicant,
+          finalSubmissions:
+            isTargetApplicant && Array.isArray(applicant.finalSubmissions)
+              ? applicant.finalSubmissions.map((submission) => ({
+                  ...submission,
+                  status: status,
+                  ...(status === "rejected" && rejectionReason && {
+                    rejectionReason: rejectionReason
+                  })
+                }))
+              : applicant.finalSubmissions,
+        };
+      }
+    );
 
-      const updatedSubmissionStatus = existingBounty.applicants.map(
-        (applicant) => {
-          const isTargetApplicant =
-            applicant.userId === selectedApplicant.userId;
-          return {
-            ...applicant,
-            finalSubmissions:
-              isTargetApplicant && Array.isArray(applicant.finalSubmissions)
-                ? applicant.finalSubmissions.map((submission) => ({
-                    ...submission,
-                    status: status, // Update each submission's status
-                  }))
-                : applicant.finalSubmissions,
-          };
-        }
-      );
+    await axios.patch(
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
+      { applicants: updatedSubmissionStatus }
+    );
 
-      await axios.patch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
-        { applicants: updatedSubmissionStatus }
-      );
-
-      toast.success(`Final Submission ${status} successfully!`);
-      setLoadingType(null);
-      window.location.reload();
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to update status.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
+    toast.success(`Final Submission ${status} successfully!`);
+    setLoadingType(null);
+    window.location.reload();
+  } catch (err) {
+    console.error(err);
+    toast.error("Failed to update status.");
+  } finally {
+    setLoading(false);
+  }
+};
   return (
     <div
       className={`border border-indigo-500 rounded-xl shadow-lg w-full bg-gradient-to-br from-indigo-800 to-indigo-700 ${
