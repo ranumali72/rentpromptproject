@@ -20,7 +20,15 @@ export const purchaseBounty: any = async ({
 
   const bounty: any = doc as Bounty;
   let payload: any;
-  if (req.method === "POST" && operation === "create" || "update") {
+
+  const isReleasingReward = bounty.rewardReleased === true;
+    if (isReleasingReward) {
+    return bounty;
+  }
+  
+  // if (req.method === "POST" && operation === "create" || "update") {
+    if ((req.method === "POST" && operation === "create") ||
+    (req.method === "POST" && operation === "update")) {
     try {
       payload = await getPayloadClient();
 
@@ -72,9 +80,10 @@ export const purchaseBounty: any = async ({
           overrideAccess: true,
         });
 
-        return res;
+        return bounty;
       } catch (error) {
-        // delete the existing bounty from the user account
+        console.error("purchaseBounty error:", error);
+
         await payload.delete({
           collection: "bounties",
           id: bounty.id,
@@ -86,12 +95,12 @@ export const purchaseBounty: any = async ({
         );
       }
     } catch (error) {
-      console.log("error:", error)
+      console.error("purchaseBounty error:", error)
       return res.status(500).json({ message: "Internal server error" });
     }
   } else {
     if (req.method === "PATCH" && operation === "update") {
-        if (bounty.status === "denied") {
+        if (bounty?.status === "denied") {
           // Fetch the user document
           const userDoc: any = await req.payload.findByID({
             collection: "users",
