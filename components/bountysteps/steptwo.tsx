@@ -63,8 +63,8 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div className=" space-y-6">
-        <div className="flex flex-row gap-4 w-full">
-          <div className="flex flex-col w-1/2">
+        <div className="flex md:flex-row flex-col gap-4 w-full">
+          <div className="flex flex-col md:w-1/2">
             <label htmlFor="estimatedPrice" className="block text-sm font-medium mb-1">
               Bounty Price <span className="text-red-500">*</span> :
               <span className="inline-flex items-center gap-1"></span>
@@ -144,7 +144,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               = ₹1 INR ≈ $0.012 USD)
             </p>
           </div>
-          <div className="flex flex-col w-1/2">
+          <div className="flex flex-col md:w-1/2">
             <label className="block text-sm font-medium mb-1">
             Number of Accepted Applicants <span className="text-red-500">*</span>{" "}
               :
