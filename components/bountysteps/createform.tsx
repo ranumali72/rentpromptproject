@@ -10,6 +10,7 @@ import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
 import StepNavigation from "../ui/dashboard/StepNavigation";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
+import { CustomDialogWithDash } from "./CustomDialog";
 
 export default function CreateBountyForm({ user }) {
   const router = useRouter();
@@ -360,8 +361,8 @@ export default function CreateBountyForm({ user }) {
 
             <div>{renderStep()}</div>
 
-            <div className="flex justify-between pt-4">
-              <div className="flex gap-4">
+            <div className="flex max-md:flex-col md:justify-between pt-4">
+              <div className="flex gap-4 max-md:justify-between">
                 {currentStep !== 1 && (
                   <button
                     onClick={prevStep}
@@ -401,7 +402,7 @@ export default function CreateBountyForm({ user }) {
               </div>
 
               {currentStep === 2 ? (
-                <div className="flex gap-4">
+                <div className="flex max-md:justify-between gap-4 max-md:mt-3">
                   {/* Publish Button (Without Approval) */}
 
                   <button
@@ -422,7 +423,7 @@ export default function CreateBountyForm({ user }) {
                       clickedButton === "publish"
                         ? "bg-gray-400 cursor-not-allowed"
                         : "bg-green-600 hover:bg-green-700"
-                    } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
+                    } text-white py-2 px-6 rounded-lg font-semibold shadow-md transition-all duration-300`}
                     disabled={
                       !formData.termsAccepted ||
                       !formData.estimatedPrice ||
@@ -455,7 +456,7 @@ export default function CreateBountyForm({ user }) {
                       clickedButton === "submit"
                         ? "bg-gray-400 cursor-not-allowed"
                         : "bg-indigo-600 hover:bg-indigo-700"
-                    } text-white py-2 px-10 rounded-lg font-semibold shadow-md transition-all duration-300`}
+                    } text-white py-2 px-6 rounded-lg font-semibold shadow-md transition-all duration-300`}
                     disabled={
                       !formData.termsAccepted ||
                       !formData.estimatedPrice ||
@@ -492,62 +493,15 @@ export default function CreateBountyForm({ user }) {
         message={`Are you sure you want to cancel?`}
       />
 
-      <SpaceModal
-        isOpen={submitConfirmModal}
-        onClose={() => {
-          setSubmitConfirmModal(false);
-          setClickedButton("");
-        }}
-        title=""
-        description=""
-      >
-        <div className="space-y-4 text-base text-gray-300">
-          <div>
-            <p className="font-semibold">
-              Not Editable After Approval:
-              {/* Things you <span className="text-red-600">cannot edit</span> after approval: */}
-            </p>
-            <ul className="list-disc pl-6 mt-2">
-              <li><p className="font-bold">Bounty Title:</p>The title cannot be changed once the bounty is approved.</li>
-              <li><p className="font-bold">Bounty Description:</p>Content and requirements are locked after approval.</li>
-              <li><p className="font-bold">Bounty Type (Use Cases):</p>You can't change the selected bounty category.</li>
-              <li><p className="font-bold">Uploaded Files:</p>Submitted files or assets cannot be updated or replaced.</li>
-              <li><p className="font-bold">Applicant Limit:</p>You can't adjust the number of allowed applicants.</li>
-            </ul>
-          </div>
-          <div>
-            <p className="font-semibold">
-            Editable After Approval:
-              {/* Things you <span className="text-green-600">can edit</span> after approval: */}
-            </p>
-            <ul className="list-disc pl-6 mt-2">
-              <li><p className="font-bold">Bounty Joules:</p>You can increase the reward amount after approval.</li>
-              <li><p className="font-bold">Completion Date:</p>You can extend the deadline for bounty completion.</li>
-              <li><p className="font-bold">Application Deadline:</p>You can extend the date for applicants to apply.</li>
-            </ul>
-          </div>
-          <div className="flex justify-end gap-4 pt-4">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setSubmitConfirmModal(false)
-                setClickedButton("");
-              }}
-            >
-              Cancel & Review
-            </Button>
-            <Button
-              onClick={() => {
-                setSubmitConfirmModal(false);
-                handleSubmitWrapper(clickedButton);
-              }}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white"
-            >
-              Confirm
-            </Button>
-          </div>
-        </div>
-      </SpaceModal>
+<CustomDialogWithDash
+  isOpen={submitConfirmModal}
+  onClose={() => {
+    setSubmitConfirmModal(false);
+    setClickedButton("");
+  }}
+  onConfirm={() => handleSubmitWrapper(clickedButton)}
+/>
+
     </>
   );
 }
