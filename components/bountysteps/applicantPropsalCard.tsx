@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import Link from "next/link";
 import pdfimg from "../../public/PDF-icon.svg.webp";
 import Image from "next/image";
+import { Button } from "../ui/button";
+import { X } from "lucide-react";
 
 interface ProposalCardProps {
   userName: string;
@@ -98,7 +100,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
   };
   return (
     <div className="px-6 py-4 flex flex-col relative max-h-full overflow-y-auto scrollbar-hide">
-      <div className="overflow-y-auto flex-grow mb-4">
+      <div className="overflow-y-auto max-w-[85%] mb-4">
         <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6">
           <h3 className="font-semibold text-lg mb-2">
             {userName}&apos;s Proposal
@@ -116,7 +118,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
             </p>
           )}
           {approach && (
-            <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic  ">
+            <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic break-words whitespace-normal truncate ">
               &apos;{approach}&apos;
             </p>
           )}
@@ -157,23 +159,25 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
       )}
 
       {isOwner && (applicants as any)?.applicantStatus === "pending" && (
-        <div className="mt-auto flex flex-row justify-end gap-3">
-          <button
+        <div className="mt-auto flex flex-row justify-end items-end gap-3">
+          <Button
+          variant="green"
             className="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-500 transition-colors font-medium"
             onClick={() => handleStatusChange("approved")}
             disabled={loading}
           >
             {loadingType === "approved" ? "Processing..." : "Accept"}
             {/* {loading ? "Processing..." : "Accept"} */}
-          </button>
+          </Button>
           {applicants?.applicantStatus !== "rejected" && (
-            <button
-              className="px-5 py-2 bg-red-600 text-white rounded-lg hover:bg-red-500 transition-colors font-medium"
+            <Button
+            variant="red"
+              className="px-5 py-2 bg-red-500 text-white rounded-lg hover:bg-red-400 transition-colors font-medium"
               onClick={openModal}
               disabled={loading}
             >
               {loadingType === "reject" ? "Submitting..." : "Reject"}
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -181,29 +185,30 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
       {/* Modal for Rejection */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-          <div className="bg-indigo-900 rounded-lg shadow-lg p-6 w-96 relative">
+          <div className="bg-indigo-700 rounded-lg shadow-lg p-6 w-96 relative">
             <button
               onClick={closeModal}
-              className="absolute top-2 right-3 text-gray-500 text-xl hover:text-black"
+              className="absolute top-3 right-3 text-white text-xl hover:text-black"
             >
-              ×
+              <X/>
             </button>
             <h2 className="text-lg font-semibold mb-4">Reason for Rejection</h2>
             <textarea
-              className={`w-full h-24 p-2 border border-gray-300 rounded-md mb-4 resize-none bg-transparent placeholder-gray-400 ${
+              className={`w-full h-32 p-2 border border-gray-300 rounded-md mb-4 resize-none bg-transparent placeholder-gray-400 ${
                 rejectionReason.trim() ? "text-white" : "text-black"
               }`}
               placeholder="Enter reason..."
               value={rejectionReason}
               onChange={(e) => setRejectionReason(e.target.value)}
             ></textarea>
-            <button
-              className="w-full py-2 bg-red-600 text-white rounded-lg hover:bg-red-500 transition-colors font-medium"
+            <Button
+            variant="red"
+              className="w-full py-2 bg-red-500 text-white rounded-lg hover:bg-red-500 transition-colors font-medium"
               onClick={confirmRejection}
               disabled={loading || !rejectionReason.trim()}
             >
               {loadingType === "reject" ? "Submitting..." : "Confirm Rejection"}
-            </button>
+            </Button>
           </div>
         </div>
       )}

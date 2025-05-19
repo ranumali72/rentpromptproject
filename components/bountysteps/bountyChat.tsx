@@ -1102,7 +1102,7 @@ const handleStatusChange = async (status: "accepted" | "rejected", rejectionReas
 
             {!selectedApplicant ? (
               // Applicant List
-              <div className="h-full">
+              <div className="h-[460px] overflow-y-auto ">
                 {isOwner ? (
                   <div>
                     <ul className="divide-y divide-indigo-700">
@@ -1412,7 +1412,7 @@ const handleStatusChange = async (status: "accepted" | "rejected", rejectionReas
                                   </div>
                                 )}
 
-                                <div className="mb-4 text-sm bg-indigo-600 w-fit px-4 py-3 rounded-lg shadow-md">
+                                <div className="mb-4 text-sm bg-indigo-600 w-full px-4 py-3 rounded-lg shadow-md max-w-[70%]">
                                   <p className="font-medium mb-1">
                                     {isOwner
                                       ? `${selectedApplicant.userName}'s proposal:`
