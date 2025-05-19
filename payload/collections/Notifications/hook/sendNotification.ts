@@ -21,7 +21,7 @@ export const notifyUser: AfterChangeHook = async ({ doc, operation }) => {
         }
 
         const channelName = `my-channel-${userId}`;
-        console.log("doc notification", doc);
+        // console.log("doc notification", doc);
         try {
           await pusher.trigger(channelName, "new-notification", {
             // message: "You have a new notification",

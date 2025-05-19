@@ -29,8 +29,7 @@ import CustomUseCaseSelect from "../../components/CustomUseCaseSelect";
 
 import updateUserAppliedBounties from "../Users/hooks/updateUserAppliedBounties";
 import { bountyReward } from "../../endpoints/bounty-reward";
-import { setExpiredStatus } from "./hooks/setExpiredStatus";
-import { setCompletedStatus } from "./hooks/setCompletedStatus";
+import { updateBountyStatus } from "./hooks/updateBountyStatus";
 export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
@@ -46,7 +45,7 @@ export const Bounties: CollectionConfig = {
     delete: adminsOrLoggedIn,
   },
   hooks: {
-    beforeChange: [clearAdminReviewOnStatusChange, beforeChange, addAuditLogs, setExpiredStatus, setCompletedStatus,],
+    beforeChange: [clearAdminReviewOnStatusChange, beforeChange, addAuditLogs, updateBountyStatus],
     afterChange: [
       purchaseBounty,
       sendApprovalEmail,

@@ -81,8 +81,7 @@ const ApplyBounty: React.FC<PageProps> = ({
       }, 500);
     });
   };
-  // console.log("bounty", bounty);
-  //--------------------------------------update code here ---------------------------------------------------
+
   const [isApplied, setIsApplied] = useState<boolean>(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -185,7 +184,6 @@ const ApplyBounty: React.FC<PageProps> = ({
     let uploadedFileId = null;
     setLoading(true);
 
-    // File upload logic
     if (file) {
       const fileFormData = new FormData();
       fileFormData.append("file", file);
@@ -230,22 +228,18 @@ const ApplyBounty: React.FC<PageProps> = ({
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`
       );
 
-      // Map over existing applicants and extract the file IDs
       const updatedExistingApplicants = existingBounty.applicants?.map(
         (applicant) => ({
           ...applicant,
           relatedFile: applicant.relatedFile
-            ? applicant.relatedFile.map((file) => file) // Convert to file IDs if relatedFile exists
-            : "", // If relatedFile doesn't exist, set it to an empty array
+            ? applicant.relatedFile.map((file) => file)
+            : "",
         })
       );
 
-      // Add the new applicant with only the file ID
       const newUpdatedApplicants = updatedExistingApplicants
         ? [...updatedExistingApplicants, updatedApplicant]
         : [updatedApplicant];
-
-      // Update the bounty with the new list of applicants
 
       try {
         await axios.patch(
