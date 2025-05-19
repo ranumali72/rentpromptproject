@@ -13,6 +13,7 @@ import axios from "axios";
 import { Button } from "../button";
 import { useForm, SubmitHandler } from "react-hook-form";
 import debounce from "lodash.debounce";
+import { useCoinBalance, useFetchCoinBalance } from "@/lib/userStore";
 
 interface UserProfileProps {
   user: any;
@@ -42,6 +43,10 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const images = [image1, image2, image3, image4];
   const colors = ["#6EACDA", "#E3A5C7", "#E2E2B6", "#088395", "#824D74"];
 
+  // Zustand hooks for coin balance
+  const coinBalance = useCoinBalance();
+  const fetchCoinBalance = useFetchCoinBalance();
+
   const userId = user.id;
   const email = user?.email?.split("@")[0];
 
@@ -66,6 +71,8 @@ const UserProfile = ({ user }: UserProfileProps) => {
 
   useEffect(() => {
     setColor(getRandomColor());
+    // Fetch initial coin balance
+    fetchCoinBalance();
   }, []);
 
   useEffect(() => {
@@ -102,7 +109,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
     fetchProductCount();
   }, [userId]);
 
-  const coinBalance = user?.coinBalance ?? 0;
   const follower = user?.followersLength;
   const following = user?.followingLength;
   const profileImage = user?.profileImage ?? randomImage;
@@ -291,10 +297,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
     }
   };
 
-  const displaycoinBalance =
-    coinBalance % 1 === 0
-      ? coinBalance.toFixed(0)
-      : coinBalance.toFixed(1);
+  const displaycoinBalance = coinBalance.toFixed(1);
 
   const userInfo = [
     {
