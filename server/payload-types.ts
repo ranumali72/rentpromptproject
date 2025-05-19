@@ -557,6 +557,7 @@ export interface Bounty {
               submittedAt: string;
               notes?: string | null;
               status?: ('pending' | 'accepted' | 'rejected') | null;
+              rejectionReason?: string | null;
               id?: string | null;
             }[]
           | null;
