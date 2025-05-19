@@ -44,6 +44,7 @@ const nextConfig = {
         maxInactiveAge: 60 * 1000, // 60 seconds
   			pagesBufferLength: 4,
     },
+	fastRefresh: true,
 };
 
 module.exports = nextConfig
