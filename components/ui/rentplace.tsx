@@ -844,7 +844,6 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
               query={{}}
               filters={{
                 ...productReelFilterCriteria,
-                product_type: productReelFilterCriteria?.productType || [],
               }}
               title=""
               user={user}
