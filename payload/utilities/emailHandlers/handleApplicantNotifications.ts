@@ -1,3 +1,4 @@
+import payload from "payload";
 import { rewardJoulesEmailTemplate } from "../emailTemplates/rewardJoulesEmailTemplate";
 import sendEmail from "../sendEmail";
 import { sendNotificationToUser } from "../sendNotificationToUser";
@@ -59,30 +60,46 @@ export const handleApplicantNotifications = async ({
       }
     }
 
-    // 3. Reward released
+   // 3. Reward released — Send notification + email
     const currentJoules = Number(currentApplicant.rewardJoules);
     const previousJoules = Number(previousApplicant?.rewardJoules ?? 0);
 
     if (currentJoules > 0 && currentJoules !== previousJoules) {
       console.log("Sending reward notification to", applicantId, currentJoules);
+
       await sendNotificationToUser({
         userId: applicantId,
         message: `You’ve received a reward of ${currentJoules} Joules for your work on the bounty: "${doc.title}"`,
         link: `/bounties/${doc.slug}`,
       });
-      // const html = rewardJoulesEmailTemplate({
-      //   userName: currentApplicant.userName,
-      //   bountyTitle: doc.title,
-      //   bountySlug: doc.slug,
-      //   rewardJoules: currentJoules,
-      //   logoUrl: "https://yourdomain.com/logo.png", // Replace with actual logo URL
-      // });
 
-      // await sendEmail({
-      //   to: currentApplicant.email,
-      //   subject: `🎉 You've earned ${currentJoules} Joules!`,
-      //   html,
-      // });
+      // Fetch applicant email from users collection
+      try {
+        const user = await payload.findByID({
+          collection: "users",
+          id: applicantId,
+        });
+
+        if (user?.email) {
+          const html = rewardJoulesEmailTemplate({
+            userName: applicantName,
+            bountyTitle: doc.title,
+            bountySlug: doc.slug,
+            rewardJoules: currentJoules,
+            logoUrl: "https://yourdomain.com/logo.png", // Optional
+          });
+
+          await sendEmail({
+            to: user?.email as string || "saketn645@gmail.com", 
+            subject: `🎉 You've earned ${currentJoules} Joules!`,
+            html,
+          });
+        } else {
+          console.warn(`No email found for applicant user ID: ${applicantId}`);
+        }
+      } catch (err) {
+        console.error(`Failed to fetch user for applicant ID: ${applicantId}`, err);
+      }
     }
   }
 };

@@ -18,7 +18,7 @@ interface ProposalCardProps {
     applicantsLimit: number;
     applicants: any[];
   };
-  applicant?: any;
+  selectedApplicant?: any;
 }
 
 const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
@@ -27,7 +27,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
   isOwner,
   // applicantId,
   bounty,
-  applicant,
+  selectedApplicant,
 }) => {
   const [rejectionReason, setRejectionReason] = useState("");
   const [loading, setLoading] = useState(false);
@@ -48,7 +48,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
       );
 
       const updatedApplicants = existingBounty.applicants.map((applicant) => {
-        const isTargetApplicant = applicant.id === applicant?.id;
+        const isTargetApplicant = applicant.id === selectedApplicant?.id;
         return {
           ...applicant,
           applicantStatus: isTargetApplicant
@@ -119,44 +119,44 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
       <div className="overflow-y-auto max-w-[85%] mb-4">
         <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6">
           <h3 className="font-semibold text-lg mb-2">
-            {applicant?.userName}&apos;s Proposal
+            {selectedApplicant?.userName}&apos;s Proposal
           </h3>
           {/* {applicants?.phone && (
             <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
               <Link href={`tel:${applicants?.phone}`}>{applicants?.phone}</Link>
             </p>
           )} */}
-          {applicant?.linkedin && (
+          {selectedApplicant?.linkedin && (
             <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
-              <Link href={`/${applicant?.linkedin}`} target="_blank">
-                {applicant?.linkedin}
+              <Link href={`/${selectedApplicant?.linkedin}`} target="_blank">
+                {selectedApplicant?.linkedin}
               </Link>
             </p>
           )}
-          {applicant?.approach && (
+          {selectedApplicant?.approach && (
             <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic break-words whitespace-normal truncate ">
-              &apos;{applicant?.approach}&apos;
+              &apos;{selectedApplicant?.approach}&apos;
             </p>
           )}
         </div>
       </div>
-      {applicant?.applicantStatus === "rejected" && (
+      {selectedApplicant?.applicantStatus === "rejected" && (
         <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6 max-w-[85%]">
           <h3 className="font-semibold text-lg mb-2">Rejection reasion</h3>
           <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
-            &apos;{applicant?.rejectionReason}&apos;
+            &apos;{selectedApplicant?.rejectionReason}&apos;
           </p>
         </div>
       )}
-      {applicant?.relatedFile[0]?.url && (
+      {selectedApplicant?.relatedFile[0]?.url && (
         <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6 max-w-[85%]">
           <h3 className="font-semibold text-lg mb-2">Related file</h3>
           <div
             className="flex gap-2 items-center mt-2 border-l-2 border-indigo-500 pl-3 cursor-pointer"
             onClick={() =>
               downloadFile(
-                applicant?.relatedFile[0].filename, // This can be a filename or fileId depending on your API design
-                applicant?.relatedFile[0].filename
+                selectedApplicant?.relatedFile[0].filename, // This can be a filename or fileId depending on your API design
+                selectedApplicant?.relatedFile[0].filename
               )
             }
           >
@@ -167,7 +167,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
               <Image alt="pdf" src={pdfimg} width={30} height={40} />
             </div>
             <div className="flex flex-col gap-1">
-              <span>{applicant?.relatedFile[0].filename}</span>
+              <span>{selectedApplicant?.relatedFile[0].filename}</span>
               <span className="text-sm text-gray-500">
                 {" "}
                 Click here to view the PDF file.
@@ -177,7 +177,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
         </div>
       )}
 
-      {isOwner && (applicant as any)?.applicantStatus === "pending" && (
+      {isOwner && (selectedApplicant as any)?.applicantStatus === "pending" && (
         <div className="mt-auto flex flex-row justify-end items-end gap-3">
           {canAcceptMore && (
             <Button
@@ -195,7 +195,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
               Applicant limit reached — can't accept more.
             </p>
           )}
-          {applicant?.applicantStatus !== "rejected" && (
+          {selectedApplicant?.applicantStatus !== "rejected" && (
             <Button
               variant="red"
               className="px-5 py-2 bg-red-500 text-white rounded-lg hover:bg-red-400 transition-colors font-medium"

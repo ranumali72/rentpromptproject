@@ -1606,7 +1606,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   ) && (
                     <ApplicantProposalCard
                       isOwner={isOwner}
-                      applicant={selectedApplicant}
+                      selectedApplicant={selectedApplicant}
                       bounty={bounty}
                     />
                   )}
