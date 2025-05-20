@@ -229,20 +229,22 @@ const AcademyChild = ({user}:AcademyChildProps) => {
     <>
     
     <GlowingEffectDemo/>
-    <Vision/>
+    <Vision/> 
 <TestimonialsCarousel />
     <section className="rounded-2xl p-6 md:p-10 max-w-5xl mx-auto text-center space-y-10">
-      <h2 className="text-3xl sm:text-4xl font-bold text-transparent bg-gradient-to-b from-white to-gray-400 bg-clip-text mb-4">At RentPrompts - We’re RARE Academy, we celebrate the amazing success of our interns!</h2>
+      <h2 className="text-3xl sm:text-4xl font-bold text-transparent bg-gradient-to-b from-white to-gray-400 bg-clip-text ">At RentPrompts - We’re RARE Academy</h2>
+      <h3 className="text-3xl sm:text-4xl font-bold text-transparent bg-gradient-to-b from-white to-gray-400 bg-clip-text mb-4">We celebrate the amazing success of our Next-GenAI Talent!</h3>
+
 
       <ul className="text-gray-200 text-base md:text-lg text-center grid grid-cols-1 md:grid-cols-3 gap-8">
         <li className="bg-indigo-700 border border-indigo-600 p-4 rounded-lg">
-          <strong className="bg-gradient-to-br from-amber-500 to-pink-500 bg-clip-text text-transparent">Skill-up Program Wins:</strong> Our champions & working professionals have secured hands-on roles with leading companies. 
+          <strong className="bg-gradient-to-br from-amber-500 to-pink-500 bg-clip-text text-transparent">Skill-up Program Wins:</strong> Our champions are making an impact in top companies through immersive roles.
         </li>
         <li className="bg-indigo-700 border border-indigo-600 p-4 rounded-lg">
-          <strong className="bg-gradient-to-br from-amber-500 to-pink-500 bg-clip-text text-transparent">Career Growth:</strong> We’ve helped learners transition into exciting AI careers.
+          <strong className="bg-gradient-to-br from-amber-500 to-pink-500 bg-clip-text text-transparent">Career Growth:</strong>We’ve helped our learners transition into GenAI careers.
         </li>
         <li className="bg-indigo-700 border border-indigo-600 p-4 rounded-lg">
-          <strong className="bg-gradient-to-br from-amber-500 to-pink-500 bg-clip-text text-transparent">Real Impact:</strong> Our interns are solving real-world problems with innovative AI solutions.
+          <strong className="bg-gradient-to-br from-amber-500 to-pink-500 bg-clip-text text-transparent">Real Impact:</strong>Our rising stars are using GenAI to make the world smarter, one solution at a time.
         </li>
       </ul>
 
