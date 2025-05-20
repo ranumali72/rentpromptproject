@@ -354,23 +354,68 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     setProductReelFilterCriteria(updatedFilters);
   }, [searchParams]);
 
-  const handleViewChange = async (view: "products" | "rapps") => {
-    await handleClearFilters();
-    // Pass flag if neede
-    setSearchQuery(""); // Reset search bar
-    handleSearch("");
-    setProductReelFilterCriteria({});
-    setRentReelFilterCriteria({});
-    if (view === "products") {
-      setFilters(initialFilters.productsOnly);
-      setDisplayProducts(true);
-    } else if (view === "rapps") {
-      setFilters(initialFilters.all);
-      setDisplayProducts(false);
+useEffect(() => {
+  // Update category options in filters when categories load
+  setFilters(prevFilters => prevFilters.map(section => {
+    if (section.title === "Category") {
+      return {
+        ...section,
+        options: [
+          { label: "All", value: "all", checked: true },
+          ...categoryOptions
+        ]
+      };
     }
-    setSelectedView(view);
-  };
+    return section;
+  }));
+}, [categoryOptions]);
 
+
+  // const handleViewChange = async (view: "products" | "rapps") => {
+  //   await handleClearFilters();
+  //   // Pass flag if neede
+  //   setSearchQuery(""); // Reset search bar
+  //   handleSearch("");
+  //   setProductReelFilterCriteria({});
+  //   setRentReelFilterCriteria({});
+  //   if (view === "products") {
+  //     setFilters(initialFilters.productsOnly);
+  //     setDisplayProducts(true);
+  //   } else if (view === "rapps") {
+  //     setFilters(initialFilters.all);
+  //     setDisplayProducts(false);
+  //   }
+  //   setSelectedView(view);
+  // };
+const handleViewChange = async (view: "products" | "rapps") => {
+  await handleClearFilters();
+  setSearchQuery("");
+  handleSearch("");
+  setProductReelFilterCriteria({});
+  setRentReelFilterCriteria({});
+
+  // Merge category options when switching views
+  const targetFilters = view === "products" 
+    ? initialFilters.productsOnly 
+    : initialFilters.all;
+
+  const mergedFilters = targetFilters.map(section => {
+    if (section.title === "Category") {
+      return {
+        ...section,
+        options: [
+          { label: "All", value: "all", checked: true },
+          ...categoryOptions // Inject fetched categories
+        ]
+      };
+    }
+    return section;
+  });
+
+  setFilters(mergedFilters);
+  setDisplayProducts(view === "products");
+  setSelectedView(view);
+};
   const handleClearFilters = () => {
     // console.log("lkajfkladsjfkld");
     // Reset all filters to their initial state
@@ -669,7 +714,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             window.history.replaceState({}, "", url.toString());
           }
         } else {
-          delete newProductReelFilterCriteria["productType"];
+          delete newProductReelFilterCriteria["product_type"];
 
           // Remove productType from URL
           if (typeof window !== "undefined") {
