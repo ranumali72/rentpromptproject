@@ -20,11 +20,10 @@ export const sendApprovalEmail = async ({
     console.log("New bounty creation detected. Skipping email.");
     return;
   }
-
   try {
     const bountyOwner = await req.payload.findByID({
       collection: "users",
-      id: doc.user,
+      id: doc?.user?.id ? doc?.user?.id : doc?.user,
     });
 
     if (!bountyOwner || typeof bountyOwner !== "object") {
@@ -88,7 +87,6 @@ export const sendApprovalEmail = async ({
         console.error("❌ Error sending applicant status update email:", error);
       }
 
-      
       try {
         await handleApplicantNotifications({ doc, previousDoc });
       } catch (error) {

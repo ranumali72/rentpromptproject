@@ -1,4 +1,3 @@
-import payload from "payload";
 import { rewardJoulesEmailTemplate } from "../emailTemplates/rewardJoulesEmailTemplate";
 import sendEmail from "../sendEmail";
 import { sendNotificationToUser } from "../sendNotificationToUser";
@@ -62,35 +61,28 @@ export const handleApplicantNotifications = async ({
 
     // 3. Reward released
     const currentJoules = Number(currentApplicant.rewardJoules);
-    // console.log("currentApplicant ==", currentApplicant);
     const previousJoules = Number(previousApplicant?.rewardJoules ?? 0);
-    const user = await payload.findByID({
-      collection: "users",
-      id: applicantId,
-    });
 
     if (currentJoules > 0 && currentJoules !== previousJoules) {
-      const applicantEmail = user?.email as string;
-
-      // console.log("Sending reward notification to", applicantId, currentJoules);
+      console.log("Sending reward notification to", applicantId, currentJoules);
       await sendNotificationToUser({
         userId: applicantId,
         message: `You’ve received a reward of ${currentJoules} Joules for your work on the bounty: "${doc.title}"`,
         link: `/bounties/${doc.slug}`,
       });
-      const html = rewardJoulesEmailTemplate({
-        userName: currentApplicant.userName,
-        bountyTitle: doc.title,
-        bountySlug: doc.slug,
-        rewardJoules: currentJoules,
-        logoUrl: "https://yourdomain.com/logo.png", // Replace with actual logo URL
-      });
+      // const html = rewardJoulesEmailTemplate({
+      //   userName: currentApplicant.userName,
+      //   bountyTitle: doc.title,
+      //   bountySlug: doc.slug,
+      //   rewardJoules: currentJoules,
+      //   logoUrl: "https://yourdomain.com/logo.png", // Replace with actual logo URL
+      // });
 
-      await sendEmail({
-        to: applicantEmail,
-        subject: `🎉 You've earned ${currentJoules} Joules!`,
-        html,
-      });
+      // await sendEmail({
+      //   to: currentApplicant.email,
+      //   subject: `🎉 You've earned ${currentJoules} Joules!`,
+      //   html,
+      // });
     }
   }
 };
