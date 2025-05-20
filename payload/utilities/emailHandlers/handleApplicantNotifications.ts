@@ -1,3 +1,6 @@
+import payload from "payload";
+import { rewardJoulesEmailTemplate } from "../emailTemplates/rewardJoulesEmailTemplate";
+import sendEmail from "../sendEmail";
 import { sendNotificationToUser } from "../sendNotificationToUser";
 
 // Function to handle applicant notifications for submission and rewards
@@ -58,29 +61,36 @@ export const handleApplicantNotifications = async ({
     }
 
     // 3. Reward released
-    for (const currentApplicant of applicants) {
-      const applicantId = currentApplicant.userId;
-      const applicantName = currentApplicant.userName || "Applicant";
+    const currentJoules = Number(currentApplicant.rewardJoules);
+    // console.log("currentApplicant ==", currentApplicant);
+    const previousJoules = Number(previousApplicant?.rewardJoules ?? 0);
+    const user = await payload.findByID({
+      collection: "users",
+      id: applicantId,
+    });
 
-      const previousApplicant = previousApplicants.find(
-        (a) => a.userId === applicantId
-      );
+    if (currentJoules > 0 && currentJoules !== previousJoules) {
+      const applicantEmail = user?.email as string;
 
-      // Now compare rewardJoules safely
-      const currentJoules = currentApplicant.rewardJoules;
-      const previousJoules = previousApplicant?.rewardJoules;
+      // console.log("Sending reward notification to", applicantId, currentJoules);
+      await sendNotificationToUser({
+        userId: applicantId,
+        message: `You’ve received a reward of ${currentJoules} Joules for your work on the bounty: "${doc.title}"`,
+        link: `/bounties/${doc.slug}`,
+      });
+      const html = rewardJoulesEmailTemplate({
+        userName: currentApplicant.userName,
+        bountyTitle: doc.title,
+        bountySlug: doc.slug,
+        rewardJoules: currentJoules,
+        logoUrl: "https://yourdomain.com/logo.png", // Replace with actual logo URL
+      });
 
-      if (
-        typeof currentJoules === "number" &&
-        currentJoules > 0 &&
-        currentJoules !== previousJoules
-      ) {
-        await sendNotificationToUser({
-          userId: applicantId,
-          message: `You’ve received a reward of ${currentJoules} Joules for your work on the bounty: "${doc.title}"`,
-          link: `/bounties/${doc.slug}`,
-        });
-      }
+      await sendEmail({
+        to: applicantEmail,
+        subject: `🎉 You've earned ${currentJoules} Joules!`,
+        html,
+      });
     }
   }
 };

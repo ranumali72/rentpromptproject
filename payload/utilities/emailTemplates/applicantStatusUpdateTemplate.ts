@@ -6,6 +6,7 @@ export const applicantStatusUpdateTemplate = ({
     applicantStatus,
     rejectionReason,
     logoUrl,
+    baseUrl,
   }: {
     userName: string;
     bountyTitle: string;
@@ -13,6 +14,7 @@ export const applicantStatusUpdateTemplate = ({
     applicantStatus: string;
     rejectionReason?: string;
     logoUrl: string;
+    baseUrl:string;
   }) => {
     const isApproved = applicantStatus === "approved";
   
@@ -41,7 +43,7 @@ export const applicantStatusUpdateTemplate = ({
             }
   
             <div style="margin: 30px 0; text-align: center;">
-              <a href="http://localhost:3000/bounties/${bountySlug}"
+              <a href="${baseUrl}/bounties/${bountySlug}"
                 style="background-color: #007bff; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">
                 View Bounty
               </a>

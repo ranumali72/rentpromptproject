@@ -5,6 +5,7 @@ export const getBountyStatusEmailHTML = ({
   adminReview,
   slug,
   logoUrl,
+  baseUrl,
 }: {
   userName: string;
   title: string;
@@ -12,6 +13,7 @@ export const getBountyStatusEmailHTML = ({
   adminReview?: string;
   slug;
   logoUrl: any;
+  baseUrl:string;
 }) => {
   return `
       <div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 30px;">

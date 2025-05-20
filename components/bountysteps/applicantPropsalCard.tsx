@@ -6,23 +6,28 @@ import pdfimg from "../../public/PDF-icon.svg.webp";
 import Image from "next/image";
 import { Button } from "../ui/button";
 import { X } from "lucide-react";
+import downloadFile from "@/app/utils/downloadFile";
 
 interface ProposalCardProps {
-  userName: string;
-  approach: string;
+  // userName: string;
+  // approach: string;
   isOwner: boolean;
-  applicantId: string;
-  bountyId: string;
-  applicants?: any;
+  // applicantId: string;
+  bounty: {
+    id: string;
+    applicantsLimit: number;
+    applicants: any[];
+  };
+  applicant?: any;
 }
 
 const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
-  userName,
-  approach,
+  // userName,
+  // approach,
   isOwner,
-  applicantId,
-  bountyId,
-  applicants,
+  // applicantId,
+  bounty,
+  applicant,
 }) => {
   const [rejectionReason, setRejectionReason] = useState("");
   const [loading, setLoading] = useState(false);
@@ -39,11 +44,11 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
       setLoadingType(status === "approved" ? "approved" : "reject");
 
       const { data: existingBounty } = await axios.get(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bountyId}?depth=0`
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty?.id}?depth=0`
       );
 
       const updatedApplicants = existingBounty.applicants.map((applicant) => {
-        const isTargetApplicant = applicant.id === applicantId;
+        const isTargetApplicant = applicant.id === applicant?.id;
         return {
           ...applicant,
           applicantStatus: isTargetApplicant
@@ -59,7 +64,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
       });
 
       await axios.patch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bountyId}?depth=0`,
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty?.id}?depth=0`,
         { applicants: updatedApplicants }
       );
 
@@ -98,80 +103,101 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
       setLoading(false);
     }
   };
+
+  const approvedCount = bounty?.applicants?.filter(
+    (app: any) => app.applicantStatus === "approved"
+  ).length;
+  const hasLimit =
+    bounty?.applicantsLimit !== null &&
+    bounty?.applicantsLimit !== undefined &&
+    bounty?.applicantsLimit !== 0;
+
+  const canAcceptMore = hasLimit && approvedCount < bounty.applicantsLimit;
+  console.log("canAcceptmore", canAcceptMore);
   return (
     <div className="px-6 py-4 flex flex-col relative max-h-full overflow-y-auto scrollbar-hide">
       <div className="overflow-y-auto max-w-[85%] mb-4">
         <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6">
           <h3 className="font-semibold text-lg mb-2">
-            {userName}&apos;s Proposal
+            {applicant?.userName}&apos;s Proposal
           </h3>
           {/* {applicants?.phone && (
             <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
               <Link href={`tel:${applicants?.phone}`}>{applicants?.phone}</Link>
             </p>
           )} */}
-          {applicants?.linkedin && (
+          {applicant?.linkedin && (
             <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
-              <Link href={`/${applicants?.linkedin}`} target="_blank">
-                {applicants?.linkedin}
+              <Link href={`/${applicant?.linkedin}`} target="_blank">
+                {applicant?.linkedin}
               </Link>
             </p>
           )}
-          {approach && (
+          {applicant?.approach && (
             <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic break-words whitespace-normal truncate ">
-              &apos;{approach}&apos;
+              &apos;{applicant?.approach}&apos;
             </p>
           )}
         </div>
       </div>
-      {applicants?.applicantStatus === "rejected" && (
-        <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6">
+      {applicant?.applicantStatus === "rejected" && (
+        <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6 max-w-[85%]">
           <h3 className="font-semibold text-lg mb-2">Rejection reasion</h3>
           <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
-            &apos;{applicants?.rejectionReason}&apos;
+            &apos;{applicant?.rejectionReason}&apos;
           </p>
         </div>
       )}
-      {applicants?.relatedFile[0]?.url && (
-        <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6">
+      {applicant?.relatedFile[0]?.url && (
+        <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6 max-w-[85%]">
           <h3 className="font-semibold text-lg mb-2">Related file</h3>
-          <div className="flex gap-2 items-center mt-2 border-l-2 border-indigo-500 pl-3">
-            <Link
-              href={applicants?.relatedFile[0].url}
-              target="_blank"
-              download
+          <div
+            className="flex gap-2 items-center mt-2 border-l-2 border-indigo-500 pl-3 cursor-pointer"
+            onClick={() =>
+              downloadFile(
+                applicant?.relatedFile[0].filename, // This can be a filename or fileId depending on your API design
+                applicant?.relatedFile[0].filename
+              )
+            }
+          >
+            <div
+            // href={applicant?.relatedFile[0].url}
+            // target="_blank"
             >
               <Image alt="pdf" src={pdfimg} width={30} height={40} />
-            </Link>
-            <Link
-              href={applicants?.relatedFile[0].url}
-              target="_blank"
-              download
-            >
-              <p>{applicants?.relatedFile[0].filename}</p>
+            </div>
+            <div className="flex flex-col gap-1">
+              <span>{applicant?.relatedFile[0].filename}</span>
               <span className="text-sm text-gray-500">
                 {" "}
                 Click here to view the PDF file.
               </span>
-            </Link>
+            </div>
           </div>
         </div>
       )}
 
-      {isOwner && (applicants as any)?.applicantStatus === "pending" && (
+      {isOwner && (applicant as any)?.applicantStatus === "pending" && (
         <div className="mt-auto flex flex-row justify-end items-end gap-3">
-          <Button
-          variant="green"
-            className="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-500 transition-colors font-medium"
-            onClick={() => handleStatusChange("approved")}
-            disabled={loading}
-          >
-            {loadingType === "approved" ? "Processing..." : "Accept"}
-            {/* {loading ? "Processing..." : "Accept"} */}
-          </Button>
-          {applicants?.applicantStatus !== "rejected" && (
+          {canAcceptMore && (
             <Button
-            variant="red"
+              variant="green"
+              className="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-500 transition-colors font-medium"
+              onClick={() => handleStatusChange("approved")}
+              disabled={loading}
+            >
+              {loadingType === "approved" ? "Processing..." : "Accept"}
+              {/* {loading ? "Processing..." : "Accept"} */}
+            </Button>
+          )}
+          {!canAcceptMore && (
+            <p className="text-sm text-red-500">
+              Applicant limit reached — can't accept more.
+            </p>
+          )}
+          {applicant?.applicantStatus !== "rejected" && (
+            <Button
+              variant="red"
               className="px-5 py-2 bg-red-500 text-white rounded-lg hover:bg-red-400 transition-colors font-medium"
               onClick={openModal}
               disabled={loading}
@@ -190,7 +216,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
               onClick={closeModal}
               className="absolute top-3 right-3 text-white text-xl hover:text-black"
             >
-              <X/>
+              <X />
             </button>
             <h2 className="text-lg font-semibold mb-4">Reason for Rejection</h2>
             <textarea
@@ -201,8 +227,9 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
               value={rejectionReason}
               onChange={(e) => setRejectionReason(e.target.value)}
             ></textarea>
+
             <Button
-            variant="red"
+              variant="red"
               className="w-full py-2 bg-red-500 text-white rounded-lg hover:bg-red-500 transition-colors font-medium"
               onClick={confirmRejection}
               disabled={loading || !rejectionReason.trim()}

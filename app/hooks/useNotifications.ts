@@ -111,5 +111,6 @@ export const useNotifications = () => {
     changePage,
     changeFilter,
     readCount,
+    setUnreadCount,
   };
 };

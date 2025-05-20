@@ -29,6 +29,7 @@ export const handleStatusChange = async ({
   //   subject = `Your Bounty Has Been ${doc.status === "denied" ? "Rejected" : "Approved"}!`;
   // }
   const logoUrl = `https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/RentpromptsIcon.png`;
+      const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL
 
   const htmlContent = getBountyStatusEmailHTML({
     userName: userName || "User",
@@ -36,7 +37,8 @@ export const handleStatusChange = async ({
     status: doc.status,
     adminReview: doc.adminReview,
     slug: doc?.slug || "",
-    logoUrl
+    logoUrl,
+    baseUrl,
   });
 
   try {

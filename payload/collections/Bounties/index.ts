@@ -67,6 +67,7 @@ export const Bounties: CollectionConfig = {
       method: "post",
       handler: bountyReward,
     },
+    
   ],
 
   fields: [
@@ -469,14 +470,15 @@ export const Bounties: CollectionConfig = {
               label: "Rejection Reason",
               type: "textarea",
               admin: {
-                condition: (data, siblingData) => siblingData?.status === "rejected",
+                condition: (data, siblingData) =>
+                  siblingData?.status === "rejected",
                 description: "Provide the reason for rejecting this submission",
               },
               access: {
                 update: isOwnerOrAdminFieldAccess,
               },
               required: false,
-            }
+            },
           ],
           maxRows: 3,
           hooks: {

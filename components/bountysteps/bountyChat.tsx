@@ -40,6 +40,8 @@ import { toast } from "sonner";
 import Link from "next/link";
 import Image from "next/image";
 import ImageEditor from "@toast-ui/react-image-editor";
+import { Button } from "../ui/button";
+import downloadFile from "@/app/utils/downloadFile";
 interface BountyProps {
   bounty: any;
   user: any | null;
@@ -138,7 +140,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [showRejectionPopup, setShowRejectionPopup] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
-    
+
   // Utility to sanitize relatedFile
   const sanitizeRelatedFile = (relatedFile: any): string[] => {
     if (!relatedFile || !Array.isArray(relatedFile)) return [];
@@ -726,19 +728,22 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           {/* Image Preview Popup */}
         </>
       );
-    } else if (message.file) {
+    } else if (message?.file) {
       return (
         <div className="flex items-center gap-2 p-2 mb-2 bg-indigo-800/70 rounded-md shadow-sm border border-indigo-600/30 hover:bg-indigo-700/70 transition-colors">
           <File size={16} className="flex-shrink-0 text-indigo-300" />
-          <a
-            href={message.file.url}
-            download={message.file.filename}
-            target="_blank"
+          <span
+            onClick={() =>
+              downloadFile(
+                message.file.filename, // This can be a filename or fileId depending on your API design
+                message.file.filename
+              )
+            }
             rel="noopener noreferrer"
             className="text-indigo-100 text-sm hover:text-white transition-colors truncate max-w-[180px]"
           >
             {message.file.filename}
-          </a>
+          </span>
         </div>
       );
     }
@@ -779,144 +784,159 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               <p className="text-xs text-white p-1 rounded-lg bg-indigo-600 mt-1 w-max">
                 {submission.status}
               </p>
-              {submission.status === 'rejected' && submission.rejectionReason && (
-              <div className="mt-2 p-2  rounded text-xs text-red-200">
-                <p className="font-medium">Rejection Reason:</p>
-                <p>{submission.rejectionReason}</p>
-              </div>
-            )}
+              {submission.status === "rejected" &&
+                submission.rejectionReason && (
+                  <div className="mt-2 p-2  rounded text-xs text-red-200">
+                    <p className="font-medium">Rejection Reason:</p>
+                    <p>{submission.rejectionReason}</p>
+                  </div>
+                )}
             </div>
-            {submission.status !== 'rejected' && (
-            <a
-              href={submission?.url}
-              download={submission.filename || `submission-${index + 1}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3 py-1 bg-indigo-600 text-white text-xs rounded hover:bg-indigo-500 transition-colors"
-            >
-              Download
-            </a>
-          )}
+            {submission.status !== "rejected" && (
+              <Button
+                onClick={() =>
+                  downloadFile(
+                    submission.filename
+                      ? submission.filename
+                      : submission.file?.filename || `Submission ${index + 1}`, // This can be a filename or fileId depending on your API design
+                    submission.filename
+                      ? submission.filename
+                      : submission.file?.filename || `Submission ${index + 1}`
+                  )
+                }
+                className="px-3 py-1 bg-indigo-600 text-white text-xs rounded hover:bg-indigo-500 transition-colors"
+              >
+                Download
+              </Button>
+            )}
           </div>
         ))}
 
-{isOwner &&
-  selectedApplicant.finalSubmissions?.find(
-    (sub) => sub.status === "pending"
-  )?.status && (
-    <div className="flex gap-2 justify-end">
-      <button
-        onClick={() => handleStatusChange("accepted")}
-        className="bg-green-600 px-2 py-1 rounded-lg"
-        disabled={loadingType === "accepted" || loadingType === "rejected"}
-      >
-        {loadingType === "accepted" ? "Accepting..." : "Accept"}
-      </button>
-      <button
-        onClick={() => setShowRejectionPopup(true)}
-        className="bg-red-600 px-2 py-1 rounded-lg"
-        disabled={loadingType === "accepted" || loadingType === "rejected"}
-      >
-        {loadingType === "rejected" ? "Rejecting..." : "Reject"}
-      </button>
-    </div>
-  )}
-{showRejectionPopup && (
-  <>
-    <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-40"></div>
-    
-    <div className="fixed inset-0 flex items-center justify-center z-50 p-4 sm:p-6">
-      <div className="w-full max-w-md bg-gradient-to-br from-[#3a0ca3] to-[#7209b7] text-white rounded-2xl shadow-xl border border-purple-700 px-6 py-5 sm:px-8 sm:py-6 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-16 h-16 bg-purple-900 opacity-20 rounded-bl-full transform translate-x-8 -translate-y-8"></div>
+        {isOwner &&
+          selectedApplicant.finalSubmissions?.find(
+            (sub) => sub.status === "pending"
+          )?.status && (
+            <div className="flex gap-2 justify-end">
+              <button
+                onClick={() => handleStatusChange("accepted")}
+                className="bg-green-600 px-2 py-1 rounded-lg"
+                disabled={
+                  loadingType === "accepted" || loadingType === "rejected"
+                }
+              >
+                {loadingType === "accepted" ? "Accepting..." : "Accept"}
+              </button>
+              <button
+                onClick={() => setShowRejectionPopup(true)}
+                className="bg-red-600 px-2 py-1 rounded-lg"
+                disabled={
+                  loadingType === "accepted" || loadingType === "rejected"
+                }
+              >
+                {loadingType === "rejected" ? "Rejecting..." : "Reject"}
+              </button>
+            </div>
+          )}
+        {showRejectionPopup && (
+          <>
+            <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-40"></div>
 
-        <h3 className="text-lg sm:text-xl font-semibold mb-4 text-white">
-          Enter Rejection Reason
-        </h3>
+            <div className="fixed inset-0 flex items-center justify-center z-50 p-4 sm:p-6">
+              <div className="w-full max-w-md bg-gradient-to-br from-[#3a0ca3] to-[#7209b7] text-white rounded-2xl shadow-xl border border-purple-700 px-6 py-5 sm:px-8 sm:py-6 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-16 h-16 bg-purple-900 opacity-20 rounded-bl-full transform translate-x-8 -translate-y-8"></div>
 
-        <textarea
-          className="w-full bg-[#3f1f82]/80 text-white border border-purple-400 focus:ring-2 focus:ring-purple-300 rounded-lg p-3 mb-4 placeholder-purple-300 resize-none transition duration-200"
-          rows={4}
-          placeholder="Please enter the rejection reason..."
-          value={rejectionReason}
-          onChange={(e) => setRejectionReason(e.target.value)}
-          aria-label="Rejection reason input"
-        />
+                <h3 className="text-lg sm:text-xl font-semibold mb-4 text-white">
+                  Enter Rejection Reason
+                </h3>
 
-        <div className="flex justify-end gap-3">
-          <button
-            onClick={() => {
-              setShowRejectionPopup(false);
-              setRejectionReason("");
-            }}
-            className="px-4 py-2 border border-purple-300 text-purple-200 rounded-xl hover:bg-purple-600/30 transition-all duration-200 text-sm sm:text-base focus:outline-none focus:ring-1 focus:ring-purple-500"
-          >
-            Cancel
-          </button>
+                <textarea
+                  className="w-full bg-[#3f1f82]/80 text-white border border-purple-400 focus:ring-2 focus:ring-purple-300 rounded-lg p-3 mb-4 placeholder-purple-300 resize-none transition duration-200"
+                  rows={4}
+                  placeholder="Please enter the rejection reason..."
+                  value={rejectionReason}
+                  onChange={(e) => setRejectionReason(e.target.value)}
+                  aria-label="Rejection reason input"
+                />
 
-          <button
-            onClick={() => {
-              if (rejectionReason.trim()) {
-                handleStatusChange("rejected", rejectionReason);
-                setShowRejectionPopup(false);
-                setRejectionReason("");
-              }
-            }}
-            className="px-4 py-2 bg-red-600 hover:bg-red-700 transition-all duration-200 text-white rounded-xl text-sm sm:text-base disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-red-400"
-            disabled={!rejectionReason.trim()}
-          >
-            Submit
-          </button>
-        </div>
+                <div className="flex justify-end gap-3">
+                  <button
+                    onClick={() => {
+                      setShowRejectionPopup(false);
+                      setRejectionReason("");
+                    }}
+                    className="px-4 py-2 border border-purple-300 text-purple-200 rounded-xl hover:bg-purple-600/30 transition-all duration-200 text-sm sm:text-base focus:outline-none focus:ring-1 focus:ring-purple-500"
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      if (rejectionReason.trim()) {
+                        handleStatusChange("rejected", rejectionReason);
+                        setShowRejectionPopup(false);
+                        setRejectionReason("");
+                      }
+                    }}
+                    className="px-4 py-2 bg-red-600 hover:bg-red-700 transition-all duration-200 text-white rounded-xl text-sm sm:text-base disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-red-400"
+                    disabled={!rejectionReason.trim()}
+                  >
+                    Submit
+                  </button>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
       </div>
-    </div>
-  </>
-)}
-    </div>
-  );
-};
-
-const handleStatusChange = async (status: "accepted" | "rejected", rejectionReason?: string) => {
-  try {
-    setLoadingType(status === "accepted" ? "accepted" : "rejected");
-    const { data: existingBounty } = await axios.get(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`
     );
+  };
 
-    const updatedSubmissionStatus = existingBounty.applicants.map(
-      (applicant) => {
-        const isTargetApplicant =
-          applicant.userId === selectedApplicant.userId;
-        return {
-          ...applicant,
-          finalSubmissions:
-            isTargetApplicant && Array.isArray(applicant.finalSubmissions)
-              ? applicant.finalSubmissions.map((submission) => ({
-                  ...submission,
-                  status: status,
-                  ...(status === "rejected" && rejectionReason && {
-                    rejectionReason: rejectionReason
-                  })
-                }))
-              : applicant.finalSubmissions,
-        };
-      }
-    );
+  const handleStatusChange = async (
+    status: "accepted" | "rejected",
+    rejectionReason?: string
+  ) => {
+    try {
+      setLoadingType(status === "accepted" ? "accepted" : "rejected");
+      const { data: existingBounty } = await axios.get(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`
+      );
 
-    await axios.patch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
-      { applicants: updatedSubmissionStatus }
-    );
+      const updatedSubmissionStatus = existingBounty.applicants.map(
+        (applicant) => {
+          const isTargetApplicant =
+            applicant.userId === selectedApplicant.userId;
+          return {
+            ...applicant,
+            finalSubmissions:
+              isTargetApplicant && Array.isArray(applicant.finalSubmissions)
+                ? applicant.finalSubmissions.map((submission) => ({
+                    ...submission,
+                    status: status,
+                    ...(status === "rejected" &&
+                      rejectionReason && {
+                        rejectionReason: rejectionReason,
+                      }),
+                  }))
+                : applicant.finalSubmissions,
+          };
+        }
+      );
 
-    toast.success(`Final Submission ${status} successfully!`);
-    setLoadingType(null);
-    window.location.reload();
-  } catch (err) {
-    console.error(err);
-    toast.error("Failed to update status.");
-  } finally {
-    setLoading(false);
-  }
-};
+      await axios.patch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/bounties/${bounty.id}?depth=0`,
+        { applicants: updatedSubmissionStatus }
+      );
+
+      toast.success(`Final Submission ${status} successfully!`);
+      setLoadingType(null);
+      window.location.reload();
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to update status.");
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <div
       className={`border border-indigo-500 rounded-xl shadow-lg w-full bg-gradient-to-br from-indigo-800 to-indigo-700 ${
@@ -1585,12 +1605,9 @@ const handleStatusChange = async (status: "accepted" | "rejected", rejectionReas
                     selectedApplicant.userId === user?.id
                   ) && (
                     <ApplicantProposalCard
-                      userName={selectedApplicant?.userName || ""}
-                      approach={selectedApplicant?.approach || ""}
                       isOwner={isOwner}
-                      applicants={selectedApplicant}
-                      bountyId={bounty?.id}
-                      applicantId={selectedApplicant?.id}
+                      applicant={selectedApplicant}
+                      bounty={bounty}
                     />
                   )}
               </div>

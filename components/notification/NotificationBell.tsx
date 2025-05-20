@@ -4,6 +4,7 @@ import Link from "next/link";
 import Pusher from "pusher-js";
 import NotificationList from "./notificationList";
 import { BellRing } from "lucide-react"; // Import Lucide Bell icon
+import { useNotifications } from "@/app/hooks/useNotifications";
 
 interface Notification {
   id: string;
@@ -79,7 +80,8 @@ const mockNotifications: Notification[] = [
 ];
 
 const NotificationBell = () => {
-  const [count, setCount] = useState(0);
+  const { unreadCount, setUnreadCount } = useNotifications();
+  const [count, setCount] = useState(unreadCount);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -141,7 +143,7 @@ const NotificationBell = () => {
       console.error("❌ Error marking notification as read:", err);
     }
   };
-  
+
   useEffect(() => {
     fetchUserData();
   }, []);
@@ -196,15 +198,16 @@ const NotificationBell = () => {
       onMouseEnter={() => setDropdownOpen(true)}
       onMouseLeave={() => setDropdownOpen(false)}
     >
-      <Link href="/notifications" className="relative flex items-center justify-center">
+      <Link
+        href="/notifications"
+        className="relative flex items-center justify-center"
+      >
         <div className="p-2 rounded-full text-white hover:bg-gray-100  hover:text-gray-900 transition-colors duration-200">
-          <BellRing 
-            className="h-5 w-5 " 
-            strokeWidth={1.5} 
-          />
+          <BellRing className="h-5 w-5 " strokeWidth={1.5} />
           {count > 0 && (
             <span className="absolute -top-1 -right-1 bg-red-500 text-white px-1.5 py-0.5 rounded-full text-xs font-medium min-w-[18px] flex items-center justify-center">
-              {count}
+              {/* {count} */}
+              {count >= 10 ? "10+" : count}
             </span>
           )}
         </div>
@@ -215,13 +218,13 @@ const NotificationBell = () => {
           <div className="sticky top-0 bg-indigo-600 px-4 py-2 border-b border-gray-100 font-medium text-white z-10">
             Notifications
           </div>
-            {notifications.map((notif) => (
-              <NotificationList
-                key={notif.id}
-                notif={notif}
-                onClick={() => markAsRead(notif.id)}
-              />
-            ))}
+          {notifications.map((notif) => (
+            <NotificationList
+              key={notif.id}
+              notif={notif}
+              onClick={() => markAsRead(notif.id)}
+            />
+          ))}
           {/* )} */}
         </div>
       )}

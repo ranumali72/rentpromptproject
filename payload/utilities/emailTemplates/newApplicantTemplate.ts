@@ -5,6 +5,7 @@ export const newApplicantTemplate = ({
     bountySlug,
     applicant,
     logoUrl,
+    baseUrl,
   }: {
     userName: string;
     bountyTitle: string;
@@ -16,6 +17,7 @@ export const newApplicantTemplate = ({
       approach?: string;
     };
     logoUrl: any;
+    baseUrl:string;
   }) => `
     <div style="font-family: Arial, sans-serif; background-color: #f9f9f9; padding: 30px;">
       <div style="max-width: 600px; margin: auto; background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 0 10px rgba(0,0,0,0.05);">
@@ -30,7 +32,7 @@ export const newApplicantTemplate = ({
           
           <p style="font-size: 16px;">
             <strong>${applicant.userName || "Someone"}</strong> has applied to your bounty 
-            <a href="https://yourdomain.com/bounties/${bountySlug}" style="color: #007bff;"><strong>${bountyTitle}</strong></a>.
+            <a href="${baseUrl}/bounties/${bountySlug}" style="color: #007bff;"><strong>${bountyTitle}</strong></a>.
           </p>
   
           <table style="margin-top: 20px; font-size: 15px; width: 100%;">

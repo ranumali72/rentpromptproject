@@ -24,7 +24,7 @@ export const handleApplicantStatusUpdate = async ({
           ? `<p><strong>Reason:</strong> ${updatedApp.rejectionReason}</p>`
           : "";
 
-      
+      const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL
       const logoUrl = `https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/RentpromptsIcon.png`;
       const html = applicantStatusUpdateTemplate({
         userName: updatedApp.userName || "Applicant",
@@ -33,6 +33,7 @@ export const handleApplicantStatusUpdate = async ({
         applicantStatus: updatedApp.applicantStatus,
         rejectionReason: updatedApp.rejectionReason,
         logoUrl,
+        baseUrl,
       });
 
       try {

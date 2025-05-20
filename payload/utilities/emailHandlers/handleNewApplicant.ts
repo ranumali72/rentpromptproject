@@ -28,6 +28,7 @@ export const handleNewApplicant = async ({
     console.log("notification is not created :", error);
   }
   const logoUrl = `https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/RentpromptsIcon.png`;
+      const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL
 
   const html = newApplicantTemplate({
     userName,
@@ -35,6 +36,7 @@ export const handleNewApplicant = async ({
     bountySlug: doc.slug,
     applicant: newlyAdded,
     logoUrl,
+    baseUrl,
   });
 
   await sendEmail({

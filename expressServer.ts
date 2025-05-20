@@ -7,6 +7,7 @@ import path from "path";
 import getRoutes from "./routes/getRoute";
 import userRouter from "./routes/userRoute";
 import { downloadFiles } from "./routes/downloadFiles";
+import {downloadUploadedFile} from "./routes/downloadUploadedFile";
 // dotenv.config({
 //   path: path.resolve(__dirname, "../.env.production"),
 // });
@@ -56,6 +57,7 @@ const start = async () => {
   app.use("/api2", getRoutes);
   app.use("/api2/user", userRouter);
   app.use("/api2/downloadFile/:type/:id/:fileName/:userId", downloadFiles);
+  app.use("/api2/downloadUploadedFile/:fileName", downloadUploadedFile);
 
   payload.logger.info("Next.js is going to start...");
   app.use((req, res) => nextHandler(req, res));
