@@ -3,6 +3,8 @@ import { HeroGeometric } from "@/components/ui/aboutus/aboutBg/shape-landing-her
 import { SplineSceneBasic } from "@/components/ui/aboutus/aboutbot/demo";
 import AboutUsQueries from "@/components/ui/aboutus/aboutusqueries";
 import TimelineDemo from "@/components/ui/aboutus/horizontal";
+import AboutUsClients from "./components/testimonial";
+
 // import HorizontalScrollGrid from "@/components/ui/aboutus/horizontal";
 import React from "react";
 
@@ -26,7 +28,7 @@ const About = () => {
         <TimelineDemo />
       </section>
       <section>
-      
+      <AboutUsClients/>
       <section id="write-to-us">
      <AboutUsQueries showFields/>        
 
