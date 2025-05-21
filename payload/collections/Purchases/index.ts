@@ -15,11 +15,11 @@ export const Purchases: CollectionConfig = {
     useAsTitle: 'purchaseType',
     group: "User",
     defaultColumns: ["purchaseType", " prompt " , "product", "bounty" , "course"],
-    hidden: ({ user }) => user.role !== "admin",
+    hidden: ({ user }) => user?.role !== "admin",
   },
   access: {
     read: readAccess,
-    create: ({ req }) => req.user.role === 'admin',
+    create: ({ req }) => req.user?.role === 'admin',
     update: admins,
     delete: admins,
   },
