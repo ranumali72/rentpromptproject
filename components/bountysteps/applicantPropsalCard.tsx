@@ -211,31 +211,42 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
       {/* Modal for Rejection */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-          <div className="bg-indigo-700 rounded-lg shadow-lg p-6 w-96 relative">
+          <div className="bg-indigo-700 rounded-2xl shadow-lg p-6 w-96 relative">
             <button
               onClick={closeModal}
               className="absolute top-3 right-3 text-white text-xl hover:text-black"
             >
               <X />
             </button>
-            <h2 className="text-lg font-semibold mb-4">Reason for Rejection</h2>
+            <h2 className="text-lg font-semibold mb-4">Enter Rejection Reason</h2>
             <textarea
-              className={`w-full h-32 p-2 border border-gray-300 rounded-md mb-4 resize-none bg-transparent placeholder-gray-400 ${
+              className={`w-full h-32 p-2 border border-gray-300 rounded-lg mb-4 resize-none bg-transparent placeholder-gray-400 ${
                 rejectionReason.trim() ? "text-white" : "text-black"
               }`}
-              placeholder="Enter reason..."
+              placeholder="Please enter the rejection reason..."
               value={rejectionReason}
               onChange={(e) => setRejectionReason(e.target.value)}
             ></textarea>
 
-            <Button
-              variant="red"
-              className="w-full py-2 bg-red-500 text-white rounded-lg hover:bg-red-500 transition-colors font-medium"
-              onClick={confirmRejection}
-              disabled={loading || !rejectionReason.trim()}
-            >
-              {loadingType === "reject" ? "Submitting..." : "Confirm Rejection"}
-            </Button>
+            <div className="flex justify-end gap-3">
+                  <button
+                    onClick={() => {
+                      setIsModalOpen(false);
+                      setRejectionReason("");
+                    }}
+                    className="px-4 py-2 border border-purple-300 text-purple-200 rounded-xl hover:bg-purple-600/30 transition-all duration-200 text-sm sm:text-base focus:outline-none focus:ring-1 focus:ring-purple-500"
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    onClick={confirmRejection}
+                    className="px-4 py-2 bg-red-600 hover:bg-red-700 transition-all duration-200 text-white rounded-xl text-sm sm:text-base disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-red-400"
+                    disabled={loading || !rejectionReason.trim()}
+                  >
+                    {loadingType === "reject" ? "Rejecting..." : "Reject"}
+                  </button>
+                </div>
           </div>
         </div>
       )}

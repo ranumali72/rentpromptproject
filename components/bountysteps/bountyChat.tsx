@@ -762,6 +762,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     return (
       <div className="space-y-3 p-4">
         {selectedApplicant.finalSubmissions.map((submission, index) => (
+          <>
           <div
             key={`${submission.file}-${index}`}
             className="flex items-center gap-3 p-3 bg-indigo-700/30 rounded-lg"
@@ -784,13 +785,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               <p className="text-xs text-white p-1 rounded-lg bg-indigo-600 mt-1 w-max">
                 {submission.status}
               </p>
-              {submission.status === "rejected" &&
-                submission.rejectionReason && (
-                  <div className="mt-2 p-2  rounded text-xs text-red-200">
-                    <p className="font-medium">Rejection Reason:</p>
-                    <p>{submission.rejectionReason}</p>
-                  </div>
-                )}
             </div>
             {submission.status !== "rejected" && (
               <Button
@@ -810,6 +804,13 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               </Button>
             )}
           </div>
+          {submission.status === "rejected" &&
+          submission.rejectionReason && (
+            <div className="p-2 rounded text-xs text-red-400">
+              <p className="font-medium">Rejection Reason:</p>
+              <p>{submission.rejectionReason}</p>
+            </div>
+          )}</>
         ))}
 
         {isOwner &&
@@ -838,27 +839,25 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             </div>
           )}
         {showRejectionPopup && (
-          <>
-            <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-40"></div>
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+          <div className="bg-indigo-700 rounded-2xl shadow-lg p-6 w-96 relative">
+            <button
+              onClick={closeModal}
+              className="absolute top-3 right-3 text-white text-xl hover:text-black"
+            >
+              <X />
+            </button>
+            <h2 className="text-lg font-semibold mb-4">Enter Rejection Reason</h2>
+            <textarea
+              className={`w-full h-32 p-2 border border-gray-300 rounded-lg mb-4 resize-none bg-transparent placeholder-gray-400 ${
+                rejectionReason.trim() ? "text-white" : "text-black"
+              }`}
+              placeholder="Please enter the rejection reason..."
+              value={rejectionReason}
+              onChange={(e) => setRejectionReason(e.target.value)}
+            ></textarea>
 
-            <div className="fixed inset-0 flex items-center justify-center z-50 p-4 sm:p-6">
-              <div className="w-full max-w-md bg-gradient-to-br from-[#3a0ca3] to-[#7209b7] text-white rounded-2xl shadow-xl border border-purple-700 px-6 py-5 sm:px-8 sm:py-6 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-16 h-16 bg-purple-900 opacity-20 rounded-bl-full transform translate-x-8 -translate-y-8"></div>
-
-                <h3 className="text-lg sm:text-xl font-semibold mb-4 text-white">
-                  Enter Rejection Reason
-                </h3>
-
-                <textarea
-                  className="w-full bg-[#3f1f82]/80 text-white border border-purple-400 focus:ring-2 focus:ring-purple-300 rounded-lg p-3 mb-4 placeholder-purple-300 resize-none transition duration-200"
-                  rows={4}
-                  placeholder="Please enter the rejection reason..."
-                  value={rejectionReason}
-                  onChange={(e) => setRejectionReason(e.target.value)}
-                  aria-label="Rejection reason input"
-                />
-
-                <div className="flex justify-end gap-3">
+            <div className="flex justify-end gap-3">
                   <button
                     onClick={() => {
                       setShowRejectionPopup(false);
@@ -870,25 +869,33 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                   </button>
 
                   <button
-                    onClick={() => {
-                      if (rejectionReason.trim()) {
-                        handleStatusChange("rejected", rejectionReason);
-                        setShowRejectionPopup(false);
-                        setRejectionReason("");
-                      }
-                    }}
+                    onClick={confirmRejection}
                     className="px-4 py-2 bg-red-600 hover:bg-red-700 transition-all duration-200 text-white rounded-xl text-sm sm:text-base disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-red-400"
-                    disabled={!rejectionReason.trim()}
+                    disabled={loading || !rejectionReason.trim()}
                   >
-                    Submit
+                    {loadingType === "rejected" ? "Rejecting..." : "Reject"}
                   </button>
                 </div>
-              </div>
-            </div>
-          </>
+          </div>
+        </div>
         )}
       </div>
     );
+  };
+
+  const closeModal = () => {
+    setShowRejectionPopup(false);
+    setRejectionReason("");
+  };
+
+  const confirmRejection = async () => {
+    try {
+      setLoading(true);
+      await handleStatusChange("rejected", rejectionReason);
+      closeModal();
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleStatusChange = async (
