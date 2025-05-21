@@ -28,7 +28,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
     >
   ) => {
-    const { name, value, } = e.target;
+    const { name, value } = e.target;
 
     if (name === "applicantsLimit") {
       if (value.trim() === "") {
@@ -48,7 +48,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
       ...prevFormData,
       [name]: value,
     }));
-    
+
     // Clear the specific error message if the field is valid
     if (value) {
       setErrors((prevErrors) => ({
@@ -57,7 +57,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
       }));
     }
   };
-  
+
   const today = new Date().toISOString().split("T")[0];
 
   return (
@@ -65,8 +65,11 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
       <div className=" space-y-6">
         <div className="flex md:flex-row flex-col gap-4 w-full">
           <div className="flex flex-col md:w-1/2">
-            <label htmlFor="estimatedPrice" className="block text-sm font-medium mb-1">
-              Bounty Price <span className="text-red-500">*</span> :
+            <label
+              htmlFor="estimatedPrice"
+              className="block text-sm font-medium mb-1"
+            >
+              Bounty Price <span className="text-red-500">*</span>
               <span className="inline-flex items-center gap-1"></span>
             </label>
             <Input
@@ -88,14 +91,14 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                   }));
                   return;
                 }
-              
+
                 const newPrice = parseFloat(value);
-              
+
                 if (isNaN(newPrice)) return;
-              
+
                 if (formData.status === "approved") {
                   const originalPrice = originalApprovedPriceRef.current ?? 0;
-              
+
                   if (newPrice >= originalPrice) {
                     setFormData((prev) => ({
                       ...prev,
@@ -108,7 +111,8 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                   } else {
                     setErrors((prevErrors) => ({
                       ...prevErrors,
-                      estimatedPrice: "You cannot decrease the bounty price after approval.",
+                      estimatedPrice:
+                        "You cannot decrease the bounty price after approval.",
                     }));
                   }
                 } else {
@@ -146,22 +150,25 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
           </div>
           <div className="flex flex-col md:w-1/2">
             <label className="block text-sm font-medium mb-1">
-            Number of Accepted Applicants <span className="text-red-500">*</span>{" "}
-              :
+              Number of Accepted Applicants{" "}
+              <span className="text-red-500">*</span>{" "}
             </label>
-            <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "approved")} status={formData.status}>
-            <Input
-              name="applicantsLimit"
-              type="number"
-              value={formData?.applicantsLimit || ""}
-              onChange={handleInputChange}
-              className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
-              placeholder="Enter applicants limit"
-              required
-              min={0}
-              disabled={Boolean(id) && (formData.status === "approved")}
-              autoComplete="off"
-            />
+            <TooltipWrapper
+              isDisabled={Boolean(id) && formData.status === "approved"}
+              status={formData.status}
+            >
+              <Input
+                name="applicantsLimit"
+                type="number"
+                value={formData?.applicantsLimit || ""}
+                onChange={handleInputChange}
+                className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
+                placeholder="Enter applicants limit"
+                required
+                min={0}
+                disabled={Boolean(id) && formData.status === "approved"}
+                autoComplete="off"
+              />
             </TooltipWrapper>
             {errors.applicantsLimit && (
               <p className="text-red-500 text-sm mt-1 break-words whitespace-normal">
@@ -169,7 +176,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               </p>
             )}
             <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-normal truncate items-center">
-            Set how many applicants you will accept to complete this bounty.
+              Set how many applicants you will accept to complete this bounty.
               {/* Number of applicants accepted, how many proposals you will accept for this bounty. */}
             </p>
           </div>
@@ -178,7 +185,7 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
         <div className="flex flex-row gap-4 w-full">
           <div className="flex flex-col w-1/2">
             <label className="block text-sm font-medium mb-1">
-              Bounty Completion Date <span className="text-red-500">*</span> :
+              Bounty Completion Date <span className="text-red-500">*</span>
             </label>
             <Input
               name="completionDate"
@@ -186,9 +193,12 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               value={formData?.completionDate || ""}
               onChange={(e) => {
                 const newDate = e.target.value;
-              
+
                 if (formData.status === "approved") {
-                  if (!initialCompletionDate || new Date(newDate) >= new Date(initialCompletionDate)) {
+                  if (
+                    !initialCompletionDate ||
+                    new Date(newDate) >= new Date(initialCompletionDate)
+                  ) {
                     setFormData((prev) => ({
                       ...prev,
                       completionDate: newDate,
@@ -200,7 +210,8 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                   } else {
                     setErrors((prevErrors) => ({
                       ...prevErrors,
-                      completionDate: "You can only increase the completion timeline from the originally approved date.",
+                      completionDate:
+                        "You can only increase the completion timeline from the originally approved date.",
                     }));
                   }
                 } else {
@@ -213,10 +224,15 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                     completionDate: "",
                   }));
                 }
-              }}              
-      
+              }}
               min={today}
-              className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+              className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white placeholder-white focus:outline-none focus:ring-2 focus:ring-purple-400
+  [&::-webkit-calendar-picker-indicator]:invert
+  [&::-webkit-datetime-edit]:text-white
+  [&::-webkit-datetime-edit-year-field]:text-white
+  [&::-webkit-datetime-edit-month-field]:text-white
+  [&::-webkit-datetime-edit-day-field]:text-white"
+              // className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
               required
               onClick={(e) => (e.target as HTMLInputElement).showPicker()} // This line ensures the date picker opens on click
             />
@@ -227,13 +243,14 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
             )}
             <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
               {/* Please specify the deadline by which the bounty must be completed.{" "} */}
-              Please specify the final deadline for completing this bounty. Applicants must submit their proposals by this date.
+              Please specify the final deadline for completing this bounty.
+              Applicants must submit their proposals by this date.
             </p>
           </div>
 
           <div className="flex flex-col w-1/2">
             <label className="block text-sm font-medium mb-1">
-              Bounty Expiry Date <span className="text-red-500">*</span> :
+              Bounty Expiry Date <span className="text-red-500">*</span>
             </label>
             <Input
               name="applyExpireDate"
@@ -241,9 +258,12 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               value={formData?.applyExpireDate || ""}
               onChange={(e) => {
                 const newDate = e.target.value;
-              
+
                 if (formData.status === "approved") {
-                  if (!initialApplyExpireDate || new Date(newDate) >= new Date(initialApplyExpireDate)) {
+                  if (
+                    !initialApplyExpireDate ||
+                    new Date(newDate) >= new Date(initialApplyExpireDate)
+                  ) {
                     setFormData((prev) => ({
                       ...prev,
                       applyExpireDate: newDate,
@@ -255,7 +275,8 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                   } else {
                     setErrors((prevErrors) => ({
                       ...prevErrors,
-                      applyExpireDate: "You can only increase the expiry timeline from the originally approved date.",
+                      applyExpireDate:
+                        "You can only increase the expiry timeline from the originally approved date.",
                     }));
                   }
                 } else {
@@ -270,7 +291,13 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                 }
               }}
               min={today}
-              className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+              // className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+              className="w-full p-3 border border-gray-300 rounded-lg bg-dash text-white placeholder-white focus:outline-none focus:ring-2 focus:ring-purple-400
+  [&::-webkit-calendar-picker-indicator]:invert
+  [&::-webkit-datetime-edit]:text-white
+  [&::-webkit-datetime-edit-year-field]:text-white
+  [&::-webkit-datetime-edit-month-field]:text-white
+  [&::-webkit-datetime-edit-day-field]:text-white"
               required
               max={formData.completionDate || undefined}
               onClick={(e) => (e.target as HTMLInputElement).showPicker()} // This line ensures the date picker opens on click
@@ -282,7 +309,9 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
             )}
             <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
               {/* Please specify the deadline by which the bounty must be expired.{" "} */}
-              Please specify the last date for applicants to submit their proposals. After this date, new applications will no longer be accepted.
+              Please specify the last date for applicants to submit their
+              proposals. After this date, new applications will no longer be
+              accepted.
             </p>
           </div>
         </div>
@@ -293,21 +322,26 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
           <Label className="block text-sm font-semibold mb-2">
             Upload File
           </Label>
-          <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "approved")} status={formData.status}>
-          <PdfUpload
-            name="product_files"
-            formdata={formData}
-            setFormdata={setFormData}
-            removeError={() => {
-              // Clear errors if needed
-            }}
-            disabled={Boolean(id) && (formData.status === "approved")}
-          />
+          <TooltipWrapper
+            isDisabled={Boolean(id) && formData.status === "approved"}
+            status={formData.status}
+          >
+            <PdfUpload
+              name="product_files"
+              formdata={formData}
+              setFormdata={setFormData}
+              removeError={() => {
+                // Clear errors if needed
+              }}
+              disabled={Boolean(id) && formData.status === "approved"}
+            />
           </TooltipWrapper>
         </div>
 
         {/* {imageError && <p className="text-red-400">{imageError}</p>} */}
-        <div className={`${id && formData.status === "approved" ? 'mt-10' : ''}`}>
+        <div
+          className={`${id && formData.status === "approved" ? "mt-10" : ""}`}
+        >
           <label className={`flex items-center cursor-pointer`}>
             <input
               type="checkbox"

@@ -88,7 +88,7 @@ export const sendApprovalEmail = async ({
       }
 
       try {
-        await handleApplicantNotifications({ doc, previousDoc });
+        await handleApplicantNotifications({ doc, previousDoc ,req});
       } catch (error) {
         console.error("❌ Error handling applicant notifications:", error);
       }

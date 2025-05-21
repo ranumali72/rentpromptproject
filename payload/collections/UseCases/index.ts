@@ -5,6 +5,7 @@ const UseCases: CollectionConfig = {
   admin: {
     useAsTitle: 'label',
     group: 'Admin',
+    hidden: ({ user }) => user.role !== "admin",
   },
   timestamps: true,
   fields: [

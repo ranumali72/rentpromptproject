@@ -140,14 +140,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
           )}
         </div>
       </div>
-      {selectedApplicant?.applicantStatus === "rejected" && (
-        <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6 max-w-[85%]">
-          <h3 className="font-semibold text-lg mb-2">Rejection reasion</h3>
-          <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
-            &apos;{selectedApplicant?.rejectionReason}&apos;
-          </p>
-        </div>
-      )}
+
       {selectedApplicant?.relatedFile[0]?.url && (
         <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6 max-w-[85%]">
           <h3 className="font-semibold text-lg mb-2">Related file</h3>
@@ -174,6 +167,15 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
               </span>
             </div>
           </div>
+        </div>
+      )}
+
+      {selectedApplicant?.applicantStatus === "rejected" && (
+        <div className="bg-red-100 text-red-800 p-4 rounded-lg shadow-md mb-6 max-w-[85%] border border-red-200">
+          <h3 className="font-semibold text-lg mb-2">Rejection Reason</h3>
+          <p className="pl-3 italic border-l-4 border-red-400 text-sm">
+            {selectedApplicant?.rejectionReason}
+          </p>
         </div>
       )}
 
@@ -218,7 +220,9 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
             >
               <X />
             </button>
-            <h2 className="text-lg font-semibold mb-4">Enter Rejection Reason</h2>
+            <h2 className="text-lg font-semibold mb-4">
+              Enter Rejection Reason
+            </h2>
             <textarea
               className={`w-full h-32 p-2 border border-gray-300 rounded-lg mb-4 resize-none bg-transparent placeholder-gray-400 ${
                 rejectionReason.trim() ? "text-white" : "text-black"
@@ -229,24 +233,24 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
             ></textarea>
 
             <div className="flex justify-end gap-3">
-                  <button
-                    onClick={() => {
-                      setIsModalOpen(false);
-                      setRejectionReason("");
-                    }}
-                    className="px-4 py-2 border border-purple-300 text-purple-200 rounded-xl hover:bg-purple-600/30 transition-all duration-200 text-sm sm:text-base focus:outline-none focus:ring-1 focus:ring-purple-500"
-                  >
-                    Cancel
-                  </button>
+              <button
+                onClick={() => {
+                  setIsModalOpen(false);
+                  setRejectionReason("");
+                }}
+                className="px-4 py-2 border border-purple-300 text-purple-200 rounded-xl hover:bg-purple-600/30 transition-all duration-200 text-sm sm:text-base focus:outline-none focus:ring-1 focus:ring-purple-500"
+              >
+                Cancel
+              </button>
 
-                  <button
-                    onClick={confirmRejection}
-                    className="px-4 py-2 bg-red-600 hover:bg-red-700 transition-all duration-200 text-white rounded-xl text-sm sm:text-base disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-red-400"
-                    disabled={loading || !rejectionReason.trim()}
-                  >
-                    {loadingType === "reject" ? "Rejecting..." : "Reject"}
-                  </button>
-                </div>
+              <button
+                onClick={confirmRejection}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 transition-all duration-200 text-white rounded-xl text-sm sm:text-base disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-red-400"
+                disabled={loading || !rejectionReason.trim()}
+              >
+                {loadingType === "reject" ? "Rejecting..." : "Reject"}
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -9,6 +9,8 @@ export const Notifications: CollectionConfig = {
   admin: {
     useAsTitle: "message",
     defaultColumns: ["user", "message", "read", "createdAt"],
+    hidden: ({ user }) => user.role !== "admin",
+
   },
   hooks: {
     afterChange: [notifyUser],

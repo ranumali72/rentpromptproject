@@ -296,17 +296,19 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 <div className="flex justify-between items-center py-2 border-b border-indigo-600/50">
                   <h3 className="text-base font-semibold flex items-center">
                     <UsersIcon size={16} className="mr-2" />
-                    Accept Approval:
+                    {/* Accept Approval: */}
+                    Approval Limit:
                   </h3>
                   <p className="text-base text-indigo-200 font-medium">
-                    {bounty.applicantsLimit as number}
+                    {bounty?.applicantsLimit as number}
                   </p>
                 </div>
 
                 <div className="flex justify-between items-center py-2 border-b border-indigo-600/50">
                   <h3 className="text-base font-semibold flex items-center">
                     <Calendar size={16} className="mr-2" />
-                    Expiry Date:
+                    {/* Expiry Date: */}
+                    Application Deadline:
                   </h3>
                   <p className="text-base text-indigo-200 font-medium">
                     {bounty?.applyExpireDate
@@ -320,7 +322,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
                 <div className="flex justify-between items-center py-2 border-b border-indigo-600/50">
                   <h3 className="text-base font-semibold flex items-center">
                     <Calendar size={16} className="mr-2" />
-                    Completion Date:
+                    {/* Completion Date: */}
+                    Completion Deadline:
                   </h3>
                   <p className="text-base text-indigo-200 font-medium">
                     {bounty?.completionDate

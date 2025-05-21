@@ -179,7 +179,7 @@ const BountyList = ({
 
       <SpaceModal
         title="Admin Review "
-        description="this blog is not approved by admin..."
+        description="this bountie is not approved by admin..."
         isOpen={Boolean(adminReview)}
         // onClose={() => setAdminReview(null)}
         onClose={closeModal}

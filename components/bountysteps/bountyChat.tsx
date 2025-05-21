@@ -711,16 +711,17 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 >
                   <Eye size={16} className="text-white" />
                 </button>
-                <Link
-                  href={message.media.url}
-                  download={message.media.filename}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                {/* <button
                   className="inline-flex items-center text-black text-xs rounded-md transition-colors shadow-sm p-1 bg-black/30 hover:bg-black/50"
+                  onClick={() =>
+                    downloadFile(
+                      message.media.filename, // This can be a filename or fileId depending on your API design
+                      message.media.filename
+                    )
+                  }
                 >
                   <Download size={16} className="text-white" />
-                  {/* <DownloadCloudIcon size={16} /> */}
-                </Link>
+                </button> */}
               </div>
             </div>
           </div>
@@ -761,56 +762,62 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
     return (
       <div className="space-y-3 p-4">
-        {selectedApplicant.finalSubmissions.map((submission, index) => (
+        {selectedApplicant?.finalSubmissions.map((submission, index) => (
           <>
-          <div
-            key={`${submission.file}-${index}`}
-            className="flex items-center gap-3 p-3 bg-indigo-700/30 rounded-lg"
-          >
-            <File size={16} className="flex-shrink-0 text-indigo-300" />
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-white truncate">
-                {submission.filename
-                  ? submission.filename
-                  : submission.file?.filename || `Submission ${index + 1}`}
-              </p>
-              <p className="text-xs text-indigo-300">
-                Submitted on {new Date(submission.submittedAt).toLocaleString()}
-              </p>
-              {submission.notes && (
-                <p className="text-xs text-indigo-200 mt-1">
-                  Notes: {submission.notes}
+            <div
+              key={`${submission.file}-${index}`}
+              className="flex items-center gap-3 p-3 bg-indigo-700/30 rounded-lg"
+            >
+              <File size={16} className="flex-shrink-0 text-indigo-300" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-white truncate">
+                  {submission.filename
+                    ? submission.filename
+                    : submission.file?.filename || `Submission ${index + 1}`}
                 </p>
+                <p className="text-xs text-indigo-300">
+                  Submitted on{" "}
+                  {new Date(submission.submittedAt).toLocaleString()}
+                </p>
+                {submission.notes && (
+                  <p className="text-xs text-indigo-200 mt-1">
+                    Notes: {submission.notes}
+                  </p>
+                )}
+                <p className="text-xs text-white p-1 rounded-lg bg-indigo-600 mt-1 w-max">
+                  {submission.status}
+                </p>
+              </div>
+              {submission.status !== "rejected" && (
+                <Button
+                  onClick={() =>
+                    downloadFile(
+                      submission.filename
+                        ? submission.filename
+                        : submission.file?.filename ||
+                            `Submission ${index + 1}`, // This can be a filename or fileId depending on your API design
+                      submission.filename
+                        ? submission.filename
+                        : submission.file?.filename || `Submission ${index + 1}`
+                    )
+                  }
+                  className="px-3 py-1 bg-indigo-600 text-white text-xs rounded hover:bg-indigo-500 transition-colors"
+                >
+                  Download
+                </Button>
               )}
-              <p className="text-xs text-white p-1 rounded-lg bg-indigo-600 mt-1 w-max">
-                {submission.status}
-              </p>
             </div>
-            {submission.status !== "rejected" && (
-              <Button
-                onClick={() =>
-                  downloadFile(
-                    submission.filename
-                      ? submission.filename
-                      : submission.file?.filename || `Submission ${index + 1}`, // This can be a filename or fileId depending on your API design
-                    submission.filename
-                      ? submission.filename
-                      : submission.file?.filename || `Submission ${index + 1}`
-                  )
-                }
-                className="px-3 py-1 bg-indigo-600 text-white text-xs rounded hover:bg-indigo-500 transition-colors"
-              >
-                Download
-              </Button>
-            )}
-          </div>
-          {submission.status === "rejected" &&
-          submission.rejectionReason && (
-            <div className="p-2 rounded text-xs text-red-400">
-              <p className="font-medium">Rejection Reason:</p>
-              <p>{submission.rejectionReason}</p>
-            </div>
-          )}</>
+            {submission.status === "rejected" &&
+              submission?.rejectionReason && (
+                <div className="p-3 rounded-md text-sm bg-red-100 text-red-700 border border-red-200">
+                  <div className="flex flex-wrap items-center gap-1">
+                    <span className="font-semibold">
+                      Rejection Reason: {submission.rejectionReason}
+                    </span>
+                  </div>
+                </div>
+              )}
+          </>
         ))}
 
         {isOwner &&
@@ -840,44 +847,46 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           )}
         {showRejectionPopup && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-          <div className="bg-indigo-700 rounded-2xl shadow-lg p-6 w-96 relative">
-            <button
-              onClick={closeModal}
-              className="absolute top-3 right-3 text-white text-xl hover:text-black"
-            >
-              <X />
-            </button>
-            <h2 className="text-lg font-semibold mb-4">Enter Rejection Reason</h2>
-            <textarea
-              className={`w-full h-32 p-2 border border-gray-300 rounded-lg mb-4 resize-none bg-transparent placeholder-gray-400 ${
-                rejectionReason.trim() ? "text-white" : "text-black"
-              }`}
-              placeholder="Please enter the rejection reason..."
-              value={rejectionReason}
-              onChange={(e) => setRejectionReason(e.target.value)}
-            ></textarea>
+            <div className="bg-indigo-700 rounded-2xl shadow-lg p-6 w-96 relative">
+              <button
+                onClick={closeModal}
+                className="absolute top-3 right-3 text-white text-xl hover:text-black"
+              >
+                <X />
+              </button>
+              <h2 className="text-lg font-semibold mb-4">
+                Enter Rejection Reason
+              </h2>
+              <textarea
+                className={`w-full h-32 p-2 border border-gray-300 rounded-lg mb-4 resize-none bg-transparent placeholder-gray-400 ${
+                  rejectionReason.trim() ? "text-white" : "text-black"
+                }`}
+                placeholder="Please enter the rejection reason..."
+                value={rejectionReason}
+                onChange={(e) => setRejectionReason(e.target.value)}
+              ></textarea>
 
-            <div className="flex justify-end gap-3">
-                  <button
-                    onClick={() => {
-                      setShowRejectionPopup(false);
-                      setRejectionReason("");
-                    }}
-                    className="px-4 py-2 border border-purple-300 text-purple-200 rounded-xl hover:bg-purple-600/30 transition-all duration-200 text-sm sm:text-base focus:outline-none focus:ring-1 focus:ring-purple-500"
-                  >
-                    Cancel
-                  </button>
+              <div className="flex justify-end gap-3">
+                <button
+                  onClick={() => {
+                    setShowRejectionPopup(false);
+                    setRejectionReason("");
+                  }}
+                  className="px-4 py-2 border border-purple-300 text-purple-200 rounded-xl hover:bg-purple-600/30 transition-all duration-200 text-sm sm:text-base focus:outline-none focus:ring-1 focus:ring-purple-500"
+                >
+                  Cancel
+                </button>
 
-                  <button
-                    onClick={confirmRejection}
-                    className="px-4 py-2 bg-red-600 hover:bg-red-700 transition-all duration-200 text-white rounded-xl text-sm sm:text-base disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-red-400"
-                    disabled={loading || !rejectionReason.trim()}
-                  >
-                    {loadingType === "rejected" ? "Rejecting..." : "Reject"}
-                  </button>
-                </div>
+                <button
+                  onClick={confirmRejection}
+                  className="px-4 py-2 bg-red-600 hover:bg-red-700 transition-all duration-200 text-white rounded-xl text-sm sm:text-base disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-red-400"
+                  disabled={loading || !rejectionReason.trim()}
+                >
+                  {loadingType === "rejected" ? "Rejecting..." : "Reject"}
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
         )}
       </div>
     );
@@ -1166,8 +1175,8 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           </div>
                           <div className="flex-1">
                             <p className="font-medium">
-                              <Link href={`/users/${applicant.userName}`}>
-                                {applicant.userName}
+                              <Link href={`/users/${applicant?.userName}`}>
+                                {applicant?.userName}
                               </Link>
                             </p>
                             <p className="text-sm text-indigo-200 truncate">

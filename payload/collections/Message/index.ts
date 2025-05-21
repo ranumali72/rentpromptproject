@@ -3,7 +3,10 @@ import { CollectionConfig } from "payload/types";
 
 export const Messages: CollectionConfig = {
   slug: "messages",
-  admin: { group: "Admin" },
+  admin: { group: "Admin" ,
+    hidden: ({ user }) => user.role !== "admin",
+
+  },
   fields: [
     {
       name: "chatRoom",

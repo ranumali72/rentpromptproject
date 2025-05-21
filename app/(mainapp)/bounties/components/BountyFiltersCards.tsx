@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import SearchBar from "@/components/ui/searchbar";
 import {
   Select,
@@ -32,181 +32,142 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [noMoreData, setNoMoreData] = useState(false);
   const lastBountyRef = useRef<HTMLDivElement>(null);
+  const observerRef = useRef<HTMLDivElement | null>(null);
   // console.log("user==>", user);
+ const fetchBounties = async () => {
+  if (!hasMore) return;
+
+    // if (page === 1) setLoading(true);
+  setIsLoadingMore(true);
+  try {
+    const res = await fetch(`/api2/bounties?page=${page}&limit=${limit}`);
+    const getdata = await res.json();
+    const newData = getdata?.data || [];
+
+    if (newData.length > 0) {
+      setData((prevData) => {
+        const existingIds = new Set(prevData.map((bounty) => bounty.id));
+        const uniqueNewData = newData.filter((bounty) => !existingIds.has(bounty.id));
+        return [...prevData, ...uniqueNewData];
+      });
+      setHasMore(getdata.hasMore);
+    } else {
+      setHasMore(false);
+    }
+  } catch (error) {
+    console.error("Error fetching bounties:", error);
+  } finally {
+    setIsLoadingMore(false);
+  }
+};
+
+
   useEffect(() => {
-    const fetchBounties = async () => {
-      if (!hasMore) return;
-
-      try {
-        setIsLoadingMore(true);
-        const res = await fetch(`/api2/bounties`);
-        const getdata = await res.json();
-        const newData = getdata?.data || [];
-        console.log("newData ==>", newData);
-        if (newData.length > 0) {
-          setData((prevData) => {
-            // Ensure no duplicate entries by filtering out already existing IDs
-            const existingIds = new Set(prevData.map((bounty) => bounty.id));
-            const uniqueNewData = newData.filter(
-              (bounty) => !existingIds.has(bounty.id)
-            );
-
-            return [...prevData, ...uniqueNewData];
-          });
-          setHasMore(getdata.hasMore);
-        } else {
-          setHasMore(false);
-        }
-      } catch (error) {
-        console.error("Error fetching bounties:", error);
-      } finally {
-        setIsLoadingMore(false);
-      }
-    };
-
     fetchBounties();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
 
-  const updateFilteredBounties = () => {
-    setNoMoreData(false);
-    // const filtered =
-    //   bountyStatus === "myBounty"
-    //     ? myBounties
-    //     : data
-    //       .filter((bounty) => {
-    //         if (
-    //           selectedCategory !== "all" &&
-    //           !bounty?.title
-    //             .toLowerCase()
-    //             .includes(selectedCategory.toLowerCase())
-    //         ) {
-    //           return false;
-    //         }
-    //         if (
-    //           bountyStatus !== "all" &&
-    //           bountyStatus &&
-    //           bounty.status !== bountyStatus
-    //         ) {
-    //           return false;
-    //         }
-    //         if (
-    //           searchQuery &&
-    //           !bounty.title.toLowerCase().includes(searchQuery)
-    //         ) {
-    //           return false;
-    //         }
-    //         return true;
-    //       })
-    //       .sort((a, b) => {
-    //         if (sortBy === "reward") {
-    //           const priceA =
-    //             typeof a.estimatedPrice === "string"
-    //               ? parseFloat(a.estimatedPrice.replace("$", ""))
-    //               : a.estimatedPrice;
-    //           const priceB =
-    //             typeof b.estimatedPrice === "string"
-    //               ? parseFloat(b.estimatedPrice.replace("$", ""))
-    //               : b.estimatedPrice;
-    //           return priceB - priceA;
-    //         }
-    //         if (sortBy === "posting_date") {
-    //           const dateA = new Date(a.createdAt);
-    //           const dateB = new Date(b.createdAt);
-    //           return dateB.getTime() - dateA.getTime();
-    //         }
-    //         return 0;
+  
+const updateFilteredBounties = useCallback(() => {
+  let filtered: Bounty[] = [];
 
-    //       });
-    let filtered: Bounty[] = [];
-    if (bountyStatus === "myBounty") {
-      filtered = myBounties;
-    } else if (bountyStatus === "myApplidBounties") {
-      const appliedIds = new Set(
-        (user?.bountiesApplied as { bountyId: string }[])?.map(
-          (applied) => applied.bountyId
-        )
-      );
-      filtered = data.filter((bounty) => appliedIds.has(bounty.id));
-    } else {
-      filtered = data
-        .filter((bounty) => {
-          if (
-            selectedCategory !== "all" &&
-            !bounty?.title
-              ?.toLowerCase()
-              .includes(selectedCategory.toLowerCase())
-          ) {
-            return false;
-          }
-          if (
-            bountyStatus !== "all" &&
-            bountyStatus &&
-            bounty.status !== bountyStatus
-          ) {
-            return false;
-          }
-          if (
-            searchQuery &&
-            !bounty.title.toLowerCase().includes(searchQuery)
-          ) {
-            return false;
-          }
-          return true;
-        })
-        .sort((a, b) => {
-          if (sortBy === "reward") {
-            const priceA =
-              typeof a.estimatedPrice === "string"
-                ? parseFloat(a.estimatedPrice.replace("$", ""))
-                : a.estimatedPrice;
-            const priceB =
-              typeof b.estimatedPrice === "string"
-                ? parseFloat(b.estimatedPrice.replace("$", ""))
-                : b.estimatedPrice;
-            return priceB - priceA;
-          }
-          if (sortBy === "posting_date") {
-            const dateA = new Date(a.createdAt);
-            const dateB = new Date(b.createdAt);
-            return dateB.getTime() - dateA.getTime();
-          }
-          return 0;
-        });
-    }
-    setFilteredBounties(filtered);
+  const query = searchQuery.trim().toLowerCase();
 
-    if (filtered.length === 0 && data.length > 0) {
-      setNoMoreData(true);
-    } else {
-      setNoMoreData(false);
-    }
-  };
-
-  useEffect(() => {
-    updateFilteredBounties();
-  }, [data, selectedCategory, bountyStatus, searchQuery, sortBy, myBounties]);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasMore && !isLoadingMore) {
-          setIsLoadingMore(true);
-          setPage((prevPage) => prevPage + 1);
-        }
-      },
-      { threshold: 1 }
+  if (bountyStatus === "myBounty") {
+    filtered = myBounties;
+  } else if (bountyStatus === "myApplidBounties") {
+    const appliedIds = new Set(
+      (user?.bountiesApplied || []).map((item) => item.bountyId)
     );
+    filtered = data.filter((bounty) => appliedIds.has(bounty.id));
+  } else {
+    filtered = data
+      .filter((bounty) => {
+        if (
+          selectedCategory !== "all" &&
+          !bounty.title?.toLowerCase().includes(selectedCategory.toLowerCase())
+        ) {
+          return false;
+        }
+        if (bountyStatus && bountyStatus !== "all" && bounty.status !== bountyStatus) {
+          return false;
+        }
+        if (query && !bounty.title.toLowerCase().includes(query)) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === "reward") {
+          const priceA = typeof a.estimatedPrice === "string"
+            ? parseFloat(a.estimatedPrice.replace("$", ""))
+            : a.estimatedPrice;
+          const priceB = typeof b.estimatedPrice === "string"
+            ? parseFloat(b.estimatedPrice.replace("$", ""))
+            : b.estimatedPrice;
+          return priceB - priceA;
+        }
+        if (sortBy === "posting_date") {
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        }
+        return 0;
+      });
+  }
 
-    if (lastBountyRef.current) {
-      observer.observe(lastBountyRef.current);
+  setFilteredBounties(filtered);
+  setNoMoreData(filtered.length === 0 && data.length > 0);
+}, [data, selectedCategory, bountyStatus, searchQuery, sortBy, myBounties, user]);
+
+useEffect(() => {
+  updateFilteredBounties();
+}, [updateFilteredBounties]);
+
+useEffect(() => {
+  fetchBounties();
+}, [page]);
+
+const observerCallback = useCallback(
+  (entries: IntersectionObserverEntry[]) => {
+    if (entries[0].isIntersecting && hasMore && !isLoadingMore) {
+      setPage((prevPage) => prevPage + 1);
     }
+  },
+  [hasMore, isLoadingMore]
+);
 
-    return () => {
-      if (lastBountyRef.current) {
-        observer.unobserve(lastBountyRef.current);
-      }
-    };
-  }, [hasMore, isLoadingMore]);
+useEffect(() => {
+  const observer = new IntersectionObserver(observerCallback, { threshold: 1.0 });
+  const currentRef = observerRef.current;
+  if (currentRef) observer.observe(currentRef);
+  return () => {
+    if (currentRef) observer.unobserve(currentRef);
+  };
+}, [observerCallback]);
+
+
+
+
+  // useEffect(() => {
+  //   const observer = new IntersectionObserver(
+  //     (entries) => {
+  //       if (entries[0].isIntersecting && hasMore && !isLoadingMore) {
+  //         setIsLoadingMore(true);
+  //         setPage((prevPage) => prevPage + 1);
+  //       }
+  //     },
+  //     { threshold: 1 }
+  //   );
+
+  //   if (lastBountyRef.current) {
+  //     observer.observe(lastBountyRef.current);
+  //   }
+
+  //   return () => {
+  //     if (lastBountyRef.current) {
+  //       observer.unobserve(lastBountyRef.current);
+  //     }
+  //   };
+  // }, [hasMore, isLoadingMore]);
 
   // const handleValueChange = (value: string) => {
   //   setBountyStatus(value);
@@ -290,7 +251,10 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
           </div>
         ) : filteredBounties.length > 0 ? (
           filteredBounties.map((bounty, index) => (
-            <div key={index}>
+            <div
+              key={index}
+              ref={index === filteredBounties.length - 1 ? lastBountyRef : null}
+            >
               <BountyCard
                 key={index}
                 bounty={bounty}
