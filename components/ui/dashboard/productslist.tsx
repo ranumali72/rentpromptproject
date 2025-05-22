@@ -111,6 +111,7 @@ const ProductsList = ({
                   <ActionBtn
                     slug={data.id}
                     collectionName="products"
+                    pageName="product"
                     className="flex gap-2 items-center .prevent-navigation w-full p-2"
                     onClick={(e) => e.stopPropagation()}
                   />

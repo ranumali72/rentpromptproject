@@ -680,14 +680,14 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
   const closePreview = (e: React.MouseEvent) => {
     e.stopPropagation();
-    console.log("closePreview");
+    // console.log("closePreview");
 
     setPreviewImage(null);
   };
   const renderFileContent = (message: Message) => {
     const openPreview = (e: React.MouseEvent, url: string) => {
       e.stopPropagation();
-      console.log("openPreview : ", url);
+      // console.log("openPreview : ", url);
       setPreviewImage(url);
     };
 
@@ -1343,7 +1343,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                         className="text-indigo-300"
                                       />
                                       <span className="text-sm text-white truncate max-w-xs">
-                                        {finalSubmissionPreview.filename}
+                                        {finalSubmissionPreview?.filename}
                                       </span>
                                     </div>
                                   </div>
@@ -1369,7 +1369,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                       ref={finalSubmissionInputRef}
                                       accept=".pdf,.txt,.doc,.docx,.zip"
                                       disabled={
-                                        selectedApplicant.finalSubmissions
+                                        selectedApplicant?.finalSubmissions
                                           ?.length >= 1 ||
                                         bounty.status === "completed"
                                       }
@@ -1451,11 +1451,11 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                 <div className="mb-4 text-sm bg-indigo-600 w-full px-4 py-3 rounded-lg shadow-md max-w-[70%]">
                                   <p className="font-medium mb-1">
                                     {isOwner
-                                      ? `${selectedApplicant.userName}'s proposal:`
+                                      ? `${selectedApplicant?.userName}'s proposal:`
                                       : "Your proposal:"}
                                   </p>
                                   <p className="text-indigo-100">
-                                    &quot;{selectedApplicant.approach}&quot;
+                                    &quot;{selectedApplicant?.approach}&quot;
                                   </p>
                                 </div>
 
@@ -1528,7 +1528,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                   </button>
                                   {filePreview.type === "image" ? (
                                     <img
-                                      src={filePreview.url}
+                                      src={filePreview?.url}
                                       alt="Preview"
                                       className="h-12 w-12 object-cover rounded"
                                     />

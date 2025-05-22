@@ -5,7 +5,7 @@ import { Textarea } from "../ui/textarea";
 import TooltipWrapper from "../bountysteps/tooltipWrapper";
 import { Loader2 } from "lucide-react";
 import Image from "next/image";
-
+import { motion } from "framer-motion";
 
 const StepOne = ({
   formData,
@@ -140,7 +140,10 @@ const StepOne = ({
           <label htmlFor="description" className=" text-sm font-medium mb-1">
             Bounty Description <span className="text-red-500">*</span>
           </label>
-          <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "approved")} status={formData.status}>
+          <TooltipWrapper
+            isDisabled={Boolean(id) && formData.status === "approved"}
+            status={formData.status}
+          >
             <Textarea
               id="content"
               name="content"
@@ -151,7 +154,7 @@ const StepOne = ({
               style={{ overflow: "hidden", resize: "none" }}
               rows={5}
               required
-              disabled={Boolean(id) && (formData.status === "approved")}
+              disabled={Boolean(id) && formData.status === "approved"}
             />
           </TooltipWrapper>
           <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
@@ -168,27 +171,43 @@ const StepOne = ({
         <label htmlFor="description" className=" text-sm font-medium ">
           Bounty Type <span className="text-red-500">*</span>
         </label>
-        <div className="max-h-80 overflow-y-auto pr-2 space-y-2 mt-2">
+        <>
           {isLoading ? (
-            <div className="w-full flex justify-center items-center">
-              <Loader2 className="h-6 w-6 lg:h-10 lg:w-10 animate-spin md:mt-20" />
+            <div className="w-full flex justify-center items-center ">
+              <Loader2
+                style={{ animation: "spin 1s linear infinite" }}
+                className="h-6 w-6 lg:h-10 lg:w-10 animate-spin md:mt-20"
+              />
             </div>
           ) : (
-            <>
+            // <div >
+            //   <Loader2 className="h-6 w-6 lg:h-10 lg:w-10 animate-spin md:mt-20" />
+            // </div>
+            <div className="overflow-y-auto max-h-80 pr-2 space-y-2 mt-2">
               {tagOptions.map((useCase) => {
                 const isSelected = formData.bountyType === useCase.value;
-                const isDisabled = id && (formData.status === "approved");
+                const isDisabled = id && formData.status === "approved";
                 return (
-                  <TooltipWrapper key={useCase.id} isDisabled={isDisabled} status={formData.status}>
+                  <TooltipWrapper
+                    key={useCase.id}
+                    isDisabled={isDisabled}
+                    status={formData.status}
+                  >
                     <div
                       className={`rounded-lg p-4 shadow-md cursor-pointer transition-colors duration-200 flex flex-row items-start justify-between 
                         ${isSelected ? "bg-indigo-600 border-indigo-400" : "bg-dash hover:bg-dash/30"}
                         ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
                       `}
-                      onClick={() => {if (!isDisabled) {handleUseCaseSelect(useCase);}}}
+                      onClick={() => {
+                        if (!isDisabled) {
+                          handleUseCaseSelect(useCase);
+                        }
+                      }}
                     >
                       <div>
-                        <h4 className="text-white font-semibold">{useCase.label}</h4>
+                        <h4 className="text-white font-semibold">
+                          {useCase.label}
+                        </h4>
                         <p className="text-sm text-gray-200 mt-1">
                           {useCase.description}
                         </p>
@@ -212,11 +231,13 @@ const StepOne = ({
                   </TooltipWrapper>
                 );
               })}
-            </>
+            </div>
           )}
-        </div>
+        </>
         {(errors.useCases || errors.bountyType) && (
-          <p className="text-red-500 text-sm mt-1">{errors.useCases || errors.bountyType}</p>
+          <p className="text-red-500 text-sm mt-1">
+            {errors.useCases || errors.bountyType}
+          </p>
         )}
       </div>
     </div>

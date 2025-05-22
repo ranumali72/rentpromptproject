@@ -117,9 +117,9 @@ export const handleApplicantNotifications = async ({
       const previousJoules = previousApplicant.rewardJoules || 0;
 
       if (currentJoules > 0 && currentJoules !== previousJoules) {
-        console.log(
-          `Reward change detected for ${applicantId}: ${previousJoules} -> ${currentJoules}`
-        );
+        // console.log(
+        //   `Reward change detected for ${applicantId}: ${previousJoules} -> ${currentJoules}`
+        // );
 
         // Send notification
         await sendNotificationToUser({

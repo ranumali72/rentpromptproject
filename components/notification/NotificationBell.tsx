@@ -165,7 +165,7 @@ const NotificationBell = () => {
 
       // Log for debugging
       const channelName = `my-channel-${userId}`;
-      console.log("📡 Subscribing to:", channelName);
+      // console.log("📡 Subscribing to:", channelName);
 
       // Initialize Pusher
       const pusher = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY!, {
@@ -178,7 +178,7 @@ const NotificationBell = () => {
 
       // Bind to event
       channel.bind("new-notification", (data: any) => {
-        console.log("📨 Notification received:", data);
+        // console.log("📨 Notification received:", data);
         setNotifications((prev) => [data, ...prev]);
         setCount((prev) => prev + 1);
       });

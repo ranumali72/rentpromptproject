@@ -74,7 +74,7 @@ export const handleStatusChange = async ({
   //     console.log("Socket emit failed", err);
   //   }
 
-  console.log(
-    `✅ Status change email and notification sent to ${userEmail || "[no email]"}`
-  );
+  // console.log(
+  //   `✅ Status change email and notification sent to ${userEmail || "[no email]"}`
+  // );
 };

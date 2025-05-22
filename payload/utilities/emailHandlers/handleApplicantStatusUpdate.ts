@@ -61,9 +61,9 @@ export const handleApplicantStatusUpdate = async ({
 
       
 
-      console.log(
-        `✅ Email sent to applicant (${updatedApp.applicantStatus}): ${applicant.email}`
-      );
+      // console.log(
+      //   `✅ Email sent to applicant (${updatedApp.applicantStatus}): ${applicant.email}`
+      // );
     } catch (e) {
       console.error("❌ Failed to send email to applicant", e);
     }
