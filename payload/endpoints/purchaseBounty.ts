@@ -20,12 +20,6 @@ export const purchaseBounty: any = async ({
   const { user } = req;
   const userId = user?.id;
 
-  console.log("doc>>>>>>>>>>>>>>>>>>", doc);
-  console.log("req.method>>>>>>>>>>>>>>>>>>", req.method);
-  console.log("operation>>>>>>>>>>>>>>>>>>", operation);
-  console.log("originalDoc>>>>>>>>>>>>>>>>>>", originalDoc);
-  
-
   const bounty: any = doc as Bounty;
   let payload: any;
 
@@ -106,7 +100,8 @@ export const purchaseBounty: any = async ({
       console.error("purchaseBounty error:", error)
       return res.status(500).json({ message: "Internal server error" });
     }
-  } else {
+  } 
+  else {
     if (req.method === "PATCH" && operation === "update") {
         if (bounty?.status === "denied") {
           // Fetch the user document
@@ -148,7 +143,7 @@ export const purchaseBounty: any = async ({
 
           let updatedCoinBalance;
       
-          {bounty?.deniedBounty ?
+          {(bounty?.status === "pending" && bounty?.deniedBounty) ?
           updatedCoinBalance = user?.coinBalance - bounty?.estimatedPrice : 
           updatedCoinBalance = user?.coinBalance - bounty?.updatedEstimatedPrice
         }
@@ -167,12 +162,7 @@ export const purchaseBounty: any = async ({
             throw new CustomError("Error updating user document.");
            }
         }
-          
-        else{
-          return bounty;
-        }
-  
-     
+        return bounty;
     } else {
       throw new CustomError("Bounty Creation Failed", 403);
     }

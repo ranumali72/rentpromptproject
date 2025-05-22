@@ -152,6 +152,8 @@ export default function CreateBountyForm({ user }) {
           if (response.ok) {
             const bountyData = await response.json();
             const bounty = bountyData.data;
+            console.log("get bounty>>>>>>>>>>>>>>>>", bounty);
+            
 
             const completionDate =
               bounty?.completionDate &&
@@ -210,6 +212,10 @@ export default function CreateBountyForm({ user }) {
       // }
       const BountyStatus = formData?.status === "denied" ? "pending" : (formData?.status || "pending");
       console.log("BountyStatus>>>>>>>>>>>>>>>", BountyStatus);
+
+      const updatedEstimatedPriceStatus = formData?.updatedEstimatedPrice === null || undefined ? 0 : formData?.updatedEstimatedPrice;
+      console.log("updatedEstimatedPriceStatus>>>>>>>>>>>>>>>", updatedEstimatedPriceStatus);
+
 
       const formDataToSend = new FormData();
       formDataToSend.append("title", formData.title);

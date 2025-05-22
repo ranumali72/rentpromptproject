@@ -23,6 +23,20 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
     }
   }, [formData.status, formData.estimatedPrice]);
 
+  useEffect(() => {
+    if (formData.status === "denied") {
+      setFormData((prev) => ({
+        ...prev,
+        deniedBounty: true,
+      }));
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        deniedBounty: false,
+      }));
+    }
+  }, [formData.status]);
+
   const handleInputChange = (
     e
   ) => {
@@ -64,7 +78,9 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
         <div className="flex md:flex-row flex-col gap-4 w-full">
           <div className="flex flex-col md:w-1/2">
           {JSON.stringify(formData.estimatedPrice)}
+          {JSON.stringify(formData.updatedEstimatedPrice)}
           {JSON.stringify(formData.status)}
+          {JSON.stringify(formData.deniedBounty)}
             <label htmlFor="estimatedPrice" className="block text-sm font-medium mb-1">
               Bounty Price <span className="text-red-500">*</span> :
               <span className="inline-flex items-center gap-1"></span>
