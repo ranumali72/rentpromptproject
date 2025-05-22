@@ -113,32 +113,30 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
     bounty?.applicantsLimit !== 0;
 
   const canAcceptMore = hasLimit && approvedCount < bounty.applicantsLimit;
-  console.log("canAcceptmore", canAcceptMore);
+  // console.log("canAcceptmore", canAcceptMore);
   return (
     <div className="px-6 py-4 flex flex-col relative max-h-full overflow-y-auto scrollbar-hide">
-      <div className="overflow-y-auto max-w-[85%] mb-4">
-        <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6">
-          <h3 className="font-semibold text-lg mb-2">
-            {selectedApplicant?.userName}&apos;s Proposal
-          </h3>
-          {/* {applicants?.phone && (
+      <div className="bg-indigo-800/30 p-4 rounded-lg shadow-md mb-6 overflow-y-auto max-w-[85%] mb-4">
+        <h3 className="font-semibold text-lg mb-2">
+          {selectedApplicant?.userName}&apos;s Proposal
+        </h3>
+        {/* {applicants?.phone && (
             <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
               <Link href={`tel:${applicants?.phone}`}>{applicants?.phone}</Link>
             </p>
           )} */}
-          {selectedApplicant?.linkedin && (
-            <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic">
-              <Link href={`/${selectedApplicant?.linkedin}`} target="_blank">
-                {selectedApplicant?.linkedin}
-              </Link>
-            </p>
-          )}
-          {selectedApplicant?.approach && (
-            <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic break-words whitespace-normal truncate ">
-              &apos;{selectedApplicant?.approach}&apos;
-            </p>
-          )}
-        </div>
+        {selectedApplicant?.linkedin && (
+          <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic ">
+            <Link href={`/${selectedApplicant?.linkedin}`} target="_blank">
+              {selectedApplicant?.linkedin}
+            </Link>
+          </p>
+        )}
+        {selectedApplicant?.approach && (
+          <p className="text-gray-200 border-l-2 border-indigo-500 pl-3 italic break-words whitespace-normal truncate ">
+            &apos;{selectedApplicant?.approach}&apos;
+          </p>
+        )}
       </div>
 
       {selectedApplicant?.relatedFile[0]?.url && (

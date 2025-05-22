@@ -17,7 +17,7 @@ export const sendApprovalEmail = async ({
   operation: "create" | "update";
 }) => {
   if (operation !== "update" || !previousDoc) {
-    console.log("New bounty creation detected. Skipping email.");
+    // console.log("New bounty creation detected. Skipping email.");
     return;
   }
   try {
@@ -25,7 +25,7 @@ export const sendApprovalEmail = async ({
       collection: "users",
       id: doc?.user?.id ? doc?.user?.id : doc?.user,
     });
-
+// console.log("bountyOwner",bountyOwner)
     if (!bountyOwner || typeof bountyOwner !== "object") {
       console.warn("Bounty owner not found or invalid format.");
       return;
@@ -53,7 +53,7 @@ export const sendApprovalEmail = async ({
             (oldApp) => oldApp.userId === newApp.userId
           );
         });
-
+// console.log("akdjfkd",newEntries)
         if (newEntries.length > 0) {
           const newlyAdded = newEntries[newEntries.length - 1];
           await handleNewApplicant({

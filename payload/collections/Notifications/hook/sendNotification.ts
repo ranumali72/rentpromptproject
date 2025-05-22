@@ -32,7 +32,7 @@ export const notifyUser: AfterChangeHook = async ({ doc, operation }) => {
             createdAt: doc.createdAt,
           });
 
-          console.log("✅ Notification sent to:", channelName);
+          // console.log("✅ Notification sent to:", channelName);
         } catch (err) {
           console.error("❌ Failed to trigger Pusher event:", err);
         }

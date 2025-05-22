@@ -89,7 +89,6 @@ const Page = async ({ params: { slug } }: PageProps) => {
   });
 
   const bounty = bountyData.docs[0];
-
   if (!bounty) {
     return <div>Bounty not found</div>;
   }
@@ -105,12 +104,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
     return daysLeft;
   };
 
-  const applyExpireDate = new Date(bounty.applyExpireDate as string);
-  const isApplyExpired = currentDate > applyExpireDate;
+  // const applyExpireDate = new Date(bounty.applyExpireDate as string);
+  // const isApplyExpired = currentDate > applyExpireDate;
 
-  const { createdAt, completionDate } = bounty;
+  // const { createdAt, completionDate } = bounty;
   const daysLeft = calculateDaysLeft();
-  const isExpired = daysLeft < 0;
+  // const isExpired = daysLeft < 0;
 
   const bountyUser = bounty.user as User;
   const userName =
@@ -120,7 +119,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
 
   const userImage = (bounty?.user as any)?.profileImage?.url;
 
-  const isCompleted = bounty.status === "completed";
+  // const isCompleted = bounty.status === "completed";
 
   const applicant = bounty.applicants as any[];
   const applicantsCount = applicant.length;
@@ -128,6 +127,31 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const isApplicantsLimitReached =
     applicantsCount >= (bounty.applicantsLimit as number);
 
+
+
+
+// const currentDate = new Date();
+
+// Helper to remove time from date
+const getDateOnly = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+// Parse bounty dates
+const completionDate = new Date(bounty.completionDate as string);
+const applyExpireDate = new Date(bounty.applyExpireDate as string);
+
+// Get date-only for accurate comparisons
+const today = getDateOnly(currentDate);
+const applyExpireDay = getDateOnly(applyExpireDate);
+const completionDay = getDateOnly(completionDate);
+
+// Condition: Can still apply?
+const isApplyExpired = today > applyExpireDay;
+
+// Condition: Show "Completed" only AFTER completion date
+const isCompleted = bounty.status === "completed" && today > completionDay;
+
+// Condition: Expired based on completionDate
+const isExpired = today > completionDay;
   return (
     <>
       <Loader />
@@ -135,11 +159,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
       <Container>
         {(bounty?.applicants as any)?.map((applicant: any) => {
           if (applicant?.userId === user?.id) {
-            return ( 
-              <ApplicationStatusMessage
-                applicant={applicant}
-              />
-            );
+            return <ApplicationStatusMessage applicant={applicant} />;
           }
           return null;
         })}

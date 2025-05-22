@@ -36,7 +36,7 @@ const ApplyBounty: React.FC<PageProps> = ({
   }
   //--------------------------------------------------deleting bounty---------------------------------------------------------
   const deleteBounty = async (bounty: Bounty) => {
-    if (bounty.status === "approved") {
+    if (bounty.status === "approved" || bounty.status === "expired") {
       toast.error("Cannot delete an approved bounty");
       return;
     }
@@ -317,99 +317,118 @@ const ApplyBounty: React.FC<PageProps> = ({
         ) : (
           <div className="flex flex-row items-start">
             <Dialog open={dialogOpen}>
-            <DialogTrigger asChild>
-  <div className="relative flex items-center gap-2 w-full">
-    <Button
-      onClick={message}
-      variant="gradient"
-      className="relative bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm text-white w-full"
-      disabled={loading || isApplied}
-    >
-      {isApplied ? (
-        <>
-          {bounty?.applicants?.map((applicant: any) => {
-            if (applicant.userId === user?.id) {
-              if (applicant.applicantStatus === "approved")
-                return (
-                  <span key={applicant.id} className="text-white">
-                    Accepted
-                  </span>
-                );
-              if (applicant.applicantStatus === "rejected")
-                return (
-                  <span key={applicant.id} className="text-white">
-                    Rejected
-                  </span>
-                );
-              return (
-                <span key={applicant.id} className="text-white">
-                  Pending
-                </span>
-              );
-            }
-          })}
-        </>
-      ) : (
-        "Apply"
-      )}
-    </Button>
-
-    {isApplied && (
-      <>
-        {bounty?.applicants?.map((applicant: any) => {
-          if (applicant.userId === user?.id) {
-            let color = "text-yellow-400";
-            let defaultMessage = "Your application is pending review.";
-
-            if (applicant.applicantStatus === "approved") {
-              color = "text-green-400";
-              defaultMessage = "Your application has been accepted!";
-            } else if (applicant.applicantStatus === "rejected") {
-              color = "text-red-400";
-              defaultMessage = "Your application has been rejected.";
-            }
-
-            return (
-              <div key={applicant.id} className="relative inline-block group">
-                <span className={`${color} cursor-pointer`}>
-                  <Info size={16} />
-                </span>
-                <div className="absolute left-1/2 transform -translate-x-1/2 -bottom-2 translate-y-full z-50 hidden group-hover:block w-64 bg-white border border-gray-200 text-black text-sm p-3 rounded-lg shadow-lg">
-                  <div className="font-medium mb-1 flex items-center gap-2">
-                    {applicant.applicantStatus === "approved" && (
+              <DialogTrigger asChild>
+                <div className="relative flex items-center gap-2 w-full">
+                  <Button
+                    onClick={message}
+                    variant="gradient"
+                    className="relative bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm text-white w-full"
+                    disabled={loading || isApplied}
+                  >
+                    {isApplied ? (
                       <>
-                        <CheckCircle className="text-green-500" size={16} />
-                        <span>Accepted</span>
+                        {bounty?.applicants?.map((applicant: any) => {
+                          if (applicant.userId === user?.id) {
+                            if (applicant.applicantStatus === "approved")
+                              return (
+                                <span key={applicant.id} className="text-white">
+                                  Accepted
+                                </span>
+                              );
+                            if (applicant.applicantStatus === "rejected")
+                              return (
+                                <span key={applicant.id} className="text-white">
+                                  Rejected
+                                </span>
+                              );
+                            return (
+                              <span key={applicant.id} className="text-white">
+                                Pending
+                              </span>
+                            );
+                          }
+                        })}
                       </>
+                    ) : (
+                      "Apply"
                     )}
-                    {applicant.applicantStatus === "rejected" && (
-                      <>
-                        <XCircle className="text-red-500" size={16} />
-                        <span>Rejected</span>
-                      </>
-                    )}
-                    {applicant.applicantStatus === "pending" && (
-                      <>
-                        <Clock className="text-yellow-500" size={16} />
-                        <span>Pending</span>
-                      </>
-                    )}
-                  </div>
-                  <p className="text-gray-700">{applicant.message || defaultMessage}</p>
-                  {applicant.rejectionReason && applicant.applicantStatus === "rejected" && (
-                    <div className="mt-2 p-2 bg-red-50 text-red-600 text-xs rounded">
-                      <strong>Reason:</strong> {applicant.rejectionReason}
-                    </div>
+                  </Button>
+
+                  {isApplied && (
+                    <>
+                      {bounty?.applicants?.map((applicant: any) => {
+                        if (applicant.userId === user?.id) {
+                          let color = "text-yellow-400";
+                          let defaultMessage =
+                            "Your application is pending review.";
+
+                          if (applicant.applicantStatus === "approved") {
+                            color = "text-green-400";
+                            defaultMessage =
+                              "Your application has been accepted!";
+                          } else if (applicant.applicantStatus === "rejected") {
+                            color = "text-red-400";
+                            defaultMessage =
+                              "Your application has been rejected.";
+                          }
+
+                          return (
+                            <div
+                              key={applicant.id}
+                              className="relative inline-block group"
+                            >
+                              <span className={`${color} cursor-pointer`}>
+                                <Info size={16} />
+                              </span>
+                              <div className="absolute left-1/2 transform -translate-x-1/2 -bottom-2 translate-y-full z-50 hidden group-hover:block w-64 bg-white border border-gray-200 text-black text-sm p-3 rounded-lg shadow-lg">
+                                <div className="font-medium mb-1 flex items-center gap-2">
+                                  {applicant.applicantStatus === "approved" && (
+                                    <>
+                                      <CheckCircle
+                                        className="text-green-500"
+                                        size={16}
+                                      />
+                                      <span>Accepted</span>
+                                    </>
+                                  )}
+                                  {applicant.applicantStatus === "rejected" && (
+                                    <>
+                                      <XCircle
+                                        className="text-red-500"
+                                        size={16}
+                                      />
+                                      <span>Rejected</span>
+                                    </>
+                                  )}
+                                  {applicant.applicantStatus === "pending" && (
+                                    <>
+                                      <Clock
+                                        className="text-yellow-500"
+                                        size={16}
+                                      />
+                                      <span>Pending</span>
+                                    </>
+                                  )}
+                                </div>
+                                <p className="text-gray-700">
+                                  {applicant.message || defaultMessage}
+                                </p>
+                                {applicant.rejectionReason &&
+                                  applicant.applicantStatus === "rejected" && (
+                                    <div className="mt-2 p-2 bg-red-50 text-red-600 text-xs rounded">
+                                      <strong>Reason:</strong>{" "}
+                                      {applicant.rejectionReason}
+                                    </div>
+                                  )}
+                              </div>
+                            </div>
+                          );
+                        }
+                      })}
+                    </>
                   )}
                 </div>
-              </div>
-            );
-          }
-        })}
-      </>
-    )}
-  </div>
-</DialogTrigger>
+              </DialogTrigger>
 
               {/* <Dialog open={dialogOpen}> */}
               <DialogContent className="sm:max-w-[425px] text-center justify-between font-bold shadow-md">

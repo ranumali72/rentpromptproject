@@ -11,7 +11,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
   const [initialCompletionDate] = useState(formData.completionDate);
   const [initialApplyExpireDate] = useState(formData.applyExpireDate);
 
-  const originalApprovedPriceRef = useRef<number | null>(null);
+  const originalApprovedPriceRef = useRef(null);
 
   useEffect(() => {
     if (
@@ -24,9 +24,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
   }, [formData.status, formData.estimatedPrice]);
 
   const handleInputChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    e
   ) => {
     const { name, value } = e.target;
 
@@ -174,7 +172,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                 }
               }}
               min={0}
-              className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
+              className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
               placeholder="Enter bounty price"
               required
               autoComplete="off"
@@ -195,7 +193,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
               = ₹1 INR ≈ $0.012 USD)
             </p>
           </div>
-          <div className="flex flex-col md:w-1/2">
+          <div className="flex flex-col w-full md:w-1/2">
             <label className="block text-sm font-medium mb-1">
               Number of Accepted Applicants{" "}
               <span className="text-red-500">*</span>{" "}
@@ -229,8 +227,9 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
           </div>
         </div>
 
-        <div className="flex flex-row gap-4 w-full">
-          <div className="flex flex-col w-1/2">
+        {/* Dates - Now fully responsive */}
+        <div className="flex flex-col md:flex-row gap-4 w-full">
+          <div className="flex flex-col w-full md:w-1/2">
             <label className="block text-sm font-medium mb-1">
               Bounty Completion Date <span className="text-red-500">*</span>
             </label>
@@ -295,7 +294,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
             </p>
           </div>
 
-          <div className="flex flex-col w-1/2">
+          <div className="flex flex-col w-full md:w-1/2">
             <label className="block text-sm font-medium mb-1">
               Bounty Expiry Date <span className="text-red-500">*</span>
             </label>

@@ -4,6 +4,8 @@ import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import TooltipWrapper from "../bountysteps/tooltipWrapper";
 import { Loader2 } from "lucide-react";
+import Image from "next/image";
+import { motion } from "framer-motion";
 
 const StepOne = ({
   formData,
@@ -165,11 +167,9 @@ const StepOne = ({
               placeholder="Enter Bounty Description"
               value={formData.content}
               onChange={handleInputChange}
-              // className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
               className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:cursor-not-allowed disabled:opacity-100"
               style={{ overflow: "hidden", resize: "none" }}
               rows={5}
-              // col={50}
               required
               disabled={Boolean(id) && formData.status === "approved"}
             />
@@ -188,15 +188,21 @@ const StepOne = ({
         <label htmlFor="description" className=" text-sm font-medium ">
           Bounty Type <span className="text-red-500">*</span>
         </label>
-        <div className="max-h-80 overflow-y-auto pr-2 space-y-2 mt-2">
+        <>
           {isLoading ? (
-            <div className="w-full flex justify-center items-center">
-              <Loader2 className="h-6 w-6 lg:h-10 lg:w-10 animate-spin md:mt-20" />
+            <div className="w-full flex justify-center items-center ">
+              <Loader2
+                style={{ animation: "spin 1s linear infinite" }}
+                className="h-6 w-6 lg:h-10 lg:w-10 animate-spin md:mt-20"
+              />
             </div>
           ) : (
-            <>
+            // <div >
+            //   <Loader2 className="h-6 w-6 lg:h-10 lg:w-10 animate-spin md:mt-20" />
+            // </div>
+            <div className="overflow-y-auto max-h-80 pr-2 space-y-2 mt-2">
               {tagOptions.map((useCase) => {
-                const isSelected = formData.bountyType === useCase.value; // Check first element only
+                const isSelected = formData.bountyType === useCase.value;
                 const isDisabled = id && formData.status === "approved";
                 return (
                   <TooltipWrapper
@@ -206,9 +212,9 @@ const StepOne = ({
                   >
                     <div
                       className={`rounded-lg p-4 shadow-md cursor-pointer transition-colors duration-200 flex flex-row items-start justify-between 
-                ${isSelected ? "bg-indigo-600 border-indigo-400" : "bg-dash hover:bg-dash/30"}
-                ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
-              `}
+                        ${isSelected ? "bg-indigo-600 border-indigo-400" : "bg-dash hover:bg-dash/30"}
+                        ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
+                      `}
                       onClick={() => {
                         if (!isDisabled) {
                           handleUseCaseSelect(useCase);
@@ -223,17 +229,28 @@ const StepOne = ({
                           {useCase.description}
                         </p>
                       </div>
-                      <p className="text-sm text-white mt-2">
-                        Price:{" "}
-                        <span className="font-medium">{useCase.price}</span>
-                      </p>
+                      <div className="flex items-center gap-1">
+                        <p className="text-sm text-white mt-2">
+                          <span className="font-medium">{useCase.price}</span>
+                        </p>
+                        <div className="flex -rotate-45 mt-2">
+                          <div className="motion-preset-stretch motion-duration-2000">
+                            <Image
+                              src="/img/coin-png.png"
+                              width={20}
+                              height={20}
+                              alt="Coin"
+                            />
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </TooltipWrapper>
                 );
               })}
-            </>
+            </div>
           )}
-        </div>
+        </>
         {(errors.useCases || errors.bountyType) && (
           <p className="text-red-500 text-sm mt-1">
             {errors.useCases || errors.bountyType}

@@ -42,6 +42,7 @@ const BountyFiltersCards = ({ user, myBounties }: BountyFiltersCardsProps) => {
   try {
     const res = await fetch(`/api2/bounties?page=${page}&limit=${limit}`);
     const getdata = await res.json();
+    console.log("getdata ==>",getdata)
     const newData = getdata?.data || [];
 
     if (newData.length > 0) {

@@ -52,5 +52,5 @@ export const handleNewApplicant = async ({
     html,
   });
 
-  console.log(`✅ Applicant email sent to ${userEmail}`);
+  // console.log(`✅ Applicant email sent to ${userEmail}`);
 };

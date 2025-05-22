@@ -69,7 +69,7 @@ function ActionBtn({
         onConfirm={confirmDelete}
         onCancel={closeModal}
         title="Confirm Deletion"
-        message={`Are you sure you want to delete this ${collectionName ? collectionName : pageName}?`}
+        message={`Are you sure you want to delete this  ${collectionName?.slice(0,-1)}?`}
       />
     </>
   );

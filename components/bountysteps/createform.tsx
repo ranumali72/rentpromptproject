@@ -36,7 +36,6 @@ export default function CreateBountyForm({ user }) {
     needsApproval: "",
     tags: [],
     slug: "",
-    // status: "",
     useCases: [],
     bountyType: "",
     status: "",
@@ -374,50 +373,34 @@ export default function CreateBountyForm({ user }) {
 
             <div>{renderStep()}</div>
 
-            <div className="flex max-md:flex-col md:justify-between pt-4">
-              <div className="flex gap-4 max-md:justify-between">
+            {/* Updated Button Container with responsive button labels */}
+            <div className="flex flex-row justify-between pt-4 gap-2 sm:gap-4">
+              {/* Left Side Buttons (Cancel/Previous) */}
+              <div className="flex gap-2 sm:gap-4">
                 {currentStep !== 1 && (
                   <button
                     onClick={prevStep}
-                    className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
+                    className="bg-white text-indigo-800 font-semibold py-2 px-3 sm:px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
                   >
-                    Previous
+                    <span className="hidden sm:inline">Previous</span>
+                    <span className="sm:hidden">Previous</span>
                   </button>
                 )}
 
-                {/* Cancel Button (Only on Step 1) */}
-                {currentStep === 1 && (
-                  <button
-                    onClick={() => setIsModalOpen(true)}
-                    className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
-                  >
-                    Cancel
-                  </button>
-                )}
-
-                {currentStep === 2 && (
-                  <button
-                    onClick={() => setIsModalOpen(true)}
-                    className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
-                  >
-                    Cancel
-                  </button>
-                )}
-
-                {currentStep === 3 && (
-                  <button
-                    onClick={() => setIsModalOpen(true)}
-                    className="bg-white text-indigo-800 font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
-                  >
-                    Cancel
-                  </button>
-                )}
+                {/* Cancel Button (Shown on all steps) */}
+                <button
+                  onClick={() => setIsModalOpen(true)}
+                  className="bg-white text-indigo-800 font-semibold py-2 px-3 sm:px-6 rounded-lg shadow-md hover:bg-slate-200 hover:shadow-lg transition-all duration-300"
+                >
+                  <span className="hidden sm:inline">Cancel</span>
+                  <span className="sm:hidden">Cancel</span>
+                </button>
               </div>
 
+              {/* Right Side Buttons (Save & Next or Submit/Publish) */}
               {currentStep === 2 ? (
-                <div className="flex max-md:justify-between gap-4 max-md:mt-3">
-                  {/* Publish Button (Without Approval) */}
-
+                <div className="flex gap-2 sm:gap-4">
+                  {/* Submit Button */}
                   <button
                     onClick={() => {
                       if (formData.status === "approved") {
@@ -436,7 +419,7 @@ export default function CreateBountyForm({ user }) {
                       clickedButton === "publish"
                         ? "bg-gray-400 cursor-not-allowed"
                         : "bg-green-600 hover:bg-green-700"
-                    } text-white py-2 px-6 rounded-lg font-semibold shadow-md transition-all duration-300`}
+                    } text-white py-2 px-3 sm:px-6 rounded-lg font-semibold shadow-md transition-all duration-300`}
                     disabled={
                       !formData.termsAccepted ||
                       !formData.estimatedPrice ||
@@ -446,11 +429,17 @@ export default function CreateBountyForm({ user }) {
                       clickedButton === "publish"
                     }
                   >
-                    {isLoading && clickedButton === "submit"
-                      ? "Submitting..."
-                      : "Submit"}
+                    {isLoading && clickedButton === "submit" ? (
+                      "Submitting..."
+                    ) : (
+                      <>
+                        <span className="hidden sm:inline">Submit</span>
+                        <span className="sm:hidden">Submit</span>
+                      </>
+                    )}
                   </button>
 
+                  {/* Publish Button */}
                   <button
                     onClick={() => {
                       if (formData.status === "approved") {
@@ -469,7 +458,7 @@ export default function CreateBountyForm({ user }) {
                       clickedButton === "submit"
                         ? "bg-gray-400 cursor-not-allowed"
                         : "bg-indigo-600 hover:bg-indigo-700"
-                    } text-white py-2 px-6 rounded-lg font-semibold shadow-md transition-all duration-300`}
+                    } text-white py-2 px-3 sm:px-6 rounded-lg font-semibold shadow-md transition-all duration-300`}
                     disabled={
                       !formData.termsAccepted ||
                       !formData.estimatedPrice ||
@@ -479,17 +468,23 @@ export default function CreateBountyForm({ user }) {
                       clickedButton === "submit"
                     }
                   >
-                    {isLoading && clickedButton === "publish"
-                      ? "Publishing..."
-                      : "Publish"}
+                    {isLoading && clickedButton === "publish" ? (
+                      "Publishing..."
+                    ) : (
+                      <>
+                        <span className="hidden sm:inline">Publish</span>
+                        <span className="sm:hidden">Publish</span>
+                      </>
+                    )}
                   </button>
                 </div>
               ) : (
                 <button
                   onClick={nextStep}
-                  className="bg-indigo-600 text-white py-2 px-10 rounded-lg font-semibold shadow-md hover:bg-indigo-700 transition-all duration-300"
+                  className="bg-indigo-600 text-white py-2 px-3 sm:px-10 rounded-lg font-semibold shadow-md hover:bg-indigo-700 transition-all duration-300"
                 >
-                  Save & Next
+                  <span className="hidden sm:inline">Save & Next</span>
+                  <span className="sm:hidden">Next</span>
                 </button>
               )}
             </div>
@@ -506,15 +501,14 @@ export default function CreateBountyForm({ user }) {
         message={`Are you sure you want to cancel?`}
       />
 
-<CustomDialogWithDash
-  isOpen={submitConfirmModal}
-  onClose={() => {
-    setSubmitConfirmModal(false);
-    setClickedButton("");
-  }}
-  onConfirm={() => handleSubmitWrapper(clickedButton)}
-/>
-
+      <CustomDialogWithDash
+        isOpen={submitConfirmModal}
+        onClose={() => {
+          setSubmitConfirmModal(false);
+          setClickedButton("");
+        }}
+        onConfirm={() => handleSubmitWrapper(clickedButton)}
+      />
     </>
   );
 }
