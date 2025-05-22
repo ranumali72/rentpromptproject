@@ -4,6 +4,8 @@ import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import TooltipWrapper from "../bountysteps/tooltipWrapper";
 import { Loader2 } from "lucide-react";
+import Image from "next/image";
+
 
 const StepOne = ({
   formData,
@@ -138,23 +140,18 @@ const StepOne = ({
           <label htmlFor="description" className=" text-sm font-medium mb-1">
             Bounty Description <span className="text-red-500">*</span>
           </label>
-          <TooltipWrapper
-            isDisabled={Boolean(id) && formData.status === "approved"}
-            status={formData.status}
-          >
+          <TooltipWrapper isDisabled={Boolean(id) && (formData.status === "approved")} status={formData.status}>
             <Textarea
               id="content"
               name="content"
               placeholder="Enter Bounty Description"
               value={formData.content}
               onChange={handleInputChange}
-              // className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400"
               className=" text-white bg-dash border-indigo-500 focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:cursor-not-allowed disabled:opacity-100"
               style={{ overflow: "hidden", resize: "none" }}
               rows={5}
-              // col={50}
               required
-              disabled={Boolean(id) && formData.status === "approved"}
+              disabled={Boolean(id) && (formData.status === "approved")}
             />
           </TooltipWrapper>
           <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
@@ -179,37 +176,38 @@ const StepOne = ({
           ) : (
             <>
               {tagOptions.map((useCase) => {
-                const isSelected = formData.bountyType === useCase.value; // Check first element only
-                const isDisabled = id && formData.status === "approved";
+                const isSelected = formData.bountyType === useCase.value;
+                const isDisabled = id && (formData.status === "approved");
                 return (
-                  <TooltipWrapper
-                    key={useCase.id}
-                    isDisabled={isDisabled}
-                    status={formData.status}
-                  >
+                  <TooltipWrapper key={useCase.id} isDisabled={isDisabled} status={formData.status}>
                     <div
                       className={`rounded-lg p-4 shadow-md cursor-pointer transition-colors duration-200 flex flex-row items-start justify-between 
-                ${isSelected ? "bg-indigo-600 border-indigo-400" : "bg-dash hover:bg-dash/30"}
-                ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
-              `}
-                      onClick={() => {
-                        if (!isDisabled) {
-                          handleUseCaseSelect(useCase);
-                        }
-                      }}
+                        ${isSelected ? "bg-indigo-600 border-indigo-400" : "bg-dash hover:bg-dash/30"}
+                        ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
+                      `}
+                      onClick={() => {if (!isDisabled) {handleUseCaseSelect(useCase);}}}
                     >
                       <div>
-                        <h4 className="text-white font-semibold">
-                          {useCase.label}
-                        </h4>
+                        <h4 className="text-white font-semibold">{useCase.label}</h4>
                         <p className="text-sm text-gray-200 mt-1">
                           {useCase.description}
                         </p>
                       </div>
-                      <p className="text-sm text-white mt-2">
-                        Price:{" "}
-                        <span className="font-medium">{useCase.price}</span>
-                      </p>
+                      <div className="flex items-center gap-1">
+                        <p className="text-sm text-white mt-2">
+                          <span className="font-medium">{useCase.price}</span>
+                        </p>
+                        <div className="flex -rotate-45 mt-2">
+                          <div className="motion-preset-stretch motion-duration-2000">
+                            <Image
+                              src="/img/coin-png.png"
+                              width={20}
+                              height={20}
+                              alt="Coin"
+                            />
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </TooltipWrapper>
                 );
@@ -218,9 +216,7 @@ const StepOne = ({
           )}
         </div>
         {(errors.useCases || errors.bountyType) && (
-          <p className="text-red-500 text-sm mt-1">
-            {errors.useCases || errors.bountyType}
-          </p>
+          <p className="text-red-500 text-sm mt-1">{errors.useCases || errors.bountyType}</p>
         )}
       </div>
     </div>
