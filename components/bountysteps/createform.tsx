@@ -29,6 +29,8 @@ export default function CreateBountyForm({ user }) {
     applyExpireDate: "",
     applicantsLimit: "",
     estimatedPrice: "",
+    updatedEstimatedPrice: "",
+    deniedBounty: "",
     product_files: null,
     termsAccepted: "",
     needsApproval: "",
@@ -46,6 +48,7 @@ export default function CreateBountyForm({ user }) {
     bountyType: "",
     tags: "",
     estimatedPrice: "",
+    updatedEstimatedPrice: "",
     completionDate: "",
     applyExpireDate: "",
     applicantsLimit: "",
@@ -149,6 +152,8 @@ export default function CreateBountyForm({ user }) {
           if (response.ok) {
             const bountyData = await response.json();
             const bounty = bountyData.data;
+            console.log("get bounty>>>>>>>>>>>>>>>>", bounty);
+            
 
             const completionDate =
               bounty?.completionDate &&
@@ -167,6 +172,8 @@ export default function CreateBountyForm({ user }) {
               applicantsLimit: bounty.applicantsLimit,
               estimatedPrice:
                 bounty?.estimatedPrice === 0 ? 0 : bounty?.estimatedPrice,
+              updatedEstimatedPrice: bounty?.updatedEstimatedPrice === undefined ? 0 : bounty?.updatedEstimatedPrice,
+              deniedBounty: bounty?.deniedBounty || "",
               product_files: bounty?.product_files || "",
               termsAccepted: "",
               slug: bounty?.slug || "",
@@ -192,15 +199,24 @@ export default function CreateBountyForm({ user }) {
     setIsLoading(true);
 
     try {
+      console.log("formData>>>>>>>>>>>>>>>", formData);
+      
       const userCoinBalance = user?.coinBalance ?? 0;
       const estimatedPrice = parseFloat(formData.estimatedPrice);
+      const updatedEstimatedPrice = parseFloat(formData.updatedEstimatedPrice);
 
-      if (userCoinBalance < estimatedPrice) {
-        toast.error("Insufficient balance. Please recharge your account.");
-        setIsLoading(false);
-        return;
-      }
+      // if (userCoinBalance < estimatedPrice) {
+      //   toast.error("Insufficient balance. Please recharge your account.");
+      //   setIsLoading(false);
+      //   return;
+      // }
       const BountyStatus = formData?.status === "denied" ? "pending" : (formData?.status || "pending");
+      console.log("BountyStatus>>>>>>>>>>>>>>>", BountyStatus);
+
+      const updatedEstimatedPriceStatus = formData?.updatedEstimatedPrice === null || undefined ? 0 : formData?.updatedEstimatedPrice;
+      console.log("updatedEstimatedPriceStatus>>>>>>>>>>>>>>>", updatedEstimatedPriceStatus);
+
+
       const formDataToSend = new FormData();
       formDataToSend.append("title", formData.title);
       formDataToSend.append("content", formData.content);
@@ -208,6 +224,8 @@ export default function CreateBountyForm({ user }) {
       formDataToSend.append("applyExpireDate", formData.applyExpireDate);
       formDataToSend.append("applicantsLimit", formData.applicantsLimit);
       formDataToSend.append("estimatedPrice", formData.estimatedPrice);
+      formDataToSend.append("updatedEstimatedPrice", formData.updatedEstimatedPrice);
+      formDataToSend.append("deniedBounty", formData.deniedBounty);
       formDataToSend.append("bountyType", formData.bountyType);
       formData.useCases.forEach((useCaseId) => {
         formDataToSend.append("useCases", useCaseId);
@@ -336,6 +354,7 @@ export default function CreateBountyForm({ user }) {
       case 2:
         return (
           <StepTwo
+            user={user}
             formData={formData}
             setFormData={setFormData}
             errors={errors}

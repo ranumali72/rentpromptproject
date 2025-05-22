@@ -6,7 +6,7 @@ import Link from "next/link";
 import PdfUpload from "./PDFUpload";
 import TooltipWrapper from "../bountysteps/tooltipWrapper";
 
-const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
+const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
   const [imageError, setImageError] = useState("");
   const [initialCompletionDate] = useState(formData.completionDate);
   const [initialApplyExpireDate] = useState(formData.applyExpireDate);
@@ -15,13 +15,27 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
 
   useEffect(() => {
     if (
-      formData.status === "approved" &&
+      (formData.status === "approved" || formData.status === "pending") &&
       originalApprovedPriceRef.current === null &&
       formData.estimatedPrice
     ) {
       originalApprovedPriceRef.current = parseFloat(formData.estimatedPrice);
     }
   }, [formData.status, formData.estimatedPrice]);
+
+  useEffect(() => {
+    if (formData.status === "denied") {
+      setFormData((prev) => ({
+        ...prev,
+        deniedBounty: true,
+      }));
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        deniedBounty: false,
+      }));
+    }
+  }, [formData.status]);
 
   const handleInputChange = (
     e
@@ -63,11 +77,12 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
       <div className=" space-y-6">
         <div className="flex md:flex-row flex-col gap-4 w-full">
           <div className="flex flex-col md:w-1/2">
-            <label
-              htmlFor="estimatedPrice"
-              className="block text-sm font-medium mb-1"
-            >
-              Bounty Price <span className="text-red-500">*</span>
+          {JSON.stringify(formData.estimatedPrice)}
+          {JSON.stringify(formData.updatedEstimatedPrice)}
+          {JSON.stringify(formData.status)}
+          {JSON.stringify(formData.deniedBounty)}
+            <label htmlFor="estimatedPrice" className="block text-sm font-medium mb-1">
+              Bounty Price <span className="text-red-500">*</span> :
               <span className="inline-flex items-center gap-1"></span>
             </label>
             <Input
@@ -77,6 +92,8 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
               value={formData.estimatedPrice || ""}
               onChange={(e) => {
                 const value = e.target.value;
+                console.log("Inside onchange>>>>>>>>>>>>>");
+                
 
                 if (value === "") {
                   setFormData((prev) => ({
@@ -91,33 +108,79 @@ const StepTwo = ({ formData, setFormData, errors, setErrors, id }) => {
                 }
 
                 const newPrice = parseFloat(value);
-
                 if (isNaN(newPrice)) return;
 
-                if (formData.status === "approved") {
-                  const originalPrice = originalApprovedPriceRef.current ?? 0;
+                const originalPrice = originalApprovedPriceRef.current ?? 0;
+              
+                if (formData.status === "approved" || formData.status === "pending") {
+                  const priceDifference = newPrice - originalPrice;
 
-                  if (newPrice >= originalPrice) {
+                  if (newPrice < originalPrice) {
                     setFormData((prev) => ({
                       ...prev,
                       estimatedPrice: value,
                     }));
                     setErrors((prevErrors) => ({
                       ...prevErrors,
-                      estimatedPrice: "",
+                      estimatedPrice: "You cannot decrease the bounty price after approval.",
                     }));
-                  } else {
+                    return;
+                  } else if (priceDifference > user?.coinBalance) {
+                    setFormData((prev) => ({
+                      ...prev,
+                      estimatedPrice: value,
+                    }));
                     setErrors((prevErrors) => ({
                       ...prevErrors,
-                      estimatedPrice:
-                        "You cannot decrease the bounty price after approval.",
+                      estimatedPrice: "Insufficient balance to increase the bounty price.",
                     }));
-                  }
-                } else {
+                    return;
+                  } else {
+              
+                  // Valid input
                   setFormData((prev) => ({
                     ...prev,
                     estimatedPrice: value,
+                    updatedEstimatedPrice: priceDifference,
                   }));
+                  setErrors((prevErrors) => ({
+                    ...prevErrors,
+                    estimatedPrice: "",
+                  })); }
+
+                  // if (newPrice >= originalPrice) {
+                  //   setFormData((prev) => ({
+                  //     ...prev,
+                  //     estimatedPrice: value,
+                  //   }));
+                  //   setErrors((prevErrors) => ({
+                  //     ...prevErrors,
+                  //     estimatedPrice: "",
+                  //   }));
+                  // } else {
+                  //   setFormData((prev) => ({
+                  //     ...prev,
+                  //     estimatedPrice: value,
+                  //   }));
+
+                  //   setErrors((prevErrors) => ({
+                  //     ...prevErrors,
+                  //     estimatedPrice: "You cannot decrease the bounty price after approval.",
+                  //   }));
+                  // }
+                } else {
+                  if(formData.status === "denied") {
+                    setFormData((prev) => ({
+                      ...prev,
+                      estimatedPrice: value,
+                      deniedBounty: true,
+                    }));
+                  } else {
+                    setFormData((prev) => ({
+                      ...prev,
+                      estimatedPrice: value,
+                    }));
+                  }
                   setErrors((prevErrors) => ({
                     ...prevErrors,
                     estimatedPrice: "",
