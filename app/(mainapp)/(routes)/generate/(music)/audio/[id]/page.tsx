@@ -126,7 +126,7 @@ const ModelDetails = () => {
       const newAudioFile = output.audioUrl || output?.rawResponse?.data?.audio?.url;
       setAudioFile(null);
       setAudioFile(newAudioFile);
-      setAudioKey((prevKey) => prevKey + 1); // Increment the key to force a re-render
+      setAudioKey((prevKey) => prevKey + 1);           // Increment the key to force a re-render
 
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
@@ -319,19 +319,6 @@ const ModelDetails = () => {
                   >
                     Enter Prompt:
                   </label>
-                  {/* <textarea
-                    rows={4}
-                    name="prompt"
-                    id="prompt"
-                    className="w-full p-3 bg-indigo-600 border border-indigo-400 rounded-lg text-lg text-white focus:outline-none focus:ring-2"
-                    placeholder="Type your prompt here..."
-                    required
-                    onInput={(e) => {
-                      const target = e.target as HTMLTextAreaElement;
-                      target.style.height = "auto";
-                      target.style.height = `${target.scrollHeight}px`;
-                    }}
-                  /> */}
                   <Textarea
                     name="prompt"
                     id="prompt"

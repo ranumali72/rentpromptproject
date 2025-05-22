@@ -102,19 +102,9 @@ export const runModelHandler: PayloadHandler = async (
           : model.testkeys?.runway?.modelname) ?? "";
     }
 
-    // const promptImage = obj.promptImage || null;
-    // const promptText = obj.promptText || ""; // Initialize promptText with a default value
+
 
     const modelOutput = await getOutput({
-      // modelName: modelName,
-      // apiKey: apiKey,
-      // provider: model.provider,
-      // prompt: prompt,
-      // negativePrompt: negativePrompt,
-      // systemPrompt: systemPrompt,
-      // // settings: model.type === "text" || model.type === "vision" ? {} : settings,
-      // settings: settings,
-      // image: image, 
       modelName,
       apiKey,
       provider: model.provider, 

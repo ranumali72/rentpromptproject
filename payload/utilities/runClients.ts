@@ -72,7 +72,6 @@ const getOutput = async (props: GetOutputPropts) => {
         systemPrompt: systemPrompt,
         negativePrompt: negativePrompt,
       });
-      // Handle Replicate integration
       break;
     case "falai":
       output = await runFalAi({

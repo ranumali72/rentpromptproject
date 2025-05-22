@@ -25,7 +25,7 @@ interface ReplicateInputProps {
   image?: any;
   settings: {
     seed?: number;
-    top_k?: number; // default 0
+    top_k?: number; 
     top_p?: number; // default 0.95
     temperature?: number; // default 0.7
     length_penalty?: number; // default 1
