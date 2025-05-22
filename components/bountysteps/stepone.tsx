@@ -63,20 +63,37 @@ const StepOne = ({
   const handleUseCaseSelect = (useCase) => {
     // If the selected use case is already the current one, deselect it
     if (formData.useCases[0] === useCase.id) {
+      if (id) {
+        setFormData((prev) => ({
+          ...prev,
+          useCases: [],
+          bountyType: "",
+          estimatedPrice: formData.estimatedPrice,
+        }));
+      } else {
       setFormData((prev) => ({
         ...prev,
         useCases: [],
         bountyType: "",
         estimatedPrice: "",
       }));
+    }
     } else {
       // Otherwise, select the new use case (replacing any previous selection)
+      if (id) {
+        setFormData((prev) => ({
+          ...prev,
+          bountyType: useCase?.value,
+          useCases: [useCase.id], // Store as array with single item
+          estimatedPrice: formData.estimatedPrice,
+        })); 
+      } else {
       setFormData((prev) => ({
         ...prev,
         bountyType: useCase?.value,
         useCases: [useCase.id], // Store as array with single item
         estimatedPrice: useCase.price.toString(),
-      }));
+      })); }
     }
 
     // Clear error if a use case is selected

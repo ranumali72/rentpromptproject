@@ -216,6 +216,27 @@ export const Bounties: CollectionConfig = {
         description: "Price in credit (1 rupee = 1 credit)",
       },
     },
+    {
+      name: "updatedEstimatedPrice",
+      label: "Updated Bounty Price",
+      type: "number",
+      min: 0,
+      required: false,
+      access: {
+        create: adminsOrLoggedUser,
+        read: () => true,
+        update: admins,
+      },
+      admin: {
+        description: "Price in credit (1 rupee = 1 credit)",
+      },
+    },
+    {
+      name: "deniedBounty",
+      label: "Denied Bounty",
+      type: "checkbox", // Use checkbox for boolean flags
+      defaultValue: false,
+    },
     // {
     //   name: "bountyType",
     //   label: "Bounty Related To",

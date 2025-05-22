@@ -8,15 +8,23 @@ export const purchaseBounty: any = async ({
   doc,
   res,
   operation,
+  originalDoc,
 }: {
   req: PayloadRequest;
   doc: Bounty;
   res: any;
   operation: string;
+  originalDoc: any;
 }): Promise<Bounty> => {
 
   const { user } = req;
   const userId = user?.id;
+
+  console.log("doc>>>>>>>>>>>>>>>>>>", doc);
+  console.log("req.method>>>>>>>>>>>>>>>>>>", req.method);
+  console.log("operation>>>>>>>>>>>>>>>>>>", operation);
+  console.log("originalDoc>>>>>>>>>>>>>>>>>>", originalDoc);
+  
 
   const bounty: any = doc as Bounty;
   let payload: any;
@@ -127,9 +135,38 @@ export const purchaseBounty: any = async ({
           } catch (error) {
             throw new CustomError("Error updating user document.");
            }
+        } else if (bounty?.status === "pending" || "approved") {
+          // Fetch the user document
+          const userDoc: any = await req.payload.findByID({
+            collection: "users",
+            id: userId,
+          });
       
-      
+          if (!userDoc) {
+            throw new CustomError("User not found.");
           }
+
+          let updatedCoinBalance;
+      
+          {bounty?.deniedBounty ?
+          updatedCoinBalance = user?.coinBalance - bounty?.estimatedPrice : 
+          updatedCoinBalance = user?.coinBalance - bounty?.updatedEstimatedPrice
+        }
+      
+          // Update the user's coin balance in the database
+          try {
+            await req.payload.update({
+              collection: "users",
+              id: userId,
+              data: {
+                coinBalance: updatedCoinBalance,
+              },
+              overrideAccess: true,
+            });
+          } catch (error) {
+            throw new CustomError("Error updating user document.");
+           }
+        }
           
         else{
           return bounty;
