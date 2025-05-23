@@ -534,6 +534,7 @@ export interface Bounty {
   isFeatured?: boolean | null;
   estimatedPrice: number;
   updatedEstimatedPrice?: number | null;
+  deniedBounty?: boolean | null;
   bountyType?: string | null;
   applicantsLimit: number;
   product_files?: (string | null) | ProductFile;

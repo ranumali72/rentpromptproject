@@ -140,9 +140,9 @@ export const Bounties: CollectionConfig = {
         description: "Status will be approved by admin only.",
       },
       access: {
-        create: admins,
+        create: adminsOrLoggedUser,
         read: () => true,
-        update: admins,
+        update: adminsOrLoggedUser,
       },
       options: [
         {
@@ -211,7 +211,7 @@ export const Bounties: CollectionConfig = {
       access: {
         create: adminsOrLoggedUser,
         read: () => true,
-        update: admins,
+        update: adminsOrLoggedUser,
       },
       admin: {
         description: "Price in credit (1 rupee = 1 credit)",
@@ -226,7 +226,7 @@ export const Bounties: CollectionConfig = {
       access: {
         create: adminsOrLoggedUser,
         read: () => true,
-        update: admins,
+        update: adminsOrLoggedUser,
       },
       admin: {
         description: "Price in credit (1 rupee = 1 credit)",

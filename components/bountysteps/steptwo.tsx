@@ -80,7 +80,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
           {JSON.stringify(formData.estimatedPrice)}
           {JSON.stringify(formData.updatedEstimatedPrice)}
           {JSON.stringify(formData.status)}
-          {JSON.stringify(formData.deniedBounty)}
+          {/* {JSON.stringify(formData.deniedBounty)} */}
             <label htmlFor="estimatedPrice" className="block text-sm font-medium mb-1">
               Bounty Price <span className="text-red-500">*</span> :
               <span className="inline-flex items-center gap-1"></span>
@@ -112,7 +112,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
 
                 const originalPrice = originalApprovedPriceRef.current ?? 0;
               
-                if (formData.status === "approved" || formData.status === "pending") {
+                if (formData.status === "approved" || formData.status === "pending" || formData.status === "expired") {
                   const priceDifference = newPrice - originalPrice;
 
                   if (newPrice < originalPrice) {
