@@ -34,8 +34,7 @@ interface ChatLayoutProps {
   chatId: string;
   selectedModel: any;
   generateType: string;
-  // setMessages: (messages: Message[]) => void;
-    setMessages: any;
+  setMessages: any;
   sendData: any;
 }
 
