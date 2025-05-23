@@ -15,27 +15,13 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
 
   useEffect(() => {
     if (
-      (formData.status === "approved" || formData.status === "pending") &&
+      (formData.status === "approved" || formData.status === "pending" || formData.status === "expired") &&
       originalApprovedPriceRef.current === null &&
       formData.estimatedPrice
     ) {
       originalApprovedPriceRef.current = parseFloat(formData.estimatedPrice);
     }
   }, [formData.status, formData.estimatedPrice]);
-
-  useEffect(() => {
-    if (formData.status === "denied") {
-      setFormData((prev) => ({
-        ...prev,
-        deniedBounty: true,
-      }));
-    } else {
-      setFormData((prev) => ({
-        ...prev,
-        deniedBounty: false,
-      }));
-    }
-  }, [formData.status]);
 
   const handleInputChange = (
     e
@@ -77,10 +63,6 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
       <div className=" space-y-6">
         <div className="flex md:flex-row flex-col gap-4 w-full">
           <div className="flex flex-col md:w-1/2">
-          {JSON.stringify(formData.estimatedPrice)}
-          {JSON.stringify(formData.updatedEstimatedPrice)}
-          {JSON.stringify(formData.status)}
-          {/* {JSON.stringify(formData.deniedBounty)} */}
             <label htmlFor="estimatedPrice" className="block text-sm font-medium mb-1">
               Bounty Price <span className="text-red-500">*</span> :
               <span className="inline-flex items-center gap-1"></span>
@@ -92,9 +74,6 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
               value={formData.estimatedPrice || ""}
               onChange={(e) => {
                 const value = e.target.value;
-                console.log("Inside onchange>>>>>>>>>>>>>");
-                
-
                 if (value === "") {
                   setFormData((prev) => ({
                     ...prev,
@@ -136,8 +115,6 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                     }));
                     return;
                   } else {
-              
-                  // Valid input
                   setFormData((prev) => ({
                     ...prev,
                     estimatedPrice: value,
@@ -147,44 +124,28 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                     ...prevErrors,
                     estimatedPrice: "",
                   })); }
-
-                  // if (newPrice >= originalPrice) {
-                  //   setFormData((prev) => ({
-                  //     ...prev,
-                  //     estimatedPrice: value,
-                  //   }));
-                  //   setErrors((prevErrors) => ({
-                  //     ...prevErrors,
-                  //     estimatedPrice: "",
-                  //   }));
-                  // } else {
-                  //   setFormData((prev) => ({
-                  //     ...prev,
-                  //     estimatedPrice: value,
-                  //   }));
-
-                  //   setErrors((prevErrors) => ({
-                  //     ...prevErrors,
-                  //     estimatedPrice: "You cannot decrease the bounty price after approval.",
-                  //   }));
-                  // }
                 } else {
-                  if(formData.status === "denied") {
+                  if (newPrice > user?.coinBalance) {
                     setFormData((prev) => ({
                       ...prev,
                       estimatedPrice: value,
-                      deniedBounty: true,
                     }));
+                    setErrors((prevErrors) => ({
+                      ...prevErrors,
+                      estimatedPrice: "Insufficient balance to update the bounty price.",
+                    }));
+                    return;
                   } else {
-                    setFormData((prev) => ({
-                      ...prev,
-                      estimatedPrice: value,
-                    }));
-                  }
+                  setFormData((prev) => ({
+                    ...prev,
+                    estimatedPrice: value,
+                  }));
+
                   setErrors((prevErrors) => ({
                     ...prevErrors,
                     estimatedPrice: "",
                   }));
+                }
                 }
               }}
               min={0}
@@ -215,7 +176,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
               <span className="text-red-500">*</span>{" "}
             </label>
             <TooltipWrapper
-              isDisabled={Boolean(id) && formData.status === "approved"}
+              isDisabled={Boolean(id) && (formData.status === "approved" || formData.status === "expired")}
               status={formData.status}
             >
               <Input
@@ -227,7 +188,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                 placeholder="Enter applicants limit"
                 required
                 min={0}
-                disabled={Boolean(id) && formData.status === "approved"}
+                disabled={Boolean(id) && (formData.status === "approved" || formData.status === "expired")}
                 autoComplete="off"
               />
             </TooltipWrapper>
@@ -256,7 +217,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
               onChange={(e) => {
                 const newDate = e.target.value;
 
-                if (formData.status === "approved") {
+                if (formData.status === "approved" || formData.status === "expired") {
                   if (
                     !initialCompletionDate ||
                     new Date(newDate) >= new Date(initialCompletionDate)
@@ -321,7 +282,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
               onChange={(e) => {
                 const newDate = e.target.value;
 
-                if (formData.status === "approved") {
+                if (formData.status === "approved" || formData.status === "expired") {
                   if (
                     !initialApplyExpireDate ||
                     new Date(newDate) >= new Date(initialApplyExpireDate)
@@ -385,7 +346,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
             Upload File
           </Label>
           <TooltipWrapper
-            isDisabled={Boolean(id) && formData.status === "approved"}
+            isDisabled={Boolean(id) && (formData.status === "approved" || formData.status === "expired")}
             status={formData.status}
           >
             <PdfUpload
@@ -395,14 +356,14 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
               removeError={() => {
                 // Clear errors if needed
               }}
-              disabled={Boolean(id) && formData.status === "approved"}
+              disabled={Boolean(id) && (formData.status === "approved" || formData.status === "expired")}
             />
           </TooltipWrapper>
         </div>
 
         {/* {imageError && <p className="text-red-400">{imageError}</p>} */}
         <div
-          className={`${id && formData.status === "approved" ? "mt-10" : ""}`}
+          className={`${id && (formData.status === "approved" || formData.status === "expired") ? "mt-10" : ""}`}
         >
           <label className={`flex items-center cursor-pointer`}>
             <input

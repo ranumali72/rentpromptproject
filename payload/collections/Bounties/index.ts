@@ -222,7 +222,7 @@ export const Bounties: CollectionConfig = {
       label: "Updated Bounty Price",
       type: "number",
       min: 0,
-      required: false,
+      required: true,
       access: {
         create: adminsOrLoggedUser,
         read: () => true,
@@ -231,12 +231,6 @@ export const Bounties: CollectionConfig = {
       admin: {
         description: "Price in credit (1 rupee = 1 credit)",
       },
-    },
-    {
-      name: "deniedBounty",
-      label: "Denied Bounty",
-      type: "checkbox", // Use checkbox for boolean flags
-      defaultValue: false,
     },
     // {
     //   name: "bountyType",

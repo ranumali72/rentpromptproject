@@ -104,7 +104,7 @@ export const updateBountyStatus: BeforeChangeHook = async ({
 
   // 3. If approved and applyExpireDate has passed → mark as expired
   if (
-    currentStatus === "approved" &&
+    (currentStatus === "approved" || currentStatus === "pending") &&
     applyExpireDate &&
     today > applyExpireDate
   ) {

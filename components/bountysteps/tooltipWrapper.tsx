@@ -19,7 +19,7 @@ const TooltipWrapper = ({ isDisabled, children, status }: TooltipWrapperProps) =
       You cannot edit this field after bounty approval.
       </div> :
       <div className="absolute top-full left-0 mt-1 w-max bg-black text-white text-xs rounded-md p-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
-        Your bounty is under observation, you can't edit it now.
+        You cannot edit this field after bounty expired.
       </div>}
     </div>
   );
