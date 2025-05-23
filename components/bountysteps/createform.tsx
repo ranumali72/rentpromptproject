@@ -213,7 +213,7 @@ export default function CreateBountyForm({ user }) {
       const BountyStatus = formData?.status === "denied" ? "pending" : (formData?.status || "pending");
       console.log("BountyStatus>>>>>>>>>>>>>>>", BountyStatus);
 
-      const updatedEstimatedPriceStatus = formData?.updatedEstimatedPrice === null || undefined ? 0 : formData?.updatedEstimatedPrice;
+      const updatedEstimatedPriceStatus = formData?.updatedEstimatedPrice === null || formData?.updatedEstimatedPrice === undefined ? "0" : formData?.updatedEstimatedPrice;
       console.log("updatedEstimatedPriceStatus>>>>>>>>>>>>>>>", updatedEstimatedPriceStatus);
 
 
@@ -224,7 +224,7 @@ export default function CreateBountyForm({ user }) {
       formDataToSend.append("applyExpireDate", formData.applyExpireDate);
       formDataToSend.append("applicantsLimit", formData.applicantsLimit);
       formDataToSend.append("estimatedPrice", formData.estimatedPrice);
-      formDataToSend.append("updatedEstimatedPrice", formData.updatedEstimatedPrice);
+      formDataToSend.append("updatedEstimatedPrice", updatedEstimatedPriceStatus);
       formDataToSend.append("deniedBounty", formData.deniedBounty);
       formDataToSend.append("bountyType", formData.bountyType);
       formData.useCases.forEach((useCaseId) => {

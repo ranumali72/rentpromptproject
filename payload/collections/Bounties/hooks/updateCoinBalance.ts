@@ -20,22 +20,23 @@ export const updateCoinBalance: any = async ({
   const { user } = req;
   const userId = user?.id;
   const bounty: any = data as Bounty;
+  const bountyUserId = bounty?.user;
 
   if (!(req.method === "PATCH" && operation === "update")) {
     return data; // 👈 Do nothing on POST/create
   }
-
-  console.log("user>>>>>>>>>>>>>>>>>>", userId);
+  console.log("userId>>>>>>>>>>>>>>>>>>", userId);
+  console.log("bountyUserId>>>>>>>>>>>>>>>>>>", bountyUserId);
   console.log("data>>>>>>>>>>>>>>>>>>", data);
-  console.log("req.method>>>>>>>>>>>>>>>>>>", req.method);
-  console.log("operation>>>>>>>>>>>>>>>>>>", operation);
   console.log("originalDoc>>>>>>>>>>>>>>>>>>", originalDoc);
 
   if (req.method === "PATCH" && operation === "update") {
     if (bounty?.status === "denied") {
+        console.log("In denied>>>>>>>>>>>>.");
+        
       const userDoc: any = await req.payload.findByID({
         collection: "users",
-        id: userId,
+        id: bountyUserId,
       });
   
       if (!userDoc) {
@@ -44,12 +45,13 @@ export const updateCoinBalance: any = async ({
   
       // Add the bounty's estimated coin value to the user's coinBalance
       const updatedCoinBalance = (userDoc.coinBalance || 0) + bounty.estimatedPrice;
+      console.log("updatedCoinBalance>>>>>>>>>>>>.", updatedCoinBalance);
   
       // Update the user's coin balance in the database
       try {
         await req.payload.update({
           collection: "users",
-          id: userId,
+          id: bountyUserId,
           data: {
             coinBalance: updatedCoinBalance,
           },
@@ -58,13 +60,15 @@ export const updateCoinBalance: any = async ({
       } catch (error) {
         throw new CustomError("Error updating user document.");
        }
-    } else if (bounty?.status === "pending" || bounty?.status === "approved") {
+    } else if (bounty?.status === "pending" || bounty?.status === "approved" || bounty?.status === "expired") {
+        console.log("Inside pending>>>>>>>>>>>>.");
+
       // Fetch the user document
       const userDoc: any = await req.payload.findByID({
         collection: "users",
-        id: userId,
+        id: bountyUserId,
       });
-  
+
       if (!userDoc) {
         throw new CustomError("User not found.");
       }
@@ -72,15 +76,15 @@ export const updateCoinBalance: any = async ({
       let updatedCoinBalance;
   
       {originalDoc?.status === "denied" ?
-      updatedCoinBalance = user?.coinBalance - bounty?.estimatedPrice : 
-      updatedCoinBalance = user?.coinBalance - bounty?.updatedEstimatedPrice
+      updatedCoinBalance = userDoc?.coinBalance - bounty?.estimatedPrice : 
+      updatedCoinBalance = userDoc?.coinBalance - bounty?.updatedEstimatedPrice
     }
   
       // Update the user's coin balance in the database
       try {
         await req.payload.update({
           collection: "users",
-          id: userId,
+          id: bountyUserId,
           data: {
             coinBalance: updatedCoinBalance,
           },
@@ -90,7 +94,8 @@ export const updateCoinBalance: any = async ({
         throw new CustomError("Error updating user document.");
        }
     }
-      return bounty;
+    bounty.updatedEstimatedPrice = 0;
+    return bounty;
  
 } else {
   throw new CustomError("Bounty Creation Failed", 403);
