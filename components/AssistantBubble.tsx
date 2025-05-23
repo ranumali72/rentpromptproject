@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Fuse from 'fuse.js';
-import { knowledgeBase, friendlyResponses } from './KnowledgeBase'; // Ensure this path is correct
+import { knowledgeBase, friendlyResponses } from './KnowledgeBase'; 
 import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
 
@@ -16,10 +16,8 @@ const stopwords = [
   'being', 'through', 'during', 'before', 'after', 'above', 'below', 'again', 'further',
   'once', 'here', 'there', 'all', 'any', 'both', 'each', 'few', 'more', 'most', 'other', 'some',
   'such', 'only', 'own', 'same', 'too', 'very', 's', 't', 'will', 'would', 'should', 'could',
-  // Add more stopwords as per your specific needs
 ];
 
-// --- Normalization function WITHOUT stopword removal (for exact key matching) ---
 const normalizeString = (str) => {
   if (typeof str !== 'string') return '';
   let normalized = str.toLowerCase();
@@ -29,21 +27,34 @@ const normalizeString = (str) => {
   return normalized;
 };
 
-// --- Normalization function WITH stopword removal (for Fuse.js indexing & search) ---
 const normalizeAndRemoveStopwords = (str) => {
   if (typeof str !== 'string') return '';
-  // Basic normalization first
   let normalized = str.toLowerCase();
   normalized = normalized.replace(/[$@#&*]/g, '');
   normalized = normalized.replace(/[?.!,]+$/, '').trim();
   normalized = normalized.trim().replace(/\s+/g, ' ');
 
-  // Remove stopwords
   const words = normalized.split(' ');
   const filteredWords = words.filter(word => !stopwords.includes(word));
   return filteredWords.join(' ').trim();
 };
 
+const emboldenBulletCharacter = (text) => {
+  if (typeof text !== 'string') {
+    return text;
+  }
+  const lines = text.split('\n');
+  const newLines = lines.map(line => {
+    const bulletMatch = line.match(/^(\s*)•\s+(.*)/);
+    if (bulletMatch) {
+      const indentation = bulletMatch[1];
+      const itemText = bulletMatch[2].trim(); 
+      return `${indentation}- ${itemText}`;
+    }
+    return line;
+  });
+  return newLines.join('\n');
+};
 
 function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
@@ -81,35 +92,28 @@ function Chatbot() {
       });
       if (entry.alternateQuestions && Array.isArray(entry.alternateQuestions)) {
         entry.alternateQuestions.forEach(altQ => {
-          if (typeof altQ === 'string' && altQ.trim() !== '') { // Ensure altQ is a non-empty string
+          if (typeof altQ === 'string' && altQ.trim() !== '') {
             list.push({
               canonicalKey: key,
               normalizedText: normalizeAndRemoveStopwords(altQ),
               type: 'kb',
               answerData: entry
             });
-          } else if (typeof altQ !== 'string') {
-            // console.warn(`Alternate question for key "${key}" is not a string:`, altQ); // Removed
           }
         });
       }
     }
-    // console.log("Searchable list for Fuse.js (first 3 items with stopword-removed normalizedText):", list.slice(0,3).map(item => ({key: item.canonicalKey, normText: item.normalizedText}))); // Removed
     return list;
-  }, []); // Assuming knowledgeBase and friendlyResponses are static imports
+  }, [knowledgeBase, friendlyResponses]); 
 
-  // Initialize Fuse options - Memoized
   const fuseOptions = useMemo(() => ({
     keys: ['normalizedText'],
     includeScore: true,
     threshold: 0.35,
     ignoreLocation: true,
-    // minMatchCharLength: 2,
   }), []);
 
-  // Initialize Fuse instance - Memoized with fuseOptions as dependency
   const fuse = useMemo(() => {
-    // console.log("Fuse is being re-initialized with options:", fuseOptions); // Removed
     return new Fuse(searchableList, fuseOptions);
   }, [searchableList, fuseOptions]);
 
@@ -126,13 +130,6 @@ function Chatbot() {
     if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
   }, [messages]);
 
-  // For debugging: Log the actual threshold Fuse is using
-  useEffect(() => {
-    if (fuse && fuseOptions) {
-      // console.log("Current Fuse instance is using threshold from fuse.options:", fuseOptions.threshold); // Removed
-    }
-  }, [fuse, fuseOptions]); // Added fuseOptions as dependency if it was intended for the log
-
   const handleToggle = () => {
     setIsOpen(!isOpen);
     setSearchTerm('');
@@ -143,8 +140,8 @@ function Chatbot() {
     setTyping(true);
 
     const keyToUse = lookupKey || normalizeString(questionText);
-    
-    setActiveQuestion(keyToUse);
+
+    // setActiveQuestion(keyToUse); // 
 
     setMessages(prev => [...prev, { type: 'user', text: questionText }]);
 
@@ -156,18 +153,18 @@ function Chatbot() {
       };
 
       if (friendlyResponses.hasOwnProperty(keyToUse)) {
-        botResponse = { 
-          text: friendlyResponses[keyToUse], 
-          link: '', 
-          linkText: '' 
+        botResponse = {
+          text: friendlyResponses[keyToUse],
+          link: '',
+          linkText: ''
         };
-      } 
+      }
       else if (knowledgeBase.hasOwnProperty(keyToUse)) {
         const kbEntry = knowledgeBase[keyToUse];
-        botResponse = { 
-            text: kbEntry.text, 
-            link: kbEntry.link, 
-            linkText: kbEntry.linkText 
+        botResponse = {
+            text: kbEntry.text,
+            link: kbEntry.link,
+            linkText: kbEntry.linkText
         };
       }
 
@@ -183,22 +180,12 @@ function Chatbot() {
       setTyping(false);
     }, 800);
   };
-  
   const handleSearchSubmit = () => {
     if (!searchTerm.trim()) return;
     const originalUserInput = searchTerm.trim();
     const normalizedUserInputForFuse = normalizeAndRemoveStopwords(originalUserInput);
 
-    // console.log("--- NEW SEARCH ATTEMPT (with stopword removal) ---"); // Removed
-    // console.log("Timestamp:", new Date().toLocaleTimeString()); // Removed
-    // console.log("Original User Input:", originalUserInput); // Removed
-    // console.log("Normalized for Fuse Search:", normalizedUserInputForFuse); // Removed
-    // if (fuse && fuseOptions) { // Removed
-        // console.log("Current Fuse instance threshold from fuse.options:", fuseOptions.threshold); // Removed
-    // }
-
     if (!normalizedUserInputForFuse) {
-      // console.log("Input became empty after stopword removal. Attempting exact match with original input via handleQuestionClick."); // Removed
       handleQuestionClick(originalUserInput, null);
       setSearchTerm('');
       return;
@@ -208,27 +195,10 @@ function Chatbot() {
     let resolvedCanonicalKey = null;
 
     if (results.length > 0) {
-      // console.log(`Fuse found ${results.length} results (displaying all that met threshold ${fuseOptions?.threshold}):`, JSON.parse(JSON.stringify(results.map(r => ({ // Removed
-      //   matchedText: r.item.normalizedText, // Removed
-      //   score: r.score, // Removed
-      //   canonicalKey: r.item.canonicalKey // Removed
-      // }))))); // Removed
-
-      const topResult = results[0]; 
-      // console.log("Fuse Top Result (from results[0]):", { // Removed
-      //   matchedText: topResult.item.normalizedText, // Removed
-      //   score: topResult.score, // Removed
-      //   canonicalKey: topResult.item.canonicalKey // Removed
-      // }); // Removed
-      
+      const topResult = results[0];
       resolvedCanonicalKey = topResult.item.canonicalKey;
-      // console.log("Action: Using canonicalKey from Fuse Top Result:", resolvedCanonicalKey); // Removed
-
-    } else {
-      // console.log("Fuse found NO results for (stopword-removed):", normalizedUserInputForFuse, `(This means no item scored <= current Fuse threshold: ${fuseOptions?.threshold})`); // Removed
-      // console.log("Action: No Fuse result. handleQuestionClick will attempt exact match using original input (normalized without stopword removal)."); // Removed
     }
-    
+
     handleQuestionClick(originalUserInput, resolvedCanonicalKey);
     setSearchTerm('');
   };
@@ -239,27 +209,15 @@ function Chatbot() {
     }
   };
 
-  const handleFeedback = async (feedback, message) => {
-    try {
-      await fetch('/api/feedback', { 
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ feedback, message })
-      });
-    } catch (error) {
-      // console.error('Feedback error:', error); // Removed
-    }
-  };
-
   const exportChat = () => {
     const text = messages.map(m => `${m.type === 'user' ? 'You' : 'Bot'}: ${m.text}`).join('\n');
     const blob = new Blob([text], { type: 'text/plain' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = 'chat-history.txt';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const linkElement = document.createElement('a');
+    linkElement.href = URL.createObjectURL(blob);
+    linkElement.download = 'chat-history.txt';
+    document.body.appendChild(linkElement);
+    linkElement.click();
+    document.body.removeChild(linkElement);
   };
 
   let displayedQuestions = [];
@@ -274,8 +232,13 @@ function Chatbot() {
     displayedQuestions = questionsForSuggestions.slice(0, QUESTIONS_PER_PAGE);
   }
 
-  const renderMessage = (msg, index) => (
-    <div key={index} className={`flex items-start gap-2 my-2 ${msg.type === 'bot' ? 'justify-start' : 'justify-end'}`}>
+  const renderMessage = (msg, index) => {
+  return (
+    <div
+      key={index}
+     
+      className={`flex items-start gap-2 my-2 ${msg.type === 'bot' ? 'justify-start' : 'justify-end'}`}
+    >
       {msg.type === 'bot' && (
         <img
           src="/logo1.png" 
@@ -283,33 +246,61 @@ function Chatbot() {
           className="h-8 w-8 object-contain rounded-full flex-shrink-0"
         />
       )}
-      <div className={`rounded-xl px-3 py-2 max-w-[80%] text-sm shadow-md ${msg.type === 'bot' ? 'bg-white text-gray-800' : 'bg-indigo-600 text-white'}`}>
+
+      <div
+        className={`rounded-xl  px-3 py-2 max-w-[80%] text-sm shadow-md whitespace-pre-wrap ${
+          msg.type === 'bot' ? 'bg-white text-gray-800' : 'bg-indigo-600 text-white'
+        }`}
+      >
         <ReactMarkdown
-            components={{
-              // eslint-disable-next-line @typescript-eslint/no-unused-vars
-              a: ({node, ...props}) => <a {...props} target="_blank" rel="noopener noreferrer" />
-            }}
-          >
-            {msg.text}
+          components={{
+            a: ({ node, ...props }) => (
+              <a
+                {...props}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-indigo-500 underline"
+              />
+            ),
+            strong: ({ node, ...props }) => (
+              <strong className="font-bold text-gray-900" {...props} />
+            ),
+            
+            p: ({ node, ...props }) => (
+              <p className="text-medium leading-snug mb-0 " {...props} /> 
+            ),
+           
+            ul: ({ node, className, children }) => {
+              
+              return <ul className={`my-3  -mt-9 -mb-5 list-disc list-outside pl-3 ${className || ''}`.trim()}>{children}</ul>;
+            },
+            li: ({ node, className, children }) => (
+              <li className={`text-xs leading-tight mt-1 -mb-4 ${className || ''}`}>
+                {children}
+              </li>
+            ),
+          }}
+        >
+          {emboldenBulletCharacter(msg.text || '')}
         </ReactMarkdown>
+
         {msg.type === 'bot' && msg.link && msg.linkText && (
           <a
             href={msg.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block mt-2 text-xs text-white bg-indigo-500 hover:bg-indigo-600 px-2 py-1 rounded transition"
+            className="inline-block mt-3 mb-0  text-xs text-white bg-indigo-500 hover:bg-indigo-600 px-2 py-1 rounded transition"
           >
             🔗 {msg.linkText}
           </a>
         )}
       </div>
+
       {msg.type === 'user' && <div className="text-xl self-end flex-shrink-0">🙋‍♂️</div>}
     </div>
   );
-
+};
   return (
-    // --- Your JSX structure remains the same ---
-    // (Make sure image paths like /logo1.png, /logo12.png are correct)
     <div className="fixed bottom-5 right-5 z-50 text-white">
       {!isOpen && (
         <div className="relative group w-12 h-12">
@@ -320,7 +311,7 @@ function Chatbot() {
             aria-label={t('Open Chat')}
           >
             <img
-              src="/logo12.png"
+              src="/logo12.png" 
               alt="Chat Assistant Logo"
               className="w-10 h-10 mx-auto my-auto object-contain drop-shadow-[0_2px_2px_rgba(0,0,0,0.25)]"
             />
@@ -379,7 +370,7 @@ function Chatbot() {
                 <button
                   key={i}
                   onClick={() => {
-                    handleQuestionClick(q, q); 
+                    handleQuestionClick(q, q);
                   }}
                   className="bg-white/90 text-indigo-900 rounded-md px-2 py-0.5 text-[11px] hover:bg-indigo-100 transition-colors shadow-sm"
                 >
