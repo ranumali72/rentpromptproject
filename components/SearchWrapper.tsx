@@ -114,7 +114,7 @@ const Autocomplete = () => {
         <input
           ref={inputRef}
           type="text"
-          placeholder="Search blogs, bounties, products..."
+          placeholder="Search ai-apps, blogs, bounties, products..."
           value={query}
           onChange={handleInputChange}
           onFocus={() => {
