@@ -8,7 +8,6 @@ export const purchaseBounty: any = async ({
   doc,
   res,
   operation,
-  originalDoc,
 }: {
   req: PayloadRequest;
   doc: Bounty;
@@ -68,8 +67,6 @@ export const purchaseBounty: any = async ({
           .map((bounty: any) => bounty.id) // Map to bounty IDs
       : [];
 
-      
-
       try {
         const updatedUser = await payload.update({
           collection: "users",
@@ -100,71 +97,5 @@ export const purchaseBounty: any = async ({
       console.error("purchaseBounty error:", error)
       return res.status(500).json({ message: "Internal server error" });
     }
-  } 
-  // else {
-  //   if (req.method === "PATCH" && operation === "update") {
-  //       if (bounty?.status === "denied") {
-  //         // Fetch the user document
-  //         const userDoc: any = await req.payload.findByID({
-  //           collection: "users",
-  //           id: userId,
-  //         });
-      
-  //         if (!userDoc) {
-  //           throw new CustomError("User not found.");
-  //         }
-      
-  //         // Add the bounty's estimated coin value to the user's coinBalance
-  //         const updatedCoinBalance = (userDoc.coinBalance || 0) + bounty.estimatedPrice;
-      
-  //         // Update the user's coin balance in the database
-  //         try {
-  //           await req.payload.update({
-  //             collection: "users",
-  //             id: userId,
-  //             data: {
-  //               coinBalance: updatedCoinBalance,
-  //             },
-  //             overrideAccess: true,
-  //           });
-  //         } catch (error) {
-  //           throw new CustomError("Error updating user document.");
-  //          }
-  //       } else if (bounty?.status === "pending" || "approved") {
-  //         // Fetch the user document
-  //         const userDoc: any = await req.payload.findByID({
-  //           collection: "users",
-  //           id: userId,
-  //         });
-      
-  //         if (!userDoc) {
-  //           throw new CustomError("User not found.");
-  //         }
-
-  //         let updatedCoinBalance;
-      
-  //         {(bounty?.status === "pending" && bounty?.deniedBounty) ?
-  //         updatedCoinBalance = user?.coinBalance - bounty?.estimatedPrice : 
-  //         updatedCoinBalance = user?.coinBalance - bounty?.updatedEstimatedPrice
-  //       }
-      
-  //         // Update the user's coin balance in the database
-  //         try {
-  //           await req.payload.update({
-  //             collection: "users",
-  //             id: userId,
-  //             data: {
-  //               coinBalance: updatedCoinBalance,
-  //             },
-  //             overrideAccess: true,
-  //           });
-  //         } catch (error) {
-  //           throw new CustomError("Error updating user document.");
-  //          }
-  //       }
-  //       return bounty;
-  //   } else {
-  //     throw new CustomError("Bounty Creation Failed", 403);
-  //   }
-  // }
+  }
 };

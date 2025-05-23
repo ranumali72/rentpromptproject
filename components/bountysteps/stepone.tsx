@@ -129,7 +129,7 @@ const StepOne = ({
             Bounty Title <span className="text-red-500">*</span>
           </label>
           <TooltipWrapper
-            isDisabled={Boolean(id) && formData.status === "approved"}
+            isDisabled={Boolean(id) && (formData.status === "approved" || formData.status === "expired")}
             status={formData.status}
           >
             <Input
@@ -141,7 +141,7 @@ const StepOne = ({
               placeholder="Enter Bounty title"
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:cursor-not-allowed"
               required
-              disabled={Boolean(id) && formData.status === "approved"}
+              disabled={Boolean(id) && (formData.status === "approved" || formData.status === "expired")}
             />
           </TooltipWrapper>
           <p className="text-sm text-gray-400 mt-1 ms-1">
@@ -158,7 +158,7 @@ const StepOne = ({
             Bounty Description <span className="text-red-500">*</span>
           </label>
           <TooltipWrapper
-            isDisabled={Boolean(id) && formData.status === "approved"}
+            isDisabled={Boolean(id) && (formData.status === "approved" || formData.status === "expired")}
             status={formData.status}
           >
             <Textarea
@@ -171,7 +171,7 @@ const StepOne = ({
               style={{ overflow: "hidden", resize: "none" }}
               rows={5}
               required
-              disabled={Boolean(id) && formData.status === "approved"}
+              disabled={Boolean(id) && (formData.status === "approved" || formData.status === "expired")}
             />
           </TooltipWrapper>
           <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
@@ -203,7 +203,7 @@ const StepOne = ({
             <div className="overflow-y-auto max-h-80 pr-2 space-y-2 mt-2">
               {tagOptions.map((useCase) => {
                 const isSelected = formData.bountyType === useCase.value;
-                const isDisabled = id && formData.status === "approved";
+                const isDisabled = id && (formData.status === "approved" || formData.status === "expired");
                 return (
                   <TooltipWrapper
                     key={useCase.id}

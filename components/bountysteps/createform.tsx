@@ -30,7 +30,6 @@ export default function CreateBountyForm({ user }) {
     applicantsLimit: "",
     estimatedPrice: "",
     updatedEstimatedPrice: "",
-    deniedBounty: "",
     product_files: null,
     termsAccepted: "",
     needsApproval: "",
@@ -152,8 +151,6 @@ export default function CreateBountyForm({ user }) {
           if (response.ok) {
             const bountyData = await response.json();
             const bounty = bountyData.data;
-            console.log("get bounty>>>>>>>>>>>>>>>>", bounty);
-            
 
             const completionDate =
               bounty?.completionDate &&
@@ -173,7 +170,6 @@ export default function CreateBountyForm({ user }) {
               estimatedPrice:
                 bounty?.estimatedPrice === 0 ? 0 : bounty?.estimatedPrice,
               updatedEstimatedPrice: bounty?.updatedEstimatedPrice === undefined ? 0 : bounty?.updatedEstimatedPrice,
-              deniedBounty: bounty?.deniedBounty || "",
               product_files: bounty?.product_files || "",
               termsAccepted: "",
               slug: bounty?.slug || "",
@@ -199,23 +195,10 @@ export default function CreateBountyForm({ user }) {
     setIsLoading(true);
 
     try {
-      console.log("formData>>>>>>>>>>>>>>>", formData);
-      
-      const userCoinBalance = user?.coinBalance ?? 0;
-      const estimatedPrice = parseFloat(formData.estimatedPrice);
-      const updatedEstimatedPrice = parseFloat(formData.updatedEstimatedPrice);
 
-      // if (userCoinBalance < estimatedPrice) {
-      //   toast.error("Insufficient balance. Please recharge your account.");
-      //   setIsLoading(false);
-      //   return;
-      // }
       const BountyStatus = formData?.status === "denied" ? "pending" : (formData?.status || "pending");
-      console.log("BountyStatus>>>>>>>>>>>>>>>", BountyStatus);
 
       const updatedEstimatedPriceStatus = formData?.updatedEstimatedPrice === null || formData?.updatedEstimatedPrice === undefined ? "0" : formData?.updatedEstimatedPrice;
-      console.log("updatedEstimatedPriceStatus>>>>>>>>>>>>>>>", updatedEstimatedPriceStatus);
-
 
       const formDataToSend = new FormData();
       formDataToSend.append("title", formData.title);
@@ -225,7 +208,6 @@ export default function CreateBountyForm({ user }) {
       formDataToSend.append("applicantsLimit", formData.applicantsLimit);
       formDataToSend.append("estimatedPrice", formData.estimatedPrice);
       formDataToSend.append("updatedEstimatedPrice", updatedEstimatedPriceStatus);
-      formDataToSend.append("deniedBounty", formData.deniedBounty);
       formDataToSend.append("bountyType", formData.bountyType);
       formData.useCases.forEach((useCaseId) => {
         formDataToSend.append("useCases", useCaseId);
@@ -289,9 +271,18 @@ export default function CreateBountyForm({ user }) {
   };
 
   const handleSubmitWrapper = (buttonType) => {
+    
     setClickedButton(buttonType);
-
     if (!buttonType) return;
+
+    const hasErrors = Object.values(errors).some(
+      (value) => value && value.trim() !== ""
+    );
+    if (hasErrors) {
+      toast.error("Please fix the errors before submitting.");
+      return;
+    }
+
     const needsApprovalValue = buttonType === "publish";
 
     setIsLoading(true);
