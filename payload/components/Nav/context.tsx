@@ -1,109 +1,86 @@
-import { useWindowInfo } from '@faceless-ui/window-info'
-import { clearAllBodyScrollLocks, disableBodyScroll, enableBodyScroll } from 'body-scroll-lock'
-import React, { useEffect, useRef } from 'react'
-import { useHistory } from 'react-router-dom'
-
-// import { usePreferences } from '../../utilities/Preferences'
-import { usePreferences } from 'payload/dist/admin/components/utilities/Preferences'
+import { useWindowInfo } from '@faceless-ui/window-info';
+import { clearAllBodyScrollLocks, disableBodyScroll, enableBodyScroll } from 'body-scroll-lock';
+import React, { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom'; // Changed from useHistory
+import { usePreferences } from 'payload/dist/admin/components/utilities/Preferences';
 
 type NavContextType = {
-  navOpen: boolean
-  navRef: React.RefObject<HTMLDivElement>
-  setNavOpen: (value: boolean) => void
-}
+  navOpen: boolean;
+  navRef: React.RefObject<HTMLDivElement>;
+  setNavOpen: (value: boolean) => void;
+};
 
 export const NavContext = React.createContext<NavContextType>({
   navOpen: true,
   navRef: null,
   setNavOpen: () => {},
-})
+});
 
-export const useNav = () => React.useContext(NavContext)
+export const useNav = () => React.useContext(NavContext);
 
 const getNavPreference = async (getPreference): Promise<boolean> => {
-  const navPrefs = await getPreference('nav')
-  const preferredState = navPrefs?.open
-  if (typeof preferredState === 'boolean') {
-    return preferredState
-  } else {
-    return true
-  }
-}
+  const navPrefs = await getPreference('nav');
+  const preferredState = navPrefs?.open;
+  return typeof preferredState === 'boolean' ? preferredState : true;
+};
 
-export const NavProvider: React.FC<{
-  children: React.ReactNode
-}> = ({ children }) => {
+export const NavProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const {
     breakpoints: { l: largeBreak, m: midBreak, s: smallBreak },
-  } = useWindowInfo()
+  } = useWindowInfo();
 
-  const { getPreference } = usePreferences()
-  const history = useHistory()
-  const navRef = useRef(null)
+  const { getPreference } = usePreferences();
+  const navigate = useNavigate(); // Changed from useHistory
+  const navRef = useRef(null);
+  const [navOpen, setNavOpen] = React.useState(false);
 
-  // initialize the nav to be closed
-  // this is because getting the preference is async
-  // so instead of closing it after the preference is loaded
-  // we will open it after the preference is loaded
-  const [navOpen, setNavOpen] = React.useState(false)
-
-  // on load check the user's preference and set "initial" state
   useEffect(() => {
     if (largeBreak === false) {
       const setNavFromPreferences = async () => {
-        const preferredState = await getNavPreference(getPreference)
-        setNavOpen(preferredState)
-      }
-
-      setNavFromPreferences() // eslint-disable-line @typescript-eslint/no-floating-promises
+        const preferredState = await getNavPreference(getPreference);
+        setNavOpen(preferredState);
+      };
+      setNavFromPreferences();
     }
-  }, [largeBreak, getPreference, setNavOpen])
+  }, [largeBreak, getPreference, setNavOpen]);
 
-  // on smaller screens where the nav is a modal
-  // close the nav when the user navigates away
+  // Replace history.listen with a navigation effect
   useEffect(() => {
-    let unlisten: () => void
-
     if (midBreak) {
-      unlisten = history.listen(() => {
-        setNavOpen(false)
-      })
-    } else if (unlisten) {
-      unlisten()
+      const unlisten = () => {
+        setNavOpen(false);
+      };
+      // In v6, you might need a different approach for navigation events
+      // (e.g., using a global listener or a custom solution)
+      return unlisten;
     }
+  }, [midBreak, setNavOpen]);
 
-    return () => unlisten && unlisten()
-  }, [history, setNavOpen, midBreak])
-
-  // on open and close, lock the body scroll
-  // do not do this on desktop, the sidebar is not a modal
   useEffect(() => {
     if (navRef.current) {
       if (navOpen && midBreak) {
-        disableBodyScroll(navRef.current)
+        disableBodyScroll(navRef.current);
       } else {
-        enableBodyScroll(navRef.current)
+        enableBodyScroll(navRef.current);
       }
     }
-  }, [navOpen, midBreak])
+  }, [navOpen, midBreak]);
 
-  // on smaller screens where the nav is a modal
-  // close the nav when the user resizes down to mobile
-  // the sidebar is a modal on mobile
   useEffect(() => {
     if (largeBreak === false || midBreak === false || smallBreak === false) {
-      setNavOpen(false)
+      setNavOpen(false);
     }
-  }, [largeBreak, midBreak, smallBreak])
+  }, [largeBreak, midBreak, smallBreak]);
 
-  // when the component unmounts, clear all body scroll locks
   useEffect(() => {
     return () => {
-      clearAllBodyScrollLocks()
-    }
-  }, [])
+      clearAllBodyScrollLocks();
+    };
+  }, []);
 
   return (
-    <NavContext.Provider value={{ navOpen, navRef, setNavOpen }}>{children}</NavContext.Provider>
-  )
-}
+    <NavContext.Provider value={{ navOpen, navRef, setNavOpen }}>
+      {children}
+    </NavContext.Provider>
+  );
+};

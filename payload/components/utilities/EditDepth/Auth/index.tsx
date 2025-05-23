@@ -8,7 +8,7 @@ import React, {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { useHistory, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 
 //import useDebounce  from '@/payload/hooks/useDebounce'
@@ -29,7 +29,7 @@ export const AuthProvider = ({ children }) => {
   const [tokenExpiration, setTokenExpiration] = useState<number>();
   const [strategy, setStrategy] = useState<string>("");
   const { pathname } = useLocation();
-  const { push } = useHistory();
+  const navigate = useNavigate(); 
 
   const config = useConfig();
 
@@ -103,12 +103,12 @@ export const AuthProvider = ({ children }) => {
       const redirectParam = `?redirect=${encodeURIComponent(
         window.location.pathname.replace(admin, "")
       )}`;
-      push(`${admin}${logoutInactivityRoute}${redirectParam}`);
+      navigate(`${admin}${logoutInactivityRoute}${redirectParam}`);
     } else {
-      push(`${admin}${logoutInactivityRoute}`);
+      navigate(`${admin}${logoutInactivityRoute}`);
     }
     closeAllModals();
-  }, [push, admin, logoutInactivityRoute, closeAllModals]);
+  }, [navigate, admin, logoutInactivityRoute, closeAllModals]);
 
   const revokeTokenAndExpire = useCallback(() => {
     setTokenInMemory(undefined);
