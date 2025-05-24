@@ -144,7 +144,7 @@ const Navbar = ({ user }) => {
   }, [menuOpen, searchOpen]);
 
   const handleCategoryClick = (category) => {
-    router.push(`/marketplace?value=${category.value}&label=${category.label}`);
+    router.push(`/marketplace?category=${category.value}`);
   };
 
   return (
@@ -313,7 +313,7 @@ const Navbar = ({ user }) => {
                 onClick={() => handleCategoryClick(category)}
                 className="flex flex-row items-center justify-between text-sm font-bold hover:text-muted-foreground transition-colors rounded-lg py-1 px-2 bg-white/[0.1]"
               >
-                {category.label.toUpperCase()}
+                {category?.label?.toUpperCase()}
               </button>
             ))}
           </div>

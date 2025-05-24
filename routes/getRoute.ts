@@ -8,8 +8,7 @@ const router = express.Router();
 const products = async (req: Request, res: Response) => {
   try {
     const { query, cursor } = req.body;
-    const { sort, filters, ...queryOpts } = query;
-    const limit = req.body.query?.limit || Number(req.query.limit) || 10; 
+    const { sort, limit, filters, ...queryOpts } = query;
     const payload = await getPayloadClient();
 
     // Allowed extra query fields
@@ -101,6 +100,7 @@ const products = async (req: Request, res: Response) => {
     //   depth: 1,
     //   page,
     // };
+
     const {
       docs: items,
       hasNextPage,

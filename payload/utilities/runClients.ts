@@ -78,7 +78,7 @@ const getOutput = async (props: GetOutputPropts) => {
         apiKey: apiKey,
         model: modelName,
         prompt: prompt,
-        text: text,
+       // text: text,
         settings: settings,
         image: image,
       });

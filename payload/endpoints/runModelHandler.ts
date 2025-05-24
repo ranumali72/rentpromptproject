@@ -15,7 +15,9 @@ export const runModelHandler: PayloadHandler = async (
   }: { obj: any; url: string | null; settings: any } = req.body;
   const { user }: { user: User } = req;
 
-  const { prompt,text, key, negativePrompt, systemPrompt , promptText, promptImage } = obj;
+  const { prompt, key, negativePrompt, systemPrompt } = obj;
+  // console.log("runModelHandler obj", obj);
+  // console.log("runModelHandler settings", settings);
   const payload = req.payload;
   const id = req.params.id;
   const referer = req.headers.referer || "";
@@ -42,6 +44,7 @@ export const runModelHandler: PayloadHandler = async (
       collection: "models",
       id,
     });
+    // console.log("model in runModelHandler", model);
     const cost = model.cost + model.commision;
 
     if (user.coinBalance < cost) {
@@ -109,15 +112,12 @@ export const runModelHandler: PayloadHandler = async (
       apiKey,
       provider: model.provider, 
       prompt,
-      text,
-      promptText,
-      promptImage,
       negativePrompt,
       systemPrompt,
       settings: model.type === "text" || model.type === "vision" ? {} : settings,
       image,
     });
-
+    // console.log("modelOutput",modelOutput)
     // Return success with the model output
     res.status(200).send({
       success: true,

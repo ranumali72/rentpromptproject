@@ -253,6 +253,216 @@ const AcademyChild = ({user}:AcademyChildProps) => {
       </p>
     </section>
 
+
+
+      {/* <div>
+      <div className="w-full flex items-center justify-center">
+      <h2 className="text-3xl sm:text-4xl font-bold text-transparent bg-gradient-to-b from-white to-gray-400 bg-clip-text max-w-2xl text-center">
+          Explore our free courses
+        </h2>
+        </div>
+        <div className="mt-10 mb-5">
+          <div className="flex flex-col md:flex-row justify-center space-y-4 md:space-y-0 md:space-x-4">
+
+            <input
+              type="text"
+              className="sm:w-9/12 w-11/12 mx-auto md:mx-0 md:w-2/6 px-4 py-2 border rounded-lg text-black"
+              placeholder="Search courses..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+
+
+            <div className="flex flex-row sm:flex-row md:p-0 p-4 gap-2 md:gap-3 md:w-auto mx-auto">
+              <select
+                className="w-full sm:w-auto px-1 py-2 rounded-lg font-bold bg-indigo-700"
+                value={selectedLevel}
+                onChange={(e) => setSelectedLevel(e.target.value)}
+              >
+                <option value="">All Levels</option>
+                <option value="advance">Advance</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+              </select>
+
+              <select
+                className="w-full sm:w-auto px-1 py-2 rounded-lg font-bold bg-indigo-700"
+                value={selectedPriceFilter}
+                onChange={(e) => setSelectedPriceFilter(e.target.value)}
+              >
+                <option value="">All Courses</option>
+                <option value="free">Free Courses</option>
+                <option value="paid">Paid Courses</option>
+              </select>
+
+              <select
+                className="w-full sm:w-auto px-2 py-2 rounded-lg font-bold bg-indigo-700"
+                value={selectedTypeFilter}
+                onChange={(e) => setSelectedTypeFilter(e.target.value)}
+              >
+                <option value="">All Types</option>
+
+                <option value="Agent Graph">Agent Graph</option>
+                <option value="Advance Prompt Eng">
+                  Advance Prompt Engineering
+                </option>
+                <option value="AI Assistants / Agents">
+                  AI Assistants / Agents
+                </option>
+                <option value="Basics of DL">Basics of DL</option>
+                <option value="Basics of Prompt Eng">
+                  Basics of Prompt Eng
+                </option>
+                <option value="RAG">RAG</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="w-11/12 mx-auto md:max-w-3xl lg:max-w-6xl grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 justify-center">
+        {filteredCourses?.length > 0 ? (
+          filteredCourses.map((course: any, index: any) => (
+            <div
+            key={index}
+      className="relative h-full"
+      onMouseEnter={() => setHoveredCardIndex(index)}
+          onMouseLeave={() => setHoveredCardIndex(null)}
+      onClick={() => handleCardClick(course)}
+    >
+      <CardContainer className="p-2 w-full">
+        <CardBody className="relative border shadow-sm rounded-xl overflow-hidden dark:border-neutral-700 cursor-pointer flex flex-col h-auto w-full">
+
+          <div className="relative">
+            <Image
+              src={
+                course?.image ||
+                "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU_deW0kRi7dabGk6lVHIdhzKsgnHgad5MOt6A8FZkiVtiZx9UTbSyh0gmCQ3plai6jVw&usqp=CAU"
+              }
+              alt={course.name}
+              width={100}
+              height={80}
+              objectFit="cover"
+              className="w-full h-60 sm:h-52 md:h-44 object-cover aspect-video"
+            />
+            {course?.isFeatured && (
+              <div className="absolute top-0 -left-2 px-2 z-20 text-sm font-bold text-indigo-700 rounded-xl flex justify-center items-center">
+                <div className="relative bg-gradient-to-r from-amber-500 to-pink-500 text-white text-xs font-extrabold px-2 py-1 rounded-tl-lg rounded-br-lg shadow-lg overflow-hidden animate-pulse-glow">
+                  FEATURED
+                </div>
+              </div>
+            )}
+          </div>
+
+
+          <div className="relative z-10 flex flex-col p-4 bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 h-48">
+            <CardItem translateZ="40" className="text-lg font-bold text-white line-clamp-1">
+              {course.organization}{course.title}
+            </CardItem>
+
+            <CardItem
+              as="p"
+              translateZ="40"
+              className="text-gray-300 text-sm mt-2 line-clamp-3"
+            >
+              {course.description || "Effortlessly generate stunning images using our AI model."}
+            </CardItem>
+
+            <CardItem
+              as="p"
+              translateZ="40"
+              className="text-gray-300 absolute bottom-2 text-sm flex items-center bg-white/20 px-2 py-1 rounded-lg"
+            >
+
+              {course.cost === 0 ? (
+                <span className="ml-1">Free</span>
+              ) : (
+                <span className="ml-1 flex items-center">
+                  {course.cost}
+                  <img
+                    src="/coin.png"
+                    alt="Coin"
+                    className="ml-1 w-4 h-4"
+                    loading="lazy"
+                  />
+                </span>
+              )}
+            </CardItem>
+
+            <CardItem
+              as="p"
+              translateZ="40"
+              className="text-gray-300 absolute bottom-10 text-sm flex items-center bg-white/20 px-2 py-1 rounded-lg"
+            >
+              {course.level}
+            </CardItem>
+
+
+            <div className="mt-auto absolute bottom-0 right-0 p-2 flex justify-end">
+              <CardItem
+                translateZ={40}
+                className="flex items-center justify-center px-4 py-2 rounded-lg bg-indigo-100 text-indigo-700 hover:text-white text-xs font-bold hover:bg-indigo-600"
+              >
+                <ArrowRight className="w-4 h-4" />
+              </CardItem>
+            </div>
+          </div>
+        </CardBody>
+      </CardContainer>
+
+
+      {hoveredCardIndex === index && (
+          <div
+          ref={cardRef}
+          className={`absolute max-md:hidden ${position} z-40 top-0 bg-white text-black p-6 rounded-2xl shadow-lg w-96 border border-gray-200`}
+        >
+
+          <h2 className="text-xl font-bold">
+            The Complete AI-Powered Copywriting Course & ChatGPT Course
+          </h2>
+  
+
+          <p className="text-gray-600 text-sm mt-2">
+            26.5 total hours · All Levels · Subtitles
+          </p>
+  
+
+          <p className="text-gray-700 text-sm mt-3">
+            Become a Pro Copywriter with the Complete Copywriting and Content Marketing Course.
+            Use ChatGPT. Get 70+ Pro Templates.
+          </p>
+  
+
+          <ul className="mt-3 space-y-2 text-gray-700 text-sm">
+            <li className="flex items-start">
+              ✅ <span className="ml-2">Course Fully Updated: Dive into animated videos, 50 writing assignments, and 60 interactive quizzes.</span>
+            </li>
+            <li className="flex items-start">
+              ✅ <span className="ml-2">Mastering ChatGPT for Content Creation: Learn to generate creative content, SEO, social media, and blogs.</span>
+            </li>
+            <li className="flex items-start">
+              ✅ <span className="ml-2">Advanced Copywriting Skills: Convert website visitors into buyers using persuasive techniques.</span>
+            </li>
+          </ul>
+  
+
+          <button className="bg-purple-600 text-white w-full py-3 rounded-lg mt-4 font-semibold hover:bg-purple-700 transition">
+            Add to cart
+          </button>
+        </div>
+      )}
+    </div>
+          ))
+        ) : (
+          <div className="text-center text-white text-2xl font-bold">
+            No courses available.
+          </div>
+        )}
+
+      </div> */}
+
+
+
       {isModalOpen && (
         <SpaceModal
           title=""

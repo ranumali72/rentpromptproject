@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from "react";
 import Image from "next/image";
-import { cn } from "@/lib/utils"; 
+import { cn } from "@/lib/utils";
 import {
   Drawer,
   DrawerContent,
@@ -47,7 +47,6 @@ const RentListing = ({
         .filter(Boolean) || [],
     [rentproduct]
   );
-
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [likes, setLikes] = useState(rentproduct?.likes_length ?? 0);
   const [isLike, setIsLike] = useState(false);
@@ -56,50 +55,65 @@ const RentListing = ({
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [activeImage, setActiveImage] = useState(validUrls[0] ?? "");
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const rappImage = rentproduct?.images[0]?.image?.url;
+  // const rappImage = useMemo(() => {
+  //   const img = rentproduct?.images[0]?.image;
 
+  //   if (typeof img === "string") {
+  //     return img?.startsWith("http") ? img : "";
+  //   }
+
+  //   if (typeof img === "object" && typeof img?.url === "string") {
+  //     return img.url.startsWith("http") ? img.url : "";
+  //   }
+
+  //   return "";
+  // }, [rentproduct]);
+
+  // console.log("rappImage ==>", rappImage);
   const toggleDescription = () =>
     setIsDescriptionExpanded(!isDescriptionExpanded);
 
-    const handleImageClick = useCallback(
-      (imageSrc: string) => setActiveImage(imageSrc),
-      []
-    );
+  const handleImageClick = useCallback(
+    (imageSrc: string) => setActiveImage(imageSrc),
+    []
+  );
 
-    const handleLikeClick = useCallback(async() => {
-      if (!user?.id) {
-        toast.error("You are not logged in.");
+  const handleLikeClick = useCallback(async () => {
+    if (!user?.id) {
+      toast.error("You are not logged in.");
+      return;
+    }
+
+    try {
+      const result = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${rentproduct?.id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        }
+      );
+
+      if (!result.ok) {
+        console.log("Server error. Are you online?");
         return;
       }
-  
-      try {
-        const result = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/rappsLikes/${rentproduct?.id}`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            credentials: "include",
-          }
-        );
-    
-        if (!result.ok) {
-          console.log("Server error. Are you online?");
-          return;
-        }
-    
-        const body = await result.json();
-        setLikes(body.likeCount);
-        setIsLike(body.isLikeUpdated);
-      } catch (error) {
-        console.error("Error updating likes:", error);
-      }
-    }, [rentproduct, user]);
 
-    const handleLinkClick = useCallback(() => {
-      setbuttonLoading(true);
-      router.push(`/ai-apps/${rentproduct?.slug}`);
-    }, [rentproduct, router]);
+      const body = await result.json();
+      setLikes(body.likeCount);
+      setIsLike(body.isLikeUpdated);
+    } catch (error) {
+      console.error("Error updating likes:", error);
+    }
+  }, [rentproduct, user]);
+
+  const handleLinkClick = useCallback(() => {
+    setbuttonLoading(true);
+    router.push(`/ai-apps/${rentproduct?.slug}`);
+  }, [rentproduct, router]);
 
   const handleRatingFetched = (rating: number) => {
     setTotalRating(rating);
@@ -126,7 +140,6 @@ const RentListing = ({
 
   if (!rentproduct || !isVisible) return <ProductPlaceholder />;
   const getRelativeTime = (dateString: string): string => {
-    
     const createdAt = new Date(dateString).getTime(); // Convert to timestamp (number)
     const now = new Date().getTime(); // Convert to timestamp (number)
     const diffInMs = now - createdAt; // Now both are numbers
@@ -175,12 +188,18 @@ const RentListing = ({
             className="h-full w-full object-cover object-center"
             width="1000"
             height="1000"
-            src={activeImage || "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"}
+            src={
+              activeImage ||
+              rappImage ||
+              "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
+            }
             loading="lazy"
           />
           <div className="text-white absolute bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 px-2 py-1 w-full bottom-0 left-0 z-20">
             <div className="flex justify-between items-center gap-2">
-              <p className="font-bold text-sm truncate capitalize">{rentproduct.name}</p>
+              <p className="font-bold text-sm truncate capitalize">
+                {rentproduct.name}
+              </p>
               <div
                 className={`flex ${totalRating ? "gap-2" : "gap-1"} items-center  px-2 py-1 rounded-md`}
               >
@@ -299,34 +318,41 @@ const RentListing = ({
 
                 <Link href={`/users/${rentproduct?.creator?.user_name}`}>
                   <p className="my-2 hover:text-indigo-400 first-letter:uppercase">
-                    @{capitalizeFirstLetter(rentproduct?.creator?.user_name || "Anonymous")}
+                    @
+                    {capitalizeFirstLetter(
+                      rentproduct?.creator?.user_name || "Anonymous"
+                    )}
                   </p>
                 </Link>
-             <div className="flex justify-between">
-             <div
-                  className={`flex flex-row rounded ${(rentproduct.totalCost + rentproduct.price) === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} w-fit mb-3 px-2 items-center lg:mb-3`}
-                >
-                  <p className="text-xl font-bold">
-                    {" "}
-                    {(rentproduct.totalCost + rentproduct.price ) === 0
-                      ? "FREE"
-                      : rentproduct.totalCost + rentproduct.price}
-                  </p>
-                  {(rentproduct.totalCost + rentproduct.price ) === 0 ? (
-                    ""
-                  ) : (
-                    <img
-                      src={coinImage.src}
-                      alt="Coin"
-                      style={{ width: "23px", height: "23px" }}
-                      loading="lazy"
-                    />
-                  )}
+                <div className="flex justify-between">
+                  <div
+                    className={`flex flex-row rounded ${rentproduct.totalCost + rentproduct.price === 0 ? "bg-green-500 pl-[7px] tracking-wider" : "bg-white/30"} w-fit mb-3 px-2 items-center lg:mb-3`}
+                  >
+                    <p className="text-xl font-bold">
+                      {" "}
+                      {rentproduct.totalCost + rentproduct.price === 0
+                        ? "FREE"
+                        : rentproduct.totalCost + rentproduct.price}
+                    </p>
+                    {rentproduct.totalCost + rentproduct.price === 0 ? (
+                      ""
+                    ) : (
+                      <img
+                        src={coinImage.src}
+                        alt="Coin"
+                        style={{ width: "23px", height: "23px" }}
+                        loading="lazy"
+                      />
+                    )}
+                  </div>
+                  <div>
+                    <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">
+                      {getRelativeTime(
+                        rentproduct?.newest || rentproduct?.createdAt || ""
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <div>
-                <div className="text-sm bg-white/30 text-white px-2 py-1 rounded">{getRelativeTime(rentproduct?.newest || rentproduct?.createdAt || "")}</div>
-                </div>
-             </div>
                 <p className="pb-16 lg:pb-16">
                   {rentproduct.affiliated_with ? (
                     <div>
