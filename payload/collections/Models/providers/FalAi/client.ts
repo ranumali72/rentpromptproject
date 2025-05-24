@@ -48,7 +48,12 @@ const runFalAi = async (args: FalAiInputProps) => {
     seed,
     strength,
     steps,
-  } = settings;
+    // stability,
+    // similarity_boost,
+    // voice,
+    // temperature,
+    // repetition_penalty,
+  } = settings || {};
 
   try {
     fal.config({

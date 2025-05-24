@@ -21,7 +21,6 @@ const nextConfig = {
 	eslint: {
 		ignoreDuringBuilds: true,
 	  },
-    staticPageGenerationTimeout:300,
 	typescript: {
 		ignoreBuildErrors: true,
 	},

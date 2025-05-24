@@ -13,7 +13,7 @@ import { addAuditLogs } from "../globalHooks/auditlog";
 import { clearAdminReviewOnStatusChange } from "./component/beforeChange";
 //import { pdfimport } from "../../endpoints/pdf-import";
 
-const mongoose = require("mongoose");
+//const mongoose = require("mongoose");
 
 export const Rapps: CollectionConfig = {
   slug: "rapps",

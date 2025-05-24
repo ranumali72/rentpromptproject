@@ -94,17 +94,20 @@ export const runModelHandler: PayloadHandler = async (
           ? model.prodkeys?.falai?.modelname
           : model.testkeys?.falai?.modelname) ?? "";
     }
+    else if (model.provider === "runway") {
+      apiKey =
+        (key === "prod"
+          ? model.prodkeys?.runway?.apikey
+          : model.testkeys?.runway?.apikey) ?? "";
+      modelName =
+        (key === "prod"
+          ? model.prodkeys?.runway?.modelname
+          : model.testkeys?.runway?.modelname) ?? "";
+    }
+
+
 
     const modelOutput = await getOutput({
-      // modelName: modelName,
-      // apiKey: apiKey,
-      // provider: model.provider,
-      // prompt: prompt,
-      // negativePrompt: negativePrompt,
-      // systemPrompt: systemPrompt,
-      // // settings: model.type === "text" || model.type === "vision" ? {} : settings,
-      // settings: settings,
-      // image: image, 
       modelName,
       apiKey,
       provider: model.provider, 
