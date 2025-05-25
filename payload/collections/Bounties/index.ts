@@ -80,6 +80,7 @@ export const Bounties: CollectionConfig = {
       admin: {
         description: "Mention the title for the bounty.",
       },
+      index: true,
     },
     {
       name: "slug",
@@ -105,6 +106,7 @@ export const Bounties: CollectionConfig = {
         description:
           "Provide a detailed description of the requirements and criteria needed to complete the bounty, also can use markup for increase readability.",
       },
+      index: true,
     },
     {
       name: "completionDate", // required

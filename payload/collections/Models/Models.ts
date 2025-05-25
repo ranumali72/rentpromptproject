@@ -68,6 +68,7 @@ export const Models: CollectionConfig = {
       admin: {
         placeholder: "Enter name of your model",
       },
+      index: true
     },
     // model description
     {
@@ -76,6 +77,7 @@ export const Models: CollectionConfig = {
       label: "Model Description",
       required: true,
       admin: { placeholder: "About the model" },
+      index: true,
     },
     // about model Page (seo benefit)
     // {
@@ -127,6 +129,7 @@ export const Models: CollectionConfig = {
       label: "Add model image here ( can you also add model generated images).",
       // minRows: 1,
       // maxRows: 4,
+      index: true,
       required: true,
       labels: {
         singular: "Image",

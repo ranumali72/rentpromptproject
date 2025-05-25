@@ -140,6 +140,7 @@ export const Users: CollectionConfig = {
       type: "text",
       label: "User Name",
       defaultValue: "",
+      index: true,
     },
     {
       name: "AuthProvider",
@@ -271,6 +272,7 @@ export const Users: CollectionConfig = {
       name: "profileImage",
       type: "upload",
       relationTo: "media",
+      index:true,
     },
     {
       // TODO: we have to add default images in this
@@ -282,6 +284,7 @@ export const Users: CollectionConfig = {
       name: "genInfo",
       label: "General Information",
       type: "group",
+      index : true,
       access: {
         update: userOrAdminAccess,
       },

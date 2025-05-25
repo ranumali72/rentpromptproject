@@ -479,7 +479,7 @@ const Navbar = ({ user }) => {
             } left-0 w-full bg-gray-900 text-white z-50`}
           >
             <div className="px-4 w-full justify-self-center mt-6 md:w-1/2 max-md:max-w-96">
-              <SearchWrapper suggestions={arr} />
+              <SearchWrapper/>
             </div>
           </motion.div>
         )}

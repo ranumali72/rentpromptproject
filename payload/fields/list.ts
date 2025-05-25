@@ -56,6 +56,7 @@ export const listing: Field[] = [
       position: "sidebar",
     },
     required: true,
+    index: true,
   },
   {
     name: "slug",
@@ -84,6 +85,7 @@ export const listing: Field[] = [
       position: "sidebar",
     },
     required: true,
+    index: true,
   },
   // applicable or not (you want to sell this ?)
   {
