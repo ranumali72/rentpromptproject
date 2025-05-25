@@ -132,7 +132,7 @@
     "react-photo-editor": "^2.1.4",
     "react-quill": "^2.0.0",
     "react-resizable-panels": "^2.0.3",
-    "react-router-dom": "6",
+    "react-router-dom": "^7.6.0",
     "react-spinners": "^0.14.1",
     "react-textarea-autosize": "^8.5.3",
     "rehype-raw": "^7.0.0",
