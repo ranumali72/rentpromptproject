@@ -61,7 +61,7 @@ export default function CreateBountyForm({ user }) {
 
   const validateStepOne = () => {
     let valid = true;
-    const newErrors:any = { ...errors };
+    const newErrors: any = { ...errors };
 
     if (!formData.title?.trim()) {
       newErrors.title = "Bounty Title is required";
@@ -151,7 +151,6 @@ export default function CreateBountyForm({ user }) {
           if (response.ok) {
             const bountyData = await response.json();
             const bounty = bountyData.data;
-
             const completionDate =
               bounty?.completionDate &&
               new Date(bounty.completionDate).toISOString().split("T")[0];
@@ -159,7 +158,6 @@ export default function CreateBountyForm({ user }) {
             const applyExpireDate =
               bounty?.applyExpireDate &&
               new Date(bounty.applyExpireDate).toISOString().split("T")[0];
-
             setFormData({
               title: bounty?.title || "",
               content: bounty?.content || "",
@@ -169,9 +167,12 @@ export default function CreateBountyForm({ user }) {
               applicantsLimit: bounty.applicantsLimit,
               estimatedPrice:
                 bounty?.estimatedPrice === 0 ? 0 : bounty?.estimatedPrice,
-              updatedEstimatedPrice: bounty?.updatedEstimatedPrice === undefined ? 0 : bounty?.updatedEstimatedPrice,
+              updatedEstimatedPrice:
+                bounty?.updatedEstimatedPrice === undefined
+                  ? 0
+                  : bounty?.updatedEstimatedPrice,
               product_files: bounty?.product_files || "",
-              termsAccepted: "",
+              termsAccepted: bounty?.termsAccepted || false,
               slug: bounty?.slug || "",
               needsApproval: bounty?.needsApproval || "",
               tags: bounty?.tags || [],
@@ -195,10 +196,16 @@ export default function CreateBountyForm({ user }) {
     setIsLoading(true);
 
     try {
+      const BountyStatus =
+        formData?.status === "denied"
+          ? "pending"
+          : formData?.status || "pending";
 
-      const BountyStatus = formData?.status === "denied" ? "pending" : (formData?.status || "pending");
-
-      const updatedEstimatedPriceStatus = formData?.updatedEstimatedPrice === null || formData?.updatedEstimatedPrice === undefined ? "0" : formData?.updatedEstimatedPrice;
+      const updatedEstimatedPriceStatus =
+        formData?.updatedEstimatedPrice === null ||
+        formData?.updatedEstimatedPrice === undefined
+          ? "0"
+          : formData?.updatedEstimatedPrice;
 
       const formDataToSend = new FormData();
       formDataToSend.append("title", formData.title);
@@ -207,15 +214,21 @@ export default function CreateBountyForm({ user }) {
       formDataToSend.append("applyExpireDate", formData.applyExpireDate);
       formDataToSend.append("applicantsLimit", formData.applicantsLimit);
       formDataToSend.append("estimatedPrice", formData.estimatedPrice);
-      formDataToSend.append("updatedEstimatedPrice", updatedEstimatedPriceStatus);
+      formDataToSend.append(
+        "updatedEstimatedPrice",
+        updatedEstimatedPriceStatus
+      );
       formDataToSend.append("bountyType", formData.bountyType);
       formData.useCases.forEach((useCaseId) => {
         formDataToSend.append("useCases", useCaseId);
       });
       formDataToSend.append("user", user?.id);
       formDataToSend.append("status", BountyStatus);
-      formDataToSend.append("termsAccepted", formData.termsAccepted.toString());
-
+      // formDataToSend.append("termsAccepted", formData.termsAccepted.toString());
+      formDataToSend.append(
+        "termsAccepted",
+        formData.termsAccepted as any ? "true" : "false"
+      );
       // Use the passed `needsApprovalValue` instead of formData.needsApproval
       formDataToSend.append(
         "needsApproval",
@@ -271,7 +284,6 @@ export default function CreateBountyForm({ user }) {
   };
 
   const handleSubmitWrapper = (buttonType) => {
-    
     setClickedButton(buttonType);
     if (!buttonType) return;
 
@@ -279,7 +291,7 @@ export default function CreateBountyForm({ user }) {
       (value) => value && value.trim() !== ""
     );
     if (hasErrors) {
-      toast.error("Please fix the errors before submitting.");
+      toast.error("Please check the form. Some info is missing or incorrect.");
       return;
     }
 

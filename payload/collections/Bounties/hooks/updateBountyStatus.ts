@@ -81,7 +81,22 @@ export const updateBountyStatus: BeforeChangeHook = async ({
     : null;
 
   const currentStatus = originalDoc?.status;
+  const newStatus = data.status;
 
+  const applyExpired = applyExpireDate && today > applyExpireDate;
+  const completedExpired = completionDate && today > completionDate;
+
+  const isManuallyChanged = newStatus && newStatus !== currentStatus;
+
+  // If manually updated by admin, skip automatic updates
+  if (isManuallyChanged) {
+    return data;
+  }
+
+  if (currentStatus === "pending" || applyExpired || completedExpired) {
+    data.status = currentStatus; // Preserve original status
+    return data;
+  }
   // 1. If completion date has passed → mark as completed
   if (
     (currentStatus === "approved" || currentStatus === "expired") &&

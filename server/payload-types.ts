@@ -531,6 +531,7 @@ export interface Bounty {
   status?: ('pending' | 'approved' | 'denied' | 'expired' | 'completed') | null;
   adminReview?: string | null;
   needsApproval?: boolean | null;
+  termsAccepted?: boolean | null;
   isFeatured?: boolean | null;
   estimatedPrice: number;
   updatedEstimatedPrice: number;

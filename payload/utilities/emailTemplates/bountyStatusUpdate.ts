@@ -6,6 +6,7 @@ export const getBountyStatusEmailHTML = ({
   slug,
   logoUrl,
   baseUrl,
+  price
 }: {
   userName: string;
   title: string;
@@ -14,6 +15,7 @@ export const getBountyStatusEmailHTML = ({
   slug;
   logoUrl: any;
   baseUrl:string;
+  price:string | number
 }) => {
   return `
       <div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 30px;">
@@ -46,7 +48,8 @@ export const getBountyStatusEmailHTML = ({
           </p>
           ${
             status === "denied"
-              ? `<p style="color: red;"><strong>Reason:</strong> ${adminReview || "Not provided."}</p>`
+              ? `<p style="font-size: 16px; color: #555;" > Your bounty joules <strong>${price || "Not provided."}</strong>has been refunded to you </p>
+              <p style="color: red;"><strong>Reason:</strong> ${adminReview || "Not provided."}</p>`
               : `<p style="color: green;">You can now view it live on the platform.</p>`
           }
           <p style="font-size: 14px; color: #888;">If you have any questions, feel free to reach out.</p>

@@ -7,10 +7,7 @@ import {markAsRead} from "../../../payload/endpoints/notificatons-endpoints/mark
 export const Notifications: CollectionConfig = {
   slug: "notifications",
   admin: {
-    useAsTitle: "message",
-    defaultColumns: ["user", "message", "read", "createdAt"],
     hidden: ({ user }) => user.role !== "admin",
-
   },
   hooks: {
     afterChange: [notifyUser],

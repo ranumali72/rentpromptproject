@@ -36,7 +36,7 @@ const BountyList = ({
   const [bountyData, setBountyData] = React.useState(initialBounty);
   const [adminReview, setAdminReview] = useState(null);
   const router = useRouter();
-
+// console.log("bountyData",bountyData)
   const handleBellClick = (e, review) => {
     e.stopPropagation();
 

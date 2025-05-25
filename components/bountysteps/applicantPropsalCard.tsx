@@ -87,6 +87,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
 
   const confirmRejection = async () => {
     try {
+      setIsModalOpen(false);
       setLoading(true);
       await handleStatusChange("rejected", rejectionReason);
       closeModal();
@@ -214,7 +215,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
           <div className="bg-indigo-700 rounded-2xl shadow-lg p-6 w-96 relative">
             <button
               onClick={closeModal}
-              className="absolute top-3 right-3 text-white text-xl hover:text-black"
+              className="absolute top-3 right-3 text-white text-xl hover:bg-red-700 rounded-lg"
             >
               <X />
             </button>

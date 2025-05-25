@@ -26,6 +26,7 @@ export const updateCoinBalance: any = async ({
     return data;
   }
 
+  
   if (req.method === "PATCH" && operation === "update") {
 
     const userDoc: any = await req.payload.findByID({
@@ -37,8 +38,10 @@ export const updateCoinBalance: any = async ({
         throw new CustomError("User not found.");
     }
 
+
     let updatedCoinBalance;
 
+    
     if (bounty?.status === "denied") {
 
       updatedCoinBalance = (userDoc.coinBalance || 0) + bounty.estimatedPrice;

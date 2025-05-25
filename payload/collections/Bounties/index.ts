@@ -186,6 +186,16 @@ export const Bounties: CollectionConfig = {
       },
       defaultValue: false,
     },
+     {
+      type: "checkbox",
+      name: "termsAccepted",
+      label: "Terms & condition Accepted",
+      admin: {
+        // description: "Mark this item as needing approval.",
+        position: "sidebar",
+      },
+      defaultValue: false,
+    },
     {
       name: "isFeatured",
       type: "checkbox",

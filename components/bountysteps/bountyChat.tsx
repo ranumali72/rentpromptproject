@@ -664,6 +664,15 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
     setShowFinalSubmission(false);
   };
 
+  const downloadImage = (url: string, filename: string) => {
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", filename || "image.jpg");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const isApprovedApplicant = (bounty.applicants || []).some(
     (app: Applicant) =>
       isValidId(app.userId) &&
@@ -714,10 +723,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 {/* <button
                   className="inline-flex items-center text-black text-xs rounded-md transition-colors shadow-sm p-1 bg-black/30 hover:bg-black/50"
                   onClick={() =>
-                    downloadFile(
-                      message.media.filename, // This can be a filename or fileId depending on your API design
-                      message.media.filename
-                    )
+                    downloadFile(message.media.filename, message.media.filename)
                   }
                 >
                   <Download size={16} className="text-white" />
@@ -850,7 +856,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             <div className="bg-indigo-700 rounded-2xl shadow-lg p-6 w-96 relative">
               <button
                 onClick={closeModal}
-                className="absolute top-3 right-3 text-white text-xl hover:text-black"
+                className="absolute top-3 right-3 text-white text-xl hover:bg-red-700 rounded-lg"
               >
                 <X />
               </button>
@@ -900,6 +906,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
   const confirmRejection = async () => {
     try {
       setLoading(true);
+      setShowRejectionPopup(false);
       await handleStatusChange("rejected", rejectionReason);
       closeModal();
     } finally {
@@ -943,7 +950,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
         { applicants: updatedSubmissionStatus }
       );
 
-      toast.success(`Final Submission ${status} successfully!`);
+      toast.success(`Final submission ${status} successfully!`);
       setLoadingType(null);
       window.location.reload();
     } catch (err) {
