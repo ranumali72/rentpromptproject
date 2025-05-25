@@ -454,11 +454,6 @@ export interface Model {
       modelname: string;
       apikey: string;
     };
-    runway?: {
-      
-      modelname: string;
-      apikey: string;
-    };
   };
   testkeys?: {
     groq?: {
@@ -474,10 +469,6 @@ export interface Model {
       apikey: string;
     };
     falai?: {
-      modelname: string;
-      apikey: string;
-    };
-    runway?: {
       modelname: string;
       apikey: string;
     };
