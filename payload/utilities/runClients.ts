@@ -9,6 +9,7 @@ interface GetOutputPropts {
   apiKey: string;
   modelName: string;
   prompt: string;
+  text?: string;
   promptImage?: string;
   promptText?: string;
   negativePrompt?: string;
@@ -31,6 +32,7 @@ const getOutput = async (props: GetOutputPropts) => {
     systemPrompt,
     settings,
     provider,
+    text,
   } = props;
 
   let output;
@@ -70,13 +72,13 @@ const getOutput = async (props: GetOutputPropts) => {
         systemPrompt: systemPrompt,
         negativePrompt: negativePrompt,
       });
-      // Handle Replicate integration
       break;
     case "falai":
       output = await runFalAi({
         apiKey: apiKey,
         model: modelName,
         prompt: prompt,
+       // text: text,
         settings: settings,
         image: image,
       });

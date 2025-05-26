@@ -1,4 +1,8 @@
-import { Generation_Type, PRODUCT_CATEGORIES, Product_Type } from "../../../constants";
+import {
+  Generation_Type,
+  PRODUCT_CATEGORIES,
+  Product_Type,
+} from "../../../constants";
 import { Access, CollectionConfig } from "payload/types";
 import { User } from "../../../server/payload-types";
 import { likes } from "../../endpoints/likes";
@@ -27,13 +31,13 @@ export const Products: CollectionConfig = {
     delete: adminsOrLoggedIn,
   },
   hooks: {
-    beforeChange:[addAuditLogs,clearAdminReviewOnStatusChange],
+    beforeChange: [addAuditLogs, clearAdminReviewOnStatusChange],
   },
   endpoints: [
     {
       path: "/product-detail/:productId",
       method: "get",
-      handler: productDetail, 
+      handler: productDetail,
     },
     {
       path: "/likes/:productId",
@@ -180,7 +184,8 @@ export const Products: CollectionConfig = {
       options: Generation_Type.map(({ label, value }) => ({ label, value })),
       required: true,
       admin: {
-        description: "Mention the generation type, which type of response product generates",
+        description:
+          "Mention the generation type, which type of response product generates",
       },
     },
     {
@@ -281,6 +286,18 @@ export const Products: CollectionConfig = {
       admin: {
         description: "Select the type for the product.",
       },
+    },
+    {
+      name: "product_type", // Match database field name
+      label: "Product Type",
+      type: "select",
+      options: [
+        { label: "GPT", value: "gpt" },
+        { label: "Image", value: "image" },
+        { label: "Video", value: "video" },
+        { label: "Audio", value: "music" },
+        { label: "3D Model", value: "3d" },
+      ],
     },
     // {
     //   name: "listingCategory",

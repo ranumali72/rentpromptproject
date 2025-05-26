@@ -165,6 +165,7 @@ export interface Product {
       }[]
     | null;
   listingCategory?: ('prompt' | 'asset' | 'datasets' | 'models' | 'automation') | null;
+  product_type?: ('gpt' | 'image' | 'video' | 'music' | '3d') | null;
   product_files?: (string | null) | ProductFile;
   approvedForSale?: ('pending' | 'approved' | 'denied') | null;
   adminReview?: string | null;
