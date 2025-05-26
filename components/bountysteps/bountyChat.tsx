@@ -21,6 +21,8 @@ import {
   EyeIcon,
   Download,
   Eye,
+  TableOfContents,
+  List,
 } from "lucide-react";
 import React, {
   ReactNode,
@@ -1068,7 +1070,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
           <div className="relative h-full">
             <div className="sticky top-0 bg-indigo-600 py-2 px-4 text-white w-full flex justify-between items-center z-10 ">
               <div>
-                {viewChat || chatOpen ? (
+                {selectedApplicant || viewChat || chatOpen ? (
                   <div className="flex items-center gap-2">
                     <button
                       onClick={goBack}
@@ -1192,9 +1194,24 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                 : applicant.approach}
                             </p>
                           </div>
-                          <span className="flex items-center gap-1">
+                          <div className="flex items-center gap-1">
+                            {applicant.applicantStatus === "approved" && (
+                              <>
+                                <span className="bg-indigo-800 text-indigo-100 hover:text-indigo-300 p-1 rounded h-7 ">
+                                  <List
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedApplicant(applicant);
+                                      setViewChat(false);
+                                      setChatOpen(false);
+                                    }}
+                                    className="cursor-pointer h-full"
+                                  />
+                                </span>
+                              </>
+                            )}
                             <span
-                              className={`text-xs px-2 py-1 rounded ${
+                              className={`text-xs px-2 py-1 rounded font-semibold capitalize h-7 ${
                                 applicant.applicantStatus === "approved"
                                   ? "bg-green-600"
                                   : applicant.applicantStatus === "rejected"
@@ -1204,8 +1221,10 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             >
                               {applicant.applicantStatus}
                             </span>
-                            <MessageCircleIcon />
-                          </span>
+                            {/* {applicant.applicantStatus !== "rejected" && (
+                              <MessageCircleIcon />
+                            )} */}
+                          </div>
                         </li>
                       ))}
                     </ul>
@@ -1253,9 +1272,9 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                 {bounty.user?.user_name || "Bounty Owner"}
                               </Link>
                             </p>
-                            <p className="text-sm text-indigo-200 truncate">
+                            {/* <p className="text-sm text-indigo-200 truncate">
                               Your approved application
-                            </p>
+                            </p> */}
                           </div>
                           <MessageCircleIcon />
                         </li>
@@ -1625,7 +1644,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 {!chatOpen &&
                   !(
                     selectedApplicant.applicantStatus === "approved" &&
-                    selectedApplicant.userId === user?.id
+                    (selectedApplicant.userId === user?.id)
                   ) && (
                     <ApplicantProposalCard
                       isOwner={isOwner}

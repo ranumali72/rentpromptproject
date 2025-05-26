@@ -59,7 +59,6 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
   };
 
   const today = new Date().toISOString().split("T")[0];
-
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div className=" space-y-6">
@@ -111,7 +110,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                     setErrors((prevErrors) => ({
                       ...prevErrors,
                       estimatedPrice:
-                        "You cannot decrease the bounty price after approval.",
+                        `Bounty price cannot be decreased after ${formData?.status}.`
                     }));
                     return;
                   } else if (priceDifference > user?.coinBalance) {

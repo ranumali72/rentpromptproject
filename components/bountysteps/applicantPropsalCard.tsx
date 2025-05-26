@@ -162,7 +162,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
               <span>{selectedApplicant?.relatedFile[0].filename}</span>
               <span className="text-sm text-gray-500">
                 {" "}
-                Click here to view the PDF file.
+                Click here to download the proposal PDF.
               </span>
             </div>
           </div>

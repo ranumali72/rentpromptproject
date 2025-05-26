@@ -73,13 +73,13 @@ const StepOne = ({
           estimatedPrice: formData.estimatedPrice,
         }));
       } else {
-      setFormData((prev) => ({
-        ...prev,
-        useCases: [],
-        bountyType: "",
-        estimatedPrice: "",
-      }));
-    }
+        setFormData((prev) => ({
+          ...prev,
+          useCases: [],
+          bountyType: "",
+          estimatedPrice: "",
+        }));
+      }
     } else {
       // Otherwise, select the new use case (replacing any previous selection)
       if (id) {
@@ -88,14 +88,15 @@ const StepOne = ({
           bountyType: useCase?.value,
           useCases: [useCase.id], // Store as array with single item
           estimatedPrice: formData.estimatedPrice,
-        })); 
+        }));
       } else {
-      setFormData((prev) => ({
-        ...prev,
-        bountyType: useCase?.value,
-        useCases: [useCase.id], // Store as array with single item
-        estimatedPrice: useCase.price.toString(),
-      })); }
+        setFormData((prev) => ({
+          ...prev,
+          bountyType: useCase?.value,
+          useCases: [useCase.id], // Store as array with single item
+          estimatedPrice: useCase.price.toString(),
+        }));
+      }
     }
 
     // Clear error if a use case is selected
@@ -129,7 +130,10 @@ const StepOne = ({
             Bounty Title <span className="text-red-500">*</span>
           </label>
           <TooltipWrapper
-            isDisabled={Boolean(id) && (formData.status === "approved" || formData.status === "expired")}
+            isDisabled={
+              Boolean(id) &&
+              (formData.status === "approved" || formData.status === "expired")
+            }
             status={formData.status}
           >
             <Input
@@ -141,7 +145,11 @@ const StepOne = ({
               placeholder="Enter Bounty title"
               className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:cursor-not-allowed"
               required
-              disabled={Boolean(id) && (formData.status === "approved" || formData.status === "expired")}
+              disabled={
+                Boolean(id) &&
+                (formData.status === "approved" ||
+                  formData.status === "expired")
+              }
             />
           </TooltipWrapper>
           <p className="text-sm text-gray-400 mt-1 ms-1">
@@ -158,7 +166,10 @@ const StepOne = ({
             Bounty Description <span className="text-red-500">*</span>
           </label>
           <TooltipWrapper
-            isDisabled={Boolean(id) && (formData.status === "approved" || formData.status === "expired")}
+            isDisabled={
+              Boolean(id) &&
+              (formData.status === "approved" || formData.status === "expired")
+            }
             status={formData.status}
           >
             <Textarea
@@ -171,7 +182,11 @@ const StepOne = ({
               style={{ overflow: "hidden", resize: "none" }}
               rows={5}
               required
-              disabled={Boolean(id) && (formData.status === "approved" || formData.status === "expired")}
+              disabled={
+                Boolean(id) &&
+                (formData.status === "approved" ||
+                  formData.status === "expired")
+              }
             />
           </TooltipWrapper>
           <p className="text-sm text-gray-400 mt-1 ms-1 break-words whitespace-pre-wrap">
@@ -203,7 +218,10 @@ const StepOne = ({
             <div className="overflow-y-auto max-h-80 pr-2 space-y-2 mt-2">
               {tagOptions.map((useCase) => {
                 const isSelected = formData.bountyType === useCase.value;
-                const isDisabled = id && (formData.status === "approved" || formData.status === "expired");
+                const isDisabled =
+                  id &&
+                  (formData.status === "approved" ||
+                    formData.status === "expired");
                 return (
                   <TooltipWrapper
                     key={useCase.id}
@@ -225,7 +243,7 @@ const StepOne = ({
                         <h4 className="text-white font-semibold">
                           {useCase.label}
                         </h4>
-                        <p className="text-sm text-gray-200 mt-1">
+                        <p className="text-sm text-gray-200 mt-1 break-words whitespace-normal overflow-hidden">
                           {useCase.description}
                         </p>
                       </div>

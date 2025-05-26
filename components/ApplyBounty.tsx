@@ -273,46 +273,48 @@ const ApplyBounty: React.FC<PageProps> = ({
                 Edit
               </Button>
             </Link>
-            <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
-              <DialogTrigger asChild>
-                <Button className="bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-white">
-                  Delete
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <div>
-                  <button
-                    onClick={() => setISDialogOpen(false)}
-                    className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
-                  >
-                    <X size={15} />
-                  </button>
-                  <h1 className="text-center text-bold py-2 text-lg md:text-2xl">
-                    {" "}
-                    Are you sure want to delete bounty ?{" "}
-                  </h1>
-                  <div className="flex justify-center gap-2 mt-3">
-                    <Button
+            {(bounty.status === "pending" || bounty.status === "denied") && (
+              <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-white">
+                    Delete
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <div>
+                    <button
                       onClick={() => setISDialogOpen(false)}
-                      variant="outline"
-                      className="bg-transparent  text-white px-4 py-1 hover:bg-indigo-800"
+                      className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
                     >
-                      Cancel
-                    </Button>
-                    <Button
-                      onClick={(e) => {
-                        deleteBounty(bounty);
-                      }}
-                      disabled={loading}
-                      variant="outline"
-                      className="bg-white text-indigo-700 px-4 py-1 hover:bg-indigo-800"
-                    >
-                      {loading ? "Deleting..." : "Delete"}
-                    </Button>
+                      <X size={15} />
+                    </button>
+                    <h1 className="text-center text-bold py-2 text-lg md:text-2xl">
+                      {" "}
+                      Are you sure want to delete bounty ?{" "}
+                    </h1>
+                    <div className="flex justify-center gap-2 mt-3">
+                      <Button
+                        onClick={() => setISDialogOpen(false)}
+                        variant="outline"
+                        className="bg-transparent  text-white px-4 py-1 hover:bg-indigo-800"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        onClick={(e) => {
+                          deleteBounty(bounty);
+                        }}
+                        disabled={loading}
+                        variant="outline"
+                        className="bg-white text-indigo-700 px-4 py-1 hover:bg-indigo-800"
+                      >
+                        {loading ? "Deleting..." : "Delete"}
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              </DialogContent>
-            </Dialog>
+                </DialogContent>
+              </Dialog>
+            )}
           </div>
         ) : (
           <div className="flex flex-row items-start">

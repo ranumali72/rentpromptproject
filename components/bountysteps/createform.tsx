@@ -227,7 +227,7 @@ export default function CreateBountyForm({ user }) {
       // formDataToSend.append("termsAccepted", formData.termsAccepted.toString());
       formDataToSend.append(
         "termsAccepted",
-        formData.termsAccepted as any ? "true" : "false"
+        (formData.termsAccepted as any) ? "true" : "false"
       );
       // Use the passed `needsApprovalValue` instead of formData.needsApproval
       formDataToSend.append(
@@ -295,7 +295,8 @@ export default function CreateBountyForm({ user }) {
       return;
     }
 
-    const needsApprovalValue = buttonType === "publish";
+    const needsApprovalValue =
+      buttonType === "publish" ? "publish" : formData.needsApproval;
 
     setIsLoading(true);
 
@@ -447,45 +448,48 @@ export default function CreateBountyForm({ user }) {
                       </>
                     )}
                   </button>
-
-                  {/* Publish Button */}
-                  <button
-                    onClick={() => {
-                      if (formData.status === "approved") {
-                        handleSubmitWrapper("publish");
-                      } else {
-                        setClickedButton("publish");
-                        setSubmitConfirmModal(true);
-                      }
-                    }}
-                    className={`${
-                      !formData.termsAccepted ||
-                      !formData.estimatedPrice ||
-                      !formData.applicantsLimit ||
-                      !formData.completionDate ||
-                      !formData.applyExpireDate ||
-                      clickedButton === "submit"
-                        ? "bg-gray-400 cursor-not-allowed"
-                        : "bg-indigo-600 hover:bg-indigo-700"
-                    } text-white py-2 px-3 sm:px-6 rounded-lg font-semibold shadow-md transition-all duration-300`}
-                    disabled={
-                      !formData.termsAccepted ||
-                      !formData.estimatedPrice ||
-                      !formData.applicantsLimit ||
-                      !formData.completionDate ||
-                      !formData.applyExpireDate ||
-                      clickedButton === "submit"
-                    }
-                  >
-                    {isLoading && clickedButton === "publish" ? (
-                      "Publishing..."
-                    ) : (
-                      <>
-                        <span className="hidden sm:inline">Publish</span>
-                        <span className="sm:hidden">Publish</span>
-                      </>
-                    )}
-                  </button>
+                  {!formData.needsApproval && (
+                    <>
+                      {/* Publish Button */}
+                      <button
+                        onClick={() => {
+                          if (formData.status === "approved") {
+                            handleSubmitWrapper("publish");
+                          } else {
+                            setClickedButton("publish");
+                            setSubmitConfirmModal(true);
+                          }
+                        }}
+                        className={`${
+                          !formData.termsAccepted ||
+                          !formData.estimatedPrice ||
+                          !formData.applicantsLimit ||
+                          !formData.completionDate ||
+                          !formData.applyExpireDate ||
+                          clickedButton === "submit"
+                            ? "bg-gray-400 cursor-not-allowed"
+                            : "bg-indigo-600 hover:bg-indigo-700"
+                        } text-white py-2 px-3 sm:px-6 rounded-lg font-semibold shadow-md transition-all duration-300`}
+                        disabled={
+                          !formData.termsAccepted ||
+                          !formData.estimatedPrice ||
+                          !formData.applicantsLimit ||
+                          !formData.completionDate ||
+                          !formData.applyExpireDate ||
+                          clickedButton === "submit"
+                        }
+                      >
+                        {isLoading && clickedButton === "publish" ? (
+                          "Publishing..."
+                        ) : (
+                          <>
+                            <span className="hidden sm:inline">Publish</span>
+                            <span className="sm:hidden">Publish</span>
+                          </>
+                        )}
+                      </button>
+                    </>
+                  )}
                 </div>
               ) : (
                 <button

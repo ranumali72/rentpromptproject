@@ -313,6 +313,7 @@ export interface Rapp {
       }[]
     | null;
   status: 'approved' | 'denied' | 'pending';
+  approvedDate?: string | null;
   adminReview?: string | null;
   needsApproval: boolean;
   isFeatured: boolean;
