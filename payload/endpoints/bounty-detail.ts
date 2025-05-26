@@ -32,7 +32,7 @@ export const bountyDetail: PayloadHandler = async (
     estimatedPrice: bounty?.estimatedPrice,
     updatedEstimatedPrice: bounty?.updatedEstimatedPrice,
     product_files: bounty?.product_files,
-    termsAccepted: "",
+    termsAccepted: bounty?.termsAccepted,
     slug: bounty?.slug,
     needsApproval: bounty?.needsApproval,
     useCases: bounty.useCases,
