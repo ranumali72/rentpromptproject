@@ -95,21 +95,21 @@ export const Nav = () => {
                     id = `nav-global-${entity.slug}`
                   }
 
-                  return (
-  <NavLink
-    className={({ isActive }) => 
-      `${baseClass}__link ${isActive ? "active" : ""}`
-    }
-    id={id}
-    key={i}
-    tabIndex={!navOpen ? -1 : undefined}
-    to={href}
-  >
-    <span className={`${baseClass}__link-icon`}>
-      <ChevronDown direction="right" />
-    </span>
-    <span className={`${baseClass}__link-label`}>{entityLabel}</span>
-  </NavLink>
+                  return ( ''
+  // <NavLink
+  //   className={({ isActive }) => 
+  //     `${baseClass}__link ${isActive ? "active" : ""}`
+  //   }
+  //   id={id}
+  //   key={i}
+  //   tabIndex={!navOpen ? -1 : undefined}
+  //   to={href}
+  // >
+  //   <span className={`${baseClass}__link-icon`}>
+  //     <ChevronDown direction="right" />
+  //   </span>
+  //   <span className={`${baseClass}__link-label`}>{entityLabel}</span>
+  // </NavLink>
 )
                 })}
               </NavGroup>

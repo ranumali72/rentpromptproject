@@ -1,7 +1,7 @@
 import { useWindowInfo } from '@faceless-ui/window-info';
 import { clearAllBodyScrollLocks, disableBodyScroll, enableBodyScroll } from 'body-scroll-lock';
 import React, { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom'; // Changed from useHistory
+//import { useNavigate } from 'react-router-dom'; // Changed from useHistory
 import { usePreferences } from 'payload/dist/admin/components/utilities/Preferences';
 
 type NavContextType = {
@@ -30,7 +30,7 @@ export const NavProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   } = useWindowInfo();
 
   const { getPreference } = usePreferences();
-  const navigate = useNavigate(); // Changed from useHistory
+ // const navigate = useNavigate(); // Changed from useHistory
   const navRef = useRef(null);
   const [navOpen, setNavOpen] = React.useState(false);
 
