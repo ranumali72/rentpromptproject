@@ -1,3 +1,5 @@
+
+
 import { fal } from "@fal-ai/client";
 
 interface FalAiInputProps {
@@ -32,6 +34,7 @@ interface FalAiResponse {
   requestId?: string;
   rawResponse: any;
 }
+
 interface FalAIOutput {
   image_url?: string;
   video_url?: string;
