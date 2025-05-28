@@ -304,16 +304,6 @@ const isExpired = today > completionDay;
               </DialogTrigger>
               <DialogContent>
                 <div>
-                  <button
-                    onClick={() => setISDialogOpen(false)}
-                    className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
-                  >
-                    <X size={15} />
-                  </button>
-                  <h1 className="text-center text-bold py-2 text-lg md:text-2xl">
-                    {" "}
-                    Are you sure want to delete bounty ?{" "}
-                  </h1>
                   <div className="flex justify-center gap-2 mt-3">
                     <Button
                       onClick={() => setISDialogOpen(false)}
