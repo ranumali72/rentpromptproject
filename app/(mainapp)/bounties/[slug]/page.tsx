@@ -369,8 +369,7 @@ const isExpired = today > completionDay;
                   </button>
                   <BountyShareButton />
                 </div>
-
-                {!isCompleted && !isExpired && !isApplyExpired ? (
+               
                   <ApplyBounty
                     bounty={bounty}
                     index={0}
@@ -378,11 +377,6 @@ const isExpired = today > completionDay;
                     bountyStatus={""}
                     isApplicantsLimitReached={isApplicantsLimitReached}
                   />
-                ) : (
-                  <div className="text-amber-400 font-medium">
-                    {isCompleted ? "Completed" : "Expired"}
-                  </div>
-                )}
               </div>
               <div className="text-lg text-indigo-200">
                 {isExpired ? " " : ``}
