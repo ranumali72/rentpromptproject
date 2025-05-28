@@ -143,7 +143,7 @@ const StepOne = ({
               value={formData.title}
               onChange={handleInputChange}
               placeholder="Enter Bounty title"
-              className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash  focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:cursor-not-allowed"
+              className="w-full p-3 border text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:cursor-not-allowed"
               required
               disabled={
                 Boolean(id) &&
@@ -212,9 +212,6 @@ const StepOne = ({
               />
             </div>
           ) : (
-            // <div >
-            //   <Loader2 className="h-6 w-6 lg:h-10 lg:w-10 animate-spin md:mt-20" />
-            // </div>
             <div className="overflow-y-auto max-h-80 pr-2 space-y-2 mt-2">
               {tagOptions.map((useCase) => {
                 const isSelected = formData.bountyType === useCase.value;
@@ -229,7 +226,7 @@ const StepOne = ({
                     status={formData.status}
                   >
                     <div
-                      className={`rounded-lg p-4 shadow-md cursor-pointer transition-colors duration-200 flex flex-row items-start justify-between 
+                      className={`rounded-lg p-4 shadow-md transition-colors duration-200 flex flex-col 
                         ${isSelected ? "bg-indigo-600 border-indigo-400" : "bg-dash hover:bg-dash/30"}
                         ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
                       `}
@@ -239,29 +236,31 @@ const StepOne = ({
                         }
                       }}
                     >
-                      <div>
-                        <h4 className="text-white font-semibold">
+                      {/* Container for title and price/coin*/}
+                      <div className="flex items-center justify-between w-full">
+                        <h4 className="text-white font-semibold flex-grow">
                           {useCase.label}
                         </h4>
-                        <p className="text-sm text-gray-200 mt-1 break-words whitespace-normal overflow-hidden">
-                          {useCase.description}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <p className="text-sm text-white mt-2">
-                          <span className="font-medium">{useCase.price}</span>
-                        </p>
-                        <div className="flex -rotate-45 mt-2">
-                          <div className="motion-preset-stretch motion-duration-2000">
-                            <Image
-                              src="/img/coin-png.png"
-                              width={20}
-                              height={20}
-                              alt="Coin"
-                            />
+                        <div className="flex items-center gap-1 flex-shrink-0 ml-2">
+                          <p className="text-sm text-white">
+                            <span className="font-medium">{useCase.price}</span>
+                          </p>
+                          <div className="flex -rotate-45">
+                            <div className="motion-preset-stretch motion-duration-2000">
+                              <Image
+                                src="/img/coin-png.png"
+                                width={20}
+                                height={20}
+                                alt="Coin"
+                              />
+                            </div>
                           </div>
                         </div>
                       </div>
+                      {/* Description below title and price */}
+                      <p className="text-sm text-gray-200 break-words whitespace-normal overflow-hidden mt-1">
+                        {useCase.description}
+                      </p>
                     </div>
                   </TooltipWrapper>
                 );

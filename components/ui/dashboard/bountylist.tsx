@@ -14,7 +14,7 @@ import { SpaceModal } from "@/components/SpaceModal";
 import { useRouter } from "next/navigation";
 
 interface ItemsListProps {
-  userId: string; // Assuming userProducts is the user ID
+  userId: string;
   title?: string;
 }
 
@@ -36,7 +36,6 @@ const BountyList = ({
   const [bountyData, setBountyData] = React.useState(initialBounty);
   const [adminReview, setAdminReview] = useState(null);
   const router = useRouter();
-// console.log("bountyData",bountyData)
   const handleBellClick = (e, review) => {
     e.stopPropagation();
 
@@ -57,6 +56,23 @@ const BountyList = ({
   useEffect(() => {
     fetchBounties;
   }, []);
+
+  const getStatusColorClass = (status: string) => {
+    switch (status) {
+      case 'pending':
+        return 'bg-yellow-500 hover:bg-yellow-600';
+      case 'completed':
+        return 'bg-green-500 hover:bg-green-600';
+      case 'approved':
+        return 'bg-blue-500 hover:bg-blue-600';
+      case 'rejected':
+        return 'bg-red-500 hover:bg-red-600';
+      case 'expired':
+        return 'bg-orange-500 hover:bg-orange-600';
+      default:
+        return 'bg-indigo-500 hover:bg-indigo-600';
+    }
+  };
 
   const renderBounties = (data: any) => (
     <article
@@ -82,7 +98,7 @@ const BountyList = ({
           <div className="flex gap-1 items-center">
                {data.adminReview && (
               <div
-                className="cursor-pointer hover:bg-indigo-800  rounded-full p-2"
+                className="cursor-pointer hover:bg-indigo-800 rounded-full p-2"
                 // onClick={(e) => {
                 //   e.stopPropagation();
                 //   setAdminReview(data.adminReview|| null);
@@ -133,7 +149,7 @@ const BountyList = ({
           </div>
           <p>{data.estimatedPrice}</p>
         </div>
-        <h2 className="text-lg font-semibold mb-2 break-all  whitespace-normal capitalize">
+        <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal capitalize">
           <Link href={`/bounties/${data.slug}`}>
             {data.title
               ? (data.title.length > 100 ? `${data.title.substring(0, 100) + "..."}` : data.title)
@@ -142,19 +158,21 @@ const BountyList = ({
         </h2>
 
         {/* Content Section */}
-        <p className="text-sm text-gray-300 mb-3 break-all  whitespace-normal">
+        <p className="text-sm text-gray-300 mb-3 break-all whitespace-normal">
           {data.content
             ? (data.content.length > 500 ? `${data.content.substring(0, 500) + "..."}` : data.content)
             : "No Content Available"}
         </p>
 
         {/* Price and Status Section */}
-        <div className="flex items-center justify-between text-gray-400">
-          <Badge className="bg-indigo-500 text-white px-3 py-1 rounded-md cursor-default">
-            {data.status || "Unknown Status"}
+       <div className="flex items-center justify-between text-gray-400">
+          <Badge
+            className={`${getStatusColorClass(data.status)} text-gray-200 px-3 py-1 rounded-md cursor-default`}
+          >
+            {data.status ? data.status.charAt(0).toUpperCase() + data.status.slice(1) : "Unknown Status"}
           </Badge>
-          <Badge className="bg-purple-500 text-white px-3 py-1 rounded-md cursor-default">
-            {data.bountyType || "Unknown BountyType"}
+          <Badge className="bg-purple-500 hover:bg-purple-600 text-white px-3 py-1 rounded-md cursor-default">
+            {data.bountyType ? data.bountyType.charAt(0).toUpperCase() + data.bountyType.slice(1) : "Unknown BountyType"}
           </Badge>
         </div>
       </div>
