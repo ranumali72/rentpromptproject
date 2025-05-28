@@ -1,3 +1,5 @@
+
+
 import { fal } from "@fal-ai/client";
 
 interface FalAiInputProps {
