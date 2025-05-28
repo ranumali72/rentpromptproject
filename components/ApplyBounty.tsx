@@ -263,31 +263,64 @@ const ApplyBounty: React.FC<PageProps> = ({
     }
   };
 
+
+  const currentDate = new Date();
+  const getDateOnly = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+// Parse bounty dates
+const completionDate = new Date(bounty.completionDate as string);
+const applyExpireDate = new Date(bounty.applyExpireDate as string);
+
+// Get date-only for accurate comparisons
+const today = getDateOnly(currentDate);
+const applyExpireDay = getDateOnly(applyExpireDate);
+const completionDay = getDateOnly(completionDate);
+
+// Condition: Can still apply?
+const isApplyExpired = today > applyExpireDay;
+
+// Condition: Show "Completed" only AFTER completion date
+const isCompleted = bounty.status === "completed" && today > completionDay;
+
+// Condition: Expired based on completionDate
+const isExpired = today > completionDay;
+
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        {user && user.id === bounty?.user.id ? (
+        {(user && user.id === bounty?.user.id && bounty?.status !== 'completed') ? (
           <div className="flex gap-1">
             <Link href={`/dashboard/create/bounty?Id=${bounty?.id}`}>
-              <Button className=" flex bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-white ">
+              <Button className={`flex bg-white ${bounty?.status === 'pending' || bounty?.status === 'denied' ? 'px-2' : 'px-4' } text-indigo-600 hover:bg-indigo-500 hover:text-white`}>
                 Edit
               </Button>
             </Link>
-            {(bounty.status === "pending" || bounty.status === "denied") && (
-              <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button className="bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-white">
-                    Delete
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <div>
-                    <button
+            {(bounty?.status === 'pending' || bounty?.status === 'denied') && 
+            <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-white">
+                  Delete
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <div>
+                  <button
+                    onClick={() => setISDialogOpen(false)}
+                    className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
+                  >
+                    <X size={15} />
+                  </button>
+                  <h1 className="text-center text-bold py-2 text-lg md:text-2xl">
+                    {" "}
+                    Are you sure want to delete bounty ?{" "}
+                  </h1>
+                  <div className="flex justify-center gap-2 mt-3">
+                    <Button
                       onClick={() => setISDialogOpen(false)}
                       className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
                     >
                       <X size={15} />
-                    </button>
+                    </Button>
                     <h1 className="text-center text-bold py-2 text-lg md:text-2xl">
                       {" "}
                       Are you sure want to delete bounty ?{" "}
@@ -312,12 +345,14 @@ const ApplyBounty: React.FC<PageProps> = ({
                       </Button>
                     </div>
                   </div>
-                </DialogContent>
-              </Dialog>
-            )}
+                </div>
+              </DialogContent>
+            </Dialog>
+            }
           </div>
         ) : (
-          <div className="flex flex-row items-start">
+          <>{(!isCompleted && !isExpired && !isApplyExpired) ?
+           ( <div className="flex flex-row items-start">
             <Dialog open={dialogOpen}>
               <DialogTrigger asChild>
                 <div className="relative flex items-center gap-2 w-full">
@@ -572,7 +607,12 @@ const ApplyBounty: React.FC<PageProps> = ({
                 </form>
               </DialogContent>
             </Dialog>
-          </div>
+          </div>) :
+          <div className="text-amber-400 font-medium">
+          {isCompleted ? "Completed" : "Expired"}
+        </div>
+          
+          }</>
         )}
       </div>
     </>
