@@ -40,7 +40,9 @@ export async function generateMetadata({ params }): Promise<Metadata> {
       },
     },
   });
+  // console.log("Bountie Data:", bountie);
   const bountieData = bountie?.docs[0] as any;
+
   const bountieTitle = bountieData?.title ?? "Default Blog Title"; // Fallback title
   const bountieContent =
     bountieData?.content?.slice(0, 150) ?? "Default description";

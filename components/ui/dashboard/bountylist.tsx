@@ -64,7 +64,7 @@ const BountyList = ({
       case 'completed':
         return 'bg-green-500 hover:bg-green-600';
       case 'approved':
-        return 'bg-blue-500 hover:bg-blue-600';
+        return 'bg-blue-500 hover:bg-green-600';
       case 'rejected':
         return 'bg-red-500 hover:bg-red-600';
       case 'expired':

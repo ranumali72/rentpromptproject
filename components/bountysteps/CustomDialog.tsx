@@ -29,7 +29,7 @@ export const CustomDialogWithDash = ({
                 <Dialog.Title className="text-lg font-semibold text-white">
                   Submission Confirmation
                 </Dialog.Title>
-                <Dialog.Description className="text-sm text-gray-400 mt-1">
+                <Dialog.Description className="text-sm text-gray-400 ">
                   Please review before submitting
                 </Dialog.Description>
               </div>
