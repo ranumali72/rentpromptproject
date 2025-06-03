@@ -58,6 +58,7 @@ const BountyList = ({
     fetchBounties;
   }, []);
 
+
   const renderBounties = (data: any) => (
     <article
       key={data.id}

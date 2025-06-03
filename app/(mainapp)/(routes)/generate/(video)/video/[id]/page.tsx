@@ -143,7 +143,7 @@ const ModelDetails = () => {
       if (data.status === "success" && model.cost === 0) {
         toast.success("Successfully run");
       }
-      setOutput(
+     setOutput(
         // runResponse?.output?.video?.url
         //   ? runResponse.output.video.url
         //   : runResponse.output

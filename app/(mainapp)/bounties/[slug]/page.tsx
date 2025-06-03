@@ -40,7 +40,9 @@ export async function generateMetadata({ params }): Promise<Metadata> {
       },
     },
   });
+  // console.log("Bountie Data:", bountie);
   const bountieData = bountie?.docs[0] as any;
+
   const bountieTitle = bountieData?.title ?? "Default Blog Title"; // Fallback title
   const bountieContent =
     bountieData?.content?.slice(0, 150) ?? "Default description";
@@ -369,8 +371,7 @@ const isExpired = today > completionDay;
                   </button>
                   <BountyShareButton />
                 </div>
-
-                {!isCompleted && !isExpired && !isApplyExpired ? (
+               
                   <ApplyBounty
                     bounty={bounty}
                     index={0}
@@ -378,11 +379,6 @@ const isExpired = today > completionDay;
                     bountyStatus={""}
                     isApplicantsLimitReached={isApplicantsLimitReached}
                   />
-                ) : (
-                  <div className="text-amber-400 font-medium">
-                    {isCompleted ? "Completed" : "Expired"}
-                  </div>
-                )}
               </div>
               <div className="text-lg text-indigo-200">
                 {isExpired ? " " : ``}

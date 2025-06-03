@@ -263,31 +263,54 @@ const ApplyBounty: React.FC<PageProps> = ({
     }
   };
 
+
+  const currentDate = new Date();
+  const getDateOnly = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+// Parse bounty dates
+const completionDate = new Date(bounty.completionDate as string);
+const applyExpireDate = new Date(bounty.applyExpireDate as string);
+
+// Get date-only for accurate comparisons
+const today = getDateOnly(currentDate);
+const applyExpireDay = getDateOnly(applyExpireDate);
+const completionDay = getDateOnly(completionDate);
+
+// Condition: Can still apply?
+const isApplyExpired = today > applyExpireDay;
+
+// Condition: Show "Completed" only AFTER completion date
+const isCompleted = bounty.status === "completed" && today > completionDay;
+
+// Condition: Expired based on completionDate
+const isExpired = today > completionDay;
+
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        {user && user.id === bounty?.user.id ? (
+        {(user && user.id === bounty?.user.id && bounty?.status !== 'completed') ? (
           <div className="flex gap-1">
             <Link href={`/dashboard/create/bounty?Id=${bounty?.id}`}>
-              <Button className=" flex bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-white ">
+              <Button className={`flex bg-white ${bounty?.status === 'pending' || bounty?.status === 'denied' ? 'px-2' : 'px-4' } text-indigo-600 hover:bg-indigo-500 hover:text-white`}>
                 Edit
               </Button>
             </Link>
-            {(bounty.status === "pending" || bounty.status === "denied") && (
-              <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button className="bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-white">
-                    Delete
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <div>
-                    <button
+            {(bounty?.status === 'pending' || bounty?.status === 'denied') && 
+            <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-white">
+                  Delete
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <div>
+                  <div className="flex justify-center gap-2 mt-3">
+                    <Button
                       onClick={() => setISDialogOpen(false)}
                       className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
                     >
                       <X size={15} />
-                    </button>
+                    </Button>
                     <h1 className="text-center text-bold py-2 text-lg md:text-2xl">
                       {" "}
                       Are you sure want to delete bounty ?{" "}
@@ -312,124 +335,216 @@ const ApplyBounty: React.FC<PageProps> = ({
                       </Button>
                     </div>
                   </div>
-                </DialogContent>
-              </Dialog>
-            )}
+                </div>
+              </DialogContent>
+            </Dialog>
+            }
           </div>
         ) : (
-          <div className="flex flex-row items-start">
+          <>{(!isCompleted && !isExpired && !isApplyExpired) ?
+           ( <div className="flex flex-row items-start">
             <Dialog open={dialogOpen}>
               <DialogTrigger asChild>
-                <div className="relative flex items-center gap-2 w-full">
-                  <Button
-                    onClick={message}
-                    variant="gradient"
-                    className="relative bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm text-white w-full"
-                    disabled={loading || isApplied}
-                  >
-                    {isApplied ? (
+                <>
+                  {/* <div className="relative flex items-center gap-2 w-full">
+                    <Button
+                      onClick={message}
+                      variant="gradient"
+                      className="relative bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm text-white w-full"
+                      disabled={loading || isApplied}
+                    >
+                      {isApplied ? (
+                        <>
+                          {bounty?.applicants?.map((applicant: any) => {
+                            if (applicant.userId === user?.id) {
+                              if (applicant.applicantStatus === "approved")
+                                return (
+                                  <span
+                                    key={applicant.id}
+                                    className="text-white"
+                                  >
+                                    Accepted
+                                  </span>
+                                );
+                              if (applicant.applicantStatus === "rejected")
+                                return (
+                                  <span
+                                    key={applicant.id}
+                                    className="text-white"
+                                  >
+                                    Rejected
+                                  </span>
+                                );
+                              return (
+                                <span key={applicant.id} className="text-white">
+                                  Pending
+                                </span>
+                              );
+                            }
+                          })}
+                        </>
+                      ) : (
+                        "Apply"
+                      )}
+                    </Button>
+
+                    {isApplied && (
                       <>
                         {bounty?.applicants?.map((applicant: any) => {
                           if (applicant.userId === user?.id) {
-                            if (applicant.applicantStatus === "approved")
-                              return (
-                                <span key={applicant.id} className="text-white">
-                                  Accepted
-                                </span>
-                              );
-                            if (applicant.applicantStatus === "rejected")
-                              return (
-                                <span key={applicant.id} className="text-white">
-                                  Rejected
-                                </span>
-                              );
+                            let color = "text-yellow-400";
+                            let defaultMessage =
+                              "Your application is pending review.";
+
+                            if (applicant.applicantStatus === "approved") {
+                              color = "text-green-400";
+                              defaultMessage =
+                                "Your application has been accepted!";
+                            } else if (
+                              applicant.applicantStatus === "rejected"
+                            ) {
+                              color = "text-red-400";
+                              defaultMessage =
+                                "Your application has been rejected.";
+                            }
+
                             return (
-                              <span key={applicant.id} className="text-white">
-                                Pending
-                              </span>
+                              <div
+                                key={applicant.id}
+                                className="relative inline-block group"
+                              >
+                                <span className={`${color} cursor-pointer`}>
+                                  <Info size={16} />
+                                </span>
+                                <div className="absolute left-1/2 transform -translate-x-1/2 -bottom-2 translate-y-full z-50 hidden group-hover:block w-64 bg-white border border-gray-200 text-black text-sm p-3 rounded-lg shadow-lg">
+                                  <div className="font-medium mb-1 flex items-center gap-2">
+                                    {applicant.applicantStatus ===
+                                      "approved" && (
+                                      <>
+                                        <CheckCircle
+                                          className="text-green-500"
+                                          size={16}
+                                        />
+                                        <span>Accepted</span>
+                                      </>
+                                    )}
+                                    {applicant.applicantStatus ===
+                                      "rejected" && (
+                                      <>
+                                        <XCircle
+                                          className="text-red-500"
+                                          size={16}
+                                        />
+                                        <span>Rejected</span>
+                                      </>
+                                    )}
+                                    {applicant.applicantStatus ===
+                                      "pending" && (
+                                      <>
+                                        <Clock
+                                          className="text-yellow-500"
+                                          size={16}
+                                        />
+                                        <span>Pending</span>
+                                      </>
+                                    )}
+                                  </div>
+                                  <p className="text-gray-700">
+                                    {applicant.message || defaultMessage}
+                                  </p>
+                                  {applicant.rejectionReason &&
+                                    applicant.applicantStatus ===
+                                      "rejected" && (
+                                      <div className="mt-2 p-2 bg-red-50 text-red-600 text-xs rounded">
+                                        <strong>Reason:</strong>{" "}
+                                        {applicant.rejectionReason}
+                                      </div>
+                                    )}
+                                </div>
+                              </div>
                             );
                           }
                         })}
                       </>
-                    ) : (
-                      "Apply"
                     )}
-                  </Button>
+                  </div> */}
 
-                  {isApplied && (
-                    <>
-                      {bounty?.applicants?.map((applicant: any) => {
-                        if (applicant.userId === user?.id) {
-                          let color = "text-yellow-400";
-                          let defaultMessage =
-                            "Your application is pending review.";
+                  {/* Tooltip message shown on button hover */}
+                  <div className="relative flex items-center w-full group">
+                    <Button
+                      onClick={message}
+                      variant="gradient"
+                      className="relative bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm text-white w-full"
+                      disabled={loading || isApplied}
+                    >
+                      {isApplied ? (
+                        <>
+                          {bounty?.applicants?.map((applicant: any) => {
+                            if (applicant.userId === user?.id) {
+                              if (applicant.applicantStatus === "approved")
+                                return <span key={applicant.id}>Accepted</span>;
+                              if (applicant.applicantStatus === "rejected")
+                                return <span key={applicant.id}>Rejected</span>;
+                              return <span key={applicant.id}>Pending</span>;
+                            }
+                          })}
+                        </>
+                      ) : (
+                        "Apply"
+                      )}
+                    </Button>
 
-                          if (applicant.applicantStatus === "approved") {
-                            color = "text-green-400";
-                            defaultMessage =
-                              "Your application has been accepted!";
-                          } else if (applicant.applicantStatus === "rejected") {
-                            color = "text-red-400";
-                            defaultMessage =
-                              "Your application has been rejected.";
-                          }
+                    {/* Tooltip message shown on button hover */}
+                    {isApplied &&
+                      bounty?.applicants?.map((applicant: any) => {
+                        if (applicant.userId !== user?.id) return null;
 
-                          return (
-                            <div
-                              key={applicant.id}
-                              className="relative inline-block group"
-                            >
-                              <span className={`${color} cursor-pointer`}>
-                                <Info size={16} />
-                              </span>
-                              <div className="absolute left-1/2 transform -translate-x-1/2 -bottom-2 translate-y-full z-50 hidden group-hover:block w-64 bg-white border border-gray-200 text-black text-sm p-3 rounded-lg shadow-lg">
-                                <div className="font-medium mb-1 flex items-center gap-2">
-                                  {applicant.applicantStatus === "approved" && (
-                                    <>
-                                      <CheckCircle
-                                        className="text-green-500"
-                                        size={16}
-                                      />
-                                      <span>Accepted</span>
-                                    </>
-                                  )}
-                                  {applicant.applicantStatus === "rejected" && (
-                                    <>
-                                      <XCircle
-                                        className="text-red-500"
-                                        size={16}
-                                      />
-                                      <span>Rejected</span>
-                                    </>
-                                  )}
-                                  {applicant.applicantStatus === "pending" && (
-                                    <>
-                                      <Clock
-                                        className="text-yellow-500"
-                                        size={16}
-                                      />
-                                      <span>Pending</span>
-                                    </>
-                                  )}
-                                </div>
-                                <p className="text-gray-700">
-                                  {applicant.message || defaultMessage}
-                                </p>
-                                {applicant.rejectionReason &&
-                                  applicant.applicantStatus === "rejected" && (
-                                    <div className="mt-2 p-2 bg-red-50 text-red-600 text-xs rounded">
-                                      <strong>Reason:</strong>{" "}
-                                      {applicant.rejectionReason}
-                                    </div>
-                                  )}
-                              </div>
-                            </div>
+                        // Set icon, message and status
+                        let icon = (
+                          <Clock className="text-yellow-500" size={16} />
+                        );
+                        let label = "Pending";
+                        let message =
+                          applicant.message ||
+                          "Your application is currently under review.";
+
+                        if (applicant.applicantStatus === "approved") {
+                          icon = (
+                            <CheckCircle className="text-green-500" size={16} />
                           );
+                          label = "Accepted";
+                          message = "Your application has been accepted!";
+                        } else if (applicant.applicantStatus === "rejected") {
+                          icon = <XCircle className="text-red-500" size={16} />;
+                          label = "Rejected";
+                          message = "Your application has been rejected.";
                         }
+
+                        return (
+                          <div
+                            key={applicant.id}
+                            className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 z-50 hidden group-hover:block w-72 bg-white border border-gray-200 text-black text-sm p-3 rounded-lg shadow-xl transition-all duration-200"
+                          >
+                            <div className="font-medium mb-2 flex items-center gap-2">
+                              {icon}
+                              <span>{label}</span>
+                            </div>
+                            <p className="text-gray-700 text-sm leading-snug">
+                              {message}
+                            </p>
+
+                            {applicant.applicantStatus === "rejected" &&
+                              applicant.rejectionReason && (
+                                <div className="mt-2 p-2 bg-red-50 text-red-600 text-xs rounded">
+                                  <strong>Reason:</strong>{" "}
+                                  {applicant.rejectionReason}
+                                </div>
+                              )}
+                          </div>
+                        );
                       })}
-                    </>
-                  )}
-                </div>
+                  </div>
+                </>
               </DialogTrigger>
 
               {/* <Dialog open={dialogOpen}> */}
@@ -572,7 +687,12 @@ const ApplyBounty: React.FC<PageProps> = ({
                 </form>
               </DialogContent>
             </Dialog>
-          </div>
+          </div>) :
+          <div className="text-amber-400 font-medium">
+          {isCompleted ? "Completed" : "Expired"}
+        </div>
+          
+          }</>
         )}
       </div>
     </>

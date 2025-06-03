@@ -46,7 +46,13 @@ export const Bounties: CollectionConfig = {
     delete: adminsOrLoggedIn,
   },
   hooks: {
-    beforeChange: [clearAdminReviewOnStatusChange, beforeChange, addAuditLogs, updateBountyStatus, updateCoinBalance],
+    beforeChange: [
+      clearAdminReviewOnStatusChange,
+      beforeChange,
+      addAuditLogs,
+      updateBountyStatus,
+      updateCoinBalance,
+    ],
     afterChange: [
       purchaseBounty,
       sendApprovalEmail,
@@ -68,7 +74,6 @@ export const Bounties: CollectionConfig = {
       method: "post",
       handler: bountyReward,
     },
-    
   ],
 
   fields: [
@@ -188,7 +193,7 @@ export const Bounties: CollectionConfig = {
       },
       defaultValue: false,
     },
-     {
+    {
       type: "checkbox",
       name: "termsAccepted",
       label: "Terms & condition Accepted",
@@ -261,6 +266,8 @@ export const Bounties: CollectionConfig = {
 
       type: "text",
       // defaultValue: "AI",
+      required: true,
+
       admin: {
         components: {
           Field: CustomUseCaseSelect, // 👈 Use our custom field
@@ -293,6 +300,7 @@ export const Bounties: CollectionConfig = {
       hasMany: true, // or false if you only want to relate a single use case
       required: false,
       admin: {
+        hidden: true,
         description: "Select one or more related use cases for this bounty.",
       },
     },

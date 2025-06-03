@@ -18,7 +18,7 @@ const Hero = () => {
         <div className="flex flex-col items-center justify-center mt-40 md:mt-[115px] ">
           <div className='px-4'>
           <ButtonRotatingBackgroundGradient>
-            Turn Ideas into Revenue by Bridging AI-Human Collaboration
+            Turn Ideas into Revenue by Bridging Human-AI Collaboration
           </ButtonRotatingBackgroundGradient>
           </div>
           <div className="relative text-4xl"> 
