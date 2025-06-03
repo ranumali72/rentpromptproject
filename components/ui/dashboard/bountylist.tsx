@@ -12,6 +12,7 @@ import CreateNew from "./createnew";
 import InfiniteScrollList from "./InfiniteScrollList";
 import { SpaceModal } from "@/components/SpaceModal";
 import { useRouter } from "next/navigation";
+import { getStatusColorClass } from "@/lib/utils";
 
 interface ItemsListProps {
   userId: string;
@@ -57,22 +58,6 @@ const BountyList = ({
     fetchBounties;
   }, []);
 
-  const getStatusColorClass = (status: string) => {
-    switch (status) {
-      case 'pending':
-        return 'bg-yellow-500 hover:bg-yellow-600';
-      case 'completed':
-        return 'bg-green-500 hover:bg-green-600';
-      case 'approved':
-        return 'bg-blue-500 hover:bg-green-600';
-      case 'rejected':
-        return 'bg-red-500 hover:bg-red-600';
-      case 'expired':
-        return 'bg-orange-500 hover:bg-orange-600';
-      default:
-        return 'bg-indigo-500 hover:bg-indigo-600';
-    }
-  };
 
   const renderBounties = (data: any) => (
     <article
@@ -167,7 +152,7 @@ const BountyList = ({
         {/* Price and Status Section */}
        <div className="flex items-center justify-between text-gray-400">
           <Badge
-            className={`${getStatusColorClass(data.status)} text-gray-200 px-3 py-1 rounded-md cursor-default`}
+            className={`${getStatusColorClass(data.status, 'status')} text-gray-200 px-3 py-1 rounded-md cursor-default`}
           >
             {data.status ? data.status.charAt(0).toUpperCase() + data.status.slice(1) : "Unknown Status"}
           </Badge>

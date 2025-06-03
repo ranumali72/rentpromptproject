@@ -16,6 +16,8 @@ import { SpaceModal } from "@/components/SpaceModal";
 import ImageSlider from "@/components/ImageSlider";
 import { useRouter } from "next/navigation";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
+import { getStatusColorClass } from "@/lib/utils";
+
 
 const headers = ["Image", "Name", "Category", "Status", "Price", "Actions"];
 
@@ -165,7 +167,7 @@ const ProductsList = ({
                 </Badge>
               )}
               {data.product_type && (
-                <Badge className="bg-indigo-300 text-gray-800 text-sm font-medium py-1 px-2 rounded-lg cursor-default ">
+                <Badge className="bg-purple-500 hover:bg-purple-600 text-white text-sm font-medium py-1 px-2 rounded-lg cursor-default ">
                   {capitalizeFirstLetter(data.product_type || "Unknown product_type")}
                 </Badge>
               )}
@@ -173,10 +175,11 @@ const ProductsList = ({
           </div>
 
           {/* Right Section */}
-          <div>
-            <Badge className="bg-indigo-300 py-1 px-2 first-letter:uppercase">
-              {" "}
-              {capitalizeFirstLetter(data.approvedForSale)}
+          <div className="flex items-center justify-between text-gray-400">
+            <Badge
+              className={`${getStatusColorClass(data.approvedForSale, 'approvedForSale')} text-gray-200 px-3 py-1 rounded-md cursor-default`}
+              >
+              {data.approvedForSale ? data.approvedForSale.charAt(0).toUpperCase() + data.approvedForSale.slice(1) : "Unknown Status"}
             </Badge>
           </div>
         </div>
