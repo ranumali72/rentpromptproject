@@ -7,7 +7,7 @@ import PdfUpload from "./PDFUpload";
 import TooltipWrapper from "../bountysteps/tooltipWrapper";
 
 const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
-  const [imageError, setImageError] = useState("");
+  const [updatePriceMessage, setUpdatePriceMessage] = useState(false);
   const [initialCompletionDate] = useState(formData.completionDate);
   const [initialApplyExpireDate] = useState(formData.applyExpireDate);
 
@@ -87,6 +87,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                     ...prevErrors,
                     estimatedPrice: "Please enter bounty price.",
                   }));
+                  setUpdatePriceMessage(false);
                   return;
                 }
 
@@ -109,9 +110,10 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                     }));
                     setErrors((prevErrors) => ({
                       ...prevErrors,
-                      estimatedPrice:
-                        `Bounty price cannot be decreased after ${formData?.status}.`
+                      estimatedPrice: `You can’t decrease the bounty price once the bounty status is set to ${formData?.status}.`,
                     }));
+                    setUpdatePriceMessage(false);
+
                     return;
                   } else if (priceDifference > user?.coinBalance) {
                     setFormData((prev) => ({
@@ -123,6 +125,20 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                       estimatedPrice:
                         "Insufficient balance to increase the bounty price.",
                     }));
+                    setUpdatePriceMessage(false);
+
+                    return;
+                  } else if (newPrice === originalPrice) {
+                    setFormData((prev) => ({
+                      ...prev,
+                      estimatedPrice: value,
+                      updatedEstimatedPrice: 0,
+                    }));
+                    setUpdatePriceMessage(false);
+                    setErrors((prevErrors) => ({
+                      ...prevErrors,
+                      estimatedPrice: "",
+                    }));
                     return;
                   } else {
                     setFormData((prev) => ({
@@ -130,6 +146,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                       estimatedPrice: value,
                       updatedEstimatedPrice: priceDifference,
                     }));
+                    setUpdatePriceMessage(true);
                     setErrors((prevErrors) => ({
                       ...prevErrors,
                       estimatedPrice: "",
@@ -157,6 +174,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                       ...prevErrors,
                       estimatedPrice: "",
                     }));
+                    setUpdatePriceMessage(false);
                   }
                 }
               }}
@@ -166,21 +184,35 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
               required
               autoComplete="off"
             />
+
             {errors.estimatedPrice && (
               <p className="text-red-500 text-sm mt-1 break-words whitespace-normal">
                 {errors.estimatedPrice}
               </p>
             )}
-            <p className="text-sm text-gray-400 mt-1 break-words whitespace-normal truncate items-center gap-1">
-              Enter the bounty price in joules. <br />
-              (1
-              <img
-                src={coinImage.src}
-                alt="coin"
-                className="h-5 w-5 inline-block"
-              />
-              = ₹1 INR ≈ $0.012 USD)
-            </p>
+
+            {updatePriceMessage ? (
+              <div className="mt-2 rounded-md text-white py-2 text-sm text-green-800">
+                <p className="break-words whitespace-normal">
+                  You’re adding{" "}
+                  <span className="font-semibold bg-green-100 p-1 rounded text-green-600">
+                    {formData?.updatedEstimatedPrice} Joule
+                  </span>{" "}
+                  to the bounty. This amount will be deducted from your balance.
+                </p>
+              </div>
+            ) : (
+              <p className="text-sm text-gray-400 mt-1 break-words whitespace-normal truncate items-center gap-1">
+                Enter the bounty price in joules. <br />
+                (1
+                <img
+                  src={coinImage.src}
+                  alt="coin"
+                  className="h-5 w-5 inline-block"
+                />
+                = ₹1 INR ≈ $0.012 USD)
+              </p>
+            )}
           </div>
           <div className="flex flex-col w-full md:w-1/2">
             <label className="block text-sm font-medium mb-1">
