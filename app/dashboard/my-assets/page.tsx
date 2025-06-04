@@ -1,0 +1,408 @@
+"use client";
+
+import { useEffect, useState, useRef, useMemo } from "react";
+import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+import { Loader2, Eye, Trash2, Share2, MoreVertical } from "lucide-react";
+import Image from "next/image";
+import { toast } from "sonner";
+import TopHeader from "@/components/ui/topheader";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+
+import { Dialog, DialogContent, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
+import { ChevronLeft, ChevronRight, Cross } from "lucide-react";
+import { Cross1Icon } from "@radix-ui/react-icons";
+
+
+interface SavedItems {
+  sourceName: any;
+  id: string;
+  source?: string; // "model" or "ai-apps"
+  image: string | { url: string; };
+  mediaType: "image" | "video";
+  media: {
+    id: string;
+    url: string;
+    filename: string;
+    width: number;
+    height: number;
+    filesize?: number;
+  };
+  createdAt: string;
+
+}
+
+export default function SavedImagesPage() {
+  const [items, setItems] = useState<SavedItems[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null);
+  // mediaType: 'image' or 'video'
+  const [mediaType, setMediaType] = useState<"image" | "video">("image");
+
+  // sourceTab: 'model' or 'ai-apps'
+  const [sourceTab, setSourceTab] = useState<"model" | "ai-apps">("model");
+  const [openDialog, setOpenDialog] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const router = useRouter();
+
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const fetchSavedImages = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch("/api/myassets?limit=0");
+        if (!response.ok) throw new Error("Failed to fetch images");
+        const data = await response.json();
+        console.log("data", data)
+        setItems(data.docs || []);
+        console.log("data-docs", data.docs)
+      } catch (error) {
+
+        toast.error("Failed to load your saved images");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchSavedImages();
+  }, []);
+
+  // Fetch user data
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`
+        );
+        if (!response.ok) throw new Error("Network response was not ok");
+        const data = await response.json();
+        setUser(data.data);
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+      }
+    };
+
+    fetchUserData();
+  }, []);
+
+  useEffect(() => {
+    setSourceTab("model");
+  }, [mediaType]);
+
+  const filteredImages = items.filter(
+    (item) => item.mediaType === mediaType 
+  );
+
+
+  //   async function handleShare(mediaUrl: string) {
+  //   if (navigator.share && navigator.canShare) {
+  //     try {
+  //       // Fetch media as blob
+  //       const response = await fetch(mediaUrl);
+  //       const blob = await response.blob();
+
+  //       // Create a File from blob (name & type important)
+  //       const file = new File([blob], "shared-media", { type: blob.type });
+
+  //       // Check if browser can share this file
+  //       if (navigator.canShare({ files: [file] })) {
+  //         await navigator.share({
+  //           files: [file],
+  //           title: "Check out this media",
+  //           text: "Sharing an image/video from My Assets",
+  //         });
+  //         console.log("Media shared successfully");
+  //       } else {
+  //         alert("Sharing files is not supported on your device/browser.");
+  //       }
+  //     } catch (error) {
+  //       console.error("Error sharing media:", error);
+  //       alert("Failed to share media.");
+  //     }
+  //   } else {
+  //     alert("Web Share API is not supported in your browser.");
+  //   }
+  // }
+
+
+  const handleDelete = async (itemID: string) => {
+    console.log('Attempting to delete image with ID:', itemID);
+    toast.success("Are you sure you want to delete this image?", {
+      action: (
+        <Button
+          variant="destructive"
+          size="sm"
+          onClick={async () => {
+            try {
+              const response = await fetch(`/api/myassets/${itemID}`, {
+                method: "DELETE",
+              });
+              if (!response.ok) throw new Error("Failed to delete image");
+              setItems((prev) => prev.filter((item) => item.id !== itemID));
+              toast.success("Image deleted successfully");
+            } catch (error) {
+              console.error("Error deleting image:", error);
+              toast.error("Failed to delete image");
+            }
+          }}
+        >
+          Delete
+        </Button>
+      ),
+      cancel: (
+        <Button variant="outline" size="sm" onClick={() => { }}>
+          Cancel
+        </Button>
+      ),
+    });
+  };
+
+  const formatBytes = (bytes: number | undefined, decimals = 2) => {
+    if (bytes === 0 || bytes === undefined) return '0 Bytes';
+
+    const k = 1024;
+    const dm = decimals < 0 ? 0 : decimals;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <TopHeader user={user} title="My Assets" buttonName="My Assets" />
+      <div className="container mx-auto px-4 pb-8">
+        {/* Media Type Buttons */}
+        <div className="flex flex-wrap items-center gap-4 mb-8">
+          {/* Media Type Buttons Only */}
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              onClick={() => setMediaType("image")}
+              className={`px-4 py-2 rounded-xl transition-all duration-300 font-semibold border-2 ${mediaType === "image"
+                  ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md border-transparent"
+                  : "bg-transparent text-gray-300 border-gray-600 hover:border-indigo-500 hover:text-white"
+                }`}
+            >
+              📷 Image
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => setMediaType("video")}
+              className={`px-4 py-2 rounded-xl transition-all duration-300 font-semibold border-2 ${mediaType === "video"
+                  ? "bg-gradient-to-r from-pink-500 to-red-500 text-white shadow-md border-transparent"
+                  : "bg-transparent text-gray-300 border-gray-600 hover:border-red-500 hover:text-white"
+                }`}
+            >
+              🎥 Video
+            </Button>
+            {/* <Button
+              size="sm"
+              onClick={() => setMediaType("audio")}
+              className={`px-4 py-2 rounded-xl transition-all duration-300 font-semibold border-2 ${mediaType === "audio"
+                  ? "bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-md border-transparent"
+                  : "bg-transparent text-gray-300 border-gray-600 hover:border-green-500 hover:text-white"
+                }`}
+            >
+              🎧 Audio
+            </Button> */}
+          </div>
+        </div>
+        {filteredImages.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16">
+            <p className="text-lg text-gray-500 mb-4">
+              No {mediaType} found for {sourceTab}
+            </p>
+            <Button onClick={() => router.push(`/generate/${mediaType}`)}>
+              Generate New
+            </Button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {filteredImages.map((item) => {
+              const isVideo = item.mediaType === "video";
+              return (
+                <div
+                  key={item.id}
+                  className="relative group rounded-lg overflow-hidden shadow-md bg-gray-900 cursor-pointer "
+                  onClick={() => {
+                    const index = filteredImages.findIndex((img) => img.id === item.id);
+                    setSelectedIndex(index);
+                    setOpenDialog(true);
+                  }}
+                >
+                  {isVideo ? (
+                    <video
+                      src={item.media.url}
+                      controls
+                      className="w-full aspect-[4/3] object-cover rounded-lg"
+                    />
+                  ) : (
+                    <Image
+                      src={item.media.url}
+                      alt={item.media.filename}
+                      width={300}
+                      height={225}
+                      className="w-full aspect-[4/3] object-cover rounded-lg"
+                    />
+                  )}
+
+                  {/* Overlay buttons */}
+                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                    <div className="flex gap-2">
+
+
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="absolute top-2 right-2 rounded-full"
+                          >
+                            <MoreVertical className="w-4 h-4 text-white" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-36">
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              // window.open(image.media.url, "_blank"); 
+                            }}
+                          >
+                            Download
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              // share functionlity
+                            }}
+                          >
+                            Share
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDelete(item.id);
+                            }}
+                            className="text-red-600"
+                          >
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </div>
+
+                  {/* Footer */}
+                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-1 space-y-0.5">
+                    <p className="text-white text-[10px] truncate">
+                      Saved on{" "}
+                      {new Date(item.createdAt).toLocaleString("en-US", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
+                      {item.media.filesize && ` - ${formatBytes(item.media.filesize)}`}
+                    </p>
+                    {item.sourceName && (
+                      <p className="text-white text-[10px] truncate">
+                        {item.source === "ai-apps" ? "AI App" : "Model"}: {item.sourceName}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+              );
+            })}
+          </div>
+        )}
+
+        <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+          <DialogPortal>
+            <div className="fixed inset-0 z-50 flex items-center justify-center">
+              <DialogOverlay className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
+              <DialogContent className="max-w-5xl w-full bg-black text-white relative fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                {selectedIndex !== null &&  filteredImages[selectedIndex] &&(
+                  <div className="flex justify-center items-center">
+                    {filteredImages[selectedIndex].mediaType === "video" ? (
+                      <video
+                        src={filteredImages[selectedIndex].media.url}
+                        controls 
+                        autoPlay
+                        className="w-full max-h-[70vh] object-contain rounded"
+                      />
+                    ) : (
+                      <Image
+                        src={filteredImages[selectedIndex].media.url}
+                        alt="Selected"
+                        width={800}
+                        height={600}
+                        className="w-full max-h-[70vh] object-contain rounded"
+                      />
+                    )}
+                  </div>
+                )}
+
+                {/* Navigation Buttons */}
+                <div className="absolute top-1/2 left-4 transform -translate-y-1/2">
+                  <Button
+                    variant="ghost"
+                    onClick={() =>
+                      setSelectedIndex((prev) =>
+                        prev !== null
+                          ? (prev - 1 + filteredImages.length) % filteredImages.length
+                          : 0
+                      )
+                    }
+                  >
+                    <ChevronLeft />
+                  </Button>
+                </div>
+                <div className="absolute top-1/2 right-4 transform -translate-y-1/2">
+                  <Button
+                    variant="ghost"
+                    onClick={() =>
+                      setSelectedIndex((prev) =>
+                        prev !== null
+                          ? (prev + 1) % filteredImages.length
+                          : 0
+                      )
+                    }
+                  >
+                    <ChevronRight />
+                  </Button>
+                </div>
+
+                {/* Close Button */}
+                <Button
+                  variant="outline"
+                  className="absolute top-2 right-2"
+                  onClick={() => setOpenDialog(false)}
+                >
+                  <Cross1Icon />
+                </Button>
+              </DialogContent>
+            </div>
+          </DialogPortal>
+        </Dialog>
+
+      </div>
+    </>
+  );
+}
+ 

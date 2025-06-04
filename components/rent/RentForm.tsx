@@ -1,3 +1,5 @@
+
+
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -6,7 +8,7 @@ import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
-import { Copy, Download, Pencil, Zap } from "lucide-react";
+import { Copy, Download, Pencil, Zap, Save, Share2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import coinImage from "../../public/img/coin-png.png";
@@ -213,7 +215,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       const plainText = output
         .replace(/[#*_`>-]/g, "") // remove markdown symbols
         .replace(/\n{2,}/g, "\n"); // collapse extra line breaks
-  
+
       navigator.clipboard.writeText(plainText).then(
         () => {
           toast.success("Output copied to clipboard");
@@ -227,7 +229,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       );
     }
   };
-  
+
   const [text, setText] = useState("");
   const [showOptions, setShowOptions] = useState(false);
 
@@ -271,7 +273,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     `;
 
     container.innerHTML = styledHtml;
-    container.style.position =  "absolute";
+    container.style.position = "absolute";
     container.style.top = "-9999px";
     document.body.appendChild(container);
     container.appendChild(style); // append style after content is there
@@ -306,7 +308,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     }, 300);
   };
 
- 
+
 
   const handleDownloadWord = () => {
 
@@ -396,6 +398,259 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       toast.error("No output URL provided for download.");
     }
   };
+  const handleSaveImage = async () => {
+    if (!output) {
+      toast.error("No image to save");
+      return;
+    }
+
+
+    try {
+      toast.loading("Saving image...");
+
+      // Convert base64 to blob
+      const response = await fetch(output);
+      const blob = await response.blob();
+      const sizeInMB = blob.size / (1024 * 1024); // Convert bytes to MB
+
+      if (sizeInMB > 50) {
+        toast.error("Image size must be less than 50MB.");;
+        return;
+      }
+
+      // Create FormData to send the file
+      const formData = new FormData();
+      formData.append("file", blob, "generated-image.png");
+      formData.append("source", "ai-apps");
+
+      // First upload the media
+      const uploadResponse = await fetch("/api/media", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error("Failed to upload image");
+      }
+
+      const mediaData = await uploadResponse.json();
+
+      // Then create a myassets record
+      const sourceName = rapp?.name || "Unknown Model";
+      console.log("rappname", sourceName)
+      const saveResponse = await fetch("/api/myassets", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          media: mediaData.doc.id,
+          mediaType: 'image',
+          source: "ai-apps",
+          sourceName
+        }),
+      });
+
+      if (!saveResponse.ok) {
+        toast.dismiss(); // Dismiss loading toast before showing error
+        let displayMessage = "An unexpected error occurred while saving the video. Please try again.";
+
+        try {
+          const errorJson = await saveResponse.json();
+          console.log('Frontend: Raw error JSON from backend:', errorJson);
+
+          let backendMessage = '';
+          if (errorJson && errorJson.errors && Array.isArray(errorJson.errors) && errorJson.errors.length > 0) {
+            backendMessage = errorJson.errors[0].message;
+          } else if (errorJson.message) {
+            backendMessage = errorJson.message;
+          }
+
+          // Prioritize the specific storage limit message
+          if (backendMessage && backendMessage.includes("You reached maximum limit.")) {
+            displayMessage = "You have reached your maximum storage limit for saving videos.";
+          }
+          // If backend sends "Something went wrong." and we know this implies a limit error
+          else if (backendMessage === "Something went wrong.") {
+            displayMessage = "You have reached your maximum storage limit for saving Assets.";
+          }
+
+          else if (backendMessage) {
+            displayMessage = backendMessage;
+          }
+
+        } catch (e) {
+
+          const rawTextError = await saveResponse.text();
+
+          if (rawTextError.includes("You reached maximum limit.")) {
+            displayMessage = "You have reached your maximum storage limit for saving Assets.";
+          } else {
+            displayMessage = "An error occurred while processing the server response.";
+          }
+        }
+
+        toast.error(displayMessage);
+        return; // Stop execution here
+      }
+
+
+      toast.dismiss();
+      toast.success("Image saved successfully!");
+    } catch (error) {
+      toast.dismiss();
+      console.error("Error saving image:", error);
+      toast.error("Failed to save image");
+    }
+  };
+  const handleShareImage = async () => {
+    try {
+      const response = await fetch(output); // output is the image src
+      const blob = await response.blob();
+      const file = new File([blob], "shared-image.jpg", { type: blob.type });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "Check this out!",
+          text: "Here's the image I generated.",
+        });
+      } else {
+        alert("Sharing not supported on this browser.");
+      }
+    } catch (error) {
+      console.error("Error sharing image:", error);
+    }
+  };
+
+  const handleSaveVideo = async () => {
+    if (!videoOutput) {
+      toast.error("No video to save");
+      return;
+    }
+
+    try {
+      toast.loading("Saving video...");
+
+
+      // Convert base64 or blob URL to Blob
+      const response = await fetch(videoOutput); // videoOutput = base64 or blob URL
+
+
+      const blob = await response.blob();
+      const sizeInMB = blob.size / (1024 * 1024);
+      console.log("Blob type:", blob.type)
+      if (sizeInMB > 100) {
+        toast.error("Video size must be less than 100MB.");
+        return;
+      }
+
+      // Create FormData and upload to media
+      const formData = new FormData();
+      const file = new File([blob], "generated-video.mp4", { type: "video/mp4" });
+      formData.append("file", file);
+      formData.append("source", "ai-apps");
+
+      const uploadResponse = await fetch("/api/media", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error("Failed to upload video");
+      }
+
+      const mediaData = await uploadResponse.json();
+
+      // Save video reference in myassets
+      const sourceName = rapp?.name || "Unknown Model";
+
+      const saveResponse = await fetch("/api/myassets", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          media: mediaData.doc.id,
+          mediaType: 'video',
+          source: "ai-apps",
+          sourceName,
+
+        }),
+      });
+
+      if (!saveResponse.ok) {
+        toast.dismiss(); // Dismiss loading toast before showing error
+        let displayMessage = "An unexpected error occurred while saving the video. Please try again.";
+
+        try {
+          const errorJson = await saveResponse.json();
+          console.log('Frontend: Raw error JSON from backend:', errorJson);
+
+          let backendMessage = '';
+          if (errorJson && errorJson.errors && Array.isArray(errorJson.errors) && errorJson.errors.length > 0) {
+            backendMessage = errorJson.errors[0].message;
+          } else if (errorJson.message) {
+            backendMessage = errorJson.message;
+          }
+
+          // Prioritize the specific storage limit message
+          if (backendMessage && backendMessage.includes("You reached maximum limit.")) {
+            displayMessage = "You have reached your maximum storage limit for saving videos.";
+          }
+          // If backend sends "Something went wrong." and we know this implies a limit error
+          else if (backendMessage === "Something went wrong.") {
+            displayMessage = "You have reached your maximum storage limit for saving Assets.";
+          }
+
+          else if (backendMessage) {
+            displayMessage = backendMessage;
+          }
+
+        } catch (e) {
+
+          const rawTextError = await saveResponse.text();
+
+          if (rawTextError.includes("You reached maximum limit.")) {
+            displayMessage = "You have reached your maximum storage limit for saving Assets.";
+          } else {
+            displayMessage = "An error occurred while processing the server response.";
+          }
+        }
+
+        toast.error(displayMessage);
+        return; // Stop execution here
+      }
+
+      toast.dismiss();
+      toast.success("Video saved successfully!");
+    } catch (error) {
+      toast.dismiss();
+      console.error("Error saving video:", error);
+      toast.error("Failed to save video");
+    }
+  };
+  const handleShareVideo = async () => {
+    try {
+      const response = await fetch(videoOutput); // videoOutput = base64 or blob URL
+      const blob = await response.blob();
+      const file = new File([blob], "shared-video.mp4", { type: "video/mp4" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "Check out this video!",
+          text: "Here's a video I generated.",
+        });
+      } else {
+        alert("Video sharing is not supported on this browser.");
+      }
+    } catch (error) {
+      console.error("Error sharing video:", error);
+    }
+  };
+
+
 
   const handleImageClick = () => {
     setIsModalOpen(true);
@@ -815,13 +1070,28 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                 {rapp.modelType === "image" ? (
                   <>
                     <h1 className="text-xl font-bold mb-4">Output:</h1>
-                    <div className="relative flex-1">
+                    <div className="rounded-lg relative h-fit ">
+                      <div className="absolute -top-14 right-0 flex space-x-2 p-2">
                       <div
-                        className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-indigo-800 rounded-full"
+                        className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
+
                         onClick={handleDownload}
                       >
                         <Download />
                       </div>
+                      <div
+                        onClick={handleShareImage}
+                        className="cursor-pointer  p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
+                      >
+                        <Share2 />
+                      </div>
+                      <div
+                        onClick={handleSaveImage}
+                        className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
+                      >
+                        <Save />
+                      </div>
+                    </div>
 
                       {/* Image Component */}
                       <ImageWithAspectRatio imageSrc={output} />
@@ -831,14 +1101,29 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
                 {rapp.modelType === "video" ? (
                   <div className="rounded-lg relative h-fit">
-                    <div
-                      className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                      onClick={handleDownload}
-                    >
-                      <Download className="" />
+                    <div className="absolute -top-14 right-0 flex space-x-2 p-2">
+                      <div
+                        className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
+
+                        onClick={handleDownload}
+                      >
+                        <Download />
+                      </div>
+                      <div
+                        onClick={handleShareVideo}
+                        className="cursor-pointer  p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
+                      >
+                        <Share2 />
+                      </div>
+                      <div
+                        onClick={handleSaveVideo}
+                        className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
+                      >
+                        <Save />
+                      </div>
                     </div>
                     <video
-                      className="rounded-lg shadow-lg"
+                      className="rounded-lg shadow-lg mt-10"
                       controls
                       width="640"
                       height="360"

@@ -28,6 +28,7 @@ export interface Config {
     courses: Course;
     wallet: Wallet;
     payout: Payout;
+    myassets: Myasset;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -841,6 +842,20 @@ export interface Payout {
   user: string | User;
   createdBy?: string | null;
   updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "myassets".
+ */
+export interface Myasset {
+  id: string;
+  media?: string | Media | null;
+  mediaType: 'image' | 'video';
+  user: string | User;
+  source: string;
+  sourceName: string;
   updatedAt: string;
   createdAt: string;
 }

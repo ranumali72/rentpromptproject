@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -6,7 +7,7 @@ import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Download, Zap } from "lucide-react";
+import { ArrowLeft, Copy, Download, Zap, Save, Share2 } from "lucide-react";
 import { Label } from "@radix-ui/react-dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useParams, useRouter } from "next/navigation";
@@ -49,7 +50,21 @@ const ModelDetails = () => {
   const [settingsValues, setSettingsValues] = useState({});
   const router = useRouter();
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
+  const [user, setUser] = useState(null)
 
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/me`);
+        const data = await response.json();
+        setUser(data.user);
+      } catch (error) {
+        console.error("Failed to fetch user:", error);
+      }
+    };
+
+    fetchUser();
+  }, []);
   useEffect(() => {
     if (!id) return;
     const fetchModel = async () => {
@@ -80,7 +95,7 @@ const ModelDetails = () => {
       const formData = new FormData(e.currentTarget);
 
       const formObject = Object.fromEntries(formData.entries());
-      
+
       const selectedFields = {
         image: formObject.image || base64Image, // Use base64Image if `image` is missing
         prompt: formObject.prompt || "", // Default to empty string if `prompt` is missing
@@ -88,18 +103,18 @@ const ModelDetails = () => {
 
       const modelSettingsWithSeed = modelSettings
         ? {
-            ...modelSettings,
-            seed: modelSettings.seed
-              ? parseInt(modelSettings.seed as string, 10)
-              : undefined, // Convert seed to integer if it exists
-          }
+          ...modelSettings,
+          seed: modelSettings.seed
+            ? parseInt(modelSettings.seed as string, 10)
+            : undefined, // Convert seed to integer if it exists
+        }
         : model.settings.reduce(
-            (acc, setting) => {
-              acc[setting.name] = setting.type === "integer" ? 0 : ""; // Default values based on type
-              return acc;
-            },
-            {} as Record<string, any>
-          );
+          (acc, setting) => {
+            acc[setting.name] = setting.type === "integer" ? 0 : ""; // Default values based on type
+            return acc;
+          },
+          {} as Record<string, any>
+        );
 
       // Run the model and get the response
       const { data: runResponse } = await axios.post(
@@ -117,9 +132,9 @@ const ModelDetails = () => {
       }
 
       const { output } = runResponse;
-      if(output.error || output === null) {
+      if (output.error || output === null) {
         toast.error("Currently Model are not available, Please try after some time.");
-        const emailResponse  = await fetch("/api/model-error-email-sent", {
+        const emailResponse = await fetch("/api/model-error-email-sent", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -138,8 +153,8 @@ const ModelDetails = () => {
         const base64Image = reader.result as string;
         setOutput(base64Image);
       };
-      reader.readAsDataURL(blob);  
-      
+      reader.readAsDataURL(blob);
+
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
         {
@@ -174,6 +189,113 @@ const ModelDetails = () => {
       setSpinLoading(false);
     }
   };
+  const handleSaveImage = async () => {
+    if (!output) {
+      toast.error("No image to save");
+      return;
+    }
+
+
+    try {
+      toast.loading("Saving image...");
+
+      // Convert base64 to blob
+      const response = await fetch(output);
+      const blob = await response.blob();
+      const sizeInMB = blob.size / (1024 * 1024); // Convert bytes to MB
+
+      if (sizeInMB > 10) {
+        toast.error("Image size must be less than 10MB.");;
+        return;
+      }
+
+      // Create FormData to send the file
+      const formData = new FormData();
+      formData.append("file", blob, "generated-image.png");
+           formData.append("source", "model"); 
+      // First upload the media
+      const uploadResponse = await fetch("/api/media", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error("Failed to upload image");
+      }
+
+      const mediaData = await uploadResponse.json();
+
+      // Then create a myassets record
+
+      const sourceName = model?.name || "Unknown Model";
+      console.log("sourceName", sourceName)
+
+      const saveResponse = await fetch("/api/myassets", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          media: mediaData.doc.id,
+          mediaType: 'image',
+          source: "model",
+          sourceName,
+        }),
+      });
+
+  if (!saveResponse.ok) {
+        toast.dismiss(); // Dismiss loading toast before showing error
+        let displayMessage = "An unexpected error occurred while saving the video. Please try again.";
+
+        try {
+          const errorJson = await saveResponse.json();
+          console.log('Frontend: Raw error JSON from backend:', errorJson);
+
+          let backendMessage = '';
+          if (errorJson && errorJson.errors && Array.isArray(errorJson.errors) && errorJson.errors.length > 0) {
+            backendMessage = errorJson.errors[0].message;
+          } else if (errorJson.message) {
+            backendMessage = errorJson.message;
+          }
+
+          // Prioritize the specific storage limit message
+          if (backendMessage && backendMessage.includes("You reached maximum limit.")) {
+            displayMessage = "You have reached your maximum storage limit for saving videos.";
+          }
+          // If backend sends "Something went wrong." and we know this implies a limit error
+          else if (backendMessage === "Something went wrong.") {
+            displayMessage = "You have reached your maximum storage limit for saving Assets.";
+          }
+
+          else if (backendMessage) {
+            displayMessage = backendMessage;
+          }
+
+        } catch (e) {
+
+          const rawTextError = await saveResponse.text();
+          
+          if (rawTextError.includes("You reached maximum limit.")) {
+            displayMessage = "You have reached your maximum storage limit for saving Assets.";
+          } else {
+            displayMessage = "An error occurred while processing the server response.";
+          }
+        }
+
+        toast.error(displayMessage);
+        return; // Stop execution here
+      }
+
+      toast.dismiss();
+      toast.success("Image saved successfully!");
+    } catch (error) {
+      toast.dismiss();
+      console.error("Error saving image:", error);
+      toast.error("Failed to save image");
+    }
+  };
+
+
 
   const handleCopy = () => {
     if (output) {
@@ -216,6 +338,27 @@ const ModelDetails = () => {
       toast.error("No output URL provided for download.");
     }
   };
+
+  const handleShareImage = async () => {
+  try {
+    const response = await fetch(output); // output is the image src
+    const blob = await response.blob();
+    const file = new File([blob], "shared-image.jpg", { type: blob.type });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: "Check this out!",
+        text: "Here's the image I generated.",
+      });
+    } else {
+      alert("Sharing not supported on this browser.");
+    }
+  } catch (error) {
+    console.error("Error sharing image:", error);
+  }
+};
+
 
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
@@ -370,21 +513,21 @@ const ModelDetails = () => {
 
             {/* Advanced Settings */}
             {
-              model?.settings?.length > 0 ? 
-              <div className="mb-4">
-              <button
-                type="button"
-                onClick={toggleAdvancedSettings}
-                className="w-full py-2 px-4 bg-yellow-400 text-indigo-700 font-semibold rounded-lg"
-              >
-                {showAdvanced
-                  ? "Hide Advanced Settings"
-                  : "Show Advanced Settings"}
-              </button>
-            </div> :
-            <div className='py-2'>▶ This model does not support settings.</div>
+              model?.settings?.length > 0 ?
+                <div className="mb-4">
+                  <button
+                    type="button"
+                    onClick={toggleAdvancedSettings}
+                    className="w-full py-2 px-4 bg-yellow-400 text-indigo-700 font-semibold rounded-lg"
+                  >
+                    {showAdvanced
+                      ? "Hide Advanced Settings"
+                      : "Show Advanced Settings"}
+                  </button>
+                </div> :
+                <div className='py-2'>▶ This model does not support settings.</div>
             }
-            
+
 
             {/* Dynamically render the provider-specific settings */}
             {showAdvanced && model.settings.length > 0 && (
@@ -439,17 +582,36 @@ const ModelDetails = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="relative flex-1">
-                    <div
-                      className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
-                      onClick={handleDownload}
-                    >
-                      <Download />
-                    </div>
+                  <div className="w-full mt-8 flex flex-col items-end">
+                   
+                    <div className="relative w-fit">
+                    
+                      <div className="absolute -top-12 right-2 z-10 flex space-x-2">
+                         <div
+                          className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
+                          onClick={handleShareImage}
+                        >
+                          <Share2 />
+                        </div>
+                        <div
+                          className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
+                          onClick={handleDownload}
+                        >
+                          <Download />
+                        </div>
+                        <div
+                          className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full focus:outline-none"
+                          onClick={handleSaveImage}
+                        >
+                          <Save />
+                        </div>
+                      </div>
 
-                    {/* Image Component */}
-                    <ImageWithAspectRatio imageSrc={output} />
+                      {/* Image Component */}
+                      <ImageWithAspectRatio imageSrc={output} />
+                    </div>
                   </div>
+
                 )}
               </div>
             ) : (

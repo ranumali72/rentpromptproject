@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -6,7 +7,7 @@ import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Download, Zap } from "lucide-react";
+import { ArrowLeft, Copy, Download, Zap, Save, Share2 } from "lucide-react";
 import { Label } from "@radix-ui/react-dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useParams, useRouter } from "next/navigation";
@@ -110,9 +111,9 @@ const ModelDetails = () => {
         return;
       }
       const { output } = runResponse;
-      if(output.error) {
+      if (output.error) {
         toast.error("Currently Model are not available, Please try after some time.");
-        const emailResponse  = await fetch("/api/model-error-email-sent", {
+        const emailResponse = await fetch("/api/model-error-email-sent", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -143,13 +144,13 @@ const ModelDetails = () => {
       if (data.status === "success" && model.cost === 0) {
         toast.success("Successfully run");
       }
-     setOutput(
+      setOutput(
         // runResponse?.output?.video?.url
         //   ? runResponse.output.video.url
         //   : runResponse.output
         runResponse?.output?.videoUrl
-        ? runResponse.output.videoUrl
-        : runResponse.output
+          ? runResponse.output.videoUrl
+          : runResponse.output
       );
       toast.dismiss();
     } catch (error) {
@@ -165,7 +166,133 @@ const ModelDetails = () => {
     }
   };
 
-  //handle download function
+  //handle save function
+  const handleSaveVideo = async () => {
+    if (!output) {
+      toast.error("No video to save");
+      return;
+    }
+
+    try {
+      toast.loading("Saving video...");
+
+      // Convert base64 or blob URL to Blob
+      const response = await fetch(output); // videoOutput = base64 or blob URL
+      const blob = await response.blob();
+      const sizeInMB = blob.size / (1024 * 1024);
+      console.log("blob type", blob.type)
+      if (sizeInMB > 10) {
+        toast.error("Video size must be less than 10MB.");
+        return;
+      }
+
+      // Create FormData and upload to media
+      const formData = new FormData();
+      const file = new File([blob], "generated-video.mp4", { type: "video/mp4" });
+      formData.append("file", file);
+      formData.append("source", "model");
+
+
+      const uploadResponse = await fetch("/api/media", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error("Failed to upload video000000000000");
+      }
+
+      const mediaData = await uploadResponse.json();
+
+      // Save video reference in myassets
+      const sourceName = model?.name || "Unknown Video Model";
+
+      const saveResponse = await fetch("/api/myassets", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          media: mediaData.doc.id,
+          mediaType: 'video',
+          source: "model",
+          sourceName,
+
+        }),
+      });
+
+      if (!saveResponse.ok) {
+        toast.dismiss(); // Dismiss loading toast before showing error
+        let displayMessage = "An unexpected error occurred while saving the video. Please try again.";
+
+        try {
+          const errorJson = await saveResponse.json();
+          console.log('Frontend: Raw error JSON from backend:', errorJson);
+
+          let backendMessage = '';
+          if (errorJson && errorJson.errors && Array.isArray(errorJson.errors) && errorJson.errors.length > 0) {
+            backendMessage = errorJson.errors[0].message;
+          } else if (errorJson.message) {
+            backendMessage = errorJson.message;
+          }
+
+          // Prioritize the specific storage limit message
+          if (backendMessage && backendMessage.includes("You reached maximum limit.")) {
+            displayMessage = "You have reached your maximum storage limit for saving videos.";
+          }
+          // If backend sends "Something went wrong." and we know this implies a limit error
+          else if (backendMessage === "Something went wrong.") {
+            displayMessage = "You have reached your maximum storage limit for saving Assets.";
+          }
+
+          else if (backendMessage) {
+            displayMessage = backendMessage;
+          }
+
+        } catch (e) {
+
+          const rawTextError = await saveResponse.text();
+
+          if (rawTextError.includes("You reached maximum limit.")) {
+            displayMessage = "You have reached your maximum storage limit for saving Assets.";
+          } else {
+            displayMessage = "An error occurred while processing the server response.";
+          }
+        }
+
+        toast.error(displayMessage);
+        return; // Stop execution here
+      }
+      toast.dismiss();
+      toast.success("Video saved successfully!");
+    } catch (error) {
+      toast.dismiss();
+      console.error("Error saving video:", error);
+      toast.error("Failed to save video  ");
+    }
+  };
+
+  const handleShareVideo = async () => {
+    try {
+      const response = await fetch(output); // 'output' is your video src
+      const blob = await response.blob();
+      const file = new File([blob], "shared-video.mp4", { type: "video/mp4" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "Check out this video!",
+          text: "Here's a video I generated.",
+        });
+      } else {
+        alert("Video sharing is not supported on this browser.");
+      }
+    } catch (error) {
+      console.error("Error sharing video:", error);
+    }
+  };
+
+
 
   const handleSettingsChange = (
     updatedSettings: Record<string, number | string>
@@ -201,7 +328,7 @@ const ModelDetails = () => {
           <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700">
             <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
               <h1 className="text-3xl font-extrabold text-white capitalize">
-              {model.organization}/{model.name}
+                {model.organization}/{model.name}
               </h1>
               <div className="text-base bg-indigo-600 px-3 py-2 rounded-md shadow-md">
                 <span className="mb-1 flex items-center">
@@ -306,20 +433,20 @@ const ModelDetails = () => {
               {/* Advanced Settings */}
               {
                 model?.settings?.length > 0 ?
-                <div className="mb-4">
-                <button
-                  type="button"
-                  onClick={toggleAdvancedSettings}
-                  className="w-full py-2 px-4 bg-yellow-400 text-indigo-700 font-semibold rounded-lg"
-                >
-                  {showAdvanced
-                    ? "Hide Advanced Settings"
-                    : "Show Advanced Settings"}
-                </button>
-              </div> : 
-              <div className='py-2'>▶ This model does not support settings.</div>
+                  <div className="mb-4">
+                    <button
+                      type="button"
+                      onClick={toggleAdvancedSettings}
+                      className="w-full py-2 px-4 bg-yellow-400 text-indigo-700 font-semibold rounded-lg"
+                    >
+                      {showAdvanced
+                        ? "Hide Advanced Settings"
+                        : "Show Advanced Settings"}
+                    </button>
+                  </div> :
+                  <div className='py-2'>▶ This model does not support settings.</div>
               }
-              
+
 
               {/* Dynamically render the provider-specific settings 
               change this settings to video settings   */}
@@ -352,19 +479,24 @@ const ModelDetails = () => {
 
             {/* Output Section */}
             {output ? (
-              <div className="rounded-lg relative h-fit bg-indigo-600">
-                <div
-                  className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                  // onClick={handleDownload}
-                >
-                  {/* {spinLoading ? (
-                        <div className="loader"></div>
-                      ) : (
-                        <Download className="" />
-                      )} */}
+              <div className="relative w-fit">
+                {/* Save button outside top-right of the video box */}
+                <div className="absolute -top-4 -right-2 z-10 flex gap-2">
+                  <div
+                    className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
+                    onClick={handleShareVideo}
+                  >
+                    <Share2 />
+                  </div>
+                  <div
+                    className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
+                    onClick={handleSaveVideo}
+                  >
+                    <Save />
+                  </div>
                 </div>
                 <video
-                  className="rounded-lg shadow-lg"
+                  className="rounded-lg shadow-lg mt-10"
                   controls
                   width="640"
                   height="360"
