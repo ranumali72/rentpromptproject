@@ -154,6 +154,7 @@
     "tailwind-merge": "^1.14.0",
     "tailwindcss-animate": "^1.0.7",
     "tailwindcss-motion": "^0.4.1-beta",
+    "timers-browserify": "^2.0.12",
     "tsconfig-paths": "^4.2.0",
     "tslib": "^2.6.2",
     "tui-image-editor": "^3.15.3",
