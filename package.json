@@ -115,6 +115,7 @@
     "pdf-parse": "^1.1.1",
     "pre-commit": "^1.2.2",
     "process": "^0.11.10",
+    "pusher": "^5.2.0",
     "razorpay": "^2.9.4",
     "react": "^18",
     "react-code-blocks": "^0.1.6",
