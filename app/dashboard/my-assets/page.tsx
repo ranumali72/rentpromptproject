@@ -25,8 +25,9 @@ interface SavedItems {
   id: string;
   source?: string; // "model" or "ai-apps"
   image: string | { url: string; };
-  mediaType: "image" | "video";
+  mediaType: "image" | "video" | "audio";
   media: {
+    mimeType: any;
     id: string;
     url: string;
     filename: string;
@@ -43,17 +44,17 @@ export default function SavedImagesPage() {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
   // mediaType: 'image' or 'video'
-  const [mediaType, setMediaType] = useState<"image" | "video">("image");
+  const [mediaType, setMediaType] = useState<"image" | "video" | "audio">("image");
 
   // sourceTab: 'model' or 'ai-apps'
   const [sourceTab, setSourceTab] = useState<"model" | "ai-apps">("model");
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const router = useRouter();
-
+  const [currentlyPlaying, setCurrentlyPlaying] = useState(null);
   const videoRef = useRef(null);
 
-  useEffect(() => {
+ useEffect(() => {
     const fetchSavedImages = async () => {
       try {
         setLoading(true);
@@ -95,8 +96,8 @@ export default function SavedImagesPage() {
     setSourceTab("model");
   }, [mediaType]);
 
-  const filteredImages = items.filter(
-    (item) => item.mediaType === mediaType 
+  const filteredItems = items.filter(
+    (item) => item.mediaType === mediaType
   );
 
 
@@ -189,14 +190,14 @@ export default function SavedImagesPage() {
       <div className="container mx-auto px-4 pb-8">
         {/* Media Type Buttons */}
         <div className="flex flex-wrap items-center gap-4 mb-8">
-          {/* Media Type Buttons Only */}
+
           <div className="flex gap-2">
             <Button
               size="sm"
               onClick={() => setMediaType("image")}
               className={`px-4 py-2 rounded-xl transition-all duration-300 font-semibold border-2 ${mediaType === "image"
-                  ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md border-transparent"
-                  : "bg-transparent text-gray-300 border-gray-600 hover:border-indigo-500 hover:text-white"
+                ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md border-transparent"
+                : "bg-transparent text-gray-300 border-gray-600 hover:border-indigo-500 hover:text-white"
                 }`}
             >
               📷 Image
@@ -205,25 +206,25 @@ export default function SavedImagesPage() {
               size="sm"
               onClick={() => setMediaType("video")}
               className={`px-4 py-2 rounded-xl transition-all duration-300 font-semibold border-2 ${mediaType === "video"
-                  ? "bg-gradient-to-r from-pink-500 to-red-500 text-white shadow-md border-transparent"
-                  : "bg-transparent text-gray-300 border-gray-600 hover:border-red-500 hover:text-white"
+                ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md border-transparent"
+                : "bg-transparent text-gray-300 border-gray-600 hover:border-pink-500 hover:text-white"
                 }`}
             >
               🎥 Video
             </Button>
-            {/* <Button
+            <Button
               size="sm"
               onClick={() => setMediaType("audio")}
               className={`px-4 py-2 rounded-xl transition-all duration-300 font-semibold border-2 ${mediaType === "audio"
-                  ? "bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-md border-transparent"
-                  : "bg-transparent text-gray-300 border-gray-600 hover:border-green-500 hover:text-white"
+                ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md border-transparent"
+                : "bg-transparent text-gray-300 border-gray-600 hover:border-green-500 hover:text-white"
                 }`}
             >
               🎧 Audio
-            </Button> */}
+            </Button>
           </div>
         </div>
-        {filteredImages.length === 0 ? (
+        {filteredItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16">
             <p className="text-lg text-gray-500 mb-4">
               No {mediaType} found for {sourceTab}
@@ -234,83 +235,68 @@ export default function SavedImagesPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {filteredImages.map((item) => {
+            {filteredItems.map((item) => {
               const isVideo = item.mediaType === "video";
+              const isAudio = item.mediaType === "audio";
+
               return (
                 <div
                   key={item.id}
-                  className="relative group rounded-lg overflow-hidden shadow-md bg-gray-900 cursor-pointer "
-                  onClick={() => {
-                    const index = filteredImages.findIndex((img) => img.id === item.id);
-                    setSelectedIndex(index);
-                    setOpenDialog(true);
-                  }}
+                  className={`relative group rounded-lg overflow-hidden shadow-md bg-gray-900 ${!isAudio ? "cursor-pointer" : ""
+                    }`}
                 >
-                  {isVideo ? (
-                    <video
-                      src={item.media.url}
-                      controls
-                      className="w-full aspect-[4/3] object-cover rounded-lg"
-                    />
-                  ) : (
-                    <Image
-                      src={item.media.url}
-                      alt={item.media.filename}
-                      width={300}
-                      height={225}
-                      className="w-full aspect-[4/3] object-cover rounded-lg"
-                    />
-                  )}
-
-                  {/* Overlay buttons */}
-                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
-                    <div className="flex gap-2">
-
-
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="absolute top-2 right-2 rounded-full"
-                          >
-                            <MoreVertical className="w-4 h-4 text-white" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent className="w-36">
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              // window.open(image.media.url, "_blank"); 
-                            }}
-                          >
-                            Download
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              // share functionlity
-                            }}
-                          >
-                            Share
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDelete(item.id);
-                            }}
-                            className="text-red-600"
-                          >
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
+                  {/* Media Content */}
+                  <div className={`relative ${isAudio ? "z-20" : "z-0"}`}>
+                    {isAudio ? (
+                      <div className="p-4 pb-12 mt-8"> {/* Increased padding-bottom */}
+                        <audio controls
+                          className="w-full"
+                          onPlay={() => setCurrentlyPlaying(item.id)}
+                          onPause={() => {
+                            if (currentlyPlaying === item.id) setCurrentlyPlaying(null);
+                          }}
+                          ref={(audio) => {
+                            if (audio && currentlyPlaying !== item.id) {
+                              audio.pause();
+                            }
+                          }}>
+                          <source src={item.media.url} type="audio/mpeg" />
+                          Your browser does not support the audio element.
+                        </audio>
+                      </div>
+                    ) : isVideo ? (
+                      <video
+                        src={item.media.url}
+                        controls
+                        className="w-full aspect-[4/3] object-cover rounded-lg"
+                        onClick={() => {
+                          const index = filteredItems.findIndex((i) => i.id === item.id);
+                          setSelectedIndex(index);
+                          setOpenDialog(true);
+                        }}
+                      />
+                    ) : (
+                      <Image
+                        src={item.media.url}
+                        alt={item.media.filename}
+                        width={300}
+                        height={225}
+                        className="w-full aspect-[4/3] object-cover rounded-lg"
+                        onClick={() => {
+                          const index = filteredItems.findIndex((i) => i.id === item.id);
+                          setSelectedIndex(index);
+                          setOpenDialog(true);
+                        }}
+                      />
+                    )}
                   </div>
 
-                  {/* Footer */}
-                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-1 space-y-0.5">
+                  {/* Footer - now properly positioned for all media types */}
+                  <div className={`
+          absolute bottom-0 left-0 right-0 
+          ${isAudio ? "static bg-transparent pt-0" : "bg-gradient-to-t from-black/80 to-transparent"}
+          p-2 space-y-0.5
+        `}>
                     <p className="text-white text-[10px] truncate">
                       Saved on{" "}
                       {new Date(item.createdAt).toLocaleString("en-US", {
@@ -325,8 +311,54 @@ export default function SavedImagesPage() {
                       </p>
                     )}
                   </div>
-                </div>
 
+                  {/* Overlay buttons - one version that works for all media types */}
+                  <div className="absolute top-2 right-2 z-30">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="rounded-full bg-gray-800/80 hover:bg-gray-700/90 backdrop-blur-sm"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <MoreVertical className="w-4 h-4 text-white" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        className="w-36 z-40"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <DropdownMenuItem
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            window.open(item.media.url, "_blank");
+                          }}
+                        >
+                          Download
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            // share functionality
+                          }}
+                        >
+                          Share
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDelete(item.id);
+                          }}
+                          className="text-red-600 focus:text-red-600"
+                        >
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
               );
             })}
           </div>
@@ -337,18 +369,18 @@ export default function SavedImagesPage() {
             <div className="fixed inset-0 z-50 flex items-center justify-center">
               <DialogOverlay className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
               <DialogContent className="max-w-5xl w-full bg-black text-white relative fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                {selectedIndex !== null &&  filteredImages[selectedIndex] &&(
+                {selectedIndex !== null && filteredItems[selectedIndex] && (
                   <div className="flex justify-center items-center">
-                    {filteredImages[selectedIndex].mediaType === "video" ? (
+                    {filteredItems[selectedIndex].mediaType === "video" ? (
                       <video
-                        src={filteredImages[selectedIndex].media.url}
-                        controls 
+                        src={filteredItems[selectedIndex].media.url}
+                        controls
                         autoPlay
                         className="w-full max-h-[70vh] object-contain rounded"
                       />
                     ) : (
                       <Image
-                        src={filteredImages[selectedIndex].media.url}
+                        src={filteredItems[selectedIndex].media.url}
                         alt="Selected"
                         width={800}
                         height={600}
@@ -365,7 +397,7 @@ export default function SavedImagesPage() {
                     onClick={() =>
                       setSelectedIndex((prev) =>
                         prev !== null
-                          ? (prev - 1 + filteredImages.length) % filteredImages.length
+                          ? (prev - 1 + filteredItems.length) % filteredItems.length
                           : 0
                       )
                     }
@@ -379,7 +411,7 @@ export default function SavedImagesPage() {
                     onClick={() =>
                       setSelectedIndex((prev) =>
                         prev !== null
-                          ? (prev + 1) % filteredImages.length
+                          ? (prev + 1) % filteredItems.length
                           : 0
                       )
                     }
@@ -405,4 +437,4 @@ export default function SavedImagesPage() {
     </>
   );
 }
- 
+4

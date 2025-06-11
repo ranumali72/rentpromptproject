@@ -24,6 +24,7 @@ export const Myassets: CollectionConfig = {
       return !!req.user;
     },
   },
+  
 
   fields: [
     {
@@ -39,6 +40,7 @@ export const Myassets: CollectionConfig = {
       options: [
         { label: "Image", value: "image" },
         { label: "Video", value: "video" },
+        { label: "Audio", value: "audio" },
       ],
       required: true,
       admin: {
@@ -128,10 +130,9 @@ export const Myassets: CollectionConfig = {
                   newMediaSizeMB = (newMediaDoc as any).filesize / (1024 * 1024);
                 }
               }
-              console.log("newMediaSizeMB size", newMediaSizeMB)
-              console.log("current size", currentTotalSizeMB)
+              
               const newTotalSizeMB = currentTotalSizeMB + newMediaSizeMB;
-              console.log("NewSizeee", newTotalSizeMB)
+              
               if (newTotalSizeMB > MAX_SIZE_MB) {
                 // If the new total size exceeds the limit, throw an error
                 // This error will be caught by the client-side fetch in page.tsx

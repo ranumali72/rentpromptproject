@@ -69,7 +69,7 @@ export const Media: CollectionConfig = {
         position: "centre",
       },
     ],
-     mimeTypes: ["image/*" , "video/mp4", "video/webm", "video/quicktime"],
+     mimeTypes: ["image/*" , "video/mp4", "video/webm", "video/quicktime" , "audio/mpeg" , "audio/wav"],
   },
   fields: [
     {

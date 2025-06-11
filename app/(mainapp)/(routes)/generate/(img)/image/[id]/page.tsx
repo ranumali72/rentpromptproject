@@ -211,7 +211,7 @@ const ModelDetails = () => {
 
       // Create FormData to send the file
       const formData = new FormData();
-      formData.append("file", blob, "generated-image.png");
+      formData.append("file", blob, `generated-image-${Date.now()}.png`);
            formData.append("source", "model"); 
       // First upload the media
       const uploadResponse = await fetch("/api/media", {

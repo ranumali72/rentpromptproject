@@ -188,7 +188,7 @@ const ModelDetails = () => {
 
       // Create FormData and upload to media
       const formData = new FormData();
-      const file = new File([blob], "generated-video.mp4", { type: "video/mp4" });
+      const file = new File([blob], `generated-video-${Date.now()}.mp4`, { type: "video/mp4" });
       formData.append("file", file);
       formData.append("source", "model");
 

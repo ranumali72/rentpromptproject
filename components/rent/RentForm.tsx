@@ -162,7 +162,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         // setOutput(runResponse.output.result || runResponse.output[0]);
         setData(runResponse.output);
       } else if (rapp.modelType === "audio") {
-        const newAudioFile = runResponse?.output;
+       const newAudioFile = output.audioUrl || output?.rawResponse?.data?.audio?.url;
+        console.log("Audio URL from model:", newAudioFile); // Log the URL
+  console.log("Model details:", rapp.name);
+         setAudioFile(null);
         setAudioFile(newAudioFile);
         setAudioKey((prevKey) => prevKey + 1);
         setOutput(runResponse.output)
@@ -420,7 +423,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       // Create FormData to send the file
       const formData = new FormData();
-      formData.append("file", blob, "generated-image.png");
+      formData.append("file", blob, `generated-image-${Date.now()}.png`);
       formData.append("source", "ai-apps");
 
       // First upload the media
@@ -547,7 +550,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
       // Create FormData and upload to media
       const formData = new FormData();
-      const file = new File([blob], "generated-video.mp4", { type: "video/mp4" });
+      const file = new File([blob], `generated-video-${Date.now()}.mp4`, { type: "video/mp4" });
       formData.append("file", file);
       formData.append("source", "ai-apps");
 
@@ -647,6 +650,100 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       }
     } catch (error) {
       console.error("Error sharing video:", error);
+    }
+  };
+
+  const handleSaveAudio = async () => {
+    if (!audioFile) {
+      toast.error("No audio to save");
+      return;
+    }
+
+    try {
+      toast.loading("Saving audio...");
+
+      const response = await fetch(audioFile); // audioFile = blob or base64 URL
+      console.log("responce audio" ,response)
+      const blob = await response.blob();
+      const sizeInMB = blob.size / (1024 * 1024);
+
+      if (sizeInMB > 10) {
+        toast.error("Audio size must be less than 100MB.");
+        return;
+      }
+
+      const formData = new FormData();
+      const file = new File([blob], `generated-audio-${Date.now()}.mp3`, { type: "audio/mpeg" });
+
+      console.log("file data " ,file)
+      formData.append("file", file);
+      formData.append("source", "ai-apps");
+
+      const uploadResponse = await fetch("/api/media", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error("Failed to upload audio");
+      }
+
+      const mediaData = await uploadResponse.json();
+      const sourceName = rapp?.name || "Unknown Model";
+
+      const saveResponse = await fetch("/api/myassets", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          media: mediaData.doc.id,
+          mediaType: 'audio',
+          source: "ai-apps",
+          sourceName,
+        }),
+      });
+
+      if (!saveResponse.ok) {
+        toast.dismiss();
+        let displayMessage = "An unexpected error occurred while saving the audio. Please try again.";
+
+        try {
+          const errorJson = await saveResponse.json();
+          let backendMessage = '';
+
+          if (errorJson?.errors?.[0]?.message) {
+            backendMessage = errorJson.errors[0].message;
+          } else if (errorJson.message) {
+            backendMessage = errorJson.message;
+          }
+
+          if (backendMessage.includes("You reached maximum limit.")) {
+            displayMessage = "You have reached your maximum storage limit for saving audios.";
+          } else if (backendMessage === "Something went wrong.") {
+            displayMessage = "You have reached your maximum storage limit for saving Assets.";
+          } else if (backendMessage) {
+            displayMessage = backendMessage;
+          }
+        } catch (e) {
+          const rawTextError = await saveResponse.text();
+          if (rawTextError.includes("You reached maximum limit.")) {
+            displayMessage = "You have reached your maximum storage limit for saving Assets.";
+          } else {
+            displayMessage = "An error occurred while processing the server response.";
+          }
+        }
+
+        toast.error(displayMessage);
+        return;
+      }
+
+      toast.dismiss();
+      toast.success("Audio saved successfully!");
+    } catch (error) {
+      toast.dismiss();
+      console.error("Error saving audio:", error);
+      toast.error("Failed to save audio");
     }
   };
 
@@ -1072,26 +1169,26 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     <h1 className="text-xl font-bold mb-4">Output:</h1>
                     <div className="rounded-lg relative h-fit ">
                       <div className="absolute -top-14 right-0 flex space-x-2 p-2">
-                      <div
-                        className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
+                        <div
+                          className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
 
-                        onClick={handleDownload}
-                      >
-                        <Download />
+                          onClick={handleDownload}
+                        >
+                          <Download />
+                        </div>
+                        <div
+                          onClick={handleShareImage}
+                          className="cursor-pointer  p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
+                        >
+                          <Share2 />
+                        </div>
+                        <div
+                          onClick={handleSaveImage}
+                          className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
+                        >
+                          <Save />
+                        </div>
                       </div>
-                      <div
-                        onClick={handleShareImage}
-                        className="cursor-pointer  p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
-                      >
-                        <Share2 />
-                      </div>
-                      <div
-                        onClick={handleSaveImage}
-                        className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
-                      >
-                        <Save />
-                      </div>
-                    </div>
 
                       {/* Image Component */}
                       <ImageWithAspectRatio imageSrc={output} />
@@ -1140,6 +1237,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       <h2 className="text-lg font-semibold text-yellow-400 mb-4">
                         Audio Output:
                       </h2>
+                      <div className="absolute top-0 right-0 flex space-x-2 p-2">
+                        <div
+                          onClick={handleSaveAudio}
+                          className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
+                        >
+                          <Save />
+                        </div>
+                      </div>
                       <audio key={audioKey} controls className="w-full">
                         <source src={audioFile} type="audio/mpeg" />
                         Your browser does not support the audio tag.
