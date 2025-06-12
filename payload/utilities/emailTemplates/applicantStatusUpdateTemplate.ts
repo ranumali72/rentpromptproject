@@ -19,7 +19,7 @@ export const applicantStatusUpdateTemplate = ({
     const isApproved = applicantStatus === "approved";
   
     return `
-      <div style="font-family: Arial, sans-serif; background-color: #f9f9f9; padding: 30px;">
+      <div style="font-family: Arial, sans-serif; background-color: #f9f9f9;">
         <div style="max-width: 600px; margin: auto; background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 0 10px rgba(0,0,0,0.05);">
           
           <div style="text-align: center; padding: 20px; background-color: #222831;">

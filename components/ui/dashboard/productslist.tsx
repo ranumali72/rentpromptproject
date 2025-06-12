@@ -18,7 +18,6 @@ import { useRouter } from "next/navigation";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { getStatusColorClass } from "@/lib/utils";
 
-
 const headers = ["Image", "Name", "Category", "Status", "Price", "Actions"];
 
 const ProductsList = ({
@@ -43,7 +42,17 @@ const ProductsList = ({
 
     return { items: data.docs, total: data.totalDocs };
   };
+  const handleBellClick = (e, review) => {
+    e.stopPropagation();
 
+    if (review) {
+      setAdminReview(review); // Set selected review when clicked
+    }
+  };
+
+  const closeModal = () => {
+    setAdminReview(null); // Always set to null when modal closed
+  };
   useEffect(() => {
     fetchProducts;
   }, []);
@@ -122,21 +131,10 @@ const ProductsList = ({
             </div>
             {data.adminReview && (
               <div
-               className="cursor-pointer hover:bg-indigo-800  rounded-full p-2"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setAdminReview(!adminReview);
-                }}
+                className="cursor-pointer hover:bg-indigo-800  rounded-full p-2"
+                onClick={(e) => handleBellClick(e, data.adminReview)}
               >
                 <BellRing size={18} />
-                <SpaceModal
-                  title="Admin Review "
-                  description="This product is not approved by admin..."
-                  isOpen={adminReview}
-                  onClose={() => setAdminReview(false)}
-                >
-                  {data.adminReview}
-                </SpaceModal>
               </div>
             )}
           </div>
@@ -168,7 +166,9 @@ const ProductsList = ({
               )}
               {data.product_type && (
                 <Badge className="bg-purple-500 hover:bg-purple-600 text-white text-sm font-medium py-1 px-2 rounded-lg cursor-default ">
-                  {capitalizeFirstLetter(data.product_type || "Unknown product_type")}
+                  {capitalizeFirstLetter(
+                    data.product_type || "Unknown product_type"
+                  )}
                 </Badge>
               )}
             </div>
@@ -177,9 +177,12 @@ const ProductsList = ({
           {/* Right Section */}
           <div className="flex items-center justify-between text-gray-400">
             <Badge
-              className={`${getStatusColorClass(data.approvedForSale, 'approvedForSale')} text-gray-200 px-3 py-1 rounded-md cursor-default`}
-              >
-              {data.approvedForSale ? data.approvedForSale.charAt(0).toUpperCase() + data.approvedForSale.slice(1) : "Unknown Status"}
+              className={`${getStatusColorClass(data.approvedForSale, "approvedForSale")} text-gray-200 px-3 py-1 rounded-md cursor-default`}
+            >
+              {data.approvedForSale
+                ? data.approvedForSale.charAt(0).toUpperCase() +
+                  data.approvedForSale.slice(1)
+                : "Unknown Status"}
             </Badge>
           </div>
         </div>
@@ -203,6 +206,15 @@ const ProductsList = ({
           totalItems={totalDocs}
         />
       )}
+      <SpaceModal
+        title="Admin Review "
+        description="this bountie is not approved by admin..."
+        isOpen={Boolean(adminReview)}
+        // onClose={() => setAdminReview(null)}
+        onClose={closeModal}
+      >
+        {adminReview}
+      </SpaceModal>
     </div>
   );
 };

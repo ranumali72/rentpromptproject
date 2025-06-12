@@ -1,5 +1,7 @@
-import { blogsEmailTemplate } from "@/payload/utilities/emailTemplates/blogsEmailTemplates";
-import sendEmail from "@/payload/utilities/sendEmail";
+// import { blogsEmailTemplate } from "@/payload/utilities/emailTemplates/blogsEmailTemplates";
+// import sendEmail from "@/payload/utilities/sendEmail";
+import { blogsEmailTemplate} from "../../../utilities/emailTemplates/blogsEmailTemplates";
+import sendEmail from "../../../utilities/sendEmail";
 import { PayloadRequest } from "payload/types";
 
 export const blogsNotifications = async ({
