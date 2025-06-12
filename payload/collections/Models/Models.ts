@@ -4,6 +4,7 @@ import { groq } from "./providers/Groq/field";
 import { replicate } from "./providers/Replicate/field";
 import { openai } from "./providers/Openai/field";
 import { falai } from "./providers/FalAi/field";
+import { runway } from "./providers/Runway/field"
 import readAccess from "./access/readAccess";
 import { addAuditLogs } from "../globalHooks/auditlog";
 //import { runway } from "./providers/Runway/field";
@@ -360,16 +361,14 @@ export const Models: CollectionConfig = {
       name: "prodkeys",
       label: "Prod Provider Keys",
       type: "group",
-      // fields: [groq, replicate, openai, falai , runway],
-      fields: [groq, replicate, openai, falai ],
+      fields: [groq, replicate, openai, falai , runway],
     },
     // testkeys
     {
       name: "testkeys",
       label: "Test Provider Keys",
       type: "group",
-      // fields: [groq, replicate, openai, falai , runway],
-      fields: [groq, replicate, openai, falai],
+      fields: [groq, replicate, openai, falai , runway],
     },
     {
       type: "number",
