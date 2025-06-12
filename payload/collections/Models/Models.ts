@@ -7,7 +7,6 @@ import { falai } from "./providers/FalAi/field";
 import { runway } from "./providers/Runway/field"
 import readAccess from "./access/readAccess";
 import { addAuditLogs } from "../globalHooks/auditlog";
-import { runway } from "./providers/Runway/field";
 export const Models: CollectionConfig = {
   slug: "models",
   admin: {
