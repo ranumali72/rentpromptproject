@@ -58,12 +58,12 @@ export default function SavedImagesPage() {
     const fetchSavedImages = async () => {
       try {
         setLoading(true);
-        const response = await fetch("/api/myassets?limit=0");
+        const response = await fetch("/api/myassets/get-all-assets?limit=0");
         if (!response.ok) throw new Error("Failed to fetch images");
-        const data = await response.json();
-        console.log("data", data)
-        setItems(data.docs || []);
-        console.log("data-docs", data.docs)
+        const responseData = await response.json(); 
+        console.log("data", responseData)
+     setItems(responseData.data || [])
+        console.log("responseData.data",responseData.data)
       } catch (error) {
 
         toast.error("Failed to load your saved images");
@@ -437,4 +437,3 @@ export default function SavedImagesPage() {
     </>
   );
 }
-4

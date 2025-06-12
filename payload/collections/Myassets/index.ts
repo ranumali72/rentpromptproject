@@ -1,13 +1,23 @@
 import { CollectionConfig } from "payload/types";
 import payload from "payload";
 import { User } from "@/server/payload-types";
+import { getUserAssets } from "../../endpoints/get-all-assets";
 
+getUserAssets
 export const Myassets: CollectionConfig = {
   slug: "myassets",
  admin: {
     group: "User",
     
+     hidden: ({ user }) => user.role !== "admin",
   },
+   endpoints: [
+    {
+      path: '/get-all-assets', // This is your new endpoint path for user-specific assets
+      method: 'get',
+      handler: getUserAssets,
+    },
+  ],
 
   access: {
     read: ({ req }) => {
