@@ -14,6 +14,7 @@ import { meapi } from "./endpoints/meapi";
 import { User_Interests } from "../../../constants";
 import readAccess from "./access/readAccess";
 import { addAuditLogs } from "../globalHooks/auditlog";
+import updateUserAppliedBounties from "./hooks/updateUserAppliedBounties";
 
 const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   if (user && user.role === "admin") return true;
@@ -87,7 +88,8 @@ export const Users: CollectionConfig = {
     delete: admins,
   },
   hooks:{
-    beforeChange:[addAuditLogs]
+    beforeChange:[addAuditLogs],
+    // afterChange: [updateUserAppliedBounties],
   },
   endpoints: [
     {
@@ -151,6 +153,16 @@ export const Users: CollectionConfig = {
       type: "number",
       label: "Credit Balance",
       required: true,
+      defaultValue: 0,
+      access: {
+        update: admins,
+      },
+    },
+    {
+      name: "bountyHuntBalance",
+      type: "number",
+      label: "Bounty Hunting Balance",
+      required: false,
       defaultValue: 0,
       access: {
         update: admins,
@@ -221,6 +233,23 @@ export const Users: CollectionConfig = {
       relationTo: "bounties",
       hasMany: true,
     },
+
+    {
+      name: "bountiesApplied",
+      label: "Applied Bounties",
+      type: "array",
+      required: false,
+      admin: {
+        readOnly: true,
+      },
+      fields: [
+        {
+          name: "bountyId",
+          type: "text",
+          required: true,
+        },
+      ],
+    },   
     {
       name: "rapps",
       label: "Spaces",

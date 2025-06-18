@@ -24,3 +24,30 @@ export function formatPrice(
     maximumFractionDigits: 2,
   }).format(numericPrice)
 }
+
+// Function to get the status color class based on the status type
+export const getStatusColorClass = (
+  value: string,
+  type: 'status' | 'approvedForSale'
+): string => {
+  const formattedValue = value?.toLowerCase();
+
+  switch (formattedValue) {
+    case 'pending':
+      return 'bg-yellow-600 text-white hover:bg-yellow-400 active:scale-95 shadow-md transition-all';
+
+    case 'completed':
+      return 'bg-green-600 text-white hover:bg-green-700 active:scale-95 shadow-md transition-all';
+
+    case 'approved':
+      return 'bg-blue-600 text-white hover:bg-blue-700 active:scale-95 shadow-md transition-all';
+
+    case 'rejected':
+      case 'expired':
+        case 'denied':
+          return 'bg-red-600 text-white hover:bg-red-700 active:scale-95 shadow-md transition-all';
+
+    default:
+      return 'bg-indigo-500 text-white hover:bg-indigo-600 active:scale-95 shadow-md transition-all';
+  }
+};

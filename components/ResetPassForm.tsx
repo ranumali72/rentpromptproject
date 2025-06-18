@@ -25,8 +25,8 @@ const ResetPassForm = () => {
       return;
     }
 
-    console.log("token:", token);
-    console.log("password:", password);
+    // console.log("token:", token);
+    // console.log("password:", password);
 
     setIsLoading(true);
     try {

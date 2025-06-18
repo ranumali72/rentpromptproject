@@ -12,9 +12,10 @@ import CreateNew from "./createnew";
 import InfiniteScrollList from "./InfiniteScrollList";
 import { SpaceModal } from "@/components/SpaceModal";
 import { useRouter } from "next/navigation";
+import { getStatusColorClass } from "@/lib/utils";
 
 interface ItemsListProps {
-  userId: string; // Assuming userProducts is the user ID
+  userId: string;
   title?: string;
 }
 
@@ -34,9 +35,19 @@ const BountyList = ({
   limit: number;
 }) => {
   const [bountyData, setBountyData] = React.useState(initialBounty);
-  const [adminReview, setAdminReview] = useState(false);
-    const router = useRouter();
+  const [adminReview, setAdminReview] = useState(null);
+  const router = useRouter();
+  const handleBellClick = (e, review) => {
+    e.stopPropagation();
 
+    if (review) {
+      setAdminReview(review); // Set selected review when clicked
+    }
+  };
+
+  const closeModal = () => {
+    setAdminReview(null); // Always set to null when modal closed
+  };
   const fetchBounties = async (page: number) => {
     const res = await fetch(`/api/bounties?userId=${userId}&page=${page}`);
     const data = await res.json();
@@ -46,6 +57,7 @@ const BountyList = ({
   useEffect(() => {
     fetchBounties;
   }, []);
+
 
   const renderBounties = (data: any) => (
     <article
@@ -68,10 +80,27 @@ const BountyList = ({
               day: "numeric",
             }) || "Unknown Date"}
           </div>
-          <div className="flex gap-2 items-center">
+          <div className="flex gap-1 items-center">
+               {data.adminReview && (
+              <div
+                className="cursor-pointer hover:bg-indigo-800 rounded-full p-2"
+                // onClick={(e) => {
+                //   e.stopPropagation();
+                //   setAdminReview(data.adminReview|| null);
+                // }}
+                onClick={(e) => handleBellClick(e, data.adminReview)}
+                // onClick={() => setAdminReview(!adminReview)}
+              >
+                <BellRing size={18} />
+              </div>
+            )}
+            {data.status !== 'completed' &&
             <div className="relative group">
               <button className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none">
-                <DotsHorizontalIcon className="h-5 w-5 text-gray-400" onClick={(e) => e.stopPropagation()} />
+                <DotsHorizontalIcon
+                  className="h-5 w-5 text-gray-400"
+                  onClick={(e) => e.stopPropagation()}
+                />
               </button>
               <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg z-10">
                 <Link
@@ -82,37 +111,19 @@ const BountyList = ({
                   <Pencil className="text-gray-400 h-4 w-4 mr-2" />
                   Edit
                 </Link>
+                {(data?.status === "pending" || data?.status === "denied") &&
                 <div className="flex items-center text-white space-x-2 hover:bg-indigo-700 rounded-b-lg">
                   {/* <Trash className="text-gray-400 h-4 w-4 " /> */}
                   <ActionBtn
                     slug={data.id}
                     collectionName="bounties"
+                    pageName="bountie"
                     className="flex items-center w-full gap-2 p-2"
                     onClick={(e) => e.stopPropagation()}
                   />
-                </div>
+                </div>}
               </div>
-            </div>
-            {data.adminReview && (
-              <div
-                 className="cursor-pointer hover:bg-indigo-800  rounded-full p-2"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setAdminReview(!adminReview);
-                }}
-                // onClick={() => setAdminReview(!adminReview)}
-              >
-                <BellRing size={18} />
-                <SpaceModal
-                  title="Admin Review "
-                  description="this blog is not approved by admin..."
-                  isOpen={adminReview}
-                  onClose={() => setAdminReview(false)}
-                >
-                  {data.adminReview}
-                </SpaceModal>
-              </div>
-            )}
+            </div>}
           </div>
         </div>
 
@@ -123,30 +134,30 @@ const BountyList = ({
           </div>
           <p>{data.estimatedPrice}</p>
         </div>
-        <h2 className="text-lg font-semibold mb-2 break-all  whitespace-normal capitalize">
-         
-            <Link href={`/bounties/${data.slug}`}>
-              {data.title
-                ? `${data.title.substring(0, 100)}...`
-                : "No Title Available"}
-            </Link>
-         
+        <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal capitalize">
+          <Link href={`/bounties/${data.slug}`}>
+            {data.title
+              ? (data.title.length > 100 ? `${data.title.substring(0, 100) + "..."}` : data.title)
+              : "No Title Available"}
+          </Link>
         </h2>
 
         {/* Content Section */}
-        <p className="text-sm text-gray-300 mb-3 break-all  whitespace-normal">
+        <p className="text-sm text-gray-300 mb-3 break-all whitespace-normal">
           {data.content
-            ? `${data.content.substring(0, 500)}...`
+            ? (data.content.length > 500 ? `${data.content.substring(0, 500) + "..."}` : data.content)
             : "No Content Available"}
         </p>
 
         {/* Price and Status Section */}
-        <div className="flex items-center justify-between text-gray-400">
-          <Badge className="bg-indigo-500 text-white px-3 py-1 rounded-md cursor-default">
-            {data.status || "Unknown Status"}
+       <div className="flex items-center justify-between text-gray-400">
+          <Badge
+            className={`${getStatusColorClass(data.status, 'status')} text-gray-200 px-3 py-1 rounded-md cursor-default`}
+          >
+            {data.status ? data.status.charAt(0).toUpperCase() + data.status.slice(1) : "Unknown Status"}
           </Badge>
-          <Badge className="bg-purple-500 text-white px-3 py-1 rounded-md cursor-default">
-            {data.bountyType || "Unknown BountyType"}
+          <Badge className="bg-purple-500 hover:bg-purple-600 text-white px-3 py-1 rounded-md cursor-default">
+            {data.bountyType ? data.bountyType.charAt(0).toUpperCase() + data.bountyType.slice(1) : "Unknown BountyType"}
           </Badge>
         </div>
       </div>
@@ -169,6 +180,16 @@ const BountyList = ({
           totalItems={totalDocs}
         />
       )}
+
+      <SpaceModal
+        title="Admin Review "
+        description="this bountie is not approved by admin..."
+        isOpen={Boolean(adminReview)}
+        // onClose={() => setAdminReview(null)}
+        onClose={closeModal}
+      >
+        {adminReview}
+      </SpaceModal>
     </div>
   );
 };
