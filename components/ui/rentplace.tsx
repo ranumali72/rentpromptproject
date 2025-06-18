@@ -19,6 +19,18 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "./button";
 import DynamicSquareBackground from "../landingWiget";
 import ProductReelExplore from "../ProductReelExplore";
+import { usePathname } from "next/navigation";
+
+interface FilterOption {
+  label: string;
+  value: string;
+  checked: boolean;
+}
+
+export interface FilterSection {
+  title: string;
+  options: FilterOption[];
+}
 
 const initialFilters = {
   all: [
@@ -42,6 +54,11 @@ const initialFilters = {
       ],
     },
     {
+      title: "Category",
+      options: [],
+    },
+
+    {
       title: "Model",
       options: [
         // { label: "All", value: "all", checked: true },
@@ -64,20 +81,18 @@ const initialFilters = {
       ],
     },
     {
-      title: "Category",
-      options: [],
-    },
-    {
       title: "Tags",
       options: [],
     },
   ],
   productsOnly: [
     {
-      title: "Products",
+      title: "Sort By",
       options: [
         { label: "All", value: "all", checked: true },
         { label: "Featured", value: "isFeatured", checked: false },
+        { label: "Most Popular", value: "purchases", checked: false },
+        { label: "Trending", value: "likes", checked: false },
       ],
     },
     {
@@ -111,8 +126,12 @@ interface RentPlaceProps {
 }
 
 const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
+  const skipURLParamsRef = useRef(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const router = useRouter();
   const searchParams = useSearchParams();
+  const pathname = usePathname(); // Get current path
+  const [skipURLSync, setSkipURLSync] = useState(false);
   const [filters, setFilters] = useState(initialFilters.all);
   const [displayProducts, setDisplayProducts] = useState(false);
   const [sortingString, setSortingString] = useState("");
@@ -130,13 +149,15 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   const [modelOptions, setModelOptions] = useState([]);
   const [categoryOptions, setCategoryOptions] = useState([]);
   const [tagOptions, setTagOptions] = useState([]);
-
+  const skipSyncRef = useRef(false);
   const fetchCategoriesAndTagsAndModels = useCallback(async () => {
     try {
       const [categoryResponse, tagResponse, modelResponse] = await Promise.all([
         axios.get(`/api/category?limit=0`),
         axios.get(`/api/tags?limit=0`),
-        axios.get(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/models/get-model-name`),
+        axios.get(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/models/get-model-name`
+        ),
       ]);
 
       const categories = categoryResponse.data.docs.map((category) => ({
@@ -156,7 +177,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         value: model,
         checked: false,
       }));
-
+      // console.log("categories",categories)
       setCategoryOptions(categories);
       setTagOptions(tags);
       setModelOptions(models);
@@ -166,16 +187,26 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
   }, []);
 
   useEffect(() => {
-    if (categoryOptions.length === 0 || tagOptions.length === 0 || modelOptions.length === 0) {
+    if (
+      categoryOptions.length === 0 ||
+      tagOptions.length === 0 ||
+      modelOptions.length === 0
+    ) {
       fetchCategoriesAndTagsAndModels();
     }
-  }, [categoryOptions, tagOptions, modelOptions, fetchCategoriesAndTagsAndModels]);
+  }, [
+    categoryOptions,
+    tagOptions,
+    modelOptions,
+    displayProducts,
+    fetchCategoriesAndTagsAndModels,
+  ]);
 
   useEffect(() => {
     const categoryFromURL = searchParams?.get("category") || "";
     const tagFromURL = searchParams?.get("tag") || "";
     const modelFromURL = searchParams?.get("model") || "";
-    const productTypeFromURL = searchParams?.get("productType") || "";
+    const productTypeFromURL = searchParams?.get("product_type") || "";
     const valueFromURL = searchParams?.get("value") || "";
     const labelFromURL = searchParams?.get("label") || "";
 
@@ -184,10 +215,16 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         return {
           ...section,
           options: [
-            { label: "All", value: "all", checked: !categoryFromURL && !valueFromURL },
+            {
+              label: "All",
+              value: "all",
+              checked: !categoryFromURL && !valueFromURL,
+            },
             ...categoryOptions.map((option) => ({
               ...option,
-              checked: categoryFromURL === option.value || valueFromURL === option.value,
+              checked:
+                categoryFromURL === option.value ||
+                valueFromURL === option.value,
             })),
           ],
         };
@@ -221,13 +258,15 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           ...section,
           options: section.options.map((option) => ({
             ...option,
-            checked: productTypeFromURL ? productTypeFromURL === option.value : option.value === "all",
+            checked: productTypeFromURL
+              ? productTypeFromURL === option.value
+              : option.value === "all",
           })),
         };
       }
       return section;
     });
-
+    // console.log("updatedFilters ==>", updatedFilters);
     setFilters(updatedFilters);
 
     if (categoryFromURL || valueFromURL) {
@@ -262,10 +301,16 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       setProductTypeString(productTypeFromURL);
       setProductReelFilterCriteria((prev) => ({
         ...prev,
-        productType: [productTypeFromURL],
+        product_type: [productTypeFromURL],
       }));
     }
-  }, [searchParams, displayProducts, categoryOptions, tagOptions, modelOptions]);
+  }, [
+    searchParams,
+    displayProducts,
+    categoryOptions,
+    tagOptions,
+    modelOptions,
+  ]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -282,20 +327,109 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     }
   }, []);
 
-  useEffect(() => {
-    if (selectedView === "products") {
-      setDisplayProducts(true);
-      handleClearFilters();
-      setFilters(initialFilters.productsOnly);
-    } else if (selectedView === "rapps") {
-      setDisplayProducts(false);
-      handleClearFilters();
-      setFilters(initialFilters.all);
-    }
-  }, [selectedView]);
+  // useEffect(() => {
+  //   console.log("check outsite the settimeout");
+  //   if (selectedView === "products") {
+  //     console.log("check inside the products");
 
+  //     setDisplayProducts(true);
+  //     handleClearFilters();
+  //     setFilters(initialFilters.productsOnly);
+  //   } else if (selectedView === "rapps") {
+  //     setDisplayProducts(false);
+
+  //     console.log("check inside the rapps");
+
+  //     handleClearFilters();
+  //     setFilters(initialFilters.all);
+  //   }
+  // }, [selectedView]);
+  // useEffect(() => {
+  //   if (selectedView) {
+  //     handleClearFilters();
+  //   }
+  // }, [selectedView]);
+  useEffect(() => {
+    const updatedFilters = {}; // Logic to derive filters from searchParams
+    setProductReelFilterCriteria(updatedFilters);
+  }, [searchParams]);
+
+useEffect(() => {
+  // Update category options in filters when categories load
+  setFilters(prevFilters => prevFilters.map(section => {
+    if (section.title === "Category") {
+      return {
+        ...section,
+        options: [
+          { label: "All", value: "all", checked: true },
+          ...categoryOptions
+        ]
+      };
+    }
+    return section;
+  }));
+}, [categoryOptions]);
+
+
+  // const handleViewChange = async (view: "products" | "rapps") => {
+  //   await handleClearFilters();
+  //   // Pass flag if neede
+  //   setSearchQuery(""); // Reset search bar
+  //   handleSearch("");
+  //   setProductReelFilterCriteria({});
+  //   setRentReelFilterCriteria({});
+  //   if (view === "products") {
+  //     setFilters(initialFilters.productsOnly);
+  //     setDisplayProducts(true);
+  //   } else if (view === "rapps") {
+  //     setFilters(initialFilters.all);
+  //     setDisplayProducts(false);
+  //   }
+  //   setSelectedView(view);
+  // };
+const handleViewChange = async (view: "products" | "rapps") => {
+  await handleClearFilters();
+  setSearchQuery("");
+  handleSearch("");
+  setProductReelFilterCriteria({});
+  setRentReelFilterCriteria({});
+
+  // Merge category options when switching views
+  const targetFilters = view === "products" 
+    ? initialFilters.productsOnly 
+    : initialFilters.all;
+
+  const mergedFilters = targetFilters.map(section => {
+    if (section.title === "Category") {
+      return {
+        ...section,
+        options: [
+          { label: "All", value: "all", checked: true },
+          ...categoryOptions // Inject fetched categories
+        ]
+      };
+    }
+    return section;
+  });
+
+  setFilters(mergedFilters);
+  setDisplayProducts(view === "products");
+  setSelectedView(view);
+};
   const handleClearFilters = () => {
+    // console.log("lkajfkladsjfkld");
     // Reset all filters to their initial state
+    // Update URL to remove query parameters
+    const newSearchParams = new URLSearchParams(searchParams.toString());
+
+    // Delete all query parameters
+    newSearchParams.delete("category");
+    newSearchParams.delete("tag");
+    newSearchParams.delete("model");
+    newSearchParams.delete("productType");
+
+    // Update the URL using Next.js router
+    router.replace(`${pathname}?${newSearchParams.toString()}`);
     const resetFilters = filters.map((section) => ({
       ...section,
       options: section.options.map((option) => ({
@@ -439,8 +573,12 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     let newTagsString = "";
     let newProductTypeString = "";
     let newGenerationTypeString = "";
-    let newRentReelFilterCriteria: { [key: string]: any } = { ...rentReelFilterCriteria };
-    let newProductReelFilterCriteria: { [key: string]: any } = { ...productReelFilterCriteria };
+    let newRentReelFilterCriteria: { [key: string]: any } = {
+      ...rentReelFilterCriteria,
+    };
+    let newProductReelFilterCriteria: { [key: string]: any } = {
+      ...productReelFilterCriteria,
+    };
 
     updatedFilters.forEach((section) => {
       const activeOptions = section.options
@@ -448,7 +586,8 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         .map((option) => option.value);
 
       if (section.title === "Generation Type") {
-        const isAllSelected = activeOptions.includes("all") || activeOptions.length === 0;
+        const isAllSelected =
+          activeOptions.includes("all") || activeOptions.length === 0;
         newGenerationTypeString = isAllSelected ? "" : activeOptions.join(",");
         if (!isAllSelected) {
           newRentReelFilterCriteria["generationType"] = activeOptions;
@@ -471,18 +610,43 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
         }
       }
       if (section.title === "Sort By") {
-        const isAllSelected = activeOptions.includes("all") || activeOptions.length === 0;
+        const isAllSelected =
+          activeOptions.includes("all") || activeOptions.length === 0;
+        newGenerationTypeString = isAllSelected ? "" : activeOptions.join(",");
+        if (!isAllSelected) {
+          newRentReelFilterCriteria["generationType"] = activeOptions;
+
+          // Update URL with generationType parameter
+          if (typeof window !== "undefined") {
+            const url = new URL(window.location.href);
+            url.searchParams.set("generationType", activeOptions.join(","));
+            window.history.replaceState({}, "", url.toString());
+          }
+        } else {
+          delete newRentReelFilterCriteria["generationType"];
+
+          // Remove generationType from URL
+          if (typeof window !== "undefined") {
+            const url = new URL(window.location.href);
+            url.searchParams.delete("generationType");
+            window.history.replaceState({}, "", url.toString());
+          }
+        }
+      }
+      if (section.title === "Sort By") {
+        const isAllSelected =
+          activeOptions.includes("all") || activeOptions.length === 0;
         newSortingString = isAllSelected ? "" : activeOptions[0];
         setSortingString(newSortingString);
-      }
-      else if (section.title === "Model") {
-        const isAllSelected = activeOptions.includes("all") || activeOptions.length === 0;
+      } else if (section.title === "Model") {
+        const isAllSelected =
+          activeOptions.includes("all") || activeOptions.length === 0;
         newModelString = isAllSelected ? "" : activeOptions.join(",");
         setModelString(newModelString);
-      }
-      else if (section.title === "Category") {
+      } else if (section.title === "Category") {
         // Handle multiple category selections - apply to both products and rapps
-        const isAllSelected = activeOptions.includes("all") || activeOptions.length === 0;
+        const isAllSelected =
+          activeOptions.includes("all") || activeOptions.length === 0;
         newCategoryString = isAllSelected ? "" : activeOptions.join(",");
         setCategoryString(newCategoryString);
 
@@ -507,10 +671,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             window.history.replaceState({}, "", url.toString());
           }
         }
-      }
-      else if (section.title === "Tags" && !displayProducts) {
+      } else if (section.title === "Tags" && !displayProducts) {
         // Handle multiple tag selections - only apply to rapps
-        const isAllSelected = activeOptions.includes("all") || activeOptions.length === 0;
+        const isAllSelected =
+          activeOptions.includes("all") || activeOptions.length === 0;
         newTagsString = isAllSelected ? "" : activeOptions.join(",");
         setTagsString(newTagsString);
 
@@ -533,34 +697,33 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             window.history.replaceState({}, "", url.toString());
           }
         }
-      }
-      else if (section.title === "Product Type" && displayProducts) {
+      } else if (section.title === "Product Type" && displayProducts) {
         // Handle multiple product type selections - only apply to products
-        const isAllSelected = activeOptions.includes("all") || activeOptions.length === 0;
+        const isAllSelected =
+          activeOptions.includes("all") || activeOptions.length === 0;
         newProductTypeString = isAllSelected ? "" : activeOptions.join(",");
         setProductTypeString(newProductTypeString);
 
         if (!isAllSelected) {
-          newProductReelFilterCriteria["productType"] = activeOptions;
+          newProductReelFilterCriteria["product_type"] = activeOptions;
 
           // Update URL with productType parameter
           if (typeof window !== "undefined") {
             const url = new URL(window.location.href);
-            url.searchParams.set("productType", activeOptions.join(","));
+            url.searchParams.set("product_type", activeOptions.join(","));
             window.history.replaceState({}, "", url.toString());
           }
         } else {
-          delete newProductReelFilterCriteria["productType"];
+          delete newProductReelFilterCriteria["product_type"];
 
           // Remove productType from URL
           if (typeof window !== "undefined") {
             const url = new URL(window.location.href);
-            url.searchParams.delete("productType");
+            url.searchParams.delete("product_type");
             window.history.replaceState({}, "", url.toString());
           }
         }
-      }
-      else if (section.title === "Products") {
+      } else if (section.title === "Products") {
         if (activeOptions.length > 0) {
           if (activeOptions.includes("all")) {
             // Reset product filters when "all" is selected
@@ -574,8 +737,7 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
             }
           }
         }
-      }
-      else if (section.title === "Price") {
+      } else if (section.title === "Price") {
         const isFreeSelected = activeOptions.includes("free");
         const isPaidSelected = activeOptions.includes("paid");
 
@@ -598,14 +760,15 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
     setProductReelFilterCriteria(newProductReelFilterCriteria);
   };
   const handleSearch = (query: string) => {
+    setSearchQuery(query);
     if (query) {
       const newRentReelFilters = {
         ...rentReelFilterCriteria,
-        name: [query.toLowerCase()]
+        name: [query.toLowerCase()],
       };
       const newProductReelFilters = {
         ...productReelFilterCriteria,
-        name: [query.toLowerCase()]
+        name: [query.toLowerCase()],
       };
       setRentReelFilterCriteria(newRentReelFilters);
 
@@ -657,12 +820,15 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
       <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
 
       <div className="w-full mx-auto flex min-h-screen px-4">
-        <aside className="sticky top-16 hidden lg:flex flex-col px-8 w-60 mt-4 max-h-[calc(100vh-4rem)] overflow-y-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
-
-
-
-
-          <div style={{ direction: 'ltr' }}>
+        <aside
+          className="sticky top-16 hidden lg:flex flex-col px-8 w-60 mt-4 max-h-[calc(100vh-4rem)] overflow-y-auto"
+          style={{
+            scrollbarWidth: "none",
+            msOverflowStyle: "none",
+            WebkitOverflowScrolling: "touch",
+          }}
+        >
+          <div style={{ direction: "ltr" }}>
             <FilterComponent
               sections={filters}
               onClearFilters={handleClearFilters}
@@ -673,33 +839,35 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           </div>
         </aside>
 
-
-
         <main className="flex-1">
           <div className="flex flex-row gap-2 lg:items-center">
             <div className="w-full md:w-[50%] md:-mt-6 py-4">
-              <SearchBar mainheader={false} onSearch={handleSearch} />
+              <SearchBar
+                mainheader={false}
+                onSearch={handleSearch}
+                query={searchQuery}
+              />
             </div>
             <div className="hidden md:hidden lg:block">
               <div className="flex gap-2">
                 <Button
                   variant={`${selectedView === "rapps" ? "gradient" : "white"}`}
-                  className={`w-full p-2 text-center rounded-lg ${selectedView === "rapps"
-                    ? "bg-blue-500 text-white"
-                    : "bg-gray-200"
-                    }`}
-                  onClick={() => setSelectedView("rapps")}
+                  className={`w-full p-2 text-center rounded-lg 
+                    ${selectedView === "rapps" ? "bg-white" : "bg-gray-200"}`}
+                  // onClick={() => setSelectedView("rapps")}
+                  onClick={() => handleViewChange("rapps")}
                 >
                   AI Apps
                 </Button>
                 <Button
-                  variant={`${selectedView === "products" ? "gradient" : "white"
-                    }`}
-                  className={`w-full p-2 text-center rounded-lg ${selectedView === "products"
-                    ? "bg-blue-500 text-white"
-                    : "bg-gray-200"
-                    }`}
-                  onClick={() => setSelectedView("products")}
+                  variant={`${
+                    selectedView === "products" ? "gradient" : "white"
+                  }`}
+                  className={`w-full p-2 text-center rounded-lg ${
+                    selectedView === "products" ? "bg-white " : "bg-gray-200"
+                  }`}
+                  // onClick={() => setSelectedView("products")}
+                  onClick={() => handleViewChange("products")}
                 >
                   Products
                 </Button>
@@ -719,11 +887,12 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
           {displayProducts ? (
             <ProductReelExplore
               query={{}}
-              filters={productReelFilterCriteria}
+              filters={{
+                ...productReelFilterCriteria,
+              }}
               title=""
               user={user}
               component="marketplace"
-
             />
           ) : (
             <div className="flex flex-col">
@@ -733,9 +902,10 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
                   query={{
                     filters: {
                       ...rentReelFilterCriteria,
-                      generationType: rentReelFilterCriteria.generationType?.length > 0
-                        ? rentReelFilterCriteria.generationType
-                        : undefined, // Exclude if empty
+                      generationType:
+                        rentReelFilterCriteria.generationType?.length > 0
+                          ? rentReelFilterCriteria.generationType
+                          : undefined, // Exclude if empty
                     },
                   }}
                   sort={sortingString}
@@ -746,14 +916,13 @@ const RentPlace: React.FC<RentPlaceProps> = ({ user }) => {
                   user={user}
                   rentReelFilterCriteria={rentReelFilterCriteria}
                   paginate={true}
-
                 />
               </div>
             </div>
           )}
         </main>
       </div>
-    </Container >
+    </Container>
   );
 };
 

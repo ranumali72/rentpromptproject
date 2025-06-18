@@ -13,7 +13,7 @@ import { addAuditLogs } from "../globalHooks/auditlog";
 import { clearAdminReviewOnStatusChange } from "./component/beforeChange";
 //import { pdfimport } from "../../endpoints/pdf-import";
 
-const mongoose = require("mongoose");
+//const mongoose = require("mongoose");
 
 export const Rapps: CollectionConfig = {
   slug: "rapps",
@@ -471,6 +471,15 @@ export const Rapps: CollectionConfig = {
           value: "pending",
         },
       ],
+    },
+    {
+      name: 'approvedDate',
+      label: "Approval Date",
+      type: 'date',
+      required: false,
+      admin: {
+        readOnly: true, 
+      },
     },
     {
       name: "adminReview",

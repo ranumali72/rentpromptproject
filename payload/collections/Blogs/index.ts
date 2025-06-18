@@ -13,6 +13,7 @@ import { getBlogById } from './access/getBlog';
 import { getAllBlogs } from '../../endpoints/get-all-blogs';
 import { getFeaturedBlogs } from '../../endpoints/get-featured-blogs';
 import { clearAdminReviewOnStatusChange } from './hooks/beforeChange';
+import { blogsNotifications } from './hooks/bogsNotifications';
 
 const autoGenerateSlug: FieldHook = ({ data, value }) => {
   if (data?.title && !value) {
@@ -87,6 +88,7 @@ export const Blogs: CollectionConfig = {
 
   hooks: {
     beforeChange: [clearAdminReviewOnStatusChange,addAuditLogs,generateUniqueSlug],
+    afterChange:[blogsNotifications],
     beforeDelete: [beforeDeleteHook],
   },
   fields: [
@@ -95,6 +97,7 @@ export const Blogs: CollectionConfig = {
       label: "Title of the Blog",
       type: "text",
       required: true,
+      index:true,
     },
     {
       name: "slug",
@@ -116,6 +119,7 @@ export const Blogs: CollectionConfig = {
       type: "textarea", 
       label: "Give a brief of (30–40 words) synopsis of the blog.",
       required: true,
+      index:true,
     },
     {
       name: "richText",
@@ -199,6 +203,7 @@ export const Blogs: CollectionConfig = {
       minRows: 1,
       maxRows: 4,
       required: true,
+      index:true,
       labels: {
         singular: "Image",
         plural: "Images",
@@ -209,6 +214,7 @@ export const Blogs: CollectionConfig = {
           type: "upload",
           relationTo: "media",
           required: true,
+          index:true,
         },
       ],
     },

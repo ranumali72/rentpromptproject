@@ -22,7 +22,7 @@ const InfiniteScrollList = <T,>({
   const [loading, setLoading] = useState(false);
   const hasMore = items.length < totalItems;
   const loaderRef = useRef<HTMLDivElement | null>(null);
-
+  // console.log("items ==>", items);
   // Scroll detection logic
   useEffect(() => {
     const observer = new IntersectionObserver(

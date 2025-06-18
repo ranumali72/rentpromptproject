@@ -15,6 +15,8 @@ import { Button } from "react-day-picker";
 import { SpaceModal } from "@/components/SpaceModal";
 import ImageSlider from "@/components/ImageSlider";
 import { useRouter } from "next/navigation";
+import { getStatusColorClass } from "@/lib/utils";
+
 
 const headers = ["Image", "Name", "Category", "Status", "Price", "Actions"];
 
@@ -162,8 +164,10 @@ const AIAppList = ({
               <p className="pl-1 text-sm"> {data.price}</p>
             </Badge>
 
-            <Badge className=" bg-indigo-300">
-              <p className="pl-1 text-sm"> {data.status}</p>
+            <Badge
+              className={`${getStatusColorClass(data.status, 'status')} text-gray-200 px-3 py-1 rounded-md cursor-default`}
+              >
+              {data.status ? data.status.charAt(0).toUpperCase() + data.status.slice(1) : "Unknown Status"}
             </Badge>
           </div>
           <div className="flex items-center  gap-2 text-gray-400">
@@ -176,7 +180,7 @@ const AIAppList = ({
             </div> */}
             <div>
               {data.product_type && (
-                <Badge className=" bg-indigo-300 rounded-lg cursor-default">
+                <Badge className=" bg-purple-500 hover:bg-purple-600 text-white rounded-lg cursor-default">
                   {data.product_type || "Unknown product_type"}
                 </Badge>
               )}

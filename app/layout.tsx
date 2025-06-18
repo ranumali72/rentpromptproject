@@ -1,3 +1,4 @@
+import AssistantBubble from "@/components/AssistantBubble"; 
 import "./globals.css";
 // import Header from "@/components/Header";
 import type { Metadata } from "next";
@@ -13,6 +14,8 @@ import HeaderItems from "@/components/ui/header/headeritems";
 import { getServerSideUser } from "@/lib/payload-utils";
 import FooterItems from "@/components/ui/header/footeritems";
 import { redirect } from "next/navigation";
+
+
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -81,6 +84,7 @@ export default async function RootLayout({
         style={{ margin: "0px", padding: "0px" }}
       >
         <Providers>{children}</Providers>
+        <AssistantBubble />
         <Toaster position="top-center" richColors />
       </body>
     </html>

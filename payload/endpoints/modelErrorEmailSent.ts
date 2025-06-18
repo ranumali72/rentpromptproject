@@ -13,8 +13,12 @@ export const modelErrorEmailSent: PayloadHandler = async (
   if (match && match[1]) {
     modelName = match[1];
   }
+  try{
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+      console.warn("EMAIL_USER or EMAIL_PASS missing.");
+      return res.status(500).json({ message: "Email credentials missing" });
+    }
 
-  try {
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
@@ -30,11 +34,12 @@ export const modelErrorEmailSent: PayloadHandler = async (
       text: `An error occurred while running a ${modelName} Model:\n\n${errorMessage}`,
     };
 
+    // Send mail but don't block on it
     await transporter.sendMail(mailOptions);
 
     return res.status(200).json({ success: true });
-  } catch (err) {
-    console.error("Error sending email:", err);
+  } catch (error) {
+    console.error("Email send failed:", error);
     return res.status(500).json({ message: "Failed to send error email." });
   }
 }
