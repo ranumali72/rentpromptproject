@@ -1,27 +1,40 @@
 /** @type {import('next').NextConfig} */
 
 const nextConfig = {
-	images: {
-		remotePatterns: [
-			{
-			        protocol: 'https',
-			        hostname: '**',
-			},
-			{
-				protocol: "https",
-				hostname: "dev.rentprompts.com",
-			},
-		],
-		
-		unoptimized: true,
-		// domains: ['api.dicebear.com'],
-		// dangerouslyAllowSVG: true,
-    	// contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-	},
-	//staticPageGenerationTimeout: 120,
-	eslint: {
-		ignoreDuringBuilds: true,
-	  },
+  transpilePackages: ['@radix-ui/react-slider'],
+  experimental: {
+    esmExternals: false, // disables externalizing ESM packages during build
+  },
+  staticPageGenerationTimeout: 120,
+
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "dev.rentprompts.com",
+      },
+    ],
+
+    unoptimized: true,
+    // domains: ['api.dicebear.com'],
+    // dangerouslyAllowSVG: true,
+    // contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+  },
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/socket.io/:path*",
+        destination: "http://localhost:3000/socket.io/:path*",
+      },
+    ];
+  },
 	typescript: {
 		ignoreBuildErrors: true,
 	},
@@ -48,4 +61,4 @@ const nextConfig = {
 	fastRefresh: true,
 };
 
-module.exports = nextConfig
+module.exports = nextConfig;

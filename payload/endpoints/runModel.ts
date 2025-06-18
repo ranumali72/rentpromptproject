@@ -107,6 +107,16 @@ export const handler: PayloadHandler = async (req, res) => {
           ? model.prodkeys?.falai?.modelname
           : model.testkeys?.falai?.modelname) ?? "";
     }
+    else if (model.provider === "runway") {
+      apiKey =
+        (rapp.key === "prod"
+          ? model.prodkeys?.runway?.apikey
+          : model.testkeys?.runway?.apikey) ?? "";
+      modelName =
+        (rapp.key === "prod"
+          ? model.prodkeys?.runway?.modelname
+          : model.testkeys?.runway?.modelname) ?? "";
+    }
 
     const output = await getOutput({
       modelName: modelName,
@@ -115,6 +125,8 @@ export const handler: PayloadHandler = async (req, res) => {
       prompt: prompt,
       negativePrompt: negativePrompt,
       systemPrompt: systemPrompt,
+      promptText: prompt,
+      promptImage : url,
       settings: rapp.settings ?? {},
       image: url,
     });

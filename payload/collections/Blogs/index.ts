@@ -13,6 +13,7 @@ import { getBlogById } from './access/getBlog';
 import { getAllBlogs } from '../../endpoints/get-all-blogs';
 import { getFeaturedBlogs } from '../../endpoints/get-featured-blogs';
 import { clearAdminReviewOnStatusChange } from './hooks/beforeChange';
+import { blogsNotifications } from './hooks/bogsNotifications';
 
 const autoGenerateSlug: FieldHook = ({ data, value }) => {
   if (data?.title && !value) {
@@ -87,6 +88,7 @@ export const Blogs: CollectionConfig = {
 
   hooks: {
     beforeChange: [clearAdminReviewOnStatusChange,addAuditLogs,generateUniqueSlug],
+    afterChange:[blogsNotifications],
     beforeDelete: [beforeDeleteHook],
   },
   fields: [

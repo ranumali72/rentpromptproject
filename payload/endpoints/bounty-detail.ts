@@ -24,20 +24,24 @@ export const bountyDetail: PayloadHandler = async (
     });
 
     const bountyDetails = {
-      title: bounty?.title,
-      content: bounty?.content,
-      completionDate: bounty.completionDate,
-      estimatedPrice: bounty?.estimatedPrice,
-      product_files: bounty?.product_files,
-      termsAccepted: "",
-      slug: bounty?.slug,
-      needsApproval: bounty?.needsApproval,
-      tags: bounty?.tags,
-      bountyType: bounty.bountyType,
-      status: bounty?.status,
-    };
+    title: bounty?.title,
+    content: bounty?.content,
+    completionDate: bounty.completionDate,
+    applyExpireDate: bounty.applyExpireDate,
+    applicantsLimit: bounty.applicantsLimit,
+    estimatedPrice: bounty?.estimatedPrice,
+    updatedEstimatedPrice: bounty?.updatedEstimatedPrice,
+    product_files: bounty?.product_files,
+    termsAccepted: bounty?.termsAccepted,
+    slug: bounty?.slug,
+    needsApproval: bounty?.needsApproval,
+    useCases: bounty.useCases,
+    bountyType: bounty?.bountyType,
+    status: bounty?.status,
+     };
+  
+    return res.status(200).json( {success: true, data: bountyDetails });
 
-    return res.status(200).json({ success: true, data: bountyDetails });
   } catch (error) {
     console.error("[InvalidAction]", error);
     return res.status(500).json({

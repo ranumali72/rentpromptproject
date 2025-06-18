@@ -17,6 +17,12 @@ const beforeChange = async ({
     );
   }
 
+  const isReleasingReward = data.rewardReleased === true;
+    if (isReleasingReward) {
+    return data;
+  }
+
+
   // Check if this is a create operation
   if (req.method === "POST") {
     if (user.coinBalance < data.estimatedPrice) {

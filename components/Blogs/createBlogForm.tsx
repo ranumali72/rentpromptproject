@@ -98,7 +98,13 @@ const BlogMultiStepForm = ({ user }) => {
       const savedFormData = getStoredFormData();
       const savedStep = getStoredStep();
 
-      if (savedFormData && !id) setFormData(savedFormData);
+      if (savedFormData && !id) {
+        setFormData((prev) => ({
+          ...prev,
+          ...savedFormData,
+          status: savedFormData.status || "pending", // Ensure status exists
+        }));
+      }
       if (savedStep && !id) setStep(savedStep);
 
       if (!id) {
@@ -119,7 +125,11 @@ const BlogMultiStepForm = ({ user }) => {
 
   const totalSteps = 3;
   const handleInputChange = (field, value) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    // setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormData((prev) => {
+      const updated = { ...prev, [field]: value };
+      return updated;
+    });
   };
 
   const payloadRichTextToHTML = (richText) => {
@@ -143,7 +153,6 @@ const BlogMultiStepForm = ({ user }) => {
       router.push("/sign-in");
     }
   }, [user]);
-
 
   useEffect(() => {
     if (id) {
@@ -432,7 +441,10 @@ const BlogMultiStepForm = ({ user }) => {
   const handleSave = async () => {
     setIsLoading(true);
     await saveBlog(
-      { ...formData, needsApproval: formData.needsApproval },
+      {
+        ...formData,
+        needsApproval: formData.needsApproval,
+      },
       false
     ); // Save with needsApproval: false
     setIsLoading(false);
@@ -450,11 +462,15 @@ const BlogMultiStepForm = ({ user }) => {
     }
 
     setisPublishLoading(true);
-    await saveBlog({ ...formData, needsApproval: true }, true); // Save with needsApproval: true
+    await saveBlog(
+      { ...formData, needsApproval: true, status: formData.status },
+      true
+    ); // Save with needsApproval: true
     setisPublishLoading(false);
   };
 
   const saveBlog = async (data, publishing) => {
+    // console.log("data inside saveblogs", data);
     if (publishing) {
       setisPublishLoading(true);
     } else {
@@ -480,7 +496,7 @@ const BlogMultiStepForm = ({ user }) => {
       images: blogImg,
       time: parseInt(data.time, 10) || 0,
       user: user.id,
-      status: formData.status ,
+      status: formData.status,
     };
     try {
       let response;
