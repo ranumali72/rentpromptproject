@@ -890,7 +890,10 @@ export interface Myasset {
   updatedAt: string;
   createdAt: string;
 }
-
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications".
+ */
 export interface Notification {
   id: string;
   user: string | User;

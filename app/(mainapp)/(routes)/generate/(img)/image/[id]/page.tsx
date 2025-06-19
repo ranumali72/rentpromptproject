@@ -20,6 +20,7 @@ import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 import { render } from "@react-email/components";
 import { Textarea } from "@/components/ui/textarea";
 import { SaveMediaButton } from "@/components/SaveMediaButton";
+import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 
 
 export interface Model {
@@ -481,25 +482,14 @@ const ModelDetails = () => {
 
                     <div className="relative w-fit">
 
-                      <div className="absolute -top-12 right-2 z-10 flex space-x-2">
-                        <div
-                          className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
-                          onClick={handleShareImage}
-                        >
-                          <Share2 />
-                        </div>
-                        <div
-                          className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
-                          onClick={handleDownload}
-                        >
-                          <Download />
-                        </div>
-                        <SaveMediaButton
+                      <div className="absolute -top-12 right-2 z-10">
+                        <MediaActionsDropdown
                           output={output}
                           mediaType="image"
                           sourceType="model"
                           sourceName={model?.name}
-                          
+                          onDownload={handleDownload}
+                          onShare={handleShareImage}
                         />
                       </div>
 

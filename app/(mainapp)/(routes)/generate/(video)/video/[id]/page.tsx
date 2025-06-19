@@ -19,6 +19,8 @@ import ImageUploader from "@/components/ui/ImageUploader";
 import { Textarea } from "@/components/ui/textarea";
 import { SaveMediaButton } from "@/components/SaveMediaButton";
 
+import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
+
 interface Model {
   settings: any;
   id: string;
@@ -167,7 +169,7 @@ const ModelDetails = () => {
     }
   };
 
-  
+
   const handleShareVideo = async () => {
     try {
       const response = await fetch(output); // 'output' is your video src
@@ -376,19 +378,13 @@ const ModelDetails = () => {
             {/* Output Section */}
             {output ? (
               <div className="relative w-fit">
-                {/* Save button outside top-right of the video box */}
-                <div className="absolute -top-4 -right-2 z-10 flex gap-2">
-                  <div
-                    className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
-                    onClick={handleShareVideo}
-                  >
-                    <Share2 />
-                  </div>
-                  <SaveMediaButton
-                    output={output} // Your video output
+                <div className="absolute -top-4 -right-2 z-10">
+                  <MediaActionsDropdown
+                    output={output}
                     mediaType="video"
                     sourceType="model"
                     sourceName={model?.name}
+                    onShare={handleShareVideo}
                   />
                 </div>
                 <video

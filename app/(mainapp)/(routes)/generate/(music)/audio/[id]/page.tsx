@@ -125,7 +125,7 @@ const ModelDetails = () => {
       }
 
       //const newAudioFile = output.audioUrlm || output;
-      const newAudioFile = output.audioUrl || output?.rawResponse?.data?.audio?.url;
+      const newAudioFile = output.audioUrl || output?.runResponse?.data?.audio?.url;
       console.log("Audio URL from model:", newAudioFile); // Log the URL
       console.log("Model details:", model.name);
       setAudioFile(null);

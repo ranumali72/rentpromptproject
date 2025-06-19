@@ -2,9 +2,11 @@
 
 import { useState, useCallback } from "react";
 import { toast } from "sonner";
-import { Save } from "lucide-react";
-// Update the import path below if the file is in the same folder or adjust as needed:
+
+import { Save, Bookmark } from "lucide-react";
 import { StoragePurchaseModal } from "./StoragePurchaseModal";
+import { DropdownMenuItem } from "./ui/dropdown-menu";
+
 
 interface SaveMediaButtonProps {
   output: string;
@@ -15,6 +17,7 @@ interface SaveMediaButtonProps {
   setUser?: (user: any) => void;
   className?: string;
   buttonProps?: React.ButtonHTMLAttributes<HTMLButtonElement>;
+  asDropdownItem?: boolean;
 }
 
 export const SaveMediaButton = ({
@@ -25,7 +28,9 @@ export const SaveMediaButton = ({
   user,
   setUser,
   className = "",
-  buttonProps = {}
+  buttonProps = {},
+  asDropdownItem = false
+  
 }: SaveMediaButtonProps) => {
   const [showStorageModal, setShowStorageModal] = useState(false);
   const [storageModalKey, setStorageModalKey] = useState(0);
@@ -166,6 +171,30 @@ export const SaveMediaButton = ({
     }
   }, [output, mediaType, sourceType, sourceName, user, setUser, isSaving]);
 
+
+   if (asDropdownItem) {
+    return (
+      <>
+        <DropdownMenuItem 
+          onClick={handleSaveMedia}
+          disabled={isSaving}
+          className={`cursor-pointer ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}
+        >
+          <Bookmark className="mr-2 h-4 w-4" />
+          <span>Save</span>
+        </DropdownMenuItem>
+        
+        <StoragePurchaseModal
+          key={storageModalKey}
+          isOpen={showStorageModal}
+          onClose={() => setShowStorageModal(false)}
+          onPurchaseSuccess={handleStoragePurchaseSuccess}
+        />
+      </>
+    );
+  }
+
+
   return (
     <>
       <button
@@ -177,7 +206,7 @@ export const SaveMediaButton = ({
         } ${className}`}
         aria-label={`Save ${mediaType}`}
       >
-        <Save className="w-4 h-4" />
+        <Bookmark className=" h-4 w-4" />
       </button>
 
       <StoragePurchaseModal
@@ -188,5 +217,5 @@ export const SaveMediaButton = ({
       />
     </>
   );
-};   
+};
 

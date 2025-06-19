@@ -27,6 +27,7 @@ import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 // import { Textarea } from "../ui/textarea";
 import { UpdatedTextArea } from "../ui/updatedTextArea";
 import { SaveMediaButton } from "@/components/SaveMediaButton";
+import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 
 interface RentFormProps {
   rapp: any;
@@ -163,7 +164,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         // setOutput(runResponse.output.result || runResponse.output[0]);
         setData(runResponse.output);
       } else if (rapp.modelType === "audio") {
-        const newAudioFile = output.audioUrl || output?.rawResponse?.data?.audio?.url;
+        const newAudioFile = output.audioUrl || output?.runResponse?.data?.audio?.url;
         console.log("Audio URL from model:", newAudioFile); // Log the URL
         console.log("Model details:", rapp.name);
         setAudioFile(null);
@@ -866,41 +867,14 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                   <>
                     <h1 className="text-xl font-bold mb-4">Output:</h1>
                     <div className="rounded-lg relative h-fit ">
-                      <div className="absolute -top-14 right-0 flex space-x-2 p-2">
-                        <div
-                          className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
-
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            handleDownload();
-                          }}
-                        >
-                          <Download />
-                        </div>
-                        <div
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            handleShareImage();
-                          }}
-                          className="cursor-pointer  p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
-                        >
-                          <Share2 />
-                        </div>
-                        <SaveMediaButton
-                          output={output} // Your image output
+                      <div className="absolute -top-12 right-2 z-10">
+                        <MediaActionsDropdown
+                          output={output}
                           mediaType="image"
                           sourceType="ai-apps"
                           sourceName={rapp?.name}
-                          user={user}
-                          buttonProps={{
-                            onClick: (e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                            }
-                          }}
-
+                          onDownload={handleDownload}
+                          onShare={handleShareImage}
                         />
                       </div>
 
@@ -912,39 +886,15 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
                 {rapp.modelType === "video" ? (
                   <div className="rounded-lg relative h-fit">
-                    <div className="absolute -top-14 right-0 flex space-x-2 p-2">
-                      <div
-                        className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
-
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          handleDownload();
-                        }}
-                      >
-                        <Download />
-                      </div>
-                      <div
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          handleShareImage();
-                        }}
-                        className="cursor-pointer  p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
-                      >
-                        <Share2 />
-                      </div>
-                      <SaveMediaButton
-                        output={videoOutput} // Your video output
+                    <div className="absolute -top-14 right-0">
+                      <MediaActionsDropdown
+                        output={videoOutput}
                         mediaType="video"
                         sourceType="ai-apps"
                         sourceName={rapp?.name}
-                        buttonProps={{
-                          onClick: (e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                          }
-                        }}
+                        
+                        onShare={handleShareVideo}
+                      // No onDownload for videos
                       />
                     </div>
                     <video
@@ -971,12 +921,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                           mediaType="audio"
                           sourceType="ai-apps"
                           sourceName={rapp?.name}
-                          buttonProps={{
-                            onClick: (e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                            }
-                          }}
+                          
                         />
                       </div>
                       <audio key={audioKey} controls className="w-full" onPlay={(e) => e.stopPropagation()}>
