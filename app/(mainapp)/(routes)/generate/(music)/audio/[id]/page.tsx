@@ -6,7 +6,7 @@ import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Download, Zap ,Save} from "lucide-react";
+import { ArrowLeft, Copy, Download, Zap, Save } from "lucide-react";
 import { Label } from "@radix-ui/react-dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useParams, useRouter } from "next/navigation";
@@ -16,6 +16,7 @@ import Link from "next/link";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
 import ImageUploader from "@/components/ui/ImageUploader";
 import { Textarea } from "@/components/ui/textarea";
+import { SaveMediaButton } from "@/components/SaveMediaButton";
 
 interface Model {
   settings: any;
@@ -125,8 +126,8 @@ const ModelDetails = () => {
 
       //const newAudioFile = output.audioUrlm || output;
       const newAudioFile = output.audioUrl || output?.rawResponse?.data?.audio?.url;
-       console.log("Audio URL from model:", newAudioFile); // Log the URL
-  console.log("Model details:", model.name);
+      console.log("Audio URL from model:", newAudioFile); // Log the URL
+      console.log("Model details:", model.name);
       setAudioFile(null);
       setAudioFile(newAudioFile);
       setAudioKey((prevKey) => prevKey + 1);           // Increment the key to force a re-render
@@ -208,96 +209,7 @@ const ModelDetails = () => {
     }
   };
 
-  const handleSaveAudio = async () => {
-    if (!audioFile) {
-      toast.error("No audio to save");
-      return;
-    }
-
-    try {
-      toast.loading("Saving audio...");
-
-      const response = await fetch(audioFile); // audioFile = blob or base64 URL
-      const blob = await response.blob();
-      const sizeInMB = blob.size / (1024 * 1024);
-
-      if (sizeInMB > 100) {
-        toast.error("Audio size must be less than 100MB.");
-        return;
-      }
-
-      const formData = new FormData();
-      const file = new File([blob], `generated-audio-${Date.now()}.mp3`, { type: "audio/mpeg" });
-      formData.append("file", file);
-      formData.append("source", "Model");
-
-      const uploadResponse = await fetch("/api/media", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!uploadResponse.ok) {
-        throw new Error("Failed to upload audio");
-      }
-
-      const mediaData = await uploadResponse.json();
-      const sourceName = model?.name || "Unknown Model";
-
-      const saveResponse = await fetch("/api/myassets", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          media: mediaData.doc.id,
-          mediaType: 'audio',
-          source: "Model",
-          sourceName,
-        }),
-      });
-
-      if (!saveResponse.ok) {
-        toast.dismiss();
-        let displayMessage = "An unexpected error occurred while saving the audio. Please try again.";
-
-        try {
-          const errorJson = await saveResponse.json();
-          let backendMessage = '';
-
-          if (errorJson?.errors?.[0]?.message) {
-            backendMessage = errorJson.errors[0].message;
-          } else if (errorJson.message) {
-            backendMessage = errorJson.message;
-          }
-
-          if (backendMessage.includes("You reached maximum limit.")) {
-            displayMessage = "You have reached your maximum storage limit for saving audios.";
-          } else if (backendMessage === "Something went wrong.") {
-            displayMessage = "You have reached your maximum storage limit for saving Assets.";
-          } else if (backendMessage) {
-            displayMessage = backendMessage;
-          }
-        } catch (e) {
-          const rawTextError = await saveResponse.text();
-          if (rawTextError.includes("You reached maximum limit.")) {
-            displayMessage = "You have reached your maximum storage limit for saving Assets.";
-          } else {
-            displayMessage = "An error occurred while processing the server response.";
-          }
-        }
-
-        toast.error(displayMessage);
-        return;
-      }
-
-      toast.dismiss();
-      toast.success("Audio saved successfully!");
-    } catch (error) {
-      toast.dismiss();
-      console.error("Error saving audio:", error);
-      toast.error("Failed to save audio");
-    }
-  };
+ 
 
 
   const handleSettingsChange = (
@@ -491,12 +403,12 @@ const ModelDetails = () => {
                       Audio Output:
                     </h2>
                     <div className="absolute top-0 right-0 flex space-x-2 p-2">
-                      <div
-                        onClick={handleSaveAudio}
-                        className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
-                      >
-                        <Save />
-                      </div>
+                      <SaveMediaButton
+                        output={audioFile} 
+                        mediaType="audio"
+                        sourceType="model"
+                        sourceName={model?.name}
+                      />
                     </div>
                     <audio key={audioKey} controls className="w-full">
                       <source src={audioFile} type="audio/mpeg" />

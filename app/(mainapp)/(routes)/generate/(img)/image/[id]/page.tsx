@@ -19,6 +19,8 @@ import ImageUploader from "@/components/ui/ImageUploader";
 import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 import { render } from "@react-email/components";
 import { Textarea } from "@/components/ui/textarea";
+import { SaveMediaButton } from "@/components/SaveMediaButton";
+
 
 export interface Model {
   id: string;
@@ -189,113 +191,6 @@ const ModelDetails = () => {
       setSpinLoading(false);
     }
   };
-  const handleSaveImage = async () => {
-    if (!output) {
-      toast.error("No image to save");
-      return;
-    }
-
-
-    try {
-      toast.loading("Saving image...");
-
-      // Convert base64 to blob
-      const response = await fetch(output);
-      const blob = await response.blob();
-      const sizeInMB = blob.size / (1024 * 1024); // Convert bytes to MB
-
-      if (sizeInMB > 10) {
-        toast.error("Image size must be less than 10MB.");;
-        return;
-      }
-
-      // Create FormData to send the file
-      const formData = new FormData();
-      formData.append("file", blob, `generated-image-${Date.now()}.png`);
-           formData.append("source", "model"); 
-      // First upload the media
-      const uploadResponse = await fetch("/api/media", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!uploadResponse.ok) {
-        throw new Error("Failed to upload image");
-      }
-
-      const mediaData = await uploadResponse.json();
-
-      // Then create a myassets record
-
-      const sourceName = model?.name || "Unknown Model";
-      console.log("sourceName", sourceName)
-
-      const saveResponse = await fetch("/api/myassets", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          media: mediaData.doc.id,
-          mediaType: 'image',
-          source: "model",
-          sourceName,
-        }),
-      });
-
-  if (!saveResponse.ok) {
-        toast.dismiss(); // Dismiss loading toast before showing error
-        let displayMessage = "An unexpected error occurred while saving the video. Please try again.";
-
-        try {
-          const errorJson = await saveResponse.json();
-          console.log('Frontend: Raw error JSON from backend:', errorJson);
-
-          let backendMessage = '';
-          if (errorJson && errorJson.errors && Array.isArray(errorJson.errors) && errorJson.errors.length > 0) {
-            backendMessage = errorJson.errors[0].message;
-          } else if (errorJson.message) {
-            backendMessage = errorJson.message;
-          }
-
-          // Prioritize the specific storage limit message
-          if (backendMessage && backendMessage.includes("You reached maximum limit.")) {
-            displayMessage = "You have reached your maximum storage limit for saving videos.";
-          }
-          // If backend sends "Something went wrong." and we know this implies a limit error
-          else if (backendMessage === "Something went wrong.") {
-            displayMessage = "You have reached your maximum storage limit for saving Assets.";
-          }
-
-          else if (backendMessage) {
-            displayMessage = backendMessage;
-          }
-
-        } catch (e) {
-
-          const rawTextError = await saveResponse.text();
-          
-          if (rawTextError.includes("You reached maximum limit.")) {
-            displayMessage = "You have reached your maximum storage limit for saving Assets.";
-          } else {
-            displayMessage = "An error occurred while processing the server response.";
-          }
-        }
-
-        toast.error(displayMessage);
-        return; // Stop execution here
-      }
-
-      toast.dismiss();
-      toast.success("Image saved successfully!");
-    } catch (error) {
-      toast.dismiss();
-      console.error("Error saving image:", error);
-      toast.error("Failed to save image");
-    }
-  };
-
-
 
   const handleCopy = () => {
     if (output) {
@@ -340,24 +235,24 @@ const ModelDetails = () => {
   };
 
   const handleShareImage = async () => {
-  try {
-    const response = await fetch(output); // output is the image src
-    const blob = await response.blob();
-    const file = new File([blob], "shared-image.jpg", { type: blob.type });
+    try {
+      const response = await fetch(output); // output is the image src
+      const blob = await response.blob();
+      const file = new File([blob], "shared-image.jpg", { type: blob.type });
 
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({
-        files: [file],
-        title: "Check this out!",
-        text: "Here's the image I generated.",
-      });
-    } else {
-      alert("Sharing not supported on this browser.");
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "Check this out!",
+          text: "Here's the image I generated.",
+        });
+      } else {
+        alert("Sharing not supported on this browser.");
+      }
+    } catch (error) {
+      console.error("Error sharing image:", error);
     }
-  } catch (error) {
-    console.error("Error sharing image:", error);
-  }
-};
+  };
 
 
   const [modelSettings, setModelSettings] = useState<
@@ -583,11 +478,11 @@ const ModelDetails = () => {
                   </div>
                 ) : (
                   <div className="w-full mt-8 flex flex-col items-end">
-                   
+
                     <div className="relative w-fit">
-                    
+
                       <div className="absolute -top-12 right-2 z-10 flex space-x-2">
-                         <div
+                        <div
                           className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
                           onClick={handleShareImage}
                         >
@@ -599,12 +494,13 @@ const ModelDetails = () => {
                         >
                           <Download />
                         </div>
-                        <div
-                          className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full focus:outline-none"
-                          onClick={handleSaveImage}
-                        >
-                          <Save />
-                        </div>
+                        <SaveMediaButton
+                          output={output}
+                          mediaType="image"
+                          sourceType="model"
+                          sourceName={model?.name}
+                          
+                        />
                       </div>
 
                       {/* Image Component */}

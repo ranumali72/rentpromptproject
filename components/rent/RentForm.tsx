@@ -26,6 +26,7 @@ import { FaRegFileWord } from "react-icons/fa";
 import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 // import { Textarea } from "../ui/textarea";
 import { UpdatedTextArea } from "../ui/updatedTextArea";
+import { SaveMediaButton } from "@/components/SaveMediaButton";
 
 interface RentFormProps {
   rapp: any;
@@ -162,10 +163,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         // setOutput(runResponse.output.result || runResponse.output[0]);
         setData(runResponse.output);
       } else if (rapp.modelType === "audio") {
-       const newAudioFile = output.audioUrl || output?.rawResponse?.data?.audio?.url;
+        const newAudioFile = output.audioUrl || output?.rawResponse?.data?.audio?.url;
         console.log("Audio URL from model:", newAudioFile); // Log the URL
-  console.log("Model details:", rapp.name);
-         setAudioFile(null);
+        console.log("Model details:", rapp.name);
+        setAudioFile(null);
         setAudioFile(newAudioFile);
         setAudioKey((prevKey) => prevKey + 1);
         setOutput(runResponse.output)
@@ -401,111 +402,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       toast.error("No output URL provided for download.");
     }
   };
-  const handleSaveImage = async () => {
-    if (!output) {
-      toast.error("No image to save");
-      return;
-    }
 
-
-    try {
-      toast.loading("Saving image...");
-
-      // Convert base64 to blob
-      const response = await fetch(output);
-      const blob = await response.blob();
-      const sizeInMB = blob.size / (1024 * 1024); // Convert bytes to MB
-
-      if (sizeInMB > 50) {
-        toast.error("Image size must be less than 50MB.");;
-        return;
-      }
-
-      // Create FormData to send the file
-      const formData = new FormData();
-      formData.append("file", blob, `generated-image-${Date.now()}.png`);
-      formData.append("source", "ai-apps");
-
-      // First upload the media
-      const uploadResponse = await fetch("/api/media", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!uploadResponse.ok) {
-        throw new Error("Failed to upload image");
-      }
-
-      const mediaData = await uploadResponse.json();
-
-      // Then create a myassets record
-      const sourceName = rapp?.name || "Unknown Model";
-      console.log("rappname", sourceName)
-      const saveResponse = await fetch("/api/myassets", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          media: mediaData.doc.id,
-          mediaType: 'image',
-          source: "ai-apps",
-          sourceName
-        }),
-      });
-
-      if (!saveResponse.ok) {
-        toast.dismiss(); // Dismiss loading toast before showing error
-        let displayMessage = "An unexpected error occurred while saving the video. Please try again.";
-
-        try {
-          const errorJson = await saveResponse.json();
-          console.log('Frontend: Raw error JSON from backend:', errorJson);
-
-          let backendMessage = '';
-          if (errorJson && errorJson.errors && Array.isArray(errorJson.errors) && errorJson.errors.length > 0) {
-            backendMessage = errorJson.errors[0].message;
-          } else if (errorJson.message) {
-            backendMessage = errorJson.message;
-          }
-
-          // Prioritize the specific storage limit message
-          if (backendMessage && backendMessage.includes("You reached maximum limit.")) {
-            displayMessage = "You have reached your maximum storage limit for saving videos.";
-          }
-          // If backend sends "Something went wrong." and we know this implies a limit error
-          else if (backendMessage === "Something went wrong.") {
-            displayMessage = "You have reached your maximum storage limit for saving Assets.";
-          }
-
-          else if (backendMessage) {
-            displayMessage = backendMessage;
-          }
-
-        } catch (e) {
-
-          const rawTextError = await saveResponse.text();
-
-          if (rawTextError.includes("You reached maximum limit.")) {
-            displayMessage = "You have reached your maximum storage limit for saving Assets.";
-          } else {
-            displayMessage = "An error occurred while processing the server response.";
-          }
-        }
-
-        toast.error(displayMessage);
-        return; // Stop execution here
-      }
-
-
-      toast.dismiss();
-      toast.success("Image saved successfully!");
-    } catch (error) {
-      toast.dismiss();
-      console.error("Error saving image:", error);
-      toast.error("Failed to save image");
-    }
-  };
   const handleShareImage = async () => {
     try {
       const response = await fetch(output); // output is the image src
@@ -526,113 +423,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     }
   };
 
-  const handleSaveVideo = async () => {
-    if (!videoOutput) {
-      toast.error("No video to save");
-      return;
-    }
 
-    try {
-      toast.loading("Saving video...");
-
-
-      // Convert base64 or blob URL to Blob
-      const response = await fetch(videoOutput); // videoOutput = base64 or blob URL
-
-
-      const blob = await response.blob();
-      const sizeInMB = blob.size / (1024 * 1024);
-      console.log("Blob type:", blob.type)
-      if (sizeInMB > 100) {
-        toast.error("Video size must be less than 100MB.");
-        return;
-      }
-
-      // Create FormData and upload to media
-      const formData = new FormData();
-      const file = new File([blob], `generated-video-${Date.now()}.mp4`, { type: "video/mp4" });
-      formData.append("file", file);
-      formData.append("source", "ai-apps");
-
-      const uploadResponse = await fetch("/api/media", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!uploadResponse.ok) {
-        throw new Error("Failed to upload video");
-      }
-
-      const mediaData = await uploadResponse.json();
-
-      // Save video reference in myassets
-      const sourceName = rapp?.name || "Unknown Model";
-
-      const saveResponse = await fetch("/api/myassets", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          media: mediaData.doc.id,
-          mediaType: 'video',
-          source: "ai-apps",
-          sourceName,
-
-        }),
-      });
-
-      if (!saveResponse.ok) {
-        toast.dismiss(); // Dismiss loading toast before showing error
-        let displayMessage = "An unexpected error occurred while saving the video. Please try again.";
-
-        try {
-          const errorJson = await saveResponse.json();
-          console.log('Frontend: Raw error JSON from backend:', errorJson);
-
-          let backendMessage = '';
-          if (errorJson && errorJson.errors && Array.isArray(errorJson.errors) && errorJson.errors.length > 0) {
-            backendMessage = errorJson.errors[0].message;
-          } else if (errorJson.message) {
-            backendMessage = errorJson.message;
-          }
-
-          // Prioritize the specific storage limit message
-          if (backendMessage && backendMessage.includes("You reached maximum limit.")) {
-            displayMessage = "You have reached your maximum storage limit for saving videos.";
-          }
-          // If backend sends "Something went wrong." and we know this implies a limit error
-          else if (backendMessage === "Something went wrong.") {
-            displayMessage = "You have reached your maximum storage limit for saving Assets.";
-          }
-
-          else if (backendMessage) {
-            displayMessage = backendMessage;
-          }
-
-        } catch (e) {
-
-          const rawTextError = await saveResponse.text();
-
-          if (rawTextError.includes("You reached maximum limit.")) {
-            displayMessage = "You have reached your maximum storage limit for saving Assets.";
-          } else {
-            displayMessage = "An error occurred while processing the server response.";
-          }
-        }
-
-        toast.error(displayMessage);
-        return; // Stop execution here
-      }
-
-      toast.dismiss();
-      toast.success("Video saved successfully!");
-    } catch (error) {
-      toast.dismiss();
-      console.error("Error saving video:", error);
-      toast.error("Failed to save video");
-    }
-  };
   const handleShareVideo = async () => {
     try {
       const response = await fetch(videoOutput); // videoOutput = base64 or blob URL
@@ -653,99 +444,6 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     }
   };
 
-  const handleSaveAudio = async () => {
-    if (!audioFile) {
-      toast.error("No audio to save");
-      return;
-    }
-
-    try {
-      toast.loading("Saving audio...");
-
-      const response = await fetch(audioFile); // audioFile = blob or base64 URL
-      console.log("responce audio" ,response)
-      const blob = await response.blob();
-      const sizeInMB = blob.size / (1024 * 1024);
-
-      if (sizeInMB > 10) {
-        toast.error("Audio size must be less than 100MB.");
-        return;
-      }
-
-      const formData = new FormData();
-      const file = new File([blob], `generated-audio-${Date.now()}.mp3`, { type: "audio/mpeg" });
-
-      console.log("file data " ,file)
-      formData.append("file", file);
-      formData.append("source", "ai-apps");
-
-      const uploadResponse = await fetch("/api/media", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!uploadResponse.ok) {
-        throw new Error("Failed to upload audio");
-      }
-
-      const mediaData = await uploadResponse.json();
-      const sourceName = rapp?.name || "Unknown Model";
-
-      const saveResponse = await fetch("/api/myassets", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          media: mediaData.doc.id,
-          mediaType: 'audio',
-          source: "ai-apps",
-          sourceName,
-        }),
-      });
-
-      if (!saveResponse.ok) {
-        toast.dismiss();
-        let displayMessage = "An unexpected error occurred while saving the audio. Please try again.";
-
-        try {
-          const errorJson = await saveResponse.json();
-          let backendMessage = '';
-
-          if (errorJson?.errors?.[0]?.message) {
-            backendMessage = errorJson.errors[0].message;
-          } else if (errorJson.message) {
-            backendMessage = errorJson.message;
-          }
-
-          if (backendMessage.includes("You reached maximum limit.")) {
-            displayMessage = "You have reached your maximum storage limit for saving audios.";
-          } else if (backendMessage === "Something went wrong.") {
-            displayMessage = "You have reached your maximum storage limit for saving Assets.";
-          } else if (backendMessage) {
-            displayMessage = backendMessage;
-          }
-        } catch (e) {
-          const rawTextError = await saveResponse.text();
-          if (rawTextError.includes("You reached maximum limit.")) {
-            displayMessage = "You have reached your maximum storage limit for saving Assets.";
-          } else {
-            displayMessage = "An error occurred while processing the server response.";
-          }
-        }
-
-        toast.error(displayMessage);
-        return;
-      }
-
-      toast.dismiss();
-      toast.success("Audio saved successfully!");
-    } catch (error) {
-      toast.dismiss();
-      console.error("Error saving audio:", error);
-      toast.error("Failed to save audio");
-    }
-  };
 
 
 
@@ -1172,22 +870,38 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                         <div
                           className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
 
-                          onClick={handleDownload}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleDownload();
+                          }}
                         >
                           <Download />
                         </div>
                         <div
-                          onClick={handleShareImage}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleShareImage();
+                          }}
                           className="cursor-pointer  p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
                         >
                           <Share2 />
                         </div>
-                        <div
-                          onClick={handleSaveImage}
-                          className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
-                        >
-                          <Save />
-                        </div>
+                        <SaveMediaButton
+                          output={output} // Your image output
+                          mediaType="image"
+                          sourceType="ai-apps"
+                          sourceName={rapp?.name}
+                          user={user}
+                          buttonProps={{
+                            onClick: (e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                            }
+                          }}
+
+                        />
                       </div>
 
                       {/* Image Component */}
@@ -1202,22 +916,36 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       <div
                         className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
 
-                        onClick={handleDownload}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleDownload();
+                        }}
                       >
                         <Download />
                       </div>
                       <div
-                        onClick={handleShareVideo}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleShareImage();
+                        }}
                         className="cursor-pointer  p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
                       >
                         <Share2 />
                       </div>
-                      <div
-                        onClick={handleSaveVideo}
-                        className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
-                      >
-                        <Save />
-                      </div>
+                      <SaveMediaButton
+                        output={videoOutput} // Your video output
+                        mediaType="video"
+                        sourceType="ai-apps"
+                        sourceName={rapp?.name}
+                        buttonProps={{
+                          onClick: (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }
+                        }}
+                      />
                     </div>
                     <video
                       className="rounded-lg shadow-lg mt-10"
@@ -1238,14 +966,20 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                         Audio Output:
                       </h2>
                       <div className="absolute top-0 right-0 flex space-x-2 p-2">
-                        <div
-                          onClick={handleSaveAudio}
-                          className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
-                        >
-                          <Save />
-                        </div>
+                        <SaveMediaButton
+                          output={audioFile} // Your audio output
+                          mediaType="audio"
+                          sourceType="ai-apps"
+                          sourceName={rapp?.name}
+                          buttonProps={{
+                            onClick: (e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                            }
+                          }}
+                        />
                       </div>
-                      <audio key={audioKey} controls className="w-full">
+                      <audio key={audioKey} controls className="w-full" onPlay={(e) => e.stopPropagation()}>
                         <source src={audioFile} type="audio/mpeg" />
                         Your browser does not support the audio tag.
                       </audio>

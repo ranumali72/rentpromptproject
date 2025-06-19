@@ -48,6 +48,7 @@ export interface User {
   AuthProvider?: string | null;
   coinBalance: number;
   bountyHuntBalance?: number | null;
+  assetStorageLimitMB: number;
   role: 'admin' | 'entAdmin' | 'entUser' | 'user';
   products?: (string | Product)[] | null;
   product_files?: (string | ProductFile)[] | null;
@@ -877,7 +878,6 @@ export interface Payout {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
-<<<<<<< HEAD
  * via the `definition` "myassets".
  */
 export interface Myasset {
@@ -887,6 +887,8 @@ export interface Myasset {
   user: string | User;
   source: string;
   sourceName: string;
+  updatedAt: string;
+  createdAt: string;
 }
 
 export interface Notification {

@@ -17,6 +17,7 @@ import Link from "next/link";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
 import ImageUploader from "@/components/ui/ImageUploader";
 import { Textarea } from "@/components/ui/textarea";
+import { SaveMediaButton } from "@/components/SaveMediaButton";
 
 interface Model {
   settings: any;
@@ -166,112 +167,7 @@ const ModelDetails = () => {
     }
   };
 
-  //handle save function
-  const handleSaveVideo = async () => {
-    if (!output) {
-      toast.error("No video to save");
-      return;
-    }
-
-    try {
-      toast.loading("Saving video...");
-
-      // Convert base64 or blob URL to Blob
-      const response = await fetch(output); // videoOutput = base64 or blob URL
-      const blob = await response.blob();
-      const sizeInMB = blob.size / (1024 * 1024);
-      console.log("blob type", blob.type)
-      if (sizeInMB > 10) {
-        toast.error("Video size must be less than 10MB.");
-        return;
-      }
-
-      // Create FormData and upload to media
-      const formData = new FormData();
-      const file = new File([blob], `generated-video-${Date.now()}.mp4`, { type: "video/mp4" });
-      formData.append("file", file);
-      formData.append("source", "model");
-
-
-      const uploadResponse = await fetch("/api/media", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!uploadResponse.ok) {
-        throw new Error("Failed to upload video000000000000");
-      }
-
-      const mediaData = await uploadResponse.json();
-
-      // Save video reference in myassets
-      const sourceName = model?.name || "Unknown Video Model";
-
-      const saveResponse = await fetch("/api/myassets", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          media: mediaData.doc.id,
-          mediaType: 'video',
-          source: "model",
-          sourceName,
-
-        }),
-      });
-
-      if (!saveResponse.ok) {
-        toast.dismiss(); // Dismiss loading toast before showing error
-        let displayMessage = "An unexpected error occurred while saving the video. Please try again.";
-
-        try {
-          const errorJson = await saveResponse.json();
-          console.log('Frontend: Raw error JSON from backend:', errorJson);
-
-          let backendMessage = '';
-          if (errorJson && errorJson.errors && Array.isArray(errorJson.errors) && errorJson.errors.length > 0) {
-            backendMessage = errorJson.errors[0].message;
-          } else if (errorJson.message) {
-            backendMessage = errorJson.message;
-          }
-
-          // Prioritize the specific storage limit message
-          if (backendMessage && backendMessage.includes("You reached maximum limit.")) {
-            displayMessage = "You have reached your maximum storage limit for saving videos.";
-          }
-          // If backend sends "Something went wrong." and we know this implies a limit error
-          else if (backendMessage === "Something went wrong.") {
-            displayMessage = "You have reached your maximum storage limit for saving Assets.";
-          }
-
-          else if (backendMessage) {
-            displayMessage = backendMessage;
-          }
-
-        } catch (e) {
-
-          const rawTextError = await saveResponse.text();
-
-          if (rawTextError.includes("You reached maximum limit.")) {
-            displayMessage = "You have reached your maximum storage limit for saving Assets.";
-          } else {
-            displayMessage = "An error occurred while processing the server response.";
-          }
-        }
-
-        toast.error(displayMessage);
-        return; // Stop execution here
-      }
-      toast.dismiss();
-      toast.success("Video saved successfully!");
-    } catch (error) {
-      toast.dismiss();
-      console.error("Error saving video:", error);
-      toast.error("Failed to save video  ");
-    }
-  };
-
+  
   const handleShareVideo = async () => {
     try {
       const response = await fetch(output); // 'output' is your video src
@@ -488,12 +384,12 @@ const ModelDetails = () => {
                   >
                     <Share2 />
                   </div>
-                  <div
-                    className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md"
-                    onClick={handleSaveVideo}
-                  >
-                    <Save />
-                  </div>
+                  <SaveMediaButton
+                    output={output} // Your video output
+                    mediaType="video"
+                    sourceType="model"
+                    sourceName={model?.name}
+                  />
                 </div>
                 <video
                   className="rounded-lg shadow-lg mt-10"

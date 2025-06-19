@@ -6,12 +6,12 @@ import { getUserAssets } from "../../endpoints/get-all-assets";
 getUserAssets
 export const Myassets: CollectionConfig = {
   slug: "myassets",
- admin: {
+  admin: {
     group: "User",
-    
-     hidden: ({ user }) => user.role !== "admin",
+
+    hidden: ({ user }) => user.role !== "admin",
   },
-   endpoints: [
+  endpoints: [
     {
       path: '/get-all-assets', // This is your new endpoint path for user-specific assets
       method: 'get',
@@ -30,11 +30,11 @@ export const Myassets: CollectionConfig = {
     },
     create: ({ req }) => !!req.user,
     delete: ({ req }) => {
-    
+
       return !!req.user;
     },
   },
-  
+
 
   fields: [
     {
@@ -62,7 +62,7 @@ export const Myassets: CollectionConfig = {
       type: "relationship",
       relationTo: "users",
       required: true,
-     
+
     },
     {
       name: 'source',
@@ -73,7 +73,7 @@ export const Myassets: CollectionConfig = {
         position: 'sidebar',
       },
     },
- 
+
     {
       name: 'sourceName',
       label: 'Source Name',
@@ -140,12 +140,20 @@ export const Myassets: CollectionConfig = {
                   newMediaSizeMB = (newMediaDoc as any).filesize / (1024 * 1024);
                 }
               }
-              
+
               const newTotalSizeMB = currentTotalSizeMB + newMediaSizeMB;
-              
-              if (newTotalSizeMB > MAX_SIZE_MB) {
-                // If the new total size exceeds the limit, throw an error
-                // This error will be caught by the client-side fetch in page.tsx
+
+
+              // Replace the current MAX_SIZE_MB check with:
+              const userDoc = await payload.findByID({
+                collection: 'users',
+                id: userId
+              });
+              // console.log("User Document:", userDoc);
+              const userStorageLimitMB = typeof userDoc.assetStorageLimitMB === 'number' ? userDoc.assetStorageLimitMB : 30;
+
+
+              if (newTotalSizeMB > userStorageLimitMB) {
                 throw new Error("You reached maximum limit.");
               }
             }
