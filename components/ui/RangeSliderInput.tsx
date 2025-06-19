@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Info } from "lucide-react";
-import Slider from "@radix-ui/react-slider";
+// import Slider from "@radix-ui/react-slider";
+import * as Slider from "@radix-ui/react-slider";
 
 const RangeSliderInput = ({ setting, value, onChange }) => {
   const { 
