@@ -207,7 +207,7 @@ const ModelDetails = () => {
     }
   };
 
-  const handleDownload = async () => {
+  const handleDownloadImage = async () => {
     if (output) {
       try {
         const response = await axios.get(output, { responseType: "blob" });
@@ -235,26 +235,60 @@ const ModelDetails = () => {
     }
   };
 
-  const handleShareImage = async () => {
-    try {
-      const response = await fetch(output); // output is the image src
-      const blob = await response.blob();
-      const file = new File([blob], "shared-image.jpg", { type: blob.type });
-
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: "Check this out!",
-          text: "Here's the image I generated.",
-        });
-      } else {
-        alert("Sharing not supported on this browser.");
+ const handleShareImage = async () => {
+  try {
+    // First try to download (works everywhere)
+    const response = await fetch(output);
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'shared-image.jpg';
+    
+    // Check for Web Share API (mobile browsers)
+    if (navigator.share) {
+      try {
+        const file = new File([blob], "shared-image.jpg", { type: blob.type });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: "Check this out!",
+            text: "Here's the image I generated.",
+          });
+          return; // Success - exit early
+        }
+      } catch (shareError) {
+        console.log("Web Share failed, trying other methods");
       }
-    } catch (error) {
-      console.error("Error sharing image:", error);
     }
-  };
-
+    
+    // Check for Clipboard API (modern browsers)
+    if (navigator.clipboard && navigator.clipboard.write) {
+      try {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            [blob.type]: blob
+          })
+        ]);
+        alert("Image copied to clipboard! You can paste it in chats or emails.");
+        return;
+      } catch (clipboardError) {
+        console.log("Clipboard copy failed, falling back to download");
+      }
+    }
+    
+    // Final fallback - trigger download
+    a.click();
+    alert("Image downloaded! You can now share it from your downloads folder.");
+    
+    // Clean up
+    setTimeout(() => URL.revokeObjectURL(url), 100);
+    
+  } catch (error) {
+    console.error("Sharing failed:", error);
+    alert("Sharing failed. Right-click the image and select 'Save image as...'");
+  }
+};
 
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
@@ -488,7 +522,7 @@ const ModelDetails = () => {
                           mediaType="image"
                           sourceType="model"
                           sourceName={model?.name}
-                          onDownload={handleDownload}
+                          onDownload={handleDownloadImage}
                           onShare={handleShareImage}
                         />
                       </div>

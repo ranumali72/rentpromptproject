@@ -15,7 +15,7 @@ export function MediaActionsDropdown({
   onShare,
 }: {
   output: string
-  mediaType: "image" | "video"
+  mediaType: "image" | "video"| "audio";
   sourceType: "model" | "ai-apps"
   sourceName?: string
   user?: any
@@ -30,12 +30,12 @@ export function MediaActionsDropdown({
         </div>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-40">
-       {onDownload && mediaType !== "video" && (
+      
           <DropdownMenuItem onClick={onDownload} className="cursor-pointer">
             <Download className="mr-2 h-4 w-4" />
             <span>Download</span>
           </DropdownMenuItem>
-        )}
+      
         <DropdownMenuItem onClick={onShare} className="cursor-pointer">
           <Share2 className="mr-2 h-4 w-4" />
           <span>Share</span>

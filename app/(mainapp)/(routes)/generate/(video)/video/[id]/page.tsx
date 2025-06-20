@@ -183,13 +183,37 @@ const ModelDetails = () => {
           text: "Here's a video I generated.",
         });
       } else {
-        alert("Video sharing is not supported on this browser.");
+        toast.error("Video sharing is not supported on this browser.");
       }
     } catch (error) {
       console.error("Error sharing video:", error);
     }
   };
-
+const handleDownloadVideo = async () => {
+  try {
+    // Fetch the video file
+    const response = await fetch(output);
+    const blob = await response.blob();
+    
+    // Create a download link
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'downloaded-video.mp4'; // You can customize the filename here
+    
+    // Append to the body, click and then remove
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    
+    // Revoke the object URL to free up memory
+    window.URL.revokeObjectURL(url);
+    
+  } catch (error) {
+    console.error("Error downloading video:", error);
+    toast.error("Failed to download video");
+  }
+};
 
 
   const handleSettingsChange = (
@@ -384,6 +408,7 @@ const ModelDetails = () => {
                     mediaType="video"
                     sourceType="model"
                     sourceName={model?.name}
+                  onDownload={handleDownloadVideo}
                     onShare={handleShareVideo}
                   />
                 </div>
