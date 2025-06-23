@@ -1211,7 +1211,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                               </>
                             )}
                             <span
-                              className={`text-xs px-2 py-1 rounded font-semibold capitalize h-7 ${
+                              className={`text-xs px-2 py-1 rounded font-semibold capitalize ${
                                 applicant.applicantStatus === "approved"
                                   ? "bg-green-600"
                                   : applicant.applicantStatus === "rejected"
@@ -1474,16 +1474,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                   </div>
                                 )}
 
-                                <div className="mb-4 text-sm bg-indigo-600 w-full px-4 py-3 rounded-lg shadow-md max-w-[70%]">
+                                {/* <div className="mb-4 text-sm bg-indigo-600 w-full px-4 py-3 rounded-lg shadow-md max-w-[70%]">
                                   <p className="font-medium mb-1">
                                     {isOwner
-                                      ? `${selectedApplicant?.userName}'s proposal:`
+                                      ? `${selectedApplicant?.userName}'s proposall:`
                                       : "Your proposal:"}
                                   </p>
                                   <p className="text-indigo-100">
                                     &quot;{selectedApplicant?.approach}&quot;
                                   </p>
-                                </div>
+                                </div> */}
 
                                 {messages.map((message) => {
                                   const isOwnMessage =
