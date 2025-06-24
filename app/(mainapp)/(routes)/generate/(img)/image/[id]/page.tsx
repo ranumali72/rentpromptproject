@@ -80,7 +80,7 @@ const ModelDetails = () => {
       const formData = new FormData(e.currentTarget);
 
       const formObject = Object.fromEntries(formData.entries());
-      
+
       const selectedFields = {
         image: formObject.image || base64Image, // Use base64Image if `image` is missing
         prompt: formObject.prompt || "", // Default to empty string if `prompt` is missing
@@ -117,9 +117,11 @@ const ModelDetails = () => {
       }
 
       const { output } = runResponse;
-      if(output.error || output === null) {
-        toast.error("Currently Model are not available, Please try after some time.");
-        const emailResponse  = await fetch("/api/model-error-email-sent", {
+      if (output.error || output === null) {
+        toast.error(
+          "Currently Model are not available, Please try after some time."
+        );
+        const emailResponse = await fetch("/api/model-error-email-sent", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -138,8 +140,8 @@ const ModelDetails = () => {
         const base64Image = reader.result as string;
         setOutput(base64Image);
       };
-      reader.readAsDataURL(blob);  
-      
+      reader.readAsDataURL(blob);
+
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
         {
@@ -234,16 +236,18 @@ const ModelDetails = () => {
   if (loading) return <p className="text-center mt-20 md:mt-32">Loading...</p>;
   if (!model) return <p>No model found.</p>;
 
-
   return (
     <div className="min-h-screen py-10 ">
-      <div className="flex justify-start">
+      <div className="flex justify-start max-w-6xl mx-auto mt-4">
         <button
           onClick={() => router.push("/generate/image")}
-          className="flex ml-3 lg:ml-20 md:mt-12 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
+          className="text-white px-3 bg-indigo-700 py-2 my-1 ml-4 rounded-lg shadow-md hover:bg-indigo-600 transition-all duration-200"
+
+          // className="flex ml-3 lg:ml-20 md:mt-12 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
+        
       </div>
       <div className="max-w-6xl mx-auto grid gap-8 p-3 md:p-6">
         {/* Full-width Model Information */}
@@ -252,7 +256,10 @@ const ModelDetails = () => {
         {/* Model Information Section */}
         <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700">
           <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
-            <h2 className="text-3xl font-extrabold text-white capitalize"> {model.organization}/{model.name}</h2>
+            <h2 className="text-3xl font-extrabold text-white capitalize">
+              {" "}
+              {model.organization}/{model.name}
+            </h2>
             <div className="text-base bg-indigo-600 px-3 py-2 rounded-md shadow-md">
               <span className="mb-1 flex items-center">
                 Cost :
@@ -278,7 +285,9 @@ const ModelDetails = () => {
               </span>
             </div>
           </div>
-          <p className="text-lg text-gray-300 mb-4 first-letter:uppercase">{model.description}</p>
+          <p className="text-lg text-gray-300 mb-4 first-letter:uppercase">
+            {model.description}
+          </p>
           <p className="text-base mb-2">
             <strong>Model Type:</strong>
             <div className=" px-2 py-[2px] rounded-md w-fit inline ml-2 bg-indigo-600 uppercase">
@@ -369,22 +378,23 @@ const ModelDetails = () => {
             )}
 
             {/* Advanced Settings */}
-            {
-              model?.settings?.length > 0 ? 
+            {model?.settings?.length > 0 ? (
               <div className="mb-4">
-              <button
-                type="button"
-                onClick={toggleAdvancedSettings}
-                className="w-full py-2 px-4 bg-yellow-400 text-indigo-700 font-semibold rounded-lg"
-              >
-                {showAdvanced
-                  ? "Hide Advanced Settings"
-                  : "Show Advanced Settings"}
-              </button>
-            </div> :
-            <div className='py-2'>▶ This model does not support settings.</div>
-            }
-            
+                <button
+                  type="button"
+                  onClick={toggleAdvancedSettings}
+                  className="w-full py-2 px-4 bg-yellow-400 text-indigo-700 font-semibold rounded-lg"
+                >
+                  {showAdvanced
+                    ? "Hide Advanced Settings"
+                    : "Show Advanced Settings"}
+                </button>
+              </div>
+            ) : (
+              <div className="py-2">
+                ▶ This model does not support settings.
+              </div>
+            )}
 
             {/* Dynamically render the provider-specific settings */}
             {showAdvanced && model.settings.length > 0 && (

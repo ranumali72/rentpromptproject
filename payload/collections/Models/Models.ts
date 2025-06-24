@@ -7,6 +7,7 @@ import { falai } from "./providers/FalAi/field";
 import { runway } from "./providers/Runway/field"
 import readAccess from "./access/readAccess";
 import { addAuditLogs } from "../globalHooks/auditlog";
+import { getModelNotifications } from "./Hook/getModelNotifications";
 export const Models: CollectionConfig = {
   slug: "models",
   admin: {
@@ -21,7 +22,8 @@ export const Models: CollectionConfig = {
     hidden: ({ user }) => user.role !== "admin",
   },
   hooks:{
-    beforeChange:[addAuditLogs]
+    beforeChange:[addAuditLogs],
+    afterChange: [getModelNotifications],
   },
   endpoints: [
     {
