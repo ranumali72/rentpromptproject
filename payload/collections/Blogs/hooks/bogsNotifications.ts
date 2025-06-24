@@ -27,9 +27,9 @@ export const blogsNotifications = async ({
       collection: "users",
       id: doc?.user?.id ? doc?.user?.id : doc?.user,
     });
-    console.log("BlogsOwner", blogsOwner);
-    console.log("doc.user", doc?.user);
-    console.log("doc ===>>", doc);
+    // console.log("BlogsOwner", blogsOwner);
+    // console.log("doc.user", doc?.user);
+    // console.log("doc ===>>", doc);
     if (!blogsOwner || typeof blogsOwner !== "object") {
       console.warn("blog owner not found or invalid format.");
       return;

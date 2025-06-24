@@ -1,11 +1,10 @@
 import { getPayloadClient } from "@/server/get-payload";
 import type { MetadataRoute } from "next";
-
+export const dynamic = "force-dynamic"; // This ensures the sitemap is always generated dynamically
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const url = "https://rentprompts.com";
 
   const payload = await getPayloadClient();
-
   const blogs: any = await payload.find({
     collection: "blogs",
     limit: 0,
