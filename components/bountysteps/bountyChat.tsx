@@ -1509,7 +1509,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
                                         {/* Message bubble */}
                                         <div
-                                          className={`relative max-w-xs px-4 py-3 rounded-lg shadow-md transition-all duration-200 hover:shadow-lg ${
+                                          className={`relative max-w-xs px-2 py-2 rounded-lg shadow-md transition-all duration-200 hover:shadow-lg ${
                                             isOwnMessage
                                               ? "bg-gradient-to-r from-indigo-600 to-indigo-500 text-white border-r-4 border-indigo-400 hover:translate-x-[-2px]"
                                               : "bg-gradient-to-r from-indigo-500 to-indigo-400 text-white border-l-4 border-indigo-300 hover:translate-x-[2px]"

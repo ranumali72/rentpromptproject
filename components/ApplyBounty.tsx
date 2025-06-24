@@ -521,7 +521,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                             let label = "Pending";
                             let message =
                               applicant.message ||
-                              "Your application is currently under review.";
+                              "Your proposal is currently under review.";
 
                             if (applicant.applicantStatus === "approved") {
                               icon = (
@@ -531,7 +531,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                                 />
                               );
                               label = "Accepted";
-                              message = "Your application has been accepted!";
+                              message = "Your proposal has been accepted!";
                             } else if (
                               applicant.applicantStatus === "rejected"
                             ) {
@@ -539,7 +539,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                                 <XCircle className="text-red-500" size={16} />
                               );
                               label = "Rejected";
-                              message = "Your application has been rejected.";
+                              message = "Your proposal has been rejected.";
                             }
 
                             return (

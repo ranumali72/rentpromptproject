@@ -98,7 +98,7 @@ const AccountDropdown4 = ({ user }) => {
               width={32}
               height={32}
               alt="Coin"
-              className="rounded-full object-cover h-8 w-8"
+              className="rounded-full pt-0.5 object-cover h-8 w-8"
             />
             <div>
               <p className="text-sm font-semibold text-dark dark:text-white">
