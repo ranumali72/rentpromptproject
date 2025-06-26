@@ -93,6 +93,9 @@ export const Blogs: CollectionConfig = {
       async ({ doc }:any) => {
         await purgeCloudflareCache([
           '/api/blogs',
+          '/api/blogs/getAllBlogs',
+          `blog/${doc.slug}`,
+          '/api/blogs/getFeaturedBlogs'
         ]);
       },
     ],

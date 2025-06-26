@@ -12,6 +12,7 @@ export const purgeCloudflareCache = async (paths: string[]) => {
 
   const urls = paths.map((path) => `${domain}${path}`);
 
+  console.log("urls:", urls)
   console.log("before calling purge")
 
   try {
