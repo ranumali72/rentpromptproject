@@ -31,6 +31,7 @@ import updateUserAppliedBounties from "../Users/hooks/updateUserAppliedBounties"
 import { bountyReward } from "../../endpoints/bounty-reward";
 import { updateBountyStatus } from "./hooks/updateBountyStatus";
 import { updateCoinBalance } from "./hooks/updateCoinBalance";
+import { purgeCloudflareCache } from "../../../utils/purgeCloudflare";
 export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
@@ -52,6 +53,11 @@ export const Bounties: CollectionConfig = {
       addAuditLogs,
       updateBountyStatus,
       updateCoinBalance,
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api/bounties',
+        ]);
+      },
     ],
     afterChange: [
       purchaseBounty,
@@ -60,7 +66,13 @@ export const Bounties: CollectionConfig = {
       updateUserAppliedBounties,
     ],
     beforeDelete: [beforeDeleteHook],
-    afterDelete: [afterDeleteHook],
+    afterDelete: [afterDeleteHook,
+      async ({ doc }) => {
+        await purgeCloudflareCache([
+          '/api/bounties',
+        ]);
+      },
+    ],
   },
 
   endpoints: [
@@ -585,5 +597,5 @@ export const Bounties: CollectionConfig = {
       },
     },
   ],
-  timestamps: true,
+  timestamps: true,
 };

@@ -341,12 +341,19 @@ const rapps = async (req: Request, res: Response) => {
   }
 };
 
+const logCloudflareHeaders = (req: Response) => {
+  console.log("Cloudflare Cache Status:", req.get('CF-Cache-Status'));
+  console.log("Cache Control Header:", req.get('Cache-Control'));
+};
+
 const bounties = async (req: Request, res: Response) => {
   try {
     const payload = await getPayloadClient();
     const { page, limit } = req.query;
     const pageNumber = parseInt(page as string, 10) || 1;
     const pageSize = parseInt(limit as string, 10) || 4;
+
+    console.log("Inside bounties before call")
 
     // Fetch all items that match the condition
     const result = await payload.find({
@@ -380,6 +387,8 @@ const bounties = async (req: Request, res: Response) => {
       UseCases: bounty.useCases,
     }));
 
+    console.log("inside bounties after call")
+
     // Paginate manually
     // const totalItems = items.length;
     // const startIndex = (pageNumber - 1) * pageSize;
@@ -389,6 +398,10 @@ const bounties = async (req: Request, res: Response) => {
     //   data: paginatedItems,
     //   hasMore: startIndex + pageSize < totalItems, // Properly calculate hasMore
     // });
+
+    res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=60');
+    logCloudflareHeaders(res);
+
     return res.status(200).json({
       data: Bounties,
       hasMore: result.hasNextPage, // use Payload's pagination metadata
