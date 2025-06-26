@@ -14,7 +14,7 @@ import { getAllBlogs } from '../../endpoints/get-all-blogs';
 import { getFeaturedBlogs } from '../../endpoints/get-featured-blogs';
 import { clearAdminReviewOnStatusChange } from './hooks/beforeChange';
 import { blogsNotifications } from './hooks/bogsNotifications';
-import { purgeCloudflareCache } from '@/utils/purgeCloudflare';
+import { purgeCloudflareCache } from '../../../utils/purgeCloudflare';
 
 const autoGenerateSlug: FieldHook = ({ data, value }) => {
   if (data?.title && !value) {
