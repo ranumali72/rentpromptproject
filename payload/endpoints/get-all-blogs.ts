@@ -1,9 +1,11 @@
 import { PayloadRequest } from "payload/types";
 
+
 export const getAllBlogs = async (req: PayloadRequest, res: any) => {
   const   { page ,limit } :any  =req.query;
 
   try {
+    console.log("inside get blogs")
     const blog: any = await req.payload.find({
       collection: "blogs",
       where: {
@@ -33,6 +35,10 @@ export const getAllBlogs = async (req: PayloadRequest, res: any) => {
       isFeatured: blog.isFeatured,
       createdAt: blog.createdAt,
     }));
+
+    console.log("before set header")
+    res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=60');
+    console.log("after set header")
 
     return res
       .status(200)
