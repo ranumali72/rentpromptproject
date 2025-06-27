@@ -2,6 +2,7 @@ import { PayloadRequest } from "payload/types";
 
 export const getFeaturedBlogs = async (req: PayloadRequest, res: any) => {
   try {
+    console.log("inside featured blog")
     const blog: any = await req.payload.find({
       collection: "blogs",
       limit: 4,
@@ -28,7 +29,7 @@ export const getFeaturedBlogs = async (req: PayloadRequest, res: any) => {
       isFeatured: blog.isFeatured,
       createdAt: blog.createdAt,
     }));
-
+    res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=60');
     return res.status(200).json({ success: true, data: FeaturedBlogs });
   } catch (error) {
     console.error("Error fetching blog:", error);

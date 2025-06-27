@@ -50,6 +50,10 @@ const generateUniqueSlug: BeforeChangeHook = async ({ data, req, originalDoc }) 
   return data;
 };
 
+const paginatedUrls = Array.from({ length: 15 }, (_, i) =>
+  `/api/blogs/getAllBlogs?page=${i + 1}&limit=10`
+);
+
 export const Blogs: CollectionConfig = {
   slug: "blogs",
   admin: {
@@ -94,8 +98,10 @@ export const Blogs: CollectionConfig = {
         await purgeCloudflareCache([
           '/api/blogs',
           '/api/blogs/getAllBlogs',
-          `blog/${doc.slug}`,
-          '/api/blogs/getFeaturedBlogs'
+          `/blog/${doc.slug}`,
+          '/api/blogs/getFeaturedBlogs',
+          ...paginatedUrls,
+          `/getBlogById/${doc.id}`
         ]);
       },
     ],
