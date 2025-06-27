@@ -29,7 +29,7 @@ export const getFeaturedBlogs = async (req: PayloadRequest, res: any) => {
       isFeatured: blog.isFeatured,
       createdAt: blog.createdAt,
     }));
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=60');
     return res.status(200).json({ success: true, data: FeaturedBlogs });
   } catch (error) {
     console.error("Error fetching blog:", error);
