@@ -399,7 +399,7 @@ const bounties = async (req: Request, res: Response) => {
     //   hasMore: startIndex + pageSize < totalItems, // Properly calculate hasMore
     // });
 
-    res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=60');
+     res.setHeader('Cache-Control', 'private, max-age=0, s-maxage-1800, stale-while-revalidate=60');
     logCloudflareHeaders(res);
 
     return res.status(200).json({
@@ -486,10 +486,6 @@ const Models = async (req: Request, res: Response) => {
       imageinputopt: item.imageinputopt,
     }));
 
-    console.log("inside models route")
-
-    res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=60');
-    logCloudflareHeaders(res);
     return res.status(200).json({
       data: models,
     });

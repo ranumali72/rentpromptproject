@@ -55,7 +55,7 @@ export const Bounties: CollectionConfig = {
       updateCoinBalance,
       async ({ doc }:any) => {
         await purgeCloudflareCache([
-          '/api/bounties',
+          'api2/bounties?page=1&limit=10',
         ]);
       },
     ],

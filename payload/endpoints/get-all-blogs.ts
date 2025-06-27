@@ -37,7 +37,7 @@ export const getAllBlogs = async (req: PayloadRequest, res: any) => {
     }));
 
     console.log("before set header")
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'private, max-age=0, s-maxage-1800, stale-while-revalidate=60');
     console.log("after set header")
 
     return res
