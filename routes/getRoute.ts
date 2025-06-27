@@ -488,7 +488,7 @@ const Models = async (req: Request, res: Response) => {
 
     console.log("inside models route")
 
-    res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'no-store')
     logCloudflareHeaders(res);
     return res.status(200).json({
       data: models,
