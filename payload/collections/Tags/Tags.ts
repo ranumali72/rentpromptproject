@@ -24,7 +24,7 @@ export const Tags: CollectionConfig = {
       ({ req }) => {
         const { res } = req as PayloadRequest & { res?: Response };
         if (res) {
-          res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=1800, stale-while-revalidate=60');
+          res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
         }
       },
     ],

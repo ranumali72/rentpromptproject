@@ -126,7 +126,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
   const handleLinkClick = () => {
     setbuttonLoading(true);
     // router.push(`/rent/${rapp.slug}`);
-    window.location.href = `/ai-apps/${rapp.slug}`;
+    router.push(`/ai-apps/${rapp.slug}`);
   };
 
   const getRelativeTime = (dateString: string): string => {

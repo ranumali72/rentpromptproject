@@ -68,6 +68,7 @@ export const Bounties: CollectionConfig = {
           ...paginatedUrls,
           `/api/bounties/${doc.slug}`,
           `/api2/bounties`,
+          `/bounties/${doc.slug}`,
           `/api/bounties/bounty-detail/${doc.id}`
         ]);
       },
@@ -79,6 +80,7 @@ export const Bounties: CollectionConfig = {
           ...paginatedUrls,
           `/api/bounties/${doc.slug}`,
           `/api2/bounties`,
+          `/bounties/${doc.slug}`,
           `/api/bounties/bounty-detail/${doc.id}`
         ]);
       },
