@@ -42,22 +42,6 @@ export const Rapps: CollectionConfig = {
   },
   hooks:{
     beforeChange:[addAuditLogs,clearAdminReviewOnStatusChange],
-    afterChange:[
-      async ({ doc }:any) => {
-        await purgeCloudflareCache([
-          '/api2/rapps',
-          `/api/rapps/getRappSlug/${doc.slug}`
-        ]);
-      },
-    ],
-    beforeDelete:[
-       async ({ doc }:any) => {
-        await purgeCloudflareCache([
-          '/api2/rapps',
-           `/api/rapps/getRappSlug/${doc.slug}`
-        ]);
-      },
-    ]
   },
   endpoints: [
     {
@@ -264,8 +248,6 @@ export const Rapps: CollectionConfig = {
           const negativeVar = Array.isArray(rappData.negativeVariables) && rappData.negativeVariables.length > 0 
             ? rappData.negativeVariables 
             : negativeVariables;
-
-          res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
 
           res.json({
             likes: rappData.likes,

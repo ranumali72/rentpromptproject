@@ -328,8 +328,6 @@ const rapps = async (req: Request, res: Response) => {
     const startIndex = (currentPage - 1) * limit;
     const paginatedItems = finalItems.slice(startIndex, startIndex + limit);
 
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
-
     return res.json({
       items: paginatedItems,
       nextPage: startIndex + limit < finalItems.length ? currentPage + 1 : null,
