@@ -25,7 +25,7 @@ const UserBalance = () => {
   }, [fetchCoinBalance]);
 
   return (
-    <Link href="/pricing?openModal=true" className="cursor-pointer">
+    <Link prefetch={true} href="/pricing?openModal=true" className="cursor-pointer">
       <ShinnyButton
         className={`flex items-center text-sm font-semibold text-white pl-2 pr-0 py-1 rounded-xl transition-all duration-300 ease-in-out transform hover:scale-105`}
       >

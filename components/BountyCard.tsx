@@ -54,7 +54,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
           key={index}
         >
           <div className="flex flex-col gap-3">
-            <Link href={`/bounties/${bounty?.slug}`}>
+            <Link prefetch={true} href={`/bounties/${bounty?.slug}`}>
               <div className="flex justify-end">
                 <div>
                   {bounty?.isFeatured === true && (
@@ -166,7 +166,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
           key={index}
         >
           <div className="flex flex-col gap-3">
-            <Link href={`/bounties/${bounty?.slug}`}>
+            <Link prefetch={true} href={`/bounties/${bounty?.slug}`}>
               <div className="flex justify-end">
                 <div>
                   {/* {bounty.isFeatured === true && (

@@ -198,7 +198,7 @@ const NotificationBell = () => {
       onMouseEnter={() => setDropdownOpen(true)}
       onMouseLeave={() => setDropdownOpen(false)}
     >
-      <Link
+      <Link prefetch={true}
         href="/notifications"
         className="relative flex items-center justify-center"
       >

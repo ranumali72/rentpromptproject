@@ -71,7 +71,7 @@ const Imgen = () => {
         {/* Adjusted grid gap and layout */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 px-4 md:grid-cols-3 lg:grid-cols-4 items-center justify-center">
           {model?.map((m: any) => (
-            <Link
+            <Link prefetch={true}
               href={`/generate/image/${m.id}`}
               key={m.id}
               className="h-full"

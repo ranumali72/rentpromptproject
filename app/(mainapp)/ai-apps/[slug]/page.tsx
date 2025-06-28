@@ -234,7 +234,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               alt="User Avatar"
               className="w-10 h-10 rounded-full mr-2 object-cover"
             />
-            <Link
+            <Link prefetch={true}
               href={`/users/${rapp.creatorName}`}
               // target="_blank"
               className="bg-white text-indigo-600 px-2 py-1 rounded first-letter:uppercase"

@@ -7,7 +7,7 @@ const DashFooter = () => {
     <footer className="border-t-2 border-t-dash-foreground">
       <div className="container flex gap-2 flex-col items-center justify-between px-4 md:px-8 py-2 mx-auto space-y-4 sm:space-y-0 md:flex-row">
           <div className="pl-0 md:pt-1 items-center lg:items-start lg:justify-start justify-center">
-            <Link
+            <Link prefetch={true}
               href="/"
               className="flex lg:items-start items-center lg:justify-start justify-center lg:ml-0"
             >

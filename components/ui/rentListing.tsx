@@ -316,7 +316,7 @@ const RentListing = ({
                   </span>
                 </DrawerDescription>
 
-                <Link href={`/users/${rentproduct?.creator?.user_name}`}>
+                <Link prefetch={true} href={`/users/${rentproduct?.creator?.user_name}`}>
                   <p className="my-2 hover:text-indigo-400 first-letter:uppercase">
                     @
                     {capitalizeFirstLetter(

@@ -28,7 +28,7 @@ function PlanCard({
 }: PlanCardProps) {
   
   return (
-   <Link 
+   <Link prefetch={true}
       href={type === "text" ? `/generate/${type}?id=${id}` : `/generate/${type}/${id}`} 
       className="h-full"
     >

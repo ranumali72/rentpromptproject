@@ -103,7 +103,7 @@ const BountyList = ({
                 />
               </button>
               <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg z-10">
-                <Link
+                <Link prefetch={true}
                   href={`/dashboard/create/bounty?Id=${data?.id}`}
                   className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
                   onClick={(e) => e.stopPropagation()}
@@ -135,7 +135,7 @@ const BountyList = ({
           <p>{data.estimatedPrice}</p>
         </div>
         <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal capitalize">
-          <Link href={`/bounties/${data.slug}`}>
+          <Link prefetch={true} href={`/bounties/${data.slug}`}>
             {data.title
               ? (data.title.length > 100 ? `${data.title.substring(0, 100) + "..."}` : data.title)
               : "No Title Available"}

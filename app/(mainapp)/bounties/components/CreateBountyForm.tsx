@@ -422,7 +422,7 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
                       className="h-4 w-4"
                     />
                     <label onClick={handleTermsClick}>
-                      <Link
+                      <Link prefetch={true}
                         href={"/bountytandc"}
                         className=" hover:text-blue-500"
                         target="_blank"

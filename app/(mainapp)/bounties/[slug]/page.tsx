@@ -166,7 +166,7 @@ const isExpired = today > completionDay;
           return null;
         })}
         <div className="flex flex-col md:flex-row mx-auto justify-center gap-8 w-11/12 py-6 mt-20 md:mt-12">
-          <Link
+          <Link prefetch={true}
             href="/bounties"
             className="fixed max-md:top-14 md:bottom-4 left-2 z-50"
           >
@@ -269,7 +269,7 @@ const isExpired = today > completionDay;
                   />
                 )}
 
-                <Link
+                <Link prefetch={true}
                   href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}
                 >
                   {(bounty?.user as { user_name: string })?.user_name ? (

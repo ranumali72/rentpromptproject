@@ -38,7 +38,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
               return (
                 <React.Fragment key={index}>
                   {!isLastSegment && !isExcludedSegment ? (
-                    <Link
+                    <Link prefetch={true}
                       href={pathToSegment}
                       className="text-sm font-normal text-navy-700 hover:underline dark:text-white dark:hover:text-white"
                     >
@@ -58,7 +58,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
               );
             })
           ) : (
-            <Link
+            <Link prefetch={true}
               href="/"
               className="text-sm font-normal text-navy-700 hover:underline dark:text-white dark:hover:text-white"
             >
@@ -73,7 +73,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({
             </span>
           </p>
           {buttonLink && (
-            <Link href={buttonLink}>
+            <Link prefetch={true} href={buttonLink}>
               <Plus className="bg-gradient-to-r mt-1 from-amber-500 to-pink-500 h-8 w-8 p-2 rounded-full  text-2xl text-white group-hover:text-dash transition-colors relative z-10 duration-300" />
             </Link>
           )}

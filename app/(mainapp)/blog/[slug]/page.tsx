@@ -102,7 +102,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
             {/* Left Side */}
             <div className="lg:w-9/12">
               <div className="md:flex md:flex-wrap justify-between items-center">
-                <Link href="/blog" className="absolute -left-32 top-0">
+                <Link prefetch={true} href="/blog" className="absolute -left-32 top-0">
                   <button className="text-indigo-200 px-2 bg-indigo-700 py-2 my-2 rounded-lg shadow shadow-indigo-900">
                     <div className="flex items-center text-md font-bold">
                       <ArrowLeft />
@@ -130,7 +130,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
 
               <div className="flex justify-between">
                 <div className="flex gap-3 items-center">
-                  <Link href={`/users/${userName}`}>
+                  <Link prefetch={true} href={`/users/${userName}`}>
                     <Image
                       alt={userImage}
                       // src={userImage}
@@ -144,7 +144,7 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                   <div className="flex flex-col md:flex-row md:space-x-2">
                     <div className="flex flex-row gap-2">
                       <div>
-                        <Link
+                        <Link prefetch={true}
                           className="text-md font-medium capitalize"
                           href={`/users/${userName}`}
                         >
