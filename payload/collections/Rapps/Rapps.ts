@@ -11,6 +11,7 @@ import { purchasePrompt } from "../../endpoints/purchasePrompt";
 import { rappPurchased } from "../../endpoints/rappPurchased";
 import { addAuditLogs } from "../globalHooks/auditlog";
 import { clearAdminReviewOnStatusChange } from "./component/beforeChange";
+import { purgeCloudflareCache } from "../../../utils/purgeCloudflare";
 //import { pdfimport } from "../../endpoints/pdf-import";
 
 //const mongoose = require("mongoose");
@@ -40,7 +41,23 @@ export const Rapps: CollectionConfig = {
     delete: adminsOrLoggedIn,
   },
   hooks:{
-    beforeChange:[addAuditLogs,clearAdminReviewOnStatusChange]
+    beforeChange:[addAuditLogs,clearAdminReviewOnStatusChange],
+    afterChange:[
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api2/rapps',
+          `/api/rapps/getRappSlug/${doc.slug}`
+        ]);
+      },
+    ],
+    beforeDelete:[
+       async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api2/rapps',
+           `/api/rapps/getRappSlug/${doc.slug}`
+        ]);
+      },
+    ]
   },
   endpoints: [
     {
@@ -248,6 +265,7 @@ export const Rapps: CollectionConfig = {
             ? rappData.negativeVariables 
             : negativeVariables;
 
+          res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
 
           res.json({
             likes: rappData.likes,

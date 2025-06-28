@@ -133,6 +133,8 @@ const products = async (req: Request, res: Response) => {
       listingCategory: product.listingCategory,
     }));
 
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
+
     return res.json({
       items: Products,
       nextPage: hasNextPage ? nextPage : null,
@@ -326,6 +328,8 @@ const rapps = async (req: Request, res: Response) => {
     const startIndex = (currentPage - 1) * limit;
     const paginatedItems = finalItems.slice(startIndex, startIndex + limit);
 
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
+
     return res.json({
       items: paginatedItems,
       nextPage: startIndex + limit < finalItems.length ? currentPage + 1 : null,
@@ -341,10 +345,6 @@ const rapps = async (req: Request, res: Response) => {
   }
 };
 
-const logCloudflareHeaders = (req: Response) => {
-  console.log("Cloudflare Cache Status:", req.get('CF-Cache-Status'));
-  console.log("Cache Control Header:", req.get('Cache-Control'));
-};
 
 const bounties = async (req: Request, res: Response) => {
   try {
@@ -352,8 +352,6 @@ const bounties = async (req: Request, res: Response) => {
     const { page, limit } = req.query;
     const pageNumber = parseInt(page as string, 10) || 1;
     const pageSize = parseInt(limit as string, 10) || 4;
-
-    console.log("Inside bounties before call")
 
     // Fetch all items that match the condition
     const result = await payload.find({
@@ -387,8 +385,6 @@ const bounties = async (req: Request, res: Response) => {
       UseCases: bounty.useCases,
     }));
 
-    console.log("inside bounties after call")
-
     // Paginate manually
     // const totalItems = items.length;
     // const startIndex = (pageNumber - 1) * pageSize;
@@ -399,8 +395,7 @@ const bounties = async (req: Request, res: Response) => {
     //   hasMore: startIndex + pageSize < totalItems, // Properly calculate hasMore
     // });
 
-     res.setHeader('Cache-Control', 'private, max-age=0, s-maxage-1800, stale-while-revalidate=60');
-    logCloudflareHeaders(res);
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
 
     return res.status(200).json({
       data: Bounties,
@@ -439,6 +434,8 @@ const Courses = async (req: Request, res: Response) => {
         course.attachment?.map((att: any) => att.url).filter(Boolean)[0] ||
         null, // Safely extract URL
     }));
+
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
 
     return res.status(200).json({
       data: Courses,
@@ -485,6 +482,8 @@ const Models = async (req: Request, res: Response) => {
       organizationImage: item.organizationImage,
       imageinputopt: item.imageinputopt,
     }));
+
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
 
     return res.status(200).json({
       data: models,
@@ -545,6 +544,8 @@ const ModelsById = async (req: Request, res: Response) => {
       imageinputopt: model.imageinputopt,
     };
 
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
+
     return res.status(200).json({
       data: modelData,
     });
@@ -585,6 +586,8 @@ const Prompts = async (req: Request, res: Response) => {
       settings: rapp.settings,
       //  promptpurchase_user_id : rapp?.promptpurchase?.map(purchase => purchase.user?.id).filter(id => id !== undefined),
     };
+
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
 
     return res.status(200).json({
       data: Prompts,

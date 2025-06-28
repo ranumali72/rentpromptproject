@@ -101,11 +101,23 @@ export const Blogs: CollectionConfig = {
           `/blog/${doc.slug}`,
           '/api/blogs/getFeaturedBlogs',
           ...paginatedUrls,
-          `/getBlogById/${doc.id}`
+          `/api/blogs/getBlogById/${doc.id}`
         ]);
       },
     ],
     beforeDelete: [beforeDeleteHook],
+    afterDelete: [
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api/blogs',
+          '/api/blogs/getAllBlogs',
+          `/blog/${doc.slug}`,
+          '/api/blogs/getFeaturedBlogs',
+          ...paginatedUrls,
+          `/api/blogs/getBlogById/${doc.id}`
+        ]);
+      },
+    ]
   },
   fields: [
     {

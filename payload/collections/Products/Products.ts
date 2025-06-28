@@ -16,6 +16,7 @@ import { addAuditLogs } from "../globalHooks/auditlog";
 import { productDetail } from "../../endpoints/product-detail";
 import { clearAdminReviewOnStatusChange } from "./hook/beforeChange";
 import { productNotifications } from "./hook/productNotifications";
+import { purgeCloudflareCache } from "../../../utils/purgeCloudflare";
 
 export const Products: CollectionConfig = {
   slug: "products",
@@ -33,7 +34,22 @@ export const Products: CollectionConfig = {
   },
   hooks: {
     beforeChange: [addAuditLogs, clearAdminReviewOnStatusChange],
-    afterChange: [productNotifications],
+    afterChange: [productNotifications, 
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api2/products',
+          `/api/products/product-detail/${doc.id}`
+        ]);
+      },
+    ],
+    afterDelete: [
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api2/products',
+          `/api/products/product-detail/${doc.id}`
+        ]);
+      },
+    ]
   },
   endpoints: [
     {

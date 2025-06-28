@@ -12,9 +12,6 @@ export const purgeCloudflareCache = async (paths: string[]) => {
 
   const urls = paths.map((path) => `${domain}${path}`);
 
-  console.log("urls:", urls)
-  console.log("before calling purge")
-
   try {
     const res = await fetch(
       `https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`,
@@ -30,12 +27,11 @@ export const purgeCloudflareCache = async (paths: string[]) => {
 
     const data = await res.json();
 
-    console.log("after called purge")
 
     if (!res.ok || !data.success) {
       console.error('❌ Cloudflare purge error:', data.errors || data);
     } else {
-      console.log('✅ Cloudflare cache purged for:', urls);
+      console.log('✅ Cloudflare cache purged Done', urls);
     }
 
     return data;
