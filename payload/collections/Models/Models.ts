@@ -67,8 +67,8 @@ export const Models: CollectionConfig = {
       handler: async (req, res) => {
         const model = await req.payload.find({ collection: "models", limit: 0 });
         const modelsArr = model.docs.map(m => m.name);
-        res.send({modelsArr});
         res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
+        res.send({modelsArr});
       },
     },
   ],
