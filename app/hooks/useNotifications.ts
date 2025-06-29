@@ -69,14 +69,20 @@ export const useNotifications = () => {
   
   const markAsRead = async (id: string) => {
     try {
+      setNotifications((prev) =>
+        prev.map((n) => {
+          if (n.id === id && !n.read) {
+            // Only decrease count if it was unread
+            setUnreadCount((prevCount) => Math.max(prevCount - 1, 0));
+            return { ...n, read: true };
+          }
+          return n;
+        })
+      );
       await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/notifications/markRead/${id}`,
         { method: "PATCH", credentials: "include" }
       );
-      setNotifications((prev) =>
-        prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-      );
-      setUnreadCount((prev) => Math.max(prev - 1, 0));
     } catch (err) {
       console.error("Error marking as read:", err);
     }
