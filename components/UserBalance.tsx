@@ -14,15 +14,6 @@ const formatBalance = (balance: number): string => {
 
 const UserBalance = () => {
   const coinBalance = useCoinBalance();
-  const fetchCoinBalance = useFetchCoinBalance();
-
-  useEffect(() => {
-    fetchCoinBalance();
-    
-    // Set up polling to refresh balance periodically (every 30 seconds)
-    const interval = setInterval(fetchCoinBalance, 30000);
-    return () => clearInterval(interval);
-  }, [fetchCoinBalance]);
 
   return (
     <Link prefetch={true} href="/pricing?openModal=true" className="cursor-pointer">
