@@ -484,23 +484,17 @@ const ApplyBounty: React.FC<PageProps> = ({
                           onClick={message}
                           variant="gradient"
                           className="relative bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm text-white w-full"
-                          disabled={loading || isApplied}
+                          disabled={loading || isApplied || isApplicantsLimitReached}
                         >
                           {isApplied ? (
                             <>
                               {bounty?.applicants?.map((applicant: any) => {
                                 if (applicant.userId === user?.id) {
                                   if (applicant.applicantStatus === "approved")
-                                    return (
-                                      <span key={applicant.id}>Accepted</span>
-                                    );
+                                    return <span key={applicant.id}>Accepted</span>;
                                   if (applicant.applicantStatus === "rejected")
-                                    return (
-                                      <span key={applicant.id}>Rejected</span>
-                                    );
-                                  return (
-                                    <span key={applicant.id}>Pending</span>
-                                  );
+                                    return <span key={applicant.id}>Rejected</span>;
+                                  return <span key={applicant.id}>Pending</span>;
                                 }
                               })}
                             </>
@@ -508,6 +502,12 @@ const ApplyBounty: React.FC<PageProps> = ({
                             "Apply"
                           )}
                         </Button>
+
+                        {isApplicantsLimitReached && (
+                          <div className="mt-2 text-xs text-red-400 text-center">
+                            Applicant limit reached — you can't apply for this bounty.
+                          </div>
+                        )}
 
                         {/* Tooltip message shown on button hover */}
                         {isApplied &&
@@ -521,7 +521,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                             let label = "Pending";
                             let message =
                               applicant.message ||
-                              "Your application is currently under review.";
+                              "Your proposal is currently under review.";
 
                             if (applicant.applicantStatus === "approved") {
                               icon = (
@@ -530,16 +530,16 @@ const ApplyBounty: React.FC<PageProps> = ({
                                   size={16}
                                 />
                               );
-                              label = "Accepted";
-                              message = "Your application has been accepted!";
+                              label = "Approved.";
+                              message = "Your proposal has been Approved.";
                             } else if (
                               applicant.applicantStatus === "rejected"
                             ) {
                               icon = (
                                 <XCircle className="text-red-500" size={16} />
                               );
-                              label = "Rejected";
-                              message = "Your application has been rejected.";
+                              label = "Rejected.";
+                              message = "Your proposal has been Rejected.";
                             }
 
                             return (
