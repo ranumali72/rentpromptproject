@@ -15,7 +15,9 @@ const Loader = dynamic(() => import("@/components/Loader"), { ssr: false });
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {
-        title: "Explore Top Generative AI Apps | Rentprompts",
+         title: {
+          absolute: "Explore Top Generative AI Apps | Rentprompts",
+        },
         description:
           "Explore the best Gen AI apps at RentPrompts, Featured text-to-text, text-image, text-audio , text-video, Gen AI Apps.",
         alternates: {

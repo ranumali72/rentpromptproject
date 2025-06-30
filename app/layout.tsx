@@ -22,7 +22,7 @@ export const metadata: Metadata =
     ? {
         title: {
           default: "One Stop Generative AI Marketplace | Rentprompts",
-          template: "Rentprompts - %s",
+          template: "%s | Rentprompts",
         },
         metadataBase: new URL("https://rentprompts.com"),
         alternates: {
