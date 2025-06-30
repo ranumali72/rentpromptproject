@@ -89,18 +89,24 @@ export const Bounties: CollectionConfig = {
     },
     {
       name: "slug",
-      label: "Slug",
       type: "text",
-      required: false,
       unique: true,
-      hooks: {
-        beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
-      },
       admin: {
         hidden: true,
         readOnly: true,
-        position: "sidebar", // Make it read-only so users cannot change it manually
+        position: "sidebar",
       },
+      hooks: {
+        beforeValidate: [
+          (args) => {
+            // Skip slug validation during updates
+            if (args.operation === 'update') {
+              return args.data.slug; // Keep existing slug without validation
+            }
+            return autoGenerateSlug(args); // Only run for create operations, pass the full hook args
+          }
+        ]
+      }
     },
     {
       name: "content", // required
