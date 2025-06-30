@@ -146,7 +146,7 @@ export const handleApplicantNotifications = async ({
               logoUrl,
             });
 
-            await sendEmail({
+             sendEmail({
               to: user.email as string,
               subject: `🎉 You've earned ${currentJoules} Joules!`,
               html,

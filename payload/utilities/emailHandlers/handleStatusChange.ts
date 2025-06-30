@@ -58,12 +58,15 @@ export const handleStatusChange = async ({
   } catch (error) {
     console.log("notification is not created :", error);
   }
-
-  await sendEmail({
-    to: userEmail,
-    subject: `Your Bounty Has Been ${doc?.status === "denied" ? "Rejected" : "Approved"}!`,
-    html: htmlContent,
-  });
+  try {
+    sendEmail({
+      to: userEmail,
+      subject: `Your Bounty Has Been ${doc?.status === "denied" ? "Rejected" : "Approved"}!`,
+      html: htmlContent,
+    });
+  } catch (error) {
+    console.log("Email sending failed:", error);
+  }
 
   //   try {
   //     const io = getIO();

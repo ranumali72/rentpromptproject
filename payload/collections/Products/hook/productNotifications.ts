@@ -67,11 +67,15 @@ export const productNotifications = async ({
       } catch (error) {
         console.log("notification is not created :", error);
       }
-      await sendEmail({
-        to: userEmail,
-        subject: `Your Product Has Been ${doc?.approvedForSale === "denied" ? "Rejected" : "Approved"}!`,
-        html: htmlContent,
-      });
+      try {
+        sendEmail({
+          to: userEmail,
+          subject: `Your Product Has Been ${doc?.approvedForSale === "denied" ? "Rejected" : "Approved"}!`,
+          html: htmlContent,
+        });
+      } catch (error) {
+        console.log("Email sending failed:", error);
+      }
     } else {
       // Handle other status changes or default behavior
       console.log("No status change detected, skipping email.");
