@@ -133,36 +133,22 @@ export default function SavedImagesPage() {
 
 
   const handleDelete = async (itemID: string) => {
-    console.log('Attempting to delete image with ID:', itemID);
-    toast.success("Are you sure you want to delete this image?", {
-      action: (
-        <Button
-          variant="destructive"
-          size="sm"
-          onClick={async () => {
-            try {
-              const response = await fetch(`/api/myassets/${itemID}`, {
-                method: "DELETE",
-              });
-              if (!response.ok) throw new Error("Failed to delete image");
-              setItems((prev) => prev.filter((item) => item.id !== itemID));
-              toast.success("Image deleted successfully");
-            } catch (error) {
-              console.error("Error deleting image:", error);
-              toast.error("Failed to delete image");
-            }
-          }}
-        >
-          Delete
-        </Button>
-      ),
-      cancel: (
-        <Button variant="outline" size="sm" onClick={() => { }}>
-          Cancel
-        </Button>
-      ),
+  
+  
+  try {
+    const response = await fetch(`/api/myassets/${itemID}`, {
+      method: "DELETE",
     });
-  };
+    
+    if (!response.ok) throw new Error("Failed to delete image");
+    
+    setItems((prev) => prev.filter((item) => item.id !== itemID));
+    toast.success("asset deleted successfully");
+  } catch (error) {
+    console.error("Error deleting image:", error);
+    toast.error("Failed to delete image");
+  }
+};
 
   const formatBytes = (bytes: number | undefined, decimals = 2) => {
     if (bytes === 0 || bytes === undefined) return '0 Bytes';

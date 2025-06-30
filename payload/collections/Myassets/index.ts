@@ -162,7 +162,31 @@ export const Myassets: CollectionConfig = {
         return data;
       },
     ],
+    beforeDelete: [
+      async ({ id }) => {
+        try {
+          const asset = await payload.findByID({
+            collection: 'myassets',
+            id,
+          });
 
+          if (asset?.media) {
+            try {
+              await payload.delete({
+                collection: 'media',
+                id: typeof asset.media === 'string' ? asset.media : (asset.media as { id: string }).id,
+              });
+            } catch (mediaError) {
+              console.error('Failed to delete associated media:', mediaError);
+              // Continue with asset deletion even if media deletion fails
+            }
+          }
+        } catch (error) {
+          console.error('Error in beforeDelete hook:', error);
+          throw error; // Re-throw to prevent asset deletion if hook fails
+        }
+      }
+    ]
 
   },
 };
