@@ -1,3 +1,5 @@
+'use client';
+
 import Image from "next/image";
 import { Icons } from "../Icons";
 import MaxWidthWrapper from "../MaxWidthWrapper";

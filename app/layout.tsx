@@ -14,6 +14,8 @@ import HeaderItems from "@/components/ui/header/headeritems";
 import { getServerSideUser } from "@/lib/payload-utils";
 import FooterItems from "@/components/ui/header/footeritems";
 import { redirect } from "next/navigation";
+<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+
 
 
 
