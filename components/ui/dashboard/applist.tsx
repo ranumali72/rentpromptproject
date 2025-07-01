@@ -17,7 +17,6 @@ import ImageSlider from "@/components/ImageSlider";
 import { useRouter } from "next/navigation";
 import { getStatusColorClass } from "@/lib/utils";
 
-
 const headers = ["Image", "Name", "Category", "Status", "Price", "Actions"];
 
 const AIAppList = ({
@@ -37,6 +36,16 @@ const AIAppList = ({
   const [adminReview, setAdminReview] = useState(false);
   const router = useRouter();
 
+  const handleBellClick = (e, review) => {
+    e.stopPropagation();
+    if (review) {
+      setAdminReview(review); // Set selected review when clicked
+    }
+  };
+
+  const closeModal = () => {
+    setAdminReview(null); // Always set to null when modal closed
+  };
   const fetchRapps = async (page: number) => {
     const res = await fetch(`/api/rapps?creator=${userId}&page=${page}`);
     const data = await res.json();
@@ -45,7 +54,6 @@ const AIAppList = ({
   const handleArrowClick = (e: React.MouseEvent) => {
     e.stopPropagation();
   };
-  
 
   const renderRapp = (data: any) => (
     <article
@@ -124,21 +132,11 @@ const AIAppList = ({
             {data.adminReview && (
               <div
                 className="cursor-pointer hover:bg-indigo-800  rounded-full p-2"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setAdminReview(!adminReview);
-                }}
+                onClick={(e) => handleBellClick(e, data.adminReview)}
+
                 // onClick={() => setAdminReview(!adminReview)}
               >
                 <BellRing size={18} />
-                <SpaceModal
-                  title="Admin Review "
-                  description="this Rapp is not approved by admin..."
-                  isOpen={adminReview}
-                  onClose={() => setAdminReview(false)}
-                >
-                  {data.adminReview}
-                </SpaceModal>
               </div>
             )}
           </div>
@@ -165,9 +163,11 @@ const AIAppList = ({
             </Badge>
 
             <Badge
-              className={`${getStatusColorClass(data.status, 'status')} text-gray-200 px-3 py-1 rounded-md cursor-default`}
-              >
-              {data.status ? data.status.charAt(0).toUpperCase() + data.status.slice(1) : "Unknown Status"}
+              className={`${getStatusColorClass(data.status, "status")} text-gray-200 px-3 py-1 rounded-md cursor-default`}
+            >
+              {data.status
+                ? data.status.charAt(0).toUpperCase() + data.status.slice(1)
+                : "Unknown Status"}
             </Badge>
           </div>
           <div className="flex items-center  gap-2 text-gray-400">
@@ -206,6 +206,14 @@ const AIAppList = ({
           totalItems={totalDocs}
         />
       )}
+      <SpaceModal
+        title="Admin Review "
+        description="This blog is not approved by admin..."
+        isOpen={Boolean(adminReview)}
+        onClose={closeModal}
+      >
+        {adminReview}
+      </SpaceModal>
     </div>
   );
 };
