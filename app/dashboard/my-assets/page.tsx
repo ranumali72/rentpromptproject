@@ -150,6 +150,65 @@ export default function SavedImagesPage() {
   }
 };
 
+
+
+
+  const handleDownload = async (item: SavedItems) => {
+    try {
+      const response = await fetch(item.media.url);
+      const blob = await response.blob();
+      
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = item.media.filename || `download.${item.mediaType === 'image' ? 'png' : item.mediaType === 'video' ? 'mp4' : 'mp3'}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+      
+      toast.success('Download started');
+    } catch (error) {
+      console.error('Download failed:', error);
+      toast.error('Failed to download file');
+    }
+  };
+
+  // Share function
+  const handleShare = async (item: SavedItems) => {
+    try {
+      const response = await fetch(item.media.url);
+      const blob = await response.blob();
+      const file = new File([blob], item.media.filename || `shared.${item.mediaType === 'image' ? 'png' : item.mediaType === 'video' ? 'mp4' : 'mp3'}`, {
+        type: item.media.mimeType || 'application/octet-stream'
+      });
+
+      if (navigator.share) {
+        await navigator.share({
+          files: [file],
+          title: 'Check out this media!',
+        });
+      } else {
+        // Fallback for browsers without Web Share API
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        toast.info('File downloaded instead (sharing not supported)');
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        console.error('Sharing failed:', error);
+        toast.error('Failed to share file');
+      }
+    }
+  };
+
+
   const formatBytes = (bytes: number | undefined, decimals = 2) => {
     if (bytes === 0 || bytes === undefined) return '0 Bytes';
 
@@ -318,7 +377,7 @@ export default function SavedImagesPage() {
                         <DropdownMenuItem
                           onClick={(e) => {
                             e.stopPropagation();
-                            window.open(item.media.url, "_blank");
+                           handleDownload(item);
                           }}
                         >
                           Download
@@ -326,7 +385,7 @@ export default function SavedImagesPage() {
                         <DropdownMenuItem
                           onClick={(e) => {
                             e.stopPropagation();
-                            // share functionality
+                            handleShare(item);
                           }}
                         >
                           Share
