@@ -15,6 +15,7 @@ import autoGenerateSlug from "./hook/generateSlug";
 import { addAuditLogs } from "../globalHooks/auditlog";
 import { productDetail } from "../../endpoints/product-detail";
 import { clearAdminReviewOnStatusChange } from "./hook/beforeChange";
+import { productNotifications } from "./hook/productNotifications";
 
 export const Products: CollectionConfig = {
   slug: "products",
@@ -32,6 +33,7 @@ export const Products: CollectionConfig = {
   },
   hooks: {
     beforeChange: [addAuditLogs, clearAdminReviewOnStatusChange],
+    afterChange: [productNotifications],
   },
   endpoints: [
     {

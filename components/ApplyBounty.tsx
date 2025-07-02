@@ -263,90 +263,99 @@ const ApplyBounty: React.FC<PageProps> = ({
     }
   };
 
-
   const currentDate = new Date();
-  const getDateOnly = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const getDateOnly = (date: Date) =>
+    new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
-// Parse bounty dates
-const completionDate = new Date(bounty.completionDate as string);
-const applyExpireDate = new Date(bounty.applyExpireDate as string);
+  // Parse bounty dates
+  const completionDate = new Date(bounty.completionDate as string);
+  const applyExpireDate = new Date(bounty.applyExpireDate as string);
 
-// Get date-only for accurate comparisons
-const today = getDateOnly(currentDate);
-const applyExpireDay = getDateOnly(applyExpireDate);
-const completionDay = getDateOnly(completionDate);
+  // Get date-only for accurate comparisons
+  const today = getDateOnly(currentDate);
+  const applyExpireDay = getDateOnly(applyExpireDate);
+  const completionDay = getDateOnly(completionDate);
 
-// Condition: Can still apply?
-const isApplyExpired = today > applyExpireDay;
+  // Condition: Can still apply?
+  const isApplyExpired = today > applyExpireDay;
 
-// Condition: Show "Completed" only AFTER completion date
-const isCompleted = bounty.status === "completed" && today > completionDay;
+  // Condition: Show "Completed" only AFTER completion date
+  const isCompleted = bounty.status === "completed" && today > completionDay;
 
-// Condition: Expired based on completionDate
-const isExpired = today > completionDay;
+  // Condition: Expired based on completionDate
+  const isExpired = today > completionDay;
 
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        {(user && user.id === bounty?.user.id && bounty?.status !== 'completed') ? (
+        {user &&
+        user.id === bounty?.user.id &&
+        bounty?.status !== "completed" ? (
           <div className="flex gap-1">
             <Link href={`/dashboard/create/bounty?Id=${bounty?.id}`}>
-              <Button className={`flex bg-white ${bounty?.status === 'pending' || bounty?.status === 'denied' ? 'px-2' : 'px-4' } text-indigo-600 hover:bg-indigo-500 hover:text-white`}>
+              <Button
+                className={`flex bg-white ${bounty?.status === "pending" || bounty?.status === "denied" ? "px-2" : "px-4"} text-indigo-600 hover:bg-indigo-500 hover:text-white`}
+              >
                 Edit
               </Button>
             </Link>
-            {(bounty?.status === 'pending' || bounty?.status === 'denied') && 
-            <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
-              <DialogTrigger asChild>
-                <Button className="bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-white">
-                  Delete
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <div>
-                  <div className="flex justify-center gap-2 mt-3">
-                    <Button
-                      onClick={() => setISDialogOpen(false)}
-                      className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
-                    >
-                      <X size={15} />
-                    </Button>
-                    <h1 className="text-center text-bold py-2 text-lg md:text-2xl">
-                      {" "}
-                      Are you sure want to delete bounty ?{" "}
-                    </h1>
-                    <div className="flex justify-center gap-2 mt-3">
-                      <Button
-                        onClick={() => setISDialogOpen(false)}
-                        variant="outline"
-                        className="bg-transparent  text-white px-4 py-1 hover:bg-indigo-800"
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        onClick={(e) => {
-                          deleteBounty(bounty);
-                        }}
-                        disabled={loading}
-                        variant="outline"
-                        className="bg-white text-indigo-700 px-4 py-1 hover:bg-indigo-800"
-                      >
-                        {loading ? "Deleting..." : "Delete"}
-                      </Button>
+            {(bounty?.status === "pending" || bounty?.status === "denied") && (
+              <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-white px-2 text-indigo-600 hover:bg-indigo-500 hover:text-white">
+                    Delete
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <div>
+                    <div className="flex flex-col gap-2 mt-3 px-4">
+                      {/* X Button aligned to top-right */}
+                      <div className="flex justify-end">
+                        <Button
+                          onClick={() => setISDialogOpen(false)}
+                          className="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 p-1 h-auto"
+                        >
+                          <X size={15} />
+                        </Button>
+                      </div>
+
+                      {/* Title */}
+                      <h1 className="text-center font-bold py-2 text-lg md:text-2xl">
+                        Are you sure want to delete bounty?
+                      </h1>
+
+                      {/* Buttons */}
+                      <div className="flex justify-center gap-2 mt-3">
+                        <Button
+                          onClick={() => setISDialogOpen(false)}
+                          variant="outline"
+                          className="bg-transparent text-white px-4 py-1 hover:bg-indigo-800"
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          onClick={() => deleteBounty(bounty)}
+                          disabled={loading}
+                          variant="outline"
+                          className="bg-white text-indigo-700 px-4 py-1 hover:bg-indigo-800"
+                        >
+                          {loading ? "Deleting..." : "Delete"}
+                        </Button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </DialogContent>
-            </Dialog>
-            }
+                </DialogContent>
+              </Dialog>
+            )}
           </div>
         ) : (
-          <>{(!isCompleted && !isExpired && !isApplyExpired) ?
-           ( <div className="flex flex-row items-start">
-            <Dialog open={dialogOpen}>
-              <DialogTrigger asChild>
-                <>
-                  {/* <div className="relative flex items-center gap-2 w-full">
+          <>
+            {!isCompleted && !isExpired && !isApplyExpired ? (
+              <div className="flex flex-row items-start">
+                <Dialog open={dialogOpen}>
+                  <DialogTrigger asChild>
+                    <>
+                      {/* <div className="relative flex items-center gap-2 w-full">
                     <Button
                       onClick={message}
                       variant="gradient"
@@ -469,230 +478,248 @@ const isExpired = today > completionDay;
                     )}
                   </div> */}
 
-                  {/* Tooltip message shown on button hover */}
-                  <div className="relative flex items-center w-full group">
-                    <Button
-                      onClick={message}
-                      variant="gradient"
-                      className="relative bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm text-white w-full"
-                      disabled={loading || isApplied}
-                    >
-                      {isApplied ? (
-                        <>
-                          {bounty?.applicants?.map((applicant: any) => {
-                            if (applicant.userId === user?.id) {
-                              if (applicant.applicantStatus === "approved")
-                                return <span key={applicant.id}>Accepted</span>;
-                              if (applicant.applicantStatus === "rejected")
-                                return <span key={applicant.id}>Rejected</span>;
-                              return <span key={applicant.id}>Pending</span>;
+                      {/* Tooltip message shown on button hover */}
+                      <div className="relative flex items-center w-full group">
+                        <Button
+                          onClick={message}
+                          variant="gradient"
+                          className="relative bg-gradient-to-r from-amber-500 to-pink-500 font-bold px-2 py-1 sm:py-2 sm:px-3 rounded text-xs sm:text-sm text-white w-full"
+                          disabled={loading || isApplied}
+                        >
+                          {isApplied ? (
+                            <>
+                              {bounty?.applicants?.map((applicant: any) => {
+                                if (applicant.userId === user?.id) {
+                                  if (applicant.applicantStatus === "approved")
+                                    return (
+                                      <span key={applicant.id}>Accepted</span>
+                                    );
+                                  if (applicant.applicantStatus === "rejected")
+                                    return (
+                                      <span key={applicant.id}>Rejected</span>
+                                    );
+                                  return (
+                                    <span key={applicant.id}>Pending</span>
+                                  );
+                                }
+                              })}
+                            </>
+                          ) : (
+                            "Apply"
+                          )}
+                        </Button>
+
+                        {/* Tooltip message shown on button hover */}
+                        {isApplied &&
+                          bounty?.applicants?.map((applicant: any) => {
+                            if (applicant.userId !== user?.id) return null;
+
+                            // Set icon, message and status
+                            let icon = (
+                              <Clock className="text-yellow-500" size={16} />
+                            );
+                            let label = "Pending";
+                            let message =
+                              applicant.message ||
+                              "Your application is currently under review.";
+
+                            if (applicant.applicantStatus === "approved") {
+                              icon = (
+                                <CheckCircle
+                                  className="text-green-500"
+                                  size={16}
+                                />
+                              );
+                              label = "Accepted";
+                              message = "Your application has been accepted!";
+                            } else if (
+                              applicant.applicantStatus === "rejected"
+                            ) {
+                              icon = (
+                                <XCircle className="text-red-500" size={16} />
+                              );
+                              label = "Rejected";
+                              message = "Your application has been rejected.";
                             }
-                          })}
-                        </>
-                      ) : (
-                        "Apply"
-                      )}
-                    </Button>
 
-                    {/* Tooltip message shown on button hover */}
-                    {isApplied &&
-                      bounty?.applicants?.map((applicant: any) => {
-                        if (applicant.userId !== user?.id) return null;
-
-                        // Set icon, message and status
-                        let icon = (
-                          <Clock className="text-yellow-500" size={16} />
-                        );
-                        let label = "Pending";
-                        let message =
-                          applicant.message ||
-                          "Your application is currently under review.";
-
-                        if (applicant.applicantStatus === "approved") {
-                          icon = (
-                            <CheckCircle className="text-green-500" size={16} />
-                          );
-                          label = "Accepted";
-                          message = "Your application has been accepted!";
-                        } else if (applicant.applicantStatus === "rejected") {
-                          icon = <XCircle className="text-red-500" size={16} />;
-                          label = "Rejected";
-                          message = "Your application has been rejected.";
-                        }
-
-                        return (
-                          <div
-                            key={applicant.id}
-                            className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 z-50 hidden group-hover:block w-72 bg-white border border-gray-200 text-black text-sm p-3 rounded-lg shadow-xl transition-all duration-200"
-                          >
-                            <div className="font-medium mb-2 flex items-center gap-2">
-                              {icon}
-                              <span>{label}</span>
-                            </div>
-                            <p className="text-gray-700 text-sm leading-snug">
-                              {message}
-                            </p>
-
-                            {applicant.applicantStatus === "rejected" &&
-                              applicant.rejectionReason && (
-                                <div className="mt-2 p-2 bg-red-50 text-red-600 text-xs rounded">
-                                  <strong>Reason:</strong>{" "}
-                                  {applicant.rejectionReason}
+                            return (
+                              <div
+                                key={applicant.id}
+                                className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 z-50 hidden group-hover:block w-72 bg-white border border-gray-200 text-black text-sm p-3 rounded-lg shadow-xl transition-all duration-200"
+                              >
+                                <div className="font-medium mb-2 flex items-center gap-2">
+                                  {icon}
+                                  <span>{label}</span>
                                 </div>
-                              )}
-                          </div>
-                        );
-                      })}
-                  </div>
-                </>
-              </DialogTrigger>
+                                <p className="text-gray-700 text-sm leading-snug">
+                                  {message}
+                                </p>
 
-              {/* <Dialog open={dialogOpen}> */}
-              <DialogContent className="sm:max-w-[425px] text-center justify-between font-bold shadow-md">
-                <button
-                  onClick={() => setDialogOpen(false)}
-                  className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
-                >
-                  <X size={15} />
-                </button>
-                <DialogHeader>
-                  <DialogTitle className="text-center">
-                    Enter details to apply
-                  </DialogTitle>
-                </DialogHeader>
+                                {applicant.applicantStatus === "rejected" &&
+                                  applicant.rejectionReason && (
+                                    <div className="mt-2 p-2 bg-red-50 text-red-600 text-xs rounded">
+                                      <strong>Reason:</strong>{" "}
+                                      {applicant.rejectionReason}
+                                    </div>
+                                  )}
+                              </div>
+                            );
+                          })}
+                      </div>
+                    </>
+                  </DialogTrigger>
 
-                {/*  -----------------------------------------form -------------------------------------------- */}
-                <form
-                  onSubmit={handleSubmit}
-                  className="max-w-md mx-auto p-4 rounded-lg"
-                >
-                  <div className="mb-4 flex flex-wrap">
-                    <label
-                      htmlFor="number"
-                      className="block text-white font-normal mb-1"
-                    >
-                      Phone Number :{" "}
-                      <sup className="text-red-500 font-bold">*</sup>
-                    </label>
-                    <input
-                      type="text"
-                      id="number"
-                      value={phone}
-                      onChange={(e) => setNumber(e.target.value)}
-                      className="flex shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    />
-                    {phoneError && (
-                      <p className="text-red-500 text-sm">{phoneError}</p>
-                    )}
-                  </div>
-
-                  <div className="mb-4 flex flex-wrap">
-                    <label
-                      htmlFor="linkedInId"
-                      className=" block text-white font-normal mb-1"
-                    >
-                      LinkedIn ID :{" "}
-                      <sup className="text-red-500 font-bold">*</sup>
-                    </label>
-                    <input
-                      type="text"
-                      id="linkedInId"
-                      value={linkedin}
-                      onChange={(e) => setLinkedInId(e.target.value)}
-                      className="flex shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    />
-                    {linkedinError && (
-                      <p className="text-red-500 text-sm">{linkedinError}</p>
-                    )}
-                  </div>
-
-                  <div className="mb-4 flex flex-wrap">
-                    <label
-                      htmlFor="approach"
-                      className=" block text-white font-normal mb-1"
-                    >
-                      Approach for the solution :{" "}
-                      <sup className="text-red-500 font-bold">*</sup>
-                    </label>
-                    <textarea
-                      id="approach"
-                      value={approach}
-                      onChange={(e) => setApproach(e.target.value)}
-                      className="flex shadow appearance-none resize-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    />
-                    {approachError && (
-                      <p className="text-red-500 text-sm">{approachError}</p>
-                    )}
-                  </div>
-
-                  <div className="mb-4 flex flex-wrap">
-                    <label
-                      htmlFor="relatedFile"
-                      className="block text-white font-normal mb-1"
-                    >
-                      Related Files :
-                      {/* <sup className="text-red-500 font-bold">*</sup> */}
-                    </label>
-                    <input
-                      type="file"
-                      id="relatedFile"
-                      onChange={(e) => setFile(e.target.files?.[0] || null)}
-                      className="border border-gray-200 px-1 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
-                    />
-                    {fileError && (
-                      <p className="text-red-500 text-sm">{fileError}</p>
-                    )}
-                  </div>
-
-                  <div className="py-2">
-                    <label
-                      htmlFor="termsAccepted"
-                      className="flex items-center gap-1 font-normal"
-                    >
-                      <input
-                        type="checkbox"
-                        id="termsAccepted"
-                        name="termsAccepted"
-                        // checked={formData.termsAccepted}
-                        //onChange={handleChange}
-                        // required
-                        checked={termsAccepted}
-                        onChange={(e) => setTermsAccepted(e.target.checked)}
-                        className="h-4 w-4"
-                      />
-                      <Link
-                        href={"/bountytandc"}
-                        className=" hover:text-blue-500"
-                        target="_blank"
-                      >
-                        Accept Terms and Conditions
-                      </Link>
-                    </label>
-                    {termsError && (
-                      <p className="text-red-500 text-sm text-start">
-                        {termsError}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="items-center justify-between pt-4">
+                  {/* <Dialog open={dialogOpen}> */}
+                  <DialogContent className="sm:max-w-[425px] text-center justify-between font-bold shadow-md">
                     <button
-                      type="submit"
-                      className="bg-white text-indigo-900 rounded-l hover:bg-indigo-500 hover:text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition-all duration-200"
-                      disabled={loading}
+                      onClick={() => setDialogOpen(false)}
+                      className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
                     >
-                      {loading ? "Applying..." : "Apply"}
+                      <X size={15} />
                     </button>
-                  </div>
-                </form>
-              </DialogContent>
-            </Dialog>
-          </div>) :
-          <div className="text-amber-400 font-medium">
-          {isCompleted ? "Completed" : "Expired"}
-        </div>
-          
-          }</>
+                    <DialogHeader>
+                      <DialogTitle className="text-center">
+                        Enter details to apply
+                      </DialogTitle>
+                    </DialogHeader>
+
+                    {/*  -----------------------------------------form -------------------------------------------- */}
+                    <form
+                      onSubmit={handleSubmit}
+                      className="max-w-md mx-auto p-4 rounded-lg"
+                    >
+                      <div className="mb-4 flex flex-wrap">
+                        <label
+                          htmlFor="number"
+                          className="block text-white font-normal mb-1"
+                        >
+                          Phone Number :{" "}
+                          <sup className="text-red-500 font-bold">*</sup>
+                        </label>
+                        <input
+                          type="text"
+                          id="number"
+                          value={phone}
+                          onChange={(e) => setNumber(e.target.value)}
+                          className="flex shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        />
+                        {phoneError && (
+                          <p className="text-red-500 text-sm">{phoneError}</p>
+                        )}
+                      </div>
+
+                      <div className="mb-4 flex flex-wrap">
+                        <label
+                          htmlFor="linkedInId"
+                          className=" block text-white font-normal mb-1"
+                        >
+                          LinkedIn ID :{" "}
+                          <sup className="text-red-500 font-bold">*</sup>
+                        </label>
+                        <input
+                          type="text"
+                          id="linkedInId"
+                          value={linkedin}
+                          onChange={(e) => setLinkedInId(e.target.value)}
+                          className="flex shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        />
+                        {linkedinError && (
+                          <p className="text-red-500 text-sm">
+                            {linkedinError}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="mb-4 flex flex-wrap">
+                        <label
+                          htmlFor="approach"
+                          className=" block text-white font-normal mb-1"
+                        >
+                          Approach for the solution :{" "}
+                          <sup className="text-red-500 font-bold">*</sup>
+                        </label>
+                        <textarea
+                          id="approach"
+                          value={approach}
+                          onChange={(e) => setApproach(e.target.value)}
+                          className="flex shadow appearance-none resize-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        />
+                        {approachError && (
+                          <p className="text-red-500 text-sm">
+                            {approachError}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="mb-4 flex flex-wrap">
+                        <label
+                          htmlFor="relatedFile"
+                          className="block text-white font-normal mb-1"
+                        >
+                          Related Files :
+                          {/* <sup className="text-red-500 font-bold">*</sup> */}
+                        </label>
+                        <input
+                          type="file"
+                          id="relatedFile"
+                          onChange={(e) => setFile(e.target.files?.[0] || null)}
+                          className="border border-gray-200 px-1 py-1 focus-visible:ring-0 focus-visible:ring-transparent w-full bg-transparent outline-none"
+                        />
+                        {fileError && (
+                          <p className="text-red-500 text-sm">{fileError}</p>
+                        )}
+                      </div>
+
+                      <div className="py-2">
+                        <label
+                          htmlFor="termsAccepted"
+                          className="flex items-center gap-1 font-normal"
+                        >
+                          <input
+                            type="checkbox"
+                            id="termsAccepted"
+                            name="termsAccepted"
+                            // checked={formData.termsAccepted}
+                            //onChange={handleChange}
+                            // required
+                            checked={termsAccepted}
+                            onChange={(e) => setTermsAccepted(e.target.checked)}
+                            className="h-4 w-4"
+                          />
+                          <Link
+                            href={"/bountytandc"}
+                            className=" hover:text-blue-500"
+                            target="_blank"
+                          >
+                            Accept Terms and Conditions
+                          </Link>
+                        </label>
+                        {termsError && (
+                          <p className="text-red-500 text-sm text-start">
+                            {termsError}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="items-center justify-between pt-4">
+                        <button
+                          type="submit"
+                          className="bg-white text-indigo-900 rounded-l hover:bg-indigo-500 hover:text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition-all duration-200"
+                          disabled={loading}
+                        >
+                          {loading ? "Applying..." : "Apply"}
+                        </button>
+                      </div>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            ) : (
+              <div className="text-amber-400 font-medium">
+                {isCompleted ? "Completed" : "Expired"}
+              </div>
+            )}
+          </>
         )}
       </div>
     </>

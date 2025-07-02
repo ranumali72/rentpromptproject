@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Icons } from "@/components/Icons";
-import { debounce } from "lodash";
+import {  debounce } from "lodash";
 import Image from "next/image";
 import placeholderImg from "@/public/png/blog-placeholder-img.png";
 import dynamic from "next/dynamic";

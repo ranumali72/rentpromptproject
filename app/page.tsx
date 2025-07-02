@@ -1,22 +1,15 @@
 import Container from "@/components/ui/container";
 import ProductReel from "@/components/ProductReel";
 import WhoWeAre from "../components/home/whoweare";
-import JoinOurCommunity from "@/components/ui/ourcommunity";
 import { Metadata } from "next";
 import Loader from "@/components/Loader";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../lib/payload-utils";
 import RappReel from "@/components/Rappreel";
-import SVGComponent from "@/components/home/SvgComponent";
-import Bot from "@/components/home/Bot";
-import Hero from "@/components/home/hero";
-import Slider from "@/components/home/SlideWiget";
 import HeroSlider from "@/components/home/heroSlider";
 import HeaderItems from "@/components/ui/header/headeritems";
 import Footer from "@/components/Footer";
 import dynamic from "next/dynamic";
-import { redirect } from "next/navigation";
-import { toast } from "sonner";
 
 const Walkthrough = dynamic(() => import("@/components/ui/walkthrough"), {
   ssr: false, // Disable server-side rendering for this component

@@ -5,12 +5,13 @@ import { Label } from "../ui/label";
 import Link from "next/link";
 import PdfUpload from "./PDFUpload";
 import TooltipWrapper from "../bountysteps/tooltipWrapper";
+import Image from "next/image";
 
 const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
   const [updatePriceMessage, setUpdatePriceMessage] = useState(false);
   const [initialCompletionDate] = useState(formData.completionDate);
   const [initialApplyExpireDate] = useState(formData.applyExpireDate);
-
+  console.log("formData step 2", formData);
   const originalApprovedPriceRef = useRef(null);
 
   useEffect(() => {
@@ -24,6 +25,30 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
       originalApprovedPriceRef.current = parseFloat(formData.estimatedPrice);
     }
   }, [formData.status, formData.estimatedPrice]);
+
+  useEffect(() => {
+    if (
+      formData?.estimatedPrice &&
+      formData.status !== "approved" &&
+      formData.status !== "pending" &&
+      formData.status !== "expired"
+    ) {
+      const price = parseFloat(formData.estimatedPrice);
+      if (!isNaN(price)) {
+        if (price > user?.coinBalance) {
+          setErrors((prevErrors) => ({
+            ...prevErrors,
+            estimatedPrice: "Insufficient balance to update the bounty price.",
+          }));
+        } else {
+          setErrors((prevErrors) => ({
+            ...prevErrors,
+            estimatedPrice: "",
+          }));
+        }
+      }
+    }
+  }, [formData?.estimatedPrice, formData?.status, user?.coinBalance]);
 
   const handleInputChange = (e) => {
     // const { name, value } = e.target;
@@ -192,15 +217,21 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
             )}
 
             {updatePriceMessage ? (
-              <div className="mt-2 rounded-md text-white py-2 text-sm text-green-800">
-                <p className="break-words whitespace-normal">
-                  You’re adding{" "}
-                  <span className="font-semibold bg-green-100 p-1 rounded text-green-600">
-                    {formData?.updatedEstimatedPrice} Joule
-                  </span>{" "}
-                  to the bounty. This amount will be deducted from your balance.
-                </p>
-              </div>
+              <p className="text-sm mt-2 break-words whitespace-normal">
+                You’re adding{" "}
+                <span className="inline-flex items-center font-semibold ml-1">
+                  {formData?.updatedEstimatedPrice}
+                  <Image
+                    src={coinImage.src}
+                    alt="Coin"
+                    width={16}
+                    height={16}
+                    className="w-4 h-4 ml-1"
+                    loading="lazy"
+                  />
+                </span>{" "}
+                to the bounty. This amount will be deducted from your balance.
+              </p>
             ) : (
               <p className="text-sm text-gray-400 mt-1 break-words whitespace-normal truncate items-center gap-1">
                 Enter the bounty price in joules. <br />

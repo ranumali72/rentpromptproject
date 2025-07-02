@@ -222,13 +222,18 @@ export default function CreateBountyForm({ user }) {
       formData.useCases.forEach((useCaseId) => {
         formDataToSend.append("useCases", useCaseId);
       });
+
       formDataToSend.append("user", user?.id);
-      formDataToSend.append("status", BountyStatus);
+      formDataToSend.append("status", BountyStatus || "pending");
       // formDataToSend.append("termsAccepted", formData.termsAccepted.toString());
+      if (id) {
+        formDataToSend.append("slug", formData?.slug);
+      }
       formDataToSend.append(
         "termsAccepted",
         (formData.termsAccepted as any) ? "true" : "false"
       );
+
       // Use the passed `needsApprovalValue` instead of formData.needsApproval
       formDataToSend.append(
         "needsApproval",

@@ -6,7 +6,7 @@ export const getBountyStatusEmailHTML = ({
   slug,
   logoUrl,
   baseUrl,
-  price
+  price,
 }: {
   userName: string;
   title: string;
@@ -14,13 +14,14 @@ export const getBountyStatusEmailHTML = ({
   adminReview?: string;
   slug;
   logoUrl: any;
-  baseUrl:string;
-  price:string | number
+  baseUrl: string;
+  price: string | number;
 }) => {
   return `
-      <div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 30px;">
+      <div style="font-family: Arial, sans-serif; background-color: #f4f4f4;">
         <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 30px; border-radius: 10px; box-shadow: 0px 0px 10px rgba(0,0,0,0.1);">
-          <div style="text-align: center;">
+                   <div style="text-align: center; padding: 20px; background-color: #222831; border-radius: 10px;">
+
             <img src="${logoUrl}" alt="Logo" style="max-width: 150px; margin-bottom: 20px;" />
       
            <svg width="320" height="48" viewBox="0 0 367 56" fill="var(--theme-text)" xmlns="http://www.w3.org/2000/svg">

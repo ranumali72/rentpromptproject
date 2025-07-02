@@ -49,7 +49,12 @@ import { usePathname, useRouter } from "next/navigation";
 import StaticUserBalance from "./ui/header/staticpricing";
 import NotificationBell from "./notification/NotificationBell";
 
-const Navbar = ({ user }) => {
+interface User {
+  id?: string;
+  coinBalance?: number;
+  // Add other user properties as needed
+}
+const Navbar = ({ user }: { user?: User }) => {
   const router = useRouter();
   const [showLayers, setShowLayers] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
@@ -179,7 +184,9 @@ const Navbar = ({ user }) => {
               </ShinnyButton>{" "}
             </Link>
             {user?.id ? (
-              <UserBalance user={user} /> // Show UserBalance when user is present
+              <UserBalance /> // Show UserBalance when user is present
+             
+            //  <UserBalance user={user} /> // Show UserBalance when user is present
             ) : (
               <StaticUserBalance />
             )}
@@ -201,7 +208,7 @@ const Navbar = ({ user }) => {
 
           {/* Search Icon / Close X */}
 
-          <div className="flex justify-end items-center">
+          <div className="flex justify-end items-center ">
             <div>
               {!searchOpen && (
                 <Search
@@ -216,7 +223,7 @@ const Navbar = ({ user }) => {
                 />
               )}
             </div>
-            <div className="flex flex-row ml-2">
+            <div className="flex flex-row ml-2 items-center">
               <div className="px-2">{user && <NotificationBell />}</div>
               <div className="checkprofile">
                 <AccountDropdown4 user={user} />
@@ -234,7 +241,7 @@ const Navbar = ({ user }) => {
                   `}
                 </style>
 
-                <button className="hidden sm:flex relative group items-center justify-center gap-2 bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] text-white font-semibold py-1.5 px-3  rounded-xl shadow-md hover:shadow-xl transition-all duration-300 ease-in-out transform hover:scale-[1.05] overflow-hidden">
+                <button className="hidden sm:flex relative group items-center justify-center gap-2 bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] text-white font-semibold py-1.5 px-3  rounded-lg shadow-md hover:shadow-xl transition-all duration-300 ease-in-out transform hover:scale-[1.05] overflow-hidden">
                   <Link
                     href={"https://rentprompts.ai"}
                     target="_blank"
@@ -244,7 +251,7 @@ const Navbar = ({ user }) => {
                     <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-sm animate-shimmer" />
 
                     {/* Glow ring on hover */}
-                    <span className="absolute -inset-[1px] rounded-xl border border-transparent group-hover:border-white/20 group-hover:shadow-[0_0_12px_2px_rgba(174,72,255,0.5)] pointer-events-none"></span>
+                    <span className="absolute -inset-[1px] rounded-lg border border-transparent group-hover:border-white/20 group-hover:shadow-[0_0_12px_2px_rgba(174,72,255,0.5)] pointer-events-none"></span>
 
                     {/* Button content */}
                     <span className="tracking-wide text-sm sm:text-base z-10">
