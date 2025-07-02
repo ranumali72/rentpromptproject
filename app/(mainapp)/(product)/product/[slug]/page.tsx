@@ -309,9 +309,11 @@ const Page = async ({ params: { slug } }: PageProps) => {
                           />
                         )}
                       </div>
-                      <div className="ml-4 rounded bg-pink-500 text-white px-2 pb-[3px] md:px-2 text-base md:text-md uppercase">
-                        {product.product_type}
-                      </div>
+                      {product.product_type && (
+                        <div className="ml-4 rounded bg-pink-500 text-white px-2 pb-[3px] md:px-2 text-base md:text-md uppercase">
+                          {product.product_type}
+                        </div>
+                      )}
                     </div>
                     {product?.user.id !== user?.id && (
                       <BuyNowProductWrapper product={product} user={user} />

@@ -1,7 +1,6 @@
-// import { getProductStatusEmailHTML } from "../payload/utilities/emailTemplates/productStatusEmailTemplate";
 import { getProductStatusEmailHTML } from "../../../utilities/emailTemplates/productStatusEmailTemplate";
-// import sendEmail from "@/payload/utilities/sendEmail";
-import sendEmail from "../../../utilities/sendEmail";
+
+import {sendEmail} from "../../../utilities/sendEmail";
 import { PayloadRequest } from "payload/types";
 
 export const productNotifications = async ({

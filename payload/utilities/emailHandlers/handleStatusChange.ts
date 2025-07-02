@@ -1,4 +1,4 @@
-import sendEmail from "../../utilities/sendEmail";
+import {sendEmail} from "../../utilities/sendEmail";
 // import { getIO } from "../../../server/socketServer";
 import { getBountyStatusEmailHTML } from "../emailTemplates/bountyStatusUpdate";
 
