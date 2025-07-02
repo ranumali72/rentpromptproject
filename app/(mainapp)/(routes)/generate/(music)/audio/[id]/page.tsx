@@ -16,6 +16,7 @@ import Link from "next/link";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
 import ImageUploader from "@/components/ui/ImageUploader";
 import { Textarea } from "@/components/ui/textarea";
+import { useSetCoinBalance } from "@/lib/userStore";
 
 interface Model {
   settings: any;
@@ -54,6 +55,8 @@ const ModelDetails = () => {
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
+
+  const setCoinBalance = useSetCoinBalance();
 
   useEffect(() => {
     if (!id) return;
@@ -111,6 +114,7 @@ const ModelDetails = () => {
         return;
       }
       const { output } = runResponse;
+      
       if(output.error) {
         toast.error("Currently Model are not available, Please try after some time.");
         const emailResponse  = await fetch("/api/model-error-email-sent", {
@@ -127,7 +131,8 @@ const ModelDetails = () => {
       const newAudioFile = output.audioUrl || output?.rawResponse?.data?.audio?.url;
       setAudioFile(null);
       setAudioFile(newAudioFile);
-      setAudioKey((prevKey) => prevKey + 1);           // Increment the key to force a re-render
+      setAudioKey((prevKey) => prevKey + 1);  
+      toast.dismiss();         // Increment the key to force a re-render
 
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
@@ -143,6 +148,22 @@ const ModelDetails = () => {
       );
 
       const data = await purchaseResponse.json();
+
+      try {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+          credentials: "include",
+        });
+
+        if (!userRes.ok) {
+          throw new Error("Failed to fetch updated user data");
+        }
+
+        const data = await userRes.json();
+        setCoinBalance(data.data.coinBalance);
+      }catch (fetchError) {
+        console.error("❌ Error fetching coin balance:", fetchError);
+        toast.error("Failed to update balance. Please try again.");
+      }
 
       if (data.status === "success" && model.cost > 0) {
         toast.success("Credits has been deducted for this run");

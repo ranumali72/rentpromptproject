@@ -120,6 +120,7 @@ const ModelDetails = () => {
       }
 
       const { output } = runResponse;
+
       if(output.error || output === null) {
         toast.error("Currently Model are not available, Please try after some time.");
         const emailResponse  = await fetch("/api/model-error-email-sent", {
@@ -142,6 +143,8 @@ const ModelDetails = () => {
         setOutput(base64Image);
       };
       reader.readAsDataURL(blob);  
+
+      toast.dismiss();
       
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
@@ -182,7 +185,6 @@ const ModelDetails = () => {
         toast.success("Successfully run");
       }
 
-      toast.dismiss();
     } catch (error) {
       toast.dismiss();
       if (error.response) {
