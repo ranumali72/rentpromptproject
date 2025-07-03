@@ -271,7 +271,7 @@ export const Bounties: CollectionConfig = {
 
       type: "text",
       // defaultValue: "AI",
-      required: true,
+      required: false,
 
       admin: {
         components: {
