@@ -17,7 +17,7 @@ export const notifyUser: AfterChangeHook = async ({ doc, operation }) => {
             "❌ No valid user ID found in notification doc:",
             doc.user
           );
-          return;
+          // return;
         }
 
         const channelName = `my-channel-${userId}`;

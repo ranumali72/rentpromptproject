@@ -16,7 +16,6 @@ import beforeChange, {
   clearAdminReviewOnStatusChange,
 } from "./hooks/beforeChange";
 import fieldReadAccess from "../../access/fieldReadAccess";
-import slugify from "slugify";
 import autoGenerateSlug from "./hooks/generateSlug";
 import { bountyDetail } from "../../endpoints/bounty-detail";
 

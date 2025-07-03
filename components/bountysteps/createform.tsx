@@ -224,7 +224,7 @@ export default function CreateBountyForm({ user }) {
       });
 
       formDataToSend.append("user", user?.id);
-      formDataToSend.append("status", BountyStatus);
+      formDataToSend.append("status", BountyStatus || "pending");
       // formDataToSend.append("termsAccepted", formData.termsAccepted.toString());
       if (id) {
         formDataToSend.append("slug", formData?.slug);

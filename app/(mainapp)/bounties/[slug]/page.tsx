@@ -168,9 +168,9 @@ const isExpired = today > completionDay;
         <div className="flex flex-col md:flex-row mx-auto justify-center gap-8 w-11/12 py-6 mt-20 md:mt-12">
           <Link
             href="/bounties"
-            className="fixed max-md:top-14 md:bottom-4 left-2 z-50"
+            className="left-2 "
           >
-            <button className="text-white px-3 bg-indigo-700 py-2 my-4 rounded-lg shadow-md hover:bg-indigo-600 transition-all duration-200">
+            <button className="text-white px-3 bg-indigo-700 py-2 my-1 rounded-lg shadow-md hover:bg-indigo-600 transition-all duration-200">
               <div className="flex items-center text-md font-bold">
                 <ArrowLeft size={18} />
               </div>

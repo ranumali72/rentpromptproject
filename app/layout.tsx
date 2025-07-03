@@ -5,15 +5,12 @@ import type { Metadata } from "next";
 import { Cabin } from "next/font/google";
 import { Providers } from "@/components/Providers";
 const cabin = Cabin({ subsets: ["latin"] });
-import { toast, Toaster } from "sonner";
-import Footer from "@/components/Footer";
+import { Toaster } from "sonner";
 // import SecondaryNav from "@/components/SecondaryNav";
 import Script from "next/script";
 import { cookies } from "next/headers";
-import HeaderItems from "@/components/ui/header/headeritems";
 import { getServerSideUser } from "@/lib/payload-utils";
-import FooterItems from "@/components/ui/header/footeritems";
-import { redirect } from "next/navigation";
+
 
 
 

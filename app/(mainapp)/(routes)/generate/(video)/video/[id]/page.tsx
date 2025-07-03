@@ -110,9 +110,11 @@ const ModelDetails = () => {
         return;
       }
       const { output } = runResponse;
-      if(output.error) {
-        toast.error("Currently Model are not available, Please try after some time.");
-        const emailResponse  = await fetch("/api/model-error-email-sent", {
+      if (output.error) {
+        toast.error(
+          "Currently Model are not available, Please try after some time."
+        );
+        const emailResponse = await fetch("/api/model-error-email-sent", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -143,13 +145,13 @@ const ModelDetails = () => {
       if (data.status === "success" && model.cost === 0) {
         toast.success("Successfully run");
       }
-     setOutput(
+      setOutput(
         // runResponse?.output?.video?.url
         //   ? runResponse.output.video.url
         //   : runResponse.output
         runResponse?.output?.videoUrl
-        ? runResponse.output.videoUrl
-        : runResponse.output
+          ? runResponse.output.videoUrl
+          : runResponse.output
       );
       toast.dismiss();
     } catch (error) {
@@ -185,10 +187,13 @@ const ModelDetails = () => {
     <>
       <div className="min-h-screen py-10">
         {/* Navigate Back Button */}
-        <div className="flex justify-start">
+
+        <div className="flex justify-start max-w-6xl mx-auto mt-4">
           <button
             onClick={() => router.push("/generate/video")}
-            className="flex ml-3 md:mt-12 md:ml-20 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
+            className="text-white px-3 bg-indigo-700 py-2 my-1 ml-4 rounded-lg shadow-md hover:bg-indigo-600 transition-all duration-200"
+
+            // className="flex ml-3 lg:ml-20 md:mt-12 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -201,7 +206,7 @@ const ModelDetails = () => {
           <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700">
             <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
               <h1 className="text-3xl font-extrabold text-white capitalize">
-              {model.organization}/{model.name}
+                {model.organization}/{model.name}
               </h1>
               <div className="text-base bg-indigo-600 px-3 py-2 rounded-md shadow-md">
                 <span className="mb-1 flex items-center">
@@ -304,22 +309,23 @@ const ModelDetails = () => {
               )}
 
               {/* Advanced Settings */}
-              {
-                model?.settings?.length > 0 ?
+              {model?.settings?.length > 0 ? (
                 <div className="mb-4">
-                <button
-                  type="button"
-                  onClick={toggleAdvancedSettings}
-                  className="w-full py-2 px-4 bg-yellow-400 text-indigo-700 font-semibold rounded-lg"
-                >
-                  {showAdvanced
-                    ? "Hide Advanced Settings"
-                    : "Show Advanced Settings"}
-                </button>
-              </div> : 
-              <div className='py-2'>▶ This model does not support settings.</div>
-              }
-              
+                  <button
+                    type="button"
+                    onClick={toggleAdvancedSettings}
+                    className="w-full py-2 px-4 bg-yellow-400 text-indigo-700 font-semibold rounded-lg"
+                  >
+                    {showAdvanced
+                      ? "Hide Advanced Settings"
+                      : "Show Advanced Settings"}
+                  </button>
+                </div>
+              ) : (
+                <div className="py-2">
+                  ▶ This model does not support settings.
+                </div>
+              )}
 
               {/* Dynamically render the provider-specific settings 
               change this settings to video settings   */}

@@ -5,6 +5,7 @@ import readAccess from "./access/readAccess";
 import beforeChange from "./access/beforeChange";
 import createAccess from "./access/createAccess";
 import { addAuditLogs } from "../globalHooks/auditlog";
+import { payoutNotifications } from "./hook/payoutnotifications";
 
 
 export const Payout: CollectionConfig = {
@@ -23,7 +24,8 @@ export const Payout: CollectionConfig = {
     delete: adminsOrLoggedIn, 
   },
   hooks: {
-    beforeChange: [beforeChange,addAuditLogs]
+    beforeChange: [beforeChange,addAuditLogs],
+    afterChange: [ payoutNotifications ],
   },
 
   fields: [
