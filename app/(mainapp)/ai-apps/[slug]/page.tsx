@@ -15,7 +15,6 @@ import DescriptionToggle from "@/components/DescriptionToggle";
 import { metadata } from "@/app/layout";
 import ImageGallery from "@/components/ImageGallery";
 import StarRating from "@/components/RatingStar";
-import { log } from "node:console";
 import { AnimatedModalDemo } from "@/components/AnimatedModalDemo";
 import GetPrompt from "@/components/ui/GetPrompt";
 import coinImage from "../../../../public/img/coin-png.png";

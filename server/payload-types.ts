@@ -880,7 +880,7 @@ export interface Payout {
  */
 export interface Notification {
   id: string;
-  user: string | User;
+  user?: (string | null) | User;
   message: string;
   link?: string | null;
   read?: boolean | null;

@@ -1,7 +1,6 @@
-// import { getProductStatusEmailHTML } from "../payload/utilities/emailTemplates/productStatusEmailTemplate";
 import { getProductStatusEmailHTML } from "../../../utilities/emailTemplates/productStatusEmailTemplate";
-// import sendEmail from "@/payload/utilities/sendEmail";
-import sendEmail from "../../../utilities/sendEmail";
+
+import {sendEmail} from "../../../utilities/sendEmail";
 import { PayloadRequest } from "payload/types";
 
 export const productNotifications = async ({
@@ -67,11 +66,15 @@ export const productNotifications = async ({
       } catch (error) {
         console.log("notification is not created :", error);
       }
-      await sendEmail({
-        to: userEmail,
-        subject: `Your Product Has Been ${doc?.approvedForSale === "denied" ? "Rejected" : "Approved"}!`,
-        html: htmlContent,
-      });
+      try {
+        sendEmail({
+          to: userEmail,
+          subject: `Your Product Has Been ${doc?.approvedForSale === "denied" ? "Rejected" : "Approved"}!`,
+          html: htmlContent,
+        });
+      } catch (error) {
+        console.log("Email sending failed:", error);
+      }
     } else {
       // Handle other status changes or default behavior
       console.log("No status change detected, skipping email.");

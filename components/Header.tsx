@@ -49,7 +49,12 @@ import { usePathname, useRouter } from "next/navigation";
 import StaticUserBalance from "./ui/header/staticpricing";
 import NotificationBell from "./notification/NotificationBell";
 
-const Navbar = ({ user }) => {
+interface User {
+  id?: string;
+  coinBalance?: number;
+  // Add other user properties as needed
+}
+const Navbar = ({ user }: { user?: User }) => {
   const router = useRouter();
   const [showLayers, setShowLayers] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
@@ -179,7 +184,9 @@ const Navbar = ({ user }) => {
               </ShinnyButton>{" "}
             </Link>
             {user?.id ? (
-              <UserBalance user={user} /> // Show UserBalance when user is present
+              <UserBalance /> // Show UserBalance when user is present
+             
+            //  <UserBalance user={user} /> // Show UserBalance when user is present
             ) : (
               <StaticUserBalance />
             )}
@@ -201,7 +208,7 @@ const Navbar = ({ user }) => {
 
           {/* Search Icon / Close X */}
 
-          <div className="flex justify-end items-center">
+          <div className="flex justify-end items-center ">
             <div>
               {!searchOpen && (
                 <Search
@@ -216,7 +223,7 @@ const Navbar = ({ user }) => {
                 />
               )}
             </div>
-            <div className="flex flex-row ml-2">
+            <div className="flex flex-row ml-2 items-center">
               <div className="px-2">{user && <NotificationBell />}</div>
               <div className="checkprofile">
                 <AccountDropdown4 user={user} />

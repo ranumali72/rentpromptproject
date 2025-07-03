@@ -1,3 +1,4 @@
+
 {
   "name": "rent-prompts-app",
   "version": "0.1.0",
@@ -7,7 +8,7 @@
     "devturbo": "cross-env PAYLOAD_CONFIG_PATH=payload.config.ts nodemon --turbo",
     "sdev": "cross-env PAYLOAD_CONFIG_PATH=payload.config.ts nodemon",
     "serve": "cross-env PAYLOAD_CONFIG_PATH=dist/payload.config.js NODE_ENV=production node dist/expressServer.js",
-    "build:next": "cross-env PAYLOAD_CONFIG_PATH=dist/payload.config.js NEXT_BUILD=true node dist/expressServer.js",
+    "build:next": "next build",
     "build:server": "tsc --project tsconfig.server.json",
     "generate:types": "cross-env PAYLOAD_CONFIG_PATH=payload.config.ts payload generate:types",
     "build:payload": "cross-env PAYLOAD_CONFIG_PATH=payload.config.ts payload build",
@@ -162,7 +163,7 @@
     "url": "^0.11.4",
     "vaul": "^0.9.0",
     "zod": "^3.22.4",
-    "zustand": "^4.4.7"
+    "zustand": "^5.0.4"
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.16",
