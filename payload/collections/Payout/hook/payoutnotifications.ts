@@ -1,5 +1,5 @@
 // import { getPayoutStatusEmailHTML } from "@/payload/utilities/emailTemplates/payoutEmailTemplates";
-import sendEmail from "../../../utilities/sendEmail";
+import {sendEmail} from "../../../utilities/sendEmail";
 import { PayloadRequest } from "payload/types";
 import { getPayoutStatusEmailHTML } from "../../../utilities/emailTemplates/payoutEmailTemplates";
 export const payoutNotifications = async ({

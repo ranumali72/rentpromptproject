@@ -1,6 +1,6 @@
 import payload from "payload";
 import { rewardJoulesEmailTemplate } from "../emailTemplates/rewardJoulesEmailTemplate";
-import sendEmail from "../sendEmail";
+import {sendEmail} from "../sendEmail";
 import { sendNotificationToUser } from "../sendNotificationToUser";
 
 // Type definitions

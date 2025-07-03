@@ -1,4 +1,4 @@
-import sendEmail from "../../utilities/sendEmail";
+import {sendEmail} from "../../utilities/sendEmail";
 import { applicantStatusUpdateTemplate } from "../emailTemplates/applicantStatusUpdateTemplate";
 export const handleApplicantStatusUpdate = async ({
   updatedApplicants,
