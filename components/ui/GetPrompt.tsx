@@ -10,6 +10,7 @@ import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 import { Copy } from "lucide-react";
 import coinImage from "../../public/img/coin-png.png";
+import { useSetCoinBalance } from "@/lib/userStore";
 
 interface BuyNowPromptProps {
   rapp: Rapp;
@@ -37,6 +38,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [data, setData] = useState<any>();
+  const setCoinBalance = useSetCoinBalance();
 
   //----------------- Fetching Rapp prompt -----------------
   const fetchPrompts = async () => {
@@ -101,6 +103,22 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
       } else {
         toast.dismiss();
         toast.error(result.message);
+      }
+
+      try {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+          credentials: "include",
+        });
+
+        if (!userRes.ok) {
+          throw new Error("Failed to fetch updated user data");
+        }
+
+        const data = await userRes.json();
+        setCoinBalance(data.data.coinBalance);
+      } catch (fetchError) {
+        console.error("❌ Error fetching coin balance:", fetchError);
+        toast.error("Failed to update balance. Please try again.");
       }
     } catch (error) {
       toast.error(`An error occurred while purchasing the prompt.`);

@@ -18,6 +18,7 @@ import ImageUploader from "@/components/ui/ImageUploader";
 import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 import { render } from "@react-email/components";
 import { Textarea } from "@/components/ui/textarea";
+import { useSetCoinBalance } from "@/lib/userStore";
 
 export interface Model {
   id: string;
@@ -49,6 +50,8 @@ const ModelDetails = () => {
   const [settingsValues, setSettingsValues] = useState({});
   const router = useRouter();
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
+
+   const setCoinBalance = useSetCoinBalance();
 
   useEffect(() => {
     if (!id) return;
@@ -117,11 +120,11 @@ const ModelDetails = () => {
       }
 
       const { output } = runResponse;
-      if (output.error || output === null) {
-        toast.error(
-          "Currently Model are not available, Please try after some time."
-        );
-        const emailResponse = await fetch("/api/model-error-email-sent", {
+
+
+      if(output.error || output === null) {
+        toast.error("Currently Model are not available, Please try after some time.");
+        const emailResponse  = await fetch("/api/model-error-email-sent", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -140,7 +143,10 @@ const ModelDetails = () => {
         const base64Image = reader.result as string;
         setOutput(base64Image);
       };
-      reader.readAsDataURL(blob);
+
+      reader.readAsDataURL(blob);  
+
+      toast.dismiss();
 
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
@@ -155,6 +161,23 @@ const ModelDetails = () => {
         }
       );
 
+      try {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+          credentials: "include",
+        });
+
+        if (!userRes.ok) {
+          throw new Error("Failed to fetch updated user data");
+        }
+
+        const data = await userRes.json();
+        setCoinBalance(data.data.coinBalance);
+      } catch (fetchError) {
+        console.error("❌ Error fetching coin balance:", fetchError);
+        toast.error("Failed to update balance. Please try again.");
+      }
+
+
       const purchaseData = await purchaseResponse.json();
 
       if (purchaseData.status === "success" && model.cost > 0) {
@@ -164,7 +187,6 @@ const ModelDetails = () => {
         toast.success("Successfully run");
       }
 
-      toast.dismiss();
     } catch (error) {
       toast.dismiss();
       if (error.response) {

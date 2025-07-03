@@ -1,3 +1,5 @@
+'use client';
+
 import Image from "next/image";
 import { Icons } from "../Icons";
 import MaxWidthWrapper from "../MaxWidthWrapper";
@@ -51,7 +53,7 @@ const WhoWeAre = () => {
                 your one-stop platform for generative AI innovation.
               </p>
               <div className="flex flex-row gap-4">
-                <Link href="/marketplace">
+                <Link prefetch={true} href="/marketplace">
                 <Button variant="white">
                   Explore Marketplace
                 </Button>

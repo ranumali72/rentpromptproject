@@ -24,6 +24,7 @@ import { FaRegFileWord } from "react-icons/fa";
 import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 // import { Textarea } from "../ui/textarea";
 import { UpdatedTextArea } from "../ui/updatedTextArea";
+import { useSetCoinBalance } from "@/lib/userStore";
 
 interface RentFormProps {
   rapp: any;
@@ -47,6 +48,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
+
+  const setCoinBalance = useSetCoinBalance();
 
   const rappsPurchasesCount = rapp?.purchases?.length;
 
@@ -139,6 +142,23 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       } else {
         toast.error(result.message);
       }
+
+      try {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+          credentials: "include",
+        });
+
+        if (!userRes.ok) {
+          throw new Error("Failed to fetch updated user data");
+        }
+
+        const data = await userRes.json();
+        setCoinBalance(data.data.coinBalance);
+      } catch (fetchError) {
+        console.error("❌ Error fetching coin balance:", fetchError);
+        toast.error("Failed to update balance. Please try again.");
+      }
+
 
       if (rapp.modelType === "text" || rapp.modelType === "vision") {
         if (rapp?.modelName.toLowerCase() === 'deepseek-r1') {

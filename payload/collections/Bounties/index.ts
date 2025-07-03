@@ -26,10 +26,15 @@ import { createChatRoomOnAccept } from "./hooks/createChatRoomOnAccept";
 
 import CustomUseCaseSelect from "../../components/CustomUseCaseSelect";
 
+const paginatedUrls = Array.from({ length: 10 }, (_, i) =>
+  `/api2/bounties?page=${i + 1}&limit=10`
+);
+
 import updateUserAppliedBounties from "../Users/hooks/updateUserAppliedBounties";
 import { bountyReward } from "../../endpoints/bounty-reward";
 import { updateBountyStatus } from "./hooks/updateBountyStatus";
 import { updateCoinBalance } from "./hooks/updateCoinBalance";
+import { purgeCloudflareCache } from "../../../utils/purgeCloudflare";
 export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
@@ -57,9 +62,28 @@ export const Bounties: CollectionConfig = {
       sendApprovalEmail,
       createChatRoomOnAccept,
       updateUserAppliedBounties,
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          ...paginatedUrls,
+          `/api/bounties/${doc.slug}`,
+          `/api2/bounties`,
+          `/bounties/${doc.slug}`,
+          `/api/bounties/bounty-detail/${doc.id}`
+        ]);
+      },
     ],
     beforeDelete: [beforeDeleteHook],
-    afterDelete: [afterDeleteHook],
+    afterDelete: [afterDeleteHook,
+      async ({ doc }) => {
+        await purgeCloudflareCache([
+          ...paginatedUrls,
+          `/api/bounties/${doc.slug}`,
+          `/api2/bounties`,
+          `/bounties/${doc.slug}`,
+          `/api/bounties/bounty-detail/${doc.id}`
+        ]);
+      },
+    ],
   },
 
   endpoints: [
@@ -590,5 +614,5 @@ export const Bounties: CollectionConfig = {
       },
     },
   ],
-  timestamps: true,
+  timestamps: true,
 };

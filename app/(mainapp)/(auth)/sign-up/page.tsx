@@ -131,7 +131,7 @@ const Page = () => {
             <motion.div variants={itemVariants}>
             Already have an account?
             <ArrowRight className="h-4 w-4 inline" />
-              <Link href="/sign-in" className="border border-gray-300 px-2 md:px-3 py-[6px] md:py-2 rounded-lg ml-2 hover:bg-indigo-700 transition-all duration-200">
+              <Link prefetch={true} href="/sign-in" className="border border-gray-300 px-2 md:px-3 py-[6px] md:py-2 rounded-lg ml-2 hover:bg-indigo-700 transition-all duration-200">
                 Sign In
               </Link>
             </motion.div>
@@ -221,7 +221,7 @@ const Page = () => {
                     onChange={(e) => setIsTermsAccepted(e.target.checked)}
                     className="mt-[3px]"
                   />
-                  <Link href={`/privacypolicy`}>
+                  <Link prefetch={true} href={`/privacypolicy`}>
                     <Label
                       htmlFor="terms"
                       className="text-sm font-medium  leading-none cursor-pointer hover:text-blue-500"

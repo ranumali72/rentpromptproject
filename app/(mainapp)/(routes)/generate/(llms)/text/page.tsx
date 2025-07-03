@@ -26,9 +26,11 @@ import { AIMessage, HumanMessage } from "@langchain/core/messages";
 import { BytesOutputParser } from "@langchain/core/output_parsers";
 import { ChatRequestOptions } from "ai";
 import Container from "@/components/ui/container";
+import { useSetCoinBalance } from "@/lib/userStore";
 
 const Chatgpt = () => {
   const router = useRouter();
+  const setCoinBalance = useSetCoinBalance();
 
   const {
     messages,
@@ -194,6 +196,22 @@ const Chatgpt = () => {
         setLoadingSubmit(false);
         return;
       }
+
+      try {
+          const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+            credentials: "include",
+          });
+
+          if (!userRes.ok) {
+            throw new Error("Failed to fetch updated user data");
+          }
+
+          const data = await userRes.json();
+          setCoinBalance(data.data.coinBalance);
+        } catch (fetchError) {
+          console.error("❌ Error fetching coin balance:", fetchError);
+          toast.error("Failed to update balance. Please try again.");
+        }
 
       toast.success("Credits have been successfully deducted for this run.");
 

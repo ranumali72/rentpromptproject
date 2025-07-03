@@ -14,6 +14,7 @@ import { getAllBlogs } from '../../endpoints/get-all-blogs';
 import { getFeaturedBlogs } from '../../endpoints/get-featured-blogs';
 import { clearAdminReviewOnStatusChange } from './hooks/beforeChange';
 import { blogsNotifications } from './hooks/bogsNotifications';
+import { purgeCloudflareCache } from '../../../utils/purgeCloudflare';
 
 const autoGenerateSlug: FieldHook = ({ data, value }) => {
   if (data?.title && !value) {
@@ -48,6 +49,10 @@ const generateUniqueSlug: BeforeChangeHook = async ({ data, req, originalDoc }) 
 
   return data;
 };
+
+const paginatedUrls = Array.from({ length: 15 }, (_, i) =>
+  `/api/blogs/getAllBlogs?page=${i + 1}&limit=10`
+);
 
 export const Blogs: CollectionConfig = {
   slug: "blogs",
@@ -88,8 +93,31 @@ export const Blogs: CollectionConfig = {
 
   hooks: {
     beforeChange: [clearAdminReviewOnStatusChange,addAuditLogs,generateUniqueSlug],
-    afterChange:[blogsNotifications],
+    afterChange:[blogsNotifications, 
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api/blogs',
+          '/api/blogs/getAllBlogs',
+          `/blog/${doc.slug}`,
+          '/api/blogs/getFeaturedBlogs',
+          ...paginatedUrls,
+          `/api/blogs/getBlogById/${doc.id}`
+        ]);
+      },
+    ],
     beforeDelete: [beforeDeleteHook],
+    afterDelete: [
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api/blogs',
+          '/api/blogs/getAllBlogs',
+          `/blog/${doc.slug}`,
+          '/api/blogs/getFeaturedBlogs',
+          ...paginatedUrls,
+          `/api/blogs/getBlogById/${doc.id}`
+        ]);
+      },
+    ]
   },
   fields: [
     {

@@ -292,7 +292,7 @@ const ApplyBounty: React.FC<PageProps> = ({
         user.id === bounty?.user.id &&
         bounty?.status !== "completed" ? (
           <div className="flex gap-1">
-            <Link href={`/dashboard/create/bounty?Id=${bounty?.id}`}>
+            <Link prefetch={true} href={`/dashboard/create/bounty?Id=${bounty?.id}`}>
               <Button
                 className={`flex bg-white ${bounty?.status === "pending" || bounty?.status === "denied" ? "px-2" : "px-4"} text-indigo-600 hover:bg-indigo-500 hover:text-white`}
               >
@@ -686,7 +686,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                             onChange={(e) => setTermsAccepted(e.target.checked)}
                             className="h-4 w-4"
                           />
-                          <Link
+                          <Link prefetch={true}
                             href={"/bountytandc"}
                             className=" hover:text-blue-500"
                             target="_blank"

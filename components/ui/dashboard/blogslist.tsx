@@ -94,7 +94,7 @@ const BlogList = ({
                 <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
               </button>
               <div className="hidden group-focus-within:block bg-indigo-800 absolute right-0 mt-2 w-24 bg-dash rounded-lg shadow-lg">
-                <Link
+                <Link prefetch={true}
                   href={`/dashboard/create/blog?Id=${data?.id}`}
                   className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
                   onClick={(e) => e.stopPropagation()}
@@ -123,7 +123,7 @@ const BlogList = ({
           </div>
         </div>
         <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal capitalize">
-          <Link href={`/blog/${data.slug}`}>
+          <Link prefetch={true} href={`/blog/${data.slug}`}>
             {data.title
               ? `${data.title.substring(0, 45)}...`
               : "No title Available"}
