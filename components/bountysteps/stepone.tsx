@@ -201,7 +201,7 @@ const StepOne = ({
 
       <div>
         <label htmlFor="description" className=" text-sm font-medium ">
-         Bounty UseCases for budget references
+         Bounty UseCases (For budget references)
         </label>
         <>
           {isLoading ? (

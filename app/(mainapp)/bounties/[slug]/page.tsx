@@ -207,9 +207,11 @@ const isExpired = today > completionDay;
               </div>
 
               <div className="flex flex-wrap gap-2 my-4">
-                <span className="px-3 py-1 rounded-lg text-white bg-indigo-600 uppercase text-sm font-medium">
-                  {bounty.bountyType as string}
-                </span>
+               {bounty.bountyType && (
+                 <span className="px-3 py-1 rounded-lg text-white bg-indigo-600 uppercase text-sm font-medium">
+                   {bounty.bountyType as string}
+                 </span>
+               )}
                 {Array.isArray((bounty as any)?.tags) &&
                   (bounty as any).tags.map((item: string, index: number) => (
                     <span
