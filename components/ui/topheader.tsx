@@ -90,7 +90,8 @@ const TopHeader: React.FC<TopHeaderProps> = ({
           </Link>
         )} */}
         {user?.id ? (
-          <UserBalance user={user} /> // Show UserBalance when user is present
+          <UserBalance />
+          // <UserBalance user={user} /> // Show UserBalance when user is present
         ) : (
           <StaticUserBalance />
         )}

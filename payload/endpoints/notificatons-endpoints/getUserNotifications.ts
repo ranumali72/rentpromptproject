@@ -12,9 +12,17 @@ export const getUserNotifications: Endpoint = {
     const onlyUnread = req.query.unread === "true";
     const userId = req.user.id;
     const filter = req.query.filter;
+    // const where: any = {
+    //   user: { equals: userId },
+    // };
+
     const where: any = {
-      user: { equals: userId },
+      or: [
+        { user: { equals: userId } },
+        { user: { exists: false } }, // global notifications (no user)
+      ],
     };
+
 
     if (filter === "unread") {
       where.read = { equals: false };
@@ -37,16 +45,34 @@ export const getUserNotifications: Endpoint = {
       const unreadCount = await req.payload.count({
         collection: "notifications",
         where: {
-          user: { equals: userId },
-          read: { equals: false },
+          and: [
+            { read: { equals: false } },
+            {
+              or: [
+                { user: { equals: userId } },
+                { user: { exists: false } },
+              ],
+            },
+          ],
         },
       });
 
       const readCount = await req.payload.count({
         collection: "notifications",
-        where: {
-          user: { equals: userId },
-          read: { equals: true },
+        // where: {
+        //   user: { equals: userId },
+        //   read: { equals: true },
+        // },
+         where: {
+          and: [
+            { read: { equals: true } },
+            {
+              or: [
+                { user: { equals: userId } },
+                { user: { exists: false } },
+              ],
+            },
+          ],
         },
       });
 

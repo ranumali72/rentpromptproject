@@ -1,3 +1,4 @@
+"use client";
 import { useModal } from "@faceless-ui/modal";
 import qs from "qs";
 import React, {

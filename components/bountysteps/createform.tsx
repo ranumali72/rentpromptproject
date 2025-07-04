@@ -75,15 +75,15 @@ export default function CreateBountyForm({ user }) {
       valid = false;
     }
 
-    if (!formData.useCases || formData.useCases.length === 0) {
-      newErrors.useCases = "Bounty Type is required";
-      valid = false;
-    }
+    // if (!formData.useCases || formData.useCases.length === 0) {
+    //   newErrors.useCases = "Bounty Type is required";
+    //   valid = false;
+    // }
 
-    if (!formData.bountyType || formData.bountyType === "") {
-      newErrors.bountyType = "Bounty Type is required";
-      valid = false;
-    }
+    // if (!formData.bountyType || formData.bountyType === "") {
+    //   newErrors.bountyType = "Bounty Type is required";
+    //   valid = false;
+    // }
 
     setErrors(newErrors);
     return valid;
@@ -226,7 +226,7 @@ export default function CreateBountyForm({ user }) {
       });
 
       formDataToSend.append("user", user?.id);
-      formDataToSend.append("status", BountyStatus);
+      formDataToSend.append("status", BountyStatus || "pending");
       // formDataToSend.append("termsAccepted", formData.termsAccepted.toString());
       if (id) {
         formDataToSend.append("slug", formData?.slug);

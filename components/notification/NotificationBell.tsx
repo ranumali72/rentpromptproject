@@ -14,70 +14,7 @@ interface Notification {
   createdAt: string;
 }
 
-const mockNotifications: Notification[] = [
-  {
-    id: "1",
-    message: "Your order has been shipped!",
-    link: "/orders/123",
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "2",
-    message: "New comment on your post.",
-    link: "/posts/456",
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "1",
-    message: "Your order has been shipped!",
-    link: "/orders/123",
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "2",
-    message: "New comment on your post.",
-    link: "/posts/456",
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "1",
-    message: "Your order has been shipped!",
-    link: "/orders/123",
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "2",
-    message: "New comment on your post.",
-    link: "/posts/456",
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "1",
-    message: "Your order has been shipped!",
-    link: "/orders/123",
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "2",
-    message: "New comment on your post.",
-    link: "/posts/456",
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "3",
-    message: "Welcome to our platform!",
-    read: true,
-    createdAt: new Date().toISOString(),
-  },
-];
+
 
 const NotificationBell = () => {
   const { unreadCount, setUnreadCount } = useNotifications();

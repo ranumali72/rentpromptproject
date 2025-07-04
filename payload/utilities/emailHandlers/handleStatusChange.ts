@@ -1,4 +1,4 @@
-import sendEmail from "../../utilities/sendEmail";
+import {sendEmail} from "../../utilities/sendEmail";
 // import { getIO } from "../../../server/socketServer";
 import { getBountyStatusEmailHTML } from "../emailTemplates/bountyStatusUpdate";
 
@@ -58,12 +58,15 @@ export const handleStatusChange = async ({
   } catch (error) {
     console.log("notification is not created :", error);
   }
-
-  await sendEmail({
-    to: userEmail,
-    subject: `Your Bounty Has Been ${doc?.status === "denied" ? "Rejected" : "Approved"}!`,
-    html: htmlContent,
-  });
+  try {
+    sendEmail({
+      to: userEmail,
+      subject: `Your Bounty Has Been ${doc?.status === "denied" ? "Rejected" : "Approved"}!`,
+      html: htmlContent,
+    });
+  } catch (error) {
+    console.log("Email sending failed:", error);
+  }
 
   //   try {
   //     const io = getIO();

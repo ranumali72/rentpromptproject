@@ -66,14 +66,19 @@ const runFalAi = async (args: FalAiInputProps): Promise<FalAiResponse> => {
       credentials: apiKey,
     });
 
+    if(image){
+      const res = await fetch(image);
+      const blob = await res.blob();
+      var imageUrl = await fal.storage.upload(blob);
+    }
+    
+
     // Base input object
     const input: any = {
       ...(prompt && { prompt }),
-      ...(image && { image_url: image }),
+      ...(image && { image_url: imageUrl }),
        ...(prompt && { text:prompt }),
     };
-
-    //integrating run code hngbbg bghuiii nhff 
 
     // Add settings if they exist
     if (settings) {
@@ -88,21 +93,28 @@ const runFalAi = async (args: FalAiInputProps): Promise<FalAiResponse> => {
       input.steps = steps || 10;
       input.stability = stability || 0.5;
       input.similarity_boost = similarity_boost || 0.75;
-      input.voice = voice          //not working with voide
+      input.voice = voice || 'tara'       //not working with voide
       input.temperature = temperature || 0.7;
       input.repetition_penalty = repetition_penalty || 1.2;
     } 
 
     // Submit the request to the Fal AI API
-    const result = await fal.subscribe(model, {
-      input,
-      logs: true,
-      onQueueUpdate: (update) => {
-        if (update.status === "IN_PROGRESS") {
-          update.logs.map((log) => log.message).forEach(console.log);
-        }
-      },
-    });
+    let result;
+    try {
+      result = await fal.subscribe(model, {
+        input,
+        logs: true,
+        onQueueUpdate: (update) => {
+          if (update.status === "IN_PROGRESS") {
+            update.logs.map((log) => log.message).forEach(console.log);
+          }
+        },
+      });
+    }catch (err: any) {
+      console.error("Fal AI error:", err);
+      throw new Error("Failed to run model with Fal AI.");
+    }
+    
 
     // Determine the output type based on the model/response
     const response: FalAiResponse = {
