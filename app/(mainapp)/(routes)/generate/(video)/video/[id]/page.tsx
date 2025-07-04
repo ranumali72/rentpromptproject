@@ -428,7 +428,7 @@ const handleDownloadVideo = async () => {
             {/* Output Section */}
             {output ? (
               <div className="relative w-fit">
-                <div className="absolute -top-4 -right-2 z-10">
+                  <div className="absolute -top-4 right-2 z-10">
                   <MediaActionsDropdown
                     output={output}
                     mediaType="video"

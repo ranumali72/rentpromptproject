@@ -2,7 +2,7 @@
 
 import { Download, Share2, MoreVertical } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./dropdown-menu"
-
+import { useState } from "react"
 import { SaveMediaButton } from "../SaveMediaButton";
 
 export function MediaActionsDropdown({
@@ -21,21 +21,29 @@ export function MediaActionsDropdown({
   user?: any
  onDownload?: () => void
   onShare: () => void
-}) {
+})
+{
+  const [open, setOpen] = useState(false);
+
+  const handleSuccessfulSave = () => {
+    setOpen(false); // Close dropdown after save
+  };
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
         <div className="cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full shadow-md">
           <MoreVertical className="h-4 w-4" />
         </div>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-40">
-      
-          <DropdownMenuItem onClick={onDownload} className="cursor-pointer">
-            <Download className="mr-2 h-4 w-4" />
-            <span>Download</span>
-          </DropdownMenuItem>
-      
+      <DropdownMenuContent 
+        className="w-40"
+        align="end" // This makes it align to the right edge
+        sideOffset={5} // Optional: adds small spacing from trigger
+      >
+        <DropdownMenuItem onClick={onDownload} className="cursor-pointer">
+          <Download className="mr-2 h-4 w-4" />
+          <span>Download</span>
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={onShare} className="cursor-pointer">
           <Share2 className="mr-2 h-4 w-4" />
           <span>Share</span>
@@ -47,6 +55,7 @@ export function MediaActionsDropdown({
           sourceName={sourceName}
           user={user}
           asDropdownItem
+          onSuccessfulSave={handleSuccessfulSave}
         />
       </DropdownMenuContent>
     </DropdownMenu>

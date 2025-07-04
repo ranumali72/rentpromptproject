@@ -534,7 +534,7 @@ const ModelDetails = () => {
 
                     <div className="relative w-fit">
 
-                      <div className="absolute -top-12 right-2 z-10">
+                      <div className="absolute md:-top-12  -top-10 right-2 z-10">
                         <MediaActionsDropdown
                           output={output}
                           mediaType="image"

@@ -18,6 +18,7 @@ interface SaveMediaButtonProps {
   className?: string;
   buttonProps?: React.ButtonHTMLAttributes<HTMLButtonElement>;
   asDropdownItem?: boolean;
+  onSuccessfulSave?: () => void;
 }
 
 export const SaveMediaButton = ({
@@ -29,7 +30,8 @@ export const SaveMediaButton = ({
   setUser,
   className = "",
   buttonProps = {},
-  asDropdownItem = false
+  onSuccessfulSave,
+  asDropdownItem = false,
   
 }: SaveMediaButtonProps) => {
   const [showStorageModal, setShowStorageModal] = useState(false);
@@ -109,7 +111,7 @@ export const SaveMediaButton = ({
       formData.append("source", sourceType);
 
       // Upload media
-      const uploadResponse = await fetch("/api/media", {
+      const uploadResponse = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/media`, {
         method: "POST",
         body: formData,
       });
@@ -151,7 +153,9 @@ export const SaveMediaButton = ({
 
       toast.dismiss(toastId);
       toast.success(`${mediaType.charAt(0).toUpperCase() + mediaType.slice(1)} saved successfully!`);
-      
+       if (onSuccessfulSave) {
+        onSuccessfulSave();
+      }
       // Update user data if provided
       if (user && setUser) {
         const updatedUser = await fetch('/api/users/me').then(res => res.json());

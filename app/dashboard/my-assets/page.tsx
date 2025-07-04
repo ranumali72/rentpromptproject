@@ -101,35 +101,7 @@ export default function SavedImagesPage() {
   );
 
 
-  //   async function handleShare(mediaUrl: string) {
-  //   if (navigator.share && navigator.canShare) {
-  //     try {
-  //       // Fetch media as blob
-  //       const response = await fetch(mediaUrl);
-  //       const blob = await response.blob();
 
-  //       // Create a File from blob (name & type important)
-  //       const file = new File([blob], "shared-media", { type: blob.type });
-
-  //       // Check if browser can share this file
-  //       if (navigator.canShare({ files: [file] })) {
-  //         await navigator.share({
-  //           files: [file],
-  //           title: "Check out this media",
-  //           text: "Sharing an image/video from My Assets",
-  //         });
-  //         console.log("Media shared successfully");
-  //       } else {
-  //         alert("Sharing files is not supported on your device/browser.");
-  //       }
-  //     } catch (error) {
-  //       console.error("Error sharing media:", error);
-  //       alert("Failed to share media.");
-  //     }
-  //   } else {
-  //     alert("Web Share API is not supported in your browser.");
-  //   }
-  // }
 
 
   const handleDelete = async (itemID: string) => {
@@ -209,6 +181,149 @@ export default function SavedImagesPage() {
   };
 
 
+
+   // FIXED DOWNLOAD FUNCTION (WORKS WITH R2)
+  // const handleDownload = (item: SavedItems) => {
+  //   try {
+  //     // Create temporary URL with unique token
+  //     const url = `${item.media.url}?download=1&t=${Date.now()}`;
+  //     const a = document.createElement('a');
+  //     a.href = url;
+  //     a.download = item.media.filename || `download.${item.mediaType === 'image' ? 'png' : item.mediaType === 'video' ? 'mp4' : 'mp3'}`;
+  //     a.style.display = 'none';
+  //     document.body.appendChild(a);
+  //     a.click();
+  //     document.body.removeChild(a);
+      
+  //     toast.success('Download started');
+  //   } catch (error) {
+  //     console.error('Download failed:', error);
+  //     toast.error('Failed to download file');
+  //   }
+  // };
+
+  // FIXED SHARE FUNCTION (WORKS WITH R2)
+  // const handleShare = async (item: SavedItems) => {
+  //   try {
+  //     if (navigator.share) {
+  //       // Create shareable URL with token
+  //       const shareUrl = `${window.location.origin}/share/${item.id}?t=${Date.now()}`;
+  //       await navigator.share({
+  //         title: 'Check out this media!',
+  //         text: `Look what I created!`,
+  //         url: shareUrl,
+  //       });
+  //     } else {
+  //       // Fallback for desktop browsers
+  //       navigator.clipboard.writeText(item.media.url);
+  //       toast.info('Link copied to clipboard');
+  //     }
+  //   } catch (error) {
+  //     if (error.name !== 'AbortError') {
+  //       console.error('Sharing failed:', error);
+  //       toast.error('Failed to share file');
+  //     }
+  //   }
+  // };
+
+
+//  const handleDownload = async (item: SavedItems) => {
+//     try {
+//       // Create a unique URL with cache-busting parameter
+//       const url = `${item.media.url}?download=true&t=${Date.now()}`;
+      
+//       // Fetch the file with credentials if needed
+//       const response = await fetch(url, {
+//         credentials: 'include',
+//         mode: 'cors'
+//       });
+      
+//       if (!response.ok) throw new Error('Failed to fetch file');
+      
+//       const blob = await response.blob();
+//       const blobUrl = URL.createObjectURL(blob);
+      
+//       // Create proper filename with extension
+//       const fileExt = item.mediaType === 'image' 
+//         ? item.media.mimeType?.split('/')[1] || 'png'
+//         : item.mediaType === 'video' ? 'mp4' : 'mp3';
+      
+//       const fileName = item.media.filename || 
+//         `download-${Date.now()}.${fileExt}`;
+      
+//       // Create and trigger download
+//       const a = document.createElement('a');
+//       a.href = blobUrl;
+//       a.download = fileName;
+//       a.style.display = 'none';
+//       document.body.appendChild(a);
+//       a.click();
+      
+//       // Cleanup
+//       setTimeout(() => {
+//         document.body.removeChild(a);
+//         URL.revokeObjectURL(blobUrl);
+//       }, 100);
+      
+//       toast.success('Download started');
+//     } catch (error) {
+//       console.error('Download failed:', error);
+//       toast.error('Failed to download file');
+      
+//       // Fallback to direct download if blob method fails
+//       const fallbackUrl = `${item.media.url}?download=true&t=${Date.now()}`;
+//       window.open(fallbackUrl, '_blank');
+//     }
+//   };
+    // FIXED SHARE FUNCTION - SHARES ACTUAL FILE
+  // const handleShare = async (item: SavedItems) => {
+  //   try {
+  //     // First fetch the file
+  //     const response = await fetch(item.media.url);
+  //     const blob = await response.blob();
+      
+  //     // Create a proper file with correct extension
+  //     const fileExt = item.mediaType === 'image' ? 
+  //       (item.media.mimeType?.split('/')[1] || 'png') :
+  //       item.mediaType === 'video' ? 'mp4' : 'mp3';
+        
+  //     const fileName = item.media.filename || 
+  //       `shared-file.${fileExt}`;
+      
+  //     const file = new File([blob], fileName, {
+  //       type: item.media.mimeType || 
+  //         (item.mediaType === 'image' ? 'image/png' : 
+  //          item.mediaType === 'video' ? 'video/mp4' : 'audio/mpeg')
+  //     });
+
+  //     if (navigator.share && navigator.canShare?.({ files: [file] })) {
+  //       await navigator.share({
+  //         files: [file],
+  //         title: 'Check out this media!',
+  //         text: `Here's a ${item.mediaType} I created`,
+  //       });
+  //     } else {
+  //       // Fallback for browsers that don't support file sharing
+  //       const url = URL.createObjectURL(blob);
+  //       const a = document.createElement('a');
+  //       a.href = url;
+  //       a.download = fileName;
+  //       document.body.appendChild(a);
+  //       a.click();
+  //       document.body.removeChild(a);
+  //       setTimeout(() => URL.revokeObjectURL(url), 100);
+  //       toast.info('File downloaded (sharing not supported)');
+  //     }
+  //   } catch (error) {
+  //     if (error.name !== 'AbortError') {
+  //       console.error('Sharing failed:', error);
+  //       toast.error('Failed to share file');
+  //     }
+  //   }
+  // };
+
+
+
   const formatBytes = (bytes: number | undefined, decimals = 2) => {
     if (bytes === 0 || bytes === undefined) return '0 Bytes';
 
@@ -229,6 +344,52 @@ export default function SavedImagesPage() {
     );
   }
 
+  const StorageStatus = () => {
+
+    if (!user || !items.length) return null;
+
+    // Calculate total used storage in MB
+    const usedMB = items.reduce((sum, item) => {
+      return sum + (item.media.filesize || 0) / (1024 * 1024);
+    }, 0);
+
+    const limitMB = user.storageLimitMB; // Default to 30 MB if not set
+    console.log("user.storagelimit", limitMB)
+    const percentage = Math.min(100, (usedMB / limitMB) * 100);
+
+    return (
+      <>
+        <div className="w-full mb-6 p-4 bg-gray-800 rounded-lg border border-gray-700">
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-sm font-medium text-gray-300">Storage</span>
+            <span className="text-sm font-medium text-gray-300">
+              : {usedMB.toFixed(2)} MB / {limitMB} MB
+            </span>
+
+          </div>
+          <div className="w-full bg-gray-700 rounded-full h-2.5">
+            <div
+              className={`h-2.5 rounded-full transition-all duration-300 ${percentage > 90 ? 'bg-red-500' : 'bg-gradient-to-r from-indigo-500 to-purple-500'
+                }`}
+              style={{ width: `${percentage}%` }}
+            ></div>
+          </div>
+
+        </div>
+
+      </>
+    );
+  };
+
+  const calculateUsedStorage = (): number => {
+    if (!items.length) return 0;
+
+    const totalBytes = items.reduce((sum, item) => {
+      return sum + (item.media.filesize || 0);
+    }, 0);
+
+    return totalBytes / (1024 * 1024); // Convert bytes to MB
+  };
   return (
     <>
       <TopHeader user={user} title="My Assets" buttonName="My Assets" />
@@ -268,11 +429,15 @@ export default function SavedImagesPage() {
               🎧 Audio
             </Button>
           </div>
+
+          <div className="ml-auto">
+            <StorageStatus />
+          </div>
         </div>
         {filteredItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16">
             <p className="text-lg text-gray-500 mb-4">
-              No {mediaType} found for {sourceTab}
+              No {mediaType} found
             </p>
             <Button onClick={() => router.push(`/generate/${mediaType}`)}>
               Generate New
@@ -372,6 +537,9 @@ export default function SavedImagesPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent
                         className="w-36 z-40"
+                        align="end"  
+                        sideOffset={1}
+
                         onClick={(e) => e.stopPropagation()}
                       >
                         <DropdownMenuItem
