@@ -56,6 +56,8 @@ const RentListing = ({
   const [activeImage, setActiveImage] = useState(validUrls[0] ?? "");
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const rappImage = rentproduct?.images[0]?.image?.url;
+
+  const href = useMemo(() => `/ai-apps/${rentproduct?.slug}`, [rentproduct]);
   // const rappImage = useMemo(() => {
   //   const img = rentproduct?.images[0]?.image;
 
@@ -110,10 +112,17 @@ const RentListing = ({
     }
   }, [rentproduct, user]);
 
-  const handleLinkClick = useCallback(() => {
+  useEffect(() => {
+    router.prefetch(href); // Background prefetch
+  }, [href, router]);
+
+
+  const handleClick = () => {
     setbuttonLoading(true);
-    router.push(`/ai-apps/${rentproduct?.slug}`);
-  }, [rentproduct, router]);
+    setTimeout(() => {
+      router.push(href); // Fast push
+    }, 300); // Small delay to show loading
+  };
 
   const handleRatingFetched = (rating: number) => {
     setTotalRating(rating);
@@ -369,11 +378,11 @@ const RentListing = ({
                     ""
                   )}
                 </p>
-                <div className="absolute bottom-2 w-full">
+                 <div className="absolute bottom-2 w-full">
                   <button
-                    className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle"
-                    // href={`/rent/${rentproduct.id}`}
-                    onClick={handleLinkClick}
+                    onClick={handleClick}
+                    disabled={buttonLoading}
+                    className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle flex items-center justify-center"
                   >
                     {buttonLoading ? <div>Loading...</div> : "Try Now"}
                   </button>

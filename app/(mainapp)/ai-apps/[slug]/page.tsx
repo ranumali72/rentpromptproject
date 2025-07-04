@@ -1,6 +1,6 @@
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
-import RentForm from "../../../../components/rent/RentForm";
 import Container from "@/components/ui/container";
 import Price from "@/components/Price";
 import Loader from "@/components/Loader";
@@ -8,7 +8,6 @@ import { Metadata, ResolvingMetadata } from "next";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Link from "next/link";
-import LikeButton from "@/components/RappLikeButton";
 import axios from "axios";
 import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import DescriptionToggle from "@/components/DescriptionToggle";
@@ -16,10 +15,12 @@ import { metadata } from "@/app/layout";
 import ImageGallery from "@/components/ImageGallery";
 import StarRating from "@/components/RatingStar";
 import { log } from "node:console";
-import { AnimatedModalDemo } from "@/components/AnimatedModalDemo";
-import GetPrompt from "@/components/ui/GetPrompt";
 import coinImage from "../../../../public/img/coin-png.png";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
+const RentForm = dynamic(() => import("../../../../components/rent/RentForm"));
+const LikeButton = dynamic(() => import("@/components/RappLikeButton"));
+const GetPrompt = dynamic(() => import("@/components/ui/GetPrompt"));
+const AnimatedModalDemo = dynamic(() => import("@/components/AnimatedModalDemo"));
 
 // import { AppleCardsCarouselDemo } from "@/components/AppleCardCarousel";
 

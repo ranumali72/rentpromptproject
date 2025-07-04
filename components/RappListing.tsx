@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Skeleton } from "./ui/skeleton";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -49,6 +49,8 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
   const [buttonLoading, setbuttonLoading] = useState<boolean>(false);
   const [totalRating, setTotalRating] = useState<number>(0);
 
+  const href = useMemo(() => `/ai-apps/${rapp?.slug}`, [rapp]);
+
   const handleRatingFetched = (rating: number) => {
     setTotalRating(rating); // Store the total rating in parent state
   };
@@ -73,6 +75,18 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
 
     return () => clearTimeout(timer);
   }, [index]);
+
+    useEffect(() => {
+    router.prefetch(href); // Background prefetch
+  }, [href, router]);
+
+
+  const handleClick = () => {
+    setLoading(true);
+    setTimeout(() => {
+      router.push(href); // Fast push
+    }, 300); // Small delay to show loading
+  };
 
   if (!rapp || !isVisible) return <RappPlaceholder />;
 
@@ -121,12 +135,6 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleLinkClick = () => {
-    setbuttonLoading(true);
-    // router.push(`/rent/${rapp.slug}`);
-    router.push(`/ai-apps/${rapp.slug}`);
   };
 
   const getRelativeTime = (dateString: string): string => {
@@ -417,12 +425,13 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   )}
                 </p>
 
-                <div className="absolute bottom-2 w-full">
+                 <div className="absolute bottom-2 w-full">
                   <button
-                    className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle"
-                    onClick={handleLinkClick}
+                    onClick={handleClick}
+                    disabled={loading}
+                    className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle flex items-center justify-center"
                   >
-                    {buttonLoading ? <div>Loading...</div> : "Try Now"}
+                    {loading ? <div>Loading...</div> : "Try Now"}
                   </button>
                 </div>
               </div>
