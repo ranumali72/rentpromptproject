@@ -183,136 +183,40 @@ export default function SavedImagesPage() {
 
 
    // FIXED DOWNLOAD FUNCTION (WORKS WITH R2)
-  const handleDownload = (item: SavedItems) => {
-    try {
-      // Create temporary URL with unique token
-      const url = `${item.media.url}?download=1&t=${Date.now()}`;
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = item.media.filename || `download.${item.mediaType === 'image' ? 'png' : item.mediaType === 'video' ? 'mp4' : 'mp3'}`;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+  // const handleDownload = (item: SavedItems) => {
+  //   try {
+  //     // Create temporary URL with unique token
+  //     const url = `${item.media.url}?download=1&t=${Date.now()}`;
+  //     const a = document.createElement('a');
+  //     a.href = url;
+  //     a.download = item.media.filename || `download.${item.mediaType === 'image' ? 'png' : item.mediaType === 'video' ? 'mp4' : 'mp3'}`;
+  //     a.style.display = 'none';
+  //     document.body.appendChild(a);
+  //     a.click();
+  //     document.body.removeChild(a);
       
-      toast.success('Download started');
-    } catch (error) {
-      console.error('Download failed:', error);
-      toast.error('Failed to download file');
-    }
-  };
+  //     toast.success('Download started');
+  //   } catch (error) {
+  //     console.error('Download failed:', error);
+  //     toast.error('Failed to download file');
+  //   }
+  // };
 
-  // FIXED SHARE FUNCTION (WORKS WITH R2)
-  const handleShare = async (item: SavedItems) => {
-    try {
-      if (navigator.share) {
-        // Create shareable URL with token
-        const shareUrl = `${window.location.origin}/share/${item.id}?t=${Date.now()}`;
-        await navigator.share({
-          title: 'Check out this media!',
-          text: `Look what I created!`,
-          url: shareUrl,
-        });
-      } else {
-        // Fallback for desktop browsers
-        navigator.clipboard.writeText(item.media.url);
-        toast.info('Link copied to clipboard');
-      }
-    } catch (error) {
-      if (error.name !== 'AbortError') {
-        console.error('Sharing failed:', error);
-        toast.error('Failed to share file');
-      }
-    }
-  };
-
-
-//  const handleDownload = async (item: SavedItems) => {
-//     try {
-//       // Create a unique URL with cache-busting parameter
-//       const url = `${item.media.url}?download=true&t=${Date.now()}`;
-      
-//       // Fetch the file with credentials if needed
-//       const response = await fetch(url, {
-//         credentials: 'include',
-//         mode: 'cors'
-//       });
-      
-//       if (!response.ok) throw new Error('Failed to fetch file');
-      
-//       const blob = await response.blob();
-//       const blobUrl = URL.createObjectURL(blob);
-      
-//       // Create proper filename with extension
-//       const fileExt = item.mediaType === 'image' 
-//         ? item.media.mimeType?.split('/')[1] || 'png'
-//         : item.mediaType === 'video' ? 'mp4' : 'mp3';
-      
-//       const fileName = item.media.filename || 
-//         `download-${Date.now()}.${fileExt}`;
-      
-//       // Create and trigger download
-//       const a = document.createElement('a');
-//       a.href = blobUrl;
-//       a.download = fileName;
-//       a.style.display = 'none';
-//       document.body.appendChild(a);
-//       a.click();
-      
-//       // Cleanup
-//       setTimeout(() => {
-//         document.body.removeChild(a);
-//         URL.revokeObjectURL(blobUrl);
-//       }, 100);
-      
-//       toast.success('Download started');
-//     } catch (error) {
-//       console.error('Download failed:', error);
-//       toast.error('Failed to download file');
-      
-//       // Fallback to direct download if blob method fails
-//       const fallbackUrl = `${item.media.url}?download=true&t=${Date.now()}`;
-//       window.open(fallbackUrl, '_blank');
-//     }
-//   };
-    // FIXED SHARE FUNCTION - SHARES ACTUAL FILE
+  // // FIXED SHARE FUNCTION (WORKS WITH R2)
   // const handleShare = async (item: SavedItems) => {
   //   try {
-  //     // First fetch the file
-  //     const response = await fetch(item.media.url);
-  //     const blob = await response.blob();
-      
-  //     // Create a proper file with correct extension
-  //     const fileExt = item.mediaType === 'image' ? 
-  //       (item.media.mimeType?.split('/')[1] || 'png') :
-  //       item.mediaType === 'video' ? 'mp4' : 'mp3';
-        
-  //     const fileName = item.media.filename || 
-  //       `shared-file.${fileExt}`;
-      
-  //     const file = new File([blob], fileName, {
-  //       type: item.media.mimeType || 
-  //         (item.mediaType === 'image' ? 'image/png' : 
-  //          item.mediaType === 'video' ? 'video/mp4' : 'audio/mpeg')
-  //     });
-
-  //     if (navigator.share && navigator.canShare?.({ files: [file] })) {
+  //     if (navigator.share) {
+  //       // Create shareable URL with token
+  //       const shareUrl = `${window.location.origin}/share/${item.id}?t=${Date.now()}`;
   //       await navigator.share({
-  //         files: [file],
   //         title: 'Check out this media!',
-  //         text: `Here's a ${item.mediaType} I created`,
+  //         text: `Look what I created!`,
+  //         url: shareUrl,
   //       });
   //     } else {
-  //       // Fallback for browsers that don't support file sharing
-  //       const url = URL.createObjectURL(blob);
-  //       const a = document.createElement('a');
-  //       a.href = url;
-  //       a.download = fileName;
-  //       document.body.appendChild(a);
-  //       a.click();
-  //       document.body.removeChild(a);
-  //       setTimeout(() => URL.revokeObjectURL(url), 100);
-  //       toast.info('File downloaded (sharing not supported)');
+  //       // Fallback for desktop browsers
+  //       navigator.clipboard.writeText(item.media.url);
+  //       toast.info('Link copied to clipboard');
   //     }
   //   } catch (error) {
   //     if (error.name !== 'AbortError') {
@@ -321,6 +225,102 @@ export default function SavedImagesPage() {
   //     }
   //   }
   // };
+
+
+ const handleDownload = async (item: SavedItems) => {
+    try {
+      // Create a unique URL with cache-busting parameter
+      const url = `${item.media.url}?download=true&t=${Date.now()}`;
+      
+      // Fetch the file with credentials if needed
+      const response = await fetch(url, {
+        credentials: 'include',
+        mode: 'cors'
+      });
+      
+      if (!response.ok) throw new Error('Failed to fetch file');
+      
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      
+      // Create proper filename with extension
+      const fileExt = item.mediaType === 'image' 
+        ? item.media.mimeType?.split('/')[1] || 'png'
+        : item.mediaType === 'video' ? 'mp4' : 'mp3';
+      
+      const fileName = item.media.filename || 
+        `download-${Date.now()}.${fileExt}`;
+      
+      // Create and trigger download
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = fileName;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      
+      // Cleanup
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(blobUrl);
+      }, 100);
+      
+      toast.success('Download started');
+    } catch (error) {
+      console.error('Download failed:', error);
+      toast.error('Failed to download file');
+      
+      // Fallback to direct download if blob method fails
+      const fallbackUrl = `${item.media.url}?download=true&t=${Date.now()}`;
+      window.open(fallbackUrl, '_blank');
+    }
+  };
+    //FIXED SHARE FUNCTION - SHARES ACTUAL FILE
+  const handleShare = async (item: SavedItems) => {
+    try {
+      // First fetch the file
+      const response = await fetch(item.media.url);
+      const blob = await response.blob();
+      
+      // Create a proper file with correct extension
+      const fileExt = item.mediaType === 'image' ? 
+        (item.media.mimeType?.split('/')[1] || 'png') :
+        item.mediaType === 'video' ? 'mp4' : 'mp3';
+        
+      const fileName = item.media.filename || 
+        `shared-file.${fileExt}`;
+      
+      const file = new File([blob], fileName, {
+        type: item.media.mimeType || 
+          (item.mediaType === 'image' ? 'image/png' : 
+           item.mediaType === 'video' ? 'video/mp4' : 'audio/mpeg')
+      });
+
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'Check out this media!',
+          text: `Here's a ${item.mediaType} I created`,
+        });
+      } else {
+        // Fallback for browsers that don't support file sharing
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 100);
+        toast.info('File downloaded (sharing not supported)');
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        console.error('Sharing failed:', error);
+        toast.error('Failed to share file');
+      }
+    }
+  };
 
 
 
