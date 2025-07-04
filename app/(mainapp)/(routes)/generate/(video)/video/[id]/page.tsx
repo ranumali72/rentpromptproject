@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -6,7 +7,7 @@ import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Download, Zap } from "lucide-react";
+import { ArrowLeft, Copy, Download, Zap, Save, Share2 } from "lucide-react";
 import { Label } from "@radix-ui/react-dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useParams, useRouter } from "next/navigation";
@@ -17,6 +18,9 @@ import ModelSettings from "@/components/ModelSettings"; // Import your ModelSett
 import ImageUploader from "@/components/ui/ImageUploader";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
+import { SaveMediaButton } from "@/components/SaveMediaButton";
+
+import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 
 interface Model {
   settings: any;
@@ -187,7 +191,52 @@ const ModelDetails = () => {
     }
   };
 
-  //handle download function
+
+  const handleShareVideo = async () => {
+    try {
+      const response = await fetch(output); // 'output' is your video src
+      const blob = await response.blob();
+      const file = new File([blob], "shared-video.mp4", { type: "video/mp4" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "Check out this video!",
+          text: "Here's a video I generated.",
+        });
+      } else {
+        toast.error("Video sharing is not supported on this browser.");
+      }
+    } catch (error) {
+      console.error("Error sharing video:", error);
+    }
+  };
+const handleDownloadVideo = async () => {
+  try {
+    // Fetch the video file
+    const response = await fetch(output);
+    const blob = await response.blob();
+    
+    // Create a download link
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'downloaded-video.mp4'; // You can customize the filename here
+    
+    // Append to the body, click and then remove
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    
+    // Revoke the object URL to free up memory
+    window.URL.revokeObjectURL(url);
+    
+  } catch (error) {
+    console.error("Error downloading video:", error);
+    toast.error("Failed to download video");
+  }
+};
+
 
   const handleSettingsChange = (
     updatedSettings: Record<string, number | string>
@@ -378,19 +427,19 @@ const ModelDetails = () => {
 
             {/* Output Section */}
             {output ? (
-              <div className="rounded-lg relative h-fit bg-indigo-600">
-                <div
-                  className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                  // onClick={handleDownload}
-                >
-                  {/* {spinLoading ? (
-                        <div className="loader"></div>
-                      ) : (
-                        <Download className="" />
-                      )} */}
+              <div className="relative w-fit">
+                <div className="absolute -top-4 -right-2 z-10">
+                  <MediaActionsDropdown
+                    output={output}
+                    mediaType="video"
+                    sourceType="model"
+                    sourceName={model?.name}
+                  onDownload={handleDownloadVideo}
+                    onShare={handleShareVideo}
+                  />
                 </div>
                 <video
-                  className="rounded-lg shadow-lg"
+                  className="rounded-lg shadow-lg mt-10"
                   controls
                   width="640"
                   height="360"

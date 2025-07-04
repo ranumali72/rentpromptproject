@@ -1,3 +1,5 @@
+
+
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -6,7 +8,7 @@ import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
-import { Copy, Download, Pencil, Zap } from "lucide-react";
+import { Copy, Download, Pencil, Zap, Save, Share2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import coinImage from "../../public/img/coin-png.png";
@@ -25,6 +27,8 @@ import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 // import { Textarea } from "../ui/textarea";
 import { UpdatedTextArea } from "../ui/updatedTextArea";
 import { useSetCoinBalance } from "@/lib/userStore";
+import { SaveMediaButton } from "@/components/SaveMediaButton";
+import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 
 interface RentFormProps {
   rapp: any;
@@ -180,7 +184,10 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
         // setOutput(runResponse.output.result || runResponse.output[0]);
         setData(runResponse.output);
       } else if (rapp.modelType === "audio") {
-        const newAudioFile = runResponse?.output;
+        const newAudioFile = output.audioUrl || output?.runResponse?.data?.audio?.url;
+        console.log("Audio URL from model:", newAudioFile); // Log the URL
+        console.log("Model details:", rapp.name);
+        setAudioFile(null);
         setAudioFile(newAudioFile);
         setAudioKey((prevKey) => prevKey + 1);
         setOutput(runResponse.output)
@@ -233,7 +240,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       const plainText = output
         .replace(/[#*_`>-]/g, "") // remove markdown symbols
         .replace(/\n{2,}/g, "\n"); // collapse extra line breaks
-  
+
       navigator.clipboard.writeText(plainText).then(
         () => {
           toast.success("Output copied to clipboard");
@@ -247,7 +254,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       );
     }
   };
-  
+
   const [text, setText] = useState("");
   const [showOptions, setShowOptions] = useState(false);
 
@@ -291,7 +298,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     `;
 
     container.innerHTML = styledHtml;
-    container.style.position =  "absolute";
+    container.style.position = "absolute";
     container.style.top = "-9999px";
     document.body.appendChild(container);
     container.appendChild(style); // append style after content is there
@@ -326,7 +333,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     }, 300);
   };
 
- 
+
 
   const handleDownloadWord = () => {
 
@@ -387,7 +394,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
     };
   }, []);
 
-  const handleDownload = async () => {
+  const handleDownloadImage = async () => {
     setSpinLoading(true);
     if (output) {
       try {
@@ -416,6 +423,150 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
       toast.error("No output URL provided for download.");
     }
   };
+
+  const handleShareImage = async () => {
+    try {
+      const response = await fetch(output); // output is the image src
+      const blob = await response.blob();
+      const file = new File([blob], "shared-image.jpg", { type: blob.type });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "Check this out!",
+          text: "Here's the image I generated.",
+        });
+      } else {
+        alert("Sharing not supported on this browser.");
+      }
+    } catch (error) {
+      console.error("Error sharing image:", error);
+    }
+  };
+
+
+  const handleShareVideo = async () => {
+    try {
+      const response = await fetch(videoOutput); // videoOutput = base64 or blob URL
+      const blob = await response.blob();
+      const file = new File([blob], "shared-video.mp4", { type: "video/mp4" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "Check out this video!",
+          text: "Here's a video I generated.",
+        });
+      } else {
+        alert("Video sharing is not supported on this browser.");
+      }
+    } catch (error) {
+      console.error("Error sharing video:", error);
+    }
+  };
+  const handleDownloadVideo = async () => {
+    try {
+      // Fetch the video file
+      const response = await fetch(videoOutput);
+      const blob = await response.blob();
+
+      // Create a download link
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'downloaded-video.mp4'; // You can customize the filename here
+
+      // Append to the body, click and then remove
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      // Revoke the object URL to free up memory
+      window.URL.revokeObjectURL(url);
+
+    } catch (error) {
+      console.error("Error downloading video:", error);
+      toast.error("Failed to download video");
+    }
+  };
+
+  const handleDownloadAudio = async () => {
+    if (!audioFile) {
+      toast.error("No audio file available to download");
+      return;
+    }
+
+    try {
+      let downloadUrl = audioFile;
+      let blob; // To hold the blob for cleanup if needed
+
+      // Handle blob URLs (from MediaRecorder etc.)
+      if (audioFile.startsWith('blob:')) {
+        const response = await fetch(audioFile);
+        blob = await response.blob();
+        downloadUrl = window.URL.createObjectURL(blob);
+      }
+      // Handle external URLs - we need to fetch them first to force download
+      else if (audioFile.startsWith('http')) {
+        const response = await fetch(audioFile);
+        blob = await response.blob();
+        downloadUrl = window.URL.createObjectURL(blob);
+      }
+
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = `audio-output-${Date.now()}.${blob?.type.includes('mp3') ? 'mp3' : 'wav'}`;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+
+      // Cleanup
+      setTimeout(() => {
+        document.body.removeChild(link);
+        if (downloadUrl.startsWith('blob:')) {
+          window.URL.revokeObjectURL(downloadUrl);
+        }
+      }, 100);
+
+
+    } catch (error) {
+      toast.error("Failed to download audio");
+      console.error("Download error:", error);
+    }
+  };
+  const handleShareAudio = async () => {
+    if (audioFile) {
+      try {
+        if (navigator.share) {
+          // First fetch the audio file as a blob
+          const response = await fetch(audioFile);
+          const blob = await response.blob();
+
+          // Create a File object from the blob
+          const file = new File([blob], 'audio-output.wav', { type: 'audio/wav' });
+
+          // Share the file
+          await navigator.share({
+            title: 'Audio Output',
+            text: `Check out this audio generated by ${rapp?.name}`,
+            files: [file],
+          });
+        } else {
+          // Fallback for browsers that don't support the Web Share API
+          await navigator.clipboard.writeText(audioFile);
+          toast.success("Audio link copied to clipboard");
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          console.error("Share error:", error);
+          toast.error("Failed to share audio");
+        }
+      }
+    } else {
+      toast.error("No audio file available to share");
+    }
+  };
+
 
   const handleImageClick = () => {
     setIsModalOpen(true);
@@ -835,12 +986,16 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                 {rapp.modelType === "image" ? (
                   <>
                     <h1 className="text-xl font-bold mb-4">Output:</h1>
-                    <div className="relative flex-1">
-                      <div
-                        className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-indigo-800 rounded-full"
-                        onClick={handleDownload}
-                      >
-                        <Download />
+                    <div className="rounded-lg relative h-fit ">
+                      <div className="absolute -top-12 right-2 z-10">
+                        <MediaActionsDropdown
+                          output={output}
+                          mediaType="image"
+                          sourceType="ai-apps"
+                          sourceName={rapp?.name}
+                          onDownload={handleDownloadImage}
+                          onShare={handleShareImage}
+                        />
                       </div>
 
                       {/* Image Component */}
@@ -851,14 +1006,19 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
                 {rapp.modelType === "video" ? (
                   <div className="rounded-lg relative h-fit">
-                    <div
-                      className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                      onClick={handleDownload}
-                    >
-                      <Download className="" />
+                    <div className="absolute -top-14 right-0">
+                      <MediaActionsDropdown
+                        output={videoOutput}
+                        mediaType="video"
+                        sourceType="ai-apps"
+                        sourceName={rapp?.name}
+                        onDownload={handleDownloadVideo}
+                        onShare={handleShareVideo}
+                      // No onDownload for videos
+                      />
                     </div>
                     <video
-                      className="rounded-lg shadow-lg"
+                      className="rounded-lg shadow-lg mt-10"
                       controls
                       width="640"
                       height="360"
@@ -875,7 +1035,17 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                       <h2 className="text-lg font-semibold text-yellow-400 mb-4">
                         Audio Output:
                       </h2>
-                      <audio key={audioKey} controls className="w-full">
+                      <div className="absolute top-0 right-0 flex space-x-2 p-2">
+                        <MediaActionsDropdown
+                          output={audioFile}
+                          mediaType="audio"
+                          sourceType="ai-apps"
+                          sourceName={rapp?.name}
+                          onDownload={handleDownloadAudio}
+                          onShare={handleShareAudio}
+                        />
+                      </div>
+                      <audio key={audioKey} controls className="w-full" onPlay={(e) => e.stopPropagation()}>
                         <source src={audioFile} type="audio/mpeg" />
                         Your browser does not support the audio tag.
                       </audio>

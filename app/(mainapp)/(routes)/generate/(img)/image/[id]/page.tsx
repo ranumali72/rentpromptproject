@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -6,7 +7,7 @@ import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Download, Zap } from "lucide-react";
+import { ArrowLeft, Copy, Download, Zap, Save, Share2 } from "lucide-react";
 import { Label } from "@radix-ui/react-dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useParams, useRouter } from "next/navigation";
@@ -19,6 +20,9 @@ import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 import { render } from "@react-email/components";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
+import { SaveMediaButton } from "@/components/SaveMediaButton";
+import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
+
 
 export interface Model {
   id: string;
@@ -91,18 +95,18 @@ const ModelDetails = () => {
 
       const modelSettingsWithSeed = modelSettings
         ? {
-            ...modelSettings,
-            seed: modelSettings.seed
-              ? parseInt(modelSettings.seed as string, 10)
-              : undefined, // Convert seed to integer if it exists
-          }
+          ...modelSettings,
+          seed: modelSettings.seed
+            ? parseInt(modelSettings.seed as string, 10)
+            : undefined, // Convert seed to integer if it exists
+        }
         : model.settings.reduce(
-            (acc, setting) => {
-              acc[setting.name] = setting.type === "integer" ? 0 : ""; // Default values based on type
-              return acc;
-            },
-            {} as Record<string, any>
-          );
+          (acc, setting) => {
+            acc[setting.name] = setting.type === "integer" ? 0 : ""; // Default values based on type
+            return acc;
+          },
+          {} as Record<string, any>
+        );
 
       // Run the model and get the response
       const { data: runResponse } = await axios.post(
@@ -124,7 +128,7 @@ const ModelDetails = () => {
 
       if(output.error || output === null) {
         toast.error("Currently Model are not available, Please try after some time.");
-        const emailResponse  = await fetch("/api/model-error-email-sent", {
+        const emailResponse = await fetch("/api/model-error-email-sent", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -213,7 +217,7 @@ const ModelDetails = () => {
     }
   };
 
-  const handleDownload = async () => {
+  const handleDownloadImage = async () => {
     if (output) {
       try {
         const response = await axios.get(output, { responseType: "blob" });
@@ -240,6 +244,61 @@ const ModelDetails = () => {
       toast.error("No output URL provided for download.");
     }
   };
+
+ const handleShareImage = async () => {
+  try {
+    // First try to download (works everywhere)
+    const response = await fetch(output);
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'shared-image.jpg';
+    
+    // Check for Web Share API (mobile browsers)
+    if (navigator.share) {
+      try {
+        const file = new File([blob], "shared-image.jpg", { type: blob.type });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: "Check this out!",
+            text: "Here's the image I generated.",
+          });
+          return; // Success - exit early
+        }
+      } catch (shareError) {
+        console.log("Web Share failed, trying other methods");
+      }
+    }
+    
+    // Check for Clipboard API (modern browsers)
+    if (navigator.clipboard && navigator.clipboard.write) {
+      try {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            [blob.type]: blob
+          })
+        ]);
+        alert("Image copied to clipboard! You can paste it in chats or emails.");
+        return;
+      } catch (clipboardError) {
+        console.log("Clipboard copy failed, falling back to download");
+      }
+    }
+    
+    // Final fallback - trigger download
+    a.click();
+    alert("Image downloaded! You can now share it from your downloads folder.");
+    
+    // Clean up
+    setTimeout(() => URL.revokeObjectURL(url), 100);
+    
+  } catch (error) {
+    console.error("Sharing failed:", error);
+    alert("Sharing failed. Right-click the image and select 'Save image as...'");
+  }
+};
 
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
@@ -471,17 +530,26 @@ const ModelDetails = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="relative flex-1">
-                    <div
-                      className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
-                      onClick={handleDownload}
-                    >
-                      <Download />
-                    </div>
+                  <div className="w-full mt-8 flex flex-col items-end">
 
-                    {/* Image Component */}
-                    <ImageWithAspectRatio imageSrc={output} />
+                    <div className="relative w-fit">
+
+                      <div className="absolute -top-12 right-2 z-10">
+                        <MediaActionsDropdown
+                          output={output}
+                          mediaType="image"
+                          sourceType="model"
+                          sourceName={model?.name}
+                          onDownload={handleDownloadImage}
+                          onShare={handleShareImage}
+                        />
+                      </div>
+
+                      {/* Image Component */}
+                      <ImageWithAspectRatio imageSrc={output} />
+                    </div>
                   </div>
+
                 )}
               </div>
             ) : (

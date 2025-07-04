@@ -169,6 +169,15 @@ const AccountDropdown4 = ({ user }) => {
                 Payout
               </span>
             </Link>
+              <Link prefetch={true}
+              href="/dashboard/my-assets"
+              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
+            >
+              <span className="flex items-center gap-2">
+                <Icons.myassetsicon className=" h-5 w-5 " />
+                My Assets
+              </span>
+            </Link>
             <Link prefetch={true}
               href="/purchases"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
