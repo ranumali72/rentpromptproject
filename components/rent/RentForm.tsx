@@ -985,7 +985,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
                 {rapp.modelType === "image" ? (
                   <>
-                    <h1 className="text-xl font-bold mb-4">Output:</h1>
+                    <h2 className="text-lg font-semibold text-yellow-400 mb-4">
+                        Image Output:
+                      </h2>
                     <div className="rounded-lg relative h-fit ">
                       <div className="absolute -top-12 right-2 z-10">
                         <MediaActionsDropdown
@@ -1006,6 +1008,9 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
 
                 {rapp.modelType === "video" ? (
                   <div className="rounded-lg relative h-fit">
+                    <h2 className="text-lg font-semibold text-yellow-400 mb-4">
+                        Video Output:
+                      </h2>
                     <div className="absolute -top-14 right-0">
                       <MediaActionsDropdown
                         output={videoOutput}

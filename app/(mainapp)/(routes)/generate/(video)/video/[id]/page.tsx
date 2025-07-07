@@ -427,28 +427,34 @@ const handleDownloadVideo = async () => {
 
             {/* Output Section */}
             {output ? (
-              <div className="relative w-fit">
-                  <div className="absolute -top-4 right-2 z-10">
-                  <MediaActionsDropdown
-                    output={output}
-                    mediaType="video"
-                    sourceType="model"
-                    sourceName={model?.name}
-                  onDownload={handleDownloadVideo}
-                    onShare={handleShareVideo}
-                  />
+             
+              <div className="w-full mt-2 flex flex-col items-end">
+                <div className="relative w-fit">
+                  {/* Row: Output label + Dropdown */}
+                  <div className="flex items-center justify-between w-full mb-4">
+                    <h2 className="text-lg font-semibold text-yellow-400 mr-4">
+                      Output:
+                    </h2>
+                    <MediaActionsDropdown
+                      output={output}
+                      mediaType="video"
+                      sourceType="model"
+                      sourceName={model?.name}
+                      onDownload={handleDownloadVideo}
+                      onShare={handleShareVideo} />
+                  </div>
+
+                  {/* video Component */}
+                  <video className="rounded-lg shadow-lg mt-10"
+                    controls
+                    width="640"
+                    height="360">
+                    <source src={output} type="video/mp4" />
+                    Your browser does not support the video tag.
+                  </video>
                 </div>
-                <video
-                  className="rounded-lg shadow-lg mt-10"
-                  controls
-                  width="640"
-                  height="360"
-                >
-                  {/* <source src={output} type="video/mp4" /> */}
-                  <source src={output} type="video/mp4" />
-                  Your browser does not support the video tag.
-                </video>
               </div>
+
             ) : (
               // ""}
               <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">

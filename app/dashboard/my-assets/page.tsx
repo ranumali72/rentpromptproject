@@ -18,6 +18,8 @@ import {
 import { Dialog, DialogContent, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
 import { ChevronLeft, ChevronRight, Cross } from "lucide-react";
 import { Cross1Icon } from "@radix-ui/react-icons";
+import { StoragePurchaseModal } from "@/components/StoragePurchaseModal";
+import ConfirmationModal from "@/components/ui/dashboard/confirmdelete";
 
 
 interface SavedItems {
@@ -53,17 +55,19 @@ export default function SavedImagesPage() {
   const router = useRouter();
   const [currentlyPlaying, setCurrentlyPlaying] = useState(null);
   const videoRef = useRef(null);
-
- useEffect(() => {
+  // In your component where you handle deletions:
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState<string | null>(null);
+  useEffect(() => {
     const fetchSavedImages = async () => {
       try {
         setLoading(true);
         const response = await fetch("/api/myassets/get-all-assets?limit=0");
         if (!response.ok) throw new Error("Failed to fetch images");
-        const responseData = await response.json(); 
-        console.log("data", responseData)
-     setItems(responseData.data || [])
-        console.log("responseData.data",responseData.data)
+        const responseData = await response.json();
+      
+        setItems(responseData.data || [])
+      
       } catch (error) {
 
         toast.error("Failed to load your saved images");
@@ -104,220 +108,88 @@ export default function SavedImagesPage() {
 
 
 
-  const handleDelete = async (itemID: string) => {
-  
-  
-  try {
-    const response = await fetch(`/api/myassets/${itemID}`, {
-      method: "DELETE",
-    });
-    
-    if (!response.ok) throw new Error("Failed to delete image");
-    
-    setItems((prev) => prev.filter((item) => item.id !== itemID));
-    toast.success("asset deleted successfully");
-  } catch (error) {
-    console.error("Error deleting image:", error);
-    toast.error("Failed to delete image");
-  }
-};
+  const handleDeleteClick = (itemID: string) => {
+    setItemToDelete(itemID);
+    setIsDeleteModalOpen(true);
+  };
 
+  const handleConfirmDelete = async () => {
+    if (!itemToDelete) return;
 
-
-
-  // const handleDownload = async (item: SavedItems) => {
-  //   try {
-  //     const response = await fetch(item.media.url);
-  //     const blob = await response.blob();
-      
-  //     const url = window.URL.createObjectURL(blob);
-  //     const a = document.createElement('a');
-  //     a.href = url;
-  //     a.download = item.media.filename || `download.${item.mediaType === 'image' ? 'png' : item.mediaType === 'video' ? 'mp4' : 'mp3'}`;
-  //     document.body.appendChild(a);
-  //     a.click();
-  //     document.body.removeChild(a);
-  //     window.URL.revokeObjectURL(url);
-      
-  //     toast.success('Download started');
-  //   } catch (error) {
-  //     console.error('Download failed:', error);
-  //     toast.error('Failed to download file');
-  //   }
-  // };
-
-  // // Share function
-  // const handleShare = async (item: SavedItems) => {
-  //   try {
-  //     const response = await fetch(item.media.url);
-  //     const blob = await response.blob();
-  //     const file = new File([blob], item.media.filename || `shared.${item.mediaType === 'image' ? 'png' : item.mediaType === 'video' ? 'mp4' : 'mp3'}`, {
-  //       type: item.media.mimeType || 'application/octet-stream'
-  //     });
-
-  //     if (navigator.share) {
-  //       await navigator.share({
-  //         files: [file],
-  //         title: 'Check out this media!',
-  //       });
-  //     } else {
-  //       // Fallback for browsers without Web Share API
-  //       const url = window.URL.createObjectURL(blob);
-  //       const a = document.createElement('a');
-  //       a.href = url;
-  //       a.download = file.name;
-  //       document.body.appendChild(a);
-  //       a.click();
-  //       document.body.removeChild(a);
-  //       window.URL.revokeObjectURL(url);
-  //       toast.info('File downloaded instead (sharing not supported)');
-  //     }
-  //   } catch (error) {
-  //     if (error.name !== 'AbortError') {
-  //       console.error('Sharing failed:', error);
-  //       toast.error('Failed to share file');
-  //     }
-  //   }
-  // };
-
-
-
-   // FIXED DOWNLOAD FUNCTION (WORKS WITH R2)
-  // const handleDownload = (item: SavedItems) => {
-  //   try {
-  //     // Create temporary URL with unique token
-  //     const url = `${item.media.url}?download=1&t=${Date.now()}`;
-  //     const a = document.createElement('a');
-  //     a.href = url;
-  //     a.download = item.media.filename || `download.${item.mediaType === 'image' ? 'png' : item.mediaType === 'video' ? 'mp4' : 'mp3'}`;
-  //     a.style.display = 'none';
-  //     document.body.appendChild(a);
-  //     a.click();
-  //     document.body.removeChild(a);
-      
-  //     toast.success('Download started');
-  //   } catch (error) {
-  //     console.error('Download failed:', error);
-  //     toast.error('Failed to download file');
-  //   }
-  // };
-
-  // // FIXED SHARE FUNCTION (WORKS WITH R2)
-  // const handleShare = async (item: SavedItems) => {
-  //   try {
-  //     if (navigator.share) {
-  //       // Create shareable URL with token
-  //       const shareUrl = `${window.location.origin}/share/${item.id}?t=${Date.now()}`;
-  //       await navigator.share({
-  //         title: 'Check out this media!',
-  //         text: `Look what I created!`,
-  //         url: shareUrl,
-  //       });
-  //     } else {
-  //       // Fallback for desktop browsers
-  //       navigator.clipboard.writeText(item.media.url);
-  //       toast.info('Link copied to clipboard');
-  //     }
-  //   } catch (error) {
-  //     if (error.name !== 'AbortError') {
-  //       console.error('Sharing failed:', error);
-  //       toast.error('Failed to share file');
-  //     }
-  //   }
-  // };
-
-
- const handleDownload = async (item: SavedItems) => {
     try {
-      // Create a unique URL with cache-busting parameter
-      const url = `${item.media.url}?download=true&t=${Date.now()}`;
-      
-      // Fetch the file with credentials if needed
-      const response = await fetch(url, {
-        credentials: 'include',
-        mode: 'cors'
+      const response = await fetch(`/api/myassets/${itemToDelete}`, {
+        method: "DELETE",
       });
-      
-      if (!response.ok) throw new Error('Failed to fetch file');
-      
-      const blob = await response.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      
-      // Create proper filename with extension
-      const fileExt = item.mediaType === 'image' 
-        ? item.media.mimeType?.split('/')[1] || 'png'
-        : item.mediaType === 'video' ? 'mp4' : 'mp3';
-      
-      const fileName = item.media.filename || 
-        `download-${Date.now()}.${fileExt}`;
-      
-      // Create and trigger download
-      const a = document.createElement('a');
-      a.href = blobUrl;
-      a.download = fileName;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      
-      // Cleanup
-      setTimeout(() => {
-        document.body.removeChild(a);
-        URL.revokeObjectURL(blobUrl);
-      }, 100);
-      
-      toast.success('Download started');
+      if (!response.ok) throw new Error("Failed to delete image");
+      setItems((prev) => prev.filter((item) => item.id !== itemToDelete));
+      toast.success("Image deleted successfully");
     } catch (error) {
-      console.error('Download failed:', error);
-      toast.error('Failed to download file');
-      
-      // Fallback to direct download if blob method fails
-      const fallbackUrl = `${item.media.url}?download=true&t=${Date.now()}`;
-      window.open(fallbackUrl, '_blank');
+      console.error("Error deleting image:", error);
+      toast.error("Failed to delete image");
+    } finally {
+      setIsDeleteModalOpen(false);
+      setItemToDelete(null);
     }
   };
-    //FIXED SHARE FUNCTION - SHARES ACTUAL FILE
+
+  const handleDownload = async (item: SavedItems) => {
+    try {
+      const proxyUrl = `/api/proxy-image?url=${encodeURIComponent(item.media.url)}`;
+      const response = await fetch(proxyUrl);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = item.media.filename || `download.${item.mediaType}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Error downloading file:", error);
+      toast.error("Failed to download file");
+    }
+  };
+
   const handleShare = async (item: SavedItems) => {
     try {
-      // First fetch the file
-      const response = await fetch(item.media.url);
+      // First, fetch the file
+      const proxyUrl = `/api/proxy-image?url=${encodeURIComponent(item.media.url)}`;
+      const response = await fetch(proxyUrl);
+      if (!response.ok) throw new Error('Failed to fetch file');
       const blob = await response.blob();
-      
-      // Create a proper file with correct extension
-      const fileExt = item.mediaType === 'image' ? 
-        (item.media.mimeType?.split('/')[1] || 'png') :
-        item.mediaType === 'video' ? 'mp4' : 'mp3';
-        
-      const fileName = item.media.filename || 
-        `shared-file.${fileExt}`;
-      
-      const file = new File([blob], fileName, {
-        type: item.media.mimeType || 
-          (item.mediaType === 'image' ? 'image/png' : 
-           item.mediaType === 'video' ? 'video/mp4' : 'audio/mpeg')
+      const file = new File([blob], item.media.filename || `file.${item.mediaType}`, {
+        type: item.media.mimeType || blob.type,
       });
 
-      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+      // Check if Web Share API supports files
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
+          title: item.media.filename || 'My Media',
           files: [file],
-          title: 'Check out this media!',
-          text: `Here's a ${item.mediaType} I created`,
         });
       } else {
         // Fallback for browsers that don't support file sharing
-        const url = URL.createObjectURL(blob);
+        // Create a temporary download link
+        const url = URL.createObjectURL(file);
         const a = document.createElement('a');
         a.href = url;
-        a.download = fileName;
+        a.download = file.name;
         document.body.appendChild(a);
         a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 100);
-        toast.info('File downloaded (sharing not supported)');
+
+        // Clean up
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 100);
+
+        toast.success("File downloaded - you can now share it manually");
       }
     } catch (error) {
       if (error.name !== 'AbortError') {
-        console.error('Sharing failed:', error);
-        toast.error('Failed to share file');
+        console.error("Error sharing file:", error);
+        toast.error("Failed to share file");
       }
     }
   };
@@ -345,8 +217,9 @@ export default function SavedImagesPage() {
   }
 
   const StorageStatus = () => {
+    const [showPurchaseModal, setShowPurchaseModal] = useState(false);
 
-    if (!user || !items.length) return null;
+    if (!user) return null;
 
     // Calculate total used storage in MB
     const usedMB = items.reduce((sum, item) => {
@@ -354,29 +227,41 @@ export default function SavedImagesPage() {
     }, 0);
 
     const limitMB = user.storageLimitMB; // Default to 30 MB if not set
-    console.log("user.storagelimit", limitMB)
+  
     const percentage = Math.min(100, (usedMB / limitMB) * 100);
 
     return (
       <>
-        <div className="w-full mb-6 p-4 bg-gray-800 rounded-lg border border-gray-700">
-          <div className="flex justify-between items-center mb-2">
-            <span className="text-sm font-medium text-gray-300">Storage</span>
-            <span className="text-sm font-medium text-gray-300">
-              : {usedMB.toFixed(2)} MB / {limitMB} MB
-            </span>
-
+        <div className="flex items-center gap-4 ml-auto">
+          <div className="text-sm text-gray-300">
+            <div className="w-30 h-2 bg-gray-700 rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${percentage > 90
+                  ? 'bg-red-500'
+                  : 'bg-gradient-to-r from-indigo-500 to-purple-500'
+                  }`}
+                style={{ width: `${percentage}%` }}
+              ></div>
+            </div>
+            Storage: {usedMB.toFixed(1)}/{limitMB} MB
           </div>
-          <div className="w-full bg-gray-700 rounded-full h-2.5">
-            <div
-              className={`h-2.5 rounded-full transition-all duration-300 ${percentage > 90 ? 'bg-red-500' : 'bg-gradient-to-r from-indigo-500 to-purple-500'
-                }`}
-              style={{ width: `${percentage}%` }}
-            ></div>
-          </div>
-
+          <Button
+            onClick={() => setShowPurchaseModal(true)}
+            size="sm"
+            className="h-8 px-3 text-xs bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white"
+          >
+            Purchase Storage
+          </Button>
         </div>
 
+        <StoragePurchaseModal
+          isOpen={showPurchaseModal}
+          onClose={() => setShowPurchaseModal(false)}
+          onPurchaseSuccess={(newLimit) => {
+            setUser({ ...user, storageLimitMB: newLimit });
+            toast.success(`Storage limit increased to ${newLimit}MB!`);
+          }}
+        />
       </>
     );
   };
@@ -393,10 +278,9 @@ export default function SavedImagesPage() {
   return (
     <>
       <TopHeader user={user} title="My Assets" buttonName="My Assets" />
-      <div className="container mx-auto px-4 pb-8">
+      <div className=" mx-auto px-4 pb-8">
         {/* Media Type Buttons */}
-        <div className="flex flex-wrap items-center gap-4 mb-8">
-
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
           <div className="flex gap-2">
             <Button
               size="sm"
@@ -430,7 +314,7 @@ export default function SavedImagesPage() {
             </Button>
           </div>
 
-          <div className="ml-auto">
+          <div className="w-full sm:w-auto sm:text-right">
             <StorageStatus />
           </div>
         </div>
@@ -448,6 +332,7 @@ export default function SavedImagesPage() {
             {filteredItems.map((item) => {
               const isVideo = item.mediaType === "video";
               const isAudio = item.mediaType === "audio";
+
 
               return (
                 <div
@@ -537,7 +422,7 @@ export default function SavedImagesPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent
                         className="w-36 z-40"
-                        align="end"  
+                        align="end"
                         sideOffset={1}
 
                         onClick={(e) => e.stopPropagation()}
@@ -545,7 +430,7 @@ export default function SavedImagesPage() {
                         <DropdownMenuItem
                           onClick={(e) => {
                             e.stopPropagation();
-                           handleDownload(item);
+                            handleDownload(item);
                           }}
                         >
                           Download
@@ -562,12 +447,13 @@ export default function SavedImagesPage() {
                         <DropdownMenuItem
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleDelete(item.id);
+                            handleDeleteClick(item.id);
                           }}
                           className="text-red-600 focus:text-red-600"
                         >
                           Delete
                         </DropdownMenuItem>
+
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
@@ -647,6 +533,13 @@ export default function SavedImagesPage() {
         </Dialog>
 
       </div>
+      <ConfirmationModal
+        isOpen={isDeleteModalOpen}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setIsDeleteModalOpen(false)}
+        title="Confirm Deletion"
+        message="Are you sure you want to delete this asset ? "
+      />
     </>
   );
 }

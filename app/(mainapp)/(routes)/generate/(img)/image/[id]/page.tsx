@@ -280,7 +280,7 @@ const ModelDetails = () => {
             [blob.type]: blob
           })
         ]);
-        alert("Image copied to clipboard! You can paste it in chats or emails.");
+        toast.error("Image copied to clipboard! You can paste it in chats or emails.");
         return;
       } catch (clipboardError) {
         console.log("Clipboard copy failed, falling back to download");
@@ -324,7 +324,7 @@ const ModelDetails = () => {
           onClick={() => router.push("/generate/image")}
           className="text-white px-3 bg-indigo-700 py-2 my-1 ml-4 rounded-lg shadow-md hover:bg-indigo-600 transition-all duration-200"
 
-          // className="flex ml-3 lg:ml-20 md:mt-12 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
+        // className="flex ml-3 lg:ml-20 md:mt-12 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -530,11 +530,13 @@ const ModelDetails = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="w-full mt-8 flex flex-col items-end">
-
+                  <div className="w-full mt-2 flex flex-col items-end">
                     <div className="relative w-fit">
-
-                      <div className="absolute md:-top-12  -top-10 right-2 z-10">
+                      {/* Row: Output label + Dropdown */}
+                      <div className="flex items-center justify-between w-full mb-4">
+                        <h2 className="text-lg font-semibold text-yellow-400 mr-4">
+                          Output:
+                        </h2>
                         <MediaActionsDropdown
                           output={output}
                           mediaType="image"
