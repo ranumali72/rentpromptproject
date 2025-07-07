@@ -431,7 +431,7 @@ const handleDownloadVideo = async () => {
               <div className="w-full mt-2 flex flex-col items-end">
                 <div className="relative w-fit">
                   {/* Row: Output label + Dropdown */}
-                  <div className="flex items-center justify-between w-full mb-4">
+                  <div className="flex items-center justify-between w-full mb-2">
                     <h2 className="text-lg font-semibold text-yellow-400 mr-4">
                       Output:
                     </h2>

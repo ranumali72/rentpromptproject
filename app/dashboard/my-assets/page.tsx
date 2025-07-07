@@ -65,9 +65,9 @@ export default function SavedImagesPage() {
         const response = await fetch("/api/myassets/get-all-assets?limit=0");
         if (!response.ok) throw new Error("Failed to fetch images");
         const responseData = await response.json();
-      
+
         setItems(responseData.data || [])
-      
+
       } catch (error) {
 
         toast.error("Failed to load your saved images");
@@ -154,7 +154,7 @@ export default function SavedImagesPage() {
   const handleShare = async (item: SavedItems) => {
     try {
       // First, fetch the file
-      const proxyUrl = `/api/proxy-image?url=${encodeURIComponent(item.media.url)}`;
+      const proxyUrl = `/api/proxy-asset?url=${encodeURIComponent(item.media.url)}`;
       const response = await fetch(proxyUrl);
       if (!response.ok) throw new Error('Failed to fetch file');
       const blob = await response.blob();
@@ -227,7 +227,7 @@ export default function SavedImagesPage() {
     }, 0);
 
     const limitMB = user.storageLimitMB; // Default to 30 MB if not set
-  
+
     const percentage = Math.min(100, (usedMB / limitMB) * 100);
 
     return (
@@ -388,10 +388,10 @@ export default function SavedImagesPage() {
 
                   {/* Footer - now properly positioned for all media types */}
                   <div className={`
-          absolute bottom-0 left-0 right-0 
-          ${isAudio ? "static bg-transparent pt-0" : "bg-gradient-to-t from-black/80 to-transparent"}
-          p-2 space-y-0.5
-        `}>
+  absolute bottom-0 left-0 right-0 
+  ${isAudio ? "static bg-transparent pt-0" : "bg-gradient-to-t from-black/90 via-black/50 to-transparent"}
+  px-2 pb-1 space-y-0.5
+`}>
                     <p className="text-white text-[10px] truncate">
                       Saved on{" "}
                       {new Date(item.createdAt).toLocaleString("en-US", {
@@ -490,34 +490,38 @@ export default function SavedImagesPage() {
                 )}
 
                 {/* Navigation Buttons */}
-                <div className="absolute top-1/2 left-4 transform -translate-y-1/2">
-                  <Button
-                    variant="ghost"
-                    onClick={() =>
-                      setSelectedIndex((prev) =>
-                        prev !== null
-                          ? (prev - 1 + filteredItems.length) % filteredItems.length
-                          : 0
-                      )
-                    }
-                  >
-                    <ChevronLeft />
-                  </Button>
-                </div>
-                <div className="absolute top-1/2 right-4 transform -translate-y-1/2">
-                  <Button
-                    variant="ghost"
-                    onClick={() =>
-                      setSelectedIndex((prev) =>
-                        prev !== null
-                          ? (prev + 1) % filteredItems.length
-                          : 0
-                      )
-                    }
-                  >
-                    <ChevronRight />
-                  </Button>
-                </div>
+                {filteredItems.length > 1 && (
+                  <>
+                    <div className="absolute top-1/2 left-4 transform -translate-y-1/2">
+                      <Button
+                        variant="ghost"
+                        onClick={() =>
+                          setSelectedIndex((prev) =>
+                            prev !== null
+                              ? (prev - 1 + filteredItems.length) % filteredItems.length
+                              : 0
+                          )
+                        }
+                      >
+                        <ChevronLeft />
+                      </Button>
+                    </div>
+                    <div className="absolute top-1/2 right-4 transform -translate-y-1/2">
+                      <Button
+                        variant="ghost"
+                        onClick={() =>
+                          setSelectedIndex((prev) =>
+                            prev !== null
+                              ? (prev + 1) % filteredItems.length
+                              : 0
+                          )
+                        }
+                      >
+                        <ChevronRight />
+                      </Button>
+                    </div>
+                  </>
+                )}
 
                 {/* Close Button */}
                 <Button
