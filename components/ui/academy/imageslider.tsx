@@ -14,7 +14,7 @@ type Slide = {
 
 const slides: Slide[] = [
   {
-    imgSrc: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/dither_it_9k=.png",
+    imgSrc: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/dither_it_9k=.png`,
     imgAlt: "Vibrant abstract painting with swirling blue and light pink hues on a canvas.",
     title: "Skill-Up for Students",
     description: "Kickstart your AI journey with our Skill-Up Program for Students! Learn AI fundamentals, prompt engineering, and real-world applications to stay ahead in the digital era. Gain hands-on experience with RentPrompts Marketplace and AI Studio, an innovative platform to access and refine AI-generated content.",
@@ -22,7 +22,7 @@ const slides: Slide[] = [
     ctaText: "Learn More",
   },
   {
-    imgSrc: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/dither_it_5 (3).png",
+    imgSrc: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/dither_it_5 (3).png`,
     imgAlt: "Vibrant abstract painting with swirling red, yellow, and pink hues on a canvas.",
     title: "Skill-Up for Working Professionals",
     description: "Future-proof your career with our AI-driven Skill-Up Program for Professionals! Master prompt engineering, AI automation, and generative AI tools to boost efficiency and innovation. Explore RentPrompts Marketplace and AI Studio to streamline your workflow and enhance AI-driven content creation.",
@@ -30,7 +30,7 @@ const slides: Slide[] = [
     ctaText: "Learn More",
   },
   {
-    imgSrc: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/dither_it_2 (1).png",
+    imgSrc: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/dither_it_2 (1).png`,
     imgAlt: "Vibrant abstract painting with swirling blue and purple hues on a canvas.",
     title: "Skill-Up for Small-Mid Sized Business",
     description: "For companies that want a comprehensive L&D solution with essential features and support services for their team, starting at 5 users.",
@@ -38,7 +38,7 @@ const slides: Slide[] = [
     ctaText: "Learn More",
   },
   {
-    imgSrc: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/dither_it_3 (2).png",
+    imgSrc: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/dither_it_3 (2).png`,
     imgAlt: "Vibrant abstract painting with swirling red, yellow, and pink hues on a canvas.",
     title: "Skill-Up for Enterprise",
     description: "For enterprises that want a customizable career development platform for company-wide L&D Solutions.",
@@ -46,7 +46,7 @@ const slides: Slide[] = [
     ctaText: "Learn More",
   },
   {
-    imgSrc: "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/dither_it_4 (4).png",
+    imgSrc: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/dither_it_4 (4).png`,
     imgAlt: "Vibrant abstract painting with swirling blue and purple hues on a canvas.",
     title: "Skill-Up for Educational Institutes",
     description: "Give your students the tools they need to succeed with online, on-demand Generative AI and Prompt Engineering Training that brings real-world, interactive simulations and AI-powered tools to your classroom and beyond.",
