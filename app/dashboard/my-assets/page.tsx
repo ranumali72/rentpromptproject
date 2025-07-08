@@ -122,10 +122,10 @@ export default function SavedImagesPage() {
       });
       if (!response.ok) throw new Error("Failed to delete image");
       setItems((prev) => prev.filter((item) => item.id !== itemToDelete));
-      toast.success("Image deleted successfully");
+      toast.success(` ${mediaType} deleted successfully`);
     } catch (error) {
       console.error("Error deleting image:", error);
-      toast.error("Failed to delete image");
+      toast.error(`Failed to delete ${mediaType} `);
     } finally {
       setIsDeleteModalOpen(false);
       setItemToDelete(null);
@@ -134,7 +134,7 @@ export default function SavedImagesPage() {
 
   const handleDownload = async (item: SavedItems) => {
     try {
-      const proxyUrl = `/api/proxy-image?url=${encodeURIComponent(item.media.url)}`;
+      const proxyUrl = `/api/proxy-asset?url=${encodeURIComponent(item.media.url)}`;
       const response = await fetch(proxyUrl);
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
@@ -233,7 +233,7 @@ export default function SavedImagesPage() {
     return (
       <>
         <div className="flex items-center gap-4 ml-auto">
-          <div className="text-sm text-gray-300">
+          <div className="text-sm text-gray-300 mt-2">
             <div className="w-30 h-2 bg-gray-700 rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-300 ${percentage > 90
@@ -287,7 +287,7 @@ export default function SavedImagesPage() {
               onClick={() => setMediaType("image")}
               className={`px-4 py-2 rounded-xl transition-all duration-300 font-semibold border-2 ${mediaType === "image"
                 ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md border-transparent"
-                : "bg-transparent text-gray-300 border-gray-600 hover:border-indigo-500 hover:text-white"
+                : "bg-transparent text-gray-300 border-gray-600 hover:border-indigo-500 hover:text-black hover:bg-white/90"
                 }`}
             >
               📷 Image
@@ -295,9 +295,9 @@ export default function SavedImagesPage() {
             <Button
               size="sm"
               onClick={() => setMediaType("video")}
-              className={`px-4 py-2 rounded-xl transition-all duration-300 font-semibold border-2 ${mediaType === "video"
+             className={`px-4 py-2 rounded-xl transition-all duration-300 font-semibold border-2 ${mediaType === "video"
                 ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md border-transparent"
-                : "bg-transparent text-gray-300 border-gray-600 hover:border-pink-500 hover:text-white"
+                : "bg-transparent text-gray-300 border-gray-600 hover:border-indigo-500 hover:text-black hover:bg-white/90"
                 }`}
             >
               🎥 Video
@@ -307,7 +307,7 @@ export default function SavedImagesPage() {
               onClick={() => setMediaType("audio")}
               className={`px-4 py-2 rounded-xl transition-all duration-300 font-semibold border-2 ${mediaType === "audio"
                 ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md border-transparent"
-                : "bg-transparent text-gray-300 border-gray-600 hover:border-green-500 hover:text-white"
+                : "bg-transparent text-gray-300 border-gray-600 hover:border-indigo-500 hover:text-black hover:bg-white/90"
                 }`}
             >
               🎧 Audio
@@ -321,7 +321,7 @@ export default function SavedImagesPage() {
         {filteredItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16">
             <p className="text-lg text-gray-500 mb-4">
-              No {mediaType} found
+              No {mediaType}'s found
             </p>
             <Button onClick={() => router.push(`/generate/${mediaType}`)}>
               Generate New
