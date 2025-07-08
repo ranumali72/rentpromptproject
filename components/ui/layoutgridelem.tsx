@@ -64,27 +64,27 @@ const cards = [
     content: <SkeletonOne />,
     className: "md:col-span-2",
     thumbnail:
-    `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/75156637-e092-46e0-9f58-618458da325b.jpeg`,
+    `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/75156637-e092-46e0-9f58-618458da325b.jpeg`,
   },
   {
     id: 2,
     content: <SkeletonTwo />,
     className: "col-span-1",
     thumbnail:
-    `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/AD_00008-ezgif.com-video-to-webp-converter.webp`,
+    `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/AD_00008-ezgif.com-video-to-webp-converter.webp`,
   },
   {
     id: 3,
     content: <SkeletonThree />,
     className: "col-span-1",
     thumbnail:
-    `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/AD_00005-ezgif.com-gif-to-webp-converter.webp`,
+    `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/AD_00005-ezgif.com-gif-to-webp-converter.webp`,
   },
   {
     id: 4,
     content: <SkeletonFour />,
     className: "md:col-span-2",
     thumbnail:
-    `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/4be56469-a73c-4fe6-a9a0-549fb8d06862.jpeg`,
+    `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/4be56469-a73c-4fe6-a9a0-549fb8d06862.jpeg`,
   },
 ];

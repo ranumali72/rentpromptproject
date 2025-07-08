@@ -27,49 +27,49 @@ const items = [
     title: "Prompt as a Service",
     description:
       "Harness the power of tailored prompts to generate high-quality AI outputs effortlessly and efficiently with ease.",
-    imageUrl: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/image%20(6).webp`,
+    imageUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/image%20(6).webp`,
   },
   {
     title: "Listing and Renting AI Applications (AI Apps)",
     description:
       "Explore, list, and rent a variety of generative AI applications (AI Apps) to reduce costs and enhance productivity.",
-    imageUrl: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/image%20(13).webp`,
+    imageUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/image%20(13).webp`,
   },
   {
     title: "Easy UI and APIs on Rent",
     description:
       "Integrate AI solutions into your workflows with our user-friendly interface and robust APIs, designed for simplicity.",
-    imageUrl: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/image%20(8).webp`,
+    imageUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/image%20(8).webp`,
   },
   {
     title: "AI Assets Listing and Lead Generation",
     description:
       "List AI assets for portfolio building or sale, generating leads and connections for brands with engineers.",
-    imageUrl: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/image%20(14).webp`,
+    imageUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/image%20(14).webp`,
   },
   {
     title: "AI Lab",
     description:
       "Our AI Lab offers a playground for learners and builders, featuring an intuitive no-code app builder for creating.",
-    imageUrl: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/image%20(17).webp`,
+    imageUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/image%20(17).webp`,
   },
   {
     title: "Community of Generative AI Engineers",
     description:
       "Join a thriving community of generative AI engineers to collaborate, learn, innovate, and stay ahead in AI advancements.",
-    imageUrl: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/image%20(15).webp`,
+    imageUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/image%20(15).webp`,
   },
   {
     title: "Academy and Learnings",
     description:
       "Gain insights and skills through our dedicated learning resources and training programs to expand your AI knowledge.",
-    imageUrl: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/image%20(19).webp`,
+    imageUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/image%20(19).webp`,
   },
   {
     title: "Bounties and Gigs",
     description:
       "Participate in bounties and gigs to showcase your expertise, solve real-world problems, and earn rewards in AI.",
-    imageUrl: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/image%20(18).webp`,
+    imageUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/image%20(18).webp`,
   },
 ];
 

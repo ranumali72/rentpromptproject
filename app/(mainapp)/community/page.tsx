@@ -143,7 +143,7 @@ const page = async () => {
         <Image
           height={400}
           width={1100}
-          src=`${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Image2.png`
+          src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Image2.png"
           alt=""
           className="absolute object-cover opacity-20 blur-xl -z-10 w-full h-full"
         />
