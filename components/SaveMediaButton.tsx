@@ -63,12 +63,6 @@ export const SaveMediaButton = ({
       default: return "";
     }
   };
-  console.log("Saving media:", {
-  output,
-  mediaType,
-  fileExtension: getFileExtension(),
-  mimeType: getMimeType()
-});
 
   const handleSaveMedia = useCallback(async (e: React.MouseEvent) => {
     e.preventDefault();

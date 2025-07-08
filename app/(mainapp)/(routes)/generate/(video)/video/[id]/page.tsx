@@ -426,6 +426,7 @@ const handleDownloadVideo = async () => {
             </form>
 
             {/* Output Section */}
+             <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700 flex flex-col justify-between h-full">
             {output ? (
              
               <div className="w-full mt-2 flex flex-col items-end">
@@ -445,7 +446,7 @@ const handleDownloadVideo = async () => {
                   </div>
 
                   {/* video Component */}
-                  <video className="rounded-lg shadow-lg mt-10"
+                  <video className="rounded-lg shadow-lg mt-5"
                     controls
                     width="640"
                     height="360">
@@ -454,13 +455,14 @@ const handleDownloadVideo = async () => {
                   </video>
                 </div>
               </div>
-
+             
             ) : (
               // ""}
               <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
                 No output generated yet.
               </p>
             )}
+          </div>
           </div>
         </div>
       </div>

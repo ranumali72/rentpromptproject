@@ -321,7 +321,7 @@ export default function SavedImagesPage() {
         {filteredItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16">
             <p className="text-lg text-gray-500 mb-4">
-              No {mediaType}'s found
+              No {mediaType}s found
             </p>
             <Button onClick={() => router.push(`/generate/${mediaType}`)}>
               Generate New
@@ -389,8 +389,8 @@ export default function SavedImagesPage() {
                   {/* Footer - now properly positioned for all media types */}
                   <div className={`
   absolute bottom-0 left-0 right-0 
-  ${isAudio ? "static bg-transparent pt-0" : "bg-gradient-to-t from-black/90 via-black/50 to-transparent"}
-  px-2 pb-1 space-y-0.5
+  ${isAudio ? "static bg-transparent pt-0" : "bg-gradient-to-t from-black/90 via-black/80 to-transparent"}
+  px-2 pb-1 space-y-0.25
 `}>
                     <p className="text-white text-[10px] truncate">
                       Saved on{" "}
