@@ -97,7 +97,6 @@ export const Models: CollectionConfig = {
       label: "Model Description",
       required: true,
       admin: { placeholder: "About the model" },
-      index: true,
     },
     // about model Page (seo benefit)
     // {
@@ -112,6 +111,7 @@ export const Models: CollectionConfig = {
       name: "type",
       type: "select",
       label: "Model Type",
+      index: true,
       admin: { description: "Select type of your model" },
       defaultValue: "text",
       options: [
@@ -149,7 +149,6 @@ export const Models: CollectionConfig = {
       label: "Add model image here ( can you also add model generated images).",
       // minRows: 1,
       // maxRows: 4,
-      index: true,
       required: true,
       labels: {
         singular: "Image",
@@ -199,6 +198,7 @@ export const Models: CollectionConfig = {
       type: "checkbox",
       label: "Is Featured",
       defaultValue: false,
+      index: true,
       //required: true,
       admin: {
         description:

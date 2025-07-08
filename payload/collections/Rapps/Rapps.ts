@@ -470,6 +470,7 @@ export const Rapps: CollectionConfig = {
       type: "select",
       defaultValue: "pending",
       required: true,
+      index: true,
       access: {
         create: admins,
         read: () => true,
@@ -534,6 +535,7 @@ export const Rapps: CollectionConfig = {
       access: {
         read: admins,
       },
+      index: true,
     },
     // imageinput (disables if model doesn't accept image)
     {
@@ -623,6 +625,7 @@ export const Rapps: CollectionConfig = {
       admin: {
         description: "Select categories for this Rapp",
       },
+      index: true,
     },
     {
       name: "tags",
@@ -630,6 +633,7 @@ export const Rapps: CollectionConfig = {
       relationTo: "tags",
       hasMany: true,
       label: "Tags",
+      index: true,
     },
     {
       name: "createdBy",

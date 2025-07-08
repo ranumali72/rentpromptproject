@@ -114,6 +114,7 @@ export const Bounties: CollectionConfig = {
       name: "slug",
       type: "text",
       unique: true,
+      index: true,
       admin: {
         hidden: true,
         readOnly: true,
@@ -140,7 +141,6 @@ export const Bounties: CollectionConfig = {
         description:
           "Provide a detailed description of the requirements and criteria needed to complete the bounty, also can use markup for increase readability.",
       },
-      index: true,
     },
     {
       name: "completionDate", // required
@@ -171,6 +171,7 @@ export const Bounties: CollectionConfig = {
       name: "status",
       label: "Bounty Status",
       type: "select",
+      index: true,
       defaultValue: "pending",
       admin: {
         description: "Status will be approved by admin only.",
@@ -236,6 +237,7 @@ export const Bounties: CollectionConfig = {
       name: "isFeatured",
       type: "checkbox",
       label: "Is Featured",
+      index: true,
       defaultValue: false,
       //required: true,
       access: {
@@ -351,6 +353,7 @@ export const Bounties: CollectionConfig = {
         allowCreate: false,
         readOnly: true,
       },
+      index: true,
     },
     {
       name: "applicants",
