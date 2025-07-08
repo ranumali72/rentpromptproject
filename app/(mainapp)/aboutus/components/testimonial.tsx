@@ -9,27 +9,27 @@ interface Client {
 const clients: Client[] = [
   {
     name: 'Alphanexis LLC',
-    logoUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/alphanexis_logo.jpg`,
+    logoUrl: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/alphanexis_logo.jpg`,
   },
   {
     name: 'Popm Consulting',
-    logoUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Popm%20new%20Logo-04.png`,
+    logoUrl: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Popm%20new%20Logo-04.png`,
   },
   {
     name: 'Truly Digitally LLP',
-    logoUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/d7080b7a-b80d-4fd4-9223-a44a11033abd.png`,
+    logoUrl: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/d7080b7a-b80d-4fd4-9223-a44a11033abd.png`,
   },
   {
     name: 'Quantic Cloud Technologies',
-    logoUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/1630604292031.jpg`,
+    logoUrl: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/1630604292031.jpg`,
   },
   {
     name: 'Adwallz Outdoor Advertising',
-    logoUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/cropped-adwallz-logo-99x66.png`,
+    logoUrl: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/cropped-adwallz-logo-99x66.png`,
   },
   {
     name: 'Learning Curve Technologies',
-    logoUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/learning_curve_technologies_cover.jpeg.jpg`,
+    logoUrl: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/learning_curve_technologies_cover.jpeg.jpg`,
   },
 ];
 

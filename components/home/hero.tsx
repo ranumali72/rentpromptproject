@@ -34,7 +34,7 @@ const Hero = () => {
             </div>
             <div className="max-sm:hidden absolute -top-2 -right-24 rotate-12 motion-preset-spin motion-duration-2000">
             <Image
-              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/chat-gpt-logo.svg`}
+              src={`${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/chat-gpt-logo.svg`}
               width={48}
               height={48}
               alt="open ai"

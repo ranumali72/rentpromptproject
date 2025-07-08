@@ -6,25 +6,25 @@ import { Icons } from '../Icons';
 
 const items = [
   {
-    img:`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/aiapp_updated.webp`,
+    img:`${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/aiapp_updated.webp`,
     title: 'AI Apps',
     desc: 'Create, share, and monetize AI apps in seconds.',
     sliderName: 'Aiapp',
   },
   {
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/marketplace_updated.webp`,
+    img: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/marketplace_updated.webp`,
     title: 'Marketplace',
     desc: 'Discover, buy, and sell AI prompts for all your needs.',
     sliderName: 'Marketplace',
   },
   {
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/GENERATE_UPDATED.webp`,
+    img: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/GENERATE_UPDATED.webp`,
     title: 'Generate',
     desc: 'Access leading models to effortlessly create text, images, audio, and videos in one place.',
     sliderName: 'Generate',
   },
   {
-    img: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/bounty 2.webp`,
+    img: `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/bounty 2.webp`,
     title: 'Bounty',
     sliderName: 'Bounty',
     desc: 'Collaborate with AI engineers and bring your use cases to life.',

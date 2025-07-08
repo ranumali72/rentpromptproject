@@ -229,7 +229,7 @@ export default function ChatList({
                 <div className="flex flex-col items-start gap-2 mb-6">
                   <div className="flex items-start">
                     <img
-                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/favicon.ico`} // AI image
+                      src={`${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/favicon.ico`} // AI image
                       alt="Assistant"
                       width={40}
                       height={40}
