@@ -9,7 +9,6 @@ import remarkGfm from "remark-gfm";
 import { Copy, Download, Pencil, Zap } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import coinImage from "../../public/img/coin-png.png";
 import { User } from "@/server/payload-types";
 import RentModal from "./RentModal";
 import Link from "next/link";
@@ -889,7 +888,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                 Running this app will deduct {"  "}
                 {rapp.totalCost + rapp.price}
                 <Image
-                  src={coinImage.src}
+                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                   alt="Coin"
                   style={{
                     width: "25px",

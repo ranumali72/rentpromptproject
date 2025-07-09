@@ -16,7 +16,6 @@ import { Button } from "../ui/button";
 import { CaretSortIcon, HamburgerMenuIcon, CheckIcon } from "@radix-ui/react-icons";
 import { Sidebar } from "../sidebar";
 import { toast } from "sonner";
-import coinImage from "../../public/img/coin-png.png";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Message } from "ai";
@@ -162,7 +161,7 @@ export default function ChatTopbar({
                   <div className="flex items-center text-yellow-400">
                     {m.cost === 0 ? "Free" : `${m.cost.toFixed(2)}`}
                     <Image
-                      src={coinImage.src}
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       alt="Coin"
                        width={17}
                         height={20}

@@ -14,7 +14,6 @@ import DescriptionToggle from "@/components/DescriptionToggle";
 import { metadata } from "@/app/layout";
 import ImageGallery from "@/components/ImageGallery";
 import StarRating from "@/components/RatingStar";
-import coinImage from "../../../../public/img/coin-png.png";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 const RentForm = dynamic(() => import("../../../../components/rent/RentForm"));
 const LikeButton = dynamic(() => import("@/components/RappLikeButton"));
@@ -191,7 +190,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               ""
             ) : (
               <Image
-                src={coinImage.src}
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                 alt="Coin"
                 width={23}
                 height={23}

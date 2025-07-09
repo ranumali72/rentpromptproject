@@ -7,7 +7,6 @@ import { Each } from "@/components/each";
 import ActionBtn from "./actionbtn";
 import { Badge } from "@/components/ui/badge";
 import { DotsHorizontalIcon } from "@heroicons/react/outline";
-import coinImage from "../../../public/img/coin-png.png";
 import CreateNew from "./createnew";
 import InfiniteScrollList from "./InfiniteScrollList";
 import { SpaceModal } from "@/components/SpaceModal";
@@ -131,7 +130,7 @@ const BountyList = ({
         {/* Title Section */}
         <div className="flex items-center gap-1 text-2xl font-medium">
           <div>
-            <Image src={coinImage.src} alt="coin" className="h-6 w-6" width={24} height={24}/>
+            <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" className="h-6 w-6" width={24} height={24}/>
           </div>
           <p>{data.estimatedPrice}</p>
         </div>

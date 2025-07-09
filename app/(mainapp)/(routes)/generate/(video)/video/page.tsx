@@ -14,7 +14,6 @@ import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
 import { cn } from "@/lib/utils";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
-import coinImage from "../../../../../../public/img/coin-png.png";
 import router from "next/router";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -144,7 +143,7 @@ const Video = () => {
                         <span className="ml-1 flex items-center">
                           {m.cost}
                           <Image
-                            src={coinImage.src}
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                             alt="Coin"
                             width={16}
                             height={16}

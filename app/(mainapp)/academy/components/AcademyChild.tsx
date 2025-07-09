@@ -1,6 +1,5 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import coinImage from "../../../../public/img/coin-png.png";
 import { Course, User } from "@/server/payload-types";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -482,7 +481,7 @@ const AcademyChild = ({user}:AcademyChildProps) => {
                 <div>
                   The Course Price {selectedCourse.cost}
                   <Image
-                    src={coinImage.src}
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                     alt="Coin"
                     style={{
                       width: "25px",

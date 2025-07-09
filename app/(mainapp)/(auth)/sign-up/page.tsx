@@ -19,7 +19,6 @@ import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Container from "@/components/ui/container";
-import coinImage from "../../../../public/img/coin-png.png";
 import { signIn, signOut, useSession } from 'next-auth/react';
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
@@ -103,7 +102,7 @@ const Page = () => {
               Sign Up Now and Get 25
             </span>
             <Image
-              src={coinImage.src}
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
               alt="Coin"
               width={35}
               height={36}

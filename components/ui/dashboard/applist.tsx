@@ -6,7 +6,6 @@ import { BellRing, Pencil, PlusCircle, Trash } from "lucide-react";
 import { Each } from "@/components/each";
 import { toast } from "sonner";
 import ActionBtn from "./actionbtn";
-import coinImage from "../../../public/img/coin-png.png";
 import { Badge } from "@/components/ui/badge";
 import { DotsHorizontalIcon } from "@heroicons/react/outline";
 import CreateNew from "./createnew";
@@ -158,7 +157,7 @@ const AIAppList = ({
           <div className="flex items-center gap-2">
             <Badge className=" bg-indigo-300">
               <div>
-                <Image src={coinImage.src} alt="coin" className="h-5 w-5" width={20} height={20}/>
+                <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" className="h-5 w-5" width={20} height={20}/>
               </div>
               <p className="pl-1 text-sm"> {data.price}</p>
             </Badge>

@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 import ImageSlider from "./ImageSlider";
 import Image from "next/image";
 import { Heart, Star } from "lucide-react";
-import coinImage from "../public/img/coin-png.png";
 import {
   Drawer,
   DrawerContent,
@@ -264,7 +263,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                     ""
                   ) : (
                     <Image
-                      src={coinImage.src}
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       alt="Coin"
                        width={20}
                         height={20}
@@ -395,7 +394,7 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                       ""
                     ) : (
                       <Image
-                        src={coinImage.src}
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
                          width={23}
                         height={23}

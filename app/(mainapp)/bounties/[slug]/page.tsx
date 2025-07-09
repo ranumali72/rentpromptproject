@@ -11,7 +11,6 @@ import {
   UsersIcon,
 } from "lucide-react";
 import ApplyBounty from "@/components/ApplyBounty";
-import coinImage from "../../../../public/img/coin-png.png";
 import BountyShareButton from "@/components/BountyShareButton";
 import Loader from "@/components/Loader";
 import { cookies } from "next/headers";
@@ -194,7 +193,7 @@ const isExpired = today > completionDay;
                         Earn {bounty.estimatedPrice as ReactNode}
                       </h3>
                       <Image
-                        src={coinImage.src}
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
                         width="100"
                         height="100"

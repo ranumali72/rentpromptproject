@@ -9,7 +9,6 @@ import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 import { Copy } from "lucide-react";
-import coinImage from "../../public/img/coin-png.png";
 import { useSetCoinBalance } from "@/lib/userStore";
 import Image from "next/image";
 
@@ -179,7 +178,7 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                     {rapp?.promptcost}
                   </span>
                   <Image
-                    src={coinImage.src}
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                     alt="Coin"
                     style={{
                       width: "25px",

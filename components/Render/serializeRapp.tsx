@@ -13,7 +13,6 @@ import Name from "../Name";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { toast } from "sonner";
-import coinImage from "../../public/img/coin-png.png";
 import { Copy, Download, Play } from "lucide-react";
 import Skeleton from "../Skeleton/index";
 import DescriptionToggle from "../DescriptionToggle";
@@ -375,7 +374,7 @@ const SerializeRapp = (
                         children.computationcost
                       )}
                     <Image
-                      src={coinImage.src}
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       alt="Coin"
                       style={{
                         width: "25px",

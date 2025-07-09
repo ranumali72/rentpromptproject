@@ -8,7 +8,6 @@ import { PRODUCT_CATEGORIES } from "@/constants";
 import ImageSlider from "./ImageSlider";
 import Image from "next/image";
 import { Heart, Star } from "lucide-react";
-import coinImage from "../public/img/coin-png.png";
 
 import {
   Drawer,
@@ -253,7 +252,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                     ""
                   ) : (
                     <Image
-                      src={coinImage.src}
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       alt="Coin"
                       width={20}
                         height={20}
@@ -386,7 +385,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                       ""
                     ) : (
                       <Image
-                        src={coinImage.src}
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
                          width={23}
                         height={23}
@@ -397,7 +396,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                     <>
                       <span className="text-xl font-semibold">1</span>
                       <Image
-                        src={coinImage.src}
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
                          width={20}
                         height={20}

@@ -8,7 +8,6 @@ import { notFound } from "next/navigation";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import Image from "next/image";
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
-import coinImage from "../../../../../public/img/coin-png.png";
 import { Product, User } from "@/server/payload-types";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../../lib/payload-utils";
@@ -301,7 +300,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                           ""
                         ) : (
                           <Image
-                            src={coinImage.src}
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                             alt="Coin"
                             width={30}
                             height={31}

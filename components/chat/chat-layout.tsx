@@ -16,7 +16,6 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { ChevronsUpDown, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Icons } from "../Icons";
 import { Check } from "lucide-react";
-import coinImage from "../../public/img/coin-png.png";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -271,7 +270,7 @@ export function ChatLayout({
                           <div className="flex items-center text-yellow-400">
                             {m.cost === 0 ? "Free" : `${m.cost.toFixed(2)}`}
                             <Image
-                              src={coinImage.src}
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                               alt="Coin"
                               width={17}
                               height={20}

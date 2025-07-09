@@ -10,7 +10,6 @@ import { ArrowLeft, Copy, Download, Zap } from "lucide-react";
 import { Label } from "@radix-ui/react-dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useParams, useRouter } from "next/navigation";
-import coinImage from "../../../../../../../public/img/coin-png.png";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
@@ -241,7 +240,7 @@ const ModelDetails = () => {
                       <span className="font-bold text-yellow-300 text-xl ml-1 flex items-center">
                         {model.cost + model.commission}
                         <Image
-                          src={coinImage.src}
+                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                           alt="Coin"
                           width={17}
                           height={20}

@@ -6,7 +6,6 @@ import { BellRing, Pencil, PlusCircle, Trash } from "lucide-react";
 import { Each } from "@/components/each";
 import { toast } from "sonner";
 import ActionBtn from "./actionbtn";
-import coinImage from "../../../public/img/coin-png.png";
 import { Badge } from "@/components/ui/badge";
 import { DotsHorizontalIcon } from "@heroicons/react/outline";
 import CreateNew from "./createnew";
@@ -154,7 +153,7 @@ const ProductsList = ({
           <div className="flex items-center gap-3">
             {/* Price Badge */}
             <Badge className="bg-indigo-300 flex items-center gap-0.5 py-0.5 px-2 rounded-lg">
-              <Image src={coinImage.src} alt="Coin" className="h-5 w-5" width={20} height={20}/>
+              <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" className="h-5 w-5" width={20} height={20}/>
               <p className="text-base text-gray-800 font-bold">{data.price}</p>
             </Badge>
 

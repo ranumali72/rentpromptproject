@@ -25,7 +25,7 @@ const Hero = () => {
             <div className="max-sm:hidden absolute top-8 -left-16 md:-left-28 md:-top-12 flex -rotate-45">
               <div className=" motion-preset-stretch motion-duration-2000">
               <Image
-              src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/coin-png.png"
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
               width={64}
               height={64}
               alt="Coin"

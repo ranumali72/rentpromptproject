@@ -11,7 +11,6 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Pencil, Star } from "lucide-react";
 import { Trash2 } from "lucide-react";
-import coinImage from "../public/img/coin-png.png";
 import { Bounty } from "@/server/payload-types";
 import Image from "next/image";
 
@@ -78,7 +77,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
                       ""
                     ) : (
                       <Image
-                        src={coinImage.src}
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
                         width={50}
                         height={55}
@@ -192,7 +191,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
                       ""
                     ) : (
                       <Image
-                        src={coinImage.src}
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
                         width={50}
                         height={55}

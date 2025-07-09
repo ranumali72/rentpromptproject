@@ -5,7 +5,6 @@ import Phoenepelogo from "../../../public/phonepe logo.png";
 import razorpaylogo from "../../../public/razorpay logo.png";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import coinImage from "../../../public/img/coin-png.png";
 import Image from "next/image";
 
 const Checkout = () => {
@@ -276,7 +275,7 @@ const Checkout = () => {
             <span className="font-semibold flex items-center">
               {formatIndianNumber(receivedCoins)}
               <Image
-                src={coinImage.src}
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                 alt="Coin"
                 width={20}
                 height={20}

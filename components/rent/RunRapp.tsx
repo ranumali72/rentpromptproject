@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
-import coinImage from "../../public/img/coin-png.png";
 import { useRouter } from "next/navigation";
 import { Play } from "lucide-react";
 import Image from "next/image";
@@ -138,7 +137,7 @@ const RunRapp = ({ rentproduct }: RunRappProps) => {
             <p className="text-2xl font-bold">
               The amount of {rentproduct.price}
               <Image
-                src={coinImage.src}
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                 alt="Coin"
                 style={{
                   width: "25px",

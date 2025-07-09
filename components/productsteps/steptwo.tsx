@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Textarea } from "../ui/textarea";
 import { Input } from "../ui/input";
-import coinImage from "../../public/img/coin-png.png";
 import { useRouter } from "next/navigation";
 import { SpaceModal } from "@/components/SpaceModal";
 import { Button } from "@/components/ui/button";
@@ -318,7 +317,7 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
             Please enter the product price in credits. (1
             <span>
               <Image
-                src={coinImage.src}
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                 alt="coin"
                 className="h-5 w-5 inline mx-1"
                 width={20}

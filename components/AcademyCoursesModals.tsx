@@ -1,6 +1,5 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import coinImage from "../public/img/coin-png.png";
 import { Course, User } from "@/server/payload-types";
 import { Download, Star } from "lucide-react";
 import { Clock4 } from "lucide-react";
@@ -188,7 +187,7 @@ const AcademyCoursesModals = ({user}:AcademyCoursesModalsProps) => {
                         ""
                       ) : (
                         <Image
-                          src={coinImage.src}
+                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                           alt="Coin"
                           width={44}
                           height={50}
@@ -275,7 +274,7 @@ const AcademyCoursesModals = ({user}:AcademyCoursesModalsProps) => {
                 <div>
                   The Course Price {selectedCourse.cost}
                   <Image
-                    src={coinImage.src}
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                     alt="Coin"
                     style={{
                       width: "25px",

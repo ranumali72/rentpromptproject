@@ -1,5 +1,4 @@
 import React from "react";
-import coinImage from "../../public/img/coin-png.png";
 import Image from "next/image";
 
 interface props {
@@ -10,7 +9,7 @@ const Price = ({ price }: props) => {
     <div className="flex flex-row items-center ">
       <h3 className="text-2xl">{price}</h3>
       <Image
-        src={coinImage.src}
+        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
         alt="Coin"
         width={26}
         height={27}

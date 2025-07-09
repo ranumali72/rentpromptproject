@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-import coinImage from "../public/img/coin-png.png";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRouter } from "next/navigation";
 import { Icons } from "@/components/Icons";
@@ -164,7 +163,7 @@ const PricingTabs: React.FC = () => {
                     {" "}
                     {topUp.numberOfCoins}{" "}
                     <Image
-                      src={coinImage.src}
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       alt="Coin"
                        width={20}
                         height={20}

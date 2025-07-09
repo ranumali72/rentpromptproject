@@ -1,5 +1,5 @@
 "use client";
-import coinImg from "../../../../public/img/coin-png.png";
+
 import Link from "next/link";
 import React, { useState } from "react";
 import { Badge } from "@/components/ui/badge";

@@ -13,7 +13,6 @@ import Link from "next/link";
 import { Skeleton } from "./skeleton";
 import { Rapp, User } from "@/server/payload-types";
 import TotalRating from "../TotalRating";
-import coinImage from "../../public/img/coin-png.png";
 import Container from "./container";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
@@ -347,7 +346,7 @@ const RentListing = ({
                       ""
                     ) : (
                       <Image
-                        src={coinImage.src}
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
                         width={23}
                         height={23}
