@@ -445,6 +445,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
                     src={img?.image?.url || img?.image}
                     alt="Uploaded"
                     className="w-full h-20 object-cover rounded-lg"
+                    loading="lazy"
                   />
                   <button
                     onClick={() => removeImages(index)}

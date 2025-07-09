@@ -16,6 +16,7 @@ import { SpaceModal } from "@/components/SpaceModal";
 import ImageSlider from "@/components/ImageSlider";
 import { useRouter } from "next/navigation";
 import { getStatusColorClass } from "@/lib/utils";
+import Image from "next/image";
 
 const headers = ["Image", "Name", "Category", "Status", "Price", "Actions"];
 
@@ -78,13 +79,13 @@ const AIAppList = ({
               onArrowClick={handleArrowClick}
             />
           ) : (
-            <img
+            <Image
               src={
                 "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
               }
               alt="App list"
-              style={{ width: "350px", height: "400px" }}
-              loading="lazy"
+              width={350}
+              height={400}
             />
           )}
         </div>
@@ -157,7 +158,7 @@ const AIAppList = ({
           <div className="flex items-center gap-2">
             <Badge className=" bg-indigo-300">
               <div>
-                <img src={coinImage.src} alt="coin" className="h-5 w-5" />
+                <Image src={coinImage.src} alt="coin" className="h-5 w-5" width={20} height={20}/>
               </div>
               <p className="pl-1 text-sm"> {data.price}</p>
             </Badge>

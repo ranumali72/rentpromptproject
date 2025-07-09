@@ -1,5 +1,6 @@
 "use client";
 import { globalSearch, SearchResult } from "@/app/utils/search"; // SearchResult interface import karein
+import Image from "next/image";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { toast } from "sonner";
 // Next.js App Router ke liye client-side navigation behtar karne ke liye:
@@ -184,7 +185,7 @@ const Autocomplete = () => {
                   onClick={() => setIsDropdownOpen(false)}
                 >
                   <div className="flex items-center gap-3">
-                    {item.image ? ( <img src={item.image} alt={item.title || 'Result image'} className="w-12 h-12 object-cover rounded-md border border-gray-700 flex-shrink-0" onError={(e) => (e.currentTarget.style.display = 'none')} loading="lazy" /> ) : ( <div className="w-12 h-12 bg-gray-700 dark:bg-gray-600 rounded-md flex items-center justify-center text-gray-400 flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></div> )}
+                    {item.image ? ( <Image src={item.image} alt={item.title || 'Result image'} width={48} height={48} className="w-12 h-12 object-cover rounded-md border border-gray-700 flex-shrink-0" onError={(e) => (e.currentTarget.style.display = 'none')} loading="lazy" /> ) : ( <div className="w-12 h-12 bg-gray-700 dark:bg-gray-600 rounded-md flex items-center justify-center text-gray-400 flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></div> )}
                     <div className="flex-1 min-w-0">
                       <h3 className="text-base font-semibold text-white dark:text-gray-100 truncate group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">
                         {item.title}
@@ -204,7 +205,7 @@ const Autocomplete = () => {
               ))
             ) : query.trim() && !isLoading ? (
               <div className="p-4 text-center text-gray-500 dark:text-gray-300 text-lg">
-                No results found for "{query}"
+                No results found for &quot;{query}&quot;
               </div>
             ) : null }
           </div>

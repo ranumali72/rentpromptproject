@@ -6,6 +6,7 @@ import Script from 'next/script';
 import { toast } from 'sonner'
 import coinImage from '../public/img/coin-png.png'
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 
 
@@ -142,7 +143,8 @@ const TiltCard = ({ plan, user }: { plan: Plan, user: string }) => {
             </div>
             <div className={`flex gap-1 items-center ${plan.packageName === 'Enterprise' ? 'hidden' : ''}`}>
               <p>Get {Math.round(plan.numberOfCoins + (plan.numberOfCoins * plan.discount)/100)}</p>
-              <img src={coinImage.src} alt="Coin" style={{ width: '20px', height: '20px' }}  loading="lazy"/>
+              <Image src={coinImage.src} alt="Coin"  width={20}
+                        height={20}  loading="lazy"/>
             </div>
             <div className={`md:mt-8 ${plan.packageName === 'Enterprise' ? 'mt-12' : 'mt-4'}`}>
               <div className="flex flex-col gap-1">

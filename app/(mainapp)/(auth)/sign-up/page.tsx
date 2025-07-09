@@ -24,6 +24,7 @@ import { signIn, signOut, useSession } from 'next-auth/react';
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { motion } from "framer-motion";
+import Image from "next/image";
 
 
 const Page = () => {
@@ -97,18 +98,18 @@ const Page = () => {
         }`}
       >
         <div className="inline-flex items-center flex-col">
-          <div className="animate-[rapidBounce_2s_ease-in-out_infinite] mb-2">
-            <span className="animate-blink animate-[colorChange_1.5s_ease-in-out_infinite]">
+          <div className="mb-2">
+            <span className="animate-blink animate-[colorChange_8.5s_ease-in-out_infinite]">
               Sign Up Now and Get 25
             </span>
-            <img
+            <Image
               src={coinImage.src}
               alt="Coin"
-              style={{ width: "35px", height: "36px" }}
-              className="inline mb-1  animate-bounce"
-               loading="lazy"
+              width={35}
+              height={36}
+              className="inline mb-1"
             />
-            <span className="animate-blink animate-[colorChange_2s_ease-in-out_infinite]">
+            <span className="animate-blink animate-[colorChange_8.5s_ease-in-out_infinite]">
               Credits Free
             </span>
           </div>

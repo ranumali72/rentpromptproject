@@ -11,6 +11,7 @@ import ConfirmationModal from "../ui/dashboard/confirmdelete";
 import CustomBountyDropdown from "../ui/dashboard/bountydropdown";
 import { Model } from "@/server/payload-types";
 import Select from "react-select";
+import Image from "next/image";
 
 const generationTypeOptions = [
   { value: "text", label: "Text" },
@@ -316,10 +317,12 @@ export const Step2 = ({ nextStep, prevStep, formData, setFormData }) => {
           <p className="text-sm text-gray-400 mt-1 ms-1  items-center break-words whitespace-pre-wrap">
             Please enter the product price in credits. (1
             <span>
-              <img
+              <Image
                 src={coinImage.src}
                 alt="coin"
                 className="h-5 w-5 inline mx-1"
+                width={20}
+                height={20}
               />
             </span>
             = 1 INR ~ 0.012 USD)

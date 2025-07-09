@@ -143,11 +143,12 @@ const Video = () => {
                       ) : (
                         <span className="ml-1 flex items-center">
                           {m.cost}
-                          <img
+                          <Image
                             src={coinImage.src}
                             alt="Coin"
+                            width={16}
+                            height={16}
                             className="ml-1 w-4 h-4"
-                            loading="lazy"
                           />
                         </span>
                       )}

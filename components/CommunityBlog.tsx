@@ -53,12 +53,13 @@ const CommunityBlog = () => {
   //------------------------------for image render---------------------------------------
   const renderImage = (image: string | Media | undefined) => {
     if (typeof image === "string") {
-      return <img src={image ?? undefined} alt="Community Blog" />;
+      return <img src={image ?? undefined} alt="Community Blog" loading="lazy"/>;
     } else if (image && image.sizes && image.sizes.thumbnail) {
       return (
         <img
           src={image.sizes.thumbnail.url ?? image?.url}
           alt="Community Blog"
+          loading="lazy"
         />
       );
     }

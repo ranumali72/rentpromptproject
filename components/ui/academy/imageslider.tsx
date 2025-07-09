@@ -103,7 +103,7 @@ export default function Carousel() {
                 {slide.ctaText}
               </a> */}
             </div>
-            <img className="absolute w-full h-full object-cover" src={slide.imgSrc} alt={slide.imgAlt} />
+            <img className="absolute w-full h-full object-cover" src={slide.imgSrc} alt={slide.imgAlt} loading="lazy"/>
           </div>
         ))}
       </div>

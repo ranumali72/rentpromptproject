@@ -19,6 +19,7 @@ import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 import { render } from "@react-email/components";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
+import Image from "next/image";
 
 export interface Model {
   id: string;
@@ -293,12 +294,12 @@ const ModelDetails = () => {
                   <>
                     <span className="font-bold text-yellow-300 text-xl ml-1 flex items-center">
                       {model.cost + model.commission}
-                      <img
+                      <Image
                         src={coinImage.src}
                         alt="Coin"
-                        style={{ width: "17px", height: "20px" }}
+                        width={17}
+                        height={20}
                         className="inline ml-[1px] mt-[3px]"
-                        loading="lazy"
                       />
                     </span>
                     <span className="text-lg ml-1 mt-[3px]">credits</span>

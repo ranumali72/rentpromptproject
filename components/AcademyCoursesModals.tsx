@@ -11,6 +11,7 @@ import { SignalMedium } from "lucide-react";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import ReactMarkdown from "react-markdown";
+import Image from "next/image";
 
 interface AcademyCoursesModalsProps {
   user: User | null;
@@ -186,10 +187,11 @@ const AcademyCoursesModals = ({user}:AcademyCoursesModalsProps) => {
                       {course.cost === 0 ? (
                         ""
                       ) : (
-                        <img
+                        <Image
                           src={coinImage.src}
                           alt="Coin"
-                          style={{ width: "44px", height: "50px" }}
+                          width={44}
+                          height={50}
                           className=""
                         />
                       )}
@@ -272,7 +274,7 @@ const AcademyCoursesModals = ({user}:AcademyCoursesModalsProps) => {
               ) : (
                 <div>
                   The Course Price {selectedCourse.cost}
-                  <img
+                  <Image
                     src={coinImage.src}
                     alt="Coin"
                     style={{
@@ -281,6 +283,8 @@ const AcademyCoursesModals = ({user}:AcademyCoursesModalsProps) => {
                       display: "inline",
                       margin: "0px 4px 4px 2px",
                     }}
+                    width={25}
+                    height={27}
                   />
                   Credits will be deducted from your account for this purchase.
                 </div>

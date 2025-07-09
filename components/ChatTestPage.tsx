@@ -345,6 +345,7 @@ const ChatTestPage = () => {
                                   border: "1px solid #ddd",
                                   marginBottom: "5px",
                                 }}
+                                loading="lazy"
                               />
                               <a
                                 href={msg.media.url}
@@ -507,7 +508,7 @@ const ChatTestPage = () => {
           </div>
           <h3 style={{ marginBottom: "10px" }}>No Chat Room Available</h3>
           <p style={{ color: "#666" }}>
-            You don't have any active chat rooms yet. Start a discussion by
+            You don&apos;t have any active chat rooms yet. Start a discussion by
             applying to a bounty or accepting an applicant.
           </p>
         </div>

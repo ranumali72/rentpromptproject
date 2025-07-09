@@ -6,6 +6,7 @@ import razorpaylogo from "../public/razorpay logo.png";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import coinImage from "../public/img/coin-png.png";
+import Image from "next/image";
 
 const CheckoutButtons = () => {
   const [loading, setLoading] = useState<boolean>(true);
@@ -236,10 +237,11 @@ const CheckoutButtons = () => {
           <span>Number of Credits:</span>
           <span className="font-semibold flex items-center">
             {receivedCoins}
-            <img
+            <Image
               src={coinImage.src}
               alt="Coin"
-              style={{ width: "20px", height: "20px" }}
+              width={20}
+              height={20}
             />
           </span>
         </div>
@@ -264,7 +266,8 @@ const CheckoutButtons = () => {
             })
           }
         >
-          <img src={Phoenepelogo.src} alt="PhonePe" className="w-6 h-6" />
+          <Image src={Phoenepelogo.src} alt="PhonePe" className="w-6 h-6"  width={24}
+                        height={24}/>
           <span>Pay with PhonePe</span>
         </button>
         <button
@@ -276,7 +279,8 @@ const CheckoutButtons = () => {
             })
           }
         >
-          <img src={razorpaylogo.src} alt="Razorpay" className="w-6 h-6" />
+          <Image src={razorpaylogo.src} alt="Razorpay" className="w-6 h-6"  width={24}
+                        height={24} />
           <span>Pay with Razorpay</span>
         </button>
       </div>

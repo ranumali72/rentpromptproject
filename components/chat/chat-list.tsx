@@ -210,13 +210,12 @@ export default function ChatList({
                     )}
                   </span>
                   <div className="flex items-center">
-                    <img
+                    <Image
                       src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/user-image.jpg" // User image
                       alt="User"
                       width={40}
                       height={40}
                       className="object-contain rounded-full"
-                      loading="lazy"
                     />
                     <div className="ml-2">
                       {name && name.substring(0, 2).toUpperCase()}
@@ -228,13 +227,12 @@ export default function ChatList({
               {message.role === "assistant" && (
                 <div className="flex flex-col items-start gap-2 mb-6">
                   <div className="flex items-start">
-                    <img
+                    <Image
                       src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/favicon.ico`} // AI image
                       alt="Assistant"
                       width={40}
                       height={40}
                       className="object-contain rounded-full"
-                      loading="lazy"
                     />
                     <div className="ml-2">
                       {name && name.substring(0, 2).toUpperCase()}

@@ -7,6 +7,7 @@ import { MessageSquarePlus, Rocket, Dot, Star } from "lucide-react";
 
 import { Clock4, SignalMedium } from "lucide-react";
 import coinImage from "../../../../public/img/coin-png.png";
+import Image from "next/image";
 
 const Course = ({ courses, user }) => {
 
@@ -60,12 +61,12 @@ const Course = ({ courses, user }) => {
                           {course.cost === 0 ? (
                             ""
                           ) : (
-                            <img
+                            <Image
                               src={coinImage.src}
                               alt="Coin"
-                              style={{ width: "35px", height: "39px" }}
+                              width={35}
+                              height={39}
                               className=""
-                               loading="lazy"
                             />
                           )}
                         </div>

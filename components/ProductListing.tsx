@@ -252,11 +252,11 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                   {product.price === 0 ? (
                     ""
                   ) : (
-                    <img
+                    <Image
                       src={coinImage.src}
                       alt="Coin"
-                      style={{ width: "20px", height: "20px" }}
-                      loading="lazy"
+                      width={20}
+                        height={20}
                     />
                   )}
                 </p>
@@ -385,22 +385,22 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                     {product.price === 0 ? (
                       ""
                     ) : (
-                      <img
+                      <Image
                         src={coinImage.src}
                         alt="Coin"
-                        style={{ width: "23px", height: "23px" }}
-                        loading="lazy"
+                         width={23}
+                        height={23}
                       />
                     )}
                   </p>
                   <p className="flex items-center gap-[2px] fade-in-right">
                     <>
                       <span className="text-xl font-semibold">1</span>
-                      <img
+                      <Image
                         src={coinImage.src}
                         alt="Coin"
-                        style={{ width: "20px", height: "20px" }}
-                        loading="lazy"
+                         width={20}
+                        height={20}
                       />{" "}
                       = <span className="text-xl font-semibold">1</span>
                       <span className="font-medium mt-[2px]">₹</span>

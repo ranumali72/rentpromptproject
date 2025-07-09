@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRouter } from "next/navigation";
 import { Icons } from "@/components/Icons";
 import TiltCard from "@/components/TiltCard";
+import Image from "next/image";
 
 interface Plan {
   id: string;
@@ -162,10 +163,11 @@ const PricingTabs: React.FC = () => {
                   <span className="font-bold flex gap-[2px] items-center">
                     {" "}
                     {topUp.numberOfCoins}{" "}
-                    <img
+                    <Image
                       src={coinImage.src}
                       alt="Coin"
-                      style={{ width: "20px", height: "20px" }}
+                       width={20}
+                        height={20}
                     />
                   </span>
                 </p>

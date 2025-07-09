@@ -263,11 +263,11 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                   {rapp.totalCost + rapp.price === 0 ? (
                     ""
                   ) : (
-                    <img
+                    <Image
                       src={coinImage.src}
                       alt="Coin"
-                      style={{ width: "20px", height: "20px" }}
-                      loading="lazy"
+                       width={20}
+                        height={20}
                     />
                   )}
                 </p>
@@ -394,11 +394,11 @@ const RappListing = ({ rapp, index, user }: RappListingProps) => {
                     {rapp.totalCost + rapp.price === 0 ? (
                       ""
                     ) : (
-                      <img
+                      <Image
                         src={coinImage.src}
                         alt="Coin"
-                        style={{ width: "23px", height: "23px" }}
-                        loading="lazy"
+                         width={23}
+                        height={23}
                       />
                     )}
                   </div>

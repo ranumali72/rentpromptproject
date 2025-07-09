@@ -17,6 +17,7 @@ import ImageSlider from "@/components/ImageSlider";
 import { useRouter } from "next/navigation";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import { getStatusColorClass } from "@/lib/utils";
+import Image from "next/image";
 
 const headers = ["Image", "Name", "Category", "Status", "Price", "Actions"];
 
@@ -153,7 +154,7 @@ const ProductsList = ({
           <div className="flex items-center gap-3">
             {/* Price Badge */}
             <Badge className="bg-indigo-300 flex items-center gap-0.5 py-0.5 px-2 rounded-lg">
-              <img src={coinImage.src} alt="Coin" className="h-5 w-5" />
+              <Image src={coinImage.src} alt="Coin" className="h-5 w-5" width={20} height={20}/>
               <p className="text-base text-gray-800 font-bold">{data.price}</p>
             </Badge>
 

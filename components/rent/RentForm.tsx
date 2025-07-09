@@ -25,6 +25,7 @@ import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 // import { Textarea } from "../ui/textarea";
 import { UpdatedTextArea } from "../ui/updatedTextArea";
 import { useSetCoinBalance } from "@/lib/userStore";
+import Image from "next/image";
 
 interface RentFormProps {
   rapp: any;
@@ -887,7 +888,7 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
               <p className="text-2xl font-bold text-center mt-28 animate-pulse">
                 Running this app will deduct {"  "}
                 {rapp.totalCost + rapp.price}
-                <img
+                <Image
                   src={coinImage.src}
                   alt="Coin"
                   style={{
@@ -896,7 +897,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     display: "inline",
                     margin: "0px 4px 4px 2px",
                   }}
-                  loading="lazy"
+                  width={25}
+                  height={27}
                 />
                 from your account.
               </p>

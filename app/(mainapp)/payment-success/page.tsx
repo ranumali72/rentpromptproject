@@ -5,6 +5,7 @@ import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import coinImage from '../../../public/img/coin-png.png'
 import Loader from '@/components/Loader'
+import Image from 'next/image'
 
 interface PageProps {
   searchParams: {
@@ -82,7 +83,7 @@ const Page = async ({ searchParams }: PageProps) => {
                 'pending' ? "Pending" : "Initiated"}
               </p>
               {order.status === 'completed' ? <p className="text-lg font-semibold text-yellow-300 flex items-center gap-1">
-                You Got {order.totalCoins} <img src={coinImage.src} alt="Coin" width={20} height={20} loading="lazy" />
+                You Got {order.totalCoins} <Image src={coinImage.src} alt="Coin" width={20} height={20}/>
               </p> : ""}
               
               <div className="border-t border-indigo-500 mt-2 pt-2">
@@ -107,7 +108,7 @@ const Page = async ({ searchParams }: PageProps) => {
                 <div className="flex items-center gap-1">
                   <p className="text-lg font-semibold text-gray-100">JOULE BALANCE:</p>
                   <p className="text-lg font-semibold text-yellow-300">{user?.coinBalance.toFixed(2)}</p>
-                  <img src={coinImage.src} alt="Coin" width={22} height={22}  loading="lazy" />
+                  <Image src={coinImage.src} alt="Coin" width={22} height={22} />
                 </div>
               </div>
             </div>

@@ -13,6 +13,7 @@ import InfiniteScrollList from "./InfiniteScrollList";
 import { SpaceModal } from "@/components/SpaceModal";
 import { useRouter } from "next/navigation";
 import { getStatusColorClass } from "@/lib/utils";
+import Image from "next/image";
 
 interface ItemsListProps {
   userId: string;
@@ -130,7 +131,7 @@ const BountyList = ({
         {/* Title Section */}
         <div className="flex items-center gap-1 text-2xl font-medium">
           <div>
-            <img src={coinImage.src} alt="coin" className="h-6 w-6" />
+            <Image src={coinImage.src} alt="coin" className="h-6 w-6" width={24} height={24}/>
           </div>
           <p>{data.estimatedPrice}</p>
         </div>

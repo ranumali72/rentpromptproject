@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import coinImage from "../public/img/coin-png.png";
 import { useRouter } from "next/navigation";
 import { useSetCoinBalance } from "@/lib/userStore";
+import Image from "next/image";
 
 interface BuyNowProductsProps {
   product: Product;
@@ -117,7 +118,7 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
               ) : (
                 <div>
                   The Assets Price of {product.price}
-                  <img
+                  <Image
                     src={coinImage.src}
                     alt="Coin"
                     style={{
@@ -126,7 +127,8 @@ const BuyNowProducts = ({ product, user }: BuyNowProductsProps) => {
                       display: "inline",
                       margin: "0px 4px 4px 2px",
                     }}
-                    loading="lazy"
+                    width={25}
+                    height={27}
                   />
                   Credits will be deducted from your account for this purchase.
                 </div>

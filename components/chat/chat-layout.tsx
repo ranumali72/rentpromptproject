@@ -26,6 +26,7 @@ import {
 import { Message } from "ai";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { useParams, useSearchParams } from "next/navigation";
+import Image from "next/image";
 
 interface ChatLayoutProps {
   defaultLayout: number[] | undefined;
@@ -269,12 +270,12 @@ export function ChatLayout({
                           </p>
                           <div className="flex items-center text-yellow-400">
                             {m.cost === 0 ? "Free" : `${m.cost.toFixed(2)}`}
-                            <img
+                            <Image
                               src={coinImage.src}
                               alt="Coin"
-                              style={{ width: "17px", height: "20px" }}
+                              width={17}
+                              height={20}
                               className="inline"
-                              loading="lazy"
                             />
                           </div>
                         </div>

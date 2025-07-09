@@ -236,10 +236,12 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
               <p className="text-sm text-gray-400 mt-1 break-words whitespace-normal truncate items-center gap-1">
                 Enter the bounty price in joules. <br />
                 (1
-                <img
+                <Image
                   src={coinImage.src}
                   alt="coin"
                   className="h-5 w-5 inline-block"
+                  width={20}
+                  height={20}
                 />
                 = ₹1 INR ≈ $0.012 USD)
               </p>

@@ -155,7 +155,7 @@ export default function GeneratePage() {
                   },
                   {
                     src:
-                      "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/output-4.webp",
+                      `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/output-4.webp`,
                     alt: "AI Feature 4",
                     title: "Seamless Integration",
                     description:

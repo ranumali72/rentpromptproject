@@ -11,6 +11,7 @@ import ReactMarkdown from "react-markdown";
 import TestimonialsCarousel from "./testimonial";
 import Vision from "@/components/ui/academy/Vision";
 import { GlowingEffectDemo } from "@/components/ui/academy/acdemyProgram";
+import Image from "next/image";
 
 interface AcademyChildProps {
     user: User | null;
@@ -480,7 +481,7 @@ const AcademyChild = ({user}:AcademyChildProps) => {
               ) : (
                 <div>
                   The Course Price {selectedCourse.cost}
-                  <img
+                  <Image
                     src={coinImage.src}
                     alt="Coin"
                     style={{
@@ -489,7 +490,8 @@ const AcademyChild = ({user}:AcademyChildProps) => {
                       display: "inline",
                       margin: "0px 4px 4px 2px",
                     }}
-                     loading="lazy"
+                    width={25}
+                    height={27}
                   />
                   Credits will be deducted from your account for this purchase.
                 </div>

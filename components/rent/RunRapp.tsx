@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import coinImage from "../../public/img/coin-png.png";
 import { useRouter } from "next/navigation";
 import { Play } from "lucide-react";
+import Image from "next/image";
 
 interface RunRappProps {
   rentproduct: Rapp;
@@ -136,7 +137,7 @@ const RunRapp = ({ rentproduct }: RunRappProps) => {
           <div className="space-y-3 py-2 pb-2">
             <p className="text-2xl font-bold">
               The amount of {rentproduct.price}
-              <img
+              <Image
                 src={coinImage.src}
                 alt="Coin"
                 style={{
@@ -145,7 +146,8 @@ const RunRapp = ({ rentproduct }: RunRappProps) => {
                   display: "inline",
                   margin: "0px 4px 4px 2px",
                 }}
-                 loading="lazy"
+                width={25}
+                height={27}
               />
               will be deducted from your account for running this Rapp.
             </p>

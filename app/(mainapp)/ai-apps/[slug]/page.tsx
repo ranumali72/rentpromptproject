@@ -190,11 +190,11 @@ const Page = async ({ params: { slug } }: PageProps) => {
             {rapp.totalCost + rapp.price === 0 ? (
               ""
             ) : (
-              <img
+              <Image
                 src={coinImage.src}
                 alt="Coin"
-                style={{ width: "23px", height: "23px" }}
-                loading="lazy"
+                width={23}
+                height={23}
               />
             )}
             &nbsp;

@@ -20,6 +20,7 @@ import coinImage from "../../public/img/coin-png.png";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Message } from "ai";
+import Image from "next/image";
 
 interface ChatTopbarProps {
   setSelectedModel: React.Dispatch<React.SetStateAction<string>>;
@@ -160,12 +161,12 @@ export default function ChatTopbar({
                   </p>
                   <div className="flex items-center text-yellow-400">
                     {m.cost === 0 ? "Free" : `${m.cost.toFixed(2)}`}
-                    <img
+                    <Image
                       src={coinImage.src}
                       alt="Coin"
-                      style={{ width: "17px", height: "20px" }}
+                       width={17}
+                        height={20}
                       className="inline"
-                      loading="lazy"
                     />
                   </div>
                 </div>

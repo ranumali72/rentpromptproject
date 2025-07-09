@@ -300,12 +300,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
                         {product.price === 0 ? (
                           ""
                         ) : (
-                          <img
+                          <Image
                             src={coinImage.src}
                             alt="Coin"
-                            style={{ width: "30px", height: "31px" }}
+                            width={30}
+                            height={31}
                             className="mt-[2px]"
-                            loading="lazy"
                           />
                         )}
                       </div>

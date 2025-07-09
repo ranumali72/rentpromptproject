@@ -161,7 +161,7 @@ const isExpired = today > completionDay;
       <Container>
         {(bounty?.applicants as any)?.map((applicant: any) => {
           if (applicant?.userId === user?.id) {
-            return <ApplicationStatusMessage applicant={applicant} />;
+            return <ApplicationStatusMessage applicant={applicant} key={applicant.id} />;
           }
           return null;
         })}

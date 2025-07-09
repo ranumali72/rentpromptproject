@@ -337,11 +337,13 @@ export const Step4 = ({ prevStep, formData, setFormData }) => {
         {formData.images && formData.images.length > 0 ? (
           <div className="flex flex-wrap gap-4">
             {formData.images.map((image, index) => (
-              <img
+              <Image
                 key={index}
                 src={image?.image?.url ? image?.image?.url : image?.image}
                 alt="Product Image"
                 className="w-32 h-32 object-cover rounded-lg"
+                width={128}
+                height={128}
               />
             ))}
           </div>
