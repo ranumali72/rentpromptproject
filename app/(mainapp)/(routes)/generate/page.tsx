@@ -80,7 +80,7 @@ export default function GeneratePage() {
                 description="Your all-in-one AI playground—create text, images, audio, and videos effortlessly with top AI Models, no limits, no subscriptions!"
                 tag="AI playground"
                 title="Generate"
-                image="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/generate_banner.png"
+                image={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/generate_banner.webp`}
                 image1=""
                 />
                 </div>
