@@ -14,10 +14,6 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import FooterItems from "@/components/ui/header/footeritems";
 import { redirect } from "next/navigation";
 import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
-<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-
-
-
 
 
 export const metadata: Metadata =
@@ -68,6 +64,9 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className="no-scrollbar">
+      <head>
+        <link rel="modulepreload" href="/dashboard" />
+      </head>
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=G-S8TFD37YL7`}
         strategy="afterInteractive"

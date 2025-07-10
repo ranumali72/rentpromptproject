@@ -16,6 +16,7 @@ import readAccess from "./access/readAccess";
 import { addAuditLogs } from "../globalHooks/auditlog";
 import updateUserAppliedBounties from "./hooks/updateUserAppliedBounties";
 import { storagepurchase } from "../../endpoints/storage-purchase";
+import { Dashboard_Metrics } from "./endpoints/dashboard-metrics";
 
 const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   if (user && user.role === "admin") return true;
@@ -140,6 +141,11 @@ export const Users: CollectionConfig = {
       method: 'post',
       handler: storagepurchase,
     },
+    {
+      path: '/dashboard-metrics/:userId',
+      method: 'get',
+      handler: Dashboard_Metrics
+    }
   ],
   fields: [
     {

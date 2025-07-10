@@ -4,8 +4,9 @@ import EaringCard from "@/components/ui/earingcard";
 import TopHeader from "@/components/ui/topheader";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
-import DataCards from "@/components/ui/dashboard/datatable";
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import DataCardsWrapper from "@/components/ui/dashboard/datatable";
 
 const CardData = [
   {
@@ -54,9 +55,7 @@ const DashBoard = async () => {
     return null;
   }
 
-  return (
-      <DashboardContent user={user} />
-  );
+  return <DashboardContent user={user} />;
 };
 
 const DashboardContent = ({ user }: { user: any }) => {
@@ -109,18 +108,38 @@ const DashboardContent = ({ user }: { user: any }) => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-5">
                 <Each
                   of={CardData}
-                  render={(item, index) => (
-                    <DashboardCard
-                      key={index}
-                      items={item}
-                    />
-                  )}
+                  render={(item, index) => {
+                    const CardContent = (
+                      <DashboardCard key={index} items={item} />
+                    );
+
+                    if (item.disabled) return CardContent;
+
+                    if (item.href.startsWith("http")) {
+                      return (
+                        <a
+                          key={index}
+                          href={item.href}
+                          target={item.target || "_blank"}
+                          rel="noopener noreferrer"
+                        >
+                          {CardContent}
+                        </a>
+                      );
+                    }
+
+                    return (
+                      <Link key={index} href={item.href} prefetch>
+                        {CardContent}
+                      </Link>
+                    );
+                  }}
                 />
               </div>
             </div>
           </div>
           <div className="py-4 px-4 md:px-6">
-            <DataCards userId={user?.id} />
+            <DataCardsWrapper userId={user?.id} />
           </div>
         </div>
       </div>
