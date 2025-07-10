@@ -70,6 +70,7 @@ const BlogList = ({
           src={data.images?.[0]?.image?.url || "/placeholder-image.jpg"}
           alt={data.title || "Unnamed Blog"}
           className="object-cover w-full md:h-56 h-full md:p-0 p-1"
+          loading="lazy"
         />
       </div>
 

@@ -13,7 +13,6 @@ import Link from "next/link";
 import { Skeleton } from "./skeleton";
 import { Rapp, User } from "@/server/payload-types";
 import TotalRating from "../TotalRating";
-import coinImage from "../../public/img/coin-png.png";
 import Container from "./container";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
@@ -56,6 +55,8 @@ const RentListing = ({
   const [activeImage, setActiveImage] = useState(validUrls[0] ?? "");
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const rappImage = rentproduct?.images[0]?.image?.url;
+
+  const href = useMemo(() => `/ai-apps/${rentproduct?.slug}`, [rentproduct]);
   // const rappImage = useMemo(() => {
   //   const img = rentproduct?.images[0]?.image;
 
@@ -110,10 +111,17 @@ const RentListing = ({
     }
   }, [rentproduct, user]);
 
-  const handleLinkClick = useCallback(() => {
+  useEffect(() => {
+    router.prefetch(href); // Background prefetch
+  }, [href, router]);
+
+
+  const handleClick = () => {
     setbuttonLoading(true);
-    router.push(`/ai-apps/${rentproduct?.slug}`);
-  }, [rentproduct, router]);
+    setTimeout(() => {
+      router.push(href); // Fast push
+    }, 300); // Small delay to show loading
+  };
 
   const handleRatingFetched = (rating: number) => {
     setTotalRating(rating);
@@ -337,11 +345,11 @@ const RentListing = ({
                     {rentproduct.totalCost + rentproduct.price === 0 ? (
                       ""
                     ) : (
-                      <img
-                        src={coinImage.src}
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
-                        style={{ width: "23px", height: "23px" }}
-                        loading="lazy"
+                        width={23}
+                        height={23}
                       />
                     )}
                   </div>
@@ -369,11 +377,11 @@ const RentListing = ({
                     ""
                   )}
                 </p>
-                <div className="absolute bottom-2 w-full">
+                 <div className="absolute bottom-2 w-full">
                   <button
-                    className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle"
-                    // href={`/rent/${rentproduct.id}`}
-                    onClick={handleLinkClick}
+                    onClick={handleClick}
+                    disabled={buttonLoading}
+                    className="bg-gradient-to-br from-indigo-600 to-indigo-700 w-full text-white rounded-md h-10 font-medium text-center align-middle flex items-center justify-center"
                   >
                     {buttonLoading ? <div>Loading...</div> : "Try Now"}
                   </button>

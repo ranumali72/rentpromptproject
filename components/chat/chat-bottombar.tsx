@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ImageIcon, PaperPlaneIcon, StopIcon } from "@radix-ui/react-icons";
 import { StopCircleIcon } from "lucide-react";
 import { Mic, SendHorizonal } from "lucide-react";
+import Image from "next/image";
 // import useSpeechToText from "@/app/hooks/useSpeechRecognition";
 
 export default function ChatBottombar({
@@ -123,11 +124,12 @@ export default function ChatBottombar({
           {imagePreview && (
             <div className="absolute top-[-115px] left-[16px] flex justify-start">
               <div className="relative">
-                <img
+                <Image
                   src={imagePreview}
                   alt="Preview"
                   className="w-24 h-24 object-cover rounded-lg"
-                  loading="lazy"
+                  width={96}
+                  height={96}
                 />
                 <button
                   onClick={handleClearImage}

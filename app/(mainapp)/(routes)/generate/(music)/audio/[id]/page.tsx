@@ -10,7 +10,6 @@ import { ArrowLeft, Copy, Download, Zap, Save } from "lucide-react";
 import { Label } from "@radix-ui/react-dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useParams, useRouter } from "next/navigation";
-import coinImage from "../../../../../../../public/img/coin-png.png";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
@@ -19,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { SaveMediaButton } from "@/components/SaveMediaButton";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
+import Image from "next/image";
 
 interface Model {
   settings: any;
@@ -359,12 +359,12 @@ const ModelDetails = () => {
                     <>
                       <span className="font-bold text-yellow-300 text-xl ml-1 flex items-center">
                         {model.cost + model.commission}
-                        <img
-                          src={coinImage.src}
+                        <Image
+                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                           alt="Coin"
-                          style={{ width: "17px", height: "20px" }}
+                          width={17}
+                          height={20}
                           className="inline ml-[1px] mt-[3px]"
-                          loading="lazy"
                         />
                       </span>
                       <span className="text-lg ml-1 mt-[3px]">credits</span>

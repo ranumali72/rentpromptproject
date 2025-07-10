@@ -9,8 +9,8 @@ import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 import { Copy } from "lucide-react";
-import coinImage from "../../public/img/coin-png.png";
 import { useSetCoinBalance } from "@/lib/userStore";
+import Image from "next/image";
 
 interface BuyNowPromptProps {
   rapp: Rapp;
@@ -177,8 +177,8 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                   <span style={{ marginLeft: "6px", marginRight: "6px" }}>
                     {rapp?.promptcost}
                   </span>
-                  <img
-                    src={coinImage.src}
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                     alt="Coin"
                     style={{
                       width: "25px",
@@ -186,6 +186,8 @@ const BuyPrompt = ({ rapp, user, id }: BuyNowPromptProps) => {
                       display: "inline",
                       margin: "0px 4px 4px 2px",
                     }}
+                    width={25}
+                    height={27}
                   />
                   credits will be deducted from your account.
                 </div>

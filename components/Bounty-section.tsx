@@ -1,8 +1,8 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import coinImg from "../public/img/coin-png.png";
 import { EvervaultCard, Icon } from "@/components/ui/evervault-card";
+import Image from "next/image";
 
 export const BountySection = () => {
   const [bounties, setBounties] = useState([]);
@@ -85,11 +85,11 @@ export const BountySection = () => {
                           {bounty.estimatedPrice === 0 ? (
                             ""
                           ) : (
-                            <img
-                              src={coinImg.src}
-                              style={{ width: "35px", height: "39px" }}
+                            <Image
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
+                              width={35}
+                              height={39}
                               alt="coin"
-                              loading="lazy"
                             />
                           )}
                         </div>

@@ -25,7 +25,7 @@ const Hero = () => {
             <div className="max-sm:hidden absolute top-8 -left-16 md:-left-28 md:-top-12 flex -rotate-45">
               <div className=" motion-preset-stretch motion-duration-2000">
               <Image
-              src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/coin-png.png"
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
               width={64}
               height={64}
               alt="Coin"
@@ -34,7 +34,7 @@ const Hero = () => {
             </div>
             <div className="max-sm:hidden absolute -top-2 -right-24 rotate-12 motion-preset-spin motion-duration-2000">
             <Image
-              src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/chat-gpt-logo.svg"
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/chat-gpt-logo.svg`}
               width={48}
               height={48}
               alt="open ai"

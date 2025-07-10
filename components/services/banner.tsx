@@ -50,7 +50,7 @@ const ServiceBanner = () => {
           <div className="rounded-tl rounded-r-xl relative h-full">
             <Image
               className="rounded-tl rounded-r-xl"
-              src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Chroma_Glass_codetoform00004.png"
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Chroma_Glass_codetoform00004.png`}
               alt="Background Image"
               layout="fill"
               objectFit="cover"

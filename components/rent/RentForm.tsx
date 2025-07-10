@@ -11,7 +11,6 @@ import remarkGfm from "remark-gfm";
 import { Copy, Download, Pencil, Zap, Save, Share2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import coinImage from "../../public/img/coin-png.png";
 import { User } from "@/server/payload-types";
 import RentModal from "./RentModal";
 import Link from "next/link";
@@ -29,6 +28,7 @@ import { UpdatedTextArea } from "../ui/updatedTextArea";
 import { useSetCoinBalance } from "@/lib/userStore";
 import { SaveMediaButton } from "@/components/SaveMediaButton";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
+import Image from "next/image";
 
 interface RentFormProps {
   rapp: any;
@@ -1062,8 +1062,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
               <p className="text-2xl font-bold text-center mt-28 animate-pulse">
                 Running this app will deduct {"  "}
                 {rapp.totalCost + rapp.price}
-                <img
-                  src={coinImage.src}
+                <Image
+                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                   alt="Coin"
                   style={{
                     width: "25px",
@@ -1071,7 +1071,8 @@ const RentForm = ({ rapp, user }: RentFormProps) => {
                     display: "inline",
                     margin: "0px 4px 4px 2px",
                   }}
-                  loading="lazy"
+                  width={25}
+                  height={27}
                 />
                 from your account.
               </p>

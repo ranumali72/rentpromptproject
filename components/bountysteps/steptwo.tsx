@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Input } from "../ui/input";
-import coinImage from "../../public/img/coin-png.png";
 import { Label } from "../ui/label";
 import Link from "next/link";
 import PdfUpload from "./PDFUpload";
@@ -222,7 +221,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
                 <span className="inline-flex items-center font-semibold ml-1">
                   {formData?.updatedEstimatedPrice}
                   <Image
-                    src={coinImage.src}
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                     alt="Coin"
                     width={16}
                     height={16}
@@ -236,10 +235,12 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
               <p className="text-sm text-gray-400 mt-1 break-words whitespace-normal truncate items-center gap-1">
                 Enter the bounty price in joules. <br />
                 (1
-                <img
-                  src={coinImage.src}
+                <Image
+                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                   alt="coin"
                   className="h-5 w-5 inline-block"
+                  width={20}
+                  height={20}
                 />
                 = ₹1 INR ≈ $0.012 USD)
               </p>

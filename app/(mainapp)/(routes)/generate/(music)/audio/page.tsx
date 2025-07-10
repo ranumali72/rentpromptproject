@@ -18,7 +18,6 @@ import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
-import coinImage from "../../../../../../public/img/coin-png.png";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 
@@ -131,11 +130,12 @@ const MusicGen = () => {
                       ) : (
                         <span className="ml-1 flex items-center">
                           {m.cost}
-                          <img
-                            src={coinImage.src}
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                             alt="Coin"
+                            width={16}
+                            height={16}
                             className="ml-1 w-4 h-4"
-                            loading="lazy"
                           />
                         </span>
                       )}

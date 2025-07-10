@@ -15,7 +15,7 @@ const StaticUserBalance = () => {
           <div className="flex -rotate-45">
             <div className="motion-preset-stretch motion-duration-2000">
               <Image
-                src="/img/coin-png.png"
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                 width={28}
                 height={28}
                 alt="Coin"

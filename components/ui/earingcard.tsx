@@ -44,7 +44,7 @@ function EarningCard({ title, value, tooltipMessage }) {
             <div className="flex -rotate-45">
               <div className="motion-preset-stretch motion-duration-2000">
                 <Image
-                  src="/img/coin-png.png"
+                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                   width={36}
                   height={36}
                   alt="Coin"

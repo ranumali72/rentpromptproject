@@ -15,7 +15,6 @@ import { SpacesHeading } from "@/components/SpacesHeading";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import coinImage from "../../../../../../public/img/coin-png.png";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 
@@ -140,11 +139,12 @@ const Imgen = () => {
                       ) : (
                         <span className="ml-1 flex items-center">
                           {m.cost}
-                          <img
-                            src={coinImage.src}
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                             alt="Coin"
+                            width={16}
+                            height={16}
                             className="ml-1 w-4 h-4"
-                            loading="lazy"
                           />
                         </span>
                       )}

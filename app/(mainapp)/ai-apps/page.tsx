@@ -108,7 +108,7 @@ const RentPage = async () => {
             description="Explore ready-made curated AI apps made by expert AI engineers, save time and cost on creating content. Create and monetize AI Apps in seconds with no-code app builder and live preview."
             tag="AI APP Store"
             title="World's best AI App Store"
-            image="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/ai-apps.png"
+            image={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/ai-apps.webp`}
             image1=""
           />
         </div>
