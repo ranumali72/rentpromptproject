@@ -25,7 +25,7 @@ const Hero = () => {
             <div className="max-sm:hidden absolute top-8 -left-16 md:-left-28 md:-top-12 flex -rotate-45">
               <div className=" motion-preset-stretch motion-duration-2000">
               <Image
-              src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/coin-png.png"
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
               width={64}
               height={64}
               alt="Coin"
@@ -34,7 +34,7 @@ const Hero = () => {
             </div>
             <div className="max-sm:hidden absolute -top-2 -right-24 rotate-12 motion-preset-spin motion-duration-2000">
             <Image
-              src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/chat-gpt-logo.svg"
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/chat-gpt-logo.svg`}
               width={48}
               height={48}
               alt="open ai"
@@ -73,7 +73,7 @@ const Hero = () => {
           <AnimatedDiv>
           <div className="mt-4 flex items-center gap-x-6 sm:gap-x-8">
             <GetStarted />
-            <Link href="/community">
+            <Link prefetch={true} href="/community">
               <Button
                 className=" py-7 motion-preset-seesaw text-xs lg:text-lg font-extrabold text-primary-muted bg-gradient-to-r from-amber-500 to-pink-500 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
               >

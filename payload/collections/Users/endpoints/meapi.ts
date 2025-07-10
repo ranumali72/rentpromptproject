@@ -45,6 +45,7 @@ export const meapi: PayloadHandler = async (
       id : user.id,
       name: user.user_name,
       coinBalance : user.coinBalance ,
+      storageLimitMB: user.assetStorageLimitMB || 30,
       email :  user?.email ,
       followersLength,
       followingLength ,

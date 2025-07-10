@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -6,11 +7,10 @@ import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Download, Zap } from "lucide-react";
+import { ArrowLeft, Copy, Download, Zap, Save, Share2 } from "lucide-react";
 import { Label } from "@radix-ui/react-dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useParams, useRouter } from "next/navigation";
-import coinImage from "../../../../../../../public/img/coin-png.png";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
@@ -18,6 +18,11 @@ import ImageUploader from "@/components/ui/ImageUploader";
 import ImageWithAspectRatio from "@/components/ImageWithAspectRatio";
 import { render } from "@react-email/components";
 import { Textarea } from "@/components/ui/textarea";
+import { useSetCoinBalance } from "@/lib/userStore";
+import { SaveMediaButton } from "@/components/SaveMediaButton";
+import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
+import Image from "next/image";
+
 
 export interface Model {
   id: string;
@@ -49,6 +54,8 @@ const ModelDetails = () => {
   const [settingsValues, setSettingsValues] = useState({});
   const router = useRouter();
   const toggleAdvancedSettings = () => setShowAdvanced(!showAdvanced);
+
+   const setCoinBalance = useSetCoinBalance();
 
   useEffect(() => {
     if (!id) return;
@@ -88,18 +95,18 @@ const ModelDetails = () => {
 
       const modelSettingsWithSeed = modelSettings
         ? {
-            ...modelSettings,
-            seed: modelSettings.seed
-              ? parseInt(modelSettings.seed as string, 10)
-              : undefined, // Convert seed to integer if it exists
-          }
+          ...modelSettings,
+          seed: modelSettings.seed
+            ? parseInt(modelSettings.seed as string, 10)
+            : undefined, // Convert seed to integer if it exists
+        }
         : model.settings.reduce(
-            (acc, setting) => {
-              acc[setting.name] = setting.type === "integer" ? 0 : ""; // Default values based on type
-              return acc;
-            },
-            {} as Record<string, any>
-          );
+          (acc, setting) => {
+            acc[setting.name] = setting.type === "integer" ? 0 : ""; // Default values based on type
+            return acc;
+          },
+          {} as Record<string, any>
+        );
 
       // Run the model and get the response
       const { data: runResponse } = await axios.post(
@@ -117,10 +124,10 @@ const ModelDetails = () => {
       }
 
       const { output } = runResponse;
-      if (output.error || output === null) {
-        toast.error(
-          "Currently Model are not available, Please try after some time."
-        );
+
+
+      if(output.error || output === null) {
+        toast.error("Currently Model are not available, Please try after some time.");
         const emailResponse = await fetch("/api/model-error-email-sent", {
           method: "POST",
           headers: {
@@ -140,7 +147,10 @@ const ModelDetails = () => {
         const base64Image = reader.result as string;
         setOutput(base64Image);
       };
-      reader.readAsDataURL(blob);
+
+      reader.readAsDataURL(blob);  
+
+      toast.dismiss();
 
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
@@ -155,6 +165,23 @@ const ModelDetails = () => {
         }
       );
 
+      try {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+          credentials: "include",
+        });
+
+        if (!userRes.ok) {
+          throw new Error("Failed to fetch updated user data");
+        }
+
+        const data = await userRes.json();
+        setCoinBalance(data.data.coinBalance);
+      } catch (fetchError) {
+        console.error("❌ Error fetching coin balance:", fetchError);
+        toast.error("Failed to update balance. Please try again.");
+      }
+
+
       const purchaseData = await purchaseResponse.json();
 
       if (purchaseData.status === "success" && model.cost > 0) {
@@ -164,7 +191,6 @@ const ModelDetails = () => {
         toast.success("Successfully run");
       }
 
-      toast.dismiss();
     } catch (error) {
       toast.dismiss();
       if (error.response) {
@@ -191,7 +217,7 @@ const ModelDetails = () => {
     }
   };
 
-  const handleDownload = async () => {
+  const handleDownloadImage = async () => {
     if (output) {
       try {
         const response = await axios.get(output, { responseType: "blob" });
@@ -219,6 +245,61 @@ const ModelDetails = () => {
     }
   };
 
+ const handleShareImage = async () => {
+  try {
+    // First try to download (works everywhere)
+    const response = await fetch(output);
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'shared-image.jpg';
+    
+    // Check for Web Share API (mobile browsers)
+    if (navigator.share) {
+      try {
+        const file = new File([blob], "shared-image.jpg", { type: blob.type });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: "Check this out!",
+            text: "Here's the image I generated.",
+          });
+          return; // Success - exit early
+        }
+      } catch (shareError) {
+        console.log("Web Share failed, trying other methods");
+      }
+    }
+    
+    // Check for Clipboard API (modern browsers)
+    if (navigator.clipboard && navigator.clipboard.write) {
+      try {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            [blob.type]: blob
+          })
+        ]);
+        toast.error("Image copied to clipboard! You can paste it in chats or emails.");
+        return;
+      } catch (clipboardError) {
+        console.log("Clipboard copy failed, falling back to download");
+      }
+    }
+    
+    // Final fallback - trigger download
+    a.click();
+    alert("Image downloaded! You can now share it from your downloads folder.");
+    
+    // Clean up
+    setTimeout(() => URL.revokeObjectURL(url), 100);
+    
+  } catch (error) {
+    console.error("Sharing failed:", error);
+    alert("Sharing failed. Right-click the image and select 'Save image as...'");
+  }
+};
+
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
@@ -243,7 +324,7 @@ const ModelDetails = () => {
           onClick={() => router.push("/generate/image")}
           className="text-white px-3 bg-indigo-700 py-2 my-1 ml-4 rounded-lg shadow-md hover:bg-indigo-600 transition-all duration-200"
 
-          // className="flex ml-3 lg:ml-20 md:mt-12 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
+        // className="flex ml-3 lg:ml-20 md:mt-12 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -271,12 +352,12 @@ const ModelDetails = () => {
                   <>
                     <span className="font-bold text-yellow-300 text-xl ml-1 flex items-center">
                       {model.cost + model.commission}
-                      <img
-                        src={coinImage.src}
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
-                        style={{ width: "17px", height: "20px" }}
+                        width={17}
+                        height={20}
                         className="inline ml-[1px] mt-[3px]"
-                        loading="lazy"
                       />
                     </span>
                     <span className="text-lg ml-1 mt-[3px]">credits</span>
@@ -449,17 +530,28 @@ const ModelDetails = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="relative flex-1">
-                    <div
-                      className="absolute top-0 right-0 m-2 cursor-pointer p-2 bg-indigo-600 hover:bg-yellow-400 rounded-full"
-                      onClick={handleDownload}
-                    >
-                      <Download />
-                    </div>
+                  <div className="w-full mt-2 flex flex-col items-end">
+                    <div className="relative w-fit">
+                      {/* Row: Output label + Dropdown */}
+                      <div className="flex items-center justify-between w-full mb-4">
+                        <h2 className="text-lg font-semibold text-yellow-400 mr-4">
+                          Output:
+                        </h2>
+                        <MediaActionsDropdown
+                          output={output}
+                          mediaType="image"
+                          sourceType="model"
+                          sourceName={model?.name}
+                          onDownload={handleDownloadImage}
+                          onShare={handleShareImage}
+                        />
+                      </div>
 
-                    {/* Image Component */}
-                    <ImageWithAspectRatio imageSrc={output} />
+                      {/* Image Component */}
+                      <ImageWithAspectRatio imageSrc={output} />
+                    </div>
                   </div>
+
                 )}
               </div>
             ) : (

@@ -1,19 +1,19 @@
-import Container from "@/components/ui/container";
-import ProductReel from "@/components/ProductReel";
-import WhoWeAre from "../components/home/whoweare";
-import { Metadata } from "next";
-import Loader from "@/components/Loader";
-import { cookies } from "next/headers";
-import { getServerSideUser } from "../lib/payload-utils";
-import RappReel from "@/components/Rappreel";
-import HeroSlider from "@/components/home/heroSlider";
-import HeaderItems from "@/components/ui/header/headeritems";
-import Footer from "@/components/Footer";
-import dynamic from "next/dynamic";
 
-const Walkthrough = dynamic(() => import("@/components/ui/walkthrough"), {
-  ssr: false, // Disable server-side rendering for this component
-});
+import dynamic from 'next/dynamic';
+import { cookies } from 'next/headers';
+import { getServerSideUser } from '@/lib/payload-utils';
+import Container from '@/components/ui/container';
+import HeaderItems from '@/components/ui/header/headeritems';
+import Footer from '@/components/Footer';
+import Loader from '@/components/Loader';
+import { Metadata } from 'next';
+
+// Dynamically import heavy components
+const HeroSlider = dynamic(() => import('@/components/home/heroSlider'), { ssr: false });
+const RappReel = dynamic(() => import('@/components/Rappreel'), { ssr: false });
+const ProductReel = dynamic(() => import('@/components/ProductReel'), { ssr: false });
+const WhoWeAre = dynamic(() => import('@/components/home/whoweare'), { ssr: false });
+
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {
@@ -133,13 +133,6 @@ export const metadata: Metadata =
 const Home = async () => {
   const nextCookies = cookies();
   const response = await getServerSideUser(nextCookies);
-
-  // if (response.status === 401) {
-  //   toast.error('Session expired. Please log in again.'); 
-  //   redirect('/sign-in'); 
-  //   return <div>Loading...</div>;
-  // }
-
   const { user } = response;
 
   return (
@@ -151,51 +144,25 @@ const Home = async () => {
       <Container>
         <Loader />
         <div className="space-y-10 px-4">
-          {/* <div className="relative ">
-          <CustomTools />
-        </div> */}
-        <div className=" relative gap-y-20 md:gap-y-0   sm:px-4 lg:px-8">
-          {/* <RappReel
-            query={{ limit: 8 }}
-            href="/marketplace"
-            title="Brand new AI Apps"
-            subtitle="Explore cutting-edge RentPrompts AI apps (Rapps), built in seconds with live previews and no coding required."
-            user={user}
-          /> */}
-
-            {/* <ProductReel
-            query={{ limit: 4 }}
-            href="/marketplace"
-            title="Brand new Products"
-            user={user}
-          /> */}
-
+          <div className="relative gap-y-20 md:gap-y-0 sm:px-4 lg:px-8">
             <RappReel
-              query={{ limit: 8, sort: "likes" }}
+              query={{ limit: 8, sort: 'likes' }}
               href="/marketplace"
               title="Trending AI Apps"
               subtitle="Save time and costs with optimized AI apps designed for impactful content generation."
               user={user}
             />
-
             <ProductReel
-              query={{ sort: "-likes", limit: 8 }}
+              query={{ sort: '-likes', limit: 8 }}
               href="/marketplace"
               title="Trending Products"
-            subtitle = "Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
+              subtitle="Explore cutting-edge bundle of images, audio, video, and prompts with no copyright."
               user={user}
             />
           </div>
-          {/* <div>
-          <h3 className="text-2xl font-bold sm:text-3xl md:px-8 py-8">
-            A new Kind of WorkBench
-            <DragHomeWiget />
-          </h3>
-        </div> */}
           <WhoWeAre />
         </div>
         <Footer />
-        {/* <Walkthrough steps={steps} /> */}
       </Container>
     </>
   );

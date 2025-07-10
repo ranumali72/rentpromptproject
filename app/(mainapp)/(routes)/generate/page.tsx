@@ -22,7 +22,9 @@ import DynamicSquareBackground from "@/components/landingWiget";
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {
-        title: "Generate Text, Images, Audio & Video with Top AI Models | AI Content Generator | Rentprompts",
+        title: {
+          absolute: "Generate Text, Images, Audio & Video with Top AI Models | AI Content Generator | Rentprompts",
+        },
         description:
           "Discover AI-powered generation AI labs at RentPrompts. Generate text, images, videos, music, and 3D models effortlessly with our advanced generation tools. We’re RARE.",
         alternates: {
@@ -78,7 +80,7 @@ export default function GeneratePage() {
                 description="Your all-in-one AI playground—create text, images, audio, and videos effortlessly with top AI Models, no limits, no subscriptions!"
                 tag="AI playground"
                 title="Generate"
-                image="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/generate_banner.png"
+                image={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/generate_banner.webp`}
                 image1=""
                 />
                 </div>
@@ -153,7 +155,7 @@ export default function GeneratePage() {
                   },
                   {
                     src:
-                      "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/output-4.webp",
+                      `${process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2}/output-4.webp`,
                     alt: "AI Feature 4",
                     title: "Seamless Integration",
                     description:

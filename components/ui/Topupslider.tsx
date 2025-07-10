@@ -47,7 +47,7 @@ const TopUpSlider = ({ topUp, onPayClick }) => {
           <div className="text-center flex justify-center">
             <div className="flex gap-2 items-center">
               <Image
-                src="/img/coin-png.png"
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                 width={40}
                 height={40}
                 alt="Coin"

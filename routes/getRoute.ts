@@ -133,6 +133,8 @@ const products = async (req: Request, res: Response) => {
       listingCategory: product.listingCategory,
     }));
 
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
+
     return res.json({
       items: Products,
       nextPage: hasNextPage ? nextPage : null,
@@ -326,6 +328,8 @@ const rapps = async (req: Request, res: Response) => {
     const startIndex = (currentPage - 1) * limit;
     const paginatedItems = finalItems.slice(startIndex, startIndex + limit);
 
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
+
     return res.json({
       items: paginatedItems,
       nextPage: startIndex + limit < finalItems.length ? currentPage + 1 : null,
@@ -340,6 +344,7 @@ const rapps = async (req: Request, res: Response) => {
     return res.status(500).json({ error: "Internal server error" });
   }
 };
+
 
 const bounties = async (req: Request, res: Response) => {
   try {
@@ -389,6 +394,9 @@ const bounties = async (req: Request, res: Response) => {
     //   data: paginatedItems,
     //   hasMore: startIndex + pageSize < totalItems, // Properly calculate hasMore
     // });
+
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
+
     return res.status(200).json({
       data: Bounties,
       hasMore: result.hasNextPage, // use Payload's pagination metadata
@@ -426,6 +434,8 @@ const Courses = async (req: Request, res: Response) => {
         course.attachment?.map((att: any) => att.url).filter(Boolean)[0] ||
         null, // Safely extract URL
     }));
+
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
 
     return res.status(200).json({
       data: Courses,
@@ -472,6 +482,9 @@ const Models = async (req: Request, res: Response) => {
       organizationImage: item.organizationImage,
       imageinputopt: item.imageinputopt,
     }));
+
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
+
     return res.status(200).json({
       data: models,
     });
@@ -531,6 +544,8 @@ const ModelsById = async (req: Request, res: Response) => {
       imageinputopt: model.imageinputopt,
     };
 
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
+
     return res.status(200).json({
       data: modelData,
     });
@@ -571,6 +586,8 @@ const Prompts = async (req: Request, res: Response) => {
       settings: rapp.settings,
       //  promptpurchase_user_id : rapp?.promptpurchase?.map(purchase => purchase.user?.id).filter(id => id !== undefined),
     };
+
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
 
     return res.status(200).json({
       data: Prompts,

@@ -8,7 +8,9 @@ import RentPlaceProduct from "@/components/ui/rentplace-product";
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
     ? {
-        title: "Gen AI Marketplace - Discover Insights on Generative AI | Rentprompts",
+        title: {
+          absolute: "Gen AI Marketplace - Discover Insights on Generative AI | Rentprompts",
+        },
         description:
           "Explore the latest Generative AI tools, AI innovations, trends on RentPrompt's Marketplace.",
         keywords: [

@@ -7,12 +7,12 @@ import { Each } from "@/components/each";
 import ActionBtn from "./actionbtn";
 import { Badge } from "@/components/ui/badge";
 import { DotsHorizontalIcon } from "@heroicons/react/outline";
-import coinImage from "../../../public/img/coin-png.png";
 import CreateNew from "./createnew";
 import InfiniteScrollList from "./InfiniteScrollList";
 import { SpaceModal } from "@/components/SpaceModal";
 import { useRouter } from "next/navigation";
 import { getStatusColorClass } from "@/lib/utils";
+import Image from "next/image";
 
 interface ItemsListProps {
   userId: string;
@@ -103,7 +103,7 @@ const BountyList = ({
                 />
               </button>
               <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg z-10">
-                <Link
+                <Link prefetch={true}
                   href={`/dashboard/create/bounty?Id=${data?.id}`}
                   className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
                   onClick={(e) => e.stopPropagation()}
@@ -130,12 +130,12 @@ const BountyList = ({
         {/* Title Section */}
         <div className="flex items-center gap-1 text-2xl font-medium">
           <div>
-            <img src={coinImage.src} alt="coin" className="h-6 w-6" />
+            <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" className="h-6 w-6" width={24} height={24}/>
           </div>
           <p>{data.estimatedPrice}</p>
         </div>
         <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal capitalize">
-          <Link href={`/bounties/${data.slug}`}>
+          <Link prefetch={true} href={`/bounties/${data.slug}`}>
             {data.title
               ? (data.title.length > 100 ? `${data.title.substring(0, 100) + "..."}` : data.title)
               : "No Title Available"}

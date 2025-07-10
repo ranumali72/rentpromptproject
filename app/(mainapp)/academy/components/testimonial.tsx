@@ -12,32 +12,32 @@ interface Testimonial {
 const testimonials: Testimonial[] = [
   {
     name: 'Dipti Pawar',
-    imgUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Dipti.jpeg',
+    imgUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Dipti.jpeg`,
     message: 'RentPrompts provided me with hands-on experience in AI, enhancing my skills in prompt engineering and AI research. The supportive team and real-world projects helped me grow in problem-solving and teamwork. This internship boosted my confidence and prepared me for future opportunities in AI. I highly recommend it to anyone passionate about AI and technology!',
   },
   {
     name: 'Kratika Yadav',
-    imgUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Kratika.jpeg',
+    imgUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Kratika.jpeg`,
     message: 'RentPrompts provided the perfect platform to explore, innovate, and master generative AI in a real-world setting. The mentorship and hands-on projects enhanced my skills in prompt engineering, AI-driven applications, and problem-solving. The supportive environment helped me grow both technically and creatively. I highly recommend this internship to anyone passionate about AI and innovation!',
   },
   {
     name: 'Priya Patidar',
-    imgUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Priya.jpeg',
+    imgUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Priya.jpeg`,
     message: 'RentPrompts has empowered me with cutting-edge AI skills, paving the way for my future in AI innovation! The hands-on experience in prompt engineering, research, and AI content optimization expanded my technical expertise. Collaborating with industry experts in a dynamic environment strengthened my problem-solving and research capabilities. I highly recommend this internship to anyone eager to dive into AI and innovation!',
   },
   {
     name: 'Purvi Chelawat',
-    imgUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Purvi.jpg',
+    imgUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Purvi.jpg`,
     message: 'RentPrompts provided an incredible learning journey, blending creativity, problem-solving, and hands-on AI experience. Working on real-world projects like the Email Generator RAP and Stanza Studio sharpened my skills in prompt engineering and AI research. The supportive mentorship and innovative environment boosted my confidence and career growth. I highly recommend this internship to anyone eager to explore AI-driven solutions!',
   },
   {
     name: 'Ayushi Gurjar',
-    imgUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/ayushi.jpeg',
+    imgUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/ayushi.jpeg`,
     message: 'RentPrompts has been an enriching journey where I gained hands-on experience with NestJS, Payload CMS, and AI model integration. The supportive and collaborative culture empowered my leadership and technical skills. Real-world challenges enhanced my problem-solving abilities and career growth. I felt truly valued as part of the team. "a RARE space where ideas ignite — RentPrompts fuels innovation and growth.',
   },
   {
     name: 'Shrajik Patil',
-    imgUrl: 'https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Shrajik.jpeg',
+    imgUrl: `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Shrajik.jpeg`,
     message: 'I joined RentPrompts in May 2024 to explore AI-driven solutions and cutting-edge prompt engineering. The opportunity to work with LangChain and contribute to impactful projects in a supportive environment was truly exciting. Collaborating with talented individuals helped me grow both technically and professionally. RentPrompts has been a game-changer in my AI journey!',
   },
 ];

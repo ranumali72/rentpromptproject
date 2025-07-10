@@ -1,3 +1,5 @@
+'use client';
+
 import Image from "next/image";
 import { Icons } from "../Icons";
 import MaxWidthWrapper from "../MaxWidthWrapper";
@@ -51,7 +53,7 @@ const WhoWeAre = () => {
                 your one-stop platform for generative AI innovation.
               </p>
               <div className="flex flex-row gap-4">
-                <Link href="/marketplace">
+                <Link prefetch={true} href="/marketplace">
                 <Button variant="white">
                   Explore Marketplace
                 </Button>
@@ -262,7 +264,7 @@ const WhoWeAre = () => {
     {/* Responsive Background Image */}
     <Image
       fill
-      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/vz1.png"
+      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/vz1.webp`}
       alt="image"
       className="-z-10 object-cover object-top rounded-t-2xl transition-transform duration-[250ms]"
     />
@@ -284,7 +286,7 @@ const WhoWeAre = () => {
     {/* Responsive Background Image */}
     <Image
       fill
-      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/aiclick.png"
+      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/aiclick.webp`}
       alt="image"
       className="-z-10 object-cover object-right-top rounded-t-2xl transition-transform duration-[250ms]"
     />
@@ -305,7 +307,7 @@ const WhoWeAre = () => {
           <div className="absolute bottom-0 left-4 right-4 top-16 translate-y-8 rounded-t-2xl bg-gradient-to-br from-violet-400 to-indigo-400 p-4 transition-transform duration-[250ms] group-hover:translate-y-4 group-hover:rotate-[2deg]">
           <Image
       fill
-      src="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/shareEarn.png"
+      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/shareEarn.webp`}
       alt="image"
       className="-z-10 object-cover object-right-top rounded-t-2xl transition-transform duration-[250ms]"
     /> 

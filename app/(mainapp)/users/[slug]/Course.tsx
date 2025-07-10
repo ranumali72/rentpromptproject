@@ -1,12 +1,12 @@
 "use client";
 
-import coinImg from "../../../public/img/coin-png.png";
+
 import Link from "next/link";
 import React, { useState } from "react";
 import { MessageSquarePlus, Rocket, Dot, Star } from "lucide-react";
 
 import { Clock4, SignalMedium } from "lucide-react";
-import coinImage from "../../../../public/img/coin-png.png";
+import Image from "next/image";
 
 const Course = ({ courses, user }) => {
 
@@ -23,7 +23,7 @@ const Course = ({ courses, user }) => {
         <div className="w-full grid grid-cols-1 sm:grid-cols-1  sm:gap-x-6 md:grid-cols-2 lg:grid-cols-2 md:gap-y-6 lg:gap-x-8">
           {coursesToShow.map((course: any, index: any) => (
             <div key={index}>
-              <Link href="/academy">
+              <Link prefetch={true} href="/academy">
                 <div
                   className="px-0 mx-auto min-w-full py-4 md:py-0 lg:py-0 rounded-lg pt-2 cursor-pointer"
                   key={index}
@@ -60,12 +60,12 @@ const Course = ({ courses, user }) => {
                           {course.cost === 0 ? (
                             ""
                           ) : (
-                            <img
-                              src={coinImage.src}
+                            <Image
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                               alt="Coin"
-                              style={{ width: "35px", height: "39px" }}
+                              width={35}
+                              height={39}
                               className=""
-                               loading="lazy"
                             />
                           )}
                         </div>

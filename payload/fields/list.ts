@@ -64,6 +64,7 @@ export const listing: Field[] = [
     type: "text",
     required: false,
     unique: true,
+    index: true,
     hooks: {
       beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
       beforeChange: [generateUniqueSlug],
@@ -85,7 +86,6 @@ export const listing: Field[] = [
       position: "sidebar",
     },
     required: true,
-    index: true,
   },
   // applicable or not (you want to sell this ?)
   {
@@ -214,6 +214,7 @@ export const listing: Field[] = [
       else return "";
     },
     hasMany: false,
+    index: true,
     admin: {
       allowCreate: false,
       readOnly: true,

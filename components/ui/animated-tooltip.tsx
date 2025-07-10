@@ -87,7 +87,7 @@ export const AnimatedTooltip: React.FC<AnimatedTooltipProps> = ({
               </motion.div>
             )}
           </AnimatePresence>
-          <Link href={`/users/${item.id}`}>
+          <Link prefetch={true} href={`/users/${item.id}`}>
           <Image
             onMouseMove={handleMouseMove}
             height={100}

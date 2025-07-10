@@ -11,7 +11,7 @@ interface ProductCard {
 
 const ProductCard: React.FC<ProductCard> = ({ data }) => {
   return (
-      <Link href="/" className="outline-0 focus:ring-2 hover:ring-2 ring-primary transition duration-300 rounded-lg">
+      <Link prefetch={true} href="/" className="outline-0 focus:ring-2 hover:ring-2 ring-primary transition duration-300 rounded-lg">
         <Card className="rounded-lg border-2">
           <CardContent className="pt-4">
             <div className="aspect-square relative bg-foreground/5 dark:bg-background rounded-lg">

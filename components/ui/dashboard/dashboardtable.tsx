@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 
@@ -49,10 +50,12 @@ const DashboardTable: React.FC<TableProps> = ({title, headers, data }) => {
             <tr key={product.id} className="">
               <td className="px-6 py-1">
                 <Link href="#" ></Link>
-                <img
+                <Image
                   src={product.images[0]?.image?.url}
                   alt={product.name}
                   className="h-12 w-16 object-cover rounded-lg"
+                  width={64} 
+                  height={48}
                 />
               </td>
               <td className="px-6 py-1 text-base text-white font-semibold">

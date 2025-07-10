@@ -1,6 +1,5 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import coinImage from "../../../../public/img/coin-png.png";
 import { Course, User } from "@/server/payload-types";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -11,6 +10,7 @@ import ReactMarkdown from "react-markdown";
 import TestimonialsCarousel from "./testimonial";
 import Vision from "@/components/ui/academy/Vision";
 import { GlowingEffectDemo } from "@/components/ui/academy/acdemyProgram";
+import Image from "next/image";
 
 interface AcademyChildProps {
     user: User | null;
@@ -480,8 +480,8 @@ const AcademyChild = ({user}:AcademyChildProps) => {
               ) : (
                 <div>
                   The Course Price {selectedCourse.cost}
-                  <img
-                    src={coinImage.src}
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                     alt="Coin"
                     style={{
                       width: "25px",
@@ -489,7 +489,8 @@ const AcademyChild = ({user}:AcademyChildProps) => {
                       display: "inline",
                       margin: "0px 4px 4px 2px",
                     }}
-                     loading="lazy"
+                    width={25}
+                    height={27}
                   />
                   Credits will be deducted from your account for this purchase.
                 </div>

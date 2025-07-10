@@ -96,7 +96,7 @@ export default function SolidBento() {
       <div className="border-t-2 border-indigo-600 mx-4">
       <div className="grid h-auto lg:h-[40rem] px-2 py-4 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3 gap-4">
         {categorys.map((category, index) => (
-          <Link
+          <Link prefetch={true}
             key={category.id}
             href={category.link}
             className={`group relative flex overflow-hidden rounded-2xl  transition-all duration-300 hover:scale-[1.02] h-72 lg:h-auto ${

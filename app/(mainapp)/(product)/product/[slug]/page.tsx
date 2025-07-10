@@ -8,7 +8,6 @@ import { notFound } from "next/navigation";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import Image from "next/image";
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
-import coinImage from "../../../../../public/img/coin-png.png";
 import { Product, User } from "@/server/payload-types";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../../lib/payload-utils";
@@ -212,7 +211,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                             height={40}
                           />
                         </div>
-                        <Link
+                        <Link prefetch={true}
                           className="text-white ml-2 text-base md:text-xl first-letter:uppercase"
                           href={`/users/${userName}`}
                         >
@@ -300,12 +299,12 @@ const Page = async ({ params: { slug } }: PageProps) => {
                         {product.price === 0 ? (
                           ""
                         ) : (
-                          <img
-                            src={coinImage.src}
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                             alt="Coin"
-                            style={{ width: "30px", height: "31px" }}
+                            width={30}
+                            height={31}
                             className="mt-[2px]"
-                            loading="lazy"
                           />
                         )}
                       </div>

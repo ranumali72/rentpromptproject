@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-import coinImage from "../../../public/img/coin-png.png";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Icons } from "@/components/Icons";
@@ -376,7 +375,7 @@ const Pricing: React.FC = () => {
                           <div className=" -rotate-45">
                             <div className=" motion-preset-stretch motion-duration-2000">
                               <Image
-                                src="./img/coin-png.png"
+                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                                 width={30}
                                 height={30}
                                 alt="Coin"
@@ -492,7 +491,7 @@ const Pricing: React.FC = () => {
                         <div className="text-center flex justify-center mt-4">
                           <div className="flex gap-2 items-center">
                             <Image
-                              src="/img/coin-png.png"
+                              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                               width={40}
                               height={40}
                               alt="Coin"

@@ -201,7 +201,7 @@ const StepOne = ({
 
       <div>
         <label htmlFor="description" className=" text-sm font-medium ">
-          Bounty Type <span className="text-red-500">*</span>
+         Bounty UseCases (For budget references)
         </label>
         <>
           {isLoading ? (
@@ -248,7 +248,7 @@ const StepOne = ({
                           <div className="flex -rotate-45">
                             <div className="motion-preset-stretch motion-duration-2000">
                               <Image
-                                src="/img/coin-png.png"
+                                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                                 width={20}
                                 height={20}
                                 alt="Coin"
