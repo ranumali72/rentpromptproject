@@ -73,6 +73,14 @@ export function SidebarComponent() {
         <Icons.exploreicon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
       ),
     },
+
+    {
+      label: "My Assets",
+      href: "/dashboard/my-assets",
+      icon: (
+        <Icons.myassetsicon className="text-white dark:text-neutral-200 h-5 w-5 flex-shrink-0" />
+      ),
+    },
     // {
     //   label: "Logout",
     //   href: "/",
