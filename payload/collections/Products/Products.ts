@@ -15,6 +15,8 @@ import autoGenerateSlug from "./hook/generateSlug";
 import { addAuditLogs } from "../globalHooks/auditlog";
 import { productDetail } from "../../endpoints/product-detail";
 import { clearAdminReviewOnStatusChange } from "./hook/beforeChange";
+import { productNotifications } from "./hook/productNotifications";
+import { purgeCloudflareCache } from "../../../utils/purgeCloudflare";
 
 export const Products: CollectionConfig = {
   slug: "products",
@@ -32,6 +34,22 @@ export const Products: CollectionConfig = {
   },
   hooks: {
     beforeChange: [addAuditLogs, clearAdminReviewOnStatusChange],
+    afterChange: [productNotifications, 
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api2/products',
+          `/api/products/product-detail/${doc.id}`
+        ]);
+      },
+    ],
+    afterDelete: [
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api2/products',
+          `/api/products/product-detail/${doc.id}`
+        ]);
+      },
+    ]
   },
   endpoints: [
     {
@@ -175,7 +193,6 @@ export const Products: CollectionConfig = {
         description:
           "Highlight what makes your product unique and valuable to potential buyers. A thorough and engaging description can help boost your sales, also can use markup for increase readability.",
       },
-      index: true,
     },
     {
       name: "generationType",
@@ -291,6 +308,7 @@ export const Products: CollectionConfig = {
       name: "product_type", // Match database field name
       label: "Product Type",
       type: "select",
+      index: true,
       options: [
         { label: "GPT", value: "gpt" },
         { label: "Image", value: "image" },
@@ -333,6 +351,7 @@ export const Products: CollectionConfig = {
         read: () => true,
         update: admins,
       },
+      index: true,
       admin: {
         description: "Product status will be approved by admin only.",
       },
@@ -366,6 +385,7 @@ export const Products: CollectionConfig = {
       relationTo: "category",
       hasMany: false,
       label: "Category",
+      index: true,
       // required: true,
       // admin: {
       //   description: "Select categories for this Rapp",
@@ -381,6 +401,7 @@ export const Products: CollectionConfig = {
         description:
           "Highlight the product in the list by marking it as featured.",
       },
+      index: true,
       access: {
         read: admins,
       },
@@ -448,6 +469,7 @@ export const Products: CollectionConfig = {
       type: "text",
       // required: false,
       unique: true,
+      index: true,
       hooks: {
         beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
       },
@@ -472,6 +494,7 @@ export const Products: CollectionConfig = {
         if (user) return user.id;
         return "";
       },
+      index: true,
       hasMany: false,
       admin: {
         allowCreate: false,

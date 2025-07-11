@@ -28,10 +28,11 @@
 
       "@/*": [
         "./*"
-      ]
+      ],
       // "@/*" : [
       //   "./src/*"
       // ]
+      "socket.io": ["./node_modules/socket.io"]
     },
     "strictNullChecks": false
 
@@ -44,7 +45,8 @@
     "node_modules/webhooks.ts",
 
     "",
-    "payload/ForceThemeProvider.jsx"
+    "payload/ForceThemeProvider.jsx",
+    "types", "src"
   ],
   "exclude": [
     "node_modules"

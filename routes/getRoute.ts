@@ -32,9 +32,7 @@ const products = async (req: Request, res: Response) => {
         if (key === "name") {
           // For text search on name
           parsedQueryOpts[key] = { contains: values[0] };
-        }
-        else if (key === "category") {
-
+        } else if (key === "category") {
           // Convert category names to IDs
           const categories = await payload.find({
             collection: "category",
@@ -44,24 +42,20 @@ const products = async (req: Request, res: Response) => {
 
           const categoryIds = categories.docs.map((cat) => cat.id);
 
-
           parsedQueryOpts["productCategory"] = {
             in: categoryIds, // Use category IDs instead of names
           };
-        }
-
-        else if (key === "productType") {
+        } else if (key === "productType") {
           // Handle product type filtering (3d, image, gpt, music, video)
           parsedQueryOpts["product_type"] = {
-            in: values
+            in: values,
           };
-        }
-        else if (key === "status") {
+        } else if (key === "status") {
           parsedQueryOpts[key] = { equals: values[0] };
-        }
-        else if (key === "price") {
+        } else if (key === "price") {
           // Handle price filter: free (0) or paid (greater than 0)
-          const isFreeSelected = filterValues.includes(0) || filterValues.includes("0");
+          const isFreeSelected =
+            filterValues.includes(0) || filterValues.includes("0");
           const isPaidSelected = filterValues.includes("gt_0");
           if (isFreeSelected && isPaidSelected) {
             parsedQueryOpts[key] = { or: [{ equals: 0 }, { greater_than: 0 }] };
@@ -70,21 +64,18 @@ const products = async (req: Request, res: Response) => {
           } else if (isPaidSelected) {
             parsedQueryOpts[key] = { greater_than: 0 };
           }
-        }
-        else if (key === "featured" || key === "isFeatured") {
+        } else if (key === "featured" || key === "isFeatured") {
           parsedQueryOpts["isFeatured"] = { equals: true };
-        }
-        else if (key === "tags") {
+        } else if (key === "tags") {
           // Handle multiple tag selections
           parsedQueryOpts["tags"] = {
-            in: values
+            in: values,
           };
-        }
-        else {
+        } else {
           // For any other filters, use the in operator
           parsedQueryOpts[key] = { in: values };
         }
-      };
+      }
     }
 
     const page = cursor && cursor > 0 ? cursor : 1;
@@ -115,7 +106,7 @@ const products = async (req: Request, res: Response) => {
       },
       sort,
       depth: 1,
-      limit,
+      limit: 0,
       page,
     });
 
@@ -128,7 +119,7 @@ const products = async (req: Request, res: Response) => {
       likes_length: product.likes?.length,
       likes_user_id: product.likes?.map((like: any) => like.user.id),
       productCategory: product.productCategory,
-      productType: product.productType,  // Include product type in response
+      productType: product.productType, // Include product type in response
       isFeatured: product.isFeatured,
       price: product.price,
       name: product.name,
@@ -142,6 +133,8 @@ const products = async (req: Request, res: Response) => {
       listingCategory: product.listingCategory,
     }));
 
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
+
     return res.json({
       items: Products,
       nextPage: hasNextPage ? nextPage : null,
@@ -154,11 +147,19 @@ const products = async (req: Request, res: Response) => {
 
 const rapps = async (req: Request, res: Response) => {
   try {
-  
+    const { query } = req.body;
 
-    const { query, } = req.body;
-
-    const { sort, model, category, tags, limit, page, name = "", generationType="", ...queryOpts } = query;
+    const {
+      sort,
+      model,
+      category,
+      tags,
+      limit,
+      page,
+      name = "",
+      generationType = "",
+      ...queryOpts
+    } = query;
 
     const payload = await getPayloadClient();
     // const page = cursor && cursor > 0 ? cursor : 1;
@@ -169,13 +170,13 @@ const rapps = async (req: Request, res: Response) => {
     let nameFilter = {}; // Initialize name filter
     let generationTypeFilter = {}; // Initialize generation type filter
 
-
-
     // Step 1: Convert Model Name(s) → Model ID(s)
     if (model && model !== "all") {
       // If model is a comma-separated string, split it into an array.
       const modelArray =
-        typeof model === "string" ? model.split(",").map(m => m.trim()) : model;
+        typeof model === "string"
+          ? model.split(",").map((m) => m.trim())
+          : model;
 
       const modelResult = await payload.find({
         collection: "models",
@@ -195,7 +196,9 @@ const rapps = async (req: Request, res: Response) => {
     if (category && category !== "all") {
       // If category is a comma-separated string, split it into an array.
       const categoryArray =
-        typeof category === "string" ? category.split(",").map(c => c.trim()) : category;
+        typeof category === "string"
+          ? category.split(",").map((c) => c.trim())
+          : category;
 
       const categoryResult = await payload.find({
         collection: "category",
@@ -205,7 +208,9 @@ const rapps = async (req: Request, res: Response) => {
       });
 
       if (!categoryResult.docs.length) {
-        return res.status(404).json({ error: `Category '${category}' not found` });
+        return res
+          .status(404)
+          .json({ error: `Category '${category}' not found` });
       }
       const categoryIds = categoryResult.docs.map((cat: any) => cat.id);
       categoryIdFilter = { category: { in: categoryIds } };
@@ -214,7 +219,8 @@ const rapps = async (req: Request, res: Response) => {
     // Step 3: Convert Tag Names → Tag IDs
     if (tags && tags !== "all") {
       // If tags is a comma-separated string, split it into an array.
-      const tagArray = typeof tags === "string" ? tags.split(",").map(t => t.trim()) : tags; // Ensure it's an array
+      const tagArray =
+        typeof tags === "string" ? tags.split(",").map((t) => t.trim()) : tags; // Ensure it's an array
       const tagResults = await payload.find({
         collection: "tags",
         where: { value: { in: tagArray } },
@@ -234,14 +240,19 @@ const rapps = async (req: Request, res: Response) => {
     }
     // Step 5: Apply the `generationType` Filter
     if (generationType && generationType !== "all") {
-      const validTypes = ["text", "audio", "video", "image"]; 
-      const generationTypeArray = typeof generationType === "string"
-        ? generationType.split(",").map(g => g.trim())
-        : generationType;
+      const validTypes = ["text", "audio", "video", "image"];
+      const generationTypeArray =
+        typeof generationType === "string"
+          ? generationType.split(",").map((g) => g.trim())
+          : generationType;
 
-      const invalidTypes = generationTypeArray.filter(type => !validTypes.includes(type));
+      const invalidTypes = generationTypeArray.filter(
+        (type) => !validTypes.includes(type)
+      );
       if (invalidTypes.length > 0) {
-        return res.status(400).json({ error: `Invalid generation type(s): ${invalidTypes.join(", ")}` });
+        return res.status(400).json({
+          error: `Invalid generation type(s): ${invalidTypes.join(", ")}`,
+        });
       }
 
       generationTypeFilter = { modelType: { in: generationTypeArray } }; // Apply valid types
@@ -257,8 +268,7 @@ const rapps = async (req: Request, res: Response) => {
     } = await payload.find({
       collection: "rapps",
       where: {
-        
-        ...modelIdFilter,  // Apply model filter 
+        ...modelIdFilter, // Apply model filter
         ...categoryIdFilter, // Apply category filter
         ...tagsIdFilter, // Apply tags filter
         status: { equals: "approved" },
@@ -303,9 +313,13 @@ const rapps = async (req: Request, res: Response) => {
     // Step 5: Additional Sorting
     if (sort) {
       if (sort === "likes") {
-        finalItems = finalItems.sort((a: any, b: any) => b.likesCount - a.likesCount);
+        finalItems = finalItems.sort(
+          (a: any, b: any) => b.likesCount - a.likesCount
+        );
       } else if (sort === "purchases") {
-        finalItems = finalItems.sort((a: any, b: any) => b.purchasesCount - a.purchasesCount);
+        finalItems = finalItems.sort(
+          (a: any, b: any) => b.purchasesCount - a.purchasesCount
+        );
       } else if (sort === "isFeatured") {
         finalItems = finalItems.filter((item: any) => item.isFeatured === true);
       }
@@ -314,25 +328,22 @@ const rapps = async (req: Request, res: Response) => {
     const startIndex = (currentPage - 1) * limit;
     const paginatedItems = finalItems.slice(startIndex, startIndex + limit);
 
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
+
     return res.json({
       items: paginatedItems,
       nextPage: startIndex + limit < finalItems.length ? currentPage + 1 : null,
     });
 
-
-
-
     // return res.json({
     //   items: finalItems,
     //   nextPage: hasNextPage ? nextPage : null,
     // });
-
   } catch (error) {
     console.error("Error fetching rapps:", error);
     return res.status(500).json({ error: "Internal server error" });
   }
 };
-
 
 
 const bounties = async (req: Request, res: Response) => {
@@ -343,41 +354,52 @@ const bounties = async (req: Request, res: Response) => {
     const pageSize = parseInt(limit as string, 10) || 4;
 
     // Fetch all items that match the condition
-    const { docs: items } = await payload.find({
+    const result = await payload.find({
       collection: "bounties",
       where: {
         status: { in: ["approved", "completed"] },
       },
       depth: 3,
+      // page: pageNumber,
+      limit: 0,
     });
 
-
     // Process data
-    const Bounties = items.map((bounty: any) => ({
+    const Bounties =  result.docs.map((bounty: any) => ({
       id: bounty.id,
       title: bounty.title,
       slug: bounty.slug,
       content: bounty.content,
       estimatedPrice: bounty.estimatedPrice,
       completionDate: bounty.completionDate,
+      applyExpireDate: bounty.applyExpireDate,
+      applicantsLimit: bounty.applicantsLimit,
       isFeatured: bounty.isFeatured,
       type: bounty.bountyType,
+      tag: bounty.tag,
       status: bounty.status,
       profileImage: bounty?.user?.profileImage?.url,
       creator: bounty?.user?.user_name,
       applicants: bounty.applicants?.length,
       createdAt: bounty.createdAt,
+      UseCases: bounty.useCases,
     }));
 
-
     // Paginate manually
-    const totalItems = items.length;
-    const startIndex = (pageNumber - 1) * pageSize;
-    const paginatedItems = Bounties.slice(startIndex, startIndex + pageSize);
+    // const totalItems = items.length;
+    // const startIndex = (pageNumber - 1) * pageSize;
+    // const paginatedItems = Bounties.slice(startIndex, startIndex + pageSize);
+
+    // return res.status(200).json({
+    //   data: paginatedItems,
+    //   hasMore: startIndex + pageSize < totalItems, // Properly calculate hasMore
+    // });
+
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
 
     return res.status(200).json({
-      data: paginatedItems,
-      hasMore: startIndex + pageSize < totalItems, // Properly calculate hasMore
+      data: Bounties,
+      hasMore: result.hasNextPage, // use Payload's pagination metadata
     });
   } catch (error) {
     console.error("Error fetching:", error);
@@ -408,8 +430,12 @@ const Courses = async (req: Request, res: Response) => {
       pdf: course.pdf?.filename || null, // Ensure pdf exists
       type: course.type,
       isFeatured: course.isFeatured,
-      image: course.attachment?.map((att: any) => att.url).filter(Boolean)[0] || null, // Safely extract URL
+      image:
+        course.attachment?.map((att: any) => att.url).filter(Boolean)[0] ||
+        null, // Safely extract URL
     }));
+
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
 
     return res.status(200).json({
       data: Courses,
@@ -419,7 +445,6 @@ const Courses = async (req: Request, res: Response) => {
     return res.status(500).json({ error: "Internal server error" });
   }
 };
-
 
 const Models = async (req: Request, res: Response) => {
   try {
@@ -436,11 +461,12 @@ const Models = async (req: Request, res: Response) => {
     //const filteredItems = items.filter((item) => item.type === type);
 
     // Filter items based on the type; include both text and vision if 'both' is requested
-    const filteredItems = type === "both"
-      ? items.filter((item) => item.type === "text" || item.type === "vision")
-      : type
-        ? items.filter((item) => item.type === type)
-        : items; // If no type is specified, return all items
+    const filteredItems =
+      type === "both"
+        ? items.filter((item) => item.type === "text" || item.type === "vision")
+        : type
+          ? items.filter((item) => item.type === type)
+          : items; // If no type is specified, return all items
 
     // Map filtered items to the desired structure
     const models = filteredItems.map((item: any) => ({
@@ -456,6 +482,9 @@ const Models = async (req: Request, res: Response) => {
       organizationImage: item.organizationImage,
       imageinputopt: item.imageinputopt,
     }));
+
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
+
     return res.status(200).json({
       data: models,
     });
@@ -515,6 +544,8 @@ const ModelsById = async (req: Request, res: Response) => {
       imageinputopt: model.imageinputopt,
     };
 
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
+
     return res.status(200).json({
       data: modelData,
     });
@@ -556,11 +587,12 @@ const Prompts = async (req: Request, res: Response) => {
       //  promptpurchase_user_id : rapp?.promptpurchase?.map(purchase => purchase.user?.id).filter(id => id !== undefined),
     };
 
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
+
     return res.status(200).json({
       data: Prompts,
     });
-  }
-  catch (error) {
+  } catch (error) {
     console.error("Error fetching :", error);
     return res.status(500).json({ error: "Internal server error" });
   }
@@ -575,9 +607,6 @@ router.get("/models/:id", ModelsById);
 router.get("/prompts/:id", Prompts);
 
 export default router;
-
-
-
 
 // finalItems = finalItems.filter((item: any) => item.category === category);
 // category: item.category?.map((c: any) => c.value),

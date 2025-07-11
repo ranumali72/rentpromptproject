@@ -36,8 +36,17 @@ import purchaseGenerateText from "./payload/endpoints/purchaseGenerateText";
 import { Category } from "./payload/collections/Category/Category";
 import { Tags } from "./payload/collections/Tags/Tags";
 import { PrivateRapps } from "./payload/collections/PrivateRapps";
+import { Myassets } from "./payload/collections/Myassets";
 // import modelErrorEmailSent from "./payload/endpoints/modelErrorEmailSent;
 // import modelErrorEmailSent from "./payload/endpoints/modelErrorEmailSent";
+
+import { Notifications } from "./payload/collections/Notifications";
+
+
+import { ChatRooms } from "./payload/collections/ChatRooms";
+import { Messages } from "./payload/collections/Message";
+import UseCases from "./payload/collections/UseCases";
+
 
 const mockModulePath = path.resolve(__dirname, "./emptyModuleMock.js");
 
@@ -64,7 +73,13 @@ export default buildConfig({
     ContactInfo,
     Courses,
     Wallet,
-    Payout
+    Payout,
+    Myassets,
+    Notifications,
+    ChatRooms,
+    Messages,
+    UseCases
+
   ],
   routes: {
     admin: "/admin",
@@ -196,6 +211,8 @@ export default buildConfig({
           },
           fallback: {
             ...config.resolve?.fallback,
+            querystring: require.resolve("querystring-es3"),
+            timers: require.resolve("timers-browserify"),
             "fs": false,
             "url": false,
             "zlib": false,
@@ -209,11 +226,13 @@ export default buildConfig({
             "crypto": false,
             "http": false,
             "https": false,
+            
           },
         },
       };
     },
   },
+ 
   rateLimit: {
     max: 2000,
   },
@@ -278,4 +297,5 @@ export default buildConfig({
       },
     }),
   ],
+  
 });

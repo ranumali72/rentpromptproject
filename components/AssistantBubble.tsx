@@ -4,6 +4,7 @@ import Fuse from 'fuse.js';
 import { knowledgeBase, friendlyResponses } from './KnowledgeBase'; 
 import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
+import Image from 'next/image';
 
 // --- Stopwords List ---
 const stopwords = [
@@ -64,6 +65,7 @@ function Chatbot() {
   const [typing, setTyping] = useState(false);
   const chatRef = useRef(null);
   const { t } = useTranslation();
+  const [hideAssistant, setHideAssistant] = useState(false);
 
   const QUESTIONS_PER_PAGE = 4;
 
@@ -129,6 +131,21 @@ function Chatbot() {
     localStorage.setItem('chat-history', JSON.stringify(messages));
     if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
   }, [messages]);
+
+  useEffect(() => {
+    // Hide assistant if chat fullscreen class is present on body
+    const checkFullscreen = () => {
+      setHideAssistant(document.body.classList.contains('chat-fullscreen-active'));
+    };
+    checkFullscreen();
+    window.addEventListener('fullscreenchange', checkFullscreen);
+    const observer = new MutationObserver(checkFullscreen);
+    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    return () => {
+      window.removeEventListener('fullscreenchange', checkFullscreen);
+      observer.disconnect();
+    };
+  }, []);
 
   const handleToggle = () => {
     setIsOpen(!isOpen);
@@ -240,67 +257,70 @@ function Chatbot() {
       className={`flex items-start gap-2 my-2 ${msg.type === 'bot' ? 'justify-start' : 'justify-end'}`}
     >
       {msg.type === 'bot' && (
-        <img
+        <Image
           src="/logo1.png" 
           alt="Bot Logo"
           className="h-8 w-8 object-contain rounded-full flex-shrink-0"
+          width={32}
+          height={32}
         />
       )}
 
-      <div
-        className={`rounded-xl  px-3 py-2 max-w-[80%] text-sm shadow-md whitespace-pre-wrap ${
-          msg.type === 'bot' ? 'bg-white text-gray-800' : 'bg-indigo-600 text-white'
-        }`}
-      >
-        <ReactMarkdown
-          components={{
-            a: ({ node, ...props }) => (
-              <a
-                {...props}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-indigo-500 underline"
-              />
-            ),
-            strong: ({ node, ...props }) => (
-              <strong className="font-bold text-gray-900" {...props} />
-            ),
-            
-            p: ({ node, ...props }) => (
-              <p className="text-medium leading-snug mb-0 " {...props} /> 
-            ),
-           
-            ul: ({ node, className, children }) => {
-              
-              return <ul className={`my-3  -mt-9 -mb-5 list-disc list-outside pl-3 ${className || ''}`.trim()}>{children}</ul>;
-            },
-            li: ({ node, className, children }) => (
-              <li className={`text-xs leading-tight mt-1 -mb-4 ${className || ''}`}>
-                {children}
-              </li>
-            ),
-          }}
+        <div
+          className={`rounded-xl  px-3 py-2 max-w-[80%] text-sm shadow-md whitespace-pre-wrap ${
+            msg.type === 'bot' ? 'bg-white text-gray-800' : 'bg-indigo-600 text-white'
+          }`}
         >
-          {emboldenBulletCharacter(msg.text || '')}
-        </ReactMarkdown>
-
-        {msg.type === 'bot' && msg.link && msg.linkText && (
-          <a
-            href={msg.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block mt-3 mb-0  text-xs text-white bg-indigo-500 hover:bg-indigo-600 px-2 py-1 rounded transition"
+          <ReactMarkdown
+            components={{
+              a: ({ node, ...props }) => (
+                <a
+                  {...props}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-indigo-500 underline"
+                />
+              ),
+              strong: ({ node, ...props }) => (
+                <strong className="font-bold text-gray-900" {...props} />
+              ),
+              
+              p: ({ node, ...props }) => (
+                <p className="text-medium leading-snug mb-0 " {...props} /> 
+              ),
+             
+              ul: ({ node, className, children }) => {
+                
+                return <ul className={`my-3  -mt-9 -mb-5 list-disc list-outside pl-3 ${className || ''}`.trim()}>{children}</ul>;
+              },
+              li: ({ node, className, children }) => (
+                <li className={`text-xs leading-tight mt-1 -mb-4 ${className || ''}`}>
+                  {children}
+                </li>
+              ),
+            }}
           >
-            🔗 {msg.linkText}
-          </a>
-        )}
-      </div>
+            {emboldenBulletCharacter(msg.text || '')}
+          </ReactMarkdown>
 
-      {msg.type === 'user' && <div className="text-xl self-end flex-shrink-0">🙋‍♂️</div>}
-    </div>
-  );
-};
-  return (
+          {msg.type === 'bot' && msg.link && msg.linkText && (
+            <a
+              href={msg.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block mt-3 mb-0  text-xs text-white bg-indigo-500 hover:bg-indigo-600 px-2 py-1 rounded transition"
+            >
+              🔗 {msg.linkText}
+            </a>
+          )}
+        </div>
+
+        {msg.type === 'user' && <div className="text-xl self-end flex-shrink-0">🙋‍♂️</div>}
+      </div>
+    );
+  };
+
+  return !hideAssistant ? (
     <div className="fixed bottom-5 right-5 z-50 text-white">
       {!isOpen && (
         <div className="relative group w-12 h-12">
@@ -310,10 +330,12 @@ function Chatbot() {
             className="relative z-10 w-full h-full rounded-full bg-gradient-to-tr from-white via-white to-white shadow-[0_4px_10px_rgba(0,0,0,0.3),_inset_0_-4px_8px_rgba(255,255,255,0.5)] transform active:scale-95 focus:outline-none transition-all duration-300 hover:shadow-[0_6px_20px_rgba(0,0,0,2)]"
             aria-label={t('Open Chat')}
           >
-            <img
+            <Image
               src="/logo12.png" 
               alt="Chat Assistant Logo"
               className="w-10 h-10 mx-auto my-auto object-contain drop-shadow-[0_2px_2px_rgba(0,0,0,0.25)]"
+              width={40}
+              height={40}
             />
           </button>
         </div>
@@ -323,7 +345,8 @@ function Chatbot() {
        <div className="rounded-2xl mt-4 bg-gradient-to-br from-indigo-800 to-purple-800 shadow-[0_0_25px_rgba(139,92,246,0.6)] w-[90vw] max-w-[340px] h-[80vh] max-h-[490px] overflow-hidden flex flex-col">
           <div className="px-2 pr-3 py-1 border-b border-indigo-600 flex items-center justify-between h-10 flex-shrink-0">
             <div className="flex items-center gap-0">
-              <img src="/logo1.png" alt="RentPrompts Assistant" className="h-10 object-contain" />
+              <Image src="/logo1.png" alt="RentPrompts Assistant" className="h-10 object-contain"
+  width={40} height={40}/>
               <span className="text-white font-bold text-sm">RentPrompts Assistant</span>
             </div>
             <button
@@ -343,8 +366,10 @@ function Chatbot() {
             {messages.length === 0 && !typing && (
               <div className="text-center text-indigo-100 mt-10 px-5">
                 <p className="animate-wave text-4xl">👋</p>
-                <span className='text-lg font-semibold'><p className='text-xl'>{t('Welcome to RentPrompts.')}</p>
-                 <span className='text-sm font-normal'>{t('I’m here to help you with any questions or information you need. Feel free to ask anything!')}</span> </span>
+                <span className='text-lg font-semibold'>
+                  <p className='text-xl'>{t('Welcome to RentPrompts.')}</p>
+                  <span className='text-sm font-normal'>{t("I'm here to help you with any questions or information you need. Feel free to ask anything!")}</span>
+                </span>
               </div>
             )}
 
@@ -352,10 +377,12 @@ function Chatbot() {
 
             {typing && (
               <div className="flex items-start gap-2 my-2 justify-start">
-                <img
+                <Image
                   src="/logo1.png"
                   alt="Bot Logo"
                   className="h-8 w-8 object-contain rounded-full flex-shrink-0"
+                  width={32}
+  height={32}
                 />
                 <div className="rounded-xl px-3 py-1 max-w-xs text-sm shadow-md bg-white text-gray-800">
                   {t('Typing')}…
@@ -411,7 +438,7 @@ function Chatbot() {
         </div>
       )}
     </div>
-  );
+  ) : null;
 }
 
 export default Chatbot;

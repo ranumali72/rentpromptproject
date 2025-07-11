@@ -6,18 +6,14 @@ import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
 import DataCards from "@/components/ui/dashboard/datatable";
 import { redirect } from "next/navigation";
-import { Target } from "lucide-react";
 
 const CardData = [
   {
     title: "Create AI Apps",
-    description:
-      "Create an AI App to generate anything from text, to image, to video.",
+    description: "Create an AI App to generate anything from text, to image, to video.",
     Icon: "Speaker",
-    // href: "sell/collections/rapps?limit=10&sort=-name",
     href: "https://rentprompts.ai/",
-    Target: "_blank",
-
+    target: "_blank",
     disabled: false,
   },
   {
@@ -48,35 +44,42 @@ const DashBoard = async () => {
   const response = await getServerSideUser(nextCookies);
 
   if (response.status === 401) {
-    redirect("/sign-in"); // Replace "/login" with your login route
+    redirect("/sign-in");
     return null;
   }
 
   const { user } = response;
- if (!user) {
-      redirect("/sign-in"); // Redirect to login page
-      return null; // Ensure no further rendering
-    }
+  if (!user) {
+    redirect("/sign-in");
+    return null;
+  }
+
+  return (
+      <DashboardContent user={user} />
+  );
+};
+
+const DashboardContent = ({ user }: { user: any }) => {
   const earningsData = [
     {
       title: "Balance",
-      value: user?.coinBalance.toFixed(2),
-      tooltipMessage: "Your Currect Balance",
+      value: user?.coinBalance.toFixed(1),
+      tooltipMessage: "Your Current Balance",
     },
     {
       title: "Last 7 Days",
       value: "0",
-      tooltipMessage: "Your Last 7 Days Earing",
+      tooltipMessage: "Your Last 7 Days Earnings",
     },
     {
       title: "Last 28 Days",
       value: "0",
-      tooltipMessage: "Your Last 28 Days Earing",
+      tooltipMessage: "Your Last 28 Days Earnings",
     },
     {
       title: "Total Earnings",
       value: "0",
-      tooltipMessage: "Your Total Earning",
+      tooltipMessage: "Your Total Earnings",
     },
   ];
 
@@ -110,12 +113,6 @@ const DashBoard = async () => {
                     <DashboardCard
                       key={index}
                       items={item}
-                      // key={index}
-                      // title={item.title}
-                      // description={item.description}
-                      // Icon={item.Icon}
-                      // href={item.href}
-                      // disabled={item.disabled}
                     />
                   )}
                 />

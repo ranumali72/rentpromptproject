@@ -19,11 +19,11 @@ import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Container from "@/components/ui/container";
-import coinImage from "../../../../public/img/coin-png.png";
 import { signIn, signOut, useSession } from 'next-auth/react';
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { motion } from "framer-motion";
+import Image from "next/image";
 
 
 const Page = () => {
@@ -97,18 +97,18 @@ const Page = () => {
         }`}
       >
         <div className="inline-flex items-center flex-col">
-          <div className="animate-[rapidBounce_2s_ease-in-out_infinite] mb-2">
-            <span className="animate-blink animate-[colorChange_1.5s_ease-in-out_infinite]">
+          <div className="mb-2">
+            <span className="animate-blink animate-[colorChange_8.5s_ease-in-out_infinite]">
               Sign Up Now and Get 25
             </span>
-            <img
-              src={coinImage.src}
+            <Image
+              src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
               alt="Coin"
-              style={{ width: "35px", height: "36px" }}
-              className="inline mb-1  animate-bounce"
-               loading="lazy"
+              width={35}
+              height={36}
+              className="inline mb-1"
             />
-            <span className="animate-blink animate-[colorChange_2s_ease-in-out_infinite]">
+            <span className="animate-blink animate-[colorChange_8.5s_ease-in-out_infinite]">
               Credits Free
             </span>
           </div>
@@ -131,7 +131,7 @@ const Page = () => {
             <motion.div variants={itemVariants}>
             Already have an account?
             <ArrowRight className="h-4 w-4 inline" />
-              <Link href="/sign-in" className="border border-gray-300 px-2 md:px-3 py-[6px] md:py-2 rounded-lg ml-2 hover:bg-indigo-700 transition-all duration-200">
+              <Link prefetch={true} href="/sign-in" className="border border-gray-300 px-2 md:px-3 py-[6px] md:py-2 rounded-lg ml-2 hover:bg-indigo-700 transition-all duration-200">
                 Sign In
               </Link>
             </motion.div>
@@ -221,7 +221,7 @@ const Page = () => {
                     onChange={(e) => setIsTermsAccepted(e.target.checked)}
                     className="mt-[3px]"
                   />
-                  <Link href={`/privacypolicy`}>
+                  <Link prefetch={true} href={`/privacypolicy`}>
                     <Label
                       htmlFor="terms"
                       className="text-sm font-medium  leading-none cursor-pointer hover:text-blue-500"

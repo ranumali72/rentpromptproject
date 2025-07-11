@@ -13,6 +13,8 @@ import { getBlogById } from './access/getBlog';
 import { getAllBlogs } from '../../endpoints/get-all-blogs';
 import { getFeaturedBlogs } from '../../endpoints/get-featured-blogs';
 import { clearAdminReviewOnStatusChange } from './hooks/beforeChange';
+import { blogsNotifications } from './hooks/bogsNotifications';
+import { purgeCloudflareCache } from '../../../utils/purgeCloudflare';
 
 const autoGenerateSlug: FieldHook = ({ data, value }) => {
   if (data?.title && !value) {
@@ -47,6 +49,10 @@ const generateUniqueSlug: BeforeChangeHook = async ({ data, req, originalDoc }) 
 
   return data;
 };
+
+const paginatedUrls = Array.from({ length: 15 }, (_, i) =>
+  `/api/blogs/getAllBlogs?page=${i + 1}&limit=10`
+);
 
 export const Blogs: CollectionConfig = {
   slug: "blogs",
@@ -87,7 +93,31 @@ export const Blogs: CollectionConfig = {
 
   hooks: {
     beforeChange: [clearAdminReviewOnStatusChange,addAuditLogs,generateUniqueSlug],
+    afterChange:[blogsNotifications, 
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api/blogs',
+          '/api/blogs/getAllBlogs',
+          `/blog/${doc.slug}`,
+          '/api/blogs/getFeaturedBlogs',
+          ...paginatedUrls,
+          `/api/blogs/getBlogById/${doc.id}`
+        ]);
+      },
+    ],
     beforeDelete: [beforeDeleteHook],
+    afterDelete: [
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api/blogs',
+          '/api/blogs/getAllBlogs',
+          `/blog/${doc.slug}`,
+          '/api/blogs/getFeaturedBlogs',
+          ...paginatedUrls,
+          `/api/blogs/getBlogById/${doc.id}`
+        ]);
+      },
+    ]
   },
   fields: [
     {
@@ -103,6 +133,7 @@ export const Blogs: CollectionConfig = {
       type: "text",
       required: false,
       unique: true,
+      index: true,
       hooks: {
         beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
       },
@@ -117,7 +148,6 @@ export const Blogs: CollectionConfig = {
       type: "textarea", 
       label: "Give a brief of (30–40 words) synopsis of the blog.",
       required: true,
-      index:true,
     },
     {
       name: "richText",
@@ -131,6 +161,7 @@ export const Blogs: CollectionConfig = {
       label: "Blog Status",
       type: "select",
       defaultValue: "pending",
+      index: true,
       access: {
         create: admins,
         read: () => true,
@@ -178,6 +209,7 @@ export const Blogs: CollectionConfig = {
       type: "checkbox",
       label: "Is Featured",
       defaultValue: false,
+      index: true,
       admin:{
         description:"Highlight the blog in the list by marking it as featured.(Only Admin can edit)",
         // readOnly :true,
@@ -201,7 +233,6 @@ export const Blogs: CollectionConfig = {
       minRows: 1,
       maxRows: 4,
       required: true,
-      index:true,
       labels: {
         singular: "Image",
         plural: "Images",
@@ -212,7 +243,6 @@ export const Blogs: CollectionConfig = {
           type: "upload",
           relationTo: "media",
           required: true,
-          index:true,
         },
       ],
     },
@@ -220,6 +250,7 @@ export const Blogs: CollectionConfig = {
       name: "tags",
       label: "Tag",
       type: "select",
+      index: true,
       options: BLOG_TAGS.map(({ label, value }) => ({ label, value })),
       required: true,
       admin:{
@@ -231,6 +262,7 @@ export const Blogs: CollectionConfig = {
       type: "relationship",
       relationTo: "users",
       required: true,
+      index: true,
       defaultValue: ({ user }) => {
         if (user) return user.id;
         return "";

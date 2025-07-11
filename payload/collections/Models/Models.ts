@@ -7,7 +7,9 @@ import { falai } from "./providers/FalAi/field";
 import { runway } from "./providers/Runway/field"
 import readAccess from "./access/readAccess";
 import { addAuditLogs } from "../globalHooks/auditlog";
-//import { runway } from "./providers/Runway/field";
+import { purgeCloudflareCache } from "../../../utils/purgeCloudflare";
+import { getModelNotifications } from "./Hook/getModelNotifications";
+
 export const Models: CollectionConfig = {
   slug: "models",
   admin: {
@@ -22,7 +24,23 @@ export const Models: CollectionConfig = {
     hidden: ({ user }) => user.role !== "admin",
   },
   hooks:{
-    beforeChange:[addAuditLogs]
+
+    beforeChange:[addAuditLogs], 
+    afterChange: [ getModelNotifications,
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api2/models?limit=20',
+          '/api2/models?type=image',
+          '/api2/models?type=audio',
+          '/api2/models?type=video',
+          '/api2/models?type=both',
+          `/api2/models/${doc.id}?type=audio`,
+          `/api2/models/${doc.id}?type=image`,
+          `/api2/models/${doc.id}?type=video`,
+          '/api/models/get-model-name'
+        ]);
+      },
+    ]
   },
   endpoints: [
     {
@@ -52,6 +70,7 @@ export const Models: CollectionConfig = {
       handler: async (req, res) => {
         const model = await req.payload.find({ collection: "models", limit: 0 });
         const modelsArr = model.docs.map(m => m.name);
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
         res.send({modelsArr});
       },
     },
@@ -78,7 +97,6 @@ export const Models: CollectionConfig = {
       label: "Model Description",
       required: true,
       admin: { placeholder: "About the model" },
-      index: true,
     },
     // about model Page (seo benefit)
     // {
@@ -93,6 +111,7 @@ export const Models: CollectionConfig = {
       name: "type",
       type: "select",
       label: "Model Type",
+      index: true,
       admin: { description: "Select type of your model" },
       defaultValue: "text",
       options: [
@@ -130,7 +149,6 @@ export const Models: CollectionConfig = {
       label: "Add model image here ( can you also add model generated images).",
       // minRows: 1,
       // maxRows: 4,
-      index: true,
       required: true,
       labels: {
         singular: "Image",
@@ -180,6 +198,7 @@ export const Models: CollectionConfig = {
       type: "checkbox",
       label: "Is Featured",
       defaultValue: false,
+      index: true,
       //required: true,
       admin: {
         description:

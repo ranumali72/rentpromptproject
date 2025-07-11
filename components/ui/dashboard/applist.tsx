@@ -6,7 +6,6 @@ import { BellRing, Pencil, PlusCircle, Trash } from "lucide-react";
 import { Each } from "@/components/each";
 import { toast } from "sonner";
 import ActionBtn from "./actionbtn";
-import coinImage from "../../../public/img/coin-png.png";
 import { Badge } from "@/components/ui/badge";
 import { DotsHorizontalIcon } from "@heroicons/react/outline";
 import CreateNew from "./createnew";
@@ -15,6 +14,8 @@ import { Button } from "react-day-picker";
 import { SpaceModal } from "@/components/SpaceModal";
 import ImageSlider from "@/components/ImageSlider";
 import { useRouter } from "next/navigation";
+import { getStatusColorClass } from "@/lib/utils";
+import Image from "next/image";
 
 const headers = ["Image", "Name", "Category", "Status", "Price", "Actions"];
 
@@ -35,6 +36,16 @@ const AIAppList = ({
   const [adminReview, setAdminReview] = useState(false);
   const router = useRouter();
 
+  const handleBellClick = (e, review) => {
+    e.stopPropagation();
+    if (review) {
+      setAdminReview(review); // Set selected review when clicked
+    }
+  };
+
+  const closeModal = () => {
+    setAdminReview(null); // Always set to null when modal closed
+  };
   const fetchRapps = async (page: number) => {
     const res = await fetch(`/api/rapps?creator=${userId}&page=${page}`);
     const data = await res.json();
@@ -43,7 +54,6 @@ const AIAppList = ({
   const handleArrowClick = (e: React.MouseEvent) => {
     e.stopPropagation();
   };
-  
 
   const renderRapp = (data: any) => (
     <article
@@ -68,13 +78,13 @@ const AIAppList = ({
               onArrowClick={handleArrowClick}
             />
           ) : (
-            <img
+            <Image
               src={
                 "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
               }
               alt="App list"
-              style={{ width: "350px", height: "400px" }}
-              loading="lazy"
+              width={350}
+              height={400}
             />
           )}
         </div>
@@ -122,27 +132,17 @@ const AIAppList = ({
             {data.adminReview && (
               <div
                 className="cursor-pointer hover:bg-indigo-800  rounded-full p-2"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setAdminReview(!adminReview);
-                }}
+                onClick={(e) => handleBellClick(e, data.adminReview)}
+
                 // onClick={() => setAdminReview(!adminReview)}
               >
                 <BellRing size={18} />
-                <SpaceModal
-                  title="Admin Review "
-                  description="this Rapp is not approved by admin..."
-                  isOpen={adminReview}
-                  onClose={() => setAdminReview(false)}
-                >
-                  {data.adminReview}
-                </SpaceModal>
               </div>
             )}
           </div>
         </div>
         <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal">
-          <Link href={`/ai-apps/${data.slug}`}>
+          <Link prefetch={true} href={`/ai-apps/${data.slug}`}>
             {data.name
               ? `${data.name.substring(0, 45)}...`
               : "No name Available"}
@@ -157,13 +157,17 @@ const AIAppList = ({
           <div className="flex items-center gap-2">
             <Badge className=" bg-indigo-300">
               <div>
-                <img src={coinImage.src} alt="coin" className="h-5 w-5" />
+                <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" className="h-5 w-5" width={20} height={20}/>
               </div>
               <p className="pl-1 text-sm"> {data.price}</p>
             </Badge>
 
-            <Badge className=" bg-indigo-300">
-              <p className="pl-1 text-sm"> {data.status}</p>
+            <Badge
+              className={`${getStatusColorClass(data.status, "status")} text-gray-200 px-3 py-1 rounded-md cursor-default`}
+            >
+              {data.status
+                ? data.status.charAt(0).toUpperCase() + data.status.slice(1)
+                : "Unknown Status"}
             </Badge>
           </div>
           <div className="flex items-center  gap-2 text-gray-400">
@@ -176,7 +180,7 @@ const AIAppList = ({
             </div> */}
             <div>
               {data.product_type && (
-                <Badge className=" bg-indigo-300 rounded-lg cursor-default">
+                <Badge className=" bg-purple-500 hover:bg-purple-600 text-white rounded-lg cursor-default">
                   {data.product_type || "Unknown product_type"}
                 </Badge>
               )}
@@ -202,6 +206,14 @@ const AIAppList = ({
           totalItems={totalDocs}
         />
       )}
+      <SpaceModal
+        title="Admin Review "
+        description="This blog is not approved by admin..."
+        isOpen={Boolean(adminReview)}
+        onClose={closeModal}
+      >
+        {adminReview}
+      </SpaceModal>
     </div>
   );
 };

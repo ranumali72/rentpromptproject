@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -6,16 +7,19 @@ import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Download, Zap } from "lucide-react";
+import { ArrowLeft, Copy, Download, Zap, Save, Share2 } from "lucide-react";
 import { Label } from "@radix-ui/react-dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useParams, useRouter } from "next/navigation";
-import coinImage from "../../../../../../../public/img/coin-png.png";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import ModelSettings from "@/components/ModelSettings"; // Import your ModelSettings component
 import ImageUploader from "@/components/ui/ImageUploader";
 import { Textarea } from "@/components/ui/textarea";
+import { useSetCoinBalance } from "@/lib/userStore";
+import { SaveMediaButton } from "@/components/SaveMediaButton";
+import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
+import Image from "next/image";
 
 interface Model {
   settings: any;
@@ -52,6 +56,8 @@ const ModelDetails = () => {
   const [modelSettings, setModelSettings] = useState<
     Record<string, number | string>
   >({});
+
+  const setCoinBalance = useSetCoinBalance();
 
   useEffect(() => {
     if (!id) return;
@@ -110,9 +116,11 @@ const ModelDetails = () => {
         return;
       }
       const { output } = runResponse;
-      if(output.error) {
-        toast.error("Currently Model are not available, Please try after some time.");
-        const emailResponse  = await fetch("/api/model-error-email-sent", {
+      if (output.error) {
+        toast.error(
+          "Currently Model are not available, Please try after some time."
+        );
+        const emailResponse = await fetch("/api/model-error-email-sent", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -121,6 +129,16 @@ const ModelDetails = () => {
         });
         return;
       }
+
+      setOutput(
+        // runResponse?.output?.video?.url
+        //   ? runResponse.output.video.url
+        //   : runResponse.output
+        runResponse?.output?.videoUrl
+        ? runResponse.output.videoUrl
+        : runResponse.output
+      );
+      toast.dismiss();
 
       const purchaseResponse = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/purchaseGenerateText`,
@@ -137,21 +155,28 @@ const ModelDetails = () => {
 
       const data = await purchaseResponse.json();
 
+      try {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+          credentials: "include",
+        });
+
+        if (!userRes.ok) {
+          throw new Error("Failed to fetch updated user data");
+        }
+
+        const data = await userRes.json();
+        setCoinBalance(data.data.coinBalance);
+      } catch (fetchError) {
+        console.error("❌ Error fetching coin balance:", fetchError);
+        toast.error("Failed to update balance. Please try again.");
+      }
+
       if (data.status === "success" && model.cost > 0) {
         toast.success("Credits has been deducted for this run");
       }
       if (data.status === "success" && model.cost === 0) {
         toast.success("Successfully run");
       }
-     setOutput(
-        // runResponse?.output?.video?.url
-        //   ? runResponse.output.video.url
-        //   : runResponse.output
-        runResponse?.output?.videoUrl
-        ? runResponse.output.videoUrl
-        : runResponse.output
-      );
-      toast.dismiss();
     } catch (error) {
       toast.dismiss();
       if (error.response) {
@@ -165,7 +190,52 @@ const ModelDetails = () => {
     }
   };
 
-  //handle download function
+
+  const handleShareVideo = async () => {
+    try {
+      const response = await fetch(output); // 'output' is your video src
+      const blob = await response.blob();
+      const file = new File([blob], "shared-video.mp4", { type: "video/mp4" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "Check out this video!",
+          text: "Here's a video I generated.",
+        });
+      } else {
+        toast.error("Video sharing is not supported on this browser.");
+      }
+    } catch (error) {
+      console.error("Error sharing video:", error);
+    }
+  };
+const handleDownloadVideo = async () => {
+  try {
+    // Fetch the video file
+    const response = await fetch(output);
+    const blob = await response.blob();
+    
+    // Create a download link
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'downloaded-video.mp4'; // You can customize the filename here
+    
+    // Append to the body, click and then remove
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    
+    // Revoke the object URL to free up memory
+    window.URL.revokeObjectURL(url);
+    
+  } catch (error) {
+    console.error("Error downloading video:", error);
+    toast.error("Failed to download video");
+  }
+};
+
 
   const handleSettingsChange = (
     updatedSettings: Record<string, number | string>
@@ -185,10 +255,13 @@ const ModelDetails = () => {
     <>
       <div className="min-h-screen py-10">
         {/* Navigate Back Button */}
-        <div className="flex justify-start">
+
+        <div className="flex justify-start max-w-6xl mx-auto mt-4">
           <button
             onClick={() => router.push("/generate/video")}
-            className="flex ml-3 md:mt-12 md:ml-20 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
+            className="text-white px-3 bg-indigo-700 py-2 my-1 ml-4 rounded-lg shadow-md hover:bg-indigo-600 transition-all duration-200"
+
+            // className="flex ml-3 lg:ml-20 md:mt-12 items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 transition ease-in-out duration-200"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -201,7 +274,7 @@ const ModelDetails = () => {
           <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700">
             <div className="flex flex-col md:flex-row justify-between items-start gap-2 mb-4">
               <h1 className="text-3xl font-extrabold text-white capitalize">
-              {model.organization}/{model.name}
+                {model.organization}/{model.name}
               </h1>
               <div className="text-base bg-indigo-600 px-3 py-2 rounded-md shadow-md">
                 <span className="mb-1 flex items-center">
@@ -214,12 +287,12 @@ const ModelDetails = () => {
                     <>
                       <span className="font-bold text-yellow-300 text-xl ml-1 flex items-center">
                         {model.cost + model.commission}
-                        <img
-                          src={coinImage.src}
+                        <Image
+                          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                           alt="Coin"
-                          style={{ width: "17px", height: "20px" }}
+                          width={17}
+                          height={20}
                           className="inline ml-[1px] mt-[3px]"
-                          loading="lazy"
                         />
                       </span>
                       <span className="text-lg ml-1 mt-[3px]">credits</span>
@@ -304,22 +377,23 @@ const ModelDetails = () => {
               )}
 
               {/* Advanced Settings */}
-              {
-                model?.settings?.length > 0 ?
+              {model?.settings?.length > 0 ? (
                 <div className="mb-4">
-                <button
-                  type="button"
-                  onClick={toggleAdvancedSettings}
-                  className="w-full py-2 px-4 bg-yellow-400 text-indigo-700 font-semibold rounded-lg"
-                >
-                  {showAdvanced
-                    ? "Hide Advanced Settings"
-                    : "Show Advanced Settings"}
-                </button>
-              </div> : 
-              <div className='py-2'>▶ This model does not support settings.</div>
-              }
-              
+                  <button
+                    type="button"
+                    onClick={toggleAdvancedSettings}
+                    className="w-full py-2 px-4 bg-yellow-400 text-indigo-700 font-semibold rounded-lg"
+                  >
+                    {showAdvanced
+                      ? "Hide Advanced Settings"
+                      : "Show Advanced Settings"}
+                  </button>
+                </div>
+              ) : (
+                <div className="py-2">
+                  ▶ This model does not support settings.
+                </div>
+              )}
 
               {/* Dynamically render the provider-specific settings 
               change this settings to video settings   */}
@@ -351,35 +425,43 @@ const ModelDetails = () => {
             </form>
 
             {/* Output Section */}
+             <div className="border border-indigo-500 rounded-lg p-3 md:p-6 shadow-xl bg-indigo-700 flex flex-col justify-between h-full">
             {output ? (
-              <div className="rounded-lg relative h-fit bg-indigo-600">
-                <div
-                  className="absolute m-2 p-1 right-0 shadow-lg bg-indigo-600 rounded cursor-pointer"
-                  // onClick={handleDownload}
-                >
-                  {/* {spinLoading ? (
-                        <div className="loader"></div>
-                      ) : (
-                        <Download className="" />
-                      )} */}
+             
+              <div className="w-full mt-2 flex flex-col items-end">
+                <div className="relative w-fit">
+                  {/* Row: Output label + Dropdown */}
+                  <div className="flex items-center justify-between w-full mb-2">
+                    <h2 className="text-lg font-semibold text-yellow-400 mr-4">
+                      Output:
+                    </h2>
+                    <MediaActionsDropdown
+                      output={output}
+                      mediaType="video"
+                      sourceType="model"
+                      sourceName={model?.name}
+                      onDownload={handleDownloadVideo}
+                      onShare={handleShareVideo} />
+                  </div>
+
+                  {/* video Component */}
+                  <video className="rounded-lg shadow-lg mt-5"
+                    controls
+                    width="640"
+                    height="360">
+                    <source src={output} type="video/mp4" />
+                    Your browser does not support the video tag.
+                  </video>
                 </div>
-                <video
-                  className="rounded-lg shadow-lg"
-                  controls
-                  width="640"
-                  height="360"
-                >
-                  {/* <source src={output} type="video/mp4" /> */}
-                  <source src={output} type="video/mp4" />
-                  Your browser does not support the video tag.
-                </video>
               </div>
+             
             ) : (
               // ""}
               <p className="text-center text-lg text-yellow-400 bg-indigo-700 flex items-center justify-center h-full">
                 No output generated yet.
               </p>
             )}
+          </div>
           </div>
         </div>
       </div>

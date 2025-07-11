@@ -158,6 +158,10 @@ module.exports = {
           '60%': { transform: 'rotate(0.0deg)' },
           '100%': { transform: 'rotate(0.0deg)' },
         },
+        glow: {
+          "0%, 100%": { textShadow: "0 0 5px gold, 0 0 10px orange" },
+          "50%": { textShadow: "0 0 15px yellow, 0 0 30px red" },
+        },
       },
       animation: {
         "pop-blob": "pop-blob 5s infinite",
@@ -168,6 +172,8 @@ module.exports = {
         scroll: "scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite",
         pulse: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
         wave: "wave 2s infinite",
+        glow: "glow 0.8s ease-in-out",
+        rotateY: "spin 0.6s ease-in-out",
       },
     },
   },

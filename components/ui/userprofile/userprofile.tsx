@@ -7,12 +7,12 @@ import image1 from "../../../public/png/avatar/1.png";
 import image2 from "../../../public/png/avatar/2.png";
 import image3 from "../../../public/png/avatar/3.png";
 import image4 from "../../../public/png/avatar/4.png";
-import coinImage from "../../../public/img/coin-png.png";
 import { toast } from "sonner";
 import axios from "axios";
 import { Button } from "../button";
 import { useForm, SubmitHandler } from "react-hook-form";
 import debounce from "lodash.debounce";
+import { useCoinBalance, useFetchCoinBalance } from "@/lib/userStore";
 
 interface UserProfileProps {
   user: any;
@@ -42,6 +42,10 @@ const UserProfile = ({ user }: UserProfileProps) => {
   const images = [image1, image2, image3, image4];
   const colors = ["#6EACDA", "#E3A5C7", "#E2E2B6", "#088395", "#824D74"];
 
+  // Zustand hooks for coin balance
+  const coinBalance = useCoinBalance();
+  const fetchCoinBalance = useFetchCoinBalance();
+
   const userId = user.id;
   const email = user?.email?.split("@")[0];
 
@@ -66,6 +70,8 @@ const UserProfile = ({ user }: UserProfileProps) => {
 
   useEffect(() => {
     setColor(getRandomColor());
+    // Fetch initial coin balance
+    fetchCoinBalance();
   }, []);
 
   useEffect(() => {
@@ -102,7 +108,6 @@ const UserProfile = ({ user }: UserProfileProps) => {
     fetchProductCount();
   }, [userId]);
 
-  const coinBalance = user?.coinBalance ?? 0;
   const follower = user?.followersLength;
   const following = user?.followingLength;
   const profileImage = user?.profileImage ?? randomImage;
@@ -291,10 +296,7 @@ const UserProfile = ({ user }: UserProfileProps) => {
     }
   };
 
-  const displaycoinBalance =
-    coinBalance % 1 === 0
-      ? coinBalance.toFixed(0)
-      : coinBalance.toFixed(1);
+  const displaycoinBalance = coinBalance.toFixed(1);
 
   const userInfo = [
     {
@@ -309,10 +311,12 @@ const UserProfile = ({ user }: UserProfileProps) => {
       value: displaycoinBalance,
       label: "Credits",
       image: (
-        <img
-          src={coinImage.src}
+        <Image
+          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
           className="w-5 md:w-6 h-5 md:h-7 mt-1 md:mt-0 "
           alt="Coin"
+          width={20}
+          height={20}
         />
       ),
     },

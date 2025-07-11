@@ -13,10 +13,10 @@ import Name from "../Name";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { toast } from "sonner";
-import coinImage from "../../public/img/coin-png.png";
 import { Copy, Download, Play } from "lucide-react";
 import Skeleton from "../Skeleton/index";
 import DescriptionToggle from "../DescriptionToggle";
+import Image from "next/image";
 
 
 interface Rapp {
@@ -373,8 +373,8 @@ const SerializeRapp = (
                       ) : (
                         children.computationcost
                       )}
-                    <img
-                      src={coinImage.src}
+                    <Image
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       alt="Coin"
                       style={{
                         width: "25px",
@@ -382,7 +382,8 @@ const SerializeRapp = (
                         display: "inline",
                         margin: "0px 4px 4px 2px",
                       }}
-                       loading="lazy"
+                      width={25}
+                      height={27}
                     />
                     from your account.
                   </p>

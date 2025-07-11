@@ -4,9 +4,8 @@ import { Icons } from "@/components/Icons";
 import { Globe, LayoutDashboard, Menu, Search, X } from "lucide-react";
 import SearchWrapper from "./SearchWrapper";
 import UserBalance from "./UserBalance";
-import { FaExternalLinkAlt } from 'react-icons/fa';
+import { FaExternalLinkAlt } from "react-icons/fa";
 import { HiOutlineCpuChip } from "react-icons/hi2";
-
 
 const arr = [
   { name: "bounties", path: "/bounties" },
@@ -48,8 +47,14 @@ import AccountDropdown4 from "./ui/header/profilenav";
 import ShinnyButton from "./ui/ShinnyButton";
 import { usePathname, useRouter } from "next/navigation";
 import StaticUserBalance from "./ui/header/staticpricing";
+import NotificationBell from "./notification/NotificationBell";
 
-const Navbar = ({ user }) => {
+interface User {
+  id?: string;
+  coinBalance?: number;
+  // Add other user properties as needed
+}
+const Navbar = ({ user }: { user?: User }) => {
   const router = useRouter();
   const [showLayers, setShowLayers] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
@@ -151,8 +156,9 @@ const Navbar = ({ user }) => {
     <header className="fixed top-0 left-0 w-full z-50">
       {/* Main Navbar */}
       <div
-        className={`${showLayers ? "md:py-4" : "md:py-3"
-          } bg-indigo-800 py-4 text-white border-b border-gray-800 z-50 relative transition-all duration-300`}
+        className={`${
+          showLayers ? "md:py-4" : "md:py-3"
+        } bg-indigo-800 py-4 text-white border-b border-gray-800 z-50 relative transition-all duration-300`}
       >
         <div className="container mx-auto grid grid-cols-3 justify-between items-center px-4 w-full">
           <div className="flex flex-row gap-1 md:gap-2 items-center">
@@ -164,13 +170,12 @@ const Navbar = ({ user }) => {
               />
             )}
             {menuOpen && (
-              <
-                X
+              <X
                 className="md:hidden text-3xl cursor-pointer"
                 onClick={() => setMenuOpen(false)}
               />
             )}
-            <Link
+            <Link prefetch={true}
               href="/dashboard"
               className="hidden md:block cursor-pointer gotodashboard"
             >
@@ -179,17 +184,23 @@ const Navbar = ({ user }) => {
               </ShinnyButton>{" "}
             </Link>
             {user?.id ? (
-              <UserBalance user={user} /> // Show UserBalance when user is present
+              <UserBalance /> // Show UserBalance when user is present
+             
+            //  <UserBalance user={user} /> // Show UserBalance when user is present
             ) : (
               <StaticUserBalance />
             )}
           </div>
 
           <div className="w-fit justify-self-center">
-            <Link href="/" className="flex justify-self-center my-auto betalogo">
+            <Link prefetch={true}
+              href="/"
+              className="flex justify-self-center my-auto betalogo"
+            >
               <Icons.betalogo
-                className={`${showLayers ? "h-10" : "h-8"
-                  } hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto mt-2`}
+                className={`${
+                  showLayers ? "h-10" : "h-8"
+                } hidden md:block font-bold transition-all max-sm:h-7 duration-300 fill-primary w-auto mt-2`}
               />
               <Icons.logo className="md:hidden h-8 w-auto fill-primary" />
             </Link>
@@ -197,7 +208,7 @@ const Navbar = ({ user }) => {
 
           {/* Search Icon / Close X */}
 
-          <div className="flex justify-end items-center">
+          <div className="flex justify-end items-center ">
             <div>
               {!searchOpen && (
                 <Search
@@ -212,7 +223,11 @@ const Navbar = ({ user }) => {
                 />
               )}
             </div>
-            <div className="ml-2">
+            <div className="flex flex-row ml-2 items-center">
+              <div className="px-2">{user && <NotificationBell />}</div>
+              <div className="checkprofile">
+                <AccountDropdown4 user={user} />
+              </div>
               <>
                 <style>
                   {`
@@ -226,29 +241,27 @@ const Navbar = ({ user }) => {
                   `}
                 </style>
 
-                
-              </>
+                <button className="hidden sm:flex relative group items-center justify-center gap-2 bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] text-white font-semibold py-1.5 px-3  rounded-lg shadow-md hover:shadow-xl transition-all duration-300 ease-in-out transform hover:scale-[1.05] overflow-hidden">
+                  <Link
+                    href={"https://rentprompts.ai"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {/* Shine effect */}
+                    <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-sm animate-shimmer" />
 
+                    {/* Glow ring on hover */}
+                    <span className="absolute -inset-[1px] rounded-lg border border-transparent group-hover:border-white/20 group-hover:shadow-[0_0_12px_2px_rgba(174,72,255,0.5)] pointer-events-none"></span>
 
-            </div>
-            <div className="checkprofile">
-              <AccountDropdown4 user={user} />
-            </div>
-            <button
-                  className="hidden sm:flex relative group items-center justify-center gap-2 bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] text-white font-semibold py-1.5 px-3  rounded-lg shadow-md hover:shadow-xl transition-all duration-300 ease-in-out transform hover:scale-[1.05] overflow-hidden"
-                >
-                  <Link href={'https://rentprompts.ai'} target="_blank" rel="noopener noreferrer">
-                   {/* Shine effect */}
-                  <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-sm animate-shimmer" />
-
-                  {/* Glow ring on hover */}
-                  <span className="absolute -inset-[1px] rounded-lg border border-transparent group-hover:border-white/20 group-hover:shadow-[0_0_12px_2px_rgba(174,72,255,0.5)] pointer-events-none"></span>
-
-                  {/* Button content */}
-                  <span className="tracking-wide text-sm sm:text-base z-10">AI Studio</span>
-                  {/* <FaExternalLinkAlt className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300 z-10" /> */}
+                    {/* Button content */}
+                    <span className="tracking-wide text-sm sm:text-base z-10">
+                      AI Studio
+                    </span>
+                    {/* <FaExternalLinkAlt className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300 z-10" /> */}
                   </Link>
                 </button>
+              </>
+            </div>
           </div>
         </div>
       </div>
@@ -273,22 +286,30 @@ const Navbar = ({ user }) => {
               { href: "/blog", label: "BLOGS" },
               { href: "/aboutus", label: "ABOUT US" },
             ].map(({ href, label }) => (
-              <Link
+              <Link prefetch={true}
                 key={href}
                 href={href}
-                className={`text-sm font-bold transition-colors ${pathname === href
-                  ? "text-white" // Active link color
-                  : "hover:text-muted-foreground" // Default hover color
-                  }`}
+                className={`text-sm font-bold transition-colors ${
+                  pathname === href
+                    ? "text-white" // Active link color
+                    : "hover:text-muted-foreground" // Default hover color
+                }`}
               >
                 <button
-                  className={`${["/ai-apps", "/marketplace", "/products", "/generate"].includes(href)
-                    ? "bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent"
-                    : ""
-                    } ${pathname === href
+                  className={`${
+                    [
+                      "/ai-apps",
+                      "/marketplace",
+                      "/products",
+                      "/generate",
+                    ].includes(href)
+                      ? "bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent"
+                      : ""
+                  } ${
+                    pathname === href
                       ? "border-b-2 border-white" // Optional active underline style
                       : ""
-                    }`}
+                  }`}
                 >
                   {label}
                 </button>
@@ -313,7 +334,9 @@ const Navbar = ({ user }) => {
                 onClick={() => handleCategoryClick(category)}
                 className="flex flex-row items-center justify-between text-sm font-bold hover:text-muted-foreground transition-colors rounded-lg py-1 px-2 bg-white/[0.1]"
               >
+
                 {category?.label?.toUpperCase()}
+
               </button>
             ))}
           </div>
@@ -329,26 +352,35 @@ const Navbar = ({ user }) => {
             animate="animate"
             exit="exit"
             transition={{ duration: 0.1 }}
-            className={`fixed ${showLayers ? "md:top-[80px]" : "top-[60px]"
-              } left-0 w-full bg-gray-900 text-white z-50 overflow-y-auto whitespace-nowrap no-scrollbar`}
+            className={`fixed ${
+              showLayers ? "md:top-[80px]" : "top-[60px]"
+            } left-0 w-full bg-gray-900 text-white z-50 overflow-y-auto whitespace-nowrap no-scrollbar`}
           >
             <ul className="text-lg space-y-6 px-4 py-6 mb-10">
               {/* First Navbar Options */}
 
               <li>
-                <Link href="/dashboard" className="flex gap-2 items-center">
+                <Link prefetch={true} href="/dashboard" className="flex gap-2 items-center">
                   <LayoutDashboard />
                   SELL
                 </Link>
               </li>
               <li>
-                <Link href="/community/" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link prefetch={true}
+                  href="/community/"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                >
                   <Icons.communtiy />
                   COMMUNITY
                 </Link>
               </li>
               <li>
-                <Link href="/bounties" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link prefetch={true}
+                  href="/bounties"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                >
                   <Icons.bountyicon />
                   BOUNTY
                 </Link>
@@ -363,14 +395,18 @@ const Navbar = ({ user }) => {
                   rel="noopener noreferrer"
                 >
                   <HiOutlineCpuChip className="w-6 h-6 text-white" />
-                  <span className="bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] bg-clip-text text-transparent font-semibold">AI STUDIO</span>
+                  <span className="bg-gradient-to-r from-[#5C27FE] to-[#AE48FF] bg-clip-text text-transparent font-semibold">
+                    AI STUDIO
+                  </span>
                 </Link>
               </li>
 
-
-
               <li>
-                <Link href="/ai-apps" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link prefetch={true}
+                  href="/ai-apps"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                >
                   <Icons.renticon />
                   <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
                     AI APPS
@@ -378,7 +414,11 @@ const Navbar = ({ user }) => {
                 </Link>
               </li>
               <li>
-                <Link href="/marketplace" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link prefetch={true}
+                  href="/marketplace"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                >
                   <Icons.exploreicon />
                   <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
                     MARKETPLACE
@@ -386,7 +426,11 @@ const Navbar = ({ user }) => {
                 </Link>
               </li>
               <li>
-                <Link href="/generate" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link prefetch={true}
+                  href="/generate"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                >
                   <Icons.generateicon />
                   <span className="bg-gradient-to-r from-amber-500 to-pink-500 bg-clip-text text-transparent">
                     GENERATE
@@ -394,19 +438,31 @@ const Navbar = ({ user }) => {
                 </Link>
               </li>
               <li>
-                <Link href="/academy" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link prefetch={true}
+                  href="/academy"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                >
                   <Icons.academyicon />
                   ACADEMY
                 </Link>
               </li>
               <li>
-                <Link href="/blog" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link prefetch={true}
+                  href="/blog"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                >
                   <Icons.blogicon />
                   BLOGS
                 </Link>
               </li>
               <li>
-                <Link href="/aboutus" onClick={() => setMenuOpen(false)} className="flex gap-2 items-center">
+                <Link prefetch={true}
+                  href="/aboutus"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex gap-2 items-center"
+                >
                   <Globe />
                   ABOUT US
                 </Link>
@@ -425,8 +481,9 @@ const Navbar = ({ user }) => {
             animate="animate"
             exit="exit"
             transition={{ duration: 0.1 }}
-            className={`fixed ${showLayers ? "md:top-[80px]" : "top-[60px]"
-              } left-0 w-full bg-gray-900 text-white z-50`}
+            className={`fixed ${
+              showLayers ? "md:top-[80px]" : "top-[60px]"
+            } left-0 w-full bg-gray-900 text-white z-50`}
           >
             <div className="px-4 w-full justify-self-center mt-6 md:w-1/2 max-md:max-w-96">
               <SearchWrapper/>

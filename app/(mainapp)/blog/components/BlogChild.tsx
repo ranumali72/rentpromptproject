@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Icons } from "@/components/Icons";
-import { constant, debounce } from "lodash";
+import {  debounce } from "lodash";
 import Image from "next/image";
 import placeholderImg from "@/public/png/blog-placeholder-img.png";
 import dynamic from "next/dynamic";
@@ -150,7 +150,7 @@ const BlogChild = () => {
           <div className="grid grid-cols-1 gap-8 lg:mx-0 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 h-fit w-full">
             {filteredBlogs.map((blog, index) => (
               <CardContainer key={blog.id} className="inter-var h-full w-full">
-                <Link
+                <Link prefetch={true}
                   href={`/blog/${(blog as any)?.slug}`}
                   className="h-full w-full"
                 >

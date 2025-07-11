@@ -14,6 +14,8 @@ import { meapi } from "./endpoints/meapi";
 import { User_Interests } from "../../../constants";
 import readAccess from "./access/readAccess";
 import { addAuditLogs } from "../globalHooks/auditlog";
+import updateUserAppliedBounties from "./hooks/updateUserAppliedBounties";
+import { storagepurchase } from "../../endpoints/storage-purchase";
 
 const userOrAdminAccess: FieldAccess = ({ req: { user }, id }) => {
   if (user && user.role === "admin") return true;
@@ -87,7 +89,8 @@ export const Users: CollectionConfig = {
     delete: admins,
   },
   hooks:{
-    beforeChange:[addAuditLogs]
+    beforeChange:[addAuditLogs],
+    // afterChange: [updateUserAppliedBounties],
   },
   endpoints: [
     {
@@ -131,6 +134,12 @@ export const Users: CollectionConfig = {
       method: "get",
       handler: productCount,
     },
+    // Add to Users endpoints array
+    {
+      path: '/purchase-storage',
+      method: 'post',
+      handler: storagepurchase,
+    },
   ],
   fields: [
     {
@@ -156,6 +165,28 @@ export const Users: CollectionConfig = {
         update: admins,
       },
     },
+    {
+      name: "bountyHuntBalance",
+      type: "number",
+      label: "Bounty Hunting Balance",
+      required: false,
+      defaultValue: 0,
+      access: {
+        update: admins,
+      },
+    },
+    // In Users collection fields array
+    {
+      name: 'assetStorageLimitMB',
+      type: 'number',
+      label: 'Asset Storage Limit (MB)',
+      defaultValue: 30,
+      required: true,
+      access: {
+        update: admins,
+      },
+    },
+
     {
       name: "role",
       defaultValue: "user",
@@ -220,6 +251,23 @@ export const Users: CollectionConfig = {
       type: "relationship",
       relationTo: "bounties",
       hasMany: true,
+    },
+
+    {
+      name: "bountiesApplied",
+      label: "Applied Bounties",
+      type: "array",
+      required: false,
+      admin: {
+        readOnly: true,
+      },
+      fields: [
+        {
+          name: "bountyId",
+          type: "text",
+          required: true,
+        },
+      ],
     },
     {
       name: "rapps",
@@ -447,7 +495,7 @@ export const Users: CollectionConfig = {
       admin: {
         condition: ({ role }) => { return role && role.includes('admin')},
       },
-      
+
     },
     {
       name: 'associatedWith',
@@ -566,7 +614,7 @@ export const Users: CollectionConfig = {
       },
     },
     //i want to  make a user session expired in 30 seconds
-     
+
 
 
   ],

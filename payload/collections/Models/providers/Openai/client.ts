@@ -12,6 +12,8 @@ interface OpenaiInputProps {
   image?: string | string[]; // Can be a URL, Base64 string, or file path(s)
   settings: {
     maxtokens?: number;
+    max_output_tokens?: number;
+    max_completion_tokens?: number;
     frequencyPenalty?: number;
     maxConcurrency?: number;
     stopSequences?: Array<string>;
@@ -30,6 +32,7 @@ const runOpenAi = async (args: OpenaiInputProps) => {
   const { apiKey, model, prompt, settings, image, saveImageToFile } = args;
   const {
     maxtokens,
+    max_completion_tokens,
     frequencyPenalty,
     maxConcurrency,
     presencePenalty,
@@ -105,10 +108,11 @@ const runOpenAi = async (args: OpenaiInputProps) => {
     
     // ✅ TEXT/VISION MODEL (image as URL or Base64)
     let config: any;
-    if (model === "o3-mini") {
+    if (model === "o3-mini"  || model === "o4-mini-2025-04-16") {
       config = {
         model,
-        max_completion_tokens: maxtokens || 500,
+        //max_completion_tokens: maxtokens || 500,
+        max_completion_tokens: max_completion_tokens ,
         apiKey,
         frequencyPenalty: frequencyPenalty || 0,
         maxConcurrency: maxConcurrency || 1,
@@ -119,6 +123,7 @@ const runOpenAi = async (args: OpenaiInputProps) => {
       config = {
         model,
         maxTokens: maxtokens || 500,
+        max_completion_tokens: maxtokens,
         apiKey,
         frequencyPenalty: frequencyPenalty || 0,
         maxConcurrency: maxConcurrency || 1,

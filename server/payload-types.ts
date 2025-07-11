@@ -28,6 +28,11 @@ export interface Config {
     courses: Course;
     wallet: Wallet;
     payout: Payout;
+    myassets: Myasset;
+    notifications: Notification;
+    chatrooms: Chatroom;
+    messages: Message;
+    useCases: UseCase;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -42,12 +47,20 @@ export interface User {
   user_name?: string | null;
   AuthProvider?: string | null;
   coinBalance: number;
+  bountyHuntBalance?: number | null;
+  assetStorageLimitMB: number;
   role: 'admin' | 'entAdmin' | 'entUser' | 'user';
   products?: (string | Product)[] | null;
   product_files?: (string | ProductFile)[] | null;
   purchases?: (string | Purchase)[] | null;
   rappsPurchases?: (string | RappsPurchase)[] | null;
   bounties?: (string | Bounty)[] | null;
+  bountiesApplied?:
+    | {
+        bountyId: string;
+        id?: string | null;
+      }[]
+    | null;
   rapps?: (string | Rapp)[] | null;
   profileImage?: string | Media | null;
   coverImage?: string | Media | null;
@@ -454,6 +467,10 @@ export interface Model {
       modelname: string;
       apikey: string;
     };
+    runway?: {
+      modelname: string;
+      apikey: string;
+    };
   };
   testkeys?: {
     groq?: {
@@ -469,6 +486,10 @@ export interface Model {
       apikey: string;
     };
     falai?: {
+      modelname: string;
+      apikey: string;
+    };
+    runway?: {
       modelname: string;
       apikey: string;
     };
@@ -510,44 +531,63 @@ export interface Bounty {
   slug?: string | null;
   content: string;
   completionDate: string;
-  status?: ('pending' | 'approved' | 'denied' | 'completed') | null;
+  applyExpireDate: string;
+  status?: ('pending' | 'approved' | 'denied' | 'expired' | 'completed') | null;
   adminReview?: string | null;
   needsApproval?: boolean | null;
+  termsAccepted?: boolean | null;
   isFeatured?: boolean | null;
   estimatedPrice: number;
-  bountyType: 'ai' | 'blockchain' | 'mobile' | 'ml' | 'web';
+  updatedEstimatedPrice: number;
+  bountyType?: string | null;
+  applicantsLimit: number;
   product_files?: (string | null) | ProductFile;
-  tags?:
-    | (
-        | 'ai/ml'
-        | 'assets'
-        | 'blockchain'
-        | 'backend'
-        | 'bug'
-        | 'chatbot'
-        | 'design'
-        | 'finetuning'
-        | 'frontend'
-        | 'fullstack'
-        | 'prompt'
-        | 'testing'
-        | 'ui/ux'
-      )[]
-    | null;
+  useCases?: (string | UseCase)[] | null;
   user: string | User;
   applicants?:
     | {
         userId: string;
+        userImage?: string | null;
         userName?: string | null;
         linkedin: string;
         phone: number;
         approach: string;
         relatedFile?: (string | ProductFile)[] | null;
+        canReapply?: boolean | null;
+        applicantStatus?: ('pending' | 'approved' | 'rejected') | null;
+        rejectionReason?: string | null;
+        winner?: boolean | null;
+        finalSubmissions?:
+          | {
+              file: string | ProductFile;
+              submittedAt: string;
+              notes?: string | null;
+              status?: ('pending' | 'accepted' | 'rejected') | null;
+              rejectionReason?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        rewardJoules?: number | null;
+        message?: string | null;
         id?: string | null;
       }[]
     | null;
+  rewardReleased?: boolean | null;
   createdBy?: string | null;
   updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "useCases".
+ */
+export interface UseCase {
+  id: string;
+  value: string;
+  label: string;
+  description: string;
+  price: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -833,6 +873,60 @@ export interface Payout {
   user: string | User;
   createdBy?: string | null;
   updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "myassets".
+ */
+export interface Myasset {
+  id: string;
+  media?: string | Media | null;
+  mediaType: 'image' | 'video' | 'audio';
+  user: string | User;
+  source: string;
+  sourceName: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications".
+ */
+export interface Notification {
+  id: string;
+  user?: (string | null) | User;
+  sender?: (string | null) | User;
+  message: string;
+  link?: string | null;
+  read?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chatrooms".
+ */
+export interface Chatroom {
+  id: string;
+  bounty: string | Bounty;
+  owner: string | User;
+  applicant: string | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages".
+ */
+export interface Message {
+  id: string;
+  chatRoom: string | Chatroom;
+  sender: string | User;
+  text?: string | null;
+  media?: string | Media | null;
+  file?: string | ProductFile | null;
   updatedAt: string;
   createdAt: string;
 }

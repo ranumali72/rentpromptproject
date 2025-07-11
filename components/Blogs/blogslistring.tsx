@@ -45,7 +45,7 @@ const BlogsListing = ({ Blogs, index }: BlogsListingProps) => {
   if (isVisible && Blogs) {
     return (
       <GlowingStarsBackgroundCard>
-        <Link
+        <Link prefetch={true}
           className={cn(
             "invisible h-full w-full cursor-pointer rounded-t-lg group/main",
             {

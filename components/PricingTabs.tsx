@@ -1,11 +1,11 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-import coinImage from "../public/img/coin-png.png";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRouter } from "next/navigation";
 import { Icons } from "@/components/Icons";
 import TiltCard from "@/components/TiltCard";
+import Image from "next/image";
 
 interface Plan {
   id: string;
@@ -162,10 +162,11 @@ const PricingTabs: React.FC = () => {
                   <span className="font-bold flex gap-[2px] items-center">
                     {" "}
                     {topUp.numberOfCoins}{" "}
-                    <img
-                      src={coinImage.src}
+                    <Image
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       alt="Coin"
-                      style={{ width: "20px", height: "20px" }}
+                       width={20}
+                        height={20}
                     />
                   </span>
                 </p>

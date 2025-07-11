@@ -7,7 +7,7 @@ export default function NotFound() {
     <div style={styles.container}>
       <div style={styles.content}>
         <h1 style={styles.heading}>404 - Page Not Found</h1>
-        <p style={styles.message}>Oops! The page you're looking for doesn't exist.</p>
+        <p style={styles.message}>Oops! The page you&apos;re looking for doesn&apos;t exist.</p>
       </div>
       {/* <Button asChild variant="default">
         <Link href={`${process.env.PAYLOAD_PUBLIC_SERVER_URL}`}>Go home</Link>
