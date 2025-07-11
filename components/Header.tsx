@@ -158,7 +158,7 @@ const Navbar = ({ user }: { user?: User }) => {
       <div
         className={`${
           showLayers ? "md:py-4" : "md:py-3"
-        } bg-indigo-800 py-4 text-white border-b border-gray-800 z-50 relative transition-all duration-300`}
+        } bg-background py-4 text-foreground border-b border-border z-50 relative transition-all duration-300`}
       >
         <div className="container mx-auto grid grid-cols-3 justify-between items-center px-4 w-full">
           <div className="flex flex-row gap-1 md:gap-2 items-center">
@@ -179,8 +179,8 @@ const Navbar = ({ user }: { user?: User }) => {
               href="/dashboard"
               className="hidden md:block cursor-pointer gotodashboard"
             >
-              <ShinnyButton className="bg-white">
-                <p className="text-indigo-600 ">SELL</p>
+              <ShinnyButton className="bg-primary">
+                <p className="text-primary-foreground ">SELL</p>
               </ShinnyButton>{" "}
             </Link>
             {user?.id ? (
@@ -271,7 +271,7 @@ const Navbar = ({ user }: { user?: User }) => {
         initial={{ y: 0 }}
         animate={{ y: showLayers ? 0 : -80 }}
         transition={{ duration: 0.4, ease: "easeInOut" }}
-        className="hidden md:block bg-indigo-800 text-white py-2 z-40 w-full border-b border-gray-800 border-opacity-70"
+        className="hidden md:block bg-background text-foreground py-2 z-40 w-full border-b border-border border-opacity-70"
       >
         <div className="container mx-auto flex justify-around">
           <nav className="flex gap-4">
@@ -324,7 +324,7 @@ const Navbar = ({ user }: { user?: User }) => {
         initial={{ y: 0 }}
         animate={{ y: showLayers ? 0 : -160 }}
         transition={{ duration: 0.4, ease: "easeInOut" }}
-        className="hidden md:block bg-indigo-800 text-white border-b border-gray-800 border-opacity-40 py-1 z-40 w-full relative"
+        className="hidden md:block bg-background text-foreground border-b border-border border-opacity-40 py-1 z-40 w-full relative"
       >
         <div className="container mx-auto flex justify-around w-full">
           <div className="flex gap-3 overflow-x-auto whitespace-nowrap no-scrollbar">
@@ -332,7 +332,7 @@ const Navbar = ({ user }: { user?: User }) => {
               <button
                 key={category.id}
                 onClick={() => handleCategoryClick(category)}
-                className="flex flex-row items-center justify-between text-sm font-bold hover:text-muted-foreground transition-colors rounded-lg py-1 px-2 bg-white/[0.1]"
+                className="flex flex-row items-center justify-between text-sm font-bold hover:text-muted-foreground transition-colors rounded-lg py-1 px-2 bg-primary/[0.1]"
               >
 
                 {category?.label?.toUpperCase()}

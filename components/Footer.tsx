@@ -6,7 +6,7 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
   return (
     <footer className="">
-      <div className="max-w-screen-xl px-4 py-16  mx-auto sm:px-6 lg:px-8 bg-gray/5 border-t-2 border-t-muted-foreground mt-16">
+      <div className="max-w-screen-xl px-4 py-16  mx-auto sm:px-6 lg:px-8 bg-background border-t-2 border-t-border mt-16">
         <div className=" grid grid-cols-1 gap-8 lg:grid-cols-3">
           <div className="pl-0 lg:pl-12 items-center lg:items-start lg:justify-start justify-center">
             <Link prefetch={true}

@@ -342,14 +342,14 @@ const Pricing: React.FC = () => {
         </div>
 
         <div defaultValue="account" className="w-11/12 mx-auto md:w-full ">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full md:w-11/12 mx-auto place-items-center bg-gradient-to-br px-0 md:px-4 py-6 text-slate-900">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full md:w-11/12 mx-auto place-items-center bg-background px-0 md:px-4 py-6 text-foreground">
             {plansDummyData.map((plan, index) => (
               <div
                 key={plan.id}
                 className={`p-6 rounded-xl shadow-lg h-full flex flex-col justify-between ${
                   index === Math.floor(plansDummyData.length / 2)
-                    ? "bg-gradient-to-r from-black/[0.3] via-black/[0.1] to-black/[0.4] text-white border-2 border-white"
-                    : "bg-white text-black border-2 border-black"
+                    ? "bg-gradient-to-r from-primary/30 via-primary/10 to-primary/40 text-foreground border-2 border-primary"
+                    : "bg-card text-card-foreground border-2 border-border"
                 } w-full max-w-sm  transform hover:scale-105 transition-transform duration-300`}
               >
                 <div>

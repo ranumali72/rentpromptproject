@@ -103,7 +103,7 @@ const ProductReel = (props: ProductReelProps) => {
         {href ? (
           <Link prefetch={true}
           href="/marketplace?displayProducts=true"
-            className="bg-white/20  hover:bg-white/40 text-white font-semibold py-1 px-2 md:px-3 rounded-full flex items-center gap-1 min-w-fit text-sm md:text-md"
+            className="bg-primary/20 hover:bg-primary/40 text-foreground font-semibold py-1 px-2 md:px-3 rounded-full flex items-center gap-1 min-w-fit text-sm md:text-md"
           >
             View All
             <span className="mb-[2px]">&rarr;</span>
@@ -158,7 +158,7 @@ const ProductReel = (props: ProductReelProps) => {
             {/* Left Button */}
             <button
               onClick={() => handleScroll("left")}
-              className="p-2 rounded-full shadow-md bg-white text-indigo-600 hover:opacity-90"
+              className="p-2 rounded-full shadow-md bg-card border border-border text-foreground hover:bg-accent hover:opacity-90"
             >
               <ChevronLeft size={24} />
             </button>
@@ -166,7 +166,7 @@ const ProductReel = (props: ProductReelProps) => {
             {/* Right Button */}
             <button
               onClick={() => handleScroll("right")}
-              className="p-2 rounded-full shadow-md bg-white text-indigo-600 hover:opacity-90"
+              className="p-2 rounded-full shadow-md bg-card border border-border text-foreground hover:bg-accent hover:opacity-90"
             >
               <ChevronRight size={24} />
             </button>

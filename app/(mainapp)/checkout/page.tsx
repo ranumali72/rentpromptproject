@@ -259,18 +259,18 @@ const Checkout = () => {
         </h1>
 
         <div className="space-y-4 text-lg">
-          <div className="flex justify-between text-black font-bold">
+          <div className="flex justify-between text-foreground font-bold">
             <span>Order Summary:</span>
           </div>
-          <div className="flex justify-between text-gray-700">
+          <div className="flex justify-between text-muted-foreground">
             <span>Package Name:</span>
             <span className="font-semibold">{packageName}</span>
           </div>
-          <div className="flex justify-between text-gray-700">
+          <div className="flex justify-between text-muted-foreground">
             <span>Package Amount:</span>
             <span className="font-semibold">₹{formatIndianNumber(packageAmount)}</span>
           </div>
-          <div className="flex justify-between text-gray-700">
+          <div className="flex justify-between text-muted-foreground">
             <span>Number of Credits:</span>
             <span className="font-semibold flex items-center">
               {formatIndianNumber(receivedCoins)}
