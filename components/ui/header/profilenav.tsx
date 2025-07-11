@@ -159,7 +159,6 @@ const AccountDropdown4 = ({ user }) => {
               </span>
             </Link>
             <Link 
-              onMouseEnter={() => router.prefetch(`/dashboard/my-assets`)}
               href="/dashboard/my-assets"
               className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-dark hover:bg-gray-50 hover:text-indigo-800"
             >
