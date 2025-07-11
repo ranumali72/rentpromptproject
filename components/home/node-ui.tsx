@@ -133,7 +133,8 @@ export default function NodeUI() {
       </svg>
       
       {nodes.map((node) => (
-        <Card 
+        {/* Old Card styling (commented out) */}
+        {/* <Card
           key={node.id}
           ref={(el: HTMLDivElement | null) => {
             nodeRefs.current[node.id] = el
@@ -145,9 +146,24 @@ export default function NodeUI() {
             zIndex: node.zIndex
           }}
           onMouseDown={(e) => handleMouseDown(e, node.id)}
+        > */}
+
+        {/* New Card styling with tweakcn.com reference design */}
+        <Card
+          key={node.id}
+          ref={(el: HTMLDivElement | null) => {
+            nodeRefs.current[node.id] = el
+          }}
+          className="absolute w-[400px] cursor-move"
+          style={{
+            left: node.position.x,
+            top: node.position.y,
+            zIndex: node.zIndex
+          }}
+          onMouseDown={(e) => handleMouseDown(e, node.id)}
         >
           <div className="p-4 space-y-4">
-            <div className="flex items-center gap-2 text-sm text-gray-400">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
               {node.type === "text-to-text" ? (
                 <Type className="w-4 h-4" />
               ) : (
@@ -155,22 +171,30 @@ export default function NodeUI() {
               )}
               {node.type}
             </div>
-            
+
             <div className="space-y-2">
               {node.content.input && (
-                <div className="p-2 bg-gray-800 rounded text-sm">
+                {/* Old styling (commented out) */}
+                {/* <div className="p-2 bg-gray-800 rounded text-sm"> */}
+
+                {/* New styling with clean design */}
+                <div className="p-3 bg-muted rounded-md text-sm">
                   {node.content.input}
                 </div>
               )}
-              
+
               {node.content.output && (
-                <div className="p-2 bg-gray-800 rounded text-sm">
+                {/* Old styling (commented out) */}
+                {/* <div className="p-2 bg-gray-800 rounded text-sm"> */}
+
+                {/* New styling with clean design */}
+                <div className="p-3 bg-muted rounded-md text-sm">
                   {node.content.output}
                 </div>
               )}
-              
+
               {node.content.image && (
-                <div className="relative h-[200px] rounded overflow-hidden">
+                <div className="relative h-[200px] rounded-md overflow-hidden">
                   <Image
                     src={node.content.image}
                     alt="Generated image"
@@ -185,12 +209,11 @@ export default function NodeUI() {
               <Button
                 variant="outline"
                 size="icon"
-                className="bg-gray-800 border-gray-700 hover:bg-gray-700"
               >
                 <Redo className="w-4 h-4" />
               </Button>
-              
-              <Button className="bg-teal-500 hover:bg-teal-600">
+
+              <Button>
                 Generate
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>

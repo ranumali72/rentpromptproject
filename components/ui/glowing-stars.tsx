@@ -17,7 +17,7 @@ export const GlowingStarsBackgroundCard = ({
     <div
       
       className={cn(
-        `bg-gradient-to-br from-card via-secondary to-card p-4 max-w-full h-full w-full rounded-lg hover:border-border transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none`,
+        `bg-gradient-to-br from-card via-secondary to-card p-4 max-w-full h-full w-full rounded-lg border-2 border-border/60 hover:border-border transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none`,
         className
       )}
     >

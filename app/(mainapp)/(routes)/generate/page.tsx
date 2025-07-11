@@ -83,7 +83,8 @@ export default function GeneratePage() {
                 image={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/generate_banner.webp`}
                 image1=""
                 />
-                </div>
+        </div>
+
         {/* <div className="mb-8 md:mt-20 mt-8 space-y-4">
           <h1 className="text-3xl md:text-5xl font-bold text-center">
             Explore the power of AI
@@ -92,6 +93,7 @@ export default function GeneratePage() {
             Ours featured Models
           </p>
         </div> */}
+
         <p className="mt-8">
         <SolidBento/>
         </p>
@@ -102,7 +104,11 @@ export default function GeneratePage() {
         {/* <div className="mb-16">
           <div className=" p-8">
             <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+              Old Card styling (commented out)
               <Card className="md:col-span-3 bg-indigo-900 p-2 rounded-lg relative overflow-hidden border-gray-300 hover:border-gray-200">
+
+              New Card styling with tweakcn.com reference design
+              <Card className="md:col-span-3 p-4 relative overflow-hidden">
                 <div className="space-y-4">
                   <div className="h-[300px] sm:h-[400px] relative">
                     {" "}
@@ -115,11 +121,11 @@ export default function GeneratePage() {
                       className="rounded-md"
                     />
 
-                    <div className="absolute bottom-0 w-full bg-gradient-to-t from-indigo-900/90 to-transparent p-2 text-white text-sm font-medium text-center">
+                    <div className="absolute bottom-0 w-full bg-gradient-to-t from-card/90 to-transparent p-2 text-card-foreground text-sm font-medium text-center">
                       Empowering AI for Smarter Solutions
                     </div>
                   </div>
-                  <p className="text-gray-400 text-center">
+                  <p className="text-muted-foreground text-center">
                     RentPrompt leverages cutting-edge AI generative technology
                     to help individuals and businesses streamline their rental
                     processes. Stay focused, organized, and efficient with
@@ -164,7 +170,7 @@ export default function GeneratePage() {
                 ].map((card, index) => (
                   <Card
                     key={index}
-                    className="bg-indigo-900 p-4 rounded-lg relative overflow-hidden h-[200px] sm:h-[250px] flex flex-col border-l-2 border-r-2 border-gray-300"
+                    className="p-4 relative overflow-hidden h-[200px] sm:h-[250px] flex flex-col"
                   >
                     <div className="relative h-full">
                       <Image
@@ -175,11 +181,11 @@ export default function GeneratePage() {
                         className="rounded-md"
                       />
 
-                      <div className="absolute bottom-0 w-full bg-gradient-to-t from-indigo-900/90 to-transparent p-2 text-white text-sm font-medium text-center">
+                      <div className="absolute bottom-0 w-full bg-gradient-to-t from-card/90 to-transparent p-2 text-card-foreground text-sm font-medium text-center">
                         {card.title}
                       </div>
                     </div>
-                    <p className="text-gray-400 text-center mt-1">
+                    <p className="text-muted-foreground text-center mt-1">
                       {card.description}
                     </p>
                   </Card>
