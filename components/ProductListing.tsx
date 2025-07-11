@@ -366,7 +366,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </DrawerDescription>
 
                 <DrawerTitle className="mb-3 hover:text-indigo-400">
-                  <Link prefetch={true}
+                  <Link
                     href={`/users/${product?.user?.user_name ?? product?.user_name}`}
                     className="first-letter:uppercase"
                   >

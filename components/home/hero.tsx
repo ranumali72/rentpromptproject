@@ -73,7 +73,7 @@ const Hero = () => {
           <AnimatedDiv>
           <div className="mt-4 flex items-center gap-x-6 sm:gap-x-8">
             <GetStarted />
-            <Link prefetch={true} href="/community">
+            <Link href="/community">
               <Button
                 className=" py-7 motion-preset-seesaw text-xs lg:text-lg font-extrabold text-primary-muted bg-gradient-to-r from-amber-500 to-pink-500 text-white rounded z-10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-gray-500/20 focus:scale-[1.02] focus:opacity-[0.85] focus:shadow-none active:scale-100 active:opacity-[0.85] active:shadow-none"
               >

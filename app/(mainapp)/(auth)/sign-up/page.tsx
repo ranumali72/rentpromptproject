@@ -221,7 +221,7 @@ const Page = () => {
                     onChange={(e) => setIsTermsAccepted(e.target.checked)}
                     className="mt-[3px]"
                   />
-                  <Link prefetch={true} href={`/privacypolicy`}>
+                  <Link href={`/privacypolicy`}>
                     <Label
                       htmlFor="terms"
                       className="text-sm font-medium  leading-none cursor-pointer hover:text-blue-500"

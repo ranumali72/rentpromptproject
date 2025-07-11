@@ -24,7 +24,7 @@ const NotificationList = ({
       }`}
     >
 
-      <Link prefetch={true} href={notif.link || "#"} className="flex items-start gap-3">
+      <Link href={notif.link || "#"} className="flex items-start gap-3">
 
         <div className="flex-shrink-0 pt-1">
           {!notif.read && (

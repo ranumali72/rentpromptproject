@@ -56,7 +56,7 @@ export default function DynamicSquareBackground({
             </p>
             <div className="flex gap-4 mt-4">
                 {buttonText && (
-                  <Link prefetch={true}
+                  <Link
                     className="z-20 inline-flex items-center justify-center"
                     href={buttonHref}
                   >
@@ -66,7 +66,7 @@ export default function DynamicSquareBackground({
                   </Link>
                 )}
                 {buttonText1 && (
-                  <Link prefetch={true}
+                  <Link
                     className="z-20 inline-flex items-center justify-center"
                     href={buttonHref1}
                     target="_blank"

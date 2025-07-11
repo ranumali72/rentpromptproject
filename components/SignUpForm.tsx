@@ -112,7 +112,7 @@ const SignUpForm = () => {
               id="terms"
               onChange={(e) => setIsTermsAccepted(e.target.checked)}
             />
-            <Link prefetch={true} href={`/privacypolicy`}>
+            <Link href={`/privacypolicy`}>
               <Label
                 htmlFor="terms"
                 className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer hover:text-blue-500"

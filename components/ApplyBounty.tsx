@@ -686,7 +686,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                             onChange={(e) => setTermsAccepted(e.target.checked)}
                             className="h-4 w-4"
                           />
-                          <Link prefetch={true}
+                          <Link
                             href={"/bountytandc"}
                             className=" hover:text-blue-500"
                             target="_blank"

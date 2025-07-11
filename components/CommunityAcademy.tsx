@@ -59,7 +59,7 @@ const CommunityAcademy = () => {
           <div className="text-white text-3xl md:text-4xl font-medium">
             Academy
           </div>
-          <Link prefetch={true} href={"/academy"}>
+          <Link href={"/academy"}>
             <button className="bg-gradient-to-r from-amber-500 to-pink-500 text-white font-semibold py-2 px-4 rounded-full text-sm md:text-md">
               VIEW MORE →
             </button>
@@ -87,7 +87,7 @@ const CommunityAcademy = () => {
                     </p>
                   </div>
                   <div className="pt-5 absolute bottom-0 text-base font-semibold">
-                    <Link prefetch={true}
+                    <Link
                       href="/academy"
                       className="text-indigo-950 transition-all duration-300 group-hover:text-white"
                     >

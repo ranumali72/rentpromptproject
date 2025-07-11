@@ -403,7 +403,7 @@ const AnimatedModalDemo = ({ user, rappId, rapp }) => {
                       width="500"
                       height="500"
                     />
-                    <Link prefetch={true}
+                    <Link
                       href={`/users/${commentData.user.user_name}`}
                       // target="_blank"
                       className=" text-white font-semibold py-1 rounded first-letter:uppercase"

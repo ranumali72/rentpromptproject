@@ -366,7 +366,7 @@ const Navbar = ({ user }: { user?: User }) => {
                 </Link>
               </li>
               <li>
-                <Link prefetch={true}
+                <Link
                   href="/community/"
                   onClick={() => setMenuOpen(false)}
                   className="flex gap-2 items-center"
@@ -458,7 +458,7 @@ const Navbar = ({ user }: { user?: User }) => {
                 </Link>
               </li>
               <li>
-                <Link prefetch={true}
+                <Link
                   href="/aboutus"
                   onClick={() => setMenuOpen(false)}
                   className="flex gap-2 items-center"

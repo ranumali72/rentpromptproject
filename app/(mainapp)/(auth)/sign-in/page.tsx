@@ -191,7 +191,7 @@ const Page = () => {
             <motion.div variants={itemVariants}>
             Don&apos;t have an account?
             <ArrowRight className="h-4 w-4 inline" />
-              <Link prefetch={true} href="/sign-up" className="border border-gray-300 px-2 md:px-3 py-[6px] md:py-2 rounded-lg ml-2 hover:bg-indigo-700 transition-all duration-200">
+              <Link href="/sign-up" className="border border-gray-300 px-2 md:px-3 py-[6px] md:py-2 rounded-lg ml-2 hover:bg-indigo-700 transition-all duration-200">
                 Sign Up
               </Link>
             </motion.div>
@@ -272,7 +272,7 @@ const Page = () => {
                   {touchedFields.password && errors?.password && <p className="text-sm text-red-500">{errors.password.message}</p>}  
                 </motion.div>
                 <div className="text-right">
-                  <Link prefetch={true} href="/forgot-password" className="text-sm text-indigo-400 hover:underline">
+                  <Link href="/forgot-password" className="text-sm text-indigo-400 hover:underline">
                     Forgot Password?
                   </Link>
                 </div>

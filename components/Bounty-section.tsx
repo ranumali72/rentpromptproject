@@ -38,7 +38,7 @@ export const BountySection = () => {
           <div className="text-white text-3xl md:text-4xl font-medium">
           Bounties
           </div>
-          <Link prefetch={true} href={"/bounties"}>
+          <Link href={"/bounties"}>
             <button className="bg-gradient-to-r from-amber-500 to-pink-500 text-white font-semibold py-2 px-4 rounded-full text-sm md:text-md">
               READ MORE →
             </button>

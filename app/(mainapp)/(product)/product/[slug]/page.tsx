@@ -211,7 +211,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
                             height={40}
                           />
                         </div>
-                        <Link prefetch={true}
+                        <Link
                           className="text-white ml-2 text-base md:text-xl first-letter:uppercase"
                           href={`/users/${userName}`}
                         >

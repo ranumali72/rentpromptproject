@@ -54,7 +54,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
         >
           <div className="px-3 md:py-6"> 
             <div className="space-y-1">
-            <Link prefetch={true} href={"/profile"}>
+            <Link href={"/profile"}>
               <Button variant="ghost" className="w-full justify-start hover:bg-popover">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"

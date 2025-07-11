@@ -270,7 +270,7 @@ const isExpired = today > completionDay;
                   />
                 )}
 
-                <Link prefetch={true}
+                <Link
                   href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}
                 >
                   {(bounty?.user as { user_name: string })?.user_name ? (
