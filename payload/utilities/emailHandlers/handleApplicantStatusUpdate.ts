@@ -1,4 +1,4 @@
-import {sendEmail} from "../../utilities/sendEmail";
+import { sendEmail } from "../../utilities/sendEmail";
 import { applicantStatusUpdateTemplate } from "../emailTemplates/applicantStatusUpdateTemplate";
 export const handleApplicantStatusUpdate = async ({
   updatedApplicants,
@@ -42,6 +42,7 @@ export const handleApplicantStatusUpdate = async ({
 
           data: {
             user: updatedApp.userId,
+            sender: req.user?.id,
             message: `Your application for the bounty "${doc.title}" has been ${updatedApp.applicantStatus.toUpperCase()}. ${
               updatedApp.applicantStatus === "rejected"
                 ? `Reason: ${updatedApp.rejectionReason || "No specific reason provided."}`
@@ -54,7 +55,7 @@ export const handleApplicantStatusUpdate = async ({
         console.log("notification is not created :", error);
       }
       try {
-         sendEmail({
+        sendEmail({
           to: applicant.email,
           subject,
           html,

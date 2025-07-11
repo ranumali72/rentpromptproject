@@ -12,9 +12,8 @@ interface Notification {
   link?: string;
   read: boolean;
   createdAt: string;
+  sender: any;
 }
-
-
 
 const NotificationBell = () => {
   const { unreadCount, setUnreadCount } = useNotifications();
@@ -128,14 +127,14 @@ const NotificationBell = () => {
     }, 100);
     return () => clearTimeout(timeout);
   }, [userId]);
-
   return (
     <div
       className="relative"
       onMouseEnter={() => setDropdownOpen(true)}
       onMouseLeave={() => setDropdownOpen(false)}
     >
-      <Link prefetch={true}
+      <Link
+        prefetch={true}
         href="/notifications"
         className="relative flex items-center justify-center"
       >
@@ -157,7 +156,6 @@ const NotificationBell = () => {
           </div>
           {notifications.map((notif) => (
             <NotificationList
-              key={notif.id}
               notif={notif}
               onClick={() => markAsRead(notif.id)}
             />
