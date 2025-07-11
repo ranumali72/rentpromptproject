@@ -53,10 +53,12 @@ const NotificationList = ({
         className="flex items-start gap-3"
       >
         <div className="flex-grow">
-          <div
-            className={`text-sm font-medium line-clamp-3 ${notif?.read ? "text-white" : "text-white"}`}
-          >
-            {notif.message}
+          <div className={`text-sm font-medium line-clamp-3 ${notif?.read ? "text-white" : "text-white"}`}>
+            {notif.message.includes('has been REJECTED') || notif.message.includes('has been rejected') ? (
+              notif.message.replace(/Reason:.*/, '').trim() + ' Click here to see the reason.'
+            ) : (
+              notif.message
+            )}
           </div>
           <div
             className={`text-xs mt-1 ${notif?.read ? "text-indigo-600" : "text-indigo-200"}`}

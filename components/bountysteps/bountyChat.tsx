@@ -750,10 +750,22 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               )
             }
             rel="noopener noreferrer"
-            className="text-indigo-100 text-sm hover:text-white transition-colors truncate max-w-[180px]"
+            className="text-indigo-100 text-sm hover:text-white transition-colors truncate max-w-[180px] cursor-pointer"
           >
             {message.file.filename}
           </span>
+          <button
+            onClick={() =>
+              downloadFile(
+                message.file.filename,
+                message.file.filename
+              )
+            }
+            className="ml-1 p-1 rounded hover:bg-indigo-600 transition-colors"
+            title="Download file"
+          >
+            <Download size={16} className="text-indigo-300 hover:text-white" />
+          </button>
         </div>
       );
     }
@@ -963,6 +975,18 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (maximized) {
+      document.body.classList.add('chat-fullscreen-active');
+    } else {
+      document.body.classList.remove('chat-fullscreen-active');
+    }
+    return () => {
+      document.body.classList.remove('chat-fullscreen-active');
+    };
+  }, [maximized]);
+
   return (
     <div
       className={`border border-indigo-500 rounded-xl shadow-lg w-full bg-gradient-to-br from-indigo-800 to-indigo-700 ${
@@ -1149,7 +1173,13 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
             {!selectedApplicant ? (
               // Applicant List
               <div className="h-[460px] overflow-y-auto ">
-                {isOwner ? (
+                {(bounty.applicants || []).length === 0 ? (
+                  <div className="p-6 text-center flex flex-col items-center justify-center h-full">
+                    <UserIcon size={48} className="text-indigo-400 mb-4" />
+                    <p className="text-indigo-100 text-xl font-semibold mb-2">No applicants yet</p>
+                    <p className="text-indigo-300 text-sm">Be the first to apply for this bounty!</p>
+                  </div>
+                ) : isOwner ? (
                   <div>
                     <ul className="divide-y divide-indigo-700">
                       {(bounty.applicants || []).map((applicant: Applicant) => (
@@ -1222,9 +1252,6 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                             >
                               {applicant.applicantStatus}
                             </span>
-                            {/* {applicant.applicantStatus !== "rejected" && (
-                              <MessageCircleIcon />
-                            )} */}
                           </div>
                         </li>
                       ))}
@@ -1286,7 +1313,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                     <UserIcon size={40} className="text-indigo-400 mb-4" />
                     <p className="text-indigo-200 text-lg mb-2">
                       {(bounty.applicants || []).length > 0
-                        ? "Only approved applicants can discuss"
+                        ? "Only users with Approved proposals can discuss"
                         : "No applicants yet"}
                     </p>
                     <p className="text-indigo-300 text-sm">
@@ -1498,13 +1525,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                         {/* Timestamp */}
                                         {isOwnMessage && (
                                           <div className="text-xs text-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200 mr-2">
-                                            {message.timestamp.toLocaleTimeString(
-                                              [],
-                                              {
-                                                hour: "2-digit",
-                                                minute: "2-digit",
-                                              }
-                                            )}
+                                            {message.timestamp.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })}
                                           </div>
                                         )}
 
@@ -1527,13 +1548,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                         {/* Timestamp for others */}
                                         {!isOwnMessage && (
                                           <div className="text-xs text-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ml-2">
-                                            {message.timestamp.toLocaleTimeString(
-                                              [],
-                                              {
-                                                hour: "2-digit",
-                                                minute: "2-digit",
-                                              }
-                                            )}
+                                            {message.timestamp.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })}
                                           </div>
                                         )}
                                       </div>
