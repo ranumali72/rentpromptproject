@@ -7,7 +7,7 @@ import { ChevronRight } from "lucide-react";
 
 const StaticUserBalance = () => {
   return (
-    <Link href="/pricing" className="cursor-pointer">
+    <Link prefetch={true} href="/pricing" className="cursor-pointer">
       <ShinnyButton
         className="flex items-center text-sm font-semibold text-white px-2 py-1 rounded-xl transition-all duration-300 ease-in-out transform hover:scale-105"
       >
@@ -15,7 +15,7 @@ const StaticUserBalance = () => {
           <div className="flex -rotate-45">
             <div className="motion-preset-stretch motion-duration-2000">
               <Image
-                src="/img/coin-png.png"
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                 width={28}
                 height={28}
                 alt="Coin"

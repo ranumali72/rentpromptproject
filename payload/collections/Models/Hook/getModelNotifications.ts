@@ -1,4 +1,4 @@
-import sendEmail from "../../../utilities/sendEmail";
+
 import { PayloadRequest } from "payload/types";
 
 interface User {

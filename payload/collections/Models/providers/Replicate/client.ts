@@ -23,6 +23,7 @@ interface ReplicateInputProps {
   systemPrompt?: string;
   negativePrompt?: string;
   image?: any;
+  input_image?: any;
   settings: {
     seed?: number;
     top_k?: number; 
@@ -57,6 +58,7 @@ const runReplicate = async (args: ReplicateInputProps) => {
     prompt,
     settings,
     image,
+    input_image,
     negativePrompt,
     systemPrompt,
   } = args;
@@ -113,6 +115,7 @@ const runReplicate = async (args: ReplicateInputProps) => {
     height: 768,
     negative_prompt: negativePrompt,
     face_image: image,
+    input_image : image,
     number_of_images: 1,
     cfg: cfg,
     steps: steps,

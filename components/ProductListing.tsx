@@ -8,7 +8,6 @@ import { PRODUCT_CATEGORIES } from "@/constants";
 import ImageSlider from "./ImageSlider";
 import Image from "next/image";
 import { Heart, Star } from "lucide-react";
-import coinImage from "../public/img/coin-png.png";
 
 import {
   Drawer,
@@ -252,11 +251,11 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                   {product.price === 0 ? (
                     ""
                   ) : (
-                    <img
-                      src={coinImage.src}
+                    <Image
+                      src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                       alt="Coin"
-                      style={{ width: "20px", height: "20px" }}
-                      loading="lazy"
+                      width={20}
+                        height={20}
                     />
                   )}
                 </p>
@@ -367,7 +366,7 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                 </DrawerDescription>
 
                 <DrawerTitle className="mb-3 hover:text-indigo-400">
-                  <Link
+                  <Link prefetch={true}
                     href={`/users/${product?.user?.user_name ?? product?.user_name}`}
                     className="first-letter:uppercase"
                   >
@@ -385,22 +384,22 @@ const ProductListing = ({ product, index, user }: ProductListingProps) => {
                     {product.price === 0 ? (
                       ""
                     ) : (
-                      <img
-                        src={coinImage.src}
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
-                        style={{ width: "23px", height: "23px" }}
-                        loading="lazy"
+                         width={23}
+                        height={23}
                       />
                     )}
                   </p>
                   <p className="flex items-center gap-[2px] fade-in-right">
                     <>
                       <span className="text-xl font-semibold">1</span>
-                      <img
-                        src={coinImage.src}
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
-                        style={{ width: "20px", height: "20px" }}
-                        loading="lazy"
+                         width={20}
+                        height={20}
                       />{" "}
                       = <span className="text-xl font-semibold">1</span>
                       <span className="font-medium mt-[2px]">₹</span>

@@ -96,7 +96,6 @@ export default function Notification() {
                 <>
                   {notifications.map((notif) => (
                     <NotificationList
-                      key={notif.id}
                       notif={notif}
                       onClick={() => markAsRead(notif.id)}
                     />

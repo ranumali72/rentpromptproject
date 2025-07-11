@@ -67,7 +67,7 @@ const FloatingDockMobile = ({
                 }}
                 transition={{ delay: (items.length - 1 - idx) * 0.05 }}
               >
-                <Link
+                <Link prefetch={true}
                   href={item.href}
                   key={item.title}
                   className="h-10 w-10 rounded-full flex items-center justify-center"
@@ -170,7 +170,7 @@ function IconContainer({
   const [hovered, setHovered] = useState(false);
 
   return (
-    <Link href={href}>
+    <Link prefetch={true} href={href}>
       <motion.div
         ref={ref}
         style={{ width, height }}

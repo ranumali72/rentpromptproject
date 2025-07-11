@@ -7,12 +7,12 @@ import { Each } from "@/components/each";
 import ActionBtn from "./actionbtn";
 import { Badge } from "@/components/ui/badge";
 import { DotsHorizontalIcon } from "@heroicons/react/outline";
-import coinImage from "../../../public/img/coin-png.png";
 import CreateNew from "./createnew";
 import InfiniteScrollList from "./InfiniteScrollList";
 import { SpaceModal } from "@/components/SpaceModal";
 import { useRouter } from "next/navigation";
 import { getStatusColorClass } from "@/lib/utils";
+import Image from "next/image";
 
 interface ItemsListProps {
   userId: string;
@@ -58,7 +58,6 @@ const BountyList = ({
     fetchBounties;
   }, []);
 
-
   const renderBounties = (data: any) => (
     <article
       key={data.id}
@@ -81,7 +80,7 @@ const BountyList = ({
             }) || "Unknown Date"}
           </div>
           <div className="flex gap-1 items-center">
-               {data.adminReview && (
+            {data.adminReview && (
               <div
                 className="cursor-pointer hover:bg-indigo-800 rounded-full p-2"
                 // onClick={(e) => {
@@ -94,50 +93,56 @@ const BountyList = ({
                 <BellRing size={18} />
               </div>
             )}
-            {data.status !== 'completed' &&
-            <div className="relative group">
-              <button className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none">
-                <DotsHorizontalIcon
-                  className="h-5 w-5 text-gray-400"
-                  onClick={(e) => e.stopPropagation()}
-                />
-              </button>
-              <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg z-10">
-                <Link
-                  href={`/dashboard/create/bounty?Id=${data?.id}`}
-                  className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Pencil className="text-gray-400 h-4 w-4 mr-2" />
-                  Edit
-                </Link>
-                {(data?.status === "pending" || data?.status === "denied") &&
-                <div className="flex items-center text-white space-x-2 hover:bg-indigo-700 rounded-b-lg">
-                  {/* <Trash className="text-gray-400 h-4 w-4 " /> */}
-                  <ActionBtn
-                    slug={data.id}
-                    collectionName="bounties"
-                    pageName="bountie"
-                    className="flex items-center w-full gap-2 p-2"
+            {data.status !== "completed" && (
+              <div className="relative group">
+                <button className="p-2 text-white hover:bg-indigo-800 rounded-full focus:outline-none">
+                  <DotsHorizontalIcon
+                    className="h-5 w-5 text-gray-400"
                     onClick={(e) => e.stopPropagation()}
                   />
-                </div>}
+                </button>
+                <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg z-10">
+                  <Link
+                    prefetch={true}
+                    href={`/dashboard/create/bounty?Id=${data?.id}`}
+                    className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <Pencil className="text-gray-400 h-4 w-4 mr-2" />
+                    Edit
+                  </Link>
+                  {(data?.status === "pending" ||
+                    data?.status === "denied") && (
+                    <div className="flex items-center text-white space-x-2 hover:bg-indigo-700 rounded-b-lg">
+                      {/* <Trash className="text-gray-400 h-4 w-4 " /> */}
+                      <ActionBtn
+                        slug={data.id}
+                        collectionName="bounties"
+                        pageName="bountie"
+                        className="flex items-center w-full gap-2 p-2"
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>}
+            )}
           </div>
         </div>
 
         {/* Title Section */}
         <div className="flex items-center gap-1 text-2xl font-medium">
           <div>
-            <img src={coinImage.src} alt="coin" className="h-6 w-6" />
+            <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="coin" className="h-6 w-6" width={24} height={24}/>
           </div>
           <p>{data.estimatedPrice}</p>
         </div>
         <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal capitalize">
-          <Link href={`/bounties/${data.slug}`}>
+          <Link prefetch={true} href={`/bounties/${data.slug}`}>
             {data.title
-              ? (data.title.length > 100 ? `${data.title.substring(0, 100) + "..."}` : data.title)
+              ? data.title.length > 100
+                ? `${data.title.substring(0, 100) + "..."}`
+                : data.title
               : "No Title Available"}
           </Link>
         </h2>
@@ -145,20 +150,30 @@ const BountyList = ({
         {/* Content Section */}
         <p className="text-sm text-gray-300 mb-3 break-all whitespace-normal">
           {data.content
-            ? (data.content.length > 500 ? `${data.content.substring(0, 500) + "..."}` : data.content)
+            ? data.content.length > 500
+              ? `${data.content.substring(0, 500) + "..."}`
+              : data.content
             : "No Content Available"}
         </p>
 
         {/* Price and Status Section */}
-       <div className="flex items-center justify-between text-gray-400">
+        <div className="flex items-center justify-between text-gray-400">
           <Badge
-            className={`${getStatusColorClass(data.status, 'status')} text-gray-200 px-3 py-1 rounded-md cursor-default`}
+            className={`${getStatusColorClass(data.status, "status")} text-gray-200 px-3 py-1 rounded-md cursor-default`}
           >
-            {data.status ? data.status.charAt(0).toUpperCase() + data.status.slice(1) : "Unknown Status"}
+            {data.status
+              ? data.status.charAt(0).toUpperCase() + data.status.slice(1)
+              : "Unknown Status"}
           </Badge>
-          <Badge className="bg-purple-500 hover:bg-purple-600 text-white px-3 py-1 rounded-md cursor-default">
-            {data.bountyType ? data.bountyType.charAt(0).toUpperCase() + data.bountyType.slice(1) : "Unknown BountyType"}
-          </Badge>
+
+          {data.bountyType && (
+            <Badge className="bg-purple-500 hover:bg-purple-600 text-white px-3 py-1 rounded-md cursor-default">
+              {data.bountyType
+                ? data.bountyType.charAt(0).toUpperCase() +
+                  data.bountyType.slice(1)
+                : "Unknown BountyType"}
+            </Badge>
+          )}
         </div>
       </div>
     </article>

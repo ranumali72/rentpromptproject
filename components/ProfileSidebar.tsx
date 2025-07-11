@@ -54,7 +54,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
         >
           <div className="px-3 md:py-6"> 
             <div className="space-y-1">
-            <Link href={"/profile"}>
+            <Link prefetch={true} href={"/profile"}>
               <Button variant="ghost" className="w-full justify-start hover:bg-popover">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -74,7 +74,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
               </Link>
 
               {pathname === "/profile" ?
-              <Link href="/dashboard">
+              <Link prefetch={true} href="/dashboard">
               <Button variant="ghost" className="w-full justify-start my-2 hover:bg-popover">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -97,7 +97,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
 
               {pathname === "/dashboard" && (
   <>
-    <Link href="/marketplace">
+    <Link prefetch={true} href="/marketplace">
       <Button variant="ghost" className="w-full justify-start my-2 hover:bg-popover">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -117,7 +117,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
         All Products
       </Button>
     </Link>
-    <Link href="/bounties" target="_blank">
+    <Link prefetch={true} href="/bounties" target="_blank">
       <Button variant="ghost" className="w-full justify-start  hover:bg-popover">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -137,7 +137,7 @@ export default function ProfileSidebar({ className, playlists }: SidebarProps) {
         All Bounties
       </Button>
     </Link>
-    <Link href="/blogs" target="_blank">
+    <Link prefetch={true} href="/blogs" target="_blank">
       <Button variant="ghost" className="w-full justify-start my-2 hover:bg-popover">
         <svg
           xmlns="http://www.w3.org/2000/svg"

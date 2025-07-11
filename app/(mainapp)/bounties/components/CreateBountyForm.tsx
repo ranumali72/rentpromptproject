@@ -176,7 +176,7 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
             description="Post Your Challenges and Needs, Set Bounties, and Crowdsource AI-Driven Solutions From Global Community of AI Experts!"
             tag="Bounty"
             title="Unlock AI Innovation with RentPrompt's Bounty program"
-            image="https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/bounty.png"
+            image={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/bounty.webp`}
             image1=""
           />
         </div>
@@ -422,7 +422,7 @@ const CreateBountyForm = ({ user }: CreateBountyFormProps) => {
                       className="h-4 w-4"
                     />
                     <label onClick={handleTermsClick}>
-                      <Link
+                      <Link prefetch={true}
                         href={"/bountytandc"}
                         className=" hover:text-blue-500"
                         target="_blank"

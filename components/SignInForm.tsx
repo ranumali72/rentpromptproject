@@ -86,7 +86,7 @@ const SignInForm = () => {
             Sign in to your {isSeller ? "seller" : ""} account
           </h1>
 
-          <Link
+          <Link prefetch={true}
             className={buttonVariants({
               variant: "link",
               className: "gap-1.5",
@@ -144,7 +144,7 @@ const SignInForm = () => {
                 )}
               </div>
               <div className="text-right">
-                <Link
+                <Link prefetch={true}
                   href="/forgot-password"
                   className="text-sm text-indigo-500 hover:underline"
                 >

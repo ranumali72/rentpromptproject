@@ -4,7 +4,7 @@ import Link from "next/link";
 export const DashboardCard = ({ items }) => {
   const { title, description, Icon, href, disabled, Target } = items;
   return (
-    <Link
+    <Link prefetch={true}
       href={href}
       {...(Target ? { target: Target } : {})}
       className={`flex flex-row gap-2 justify-between items-center w-full p-4 rounded-lg relative overflow-hidden group shadow-lg  bg-dash-foreground transform transition duration-500 hover:scale-105 hover:shadow-xl backdrop-blur-sm h-full ${

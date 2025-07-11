@@ -8,7 +8,7 @@ const Loader = () => {
   useEffect(() => {
     setTimeout(() => {
       setLoading(false);
-    }, 2000);
+    }, 300);
   }, []);
 
   return (

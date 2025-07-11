@@ -175,7 +175,7 @@ const Navbar = ({ user }: { user?: User }) => {
                 onClick={() => setMenuOpen(false)}
               />
             )}
-            <Link
+            <Link prefetch={true}
               href="/dashboard"
               className="hidden md:block cursor-pointer gotodashboard"
             >
@@ -193,7 +193,7 @@ const Navbar = ({ user }: { user?: User }) => {
           </div>
 
           <div className="w-fit justify-self-center">
-            <Link
+            <Link prefetch={true}
               href="/"
               className="flex justify-self-center my-auto betalogo"
             >
@@ -286,7 +286,7 @@ const Navbar = ({ user }: { user?: User }) => {
               { href: "/blog", label: "BLOGS" },
               { href: "/aboutus", label: "ABOUT US" },
             ].map(({ href, label }) => (
-              <Link
+              <Link prefetch={true}
                 key={href}
                 href={href}
                 className={`text-sm font-bold transition-colors ${
@@ -360,13 +360,13 @@ const Navbar = ({ user }: { user?: User }) => {
               {/* First Navbar Options */}
 
               <li>
-                <Link href="/dashboard" className="flex gap-2 items-center">
+                <Link prefetch={true} href="/dashboard" className="flex gap-2 items-center">
                   <LayoutDashboard />
                   SELL
                 </Link>
               </li>
               <li>
-                <Link
+                <Link prefetch={true}
                   href="/community/"
                   onClick={() => setMenuOpen(false)}
                   className="flex gap-2 items-center"
@@ -376,7 +376,7 @@ const Navbar = ({ user }: { user?: User }) => {
                 </Link>
               </li>
               <li>
-                <Link
+                <Link prefetch={true}
                   href="/bounties"
                   onClick={() => setMenuOpen(false)}
                   className="flex gap-2 items-center"
@@ -402,7 +402,7 @@ const Navbar = ({ user }: { user?: User }) => {
               </li>
 
               <li>
-                <Link
+                <Link prefetch={true}
                   href="/ai-apps"
                   onClick={() => setMenuOpen(false)}
                   className="flex gap-2 items-center"
@@ -414,7 +414,7 @@ const Navbar = ({ user }: { user?: User }) => {
                 </Link>
               </li>
               <li>
-                <Link
+                <Link prefetch={true}
                   href="/marketplace"
                   onClick={() => setMenuOpen(false)}
                   className="flex gap-2 items-center"
@@ -426,7 +426,7 @@ const Navbar = ({ user }: { user?: User }) => {
                 </Link>
               </li>
               <li>
-                <Link
+                <Link prefetch={true}
                   href="/generate"
                   onClick={() => setMenuOpen(false)}
                   className="flex gap-2 items-center"
@@ -438,7 +438,7 @@ const Navbar = ({ user }: { user?: User }) => {
                 </Link>
               </li>
               <li>
-                <Link
+                <Link prefetch={true}
                   href="/academy"
                   onClick={() => setMenuOpen(false)}
                   className="flex gap-2 items-center"
@@ -448,7 +448,7 @@ const Navbar = ({ user }: { user?: User }) => {
                 </Link>
               </li>
               <li>
-                <Link
+                <Link prefetch={true}
                   href="/blog"
                   onClick={() => setMenuOpen(false)}
                   className="flex gap-2 items-center"
@@ -458,7 +458,7 @@ const Navbar = ({ user }: { user?: User }) => {
                 </Link>
               </li>
               <li>
-                <Link
+                <Link prefetch={true}
                   href="/aboutus"
                   onClick={() => setMenuOpen(false)}
                   className="flex gap-2 items-center"

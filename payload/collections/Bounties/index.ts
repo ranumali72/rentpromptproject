@@ -16,7 +16,6 @@ import beforeChange, {
   clearAdminReviewOnStatusChange,
 } from "./hooks/beforeChange";
 import fieldReadAccess from "../../access/fieldReadAccess";
-import slugify from "slugify";
 import autoGenerateSlug from "./hooks/generateSlug";
 import { bountyDetail } from "../../endpoints/bounty-detail";
 
@@ -27,10 +26,15 @@ import { createChatRoomOnAccept } from "./hooks/createChatRoomOnAccept";
 
 import CustomUseCaseSelect from "../../components/CustomUseCaseSelect";
 
+const paginatedUrls = Array.from({ length: 10 }, (_, i) =>
+  `/api2/bounties?page=${i + 1}&limit=10`
+);
+
 import updateUserAppliedBounties from "../Users/hooks/updateUserAppliedBounties";
 import { bountyReward } from "../../endpoints/bounty-reward";
 import { updateBountyStatus } from "./hooks/updateBountyStatus";
 import { updateCoinBalance } from "./hooks/updateCoinBalance";
+import { purgeCloudflareCache } from "../../../utils/purgeCloudflare";
 export const Bounties: CollectionConfig = {
   slug: "bounties",
   admin: {
@@ -58,9 +62,28 @@ export const Bounties: CollectionConfig = {
       sendApprovalEmail,
       createChatRoomOnAccept,
       updateUserAppliedBounties,
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          ...paginatedUrls,
+          `/api/bounties/${doc.slug}`,
+          `/api2/bounties`,
+          `/bounties/${doc.slug}`,
+          `/api/bounties/bounty-detail/${doc.id}`
+        ]);
+      },
     ],
     beforeDelete: [beforeDeleteHook],
-    afterDelete: [afterDeleteHook],
+    afterDelete: [afterDeleteHook,
+      async ({ doc }) => {
+        await purgeCloudflareCache([
+          ...paginatedUrls,
+          `/api/bounties/${doc.slug}`,
+          `/api2/bounties`,
+          `/bounties/${doc.slug}`,
+          `/api/bounties/bounty-detail/${doc.id}`
+        ]);
+      },
+    ],
   },
 
   endpoints: [
@@ -89,18 +112,25 @@ export const Bounties: CollectionConfig = {
     },
     {
       name: "slug",
-      label: "Slug",
       type: "text",
-      required: false,
       unique: true,
-      hooks: {
-        beforeValidate: [autoGenerateSlug], // Use the field-level hook here for real-time slug generation
-      },
+      index: true,
       admin: {
         hidden: true,
         readOnly: true,
-        position: "sidebar", // Make it read-only so users cannot change it manually
+        position: "sidebar",
       },
+      hooks: {
+        beforeValidate: [
+          (args) => {
+            // Skip slug validation during updates
+            if (args.operation === 'update') {
+              return args.data.slug; // Keep existing slug without validation
+            }
+            return autoGenerateSlug(args); // Only run for create operations, pass the full hook args
+          }
+        ]
+      }
     },
     {
       name: "content", // required
@@ -111,7 +141,6 @@ export const Bounties: CollectionConfig = {
         description:
           "Provide a detailed description of the requirements and criteria needed to complete the bounty, also can use markup for increase readability.",
       },
-      index: true,
     },
     {
       name: "completionDate", // required
@@ -142,6 +171,7 @@ export const Bounties: CollectionConfig = {
       name: "status",
       label: "Bounty Status",
       type: "select",
+      index: true,
       defaultValue: "pending",
       admin: {
         description: "Status will be approved by admin only.",
@@ -207,6 +237,7 @@ export const Bounties: CollectionConfig = {
       name: "isFeatured",
       type: "checkbox",
       label: "Is Featured",
+      index: true,
       defaultValue: false,
       //required: true,
       access: {
@@ -266,7 +297,7 @@ export const Bounties: CollectionConfig = {
 
       type: "text",
       // defaultValue: "AI",
-      required: true,
+      required: false,
 
       admin: {
         components: {
@@ -322,6 +353,7 @@ export const Bounties: CollectionConfig = {
         allowCreate: false,
         readOnly: true,
       },
+      index: true,
     },
     {
       name: "applicants",
@@ -585,5 +617,5 @@ export const Bounties: CollectionConfig = {
       },
     },
   ],
-  timestamps: true,
+  timestamps: true,
 };

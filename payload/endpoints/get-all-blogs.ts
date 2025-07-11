@@ -1,5 +1,6 @@
 import { PayloadRequest } from "payload/types";
 
+
 export const getAllBlogs = async (req: PayloadRequest, res: any) => {
   const   { page ,limit } :any  =req.query;
 
@@ -33,6 +34,8 @@ export const getAllBlogs = async (req: PayloadRequest, res: any) => {
       isFeatured: blog.isFeatured,
       createdAt: blog.createdAt,
     }));
+
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
 
     return res
       .status(200)

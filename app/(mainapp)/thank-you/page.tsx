@@ -7,7 +7,6 @@ import { getPayloadClient } from '@/server/get-payload'
 import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import DownloadButton from './DownloadButton' // Adjust the import path
-//import coinImage from '../../public/img/coin-png.png'
 import Loader from '@/components/Loader'
 import { toast } from 'sonner'
 
@@ -97,7 +96,7 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
               <p>Product Name: <span className='text-gray-300'>{purchase.product.name}</span></p>
               <p className='flex items-center gap-1'>
                 Remaining Credits: <span className='text-gray-300'>{purchase.user.coinBalance.toFixed(1)}</span> 
-                <Image src={"/img/coin-png.png"} alt="Coin" width={23} height={23} />
+                <Image src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} alt="Coin" width={23} height={23} />
               </p>
 
               <DownloadButton productFiles={product.product_files} product={product} userId={user.id} type="product"/>

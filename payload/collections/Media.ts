@@ -47,7 +47,7 @@ export const Media: CollectionConfig = {
   },
   upload: {
     disableLocalStorage: true,
-    staticURL: process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev",
+    staticURL: process.env.PAYLOAD_PUBLIC_CLOUDFLARE_PUBLIC_R2 || `${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}`,
     staticDir: "media",
     imageSizes: [
       {
@@ -69,7 +69,7 @@ export const Media: CollectionConfig = {
         position: "centre",
       },
     ],
-    mimeTypes: ["image/*"],
+     mimeTypes: ["image/*" , "video/mp4", "video/webm", "video/quicktime" , "audio/mpeg" , "audio/wav"],
   },
   fields: [
     {

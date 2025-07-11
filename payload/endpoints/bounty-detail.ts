@@ -39,6 +39,8 @@ export const bountyDetail: PayloadHandler = async (
     bountyType: bounty?.bountyType,
     status: bounty?.status,
      };
+
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
   
     return res.status(200).json( {success: true, data: bountyDetails });
 

@@ -348,7 +348,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
   return (
     <>
       <div className="p-8 mx-auto text-white">
-      <div className="mb-5">
+        <div className="mb-5">
           <label
             htmlFor="productCategory"
             className="block text-sm font-medium mb-1 text-white"
@@ -394,7 +394,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             }}
           />
         </div>
-        
+
         <div className="mb-5">
           <label htmlFor="images" className="block text-sm font-medium mb-1">
             Product Thumbnail Images <span className="text-red-500">*</span>
@@ -429,9 +429,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
           )}
 
           <div className="flex items-center mt-2">
-            {loading && (
-              <span className="loader border-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
-            )}
             {!loading && formData.images.length > 0 && (
               <span className="text-green-500 font-medium">
                 ✅ Image uploaded!
@@ -448,6 +445,7 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
                     src={img?.image?.url || img?.image}
                     alt="Uploaded"
                     className="w-full h-20 object-cover rounded-lg"
+                    loading="lazy"
                   />
                   <button
                     onClick={() => removeImages(index)}
@@ -459,9 +457,15 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
               ))}
             </div>
           )}
-          <p className="text-sm text-gray-400 ">
-            You can upload up to 4 images max. Your first image will be your thumbnail image and else your output image.
-          </p>
+          <div className="flex items-center mt-2">
+            {loading && (
+              <span className="loader border-2 mr-2 border-t-indigo-500 border-gray-300 rounded-full w-5 h-5 animate-spin"></span>
+            )}
+            <p className="text-sm text-gray-400  ">
+              You can upload up to 4 images max. Your first image will be your
+              thumbnail image and else your output image.
+            </p>
+          </div>
         </div>
 
         {/* <div className="mb-5">
@@ -498,8 +502,6 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
             select Assest. If you are selling a prompt, please select Prompt.
           </p>
         </div> */}
-
-        
 
         <div className="mb-5">
           <label
@@ -553,7 +555,11 @@ export const Step3 = ({ nextStep, prevStep, formData, setFormData }) => {
               </span>
             ) : (
               <p className="text-sm text-gray-400 mt-1 ms-1">
-                Please upload your {formData.listingCategory === "prompt" ? "Prompt" : "Asset or any Related File"} here.
+                Please upload your{" "}
+                {formData.listingCategory === "prompt"
+                  ? "Prompt"
+                  : "Asset or any Related File"}{" "}
+                here.
               </p>
             )}
           </div>

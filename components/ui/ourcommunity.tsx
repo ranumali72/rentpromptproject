@@ -24,7 +24,7 @@ const JoinOurCommunity = () => {
                 <Image
                   height={400}
                   width={1100}
-                  src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Image.png"
+                  src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Image.png`}
                   alt=""
                   className="object-cover w-full h-full rounded"
                 />

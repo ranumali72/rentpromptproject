@@ -37,6 +37,8 @@ export const productDetail: PayloadHandler = async (
       product_files: product.product_files,
       approvedForSale:product.approvedForSale || " ",
      };
+
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
   
     return res.status(200).json( {success: true, data: productDetails });
 

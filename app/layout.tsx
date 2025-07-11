@@ -11,6 +11,12 @@ import Script from "next/script";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
 
+import FooterItems from "@/components/ui/header/footeritems";
+import { redirect } from "next/navigation";
+import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
+<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+
+
 
 
 
@@ -19,7 +25,7 @@ export const metadata: Metadata =
     ? {
         title: {
           default: "One Stop Generative AI Marketplace | Rentprompts",
-          template: "Rentprompts - %s",
+          template: "%s | Rentprompts",
         },
         metadataBase: new URL("https://rentprompts.com"),
         alternates: {
@@ -80,7 +86,9 @@ export default async function RootLayout({
         className={cabin.className}
         style={{ margin: "0px", padding: "0px" }}
       >
+        <CoinBalanceProvider initialBalance={user?.coinBalance ?? 0}>
         <Providers>{children}</Providers>
+        </CoinBalanceProvider>
         <AssistantBubble />
         <Toaster position="top-center" richColors />
       </body>

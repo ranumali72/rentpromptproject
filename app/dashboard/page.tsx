@@ -6,7 +6,6 @@ import { cookies } from "next/headers";
 import { getServerSideUser } from "@/lib/payload-utils";
 import DataCards from "@/components/ui/dashboard/datatable";
 import { redirect } from "next/navigation";
-import { CoinBalanceProvider } from "@/components/coin-balance-initializer";
 
 const CardData = [
   {
@@ -56,9 +55,7 @@ const DashBoard = async () => {
   }
 
   return (
-    <CoinBalanceProvider initialBalance={user.coinBalance}>
       <DashboardContent user={user} />
-    </CoinBalanceProvider>
   );
 };
 

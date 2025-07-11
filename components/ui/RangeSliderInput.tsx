@@ -5,6 +5,7 @@ import { Info } from "lucide-react";
 // import Slider from "@radix-ui/react-slider";
 import * as Slider from "@radix-ui/react-slider";
 
+
 const RangeSliderInput = ({ setting, value, onChange }) => {
   const { 
     name, 

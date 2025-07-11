@@ -1,7 +1,7 @@
 // import { blogsEmailTemplate } from "@/payload/utilities/emailTemplates/blogsEmailTemplates";
 // import sendEmail from "@/payload/utilities/sendEmail";
-import { blogsEmailTemplate} from "../../../utilities/emailTemplates/blogsEmailTemplates";
-import sendEmail from "../../../utilities/sendEmail";
+import { blogsEmailTemplate } from "../../../utilities/emailTemplates/blogsEmailTemplates";
+import {sendEmail} from "../../../utilities/sendEmail";
 import { PayloadRequest } from "payload/types";
 
 export const blogsNotifications = async ({
@@ -67,11 +67,15 @@ export const blogsNotifications = async ({
       } catch (error) {
         console.log("notification is not created :", error);
       }
-      await sendEmail({
-        to: userEmail,
-        subject: `Your Blog Has Been ${doc?.status === "denied" ? "Rejected" : "Approved"}!`,
-        html: htmlContent,
-      });
+      try {
+        sendEmail({
+          to: userEmail,
+          subject: `Your Blog Has Been ${doc?.status === "denied" ? "Rejected" : "Approved"}!`,
+          html: htmlContent,
+        });
+      } catch (error) {
+        console.log("Email sending failed:", error);
+      }
     } else {
       // Handle other status changes or default behavior
       console.log("No status change detected, skipping email.");
