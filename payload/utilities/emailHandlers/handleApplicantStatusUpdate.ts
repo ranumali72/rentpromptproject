@@ -1,4 +1,4 @@
-import sendEmail from "../../utilities/sendEmail";
+import { sendEmail } from "../../utilities/sendEmail";
 import { applicantStatusUpdateTemplate } from "../emailTemplates/applicantStatusUpdateTemplate";
 export const handleApplicantStatusUpdate = async ({
   updatedApplicants,
@@ -24,7 +24,7 @@ export const handleApplicantStatusUpdate = async ({
           ? `<p><strong>Reason:</strong> ${updatedApp.rejectionReason}</p>`
           : "";
 
-      const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL
+      const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL;
       const logoUrl = `https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/RentpromptsIcon.png`;
       const html = applicantStatusUpdateTemplate({
         userName: updatedApp.userName || "Applicant",
@@ -39,9 +39,10 @@ export const handleApplicantStatusUpdate = async ({
       try {
         await req.payload.create({
           collection: "notifications",
-         
+
           data: {
             user: updatedApp.userId,
+            sender: req.user?.id,
             message: `Your application for the bounty "${doc.title}" has been ${updatedApp.applicantStatus.toUpperCase()}. ${
               updatedApp.applicantStatus === "rejected"
                 ? `Reason: ${updatedApp.rejectionReason || "No specific reason provided."}`
@@ -53,13 +54,15 @@ export const handleApplicantStatusUpdate = async ({
       } catch (error) {
         console.log("notification is not created :", error);
       }
-      await sendEmail({
-        to: applicant.email,
-        subject,
-        html,
-      });
-
-      
+      try {
+        sendEmail({
+          to: applicant.email,
+          subject,
+          html,
+        });
+      } catch (error) {
+        console.log("Email sending failed:", error);
+      }
 
       // console.log(
       //   `✅ Email sent to applicant (${updatedApp.applicantStatus}): ${applicant.email}`

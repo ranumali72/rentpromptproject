@@ -1,4 +1,5 @@
 import { Endpoint } from "payload/config";
+import { use } from "react";
 
 export const getUserNotifications: Endpoint = {
   path: "/my-notifications",
@@ -23,7 +24,6 @@ export const getUserNotifications: Endpoint = {
       ],
     };
 
-
     if (filter === "unread") {
       where.read = { equals: false };
     } else if (filter === "read") {
@@ -40,18 +40,16 @@ export const getUserNotifications: Endpoint = {
         sort: "-createdAt",
         limit,
         page,
+        depth: 2, // Adjust depth as needed
+        // pagination: true, // This is the default, but can be explicitly set
       });
-      
       const unreadCount = await req.payload.count({
         collection: "notifications",
         where: {
           and: [
             { read: { equals: false } },
             {
-              or: [
-                { user: { equals: userId } },
-                { user: { exists: false } },
-              ],
+              or: [{ user: { equals: userId } }, { user: { exists: false } }],
             },
           ],
         },
@@ -63,23 +61,29 @@ export const getUserNotifications: Endpoint = {
         //   user: { equals: userId },
         //   read: { equals: true },
         // },
-         where: {
+        where: {
           and: [
             { read: { equals: true } },
             {
-              or: [
-                { user: { equals: userId } },
-                { user: { exists: false } },
-              ],
+              or: [{ user: { equals: userId } }, { user: { exists: false } }],
             },
           ],
         },
       });
 
+      const filteredDocs = notifications.docs.map((notif: any) => ({
+        ...notif,
+        user: notif.user?.id || notif.user, // Only return user ID
+        sender: {
+          profileImage: notif.sender?.profileImage?.url || "",
+          userName: notif.sender?.user_name || "",
+        },
+      }));
+
       // 👉 prevent browser caching
       res.setHeader("Cache-Control", "no-store");
       return res.status(200).json({
-        docs: notifications.docs,
+        docs: filteredDocs,
         totalDocs: notifications.totalDocs,
         totalPages: notifications.totalPages,
         page: notifications.page,

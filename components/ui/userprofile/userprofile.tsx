@@ -7,7 +7,6 @@ import image1 from "../../../public/png/avatar/1.png";
 import image2 from "../../../public/png/avatar/2.png";
 import image3 from "../../../public/png/avatar/3.png";
 import image4 from "../../../public/png/avatar/4.png";
-import coinImage from "../../../public/img/coin-png.png";
 import { toast } from "sonner";
 import axios from "axios";
 import { Button } from "../button";
@@ -312,10 +311,12 @@ const UserProfile = ({ user }: UserProfileProps) => {
       value: displaycoinBalance,
       label: "Credits",
       image: (
-        <img
-          src={coinImage.src}
+        <Image
+          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
           className="w-5 md:w-6 h-5 md:h-7 mt-1 md:mt-0 "
           alt="Coin"
+          width={20}
+          height={20}
         />
       ),
     },

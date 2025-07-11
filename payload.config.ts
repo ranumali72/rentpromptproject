@@ -36,6 +36,7 @@ import purchaseGenerateText from "./payload/endpoints/purchaseGenerateText";
 import { Category } from "./payload/collections/Category/Category";
 import { Tags } from "./payload/collections/Tags/Tags";
 import { PrivateRapps } from "./payload/collections/PrivateRapps";
+import { Myassets } from "./payload/collections/Myassets";
 // import modelErrorEmailSent from "./payload/endpoints/modelErrorEmailSent;
 // import modelErrorEmailSent from "./payload/endpoints/modelErrorEmailSent";
 
@@ -73,6 +74,7 @@ export default buildConfig({
     Courses,
     Wallet,
     Payout,
+    Myassets,
     Notifications,
     ChatRooms,
     Messages,

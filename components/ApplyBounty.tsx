@@ -292,7 +292,7 @@ const ApplyBounty: React.FC<PageProps> = ({
         user.id === bounty?.user.id &&
         bounty?.status !== "completed" ? (
           <div className="flex gap-1">
-            <Link href={`/dashboard/create/bounty?Id=${bounty?.id}`}>
+            <Link prefetch={true} href={`/dashboard/create/bounty?Id=${bounty?.id}`}>
               <Button
                 className={`flex bg-white ${bounty?.status === "pending" || bounty?.status === "denied" ? "px-2" : "px-4"} text-indigo-600 hover:bg-indigo-500 hover:text-white`}
               >
@@ -522,6 +522,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                             let message =
                               applicant.message ||
                               "Your proposal is currently under review.";
+                              
 
                             if (applicant.applicantStatus === "approved") {
                               icon = (
@@ -530,16 +531,16 @@ const ApplyBounty: React.FC<PageProps> = ({
                                   size={16}
                                 />
                               );
-                              label = "Approved.";
-                              message = "Your proposal has been Approved.";
+                              label = "Accepted";
+                              message = "Your proposal has been accepted!";
                             } else if (
                               applicant.applicantStatus === "rejected"
                             ) {
                               icon = (
                                 <XCircle className="text-red-500" size={16} />
                               );
-                              label = "Rejected.";
-                              message = "Your proposal has been Rejected.";
+                              label = "Rejected";
+                              message = "Your proposal has been rejected.";
                             }
 
                             return (
@@ -686,7 +687,7 @@ const ApplyBounty: React.FC<PageProps> = ({
                             onChange={(e) => setTermsAccepted(e.target.checked)}
                             className="h-4 w-4"
                           />
-                          <Link
+                          <Link prefetch={true}
                             href={"/bountytandc"}
                             className=" hover:text-blue-500"
                             target="_blank"

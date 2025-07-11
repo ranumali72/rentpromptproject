@@ -12,72 +12,8 @@ interface Notification {
   link?: string;
   read: boolean;
   createdAt: string;
+  sender: any;
 }
-
-const mockNotifications: Notification[] = [
-  {
-    id: "1",
-    message: "Your order has been shipped!",
-    link: "/orders/123",
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "2",
-    message: "New comment on your post.",
-    link: "/posts/456",
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "1",
-    message: "Your order has been shipped!",
-    link: "/orders/123",
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "2",
-    message: "New comment on your post.",
-    link: "/posts/456",
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "1",
-    message: "Your order has been shipped!",
-    link: "/orders/123",
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "2",
-    message: "New comment on your post.",
-    link: "/posts/456",
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "1",
-    message: "Your order has been shipped!",
-    link: "/orders/123",
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "2",
-    message: "New comment on your post.",
-    link: "/posts/456",
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "3",
-    message: "Welcome to our platform!",
-    read: true,
-    createdAt: new Date().toISOString(),
-  },
-];
 
 const NotificationBell = () => {
   const { unreadCount, setUnreadCount } = useNotifications();
@@ -191,7 +127,6 @@ const NotificationBell = () => {
     }, 100);
     return () => clearTimeout(timeout);
   }, [userId]);
-
   return (
     <div
       className="relative"
@@ -199,6 +134,7 @@ const NotificationBell = () => {
       onMouseLeave={() => setDropdownOpen(false)}
     >
       <Link
+        prefetch={true}
         href="/notifications"
         className="relative flex items-center justify-center"
       >
@@ -220,7 +156,6 @@ const NotificationBell = () => {
           </div>
           {notifications.map((notif) => (
             <NotificationList
-              key={notif.id}
               notif={notif}
               onClick={() => markAsRead(notif.id)}
             />

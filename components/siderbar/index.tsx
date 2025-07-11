@@ -126,7 +126,7 @@ export const MobileSidebar = ({
       {...props}
     >
       <div className="flex justify-between items-center z-20 w-full">
-      <Link href="/" className="flex">
+      <Link prefetch={true} href="/" className="flex">
                       <Icons.betalogo className="h-8 w-auto fill-primary" />
                       {/* <h1 className="text-xl ml-2 italic font-semibold">
                         RENTPROMPTS
@@ -193,7 +193,7 @@ export const SidebarLink = ({
   };
 
   return (
-    <Link
+    <Link prefetch={true}
       href={link.href}
       className={cn(
         "flex items-center justify-start gap-2 group/sidebar py-2",

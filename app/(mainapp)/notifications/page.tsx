@@ -75,27 +75,27 @@ export default function Notification() {
 
             <div className="divide-y divide-indigo-100">
               {notifications.length === 0 ? (
-                <div className="p-8 text-center">
-                  <BellRing
-                    className="h-12 w-12 text-indigo-200 mx-auto mb-3"
-                    strokeWidth={1.5}
-                  />
-                  <p className="text-lg font-medium text-indigo-900 mb-1">
-                    No {filter !== "all" ? filter : ""} notifications
-                  </p>
-                  <p className="text-sm text-indigo-500">
-                    {filter === "all"
-                      ? "You don't have any notifications yet"
-                      : filter === "unread"
-                        ? "You've read all your notifications"
-                        : "You don't have any read notifications"}
-                  </p>
-                </div>
+              <div className="flex flex-col justify-center items-center h-[400px] text-center">
+  <BellRing
+    className="h-12 w-12 text-indigo-200 mx-auto mb-3"
+    strokeWidth={1.5}
+  />
+  <p className="text-lg font-medium text-indigo-900 mb-1">
+    No {filter !== "all" ? filter : ""} notifications
+  </p>
+  <p className="text-sm text-indigo-700">
+    {filter === "all"
+      ? "You don't have any notifications yet"
+      : filter === "unread"
+        ? "You've read all your notifications"
+        : "You don't have any read notifications"}
+  </p>
+</div>
+
               ) : (
                 <>
                   {notifications.map((notif) => (
                     <NotificationList
-                      key={notif.id}
                       notif={notif}
                       onClick={() => markAsRead(notif.id)}
                     />

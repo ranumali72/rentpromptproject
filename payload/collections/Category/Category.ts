@@ -1,9 +1,10 @@
-import { CollectionConfig } from "payload/types";
+import { CollectionConfig, PayloadRequest } from "payload/types";
 // import adminsAndUser from "";
 import { anyone } from "../../access/anyone";
 import { admins } from "../../access/admins";
 import readAccess from "./access/readAccess";
 import { addAuditLogs } from "../globalHooks/auditlog";
+import { purgeCloudflareCache } from "../../../utils/purgeCloudflare";
 
 export const Category: CollectionConfig = {
   slug: "category",
@@ -19,7 +20,29 @@ export const Category: CollectionConfig = {
     delete: admins,
   },
   hooks:{
-    beforeChange:[addAuditLogs]
+    afterRead: [
+      ({ req }) => {
+        const { res } = req as PayloadRequest & { res?: Response };
+        if (res) {
+          res.setHeader('Cache-Control', 'public, max-age=0, s-maxage-172800, stale-while-revalidate=60');
+        }
+      },
+    ],
+    beforeChange:[addAuditLogs],
+    afterChange: [
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api/category?limit=0',
+        ]);
+      },
+    ],
+    afterDelete: [
+      async ({ doc }:any) => {
+        await purgeCloudflareCache([
+          '/api/category?limit=0',
+        ]);
+      },
+    ]
   },
   fields: [
     {

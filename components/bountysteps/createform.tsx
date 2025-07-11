@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import StepNavigation from "../ui/dashboard/StepNavigation";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
 import { CustomDialogWithDash } from "./CustomDialog";
+import { useSetCoinBalance } from "@/lib/userStore";
 
 export default function CreateBountyForm({ user }) {
   const router = useRouter();
@@ -21,6 +22,7 @@ export default function CreateBountyForm({ user }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [submitConfirmModal, setSubmitConfirmModal] = useState(false);
+  const setCoinBalance = useSetCoinBalance();
   const [formData, setFormData] = useState({
     title: "",
     content: "",
@@ -73,15 +75,15 @@ export default function CreateBountyForm({ user }) {
       valid = false;
     }
 
-    if (!formData.useCases || formData.useCases.length === 0) {
-      newErrors.useCases = "Bounty Type is required";
-      valid = false;
-    }
+    // if (!formData.useCases || formData.useCases.length === 0) {
+    //   newErrors.useCases = "Bounty Type is required";
+    //   valid = false;
+    // }
 
-    if (!formData.bountyType || formData.bountyType === "") {
-      newErrors.bountyType = "Bounty Type is required";
-      valid = false;
-    }
+    // if (!formData.bountyType || formData.bountyType === "") {
+    //   newErrors.bountyType = "Bounty Type is required";
+    //   valid = false;
+    // }
 
     setErrors(newErrors);
     return valid;
@@ -280,6 +282,22 @@ export default function CreateBountyForm({ user }) {
           error.message || "Failed to create bounty. Please try again."
         );
       }
+      try {
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/meapi`, {
+          credentials: "include",
+        });
+
+        if (!userRes.ok) {
+          throw new Error("Failed to fetch updated user data");
+        }
+
+        const data = await userRes.json();
+        setCoinBalance(data.data.coinBalance);
+      } catch (fetchError) {
+        console.error("❌ Error fetching coin balance:", fetchError);
+        toast.error("Failed to update balance. Please try again.");
+      }
+
     } catch (error) {
       console.error("Error submitting form:", error);
       toast.error("An error occurred. Please try again.");

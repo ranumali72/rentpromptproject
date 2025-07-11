@@ -7,6 +7,7 @@ export interface Notification {
   message: string;
   link?: string;
   read: boolean;
+  sender:any;
   createdAt: string;
 }
 

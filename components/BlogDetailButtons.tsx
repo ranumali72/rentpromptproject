@@ -53,7 +53,7 @@ const BlogDetailButtons = ({ user, userId, blogId}:BlogDetailButtonsProps) => {
     <div>
       {user && user.id === userId && (
         <div className="flex gap-1">
-          <Link href={`/dashboard/create/blog?Id=${blogId}`}>
+          <Link prefetch={true} href={`/dashboard/create/blog?Id=${blogId}`}>
             <Button
               variant="outline"
               className=" flex bg-indigo-700 px-2  hover:bg-white hover:text-indigo-900 "

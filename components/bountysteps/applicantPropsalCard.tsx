@@ -193,7 +193,7 @@ const ApplicantProposalCard: React.FC<ProposalCardProps> = ({
           )}
           {!canAcceptMore && (
             <p className="text-sm text-red-500">
-              Applicant limit reached — can't accept more.
+              Applicant limit reached — can&apos;t accept more.
             </p>
           )}
           {selectedApplicant?.applicantStatus !== "rejected" && (

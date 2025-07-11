@@ -714,6 +714,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                 onError={(e) => {
                   e.currentTarget.src = "/fallback-image.png";
                 }}
+                loading="lazy"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-indigo-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end gap-2 p-2">
                 <button
@@ -1198,7 +1199,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           }}
                         >
                           <div className="w-10 h-10 flex items-center justify-center rounded-full bg-indigo-600 text-white font-medium">
-                            <Link href={`/users/${applicant?.userName}`}>
+                            <Link prefetch={true} href={`/users/${applicant?.userName}`}>
                               {applicant?.userImage ? (
                                 <Image
                                   alt="User Avatar"
@@ -1214,7 +1215,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           </div>
                           <div className="flex-1">
                             <p className="font-medium">
-                              <Link href={`/users/${applicant?.userName}`}>
+                              <Link prefetch={true} href={`/users/${applicant?.userName}`}>
                                 {applicant?.userName}
                               </Link>
                             </p>
@@ -1241,7 +1242,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                               </>
                             )}
                             <span
-                              className={`text-xs px-2 py-1 rounded font-semibold capitalize h-7 ${
+                              className={`text-xs px-2 py-1 rounded font-semibold capitalize ${
                                 applicant.applicantStatus === "approved"
                                   ? "bg-green-600"
                                   : applicant.applicantStatus === "rejected"
@@ -1278,7 +1279,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           }}
                         >
                           <div className="w-10 h-10 flex items-center justify-center rounded-full bg-indigo-600 text-white font-medium">
-                            <Link href={`/users/${bounty.user?.user_name}`}>
+                            <Link prefetch={true} href={`/users/${bounty.user?.user_name}`}>
                               {/* {bounty.user?.user_name?.charAt(0) || "O"} */}
                               {bounty.user?.profileImage?.url ? (
                                 <Image
@@ -1295,7 +1296,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                           </div>
                           <div className="flex-1">
                             <p className="font-medium">
-                              <Link href={`/users/${bounty.user?.user_name}`}>
+                              <Link prefetch={true} href={`/users/${bounty.user?.user_name}`}>
                                 {bounty.user?.user_name || "Bounty Owner"}
                               </Link>
                             </p>
@@ -1501,16 +1502,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                   </div>
                                 )}
 
-                                <div className="mb-4 text-sm bg-indigo-600 w-full px-4 py-3 rounded-lg shadow-md max-w-[70%]">
+                                {/* <div className="mb-4 text-sm bg-indigo-600 w-full px-4 py-3 rounded-lg shadow-md max-w-[70%]">
                                   <p className="font-medium mb-1">
                                     {isOwner
-                                      ? `${selectedApplicant?.userName}'s proposal:`
+                                      ? `${selectedApplicant?.userName}'s proposall:`
                                       : "Your proposal:"}
                                   </p>
                                   <p className="text-indigo-100">
                                     &quot;{selectedApplicant?.approach}&quot;
                                   </p>
-                                </div>
+                                </div> */}
 
                                 {messages.map((message) => {
                                   const isOwnMessage =
@@ -1530,7 +1531,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
                                         {/* Message bubble */}
                                         <div
-                                          className={`relative max-w-xs px-4 py-2 rounded-lg shadow-md transition-all duration-200 hover:shadow-lg ${
+                                          className={`relative max-w-xs px-2 py-2 rounded-lg shadow-md transition-all duration-200 hover:shadow-lg ${
                                             isOwnMessage
                                               ? "bg-gradient-to-r from-indigo-600 to-indigo-500 text-white border-r-4 border-indigo-400 hover:translate-x-[-2px]"
                                               : "bg-gradient-to-r from-indigo-500 to-indigo-400 text-white border-l-4 border-indigo-300 hover:translate-x-[2px]"
@@ -1568,10 +1569,12 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                     <X size={16} />
                                   </button>
                                   {filePreview.type === "image" ? (
-                                    <img
+                                    <Image
                                       src={filePreview?.url}
                                       alt="Preview"
                                       className="h-12 w-12 object-cover rounded"
+                                       width={48}
+                        height={48}
                                     />
                                   ) : (
                                     <div className="flex items-center gap-2">
@@ -1685,6 +1688,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
               src={previewImage}
               alt="Preview"
               className="max-w-[90vw] max-h-[90vh] object-contain"
+              loading="lazy"
             />
             <button
               onClick={closePreview}

@@ -53,12 +53,13 @@ const CommunityBlog = () => {
   //------------------------------for image render---------------------------------------
   const renderImage = (image: string | Media | undefined) => {
     if (typeof image === "string") {
-      return <img src={image ?? undefined} alt="Community Blog" />;
+      return <img src={image ?? undefined} alt="Community Blog" loading="lazy"/>;
     } else if (image && image.sizes && image.sizes.thumbnail) {
       return (
         <img
           src={image.sizes.thumbnail.url ?? image?.url}
           alt="Community Blog"
+          loading="lazy"
         />
       );
     }
@@ -72,7 +73,7 @@ const CommunityBlog = () => {
           <div className="text-white text-3xl md:text-4xl font-medium">
             Featured Blogs
           </div>
-          <Link href={"/blog"}>
+          <Link prefetch={true} href={"/blog"}>
             <button className="bg-gradient-to-r from-amber-500 to-pink-500 text-white font-semibold py-2 px-4 rounded-full text-sm md:text-md">
               READ MORE →
             </button>
@@ -81,7 +82,7 @@ const CommunityBlog = () => {
         <div className="grid gap-4  md:max-w-4xl md:gap-6 sm:max-w-xl h-11/12 grid-cols-1 lg:max-w-none lg:grid-cols-4 md:grid-cols-2 sm:grid-cols-1">
           {filteredBlogs.slice(0, 4).map((blog, index) => (
             <CardContainer key={blog.id} className="inter-var h-full w-full">
-              <Link
+              <Link prefetch={true}
                 href={`/blog/${(blog as any)?.slug}`}
                 className="h-full w-full"
               >

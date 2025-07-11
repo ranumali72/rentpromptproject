@@ -11,8 +11,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Pencil, Star } from "lucide-react";
 import { Trash2 } from "lucide-react";
-import coinImage from "../public/img/coin-png.png";
 import { Bounty } from "@/server/payload-types";
+import Image from "next/image";
 
 interface BountyCardProps {
   bounty: any;
@@ -54,7 +54,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
           key={index}
         >
           <div className="flex flex-col gap-3">
-            <Link href={`/bounties/${bounty?.slug}`}>
+            <Link prefetch={true} href={`/bounties/${bounty?.slug}`}>
               <div className="flex justify-end">
                 <div>
                   {bounty?.isFeatured === true && (
@@ -76,11 +76,11 @@ const BountyCard: React.FC<BountyCardProps> = ({
                     {bounty?.estimatedPrice === 0 ? (
                       ""
                     ) : (
-                      <img
-                        src={coinImage.src}
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
-                        style={{ width: "50px", height: "55px" }}
-                        loading="lazy"
+                        width={50}
+                        height={55}
                       />
                     )}
 
@@ -166,7 +166,7 @@ const BountyCard: React.FC<BountyCardProps> = ({
           key={index}
         >
           <div className="flex flex-col gap-3">
-            <Link href={`/bounties/${bounty?.slug}`}>
+            <Link prefetch={true} href={`/bounties/${bounty?.slug}`}>
               <div className="flex justify-end">
                 <div>
                   {/* {bounty.isFeatured === true && (
@@ -190,11 +190,11 @@ const BountyCard: React.FC<BountyCardProps> = ({
                     {bounty?.estimatedPrice === 0 ? (
                       ""
                     ) : (
-                      <img
-                        src={coinImage.src}
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
-                        style={{ width: "50px", height: "55px" }}
-                        loading="lazy"
+                        width={50}
+                        height={55}
                       />
                     )}
 

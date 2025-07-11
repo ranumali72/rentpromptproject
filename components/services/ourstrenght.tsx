@@ -107,7 +107,7 @@ const OurStrengths = () => {
             <Image
                 width={400}
                 height={300}
-                src="https://pub-8e6c4510cd754e5f87d370aeac8e4579.r2.dev/Image.png"
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/Image.png`}
                 alt="Example"
                 className="object-cover h-full w-full mix-blend-luminosity opacity-50 rounded-lg"
               />

@@ -4,6 +4,7 @@ import Fuse from 'fuse.js';
 import { knowledgeBase, friendlyResponses } from './KnowledgeBase'; 
 import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
+import Image from 'next/image';
 
 // --- Stopwords List ---
 const stopwords = [
@@ -249,18 +250,21 @@ function Chatbot() {
   }
 
   const renderMessage = (msg, index) => {
-    return (
-      <div
-        key={index}
-        className={`flex items-start gap-2 my-2 ${msg.type === 'bot' ? 'justify-start' : 'justify-end'}`}
-      >
-        {msg.type === 'bot' && (
-          <img
-            src="/logo1.png" 
-            alt="Bot Logo"
-            className="h-8 w-8 object-contain rounded-full flex-shrink-0"
-          />
-        )}
+  return (
+    <div
+      key={index}
+     
+      className={`flex items-start gap-2 my-2 ${msg.type === 'bot' ? 'justify-start' : 'justify-end'}`}
+    >
+      {msg.type === 'bot' && (
+        <Image
+          src="/logo1.png" 
+          alt="Bot Logo"
+          className="h-8 w-8 object-contain rounded-full flex-shrink-0"
+          width={32}
+          height={32}
+        />
+      )}
 
         <div
           className={`rounded-xl  px-3 py-2 max-w-[80%] text-sm shadow-md whitespace-pre-wrap ${
@@ -326,10 +330,12 @@ function Chatbot() {
             className="relative z-10 w-full h-full rounded-full bg-gradient-to-tr from-white via-white to-white shadow-[0_4px_10px_rgba(0,0,0,0.3),_inset_0_-4px_8px_rgba(255,255,255,0.5)] transform active:scale-95 focus:outline-none transition-all duration-300 hover:shadow-[0_6px_20px_rgba(0,0,0,2)]"
             aria-label={t('Open Chat')}
           >
-            <img
+            <Image
               src="/logo12.png" 
               alt="Chat Assistant Logo"
               className="w-10 h-10 mx-auto my-auto object-contain drop-shadow-[0_2px_2px_rgba(0,0,0,0.25)]"
+              width={40}
+              height={40}
             />
           </button>
         </div>
@@ -339,7 +345,8 @@ function Chatbot() {
        <div className="rounded-2xl mt-4 bg-gradient-to-br from-indigo-800 to-purple-800 shadow-[0_0_25px_rgba(139,92,246,0.6)] w-[90vw] max-w-[340px] h-[80vh] max-h-[490px] overflow-hidden flex flex-col">
           <div className="px-2 pr-3 py-1 border-b border-indigo-600 flex items-center justify-between h-10 flex-shrink-0">
             <div className="flex items-center gap-0">
-              <img src="/logo1.png" alt="RentPrompts Assistant" className="h-10 object-contain" />
+              <Image src="/logo1.png" alt="RentPrompts Assistant" className="h-10 object-contain"
+  width={40} height={40}/>
               <span className="text-white font-bold text-sm">RentPrompts Assistant</span>
             </div>
             <button
@@ -370,10 +377,12 @@ function Chatbot() {
 
             {typing && (
               <div className="flex items-start gap-2 my-2 justify-start">
-                <img
+                <Image
                   src="/logo1.png"
                   alt="Bot Logo"
                   className="h-8 w-8 object-contain rounded-full flex-shrink-0"
+                  width={32}
+  height={32}
                 />
                 <div className="rounded-xl px-3 py-1 max-w-xs text-sm shadow-md bg-white text-gray-800">
                   {t('Typing')}…

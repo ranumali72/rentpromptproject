@@ -11,7 +11,6 @@ import {
   UsersIcon,
 } from "lucide-react";
 import ApplyBounty from "@/components/ApplyBounty";
-import coinImage from "../../../../public/img/coin-png.png";
 import BountyShareButton from "@/components/BountyShareButton";
 import Loader from "@/components/Loader";
 import { cookies } from "next/headers";
@@ -161,12 +160,12 @@ const isExpired = today > completionDay;
       <Container>
         {(bounty?.applicants as any)?.map((applicant: any) => {
           if (applicant?.userId === user?.id) {
-            return <ApplicationStatusMessage applicant={applicant} />;
+            return <ApplicationStatusMessage applicant={applicant} key={applicant.id} />;
           }
           return null;
         })}
         <div className="flex flex-col md:flex-row mx-auto justify-center gap-8 w-11/12 py-6 mt-20 md:mt-12">
-          <Link
+          <Link prefetch={true}
             href="/bounties"
             className="left-2 "
           >
@@ -194,11 +193,11 @@ const isExpired = today > completionDay;
                         Earn {bounty.estimatedPrice as ReactNode}
                       </h3>
                       <Image
-                        src={coinImage.src}
+                        src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                         alt="Coin"
                         width="100"
                         height="100"
-                        className="w-7 h-8 md:w-9 md:h-10 ml-2"
+                        className="w-6 h-7 md:w-8 md:h-9 ml-2"
                         loading="lazy"
                       />
                     </>
@@ -207,9 +206,11 @@ const isExpired = today > completionDay;
               </div>
 
               <div className="flex flex-wrap gap-2 my-4">
-                <span className="px-3 py-1 rounded-lg text-white bg-indigo-600 uppercase text-sm font-medium">
-                  {bounty.bountyType as string}
-                </span>
+               {bounty.bountyType && (
+                 <span className="px-3 py-1 rounded-lg text-white bg-indigo-600 uppercase text-sm font-medium">
+                   {bounty.bountyType as string}
+                 </span>
+               )}
                 {Array.isArray((bounty as any)?.tags) &&
                   (bounty as any).tags.map((item: string, index: number) => (
                     <span
@@ -269,7 +270,7 @@ const isExpired = today > completionDay;
                   />
                 )}
 
-                <Link
+                <Link prefetch={true}
                   href={`/users/${(bounty?.user as { user_name: string })?.user_name}`}
                 >
                   {(bounty?.user as { user_name: string })?.user_name ? (

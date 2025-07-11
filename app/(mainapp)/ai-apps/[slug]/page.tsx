@@ -1,6 +1,6 @@
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
-import RentForm from "../../../../components/rent/RentForm";
 import Container from "@/components/ui/container";
 import Price from "@/components/Price";
 import Loader from "@/components/Loader";
@@ -8,17 +8,17 @@ import { Metadata, ResolvingMetadata } from "next";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
 import Link from "next/link";
-import LikeButton from "@/components/RappLikeButton";
 import axios from "axios";
 import userIcon from "@/public/img/6c4457344663501.647c92db82cef-1-1024x1024.jpg";
 import DescriptionToggle from "@/components/DescriptionToggle";
 import { metadata } from "@/app/layout";
 import ImageGallery from "@/components/ImageGallery";
 import StarRating from "@/components/RatingStar";
-import { AnimatedModalDemo } from "@/components/AnimatedModalDemo";
-import GetPrompt from "@/components/ui/GetPrompt";
-import coinImage from "../../../../public/img/coin-png.png";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
+const RentForm = dynamic(() => import("../../../../components/rent/RentForm"));
+const LikeButton = dynamic(() => import("@/components/RappLikeButton"));
+const GetPrompt = dynamic(() => import("@/components/ui/GetPrompt"));
+const AnimatedModalDemo = dynamic(() => import("@/components/AnimatedModalDemo"));
 
 // import { AppleCardsCarouselDemo } from "@/components/AppleCardCarousel";
 
@@ -189,11 +189,11 @@ const Page = async ({ params: { slug } }: PageProps) => {
             {rapp.totalCost + rapp.price === 0 ? (
               ""
             ) : (
-              <img
-                src={coinImage.src}
+              <Image
+                src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
                 alt="Coin"
-                style={{ width: "23px", height: "23px" }}
-                loading="lazy"
+                width={23}
+                height={23}
               />
             )}
             &nbsp;
@@ -233,7 +233,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
               alt="User Avatar"
               className="w-10 h-10 rounded-full mr-2 object-cover"
             />
-            <Link
+            <Link prefetch={true}
               href={`/users/${rapp.creatorName}`}
               // target="_blank"
               className="bg-white text-indigo-600 px-2 py-1 rounded first-letter:uppercase"
