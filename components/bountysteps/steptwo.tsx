@@ -422,7 +422,7 @@ const StepTwo = ({ user, formData, setFormData, errors, setErrors, id }) => {
             )}
             <p className="text-sm text-gray-400 mt-1 ms-1 inline-flex items-center break-words whitespace-pre-wrap">
               {/* Please specify the deadline by which the bounty must be expired.{" "} */}
-              Please specify the last date for applicants to submit their
+              Please specify the last date for applicants must submit their
               proposals. After this date, new applications will no longer be
               accepted.
             </p>

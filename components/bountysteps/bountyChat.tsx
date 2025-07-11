@@ -1212,7 +1212,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                               </>
                             )}
                             <span
-                              className={`text-xs px-2 py-1 rounded font-semibold capitalize h-7 ${
+                              className={`text-xs px-2 py-1 rounded font-semibold capitalize ${
                                 applicant.applicantStatus === "approved"
                                   ? "bg-green-600"
                                   : applicant.applicantStatus === "rejected"
@@ -1475,16 +1475,16 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
                                   </div>
                                 )}
 
-                                <div className="mb-4 text-sm bg-indigo-600 w-full px-4 py-3 rounded-lg shadow-md max-w-[70%]">
+                                {/* <div className="mb-4 text-sm bg-indigo-600 w-full px-4 py-3 rounded-lg shadow-md max-w-[70%]">
                                   <p className="font-medium mb-1">
                                     {isOwner
-                                      ? `${selectedApplicant?.userName}'s proposal:`
+                                      ? `${selectedApplicant?.userName}'s proposall:`
                                       : "Your proposal:"}
                                   </p>
                                   <p className="text-indigo-100">
                                     &quot;{selectedApplicant?.approach}&quot;
                                   </p>
-                                </div>
+                                </div> */}
 
                                 {messages.map((message) => {
                                   const isOwnMessage =
@@ -1510,7 +1510,7 @@ const ApplicationTabs: React.FC<BountyProps> = ({ bounty, user }) => {
 
                                         {/* Message bubble */}
                                         <div
-                                          className={`relative max-w-xs px-4 py-3 rounded-lg shadow-md transition-all duration-200 hover:shadow-lg ${
+                                          className={`relative max-w-xs px-2 py-2 rounded-lg shadow-md transition-all duration-200 hover:shadow-lg ${
                                             isOwnMessage
                                               ? "bg-gradient-to-r from-indigo-600 to-indigo-500 text-white border-r-4 border-indigo-400 hover:translate-x-[-2px]"
                                               : "bg-gradient-to-r from-indigo-500 to-indigo-400 text-white border-l-4 border-indigo-300 hover:translate-x-[2px]"
