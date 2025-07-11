@@ -108,7 +108,8 @@ const ProductsList = ({
                 <DotsHorizontalIcon className="h-5 w-5 text-gray-400" />
               </button>
               <div className="hidden group-focus-within:block absolute right-0 mt-2 w-32 bg-indigo-800 rounded-lg shadow-lg">
-                <Link prefetch={true}
+                <Link 
+                onMouseEnter={() => router.prefetch(`/dashboard/create/product?Id=${data.id}`)}
                   href={`/dashboard/create/product?Id=${data.id}`}
                   className="flex items-center text-white p-2 hover:bg-indigo-700 rounded-t-lg"
                   onClick={(e) => e.stopPropagation()}

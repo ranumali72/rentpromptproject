@@ -135,7 +135,9 @@ const BountyList = ({
           <p>{data.estimatedPrice}</p>
         </div>
         <h2 className="text-lg font-semibold mb-2 break-all whitespace-normal capitalize">
-          <Link prefetch={true} href={`/bounties/${data.slug}`}>
+          <Link 
+          onMouseEnter={() => router.prefetch(`/bounties/${data.slug}`)}
+           href={`/bounties/${data.slug}`}>
             {data.title
               ? (data.title.length > 100 ? `${data.title.substring(0, 100) + "..."}` : data.title)
               : "No Title Available"}

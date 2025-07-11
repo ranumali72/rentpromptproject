@@ -13,6 +13,7 @@ import { Pencil, Star } from "lucide-react";
 import { Trash2 } from "lucide-react";
 import { Bounty } from "@/server/payload-types";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 interface BountyCardProps {
   bounty: any;
@@ -41,6 +42,8 @@ const BountyCard: React.FC<BountyCardProps> = ({
     return daysLeft;
   };
 
+  const router = useRouter();
+
   // const { createdAt, completionDate } = bounty;
   const daysLeft = calculateDaysLeft();
   const isExpired = daysLeft < 0;
@@ -54,7 +57,8 @@ const BountyCard: React.FC<BountyCardProps> = ({
           key={index}
         >
           <div className="flex flex-col gap-3">
-            <Link prefetch={true} href={`/bounties/${bounty?.slug}`}>
+            <Link href={`/bounties/${bounty?.slug}`}
+            onMouseEnter={() => router.prefetch(`/bounties/${bounty?.slug}`)}>
               <div className="flex justify-end">
                 <div>
                   {bounty?.isFeatured === true && (
@@ -166,7 +170,8 @@ const BountyCard: React.FC<BountyCardProps> = ({
           key={index}
         >
           <div className="flex flex-col gap-3">
-            <Link prefetch={true} href={`/bounties/${bounty?.slug}`}>
+            <Link href={`/bounties/${bounty?.slug}`}
+            onMouseEnter={() => router.prefetch(`/bounties/${bounty?.slug}`)}>
               <div className="flex justify-end">
                 <div>
                   {/* {bounty.isFeatured === true && (

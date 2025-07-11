@@ -20,6 +20,7 @@ import ApplicationTabs from "@/components/bountysteps/bountyChat";
 import Image from "next/image";
 import Container from "@/components/ui/container";
 import ApplicationStatusMessage from "@/components/bountysteps/ApplicantStatus";
+import { useRouter } from "next/navigation";
 
 interface PageProps {
   params: {
@@ -97,6 +98,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
   const createdAtDate = new Date(bounty.createdAt as string);
   const currentDate = new Date();
 
+  const router = useRouter();
+
   const calculateDaysLeft = () => {
     const completionDate = new Date(bounty.completionDate as string);
     const currentDate = new Date();
@@ -165,7 +168,8 @@ const isExpired = today > completionDay;
           return null;
         })}
         <div className="flex flex-col md:flex-row mx-auto justify-center gap-8 w-11/12 py-6 mt-20 md:mt-12">
-          <Link prefetch={true}
+          <Link 
+            onMouseEnter={() => router.prefetch(`/bounties`)}
             href="/bounties"
             className="left-2 "
           >
