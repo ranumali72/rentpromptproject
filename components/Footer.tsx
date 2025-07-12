@@ -118,21 +118,21 @@ const Footer = () => {
                   {" "}
                   Community{" "}
                 </Link>
-                <Link prefetch={true}
+                <Link
                   className="hover:text-indigo-500 text-center"
                   href="/ai-apps"
                 >
                   {" "}
                   AI Apps{" "}
                 </Link>
-                <Link prefetch={true}
+                <Link
                   className="hover:text-indigo-500 text-center"
                   href="/academy"
                 >
                   {" "}
                   Academy{" "}
                 </Link>
-                <Link prefetch={true}
+                <Link
                   className="hover:text-indigo-500 text-center"
                   href="/blog"
                 >
@@ -147,7 +147,7 @@ const Footer = () => {
                   {" "}
                   Events{" "}
                 </Link>
-                <Link prefetch={true}
+                <Link
                   className="hover:text-indigo-500 text-center"
                   href="/marketplace"
                 >
@@ -166,14 +166,14 @@ const Footer = () => {
             <div>
               <p className="font-medium text-center">Services</p>
               <nav className="flex flex-col mt-4 space-y-2 text-sm text-primary items-center justify-center">
-                <Link prefetch={true}
+                <Link
                   className="hover:text-indigo-500 text-center"
                   href="/generate"
                 >
                   {" "}
                   Generate{" "}
                 </Link>
-                <Link prefetch={true}
+                <Link
                   className="hover:text-indigo-500 text-center"
                   href="/dashboard"
                   target="_blank"
@@ -182,7 +182,7 @@ const Footer = () => {
                   {" "}
                   Sell{" "}
                 </Link>
-                <Link prefetch={true}
+                <Link
                   className="hover:text-indigo-500 text-center"
                   href="/bounties"
                 >

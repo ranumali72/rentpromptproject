@@ -286,7 +286,7 @@ const Navbar = ({ user }: { user?: User }) => {
               { href: "/blog", label: "BLOGS" },
               { href: "/aboutus", label: "ABOUT US" },
             ].map(({ href, label }) => (
-              <Link prefetch={true}
+              <Link onMouseEnter={() => router.prefetch(href)}
                 key={href}
                 href={href}
                 className={`text-sm font-bold transition-colors ${
@@ -402,7 +402,8 @@ const Navbar = ({ user }: { user?: User }) => {
               </li>
 
               <li>
-                <Link prefetch={true}
+                <Link 
+                onMouseEnter={() => router.prefetch(`/ai-apps`)}
                   href="/ai-apps"
                   onClick={() => setMenuOpen(false)}
                   className="flex gap-2 items-center"
@@ -414,7 +415,8 @@ const Navbar = ({ user }: { user?: User }) => {
                 </Link>
               </li>
               <li>
-                <Link prefetch={true}
+                <Link
+                  onMouseEnter={() => router.prefetch(`/marketplace`)}
                   href="/marketplace"
                   onClick={() => setMenuOpen(false)}
                   className="flex gap-2 items-center"
@@ -426,7 +428,8 @@ const Navbar = ({ user }: { user?: User }) => {
                 </Link>
               </li>
               <li>
-                <Link prefetch={true}
+                <Link
+                  onMouseEnter={() => router.prefetch(`/generate`)}
                   href="/generate"
                   onClick={() => setMenuOpen(false)}
                   className="flex gap-2 items-center"
@@ -438,7 +441,8 @@ const Navbar = ({ user }: { user?: User }) => {
                 </Link>
               </li>
               <li>
-                <Link prefetch={true}
+                <Link
+                 onMouseEnter={() => router.prefetch(`/academy`)}
                   href="/academy"
                   onClick={() => setMenuOpen(false)}
                   className="flex gap-2 items-center"
@@ -448,7 +452,8 @@ const Navbar = ({ user }: { user?: User }) => {
                 </Link>
               </li>
               <li>
-                <Link prefetch={true}
+                <Link
+                 onMouseEnter={() => router.prefetch(`/blog`)}
                   href="/blog"
                   onClick={() => setMenuOpen(false)}
                   className="flex gap-2 items-center"

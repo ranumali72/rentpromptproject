@@ -6,8 +6,10 @@ import Link from 'next/link';
 import { Button } from '../ui/button';
 import dynamic from 'next/dynamic';
 import React from 'react';
+import { useRouter } from 'next/navigation';
 
 const PortalSvg = dynamic(() => import('./portalSvg'), { ssr: false });
+const router = useRouter();
 
 const HeroSection = React.memo(() => {
   return (
@@ -40,7 +42,9 @@ const HeroSection = React.memo(() => {
                 Discover, create, and monetize AI assets. From prompts to full applications, RentPrompts is your one-stop platform for generative AI innovation.
               </p>
               <div className="flex flex-row gap-4">
-                <Link prefetch={true} href="/marketplace">
+                <Link 
+                onMouseEnter={() => router.prefetch(`/marketplace`)}
+                 href="/marketplace">
                   <Button variant="white" aria-label="Explore the AI Marketplace">
                     Explore Marketplace
                   </Button>

@@ -193,7 +193,7 @@ export const SidebarLink = ({
   };
 
   return (
-    <Link prefetch={true}
+    <Link
       href={link.href}
       className={cn(
         "flex items-center justify-start gap-2 group/sidebar py-2",
