@@ -62,23 +62,33 @@ const BREADCRUMBS = [
 ];
 
 // Optimized fetch function with better error handling and caching
+const cache = new Map<string, any>();
 async function fetchRappData(slug: string) {
+  // Check cache first
+  if (cache.has(slug)) {
+    return cache.get(slug);
+  }
+
   try {
     const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/rapps/getRappSlug/${slug}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
       },
-      // Use revalidate instead of no-store for better performance
       next: { revalidate: 300 }, // 5 minutes cache
     });
 
-    if (!res.ok) return null;
+    if (!res.ok) {
+      cache.set(slug, null); // Cache null for failed requests
+      return null;
+    }
 
     const rapp = await res.json();
+    cache.set(slug, rapp || null); // Cache the parsed result
     return rapp || null;
   } catch (error) {
     console.error("Error fetching rapp data:", error);
+    cache.set(slug, null);
     return null;
   }
 }
